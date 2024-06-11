@@ -30,7 +30,7 @@ class ResetPasswordTokensDal {
     array.forEach((element) => {
       columns += `"${element.column}" = '${element.value}', `;
     });
-    columns += `"updatedAt" = '${DateTime.now().toFormat(
+    columns += `"updated_at" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS'
     )}'`;
     const query = `UPDATE resetpasswordtokens SET ${columns} WHERE id = ${id}`;

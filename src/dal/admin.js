@@ -4,14 +4,18 @@ const pool = require('../utils/database');
 const { DateTime } = require('luxon');
 
 class AdminDal {
-  static async register(params) {
-    const { email, password, companyId } = params;
-    const result = await pool.query(
-      `INSERT INTO admins ("email", "password", "companyId") VALUES ($1, $2, $3) RETURNING *`,
-      [email, password, companyId]
-    );
-    return result.rows[0];
+  static async create(params) {
+    let keys = Object.keys(params);
+    keys = keys.map(key => `"${key}"`);
+    let values = Object.values(params);
+    const query = `INSERT INTO admins (${keys.join(', ')})
+    VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
+    RETURNING *;
+  `;
+    const response = await pool.query(query, values);
+    return response.rows[0];
   }
+
 
   //static async resetPassword(params) {
   // const _pass = passCom(_complexityOptions).validate(params.password); // password validation
@@ -68,11 +72,10 @@ class AdminDal {
     array.forEach((element) => {
       columns += `"${element.column}" = '${element.value}',`;
     });
-    columns += `"updatedAt" = '${DateTime.now().toFormat(
+    columns += `"updated_at" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS'
     )}'`;
     const query = `UPDATE admins SET ${columns} WHERE id = ${id}`;
-    console.log({query})
     const result = await pool.query(
       query
     );
