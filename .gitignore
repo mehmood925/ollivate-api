@@ -48,3 +48,11 @@ Thumbs.db
 *.mov
 *.wmv
 
+# Environment variables
+.env
+
+# Jest unit test coverage reports
+coverage
+
+# Package-lock.json
+package-lock.json
