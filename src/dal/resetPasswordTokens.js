@@ -5,7 +5,8 @@ const { DateTime } = require('luxon');
 
 class ResetPasswordTokensDal {
   static async create(params) {
-    const keys = Object.keys(params);
+    let keys = Object.keys(params);
+    keys = keys.map(key => `"${key}"`);
     const values = Object.values(params);
     const query = `INSERT INTO resetpasswordtokens (${keys.join(', ')})
     VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
@@ -17,7 +18,7 @@ class ResetPasswordTokensDal {
 
   static async getByIndex(index, value) {
     const result = await pool.query(
-      `SELECT * FROM resetpasswordtokens WHERE ${index} = $1`,
+      `SELECT * FROM resetpasswordtokens WHERE "${index}" = $1`,
       [value]
     );
     if (result.rows.length === 0) return [];
@@ -27,9 +28,9 @@ class ResetPasswordTokensDal {
   static async updateById(id, array) {
     let columns = '';
     array.forEach((element) => {
-      columns += `${element.column} = '${element.value}', `;
+      columns += `"${element.column}" = '${element.value}', `;
     });
-    columns += `updatedAt = '${DateTime.now().toFormat(
+    columns += `"updatedAt" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS'
     )}'`;
     const query = `UPDATE resetpasswordtokens SET ${columns} WHERE id = ${id}`;

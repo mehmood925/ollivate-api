@@ -22,7 +22,7 @@ class AccountsService {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
     [response] = response;
-    if(response.userid !== params.userId) {
+    if(response.userId !== params.userId) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
     await AccountsDal.updateById(response.id, [{
