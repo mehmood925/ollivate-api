@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "migrate": "node ./migrations/migrateUp.js",
-    "migrate:undo": "node ./migrations/migrateDown.js",
+    "migrate:file": "node ./migrations/migrateSingle.js",
+    "migrate:undo": "node ./migrations/migrateUndoSingle.js",
+    "migrate:undo:all": "node ./migrations/migrateDown.js",
     "seed": "node ./seeders/seed.js",
     "test": "jest --verbose",
     "test:watch": "jest --watchAll",
@@ -30,7 +32,27 @@
     "swagger-ui-express": "^5.0.0"
   },
   "devDependencies": {
+    "@eslint/js": "^9.4.0",
+    "eslint": "^9.4.0",
+    "globals": "^15.4.0",
+    "husky": "^9.0.11",
     "jest": "^29.7.0",
+    "lint-staged": "^15.2.7",
     "nodemon": "^3.0.1"
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "./.husky/_/pre-commit"
+    }
+  },
+  "lint-staged": {
+    "src/**/*.{js,json,md}": [
+      "eslint --fix",
+      "prettier --write",
+      "git add"
+    ],
+    "src/**/*.{js,ts,json}": [
+      "eslint --max-warnings=0"
+    ]
   }
 }
