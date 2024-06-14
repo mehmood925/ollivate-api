@@ -2,30 +2,28 @@
 require('dotenv').config();
 const cacheClient = require('async-redis');
 
-console.log('************************************');
+const redisHost = process.env.REDIS_HOST;
+const redisUsername = process.env.REDIS_USERNAME;
+const redisPassword = process.env.REDIS_PASSWORD;
+const redisPort = process.env.REDIS_PORT;
 
-// const redisHost = process.env.REDIS_HOST;
-// const redisUsername = process.env.REDIS_USERNAME;
-// const redisPassword = process.env.REDIS_PASSWORD;
-// const redisPort = process.env.REDIS_PORT;
-
-// console.log(`> Redis Host: ${redisHost}`);
-// const connectionString = `redis://${redisUsername}:${redisPassword}@${redisHost}:${redisPort}`
+console.log(`> Redis Host: ${redisHost}`);
+const connectionString = `redis://${redisUsername}:${redisPassword}@${redisHost}:${redisPort}`;
 
 let client;
-// if (redisUsername && redisPassword) {
-//   console.log('* Using username and password to connect to redis...');
-//   client = cacheClient.createClient({
-//     url: connectionString,
-//     tls: {},
-//   });
-// } else {
+if (redisUsername && redisPassword) {
+  console.log('* Using username and password to connect to redis...');
+  client = cacheClient.createClient({
+    url: connectionString,
+    tls: {},
+  });
+} else {
   console.log('* Using only host and port to connect to redis...');
   client = cacheClient.createClient({
-    // host: redisHost,
-    // port: redisPort,
+    host: redisHost,
+    port: redisPort,
   });
-//}
+}
 
 client.on('error', (err) => {
   console.log(`Redis Error : ${err}`);
@@ -35,7 +33,6 @@ client.on('ready', () => {
   console.log('Redis connection successful');
 });
 
-console.log('************************************');
 class RedisCache {
   static set(moduleName, key, value) {
     try {

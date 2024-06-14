@@ -1,5 +1,5 @@
 module.exports = {
-    up: `
+  up: `
     CREATE TABLE IF NOT EXISTS "user" (
         "id" SERIAL PRIMARY KEY,
         "first_name" VARCHAR(255) NOT NULL,
@@ -38,8 +38,8 @@ module.exports = {
     CREATE INDEX IF NOT EXISTS user_email ON "user"("email");
     CREATE INDEX IF NOT EXISTS user_token_user_id ON user_token("user_id");
     `,
-    down:  `
+  down: `
     DROP TABLE IF EXISTS "user_token";
     DROP TABLE IF EXISTS "user";
-    `
+    `,
 };

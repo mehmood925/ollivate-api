@@ -39,7 +39,7 @@ class UserService {
       email: params.email,
       password: bcrypt.hashSync(params.password, bcrypt.genSaltSync(2)),
       xp_achieved: 0,
-      position: "initial",
+      position: 'initial',
       last_active_time: new Date(Date.now()).getTime(),
       streak_days: 0,
       email_verification_otp: null,
@@ -66,25 +66,49 @@ class UserService {
     if (!(await bcrypt.compare(params.password, _profile.password))) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-    const { accessToken, refreshToken } = generateTokens({ id: _profile.id, email: _profile.email });
-    RedisCache.setWithExpiry('USER_REFRESH_TOKENS', _profile.id, refreshToken, 60 * 5);
+    const { accessToken, refreshToken } = generateTokens({
+      id: _profile.id,
+      email: _profile.email,
+    });
+    RedisCache.setWithExpiry(
+      'USER_REFRESH_TOKENS',
+      _profile.id,
+      refreshToken,
+      60 * 5
+    );
 
     return { accessToken, refreshToken };
   }
 
   static async refreshToken(params) {
-    const  refreshToken  = params.refresh_token;
+    const refreshToken = params.refresh_token;
     if (!refreshToken) return res.sendStatus(401);
-    const result = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET, async (err, user) => {
-     if (err) throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
-        const refreshTokenCheck = await RedisCache.get('USER_REFRESH_TOKENS', user.id);
-        if (refreshTokenCheck !== refreshToken) throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
-        const { accessToken, refreshToken: newRefreshToken } = generateTokens({ id: user.id, email: user.email });
-        RedisCache.setWithExpiry('USER_REFRESH_TOKENS', user.id, newRefreshToken, 60 * 5);
-        return { accessToken, refreshToken: newRefreshToken };
+    const result = jwt.verify(
+      refreshToken,
+      process.env.JWT_REFRESH_SECRET,
+      async (err, user) => {
+        if (err) throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
+        const refreshTokenCheck = await RedisCache.get(
+          'USER_REFRESH_TOKENS',
+          user.id
+        );
+        if (refreshTokenCheck !== refreshToken)
+          throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
+        const { accessToken, refreshToken: newRefreshToken } = generateTokens({
+          id: user.id,
+          email: user.email,
         });
-      return result;
-    };
+        RedisCache.setWithExpiry(
+          'USER_REFRESH_TOKENS',
+          user.id,
+          newRefreshToken,
+          60 * 5
+        );
+        return { accessToken, refreshToken: newRefreshToken };
+      }
+    );
+    return result;
+  }
 
   static async getProfile(params) {
     const response = await UserDal.getByIndex('id', params.id);

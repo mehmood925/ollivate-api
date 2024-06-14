@@ -6,16 +6,15 @@ const { DateTime } = require('luxon');
 class UserDal {
   static async create(params) {
     let keys = Object.keys(params);
-  keys = keys.map(key => `"${key}"`);
+    keys = keys.map((key) => `"${key}"`);
     let values = Object.values(params);
     const query = `INSERT INTO "user" (${keys.join(', ')})
     VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
     RETURNING *;
   `;
-   const response = await pool.query(query, values);
+    const response = await pool.query(query, values);
     return response.rows[0];
   }
-
 
   //static async resetPassword(params) {
   // const _pass = passCom(_complexityOptions).validate(params.password); // password validation
@@ -74,9 +73,7 @@ class UserDal {
       'yyyy-MM-dd HH:mm:ss.SSS'
     )}'`;
     const query = `UPDATE user SET ${columns} WHERE id = ${id}`;
-    const result = await pool.query(
-      query
-    );
+    const result = await pool.query(query);
     return result;
   }
 

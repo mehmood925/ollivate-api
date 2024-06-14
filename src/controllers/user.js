@@ -16,7 +16,6 @@ class UserController {
   static async refreshToken(req, res, next) {
     try {
       const result = await UserService.refreshToken(req.body);
-      console.log({result})
       return responseHandler({
         response: res,
         result,

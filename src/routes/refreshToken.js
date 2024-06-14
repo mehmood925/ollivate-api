@@ -7,7 +7,7 @@ const { authMiddleware } = require('../middleware/auth');
 
 refreshTokenRouter.post(
   '/refresh-token',
- // validationMiddleware(refreshTokenValidations.refreshToken),
+  validationMiddleware(refreshTokenValidations.refreshToken),
   UserController.refreshToken
 );
 module.exports = refreshTokenRouter;

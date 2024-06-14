@@ -30,7 +30,7 @@ const globalErrorHandler = (err, request, response, next) => {
   }
   const userId = !request.loggedUser ? 0 : request.loggedUser.id;
   if (request?.body?.user) delete request?.body?.user;
-  console.error('error', `URL: ${request.url}`, {error: originalError.stack});
+  console.error('error', `URL: ${request.url}`, { error: originalError.stack });
   return responseHandler({
     response,
     message: err.message,

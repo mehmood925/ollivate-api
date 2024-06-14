@@ -23,8 +23,12 @@ const runMigration = async () => {
 
   try {
     await client.query('BEGIN');
-    const migration = require(path.join(__dirname, 'migrationFiles', migrationFile));
-    await client.query(migration.up);    
+    const migration = require(path.join(
+      __dirname,
+      'migrationFiles',
+      migrationFile
+    ));
+    await client.query(migration.up);
     await client.query('COMMIT');
     console.log('Migration ran successfully on file ', migrationFile);
   } catch (err) {

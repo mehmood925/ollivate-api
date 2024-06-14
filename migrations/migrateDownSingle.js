@@ -23,8 +23,12 @@ const runMigration = async () => {
 
   try {
     await client.query('BEGIN');
-    const migration = require(path.join(__dirname, 'migrationFiles', migrationFile));
-    await client.query(migration.down);    
+    const migration = require(path.join(
+      __dirname,
+      'migrationFiles',
+      migrationFile
+    ));
+    await client.query(migration.down);
     await client.query('COMMIT');
     console.log('Migration reversed successfully on file ', migrationFile);
   } catch (err) {
