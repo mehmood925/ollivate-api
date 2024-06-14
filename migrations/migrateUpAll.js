@@ -11,26 +11,28 @@ const client = new Client({
   port: 5432,
 });
 
-const runSeeders = async () => {
+const runMigrations = async () => {
   await client.connect();
-
-  const seedFile = fs.readFileSync(
-    path.join(__dirname, '1667585755-seed-companies.sql'),
-    'utf-8'
-  );
 
   try {
     await client.query('BEGIN');
-    await client.query(seedFile);
+    const migrationDir = path.join(__dirname, 'migrationFiles');
+    const migrationFiles = fs
+      .readdirSync(migrationDir)
+      .filter((file) => file.endsWith('.js'));
+    for (const file of migrationFiles) {
+      const migration = require(path.join(migrationDir, file));
+      await client.query(migration.up);
+    }
+
     await client.query('COMMIT');
-    console.log('Seeding ran successfully');
+    console.log('Migrations ran successfully');
   } catch (err) {
     await client.query('ROLLBACK');
-    console.error('Seeding failed:', err);
+    console.error('Migration failed:', err);
   } finally {
     await client.end();
   }
 };
 
-// Run seeders
-runSeeders();
+runMigrations();

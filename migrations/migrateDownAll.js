@@ -14,16 +14,20 @@ const client = new Client({
 const runMigrations = async () => {
   await client.connect();
 
-  const upMigration = fs.readFileSync(
-    path.join(__dirname, '1667385788-boostrap-migration-up.sql'),
-    'utf-8'
-  );
-
   try {
     await client.query('BEGIN');
-    await client.query(upMigration);
+    const migrationDir = path.join(__dirname, 'migrationFiles');
+    let migrationFiles = fs
+      .readdirSync(migrationDir)
+      .filter((file) => file.endsWith('.js'));
+    migrationFiles = migrationFiles.reverse();
+    for (const file of migrationFiles) {
+      const migration = require(path.join(migrationDir, file));
+      await client.query(migration.down);
+    }
+
     await client.query('COMMIT');
-    console.log('Migration ran successfully');
+    console.log('Migrations reversed successfully');
   } catch (err) {
     await client.query('ROLLBACK');
     console.error('Migration failed:', err);

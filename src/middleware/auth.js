@@ -1,9 +1,8 @@
-/* eslint-disable consistent-return */
 require('dotenv').config();
 const jwt = require('jsonwebtoken');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
-const { AdminDal } = require('../dal/index');
+const { UserDal } = require('../dal/index');
 const authMiddleware = async (req, res, next) => {
   try {
     if (!req.headers.authorization) {
@@ -39,63 +38,68 @@ const authMiddleware = async (req, res, next) => {
   }
 };
 
+const generateTokens = (payload) => {
+  const accessToken = jwt.sign(payload, process.env.JWT_SECRET, {
+    expiresIn: process.env.JWT_EXPIRATION,
+  });
+  const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_SECRET, {
+    expiresIn: process.env.JWT_REFRESH_EXPIRATION,
+  });
+  return { accessToken, refreshToken };
+};
+
 const issueToken = (payload) => {
-  return jwt.sign(payload, process.env.ADMIN_TOKEN_SECRET_KEY, {
-    expiresIn: `${process.env.ADMIN_TOKEN_EXPIRY_H}h`,
+  return jwt.sign(payload, process.env.JWT_SECRET, {
+    expiresIn: `${process.env.JWT_EXPIRATION}h`,
   });
 };
 
-const issueResetPassToken = (payload) => {
-  return jwt.sign(payload, process.env.RESET_PASSWORD_TOKEN_SECRET_KEY, {
-    expiresIn: `${process.env.RESET_PASSWORD_TOKEN_EXPIRY_MIN}m`,
-  });
-};
+// const issueResetPassToken = (payload) => {
+//   return jwt.sign(payload, process.env.RESET_PASSWORD_TOKEN_SECRET_KEY, {
+//     expiresIn: `${process.env.RESET_PASSWORD_TOKEN_EXPIRY_MIN}m`,
+//   });
+// };
 
-const validatePasswordToken = (token) => {
-  if (!token) {
-    return 404;
-  }
-  try {
-    const _decoded = jwt.verify(
-      token,
-      process.env.RESET_PASSWORD_TOKEN_SECRET_KEY
-    );
-    return _decoded;
-  } catch (err) {
-    return 404;
-  }
-};
+// const validatePasswordToken = (token) => {
+//   if (!token) {
+//     return 404;
+//   }
+//   try {
+//     const _decoded = jwt.verify(
+//       token,
+//       process.env.RESET_PASSWORD_TOKEN_SECRET_KEY
+//     );
+//     return _decoded;
+//   } catch (err) {
+//     return 404;
+//   }
+// };
 
 const verify = async (token, done) => {
-  jwt.verify(
-    token,
-    process.env.ADMIN_TOKEN_SECRET_KEY,
-    {},
-    async (err, decoded) => {
-      if (err) {
-        switch (err.message) {
-          case 'jwt expired':
-            return done(ERROR_CODES.AUTH_TOKEN_EXPIRED);
-          case 'invalid token':
-            return done(ERROR_CODES.AUTH_TOKEN_INVALID);
-          default:
-            return done(ERROR_CODES.AUTH_TOKEN_INVALID);
-        }
-      } else {
-        let user = await AdminDal.getByIndex('id', decoded.id);
-        if (user.length === 0) return done(ERROR_CODES.AUTH_TOKEN_INVALID);
-        [user] = user;
-        return user && user.id
-          ? done(null, user)
-          : done(ERROR_CODES.AUTH_TOKEN_EXPIRED);
+  jwt.verify(token, process.env.JWT_SECRET, {}, async (err, decoded) => {
+    if (err) {
+      switch (err.message) {
+        case 'jwt expired':
+          return done(ERROR_CODES.AUTH_TOKEN_EXPIRED);
+        case 'invalid token':
+          return done(ERROR_CODES.AUTH_TOKEN_INVALID);
+        default:
+          return done(ERROR_CODES.AUTH_TOKEN_INVALID);
       }
+    } else {
+      const user = await UserDal.getByIndex('id', decoded.id);
+      if (!user) return done(ERROR_CODES.AUTH_TOKEN_INVALID);
+      return user && user.id
+        ? done(null, user)
+        : done(ERROR_CODES.AUTH_TOKEN_EXPIRED);
     }
-  );
+  });
 };
 
 module.exports = {
   authMiddleware,
   issueToken,
-  issueResetPassToken,
-  validatePasswordToken,
+  generateTokens,
+  // issueResetPassToken,
+  // validatePasswordToken,
 };

@@ -19,7 +19,6 @@ const requestHelper = (request) => {
   return 'noBody';
 };
 
-// eslint-disable-next-line no-unused-vars
 const globalErrorHandler = (err, request, response, next) => {
   const originalError = err;
   if (!(err instanceof CustomError)) {
@@ -31,9 +30,7 @@ const globalErrorHandler = (err, request, response, next) => {
   }
   const userId = !request.loggedUser ? 0 : request.loggedUser.id;
   if (request?.body?.user) delete request?.body?.user;
-  console.error('error', `URL: ${request.url} - ID:${userId} `, {
-    meta: { error: originalError.stack, body: requestHelper(request) },
-  });
+  console.error('error', `URL: ${request.url}`, { error: originalError.stack });
   return responseHandler({
     response,
     message: err.message,

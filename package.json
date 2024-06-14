@@ -4,8 +4,10 @@
   "description": "boilerplate",
   "main": "index.js",
   "scripts": {
-    "migrate": "node ./migrations/migrateUp.js",
-    "migrate:undo": "node ./migrations/migrateDown.js",
+    "migrate": "node ./migrations/migrateUpAll.js",
+    "migrate:file": "node ./migrations/migrateUpSingle.js",
+    "migrate:undo": "node ./migrations/migrateDownSingle.js",
+    "migrate:undo:all": "node ./migrations/migrateDownAll.js",
     "seed": "node ./seeders/seed.js",
     "test": "jest --verbose",
     "test:watch": "jest --watchAll",
@@ -15,6 +17,7 @@
   "author": "Tkxel",
   "license": "MIT",
   "dependencies": {
+    "async-redis": "^2.0.0",
     "bcrypt": "^5.1.1",
     "cors": "^2.8.5",
     "dotenv": "^16.0.3",
