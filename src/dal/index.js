@@ -1,11 +1,11 @@
 const { AccountsDal } = require('./account');
-const { AdminDal } = require('./admin');
+const { UserDal } = require('./user');
 const { CompanyDal } = require('./company');
 const { ResetPasswordTokensDal } = require('./resetPasswordTokens');
 
 module.exports = {
   AccountsDal,
-  AdminDal,
+  UserDal,
   CompanyDal,
   ResetPasswordTokensDal,
 };

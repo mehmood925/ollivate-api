@@ -1,14 +1,17 @@
 const bcrypt = require('bcrypt');
+require('dotenv').config();
+const jwt = require('jsonwebtoken');
 const passCom = require('joi-password-complexity');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { emailService } = require('../utils/email');
-const CONST_VARS = require('../constant/constant');
-const { AdminDal, ResetPasswordTokensDal } = require('../dal/index');
+const { UserDal } = require('../dal/index');
+const RedisCache = require('../utils/cache');
 const {
   issueToken,
   issueResetPassToken,
   validatePasswordToken,
+  generateTokens,
 } = require('../middleware/auth');
 const _complexityOptions = {
   min: 8,
@@ -19,44 +22,75 @@ const _complexityOptions = {
   symbol: 1,
 };
 
-class AdminService {
+class UserService {
   static async register(params) {
-    let _existingProfile = await AdminDal.getByIndex('email', params.email);
-    if (_existingProfile.length > 0) {
+    const _existingProfile = await UserDal.getByIndex('email', params.email);
+    if (_existingProfile) {
       throw new CustomError(ERROR_CODES.USER_ALREADY_EXISTS);
     }
-    [_existingProfile] = _existingProfile;
     const _pass = passCom(_complexityOptions).validate(params.password); // password validation
     if (_pass.error) {
       throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
     }
-    const response = await AdminDal.create({
+    await UserDal.create({
+      first_name: params.first_name,
+      last_name: params.last_name,
+      display_name: params.display_name,
       email: params.email,
       password: bcrypt.hashSync(params.password, bcrypt.genSaltSync(2)),
-      company_id: params.company_id,
+      xp_achieved: 0,
+      position: "initial",
+      last_active_time: new Date(Date.now()).getTime(),
+      streak_days: 0,
+      email_verification_otp: null,
+      email_verification_otp_expiry: null,
+      email_verified: false,
+      forget_password_otp: null,
+      forget_password_otp_expiry: null,
+      forget_password_otp_verified: false,
+      reset_password_expiry: null,
+      onboarding_status: params.onboarding_status,
+      terms_and_conditions_accepted: params.terms_and_conditions_accepted,
+      isActive: true,
+      created_by: null,
+      updated_by: null,
     });
-    return response;
+    return true;
   }
 
   static async login(params) {
-    let _profile = await AdminDal.getByIndex('email', params.email);
-    if (_profile.length === 0) {
+    const _profile = await UserDal.getByIndex('email', params.email);
+    if (!_profile) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-    [_profile] = _profile;
     if (!(await bcrypt.compare(params.password, _profile.password))) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-    const _token = issueToken({ id: _profile.id, email: _profile.email });
-    return _token;
+    const { accessToken, refreshToken } = generateTokens({ id: _profile.id, email: _profile.email });
+    RedisCache.setWithExpiry('USER_REFRESH_TOKENS', _profile.id, refreshToken, 60 * 5);
+
+    return { accessToken, refreshToken };
   }
 
+  static async refreshToken(params) {
+    const  refreshToken  = params.refresh_token;
+    if (!refreshToken) return res.sendStatus(401);
+    const result = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET, async (err, user) => {
+     if (err) throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
+        const refreshTokenCheck = await RedisCache.get('USER_REFRESH_TOKENS', user.id);
+        if (refreshTokenCheck !== refreshToken) throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
+        const { accessToken, refreshToken: newRefreshToken } = generateTokens({ id: user.id, email: user.email });
+        RedisCache.setWithExpiry('USER_REFRESH_TOKENS', user.id, newRefreshToken, 60 * 5);
+        return { accessToken, refreshToken: newRefreshToken };
+        });
+      return result;
+    };
+
   static async getProfile(params) {
-    let response = await AdminDal.getByIndex('id', params.id);
-    if (response.length === 0) {
+    const response = await UserDal.getByIndex('id', params.id);
+    if (!response) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
-    [response] = response;
     delete response.password;
     return response;
   }
@@ -76,7 +110,7 @@ class AdminService {
   }
 
   static async updatePassword(params) {
-    let _profile = await AdminDal.getByIndex('id', params.loggedUser.id);
+    let _profile = await UserDal.getByIndex('id', params.loggedUser.id);
     if (_profile.length === 0) {
       throw new CustomError(ERROR_CODES.INVALID_PASSWORD);
     }
@@ -91,7 +125,7 @@ class AdminService {
     if (_pass.error) {
       throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
     }
-    await AdminDal.updateById(_profile.id, [
+    await UserDal.updateById(_profile.id, [
       {
         column: 'password',
         value: bcrypt.hashSync(params.newPassword, bcrypt.genSaltSync(2)),
@@ -101,7 +135,7 @@ class AdminService {
   }
 
   static async forgetPassword(params) {
-    let _profile = await AdminDal.getByIndex('email', params.email);
+    let _profile = await UserDal.getByIndex('email', params.email);
     if (_profile.length === 0) {
       return true;
     }
@@ -136,7 +170,7 @@ class AdminService {
     // if (response === "ok") return true;
     // else return response;
 
-    // const response = await AdminDal.forgetPassword(params);
+    // const response = await UserDal.forgetPassword(params);
     return true;
   }
 
@@ -157,13 +191,13 @@ class AdminService {
     let _decodedToken = validatePasswordToken(params.token);
     if (_decodedToken === 404)
       throw new CustomError(ERROR_CODES.RESET_PASS_LINK_EXPIRED);
-    let _profile = await AdminDal.getByIndex('email', _decodedToken.email);
+    let _profile = await UserDal.getByIndex('email', _decodedToken.email);
     if (_profile.length === 0) {
       throw new CustomError(ERROR_CODES.RESET_PASS_LINK_EXPIRED);
     }
     [_profile] = _profile;
     await ResetPasswordTokensDal.deleteById(_tokenCheck.id);
-    await AdminDal.updateById(_decodedToken.id, [
+    await UserDal.updateById(_decodedToken.id, [
       {
         column: 'password',
         value: bcrypt.hashSync(params.password, bcrypt.genSaltSync(2)),
@@ -172,4 +206,4 @@ class AdminService {
     return true;
   }
 }
-module.exports = { AdminService };
+module.exports = { UserService };

@@ -1,9 +1,13 @@
 const Joi = require('joi');
 
 module.exports.register = Joi.object({
+  first_name: Joi.string().required(),
+  last_name: Joi.string().required(),
+  display_name: Joi.string().required(),
   email: Joi.string().required(),
-  company_id: Joi.number().required(),
   password: Joi.string().required(),
+  terms_and_conditions_accepted: Joi.boolean().required(),
+  onboarding_status: Joi.string().required(),
 });
 
 module.exports.login = Joi.object({

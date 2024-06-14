@@ -1,9 +1,22 @@
-const { AdminService } = require('../service/admin');
+const { UserService } = require('../service/user');
 const { responseHandler } = require('../utils/response');
-class AdminController {
+class UserController {
   static async register(req, res, next) {
     try {
-      const result = await AdminService.register(req.body);
+      const result = await UserService.register(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async refreshToken(req, res, next) {
+    try {
+      const result = await UserService.refreshToken(req.body);
+      console.log({result})
       return responseHandler({
         response: res,
         result,
@@ -15,7 +28,7 @@ class AdminController {
 
   static async login(req, res, next) {
     try {
-      const result = await AdminService.login(req.body);
+      const result = await UserService.login(req.body);
       return responseHandler({
         response: res,
         result,
@@ -27,7 +40,7 @@ class AdminController {
 
   static async getProfile(req, res, next) {
     try {
-      const result = await AdminService.getProfile(req.headers.loggedUser);
+      const result = await UserService.getProfile(req.headers.loggedUser);
       return responseHandler({
         response: res,
         result,
@@ -39,7 +52,7 @@ class AdminController {
 
   static async verifyToken(req, res, next) {
     try {
-      const result = await AdminService.verifyToken({ token: req.query.token });
+      const result = await UserService.verifyToken({ token: req.query.token });
       return responseHandler({
         response: res,
         result,
@@ -52,7 +65,7 @@ class AdminController {
   static async updatePassword(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const result = await AdminService.updatePassword(req.body);
+      const result = await UserService.updatePassword(req.body);
       return responseHandler({
         response: res,
         result,
@@ -65,7 +78,7 @@ class AdminController {
   static async forgetPassword(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const result = await AdminService.forgetPassword(req.body);
+      const result = await UserService.forgetPassword(req.body);
       return responseHandler({
         response: res,
         result,
@@ -77,7 +90,7 @@ class AdminController {
 
   static async resetPassword(req, res, next) {
     try {
-      const result = await AdminService.resetPassword(req.body);
+      const result = await UserService.resetPassword(req.body);
       return responseHandler({
         response: res,
         result,
@@ -88,4 +101,4 @@ class AdminController {
   }
 }
 
-module.exports = { AdminController };
+module.exports = { UserController };

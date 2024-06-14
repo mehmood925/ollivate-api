@@ -3,16 +3,16 @@ const CustomError = require('../utils/error');
 const pool = require('../utils/database');
 const { DateTime } = require('luxon');
 
-class AdminDal {
+class UserDal {
   static async create(params) {
     let keys = Object.keys(params);
-    keys = keys.map(key => `"${key}"`);
+  keys = keys.map(key => `"${key}"`);
     let values = Object.values(params);
-    const query = `INSERT INTO admins (${keys.join(', ')})
+    const query = `INSERT INTO "user" (${keys.join(', ')})
     VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
     RETURNING *;
   `;
-    const response = await pool.query(query, values);
+   const response = await pool.query(query, values);
     return response.rows[0];
   }
 
@@ -59,12 +59,10 @@ class AdminDal {
   // }
 
   static async getByIndex(index, value) {
-    const result = await pool.query(
-      `SELECT * FROM admins WHERE "${index}" = $1`,
-      [value]
-    );
-    if (result.rows.length === 0) return [];
-    return result.rows;
+    const query = `SELECT * FROM "user" WHERE "${index}" = $1`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
   }
 
   static async updateById(id, array) {
@@ -75,7 +73,7 @@ class AdminDal {
     columns += `"updated_at" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS'
     )}'`;
-    const query = `UPDATE admins SET ${columns} WHERE id = ${id}`;
+    const query = `UPDATE user SET ${columns} WHERE id = ${id}`;
     const result = await pool.query(
       query
     );
@@ -84,7 +82,7 @@ class AdminDal {
 
   static async deleteById(id) {
     const result = await pool.query(
-      'DELETE FROM admins WHERE id = $1 RETURNING *',
+      'DELETE FROM user WHERE id = $1 RETURNING *',
       [id]
     );
     if (result.rows.length === 0) {
@@ -93,4 +91,4 @@ class AdminDal {
     return true;
   }
 }
-module.exports = { AdminDal };
+module.exports = { UserDal };
