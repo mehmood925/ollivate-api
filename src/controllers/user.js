@@ -40,7 +40,7 @@ class UserController {
   static async logout(req, res, next) {
     try {
       const result = await UserService.logout({
-        user: req.headers.loggedUser
+        user: req.headers.loggedUser,
       });
       return responseHandler({
         response: res,
@@ -117,6 +117,21 @@ class UserController {
   static async resetPassword(req, res, next) {
     try {
       const result = await UserService.resetPassword(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async verifyEmail(req, res, next) {
+    try {
+      const result = await UserService.verifyEmail({
+        email: req.query.email,
+        code: req.query.code,
+      });
       return responseHandler({
         response: res,
         result,
