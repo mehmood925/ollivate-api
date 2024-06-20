@@ -20,6 +20,7 @@ module.exports = {
         "reset_password_expiry" BIGINT,
         "onboarding_status" VARCHAR(255) NOT NULL,
         "terms_and_conditions_accepted" BOOLEAN NOT NULL,
+        "email_notifications" BOOLEAN NOT NULL,
         "isActive" BOOLEAN NOT NULL,
         "created_by" INTEGER,
         "updated_by" INTEGER,

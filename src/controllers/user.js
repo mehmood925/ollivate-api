@@ -74,6 +74,19 @@ class UserController {
     }
   }
 
+  static async updateProfile(req, res, next) {
+    try {
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await UserService.updateProfile(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   static async forgetPassword(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;

@@ -48,6 +48,7 @@ class UserService {
       forget_password_otp: null,
       forget_password_otp_expiry: null,
       forget_password_otp_verified: false,
+      email_notifications: true,
       reset_password_expiry: null,
       onboarding_status: params.onboarding_status,
       terms_and_conditions_accepted: params.terms_and_conditions_accepted,
@@ -80,6 +81,71 @@ class UserService {
     return { accessToken, refreshToken };
   }
 
+  static async getProfile(params) {
+    const response = await UserDal.getByIndex('id', params.id);
+    if (!response) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    return {
+      id: response.id,
+      first_name: response.first_name,
+      last_name: response.last_name,
+      display_name: response.display_name,
+      email: response.email,
+      email_notifications: response.email_notifications,
+    };
+  }
+
+  static async updateProfile(params) {
+    const _profile = await UserDal.getByIndex('id', params.loggedUser.id);
+    if (!_profile) {
+      throw new CustomError(ERROR_CODES.INVALID_PASSWORD);
+    }
+    await UserDal.updateById(_profile.id, [
+      {
+        column: 'first_name',
+        value: params.first_name,
+      },
+      {
+        column: 'last_name',
+        value: params.last_name,
+      },
+      {
+        column: 'display_name',
+        value: params.display_name,
+      },
+      {
+        column: 'email_notifications',
+        value: params.email_notifications,
+      },
+    ]);
+    return true;
+  }
+
+  static async updatePassword(params) {
+    const _profile = await UserDal.getByIndex('id', params.loggedUser.id);
+    if (!_profile) {
+      throw new CustomError(ERROR_CODES.INVALID_PASSWORD);
+    }
+    if (!(await bcrypt.compare(params.password, _profile.password))) {
+      throw new CustomError(ERROR_CODES.INVALID_PASSWORD);
+    }
+    if (params.password === params.newPassword) {
+      throw new CustomError(ERROR_CODES.CANNOT_USE_OLD_PASSWORD);
+    }
+    const _pass = passCom(_complexityOptions).validate(params.newPassword); // password validation
+    if (_pass.error) {
+      throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
+    }
+    await UserDal.updateById(_profile.id, [
+      {
+        column: 'password',
+        value: bcrypt.hashSync(params.newPassword, bcrypt.genSaltSync(2)),
+      },
+    ]);
+    return true;
+  }
+
   // static async refreshToken(params) {
   //   const refreshToken = params.refresh_token;
   //   if (!refreshToken) return res.sendStatus(401);
@@ -110,15 +176,6 @@ class UserService {
   //   return result;
   // }
 
-  static async getProfile(params) {
-    const response = await UserDal.getByIndex('id', params.id);
-    if (!response) {
-      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    }
-    delete response.password;
-    return response;
-  }
-
   static async verifyToken(params) {
     const _decodedToken = validatePasswordToken(params.token);
     if (!_decodedToken) throw new CustomError(ERROR_CODES.TOKEN_FAILED);
@@ -130,31 +187,6 @@ class UserService {
     if (_tokenCheck.length === 0) {
       throw new CustomError(ERROR_CODES.TOKEN_FAILED);
     }
-    return true;
-  }
-
-  static async updatePassword(params) {
-    let _profile = await UserDal.getByIndex('id', params.loggedUser.id);
-    if (_profile.length === 0) {
-      throw new CustomError(ERROR_CODES.INVALID_PASSWORD);
-    }
-    [_profile] = _profile;
-    if (!(await bcrypt.compare(params.password, _profile.password))) {
-      throw new CustomError(ERROR_CODES.INVALID_PASSWORD);
-    }
-    if (params.password === params.newPassword) {
-      throw new CustomError(ERROR_CODES.CANNOT_USE_OLD_PASSWORD);
-    }
-    const _pass = passCom(_complexityOptions).validate(params.newPassword); // password validation
-    if (_pass.error) {
-      throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
-    }
-    await UserDal.updateById(_profile.id, [
-      {
-        column: 'password',
-        value: bcrypt.hashSync(params.newPassword, bcrypt.genSaltSync(2)),
-      },
-    ]);
     return true;
   }
 

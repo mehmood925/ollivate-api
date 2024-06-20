@@ -23,6 +23,13 @@ module.exports.updatePassword = Joi.object({
   newPassword: safeString.string().htmlStrip().withoutEquals().trim().min(8).max(16).required(),
 });
 
+module.exports.updateProfile = Joi.object({
+  first_name: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
+  last_name: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
+  display_name: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
+  email_notifications: Joi.boolean().required(),
+});
+
 module.exports.forgetPassword = Joi.object({
   email: Joi.string().max(324).trim().regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)).required(),
 });

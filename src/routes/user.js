@@ -16,6 +16,12 @@ adminRouter.post(
   UserController.login
 );
 adminRouter.get('/getProfile', authMiddleware, UserController.getProfile);
+adminRouter.patch(
+  '/updateProfile',
+  authMiddleware,
+  validationMiddleware(userValidations.updateProfile),
+  UserController.updateProfile
+);
 adminRouter.get('/verifyResetPasswordToken', UserController.verifyToken);
 adminRouter.patch(
   '/updatePassword',
