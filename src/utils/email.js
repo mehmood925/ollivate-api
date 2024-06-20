@@ -5,27 +5,26 @@ class emailService {
   static async sendEmail(params) {
     try {
       let transporter = nodemailer.createTransport({
-        service: process.env.SMTP_HOST,
+        host: process.env.SMTP_HOST,
+        port: process.env.SMTP_PORT,
         auth: {
           user: process.env.SMTP_USERNAME,
           pass: process.env.SMTP_PASSWORD,
         },
       });
 
-      let mailOptions = {};
+      let mailOptions = {
+        to: params.email,
+        from: process.env.SENDER_EMAIL,
+        subject: params.subject,
+      };
+
       if (params.html) {
-        mailOptions = {
-          to: params.email,
-          subject: params.subject,
-          html: params.body,
-        };
+        mailOptions.html = params.html;
       } else {
-        mailOptions = {
-          to: params.email,
-          subject: params.subject,
-          text: params.body,
-        };
+        mailOptions.text = params.body;
       }
+
       await transporter.sendMail(mailOptions);
       return 'ok';
     } catch (error) {
