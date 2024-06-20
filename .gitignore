@@ -50,7 +50,7 @@ Thumbs.db
 
 # Environment variables
 .env
-
+*.env
 # Jest unit test coverage reports
 coverage
 
