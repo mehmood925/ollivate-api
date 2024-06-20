@@ -15,10 +15,10 @@ class UserController {
 
   static async refreshToken(req, res, next) {
     try {
-      // const result = await UserService.refreshToken(req.body);
+      const result = await UserService.refreshToken(req.body);
       return responseHandler({
         response: res,
-        result: true,
+        result,
       });
     } catch (error) {
       next(error);
