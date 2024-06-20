@@ -1,0 +1,21 @@
+image: node:latest
+
+pipelines:
+  branches:
+    development:
+      - parallel:
+          - step:
+              name: Deploy to DEV
+              script:
+                - pipe: atlassian/ssh-run:0.2.8
+                  variables:
+                    SSH_USER: 'ubuntu'
+                    SERVER: '$SERVER'
+                    MODE: 'command'
+                    SSH_KEY: $SSH_KEY
+                    COMMAND: |
+                      export DB_HOST=$DB_HOST
+                      export DB_NAME=$DB_NAME
+                      export DB_USER=$DB_USER
+                      export DB_PASS=$DB_PASS
+                      cd /home/ubuntu && ./ollivate-dev-be.sh
