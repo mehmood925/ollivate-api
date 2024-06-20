@@ -6,6 +6,7 @@ pipelines:
       - parallel:
           - step:
               name: Deploy to DEV
+              timeout: 1
               script:
                 - pipe: atlassian/ssh-run:0.2.8
                   variables:
