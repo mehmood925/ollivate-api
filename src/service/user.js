@@ -6,7 +6,7 @@ const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { emailService } = require('../utils/email');
 const { UserDal, UserTokensDal } = require('../dal/index');
-// const RedisCache = require('../utils/cache');
+const RedisCache = require('../utils/cache');
 const {
   issueToken,
   issueResetPassToken,
@@ -75,12 +75,12 @@ class UserService {
       user_id: _profile.id,
       token: accessToken,
     });
-    // RedisCache.setWithExpiry(
-    //   'USER_REFRESH_TOKENS',
-    //   _profile.id,
-    //   refreshToken,
-    //   60 * 5
-    // );
+    RedisCache.setWithExpiry(
+      'USER_REFRESH_TOKENS',
+      _profile.id,
+      refreshToken,
+      60 * 5
+    );
 
     return { accessToken, refreshToken };
   }
@@ -159,35 +159,35 @@ class UserService {
     return true;
   }
 
-  // static async refreshToken(params) {
-  //   const refreshToken = params.refresh_token;
-  //   if (!refreshToken) return res.sendStatus(401);
-  //   const result = jwt.verify(
-  //     refreshToken,
-  //     process.env.JWT_REFRESH_SECRET,
-  //     async (err, user) => {
-  //       if (err) throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
-  //       const refreshTokenCheck = await RedisCache.get(
-  //         'USER_REFRESH_TOKENS',
-  //         user.id
-  //       );
-  //       if (refreshTokenCheck !== refreshToken)
-  //         throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
-  //       const { accessToken, refreshToken: newRefreshToken } = generateTokens({
-  //         id: user.id,
-  //         email: user.email,
-  //       });
-  //       RedisCache.setWithExpiry(
-  //         'USER_REFRESH_TOKENS',
-  //         user.id,
-  //         newRefreshToken,
-  //         60 * 5
-  //       );
-  //       return { accessToken, refreshToken: newRefreshToken };
-  //     }
-  //   );
-  //   return result;
-  // }
+  static async refreshToken(params) {
+    const refreshToken = params.refresh_token;
+    if (!refreshToken) return res.sendStatus(401);
+    const result = jwt.verify(
+      refreshToken,
+      process.env.JWT_REFRESH_SECRET,
+      async (err, user) => {
+        if (err) throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
+        const refreshTokenCheck = await RedisCache.get(
+          'USER_REFRESH_TOKENS',
+          user.id
+        );
+        if (refreshTokenCheck !== refreshToken)
+          throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
+        const { accessToken, refreshToken: newRefreshToken } = generateTokens({
+          id: user.id,
+          email: user.email,
+        });
+        RedisCache.setWithExpiry(
+          'USER_REFRESH_TOKENS',
+          user.id,
+          newRefreshToken,
+          60 * 5
+        );
+        return { accessToken, refreshToken: newRefreshToken };
+      }
+    );
+    return result;
+  }
 
   static async verifyToken(params) {
     const _decodedToken = validatePasswordToken(params.token);
