@@ -42,4 +42,22 @@ module.exports = {
   RECORD_NOT_FOUND: {
     message: 'Record not found.',
   },
+  AUTH_CODE_INVALID: {
+    message: 'Incorrect code. Please try again.',
+  },
+  BLOCK_USER: {
+    message: 'User is blocked. Please try again later!',
+  },
+  USER_IS_BLOCKED: {
+    message: 'User blocked due to multiple failed attempts.',
+  },
+  VERIFY_EMAIL: {
+    message: 'Please verify your email first.',
+  },
+  ALREADY_VERIFIED_EMAIL: {
+    message: 'User already verified. Please sign-in to proceed.',
+  },
+  RESEND_CODE: {
+    message: 'Code Expired. Please resend code.',
+  },
 };
