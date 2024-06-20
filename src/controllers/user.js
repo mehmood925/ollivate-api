@@ -37,6 +37,20 @@ class UserController {
     }
   }
 
+  static async logout(req, res, next) {
+    try {
+      const result = await UserService.logout({
+        user: req.headers.loggedUser
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   static async getProfile(req, res, next) {
     try {
       const result = await UserService.getProfile(req.headers.loggedUser);
