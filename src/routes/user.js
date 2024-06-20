@@ -15,6 +15,11 @@ adminRouter.post(
   validationMiddleware(userValidations.login),
   UserController.login
 );
+adminRouter.post(
+  '/logout',
+  authMiddleware,
+  UserController.logout
+);
 adminRouter.get('/getProfile', authMiddleware, UserController.getProfile);
 adminRouter.patch(
   '/updateProfile',

@@ -5,7 +5,7 @@ const passCom = require('joi-password-complexity');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { emailService } = require('../utils/email');
-const { UserDal } = require('../dal/index');
+const { UserDal, UserTokensDal } = require('../dal/index');
 // const RedisCache = require('../utils/cache');
 const {
   issueToken,
@@ -71,6 +71,10 @@ class UserService {
       id: _profile.id,
       email: _profile.email,
     });
+    await UserTokensDal.create({
+      user_id: _profile.id,
+      token: accessToken,
+    });
     // RedisCache.setWithExpiry(
     //   'USER_REFRESH_TOKENS',
     //   _profile.id,
@@ -79,6 +83,15 @@ class UserService {
     // );
 
     return { accessToken, refreshToken };
+  }
+
+  static async logout(params) {
+    const _profile = await UserDal.getByIndex('email', params.user.email);
+    if (!_profile) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    await UserTokensDal.deleteByIndex('user_id', _profile.id);
+    return true;
   }
 
   static async getProfile(params) {

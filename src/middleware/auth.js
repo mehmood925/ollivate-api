@@ -2,7 +2,7 @@ require('dotenv').config();
 const jwt = require('jsonwebtoken');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
-const { UserDal } = require('../dal/index');
+const { UserDal, UserTokensDal } = require('../dal/index');
 const authMiddleware = async (req, res, next) => {
   try {
     if (!req.headers.authorization) {
@@ -87,6 +87,9 @@ const verify = async (token, done) => {
           return done(ERROR_CODES.AUTH_TOKEN_INVALID);
       }
     } else {
+      const userTokens = await UserTokensDal.getAllByIndex('user_id', decoded.id);
+      const tokenExists = userTokens.some(item => item.token === token);
+      if (!tokenExists) return done(ERROR_CODES.AUTH_TOKEN_INVALID);
       const user = await UserDal.getByIndex('id', decoded.id);
       if (!user) return done(ERROR_CODES.AUTH_TOKEN_INVALID);
       return user && user.id
