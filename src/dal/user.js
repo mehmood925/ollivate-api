@@ -16,47 +16,6 @@ class UserDal {
     return response.rows[0];
   }
 
-  //static async resetPassword(params) {
-  // const _pass = passCom(_complexityOptions).validate(params.password); // password validation
-  // if (_pass.error) {
-  //   throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
-  // }
-  // const _tokenCheck = await ResetPasswordTokens.findOne({
-  //   where: { token: params.token },
-  //   raw: true,
-  // });
-  // if (!_tokenCheck) {
-  //   throw new CustomError(ERROR_CODES.RESET_PASS_LINK_EXPIRED);
-  // }
-  // // verify the token
-  // const _decodedToken = validatePasswordToken(params.token);
-  // if (_decodedToken === 404)
-  //   throw new CustomError(ERROR_CODES.RESET_PASS_LINK_EXPIRED);
-  // const _profile = await Admin.findOne({
-  //   where: { email: _decodedToken.email },
-  //   raw: true,
-  // });
-  // if (!_profile) {
-  //   throw new CustomError(ERROR_CODES.RESET_PASS_LINK_EXPIRED);
-  // }
-  // await ResetPasswordTokens.destroy({
-  //   where: {
-  //     email: _decodedToken.email,
-  //   },
-  // });
-  // await Admin.update(
-  //   {
-  //     password: bcrypt.hashSync(params.password, bcrypt.genSaltSync(2)),
-  //   },
-  //   {
-  //     where: {
-  //       email: _decodedToken.email,
-  //     },
-  //   }
-  // );
-  //   return true;
-  // }
-
   static async getByIndex(index, value) {
     const query = `SELECT * FROM "user" WHERE "${index}" = $1`;
     const result = await pool.query(query, [value]);
@@ -72,7 +31,7 @@ class UserDal {
     columns += `"updated_at" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS'
     )}'`;
-    const query = `UPDATE user SET ${columns} WHERE id = ${id}`;
+    const query = `UPDATE "user" SET ${columns} WHERE id = ${id}`;
     const result = await pool.query(query);
     return result;
   }

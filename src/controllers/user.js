@@ -15,10 +15,10 @@ class UserController {
 
   static async refreshToken(req, res, next) {
     try {
-      const result = await UserService.refreshToken(req.body);
+      // const result = await UserService.refreshToken(req.body);
       return responseHandler({
         response: res,
-        result,
+        result: true,
       });
     } catch (error) {
       next(error);
@@ -65,6 +65,19 @@ class UserController {
     try {
       req.body.loggedUser = req.headers.loggedUser;
       const result = await UserService.updatePassword(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async updateProfile(req, res, next) {
+    try {
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await UserService.updateProfile(req.body);
       return responseHandler({
         response: res,
         result,

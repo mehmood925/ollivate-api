@@ -7,7 +7,7 @@ const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('./swagger.json');
 const { setRouter } = require('./routes/api');
 const { globalErrorHandler } = require('./utils/response');
-require('../src/utils/cache');
+// require('../src/utils/cache');
 /////////////////// EXPRESS APP ///////////////////
 const app = express();
 app.server = http.createServer(app);
