@@ -1,30 +1,33 @@
 const Joi = require('joi');
+const {
+  safeString,
+} = require('./customValidation');
 
 module.exports.register = Joi.object({
-  first_name: Joi.string().required(),
-  last_name: Joi.string().required(),
-  display_name: Joi.string().required(),
-  email: Joi.string().required(),
-  password: Joi.string().required(),
+  first_name: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
+  last_name: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
+  display_name: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
+  email: Joi.string().max(324).trim().regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)).required(),
+  password: safeString.string().htmlStrip().withoutEquals().trim().min(8).max(16).required(),
   terms_and_conditions_accepted: Joi.boolean().required(),
-  onboarding_status: Joi.string().required(),
+  onboarding_status: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
 });
 
 module.exports.login = Joi.object({
-  email: Joi.string().required(),
-  password: Joi.string().required(),
+  email: Joi.string().max(324).trim().regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)).required(),
+  password: safeString.string().htmlStrip().withoutEquals().trim().min(8).max(16).required(),
 });
 
 module.exports.updatePassword = Joi.object({
-  password: Joi.string().required(),
-  newPassword: Joi.string().required(),
+  password: safeString.string().htmlStrip().withoutEquals().trim().min(8).max(16).required(),
+  newPassword: safeString.string().htmlStrip().withoutEquals().trim().min(8).max(16).required(),
 });
 
 module.exports.forgetPassword = Joi.object({
-  email: Joi.string().required(),
+  email: Joi.string().max(324).trim().regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)).required(),
 });
 
 module.exports.resetPassword = Joi.object({
-  password: Joi.string().required(),
+  password: safeString.string().htmlStrip().withoutEquals().trim().min(8).max(16).required(),
   token: Joi.string().required(),
 });
