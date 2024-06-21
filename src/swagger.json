@@ -1,7 +1,3 @@
-
-
-
-
 {
   "swagger": "2.0",
   "info": {
@@ -346,6 +342,110 @@
                 },
                 "result": {
                   "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/verifyEmail": {
+      "post": {
+        "operationId": "user-email-verification",
+        "tags": ["User Profile"],
+        "parameters": [
+          {
+            "name": "email",
+            "in": "query",
+            "description": "Email of user"
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "description": "Code received in email"
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/resendCode": {
+      "post": {
+        "operationId": "resend-email-verification-code",
+        "tags": ["User Profile"],
+        "parameters": [
+          {
+            "name": "email",
+            "in": "query",
+            "description": "Email of user"
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "object",
+                  "properties": {
+                    "verificationExpiry": {
+                      "type": "integer"
+                    }
+                  }
                 }
               }
             }
