@@ -24,6 +24,7 @@ const _complexityOptions = {
   numeric: 1,
   symbol: 1,
 };
+const {CONSTANTS} = require("../constant/constant")
 
 class UserService {
   static async register(params) {
@@ -84,6 +85,14 @@ class UserService {
     }
     if (!(await bcrypt.compare(params.password, _profile.password))) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
+    }
+    const _isBlocked = await RedisCache.get(
+      'BLOCKED_USERS',
+      _profile.id
+    );
+    if(_isBlocked) {
+      await UserTokensDal.deleteByIndex('user_id', _profile.id);
+      throw new CustomError(ERROR_CODES.BLOCKED_ACCOUNT);
     }
     if (_profile.email_verified === false) {
       throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
@@ -225,33 +234,115 @@ class UserService {
   }
 
   static async forgetPassword(params) {
-    let _profile = await UserDal.getByIndex('email', params.email);
-    if (_profile.length === 0) {
+    const _profile = await UserDal.getByIndex('email', params.email);
+    if (!_profile) {
       return true;
     }
-    [_profile] = _profile;
-    const _token = issueResetPassToken({
-      id: _profile.id,
-      email: _profile.email,
-    });
-    let _tokenCheck = await ResetPasswordTokensDal.getByIndex(
-      'email',
-      params.email
+    const _isBlocked = await RedisCache.get(
+      'BLOCKED_USERS',
+      _profile.id
     );
-    if (_tokenCheck.length === 0) {
-      await ResetPasswordTokensDal.create({
-        email: params.email,
-        token: _token,
-      });
-    } else {
-      [_tokenCheck] = _tokenCheck;
-      await ResetPasswordTokensDal.updateById(_tokenCheck.id, [
-        {
-          column: 'token',
-          value: _token,
-        },
-      ]);
+    if(_isBlocked) {
+      await UserTokensDal.deleteByIndex('user_id', _profile.id);
+      throw new CustomError(ERROR_CODES.BLOCKED_ACCOUNT);
     }
+    let _counter = 0;
+    const _currentCounter = await RedisCache.get(
+      'FORGET_PASSWORD_CODE_TRIES',
+      _profile.id
+    );
+    if(_currentCounter) _counter = _currentCounter;
+    if(_currentCounter >= 3) {
+      RedisCache.setWithExpiry(
+        'BLOCKED_USERS',
+        _profile.id,
+        true,
+        60 * 5
+      );
+      await RedisCache.del(
+        'FORGET_PASSWORD_CODE_TRIES',
+        _profile.id
+      );
+      await UserTokensDal.deleteByIndex('user_id', _profile.id);
+      throw new CustomError(ERROR_CODES.ACCOUNT_BLOCKED);
+    }
+    const _code = 1234;
+    //const _code = generateRandomCode();
+    const _currentTime = new Date(Date.now()).getTime();
+    const _oneSecond = 1000;
+    const expiryTime =
+    CONSTANTS.FORGET_PASSWORD_CODE_EXPIRY_IN_SECONDS * _oneSecond;
+    const _codeExpiryTime = _currentTime + expiryTime;
+    await UserDal.updateById(_profile.id, [
+      {
+        column: 'forget_password_otp',
+        value: _code,
+      },
+      {
+        column: 'forget_password_otp_expiry',
+        value: _codeExpiryTime,
+      },
+    ]);
+    RedisCache.set(
+      'FORGET_PASSWORD_CODE_TRIES',
+      _profile.id,
+      ++_counter
+    );
+    // const response = await emailService.sendEmail({
+    //   email: params.email,
+    //   subject: CONST_VARS.CONSTANTS.FORGET_EMAIL_SUBJECT,
+    //   body: CONST_VARS.CONSTANTS.FORGET_EMAIL_BODY+_token,
+    // });
+    // if (response === "ok") return true;
+    // else return response;
+
+    // const response = await UserDal.forgetPassword(params);
+    return true;
+  }
+
+  static async verifyForgetPasswordCode(params) {
+    const _profile = await UserDal.getByIndex('email', params.email);
+    if (!_profile) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    const _isBlocked = await RedisCache.get(
+      'BLOCKED_USERS',
+      _profile.id
+    );
+    if(_isBlocked) {
+      await UserTokensDal.deleteByIndex('user_id', _profile.id);
+      throw new CustomError(ERROR_CODES.BLOCKED_ACCOUNT);
+    }
+    if (_profile.forget_password_otp !== params.code) {
+      throw new CustomError(ERROR_CODES.WRONG_CODE);
+    }
+    const currentTime = new Date(Date.now()).getTime()
+    if (_profile.forget_password_otp_expiry < currentTime) {
+      throw new CustomError(ERROR_CODES.CODE_EXPIRED);
+    }
+    const resetPassExpiry = currentTime + CONSTANTS.RESET_PASSWORD_ENDPOINT_EXPIRY_IN_SECONDS * 1000;
+    await UserDal.updateById(_profile.id, [
+      {
+        column: 'forget_password_otp',
+        value: null,
+      },
+      {
+        column: 'forget_password_otp_expiry',
+        value: null,
+      },
+      {
+        column: 'forget_password_otp_verified',
+        value: true,
+      },
+      {
+        column: 'reset_password_expiry',
+        value: resetPassExpiry,
+      },
+    ]);
+    RedisCache.del(
+      'FORGET_PASSWORD_CODE_TRIES',
+      _profile.id,
+    );
     // const response = await emailService.sendEmail({
     //   email: params.email,
     //   subject: CONST_VARS.CONSTANTS.FORGET_EMAIL_SUBJECT,
@@ -265,32 +356,29 @@ class UserService {
   }
 
   static async resetPassword(params) {
+    const _profile = await UserDal.getByIndex('email', params.email);
+    if (!_profile) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
     const _pass = passCom(_complexityOptions).validate(params.password); // password validation
     if (_pass.error) {
       throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
     }
-    let _tokenCheck = await ResetPasswordTokensDal.getByIndex(
-      'token',
-      params.token
-    );
-    if (_tokenCheck.length === 0) {
+    const currentTime = new Date(Date.now()).getTime()
+    if (!_profile.reset_password_expiry) {
+      throw new CustomError(ERROR_CODES.CANNOT_RESET);
+    }
+    if (_profile.reset_password_expiry < currentTime) {
       throw new CustomError(ERROR_CODES.RESET_PASS_LINK_EXPIRED);
     }
-    [_tokenCheck] = _tokenCheck;
-    // verify the token
-    let _decodedToken = validatePasswordToken(params.token);
-    if (_decodedToken === 404)
-      throw new CustomError(ERROR_CODES.RESET_PASS_LINK_EXPIRED);
-    let _profile = await UserDal.getByIndex('email', _decodedToken.email);
-    if (_profile.length === 0) {
-      throw new CustomError(ERROR_CODES.RESET_PASS_LINK_EXPIRED);
-    }
-    [_profile] = _profile;
-    await ResetPasswordTokensDal.deleteById(_tokenCheck.id);
-    await UserDal.updateById(_decodedToken.id, [
+    await UserDal.updateById(_profile.id, [
       {
         column: 'password',
         value: bcrypt.hashSync(params.password, bcrypt.genSaltSync(2)),
+      },
+      {
+        column: 'reset_password_expiry',
+        value: null,
       },
     ]);
     return true;

@@ -59,9 +59,6 @@ class UserTokensDal {
       `DELETE FROM "user_token" WHERE "${index}" = $1 RETURNING *`,
       [value]
     );
-    if (result.rows.length === 0) {
-      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    }
     return true;
   }
 }

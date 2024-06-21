@@ -114,6 +114,19 @@ class UserController {
     }
   }
 
+  static async verifyForgetPasswordCode(req, res, next) {
+    try {
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await UserService.verifyForgetPasswordCode(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   static async resetPassword(req, res, next) {
     try {
       const result = await UserService.resetPassword(req.body);
