@@ -194,7 +194,12 @@
                   "type": "string"
                 },
                 "result": {
-                  "type": "boolean"
+                  "type": "object",
+                  "properties": {
+                    "verificationExpiry": {
+                      "type": "integer"
+                    }
+                  }
                 }
               }
             }
@@ -210,12 +215,7 @@
                   "type": "string"
                 },
                 "result": {
-                  "type": "object",
-                  "properties": {
-                    "verificationExpiry": {
-                      "type": "integer"
-                    }
-                  }
+                  "type": "boolean"
                 }
               }
             }
