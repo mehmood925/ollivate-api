@@ -315,7 +315,7 @@ class UserService {
     const maxDurationAllowed = 3 * 60 * 1000;
     if (
       durationSinceExpiry > maxDurationAllowed ||
-      user.email_verification_otp != params.code
+      user.email_verification_otp !== parseInt(params.code, 10)
     ) {
       let errorMessage = ERROR_CODES.AUTH_CODE_INVALID;
       if (durationSinceExpiry > maxDurationAllowed) {
