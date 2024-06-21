@@ -42,19 +42,22 @@ module.exports = {
   RECORD_NOT_FOUND: {
     message: 'Record not found.',
   },
-  ACCOUNT_BLOCKED: {
-    message: 'Your account has been blocked for 1 hour due to multiple wrong attempts to verify your code',
+  AUTH_CODE_INVALID: {
+    message: 'Incorrect code. Please try again.',
   },
-  BLOCKED_ACCOUNT: {
-    message: 'Your account is temporarity blocked',
+  BLOCK_USER: {
+    message: 'User is blocked. Please try again later!',
   },
-  WRONG_CODE: {
-    message: 'Incorrect Code',
+  USER_IS_BLOCKED: {
+    message: 'User blocked due to multiple failed attempts.',
   },
-  CODE_EXPIRED: {
-    message: 'Code Expired',
+  VERIFY_EMAIL: {
+    message: 'Please verify your email first.',
   },
-  CANNOT_RESET: {
-    message: 'Cannot reset password',
+  ALREADY_VERIFIED_EMAIL: {
+    message: 'User already verified. Please sign-in to proceed.',
+  },
+  RESEND_CODE: {
+    message: 'Code Expired. Please resend code.',
   },
 };

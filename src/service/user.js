@@ -7,6 +7,9 @@ const CustomError = require('../utils/error');
 const { emailService } = require('../utils/email');
 const { UserDal, UserTokensDal } = require('../dal/index');
 const RedisCache = require('../utils/cache');
+const CONST_VARS = require('../constant/constant');
+const EmailTemplate = require('../utils/emailTemplate');
+const { generateRandomCode } = require('../utils/randomNumberGeneration');
 const {
   issueToken,
   issueResetPassToken,
@@ -33,7 +36,9 @@ class UserService {
     if (_pass.error) {
       throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
     }
-    await UserDal.create({
+    const verificationCode = generateRandomCode();
+    const verificationExpiry = new Date(Date.now() + 3 * 60 * 1000).getTime();
+    const user = await UserDal.create({
       first_name: params.first_name,
       last_name: params.last_name,
       display_name: params.display_name,
@@ -43,8 +48,8 @@ class UserService {
       position: 'initial',
       last_active_time: new Date(Date.now()).getTime(),
       streak_days: 0,
-      email_verification_otp: null,
-      email_verification_otp_expiry: null,
+      email_verification_otp: verificationCode,
+      email_verification_otp_expiry: verificationExpiry,
       email_verified: false,
       forget_password_otp: null,
       forget_password_otp_expiry: null,
@@ -57,7 +62,20 @@ class UserService {
       created_by: null,
       updated_by: null,
     });
-    return true;
+    RedisCache.set('USER_OTP_ATTEMPTS', user.id, 1);
+    UserService.sendEmailVerificationCode({
+      email: params.email,
+      verificationCode,
+    });
+    return { verificationExpiry };
+  }
+
+  static sendEmailVerificationCode(params) {
+    emailService.sendEmail({
+      email: params.email,
+      subject: CONST_VARS.CONSTANTS.EMAIL_VERIFICATION_SUBJECT,
+      html: EmailTemplate.verificationEmailTemplate(params.verificationCode),
+    });
   }
 
   static async login(params) {
@@ -75,6 +93,9 @@ class UserService {
     if(_isBlocked) {
       await UserTokensDal.deleteByIndex('user_id', _profile.id);
       throw new CustomError(ERROR_CODES.BLOCKED_ACCOUNT);
+    }
+    if (_profile.email_verified === false) {
+      throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     }
     const { accessToken, refreshToken } = generateTokens({
       id: _profile.id,
@@ -362,6 +383,86 @@ class UserService {
       },
     ]);
     return true;
+  }
+
+  static async verifyEmail(params) {
+    const user = await UserDal.getByIndex('email', params.email);
+    if (!user) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    if (user.email_verified === true) {
+      throw new CustomError(ERROR_CODES.ALREADY_VERIFIED_EMAIL);
+    }
+    const blockedUser = await RedisCache.get('BLOCKED_USER', user.id);
+    if (blockedUser) {
+      throw new CustomError(ERROR_CODES.BLOCK_USER);
+    }
+    const otpExpiryTime = user.email_verification_otp_expiry;
+    const currentTime = new Date(Date.now()).getTime();
+    if (currentTime > otpExpiryTime) {
+      throw new CustomError(ERROR_CODES.RESEND_CODE);
+    }
+    if (user.email_verification_otp !== parseInt(params.code, 10)) {
+      throw new CustomError(ERROR_CODES.AUTH_CODE_INVALID);
+    }
+    await RedisCache.del('USER_OTP_ATTEMPTS', user.id);
+    await UserDal.updateById(user.id, [
+      {
+        column: 'email_verified',
+        value: true,
+      },
+    ]);
+    return true;
+  }
+
+  static async resendCode(params) {
+    const user = await UserDal.getByIndex('email', params.email);
+    if (!user) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    if (user.email_verified === true) {
+      throw new CustomError(ERROR_CODES.ALREADY_VERIFIED_EMAIL);
+    }
+    const blockedUser = await RedisCache.get('BLOCKED_USER', user.id);
+    if (blockedUser) {
+      throw new CustomError(ERROR_CODES.BLOCK_USER);
+    }
+
+    await UserService.validateAttempts(user);
+    RedisCache.incrementWithOriginalExpiry('USER_OTP_ATTEMPTS', user.id);
+    const { verificationCode, verificationExpiry } =
+      await UserService.handleUserOtpUpdation(user);
+    UserService.sendEmailVerificationCode({
+      email: params.email,
+      verificationCode,
+    });
+    return { verificationExpiry };
+  }
+
+  static async validateAttempts(user) {
+    const maxFailedAttempts = 3;
+    const attempts = await RedisCache.get('USER_OTP_ATTEMPTS', user.id);
+
+    if (attempts >= maxFailedAttempts) {
+      RedisCache.setWithExpiry('BLOCKED_USER', user.id, true, 60 * 60);
+      throw new CustomError(ERROR_CODES.USER_IS_BLOCKED);
+    }
+  }
+
+  static async handleUserOtpUpdation(user) {
+    const verificationCode = generateRandomCode();
+    const verificationExpiry = new Date(Date.now() + 3 * 60 * 1000).getTime();
+    await UserDal.updateById(user.id, [
+      {
+        column: 'email_verification_otp_expiry',
+        value: verificationExpiry,
+      },
+      {
+        column: 'email_verification_otp',
+        value: verificationCode,
+      },
+    ]);
+    return { verificationCode, verificationExpiry };
   }
 }
 module.exports = { UserService };

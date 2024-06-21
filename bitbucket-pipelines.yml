@@ -1,22 +1,38 @@
-image: node:latest
+image: maven:3.3.9
+
+clone:
+  depth: full
+
+definitions:
+  caches:
+    sonar: ~/.sonar
 
 pipelines:
   branches:
     development:
-      - parallel:
-          - step:
-              name: Deploy to DEV
-              timeout: 2
-              script:
-                - pipe: atlassian/ssh-run:0.2.8
-                  variables:
-                    SSH_USER: 'ubuntu'
-                    SERVER: '$SERVER'
-                    MODE: 'command'
-                    SSH_KEY: $SSH_KEY
-                    COMMAND: |
-                      export DB_HOST=$DB_HOST
-                      export DB_NAME=$DB_NAME
-                      export DB_USER=$DB_USER
-                      export DB_PASS=$DB_PASS
-                      cd /home/ubuntu && ./ollivate-dev-be.sh
+      - step:
+          name: SonarQube analysis
+          caches:
+            - sonar
+          script:
+            - pipe: sonarsource/sonarqube-scan:1.0.0
+              variables:
+                SONAR_HOST_URL: ${SONAR_HOST_URL}
+                SONAR_TOKEN: ${SONAR_TOKEN}
+      - step:
+          name: Deploy to DEV
+          image: node:latest
+          timeout: 2
+          script:
+            - pipe: atlassian/ssh-run:0.2.8
+              variables:
+                SSH_USER: 'ubuntu'
+                SERVER: '$SERVER'
+                MODE: 'command'
+                SSH_KEY: $SSH_KEY
+                COMMAND: |
+                  export DB_HOST=$DB_HOST
+                  export DB_NAME=$DB_NAME
+                  export DB_USER=$DB_USER
+                  export DB_PASS=$DB_PASS
+                  cd /home/ubuntu && ./ollivate-dev-be.sh
