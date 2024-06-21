@@ -362,12 +362,14 @@
           {
             "name": "email",
             "in": "query",
-            "description": "Email of user"
+            "description": "Email of user",
+            "required": true
           },
           {
             "name": "code",
             "in": "query",
-            "description": "Code received in email"
+            "description": "Code received in email",
+            "required": true
           }
         ],
         "responses": {
@@ -414,7 +416,8 @@
           {
             "name": "email",
             "in": "query",
-            "description": "Email of user"
+            "description": "Email of user",
+            "required": true
           }
         ],
         "responses": {
