@@ -140,6 +140,21 @@ class UserController {
       next(error);
     }
   }
+
+  static async resendCode(req, res, next) {
+    try {
+      const result = await UserService.resendCode({
+        email: req.query.email,
+        code: req.query.code,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 module.exports = { UserController };

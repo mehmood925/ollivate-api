@@ -332,5 +332,54 @@ class UserService {
     ]);
     return true;
   }
+
+  static async resendCode(params) {
+    const user = await UserDal.getByIndex('email', params.email);
+    if (!user) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    if (user.email_verified === true) {
+      throw new CustomError(ERROR_CODES.ALREADY_VERIFIED_EMAIL);
+    }
+    const blockedUser = await RedisCache.get('BLOCKED_USER', user.id);
+    if (blockedUser) {
+      throw new CustomError(ERROR_CODES.BLOCK_USER);
+    }
+
+    await UserService.validateAttempts(user);
+    RedisCache.incrementWithOriginalExpiry('USER_OTP_ATTEMPTS', user.id);
+    const { verificationCode, verificationExpiry } = await UserService.handleUserOtpUpdation(user);
+    UserService.sendEmailVerificationCode({
+      email: params.email,
+      verificationCode,
+    });
+    return { verificationExpiry };
+  }
+
+  static async validateAttempts(user) {
+    const maxFailedAttempts = 3;
+    const attempts = await RedisCache.get('USER_OTP_ATTEMPTS', user.id);
+
+    if (attempts >= maxFailedAttempts) {
+      RedisCache.setWithExpiry('BLOCKED_USER', user.id, true, 60 * 60);
+      throw new CustomError(ERROR_CODES.USER_IS_BLOCKED);
+    }
+  }
+
+  static async handleUserOtpUpdation(user) {
+    const verificationCode = generateRandomCode();
+    const verificationExpiry = new Date(Date.now()).getTime();
+    await UserDal.updateById(user.id, [
+      {
+        column: 'email_verification_otp_expiry',
+        value: verificationExpiry,
+      },
+      {
+        column: 'email_verification_otp',
+        value: verificationCode,
+      },
+    ]);
+    return { verificationCode, verificationExpiry };
+  }
 }
 module.exports = { UserService };

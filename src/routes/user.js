@@ -41,4 +41,5 @@ adminRouter.post(
   UserController.resetPassword
 );
 adminRouter.post('/verifyEmail', UserController.verifyEmail);
+adminRouter.post('/resendCode', UserController.resendCode);
 module.exports = adminRouter;
