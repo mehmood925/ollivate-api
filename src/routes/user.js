@@ -15,6 +15,8 @@ adminRouter.post(
   validationMiddleware(userValidations.login),
   UserController.login
 );
+adminRouter.post('/verifyEmail', UserController.verifyEmail);
+adminRouter.post('/resendCode', UserController.resendCode);
 adminRouter.post('/logout', authMiddleware, UserController.logout);
 adminRouter.get('/getProfile', authMiddleware, UserController.getProfile);
 adminRouter.patch(
@@ -23,7 +25,6 @@ adminRouter.patch(
   validationMiddleware(userValidations.updateProfile),
   UserController.updateProfile
 );
-adminRouter.get('/verifyResetPasswordToken', UserController.verifyToken);
 adminRouter.patch(
   '/updatePassword',
   authMiddleware,
@@ -45,6 +46,4 @@ adminRouter.post(
   validationMiddleware(userValidations.resetPassword),
   UserController.resetPassword
 );
-adminRouter.post('/verifyEmail', UserController.verifyEmail);
-adminRouter.post('/resendCode', UserController.resendCode);
 module.exports = adminRouter;

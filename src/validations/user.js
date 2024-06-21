@@ -1,45 +1,147 @@
 const Joi = require('joi');
-const {
-  safeString,
-} = require('./customValidation');
+const { safeString } = require('./customValidation');
 
 module.exports.register = Joi.object({
-  first_name: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
-  last_name: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
-  display_name: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
-  email: Joi.string().max(324).trim().regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)).required(),
-  password: safeString.string().htmlStrip().withoutEquals().trim().min(8).max(16).required(),
+  first_name: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .required(),
+  last_name: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .required(),
+  display_name: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .required(),
+  email: Joi.string()
+    .max(324)
+    .trim()
+    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .required(),
+  password: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(8)
+    .max(16)
+    .required(),
   terms_and_conditions_accepted: Joi.boolean().required(),
-  onboarding_status: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
+  onboarding_status: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .required(),
 });
 
 module.exports.login = Joi.object({
-  email: Joi.string().max(324).trim().regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)).required(),
-  password: safeString.string().htmlStrip().withoutEquals().trim().min(8).max(16).required(),
+  email: Joi.string()
+    .max(324)
+    .trim()
+    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .required(),
+  password: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(8)
+    .max(16)
+    .required(),
 });
 
 module.exports.updatePassword = Joi.object({
-  password: safeString.string().htmlStrip().withoutEquals().trim().min(8).max(16).required(),
-  newPassword: safeString.string().htmlStrip().withoutEquals().trim().min(8).max(16).required(),
+  password: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(8)
+    .max(16)
+    .required(),
+  newPassword: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(8)
+    .max(16)
+    .required(),
 });
 
 module.exports.updateProfile = Joi.object({
-  first_name: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
-  last_name: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
-  display_name: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(80).required(),
+  first_name: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .required(),
+  last_name: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .required(),
+  display_name: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .required(),
   email_notifications: Joi.boolean().required(),
 });
 
 module.exports.forgetPassword = Joi.object({
-  email: Joi.string().max(324).trim().regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)).required(),
+  email: Joi.string()
+    .max(324)
+    .trim()
+    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .required(),
 });
 
 module.exports.verifyForgetPasswordCode = Joi.object({
-  email: Joi.string().max(324).trim().regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)).required(),
-  code: Joi.number().max(9999).required(),
+  email: Joi.string()
+    .max(324)
+    .trim()
+    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .required(),
+  code: Joi.string().max(4).required(),
 });
 
 module.exports.resetPassword = Joi.object({
-  password: safeString.string().htmlStrip().withoutEquals().trim().min(8).max(16).required(),
-  email: Joi.string().max(324).trim().regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)).required(),
+  password: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(8)
+    .max(16)
+    .required(),
+  email: Joi.string()
+    .max(324)
+    .trim()
+    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .required(),
 });

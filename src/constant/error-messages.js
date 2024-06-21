@@ -60,4 +60,13 @@ module.exports = {
   RESEND_CODE: {
     message: 'Code Expired. Please resend code.',
   },
+  WRONG_CODE: {
+    message: 'Incorrect Code',
+  },
+  CODE_EXPIRED: {
+    message: 'Code Expired',
+  },
+  CANNOT_RESET: {
+    message: 'Cannot reset password',
+  },
 };
