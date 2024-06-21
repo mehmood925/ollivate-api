@@ -11,16 +11,6 @@ pipelines:
   branches:
     development:
       - step:
-          name: SonarQube analysis
-          caches:
-            - sonar
-          script:
-            - pipe: sonarsource/sonarqube-scan:1.0.0
-              variables:
-                SONAR_HOST_URL: ${SONAR_HOST_URL}
-                SONAR_TOKEN: ${SONAR_TOKEN}
-                EXTRA_ARGS: "-Dsonar.branch.name=development"
-      - step:
           name: Deploy to DEV
           image: node:latest
           timeout: 2
@@ -39,3 +29,13 @@ pipelines:
                   export SMTP_USERNAME=$SMTP_USERNAME
                   export SMTP_PASSWORD=$SMTP_PASSWORD
                   cd /home/ubuntu && ./ollivate-dev-be.sh
+    main:
+      - step:
+          name: SonarQube analysis
+          caches:
+            - sonar
+          script:
+            - pipe: sonarsource/sonarqube-scan:1.0.0
+              variables:
+                SONAR_HOST_URL: ${SONAR_HOST_URL}
+                SONAR_TOKEN: ${SONAR_TOKEN}
