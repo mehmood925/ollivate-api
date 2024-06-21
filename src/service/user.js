@@ -36,7 +36,7 @@ class UserService {
       throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
     }
     const verificationCode = generateRandomCode();
-    const verificationExpiry = new Date(Date.now()).getTime();
+    const verificationExpiry = new Date(Date.now() + 3 * 60 * 1000).getTime();
     const user = await UserDal.create({
       first_name: params.first_name,
       last_name: params.last_name,
@@ -309,19 +309,12 @@ class UserService {
       throw new CustomError(ERROR_CODES.BLOCK_USER);
     }
     const otpExpiryTime = user.email_verification_otp_expiry;
-    const currentTime = Date.now();
-    const durationSinceExpiry = currentTime - otpExpiryTime;
-
-    const maxDurationAllowed = 3 * 60 * 1000;
-    if (
-      durationSinceExpiry > maxDurationAllowed ||
-      user.email_verification_otp !== parseInt(params.code, 10)
-    ) {
-      let errorMessage = ERROR_CODES.AUTH_CODE_INVALID;
-      if (durationSinceExpiry > maxDurationAllowed) {
-        errorMessage = ERROR_CODES.RESEND_CODE;
-      }
-      throw new CustomError(errorMessage);
+    const currentTime = new Date(Date.now()).getTime();
+    if (currentTime > otpExpiryTime) {
+      throw new CustomError(ERROR_CODES.RESEND_CODE);
+    }
+    if (user.email_verification_otp !== parseInt(params.code, 10)) {
+      throw new CustomError(ERROR_CODES.AUTH_CODE_INVALID);
     }
     await RedisCache.del('USER_OTP_ATTEMPTS', user.id);
     await UserDal.updateById(user.id, [
@@ -348,7 +341,8 @@ class UserService {
 
     await UserService.validateAttempts(user);
     RedisCache.incrementWithOriginalExpiry('USER_OTP_ATTEMPTS', user.id);
-    const { verificationCode, verificationExpiry } = await UserService.handleUserOtpUpdation(user);
+    const { verificationCode, verificationExpiry } =
+      await UserService.handleUserOtpUpdation(user);
     UserService.sendEmailVerificationCode({
       email: params.email,
       verificationCode,
@@ -368,7 +362,7 @@ class UserService {
 
   static async handleUserOtpUpdation(user) {
     const verificationCode = generateRandomCode();
-    const verificationExpiry = new Date(Date.now()).getTime();
+    const verificationExpiry = new Date(Date.now() + 3 * 60 * 1000).getTime();
     await UserDal.updateById(user.id, [
       {
         column: 'email_verification_otp_expiry',
