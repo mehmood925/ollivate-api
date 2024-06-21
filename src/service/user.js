@@ -266,7 +266,6 @@ class UserService {
       await UserTokensDal.deleteByIndex('user_id', _profile.id);
       throw new CustomError(ERROR_CODES.ACCOUNT_BLOCKED);
     }
-    console.log({_currentCounter})
     const _code = 1234;
     //const _code = generateRandomCode();
     const _currentTime = new Date(Date.now()).getTime();
