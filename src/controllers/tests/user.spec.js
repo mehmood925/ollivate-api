@@ -1,4 +1,7 @@
 / eslint-disable max-len /;
+jest.mock('../../utils/cache');
+require('../../__mocks__/utils/cache');
+
 const { UserController } = require('../user');
 const { UserService } = require('../../service/user');
 
