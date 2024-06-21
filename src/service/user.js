@@ -389,6 +389,10 @@ class UserService {
           newRefreshToken,
           CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60
         );
+        await UserTokensDal.create({
+          user_id: user.id,
+          token: accessToken,
+        });
         return { accessToken, refreshToken: newRefreshToken };
       }
     );
