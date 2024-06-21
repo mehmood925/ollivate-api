@@ -5,9 +5,6 @@ const redisHost = process.env.REDIS_HOST;
 // const redisUsername = process.env.REDIS_USERNAME;
 const redisPassword = process.env.REDIS_PASSWORD;
 const redisPort = process.env.REDIS_PORT;
-console.log({ redisHost });
-console.log({ redisPassword });
-console.log({ redisPort });
 
 console.log(`> Redis Host: ${redisHost}`);
 //const connectionString = `redis://${redisUsername}:${redisPassword}@${redisHost}:${redisPort}`;

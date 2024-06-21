@@ -160,7 +160,6 @@ class UserController {
   static async redis(req, res, next) {
     try {
       const result = await UserService.redis();
-      console.log({result})
       return responseHandler({
         response: res,
         result,
