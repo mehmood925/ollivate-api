@@ -23,19 +23,24 @@ const { CONSTANTS } = require('../constant/constant');
 
 class UserService {
   static async register(params) {
+    console.log("SIGN UP")
     const _existingProfile = await UserDal.getByIndex('email', params.email);
     if (_existingProfile) {
+      console.log("exists already")
       throw new CustomError(ERROR_CODES.USER_ALREADY_EXISTS);
     }
     const _pass = passCom(_complexityOptions).validate(params.password); // password validation
     if (_pass.error) {
       throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
     }
+    console.log("password passed")
     const verificationCode = generateRandomCode();
+    console.log("verification code generated ", verificationCode)
     const verificationExpiry = new Date(
       Date.now() +
         CONSTANTS.EMAIL_CONFIRMATION_CODE_EXPIRY_TIME_IN_SECONDS * 1000
     ).getTime();
+    console.log("verification expiry ", verificationExpiry)
     const user = await UserDal.create({
       first_name: params.first_name,
       last_name: params.last_name,
@@ -60,44 +65,58 @@ class UserService {
       created_by: null,
       updated_by: null,
     });
+    console.log({user})
+    console.log("user created")
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
+    console.log("USER_EMAIL_OTP_ATTEMPTS record created")
     UserService.sendEmailVerificationCode({
       email: params.email,
       verificationCode,
     });
+    console.log("email sent")
     return { verificationExpiry };
   }
 
   static async login(params) {
+    console.log("LOGIN")
     const user = await UserDal.getByIndex('email', params.email);
     if (!user) {
+      console.log("not found")
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
     if (!(await bcrypt.compare(params.password, user.password))) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
+    console.log("user found")
     const _isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, user.id);
+    console.log(_isBlocked)
+    console.log("redis record fetched")
     if (_isBlocked) {
+      console.log("user is blocked")
       throw new CustomError(ERROR_CODES.BLOCK_USER);
     }
     if (!user.email_verified) {
+      console.log("user is not verified")
       throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     }
+    console.log("user is verified")
     const { accessToken, refreshToken } = generateTokens({
       id: user.id,
       email: user.email,
     });
+    console.log("tokens generated")
     await UserTokensDal.create({
       user_id: user.id,
       token: accessToken,
     });
+    console.log("sign in token inserted")
     RedisCache.setWithExpiry(
       CONSTANTS.USER_REFRESH_TOKENS,
       user.id,
       refreshToken,
       CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS
     );
-
+    console.log("refresh token inserted in redis")
     return { accessToken, refreshToken };
   }
 
