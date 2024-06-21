@@ -156,6 +156,18 @@ class UserController {
       next(error);
     }
   }
+
+  static async redis(req, res, next) {
+    try {
+      const result = await UserService.redis();
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 module.exports = { UserController };

@@ -450,5 +450,10 @@ class UserService {
       html: EmailTemplate.forgetPasswordEmailTemplate(params.verificationCode),
     });
   }
+
+  static async redis() {
+    const response = await RedisCache.ping();
+    return response;
+  }
 }
 module.exports = { UserService };

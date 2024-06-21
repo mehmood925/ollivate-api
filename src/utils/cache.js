@@ -1,29 +1,20 @@
 // Redis Utils
 require('dotenv').config();
 const cacheClient = require('async-redis');
-
 const redisHost = process.env.REDIS_HOST;
-const redisUsername = process.env.REDIS_USERNAME;
+// const redisUsername = process.env.REDIS_USERNAME;
 const redisPassword = process.env.REDIS_PASSWORD;
 const redisPort = process.env.REDIS_PORT;
 
-// console.log(`> Redis Host: ${redisHost}`);
+console.log(`> Redis Host: ${redisHost}`);
 //const connectionString = `redis://${redisUsername}:${redisPassword}@${redisHost}:${redisPort}`;
 
-let client;
-// if (redisUsername && redisPassword) {
-//   console.log('* Using username and password to connect to redis...');
-//   client = cacheClient.createClient({
-//     url: connectionString,
-//     tls: {},
-//   });
-// } else {
-  console.log('* Using only host and port to connect to redis...');
-  client = cacheClient.createClient({
-    // host: redisHost,
-    // port: redisPort,
-  });
-//}
+console.log('* Using only host and port to connect to redis...');
+const client = cacheClient.createClient({
+  host: redisHost,
+  port: redisPort,
+  password: redisPassword,
+});
 
 client.on('error', (err) => {
   console.log(`Redis Error : ${err}`);
@@ -174,8 +165,7 @@ class RedisCache {
 
   static async ping() {
     const pingResult = await client.ping();
-
-    return pingResult === 'PONG';
+    return pingResult;
   }
 }
 module.exports = RedisCache;
