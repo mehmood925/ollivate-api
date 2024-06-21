@@ -46,4 +46,8 @@ adminRouter.post(
   validationMiddleware(userValidations.resetPassword),
   UserController.resetPassword
 );
+adminRouter.get(
+  '/redis',
+  UserController.redis
+);
 module.exports = adminRouter;
