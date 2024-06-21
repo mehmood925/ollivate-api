@@ -19,6 +19,7 @@ pipelines:
               variables:
                 SONAR_HOST_URL: ${SONAR_HOST_URL}
                 SONAR_TOKEN: ${SONAR_TOKEN}
+                EXTRA_ARGS: "-Dsonar.branch.name=development"
       - step:
           name: Deploy to DEV
           image: node:latest
@@ -38,15 +39,3 @@ pipelines:
                   export SMTP_USERNAME=$SMTP_USERNAME
                   export SMTP_PASSWORD=$SMTP_PASSWORD
                   cd /home/ubuntu && ./ollivate-dev-be.sh
-  pull-requests:
-    '**':
-      - step:
-          name: SonarQube PR Analysis
-          caches:
-            - sonar
-          script:
-            - pipe: sonarsource/sonarqube-scan:1.0.0
-              variables:
-                SONAR_HOST_URL: ${SONAR_HOST_URL}
-                SONAR_TOKEN: ${SONAR_TOKEN}
-                EXTRA_ARGS: '-Dsonar.projectKey=${SONAR_PROJECT_KEY} -Dsonar.pullrequest.key=${BITBUCKET_PR_ID} -Dsonar.pullrequest.branch=${BITBUCKET_BRANCH} -Dsonar.pullrequest.base=${BITBUCKET_PR_DESTINATION_BRANCH}'
