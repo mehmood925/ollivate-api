@@ -4,6 +4,7 @@ module.exports = {
     FORGET_EMAIL_SUBJECT: 'Password Reset Link',
     FORGET_EMAIL_BODY: `PLEASE use this link to reset your account password`,
     EMAIL_VERIFICATION_SUBJECT: `Please Verify Your Email`,
+    FORGET_PASSWORD_SUBJECT: `Reset Your Password`,
     EMAIL_CONFIRMATION_CODE_EXPIRY_TIME_IN_SECONDS: 180,
     USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS: 300,
     FORGET_PASSWORD_CODE_EXPIRY_IN_SECONDS: 180,

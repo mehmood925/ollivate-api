@@ -285,15 +285,10 @@ class UserService {
       _profile.id,
       ++_counter
     );
-    // const response = await emailService.sendEmail({
-    //   email: params.email,
-    //   subject: CONST_VARS.CONSTANTS.FORGET_EMAIL_SUBJECT,
-    //   body: CONST_VARS.CONSTANTS.FORGET_EMAIL_BODY+_token,
-    // });
-    // if (response === "ok") return true;
-    // else return response;
-
-    // const response = await UserDal.forgetPassword(params);
+    UserService.sendForgetPasswordCode({
+      email: params.email,
+      _code,
+    });
     return true;
   }
 
@@ -338,15 +333,6 @@ class UserService {
       },
     ]);
     RedisCache.del(CONSTANTS.FORGET_PASSWORD_CODE_TRIES, _profile.id);
-    // const response = await emailService.sendEmail({
-    //   email: params.email,
-    //   subject: CONST_VARS.CONSTANTS.FORGET_EMAIL_SUBJECT,
-    //   body: CONST_VARS.CONSTANTS.FORGET_EMAIL_BODY+_token,
-    // });
-    // if (response === "ok") return true;
-    // else return response;
-
-    // const response = await UserDal.forgetPassword(params);
     return true;
   }
 
@@ -450,6 +436,14 @@ class UserService {
       email: params.email,
       subject: CONST_VARS.CONSTANTS.EMAIL_VERIFICATION_SUBJECT,
       html: EmailTemplate.verificationEmailTemplate(params.verificationCode),
+    });
+  }
+
+  static sendForgetPasswordCode(params) {
+    emailService.sendEmail({
+      email: params.email,
+      subject: CONST_VARS.CONSTANTS.FORGET_PASSWORD_SUBJECT,
+      html: EmailTemplate.forgetPasswordEmailTemplate(params.verificationCode),
     });
   }
 }
