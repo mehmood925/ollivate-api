@@ -5,7 +5,7 @@ const validationMiddleware = require('../middleware/validation');
 const refreshTokenValidations = require('../validations/refreshToken');
 
 refreshTokenRouter.post(
-  '/refresh-token',
+  '/refreshToken',
   validationMiddleware(refreshTokenValidations.refreshToken),
   UserController.refreshToken
 );

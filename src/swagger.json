@@ -116,9 +116,116 @@
         }
       }
     },
+    "/api/v1/user/verifyEmail": {
+      "post": {
+        "operationId": "user-email-verification",
+        "tags": ["User Profile"],
+        "parameters": [
+          {
+            "name": "email",
+            "in": "query",
+            "description": "Email of user",
+            "required": true
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "description": "Code received in email",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "400": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/resendCode": {
+      "post": {
+        "operationId": "user-resend-email-verification-code",
+        "tags": ["User Profile"],
+        "parameters": [
+          {
+            "name": "email",
+            "in": "query",
+            "description": "Email of user",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "object",
+                  "properties": {
+                    "verificationExpiry": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/user/logout": {
       "post": {
-        "operationId": "user-login",
+        "operationId": "user-logout",
         "tags": ["User Profile"],
         "parameters": [
           {
@@ -150,7 +257,7 @@
         }
       }
     },
-    "/api/v1/refresh-token": {
+    "/api/v1/refreshToken": {
       "post": {
         "operationId": "user-token-refresh",
         "tags": ["User Profile"],
@@ -354,22 +461,22 @@
         }
       }
     },
-    "/api/v1/user/verifyEmail": {
+    "/api/v1/user/forgetPassword": {
       "post": {
-        "operationId": "user-email-verification",
+        "operationId": "user-forget-password",
         "tags": ["User Profile"],
         "parameters": [
           {
-            "name": "email",
-            "in": "query",
-            "description": "Email of user",
-            "required": true
-          },
-          {
-            "name": "code",
-            "in": "query",
-            "description": "Code received in email",
-            "required": true
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string"
+                }
+              }
+            }
           }
         ],
         "responses": {
@@ -384,23 +491,7 @@
                   "type": "string"
                 },
                 "result": {
-                  "type": "boolean"
-                }
-              }
-            }
-          },
-          "400": {
-            "schema": {
-              "type": "object",
-              "properties": {
-                "code": {
-                  "type": "integer"
-                },
-                "message": {
                   "type": "string"
-                },
-                "result": {
-                  "type": "boolean"
                 }
               }
             }
@@ -408,16 +499,25 @@
         }
       }
     },
-    "/api/v1/user/resendCode": {
+    "/api/v1/user/verifyForgetPasswordCode": {
       "post": {
-        "operationId": "resend-email-verification-code",
+        "operationId": "user-verify-forget-password-code",
         "tags": ["User Profile"],
         "parameters": [
           {
-            "name": "email",
-            "in": "query",
-            "description": "Email of user",
-            "required": true
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
           }
         ],
         "responses": {
@@ -432,12 +532,37 @@
                   "type": "string"
                 },
                 "result": {
-                  "type": "boolean"
+                  "type": "string"
                 }
               }
             }
-          },
-          "400": {
+          }
+        }
+      }
+    },
+    "/api/v1/user/resetPassword": {
+      "post": {
+        "operationId": "user-reset-password",
+        "tags": ["User Profile"],
+        "parameters": [
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "password": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
             "schema": {
               "type": "object",
               "properties": {
@@ -448,12 +573,7 @@
                   "type": "string"
                 },
                 "result": {
-                  "type": "object",
-                  "properties": {
-                    "verificationExpiry": {
-                      "type": "integer"
-                    }
-                  }
+                  "type": "string"
                 }
               }
             }
