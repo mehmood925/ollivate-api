@@ -28,7 +28,7 @@ pipelines:
                   export DB_PASS=$DB_PASS
                   export SMTP_USERNAME=$SMTP_USERNAME
                   export SMTP_PASSWORD=$SMTP_PASSWORD
-                  export REDIS_PASSWORD=$REDIS_PASSWORD
+#                  export REDIS_PASSWORD=$REDIS_PASSWORD
                   cd /home/ubuntu && ./ollivate-dev-be.sh
     main:
       - step:
