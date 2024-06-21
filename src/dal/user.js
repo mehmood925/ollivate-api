@@ -33,6 +33,9 @@ class UserDal {
   static async updateById(id, array) {
     let columns = '';
     array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value},`;
+      else
       columns += `"${element.column}" = '${element.value}',`;
     });
     columns += `"updated_at" = '${DateTime.now().toFormat(

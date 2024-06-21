@@ -42,4 +42,19 @@ module.exports = {
   RECORD_NOT_FOUND: {
     message: 'Record not found.',
   },
+  ACCOUNT_BLOCKED: {
+    message: 'Your account has been blocked for 1 hour due to multiple wrong attempts to verify your code',
+  },
+  BLOCKED_ACCOUNT: {
+    message: 'Your account is temporarity blocked',
+  },
+  WRONG_CODE: {
+    message: 'Incorrect Code',
+  },
+  CODE_EXPIRED: {
+    message: 'Code Expired',
+  },
+  CANNOT_RESET: {
+    message: 'Cannot reset password',
+  },
 };

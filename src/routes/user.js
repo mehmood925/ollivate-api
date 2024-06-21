@@ -40,6 +40,11 @@ adminRouter.post(
   UserController.forgetPassword
 );
 adminRouter.post(
+  '/verifyForgetPasswordCode',
+  validationMiddleware(userValidations.verifyForgetPasswordCode),
+  UserController.verifyForgetPasswordCode
+);
+adminRouter.post(
   '/resetPassword',
   validationMiddleware(userValidations.resetPassword),
   UserController.resetPassword

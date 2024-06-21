@@ -34,7 +34,12 @@ module.exports.forgetPassword = Joi.object({
   email: Joi.string().max(324).trim().regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)).required(),
 });
 
+module.exports.verifyForgetPasswordCode = Joi.object({
+  email: Joi.string().max(324).trim().regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)).required(),
+  code: Joi.number().max(9999).required(),
+});
+
 module.exports.resetPassword = Joi.object({
   password: safeString.string().htmlStrip().withoutEquals().trim().min(8).max(16).required(),
-  token: Joi.string().required(),
+  email: Joi.string().max(324).trim().regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/)).required(),
 });
