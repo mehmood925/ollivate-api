@@ -78,7 +78,6 @@ class UserService {
     }
     const _isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, user.id);
     if (_isBlocked) {
-      //  await UserTokensDal.deleteByIndex('user_id', user.id);
       throw new CustomError(ERROR_CODES.BLOCK_USER);
     }
     if (!user.email_verified) {
@@ -144,7 +143,10 @@ class UserService {
     if (blockedUser) {
       throw new CustomError(ERROR_CODES.BLOCK_USER);
     }
-
+    const currentTime = new Date(Date.now()).getTime();
+    if (currentTime < user.email_verification_otp_expiry) {
+      throw new CustomError(ERROR_CODES.CANNOT_RESEND_CODE);
+    }
     await UserService.validateAttempts(user);
     RedisCache.incrementWithOriginalExpiry(
       CONSTANTS.USER_EMAIL_OTP_ATTEMPTS,
@@ -243,7 +245,6 @@ class UserService {
       _profile.id
     );
     if (_isBlocked) {
-      // await UserTokensDal.deleteByIndex('user_id', _profile.id);
       throw new CustomError(ERROR_CODES.BLOCK_USER);
     }
 
@@ -302,7 +303,6 @@ class UserService {
       _profile.id
     );
     if (_isBlocked) {
-      // await UserTokensDal.deleteByIndex('user_id', _profile.id);
       throw new CustomError(ERROR_CODES.USER_IS_BLOCKED);
     }
     if (_profile.forget_password_otp !== params.code) {

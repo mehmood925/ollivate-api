@@ -69,4 +69,7 @@ module.exports = {
   CANNOT_RESET: {
     message: 'Cannot reset password',
   },
+  CANNOT_RESEND_CODE: {
+    message: 'OTP not expired. Please wait before requesting a new code.',
+  },
 };
