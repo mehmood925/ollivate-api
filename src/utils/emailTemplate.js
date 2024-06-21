@@ -1,0 +1,10 @@
+class EmailTemplate {
+  static verificationEmailTemplate = (code) => `
+    <p>Hello,</p>
+    <p>Please use the below mentioned code to verify your email:</p>
+    <p>${code}</p>
+    <p>We look forward to having you on board!</p>
+  `;
+}
+
+module.exports = EmailTemplate;
