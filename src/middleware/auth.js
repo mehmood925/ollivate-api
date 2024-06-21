@@ -48,33 +48,6 @@ const generateTokens = (payload) => {
   return { accessToken, refreshToken };
 };
 
-const issueToken = (payload) => {
-  return jwt.sign(payload, process.env.JWT_SECRET, {
-    expiresIn: `${process.env.JWT_EXPIRATION}h`,
-  });
-};
-
-// const issueResetPassToken = (payload) => {
-//   return jwt.sign(payload, process.env.RESET_PASSWORD_TOKEN_SECRET_KEY, {
-//     expiresIn: `${process.env.RESET_PASSWORD_TOKEN_EXPIRY_MIN}m`,
-//   });
-// };
-
-// const validatePasswordToken = (token) => {
-//   if (!token) {
-//     return 404;
-//   }
-//   try {
-//     const _decoded = jwt.verify(
-//       token,
-//       process.env.RESET_PASSWORD_TOKEN_SECRET_KEY
-//     );
-//     return _decoded;
-//   } catch (err) {
-//     return 404;
-//   }
-// };
-
 const verify = async (token, done) => {
   jwt.verify(token, process.env.JWT_SECRET, {}, async (err, decoded) => {
     if (err) {
@@ -87,8 +60,11 @@ const verify = async (token, done) => {
           return done(ERROR_CODES.AUTH_TOKEN_INVALID);
       }
     } else {
-      const userTokens = await UserTokensDal.getAllByIndex('user_id', decoded.id);
-      const tokenExists = userTokens.some(item => item.token === token);
+      const userTokens = await UserTokensDal.getAllByIndex(
+        'user_id',
+        decoded.id
+      );
+      const tokenExists = userTokens.some((item) => item.token === token);
       if (!tokenExists) return done(ERROR_CODES.AUTH_TOKEN_INVALID);
       const user = await UserDal.getByIndex('id', decoded.id);
       if (!user) return done(ERROR_CODES.AUTH_TOKEN_INVALID);
@@ -101,8 +77,5 @@ const verify = async (token, done) => {
 
 module.exports = {
   authMiddleware,
-  issueToken,
   generateTokens,
-  // issueResetPassToken,
-  // validatePasswordToken,
 };

@@ -5,6 +5,11 @@ class EmailTemplate {
     <p>${code}</p>
     <p>We look forward to having you on board!</p>
   `;
+  static forgetPasswordEmailTemplate = (code) => `
+    <p>Hello,</p>
+    <p>Please use the below mentioned code to verify reset your password:</p>
+    <p>${code}</p>
+  `;
 }
 
 module.exports = EmailTemplate;

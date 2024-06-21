@@ -13,9 +13,9 @@ class UserController {
     }
   }
 
-  static async refreshToken(req, res, next) {
+  static async login(req, res, next) {
     try {
-      const result = await UserService.refreshToken(req.body);
+      const result = await UserService.login(req.body);
       return responseHandler({
         response: res,
         result,
@@ -25,9 +25,27 @@ class UserController {
     }
   }
 
-  static async login(req, res, next) {
+  static async verifyEmail(req, res, next) {
     try {
-      const result = await UserService.login(req.body);
+      const result = await UserService.verifyEmail({
+        email: req.query.email,
+        code: req.query.code,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async resendCode(req, res, next) {
+    try {
+      const result = await UserService.resendCode({
+        email: req.query.email,
+        code: req.query.code,
+      });
       return responseHandler({
         response: res,
         result,
@@ -63,9 +81,10 @@ class UserController {
     }
   }
 
-  static async verifyToken(req, res, next) {
+  static async updateProfile(req, res, next) {
     try {
-      const result = await UserService.verifyToken({ token: req.query.token });
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await UserService.updateProfile(req.body);
       return responseHandler({
         response: res,
         result,
@@ -79,19 +98,6 @@ class UserController {
     try {
       req.body.loggedUser = req.headers.loggedUser;
       const result = await UserService.updatePassword(req.body);
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  static async updateProfile(req, res, next) {
-    try {
-      req.body.loggedUser = req.headers.loggedUser;
-      const result = await UserService.updateProfile(req.body);
       return responseHandler({
         response: res,
         result,
@@ -139,27 +145,9 @@ class UserController {
     }
   }
 
-  static async verifyEmail(req, res, next) {
+  static async refreshToken(req, res, next) {
     try {
-      const result = await UserService.verifyEmail({
-        email: req.query.email,
-        code: req.query.code,
-      });
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      next(error);
-    }
-  }
-
-  static async resendCode(req, res, next) {
-    try {
-      const result = await UserService.resendCode({
-        email: req.query.email,
-        code: req.query.code,
-      });
+      const result = await UserService.refreshToken(req.body);
       return responseHandler({
         response: res,
         result,
