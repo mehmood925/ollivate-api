@@ -28,6 +28,9 @@ pipelines:
                   export DB_PASS=$DB_PASS
                   export SMTP_USERNAME=$SMTP_USERNAME
                   export SMTP_PASSWORD=$SMTP_PASSWORD
+                  export SMTP_HOST=$SMTP_HOST
+                  export SENDER_EMAIL=$SENDER_EMAIL
+                  export SMTP_PORT=$SMTP_PORT
                   cd /home/ubuntu && ./ollivate-dev-be.sh
     main:
       - step:
