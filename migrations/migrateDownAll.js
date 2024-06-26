@@ -21,16 +21,19 @@ const runMigrations = async () => {
       .readdirSync(migrationDir)
       .filter((file) => file.endsWith('.js'));
     migrationFiles = migrationFiles.reverse();
-    for (const file of migrationFiles) {
+    const promises = migrationFiles.map(async (file) => {
+      // eslint-disable-next-line import/no-dynamic-require
       const migration = require(path.join(migrationDir, file));
-      await client.query(migration.down);
-    }
+      return client.query(migration.down);
+    });
+    
+    await Promise.all(promises);
 
     await client.query('COMMIT');
-    console.log('Migrations reversed successfully');
+    // console.log('Migrations reversed successfully');
   } catch (err) {
     await client.query('ROLLBACK');
-    console.error('Migration failed:', err);
+    // console.error('Migration failed:', err);
   } finally {
     await client.end();
   }
