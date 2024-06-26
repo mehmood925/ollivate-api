@@ -29,7 +29,7 @@ module.exports.register = Joi.object({
   email: Joi.string()
     .max(324)
     .trim()
-    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
     .required(),
   password: safeString
     .string()
@@ -54,7 +54,7 @@ module.exports.login = Joi.object({
   email: Joi.string()
     .max(324)
     .trim()
-    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
     .required(),
   password: safeString
     .string()
@@ -117,7 +117,7 @@ module.exports.forgetPassword = Joi.object({
   email: Joi.string()
     .max(324)
     .trim()
-    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
     .required(),
 });
 
@@ -125,7 +125,7 @@ module.exports.verifyForgetPasswordCode = Joi.object({
   email: Joi.string()
     .max(324)
     .trim()
-    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
     .required(),
   code: Joi.string().max(4).required(),
 });
@@ -142,6 +142,6 @@ module.exports.resetPassword = Joi.object({
   email: Joi.string()
     .max(324)
     .trim()
-    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
     .required(),
 });
