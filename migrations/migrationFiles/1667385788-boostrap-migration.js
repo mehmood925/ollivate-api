@@ -57,7 +57,7 @@ module.exports = {
       "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
       "question_type" VARCHAR(25) NOT NULL,
       "statement" VARCHAR(500) NOT NULL,
-      "xp_linked" VARCHAR(5) NOT NULL,
+      "xp_linked" INTEGER NOT NULL,
       "image_url" VARCHAR(255),
       "status" VARCHAR(8) NOT NULL,
       "hint" VARCHAR(2500),

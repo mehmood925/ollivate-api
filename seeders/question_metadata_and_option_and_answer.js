@@ -99,7 +99,7 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (client) => {
           question_id: matchedQuestion.id,
           question_type: matchedQuestion.format,
           statement: jsonQuestion.question,
-          xp_linked: '20xp',
+          xp_linked: 20,
           image_url: null,
           status: 'active',
           hint: jsonQuestion.correct_answer_explanation,
