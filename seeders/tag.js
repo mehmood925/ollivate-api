@@ -201,7 +201,7 @@ const seedTag = async (client) => {
             await previousLevelPromise;
 
             const actualLevelIndex = levelIndex + 1;
-            const levelTitle = `Level ${actualLevelIndex} for ${value.topic}`;
+            const levelTitle = `Level ${actualLevelIndex}`;
             const levelTagSearchIndex = `${value.tagSearchIndex}-level${actualLevelIndex}`;
             const levelId = await insertTag(
               client,
@@ -220,7 +220,7 @@ const seedTag = async (client) => {
                 await previousLessonPromise;
 
                 const actualLessonIndex = lessonIndex + 1;
-                const lessonTitle = `${value.topic} - Lesson ${actualLessonIndex} for Level ${actualLevelIndex}`;
+                const lessonTitle = `Lesson ${actualLessonIndex}`;
                 const lessonTagSearchIndex = `${value.tagSearchIndex}-level${actualLevelIndex}-lesson${actualLessonIndex}`;
                 const lessonId = await insertTag(
                   client,
