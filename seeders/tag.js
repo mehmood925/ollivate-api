@@ -108,14 +108,18 @@ const seedTag = async (client) => {
   // Process questions to count them by topic and initialize counts for domain, category, and levels
   questions.forEach((question) => {
     question.topic_ids.forEach((topicId) => {
-      const topicData = topicsData[topicId];
+      let modifiedTopicId = topicId;
+      if (topicId.length > 5) {
+        modifiedTopicId = topicId.slice(0, -2);
+      }
+      const topicData = topicsData[modifiedTopicId];
       if (!topicData) return;
 
       // Count topics
-      if (!questionCounts.topic[topicId]) {
-        questionCounts.topic[topicId] = 0;
+      if (!questionCounts.topic[modifiedTopicId]) {
+        questionCounts.topic[modifiedTopicId] = 0;
       }
-      questionCounts.topic[topicId] += 1;
+      questionCounts.topic[modifiedTopicId] += 1;
 
       // Count domains
       if (!questionCounts.domain[topicData.domain]) {
@@ -255,7 +259,11 @@ const seedTag = async (client) => {
   })().catch();
 
   const questionInserts = questions.flatMap(async (question, index) => {
-    const topicId = question.topic_ids[0];
+    const rawTopicId = question.topic_ids[0];
+    let topicId = rawTopicId;
+    if (rawTopicId.length > 5) {
+      topicId = rawTopicId.slice(0, -2);
+    }
     const topicData = topicsData[topicId];
     if (!topicData) return [];
 
