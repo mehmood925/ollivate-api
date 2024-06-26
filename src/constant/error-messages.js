@@ -3,7 +3,7 @@ module.exports = {
     message: 'Sample Message',
   },
   AUTH_TOKEN_EXPIRED: {
-    message: 'Auth Token Expired',
+    message: 'Auth Token Expired or Invalid',
   },
   RESET_PASS_LINK_EXPIRED: {
     message: 'Reset password link Expired',
@@ -71,5 +71,8 @@ module.exports = {
   },
   CANNOT_RESEND_CODE: {
     message: 'OTP not expired. Please wait before requesting a new code.',
+  },
+  ERROR_SEEDING_DATA: {
+    message: 'Error in seeding',
   },
 };
