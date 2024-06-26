@@ -38,29 +38,65 @@ module.exports = {
 
     CREATE TABLE IF NOT EXISTS "tag" (
       "id" SERIAL PRIMARY KEY,
-      "title" VARCHAR(255) NOT NULL,
-      "tag_search_index" VARCHAR(255) NOT NULL,
+      "title" VARCHAR(500) NOT NULL,
+      "tag_search_index" VARCHAR(500) NOT NULL,
       "type" VARCHAR(50) NOT NULL,
       "parent_id" INTEGER REFERENCES tag(id),
       "total_no_of_questions" INTEGER,
-      "format" VARCHAR(255),
-      "status" VARCHAR(255) NOT NULL,
+      "format" VARCHAR(15),
+      "status" VARCHAR(7) NOT NULL,
       "icon" VARCHAR(255),
       "created_by" INTEGER,
       "updated_by" INTEGER,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
-  );
+    );
+
+    CREATE TABLE IF NOT EXISTS "question_metadata" (
+      "id" SERIAL PRIMARY KEY,
+      "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
+      "question_type" VARCHAR(25) NOT NULL,
+      "statement" VARCHAR(500) NOT NULL,
+      "xp_linked" VARCHAR(5) NOT NULL,
+      "image_url" VARCHAR(255),
+      "status" VARCHAR(8) NOT NULL,
+      "hint" VARCHAR(2500),
+      "rational" VARCHAR(2500),
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS "question_option" (
+      "id" SERIAL PRIMARY KEY,
+      "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
+      "question_type" VARCHAR(25) NOT NULL,
+      "option" VARCHAR(500) NOT NULL,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS "question_answer" (
+      "id" SERIAL PRIMARY KEY,
+      "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
+      "question_type" VARCHAR(25) NOT NULL,
+      "option_id" INTEGER NOT NULL REFERENCES "question_option"(id),
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
     
     CREATE INDEX IF NOT EXISTS user_email ON "user"("email");
     CREATE INDEX IF NOT EXISTS user_token_user_id ON user_token("user_id");
     CREATE INDEX IF NOT EXISTS tag_title ON tag("title");
     CREATE INDEX IF NOT EXISTS tag_search_index ON tag("tag_search_index");
     CREATE INDEX IF NOT EXISTS tag_type ON tag("type");
+    CREATE INDEX IF NOT EXISTS question_type ON question_metadata("question_type");
     `,
   down: `
+    DROP TABLE IF EXISTS "question_answer";
+    DROP TABLE IF EXISTS "question_option";
+    DROP TABLE IF EXISTS "question_metadata";
+    DROP TABLE IF EXISTS "tag";
     DROP TABLE IF EXISTS "user_token";
     DROP TABLE IF EXISTS "user";
-    DROP TABLE IF EXISTS "tag";
     `,
 };
