@@ -307,7 +307,7 @@ class UserService {
     );
     UserService.sendForgetPasswordCode({
       email: params.email,
-      _code,
+      verificationCode: _code,
     });
     return true;
   }
