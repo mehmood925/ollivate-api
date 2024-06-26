@@ -1,5 +1,6 @@
 const { UserService } = require('../service/user');
 const { responseHandler } = require('../utils/response');
+
 class UserController {
   static async register(req, res, next) {
     try {
@@ -9,7 +10,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -21,7 +22,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -36,7 +37,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -51,7 +52,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -65,7 +66,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -77,7 +78,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -90,7 +91,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -103,7 +104,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -116,7 +117,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -129,7 +130,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -141,7 +142,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -153,7 +154,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -165,7 +166,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 }
