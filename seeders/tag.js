@@ -40,16 +40,6 @@ const calculateLessonsAndLevels = (totalQuestions) => {
   return { numLessons, numLevels };
 };
 
-// calculate lesson index
-const calculateLessonIndex = (questionIndex) =>
-  Math.floor((questionIndex - 1) / 8) + 1;
-
-// calculate level index
-const calculateLevelIndex = (lessonIndex) => {
-  const levelIndex = Math.floor((lessonIndex - 1) / 3) + 1;
-  return levelIndex;
-};
-
 // insertion function
 const seedTag = async (client) => {
   // Paths to JSON files
@@ -197,6 +187,8 @@ const seedTag = async (client) => {
 
         // Insert levels and lessons dynamically
         let currentLessonIndex = 1;
+        let currentQuestionIndex = 0;
+        const questionCounter = { lesson: {} };
 
         await Array.from({ length: numLevels }).reduce(
           async (previousLevelPromise, _, levelIndex) => {
@@ -246,6 +238,41 @@ const seedTag = async (client) => {
                   lessonId,
                 );
 
+                const lessonKey = `${key}-level${actualLevelIndex}-lesson${actualLessonIndex}`;
+                if (!questionCounter.lesson[lessonKey]) {
+                  questionCounter.lesson[lessonKey] = 0;
+                }
+
+                const questionInsertPromises = [];
+                while (
+                  currentQuestionIndex < totalQuestions &&
+                  questionCounter.lesson[lessonKey] < 8
+                ) {
+                  const question = questions[currentQuestionIndex];
+                  const rawTopicId = question.topic_ids[0];
+                  let topicIdForQuestion = rawTopicId;
+                  if (rawTopicId.length > 5) {
+                    topicIdForQuestion = rawTopicId.slice(0, -2);
+                  }
+
+                  const topicData = topicsData[topicIdForQuestion];
+                  if (topicData) {
+                    const insertPromise = insertTag(
+                      client,
+                      question.question,
+                      `${topicData.tagSearchIndex}-level${actualLevelIndex}-lesson${actualLessonIndex}-${question.question}`,
+                      'question',
+                      lessonId,
+                      0,
+                      'M.C.Q',
+                      'active',
+                    );
+                    questionInsertPromises.push(insertPromise);
+                    questionCounter.lesson[lessonKey] += 1;
+                  }
+                  currentQuestionIndex += 1;
+                }
+                await Promise.all(questionInsertPromises);
                 currentLessonIndex += 1;
 
                 return Promise.resolve();
@@ -261,45 +288,6 @@ const seedTag = async (client) => {
       },
       Promise.resolve(),
     );
-
-    const questionInserts = await Promise.all(
-      questions.map(async (question, index) => {
-        const rawTopicId = question.topic_ids[0];
-        let topicId = rawTopicId;
-        if (rawTopicId.length > 5) {
-          topicId = rawTopicId.slice(0, -2);
-        }
-        const topicData = topicsData[topicId];
-        if (!topicData) return [];
-
-        // Determine the lesson index and level index for the current question
-        const lessonIndex = calculateLessonIndex(index + 1);
-        const levelIndex = calculateLevelIndex(lessonIndex);
-
-        const lessonKey = `${topicId}-level${levelIndex}-lesson${lessonIndex}`;
-        const lessonId = lessonIds.get(lessonKey);
-
-        // Increment question count for the lesson
-        questionCounts.lesson[lessonKey] += 1;
-
-        // Insert question
-        const questionId = await insertTag(
-          client,
-          question.question,
-          `${topicData.tagSearchIndex}-level${levelIndex}-lesson${lessonIndex}-${question.question}`,
-          'question',
-          lessonId,
-          0, // No initial count for questions
-          'M.C.Q',
-          'active',
-        );
-
-        return questionId;
-      }),
-    );
-
-    // Await all question inserts to complete
-    await Promise.all(questionInserts);
   }
 
   await insertData();
