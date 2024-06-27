@@ -33,6 +33,12 @@ const insertTag = async (
   return res.rows[0].id;
 };
 
+async function updateTagQuestionCount(client, tagId, questionCount) {
+  const query = 'UPDATE tag SET total_no_of_questions = $1 WHERE id = $2';
+  const values = [questionCount, tagId];
+  await client.query(query, values);
+}
+
 // calculate number of lessons and levels
 const calculateLessonsAndLevels = (totalQuestions) => {
   const numLessons = Math.ceil(totalQuestions / 8);
@@ -197,6 +203,7 @@ const seedTag = async (client) => {
             const actualLevelIndex = levelIndex + 1;
             const levelTitle = `Level ${actualLevelIndex}`;
             const levelTagSearchIndex = `${value.tagSearchIndex}-level${actualLevelIndex}`;
+            let levelQuestionCount = 0;
 
             // Insert level if there are lessons for this level
             if (currentLessonIndex <= numLessons) {
@@ -243,6 +250,7 @@ const seedTag = async (client) => {
                   questionCounter.lesson[lessonKey] = 0;
                 }
 
+                let lessonQuestionCount = 0;
                 const questionInsertPromises = [];
                 const filteredQuestions = questions.filter((question) => {
                   const rawTopicId = question.topic_ids[0];
@@ -279,16 +287,26 @@ const seedTag = async (client) => {
                     );
                     questionInsertPromises.push(insertPromise);
                     questionCounter.lesson[lessonKey] += 1;
+                    lessonQuestionCount += 1;
                   }
                   currentQuestionIndex += 1;
                 }
                 await Promise.all(questionInsertPromises);
                 currentLessonIndex += 1;
-
+                await updateTagQuestionCount(
+                  client,
+                  lessonId,
+                  lessonQuestionCount,
+                );
+                levelQuestionCount += lessonQuestionCount;
+                await updateTagQuestionCount(
+                  client,
+                  levelId,
+                  levelQuestionCount,
+                );
                 return Promise.resolve();
               }, Promise.resolve());
             }
-
             return Promise.resolve();
           },
           Promise.resolve(),
