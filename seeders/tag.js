@@ -244,11 +244,21 @@ const seedTag = async (client) => {
                 }
 
                 const questionInsertPromises = [];
+                const filteredQuestions = questions.filter((question) => {
+                  const rawTopicId = question.topic_ids[0];
+                  let topicIdForQuestion = rawTopicId;
+                  if (rawTopicId.length > 5) {
+                    topicIdForQuestion = rawTopicId.slice(0, -2);
+                  }
+                  const topicData = topicsData[topicIdForQuestion];
+                  return topicData && topicData.topic === value.topic;
+                });
+
                 while (
                   currentQuestionIndex < totalQuestions &&
                   questionCounter.lesson[lessonKey] < 8
                 ) {
-                  const question = questions[currentQuestionIndex];
+                  const question = filteredQuestions[currentQuestionIndex];
                   const rawTopicId = question.topic_ids[0];
                   let topicIdForQuestion = rawTopicId;
                   if (rawTopicId.length > 5) {
