@@ -52,7 +52,7 @@ module.exports = {
     message: 'User blocked due to multiple failed attempts.',
   },
   VERIFY_EMAIL: {
-    message: 'Please verify your email first.',
+    message: 'Your email is not verified. Please verify your email first.',
   },
   ALREADY_VERIFIED_EMAIL: {
     message: 'User already verified. Please sign-in to proceed.',

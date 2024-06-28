@@ -24,6 +24,7 @@ const verify = async (token, done) => {
       if (!tokenExists) return done(ERROR_CODES.AUTH_TOKEN_INVALID);
       const user = await UserDal.getByIndex('id', decoded.id);
       if (!user) return done(ERROR_CODES.AUTH_TOKEN_INVALID);
+      if (!user.email_verified) return done(ERROR_CODES.VERIFY_EMAIL);
       return user && user.id
         ? done(null, user)
         : done(ERROR_CODES.AUTH_TOKEN_EXPIRED);
