@@ -88,6 +88,66 @@ module.exports = {
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS "user_response" (
+      "id" SERIAL PRIMARY KEY,
+      "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
+      "question_type" VARCHAR(25) NOT NULL,
+      "option_id" INTEGER NOT NULL REFERENCES "question_option"(id),
+      "parent_id" INTEGER NOT NULL REFERENCES "tag"(id),
+      "user_id" INTEGER NOT NULL REFERENCES "user"(id),
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS "user_questions_backlog" (
+      "id" SERIAL PRIMARY KEY,
+      "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
+      "question_type" VARCHAR(25) NOT NULL,
+      "user_id" INTEGER NOT NULL REFERENCES "user"(id),
+      "response_status" VARCHAR(25),
+      "view_count" INTEGER,
+      "wrong_count" INTEGER,
+      "report_count" INTEGER,
+      "state" VARCHAR(8),
+      "next_schedule_time_epoc" BIGINT,
+      "last_time_asked_epoc" BIGINT,
+      "hint_shown" BOOLEAN NOT NULL,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS "user_question_timeline" (
+      "id" SERIAL PRIMARY KEY,
+      "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
+      "parent_id" INTEGER NOT NULL REFERENCES "tag"(id),
+      "user_id" INTEGER NOT NULL REFERENCES "user"(id),
+      "status" VARCHAR(8) NOT NULL,
+      "total_time_spent" BIGINT,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS "option_response_summary" (
+      "id" SERIAL PRIMARY KEY,
+      "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
+      "question_type" VARCHAR(25) NOT NULL,
+      "option_id" INTEGER NOT NULL REFERENCES "question_option"(id),
+      "option_selected_count" INTEGER,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS "question_response_summary" (
+      "id" SERIAL PRIMARY KEY,
+      "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
+      "question_type" VARCHAR(25) NOT NULL,
+      "total_attempts" INTEGER,
+      "correct_attempts" INTEGER,
+      "incorrect_attempts" INTEGER,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
     
     CREATE INDEX IF NOT EXISTS user_email ON "user"("email");
     CREATE INDEX IF NOT EXISTS user_token_user_id ON user_token("user_id");
@@ -97,6 +157,11 @@ module.exports = {
     CREATE INDEX IF NOT EXISTS question_type ON question_metadata("question_type");
     `,
   down: `
+    DROP TABLE IF EXISTS "question_response_summary";
+    DROP TABLE IF EXISTS "option_response_summary";
+    DROP TABLE IF EXISTS "user_question_timeline";
+    DROP TABLE IF EXISTS "user_questions_backlog";
+    DROP TABLE IF EXISTS "user_response";
     DROP TABLE IF EXISTS "question_answer";
     DROP TABLE IF EXISTS "question_option";
     DROP TABLE IF EXISTS "question_metadata";
