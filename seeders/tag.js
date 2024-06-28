@@ -150,6 +150,17 @@ const seedTag = async (client) => {
   const lessonIds = new Map();
 
   async function insertData() {
+    function processRevisedLessonIndex(
+      numLessons,
+      levelIndex,
+      value,
+      actualLevelIndex,
+    ) {
+      const revisedLessonTitle = `Lesson ${Math.min(numLessons - levelIndex * 3, 3) + 1}`;
+      const revisedLessonTagSearchIndex = `${value.tagSearchIndex}-level${actualLevelIndex}-lesson${Math.min(numLessons - levelIndex * 3, 3) + 1}`;
+      return { revisedLessonTitle, revisedLessonTagSearchIndex };
+    }
+
     await Object.entries(topicsData).reduce(
       async (previousPromise, [key, value]) => {
         await previousPromise;
@@ -321,6 +332,25 @@ const seedTag = async (client) => {
                 );
                 return Promise.resolve();
               }, Promise.resolve());
+              const { revisedLessonTitle, revisedLessonTagSearchIndex } =
+                processRevisedLessonIndex(
+                  numLessons,
+                  levelIndex,
+                  value,
+                  actualLevelIndex,
+                );
+              await insertTag(
+                client,
+                revisedLessonTitle,
+                revisedLessonTagSearchIndex,
+                'lesson',
+                levelId,
+                0,
+                null,
+                'active',
+                null,
+                'revised',
+              );
             }
             return Promise.resolve();
           },
