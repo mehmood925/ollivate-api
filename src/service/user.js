@@ -363,7 +363,7 @@ class UserService {
 
   static async refreshToken(params) {
     const refreshToken = params.refresh_token;
-    if (!refreshToken) throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
+    if (!refreshToken) throw new CustomError(ERROR_CODES.AUTH_TOKEN_INVALID);
     const result = jwt.verify(
       refreshToken,
       process.env.JWT_REFRESH_SECRET,

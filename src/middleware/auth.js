@@ -54,10 +54,11 @@ const authMiddleware = async (req, res, next) => {
         req.headers.loggedUser = user;
         return next();
       });
+    } else {
+      return res
+        .status(401)
+        .send({ code: 401, message: 'Authorization header is required' });
     }
-    return res
-      .status(401)
-      .send({ code: 401, message: 'Authorization header is required' });
   } catch (error) {
     // console.log('error', 'policy list error in authentication', {
     //   meta: { error: error.stack },
