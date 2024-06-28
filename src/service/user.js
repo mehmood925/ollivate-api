@@ -67,7 +67,21 @@ class UserService {
       email: params.email,
       verificationCode,
     });
-    return { verificationExpiry };
+    const { accessToken, refreshToken } = generateTokens({
+      id: user.id,
+      email: user.email,
+    });
+    await UserTokensDal.create({
+      user_id: user.id,
+      token: accessToken,
+    });
+    RedisCache.setWithExpiry(
+      CONSTANTS.USER_REFRESH_TOKENS,
+      user.id,
+      refreshToken,
+      CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
+    );
+    return { accessToken, refreshToken, verificationExpiry };
   }
 
   static async login(params) {
