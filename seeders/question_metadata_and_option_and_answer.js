@@ -123,8 +123,8 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (client) => {
 
         // Insert metadata into question_metadata table
         const queryMetadata = {
-          text: `INSERT INTO question_metadata (question_id, question_type, statement, xp_linked, image_url, status, hint, rational)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+          text: `INSERT INTO question_metadata (question_id, question_type, statement, xp_linked, image_url, status, hint, rational, question_version)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
                  RETURNING id`,
           values: [
             questionMetadata.question_id,
@@ -135,6 +135,7 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (client) => {
             questionMetadata.status,
             questionMetadata.hint,
             questionMetadata.rational,
+            'new',
           ],
         };
         await client.query(queryMetadata);
