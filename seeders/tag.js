@@ -21,14 +21,26 @@ const insertTag = async (
   tagSearchIndex,
   type,
   parentId,
-  questionCount = null,
+  questionCount = 0,
   format = null,
   status = 'active',
+  questionVersion = null,
+  lessonVersion = null,
 ) => {
   const res = await client.query(
-    `INSERT INTO tag (title, tag_search_index, type, parent_id, total_no_of_questions, format, status) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-    [title, tagSearchIndex, type, parentId, questionCount, format, status],
+    `INSERT INTO tag (title, tag_search_index, type, parent_id, total_no_of_questions, format, status, question_version,lesson_version) 
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+    [
+      title,
+      tagSearchIndex,
+      type,
+      parentId,
+      questionCount,
+      format,
+      status,
+      questionVersion,
+      lessonVersion,
+    ],
   );
   return res.rows[0].id;
 };
@@ -239,6 +251,8 @@ const seedTag = async (client) => {
                   0,
                   null,
                   'active',
+                  null,
+                  'new',
                 );
                 lessonIds.set(
                   `${key}-level${actualLevelIndex}-lesson${actualLessonIndex}`,
@@ -284,6 +298,7 @@ const seedTag = async (client) => {
                       0,
                       'M.C.Q',
                       'active',
+                      'new',
                     );
                     questionInsertPromises.push(insertPromise);
                     questionCounter.lesson[lessonKey] += 1;

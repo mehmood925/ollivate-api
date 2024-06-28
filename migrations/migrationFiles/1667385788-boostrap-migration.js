@@ -49,7 +49,10 @@ module.exports = {
       "created_by" INTEGER,
       "updated_by" INTEGER,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "question_version" VARCHAR(7),
+      "question_code" INTEGER,
+      "lesson_version" VARCHAR(7)
     );
 
     CREATE TABLE IF NOT EXISTS "question_metadata" (
@@ -63,7 +66,9 @@ module.exports = {
       "hint" VARCHAR(2500),
       "rational" VARCHAR(2500),
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "question_version" VARCHAR(7),
+      "question_code" INTEGER
     );
 
     CREATE TABLE IF NOT EXISTS "question_option" (
