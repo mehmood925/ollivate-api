@@ -3,7 +3,7 @@ module.exports = {
     message: 'Sample Message',
   },
   AUTH_TOKEN_EXPIRED: {
-    message: 'Auth Token Expired or Invalid',
+    message: 'Auth Token Expired',
   },
   RESET_PASS_LINK_EXPIRED: {
     message: 'Reset password link Expired',
