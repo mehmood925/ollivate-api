@@ -55,5 +55,8 @@ nohup.out
 # Jest unit test coverage reports
 coverage
 
+# prettier config
+.prettierrc
+
 # Package-lock.json
 package-lock.json

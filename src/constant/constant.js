@@ -1,4 +1,5 @@
 require('dotenv').config();
+
 module.exports = {
   CONSTANTS: {
     FORGET_EMAIL_SUBJECT: 'Password Reset Link',

@@ -1,13 +1,13 @@
+const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
-const { DateTime } = require('luxon');
 
 class UserDal {
   static async create(params) {
     let keys = Object.keys(params);
     keys = keys.map((key) => `"${key}"`);
-    let values = Object.values(params);
+    const values = Object.values(params);
     const query = `INSERT INTO "user" (${keys.join(', ')})
     VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
     RETURNING *;
@@ -35,11 +35,10 @@ class UserDal {
     array.forEach((element) => {
       if (typeof element.value !== 'string')
         columns += `"${element.column}" = ${element.value},`;
-      else
-      columns += `"${element.column}" = '${element.value}',`;
+      else columns += `"${element.column}" = '${element.value}',`;
     });
     columns += `"updated_at" = '${DateTime.now().toFormat(
-      'yyyy-MM-dd HH:mm:ss.SSS'
+      'yyyy-MM-dd HH:mm:ss.SSS',
     )}'`;
     const query = `UPDATE "user" SET ${columns} WHERE id = ${id}`;
     const result = await pool.query(query);
@@ -49,7 +48,7 @@ class UserDal {
   static async deleteById(id) {
     const result = await pool.query(
       'DELETE FROM "user" WHERE id = $1 RETURNING *',
-      [id]
+      [id],
     );
     if (result.rows.length === 0) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
@@ -60,7 +59,7 @@ class UserDal {
   static async deleteByIndex(index, value) {
     const result = await pool.query(
       `DELETE FROM "user" WHERE "${index}" = $1 RETURNING *`,
-      [value]
+      [value],
     );
     if (result.rows.length === 0) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
