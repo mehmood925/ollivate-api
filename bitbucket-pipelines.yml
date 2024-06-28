@@ -31,6 +31,12 @@ pipelines:
                   export SMTP_HOST=$SMTP_HOST
                   export SENDER_EMAIL=$SENDER_EMAIL
                   export SMTP_PORT=$SMTP_PORT
+                  export JWT_SECRET=$JWT_SECRET
+                  export JWT_EXPIRATION=$JWT_EXPIRATION
+                  export RESET_PASSWORD_TOKEN_SECRET_KEY=$RESET_PASSWORD_TOKEN_SECRET_KEY
+                  export RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN
+                  export JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET
+                  export JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION
                   cd /home/ubuntu && ./ollivate-dev-be.sh
     main:
       - step:
