@@ -26,6 +26,7 @@ class TagDal {
     SELECT 
       q.id AS question_id,
       q.title AS question_title,
+      q.question_version AS question_version,
       qm.id AS metadata_id,
       qm.question_type,
       qm.statement,
@@ -50,6 +51,55 @@ class TagDal {
       q.id, qo.id, qa.id;
     `;
     const result = await pool.query(query, [lessonId]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getLevelsWithStatus(topicId, userId) {
+    const query = `
+      SELECT
+        t.id AS tag_id,
+        t.title AS tag_title,
+        t.type AS tag_type,
+        t.parent_id AS parent_id,
+        t.total_no_of_questions AS total_questions,
+        t.tag_search_index AS tag_search_index,
+        t.status AS status,
+        COALESCE(ut.status, 'start') AS user_tag_status
+      FROM
+        tag t
+      LEFT JOIN
+        user_tag ut ON t.id = ut.tag_id AND ut.tag_type = 'level' AND ut.parent_id = $1 AND ut.user_id = $2
+      WHERE
+        t.parent_id = $1
+        AND t.total_no_of_questions > 0
+    `;
+
+    const result = await pool.query(query, [topicId, userId]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getLessonsByLevel(levelIds, userId) {
+    const query = `
+    SELECT
+      t.id AS tag_id,
+      t.title AS tag_title,
+      t.type AS tag_type,
+      t.parent_id AS parent_id,
+      t.total_no_of_questions AS total_questions,
+      t.tag_search_index AS tag_search_index,
+      t.status AS status,
+      t.lesson_version AS lesson_version,
+      COALESCE(ut.status, 'start') AS user_tag_status
+    FROM
+      tag t
+    LEFT JOIN
+      user_tag ut ON t.id = ut.tag_id AND ut.tag_type = 'lesson' AND ut.user_id = $2
+    WHERE
+      t.parent_id = ANY($1::int[])
+  `;
+    const result = await pool.query(query, [levelIds, userId]);
     if (result.rows.length === 0) return [];
     return result.rows;
   }

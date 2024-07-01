@@ -16,4 +16,11 @@ tagRouter.get(
   authMiddleware,
   TagController.listQuestionsByLesson,
 );
+
+tagRouter.get(
+  '/listLevelsAndLessons',
+  authMiddleware,
+  TagController.listLevelsAndLessons,
+);
+
 module.exports = tagRouter;

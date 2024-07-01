@@ -27,6 +27,7 @@ class TagService {
           metadataStatus: row.metadata_status,
           hint: row.hint,
           rational: row.rational,
+          questionVersion: row.question_version,
           options: [],
           answers: [],
         };
@@ -49,6 +50,42 @@ class TagService {
     });
 
     return Object.values(questions);
+  }
+
+  static async listLevelsAndLessons(params) {
+    const levels = await TagDal.getLevelsWithStatus(
+      params.topicId,
+      params.userId,
+    );
+    const lessons = await TagService.getLessonsByLevels(levels, params);
+
+    const levelsWithLessons = TagService.processLevelsAndLessons(
+      lessons,
+      levels,
+    );
+    return levelsWithLessons;
+  }
+
+  static processLevelsAndLessons(lessons, levels) {
+    const lessonsByLevel = lessons.reduce((acc, lesson) => {
+      if (!acc[lesson.parent_id]) {
+        acc[lesson.parent_id] = [];
+      }
+      acc[lesson.parent_id].push(lesson);
+      return acc;
+    }, {});
+
+    const levelsWithLessons = levels.map((level) => ({
+      ...level,
+      lessons: lessonsByLevel[level.tag_id] || [],
+    }));
+    return levelsWithLessons;
+  }
+
+  static async getLessonsByLevels(levels, params) {
+    const levelIds = levels.map((level) => level.tag_id);
+    const lessons = await TagDal.getLessonsByLevel(levelIds, params.userId);
+    return lessons;
   }
 }
 
