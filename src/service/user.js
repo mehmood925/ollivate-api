@@ -55,7 +55,8 @@ class UserService {
       forget_password_otp_verified: false,
       email_notifications: true,
       reset_password_expiry: null,
-      onboarding_status: params.onboarding_status,
+      onboarding_status: 'in-progress',
+      onboarding_stage: 0,
       terms_and_conditions_accepted: params.terms_and_conditions_accepted,
       isActive: true,
       created_by: null,
@@ -143,8 +144,20 @@ class UserService {
         column: 'email_verified',
         value: true,
       },
+      {
+        column: 'onboarding_stage',
+        value: 1,
+      },
     ]);
-    return true;
+    const { accessToken, refreshToken } = generateTokens({
+      id: user.id,
+      email: user.email,
+    });
+    await UserTokensDal.create({
+      user_id: user.id,
+      token: accessToken,
+    });
+    return { accessToken, refreshToken };
   }
 
   static async resendCode(params) {
