@@ -19,6 +19,7 @@ module.exports = {
         "forget_password_otp_verified" BOOLEAN NOT NULL,
         "reset_password_expiry" BIGINT,
         "onboarding_status" VARCHAR(255) NOT NULL,
+        "onboarding_stage" INTEGER,
         "terms_and_conditions_accepted" BOOLEAN NOT NULL,
         "email_notifications" BOOLEAN NOT NULL,
         "isActive" BOOLEAN NOT NULL,
@@ -148,6 +149,19 @@ module.exports = {
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS "user_tag" (
+      "id" SERIAL PRIMARY KEY,
+      "user_id" INTEGER NOT NULL REFERENCES "user"(id),
+      "tag_id" INTEGER NOT NULL REFERENCES "tag"(id),
+      "parent_id" INTEGER REFERENCES "tag"(id),
+      "status" VARCHAR(12) NOT NULL,
+      "tag_type" VARCHAR(11) NOT NULL,
+      "user_answer_count" INTEGER,
+      "total_questions" INTEGER,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
     
     CREATE INDEX IF NOT EXISTS user_email ON "user"("email");
     CREATE INDEX IF NOT EXISTS user_token_user_id ON user_token("user_id");
@@ -157,6 +171,7 @@ module.exports = {
     CREATE INDEX IF NOT EXISTS question_type ON question_metadata("question_type");
     `,
   down: `
+    DROP TABLE IF EXISTS "user_tag";
     DROP TABLE IF EXISTS "question_response_summary";
     DROP TABLE IF EXISTS "option_response_summary";
     DROP TABLE IF EXISTS "user_question_timeline";
