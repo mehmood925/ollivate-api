@@ -1,0 +1,17 @@
+const express = require('express');
+const { UserTagController } = require('../controllers/userTag');
+const validationMiddleware = require('../middleware/validation');
+const userTagValidations = require('../validations/userTag');
+const { authMiddleware } = require('../middleware/auth');
+
+const userTagRouter = express.Router();
+
+userTagRouter.post(
+  '/saveUserTag',
+  validationMiddleware(userTagValidations.saveUserTag),
+  authMiddleware,
+
+  UserTagController.saveUserTag,
+);
+
+module.exports = userTagRouter;
