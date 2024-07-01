@@ -40,6 +40,21 @@ class TagController {
       return next(error);
     }
   }
+
+  static async listLevelsAndLessons(req, res, next) {
+    try {
+      const result = await TagService.listLevelsAndLessons({
+        topicId: req.query.topicId,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { TagController };
