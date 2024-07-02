@@ -674,6 +674,107 @@
           }
         }
       }
+    },
+    "/api/v1/tag/listDataByParentAndType": {
+      "get": {
+        "operationId": "list-categories-topics-by-parent-and-type",
+        "tags": ["Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "parentId",
+            "in": "query",
+            "description": "parent id of entity",
+            "required": true
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Type of entity need to be fetched",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "tag_search_index": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "parent_id": {
+                        "type": ["integer"]
+                      },
+                      "total_no_of_questions": {
+                        "type": "integer"
+                      },
+                      "format": {
+                        "type": ["string", "null"]
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": ["string", "null"]
+                      },
+                      "created_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "updated_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "question_version": {
+                        "type": ["string", "null"]
+                      },
+                      "question_code": {
+                        "type": ["integer", "null"]
+                      },
+                      "lesson_version": {
+                        "type": ["string", "null"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
