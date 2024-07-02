@@ -5,7 +5,10 @@ const CustomError = require('../src/utils/error');
 const { seedTag } = require('./tag');
 const {
   seedQuestionsMetaDataAndAnswerAndOption,
-} = require('./question_metadata_and_option_and_answer');
+} = require('./questionMetadataAndOptionAndAnswer');
+const {
+  seedOptionAndQuestionResponseSummary,
+} = require('./optionAndQuestionResponseSummary');
 
 try {
   (async () => {
@@ -19,6 +22,7 @@ try {
     });
     await seedTag(client);
     await seedQuestionsMetaDataAndAnswerAndOption(client);
+    await seedOptionAndQuestionResponseSummary(client);
   })();
 } catch (e) {
   throw new CustomError(ERROR_CODES.ERROR_SEEDING_DATA);
