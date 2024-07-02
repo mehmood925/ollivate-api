@@ -23,5 +23,6 @@ module.exports = {
     INCORRECT: 'incorrect',
     LEARN: 'learn',
     REVISED: 'revised',
+    COMPLETED: 'completed',
   },
 };

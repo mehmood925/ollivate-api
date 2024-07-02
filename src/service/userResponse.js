@@ -7,6 +7,10 @@ const { CONSTANTS } = require('../constant/constant');
 const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
 const { EpocCalculation } = require('../utils/epocCalculation');
+const {
+  QuestionResponseSummaryDal,
+} = require('../dal/questionResponseSummary');
+const { UserTagDal } = require('../dal/userTag');
 
 class UserResponseService {
   static async saveUserResponse(params, user) {
@@ -27,6 +31,20 @@ class UserResponseService {
           value: (user.streak_days += 1),
         },
       ]);
+      await UserTagDal.updateTagStatus(
+        params[0].parentId,
+        userId,
+        'lesson',
+        CONSTANTS.COMPLETED,
+      );
+      if (params[0].isLevelCompleted) {
+        await UserTagDal.updateTagStatus(
+          params[0].levelId,
+          userId,
+          'level',
+          CONSTANTS.COMPLETED,
+        );
+      }
     } catch (error) {
       throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
     }
@@ -34,12 +52,15 @@ class UserResponseService {
 
   static processQuestions = async (params, userId) => {
     let xpAchieved = 0;
-
+    let rightCount = 0;
+    let wrongCount = 0;
     const processOption = async (question, option) => {
       let questionStatus = CONSTANTS.CORRECT;
       if (!option.isCorrect) {
-        question.wrongCount += 1;
+        wrongCount += 1;
         questionStatus = CONSTANTS.INCORRECT;
+      } else {
+        rightCount += 1;
       }
       await UserResponseDal.create({
         question_id: question.questionId,
@@ -60,12 +81,10 @@ class UserResponseService {
         question.questionType,
         option.optionId,
       );
-      // todo - update question response summary
     };
 
     const processQuestion = async (question) => {
       let responseStatus = CONSTANTS.CORRECT;
-      question.wrongCount = 0;
       if (question.hintChecked) {
         responseStatus = CONSTANTS.INCORRECT;
       } else {
@@ -85,21 +104,45 @@ class UserResponseService {
       await Promise.all(
         question.options.map((option) => processOption(question, option)),
       );
+      const existingBacklogEntry =
+        await UserQuestionBacklogDal.findByQuestionIdAndUserId(
+          question.questionId,
+          userId,
+        );
 
-      // todo - handle update question scenario
-      await UserQuestionBacklogDal.create({
-        question_id: question.questionId,
-        question_type: question.questionType,
-        user_id: userId,
-        response_status: responseStatus,
-        view_count: question.viewCount,
-        wrong_count: question.wrongCount,
-        report_count: question.reportCount,
-        state,
-        next_schedule_time_epoc: nextScheduleTimeEpoc,
-        last_time_asked_epoc: 0,
-        hint_shown: question.hintChecked,
-      });
+      if (existingBacklogEntry) {
+        await UserQuestionBacklogDal.update(existingBacklogEntry.id, {
+          response_status: responseStatus,
+          view_count: existingBacklogEntry.viewCount + 1,
+          wrong_count: wrongCount,
+          report_count: existingBacklogEntry.reportCount + question.reportCount,
+          state,
+          next_schedule_time_epoc: nextScheduleTimeEpoc,
+          last_time_asked_epoc: existingBacklogEntry.next_schedule_time_epoc,
+          hint_shown: question.hintChecked,
+        });
+      } else {
+        await UserQuestionBacklogDal.create({
+          question_id: question.questionId,
+          question_type: question.questionType,
+          user_id: userId,
+          response_status: responseStatus,
+          view_count: 1,
+          wrong_count: wrongCount,
+          report_count: question.reportCount,
+          state,
+          next_schedule_time_epoc: nextScheduleTimeEpoc,
+          last_time_asked_epoc: 0,
+          hint_shown: question.hintChecked,
+        });
+      }
+      await QuestionResponseSummaryDal.updateCounter(
+        question.questionId,
+        question.questionType,
+        wrongCount,
+        rightCount,
+        wrongCount + rightCount,
+      );
     };
 
     await Promise.all(params.map(processQuestion));

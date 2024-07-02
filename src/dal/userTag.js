@@ -66,6 +66,20 @@ class UserTagDal {
     }
     return true;
   }
+
+  static async updateTagStatus(tagId, userId, tagType, status) {
+    const query = `
+    UPDATE "user_tag"
+    SET status = $4
+    WHERE tag_id = $1
+      AND user_id = $2
+      AND tag_type = $3;
+  `;
+
+    const values = [tagId, userId, tagType, status];
+    const result = await pool.query(query, values);
+    return result;
+  }
 }
 
 module.exports = { UserTagDal };

@@ -11,10 +11,11 @@ const questionSchema = Joi.object({
   questionType: Joi.string().valid('M.C.Q').required(),
   xpLinked: Joi.number().integer().min(0).required(),
   hintChecked: Joi.boolean().required(),
-  viewCount: Joi.number().integer().min(0).required(),
   reportCount: Joi.number().integer().min(0).required(),
   timeSpent: Joi.number().integer().min(0).required(),
   options: Joi.array().items(optionSchema).min(1).required(),
+  levelId: Joi.number().integer().required(),
+  isLevelCompleted: Joi.boolean().required(),
 });
 
 module.exports.saveUserResponse = Joi.array()
