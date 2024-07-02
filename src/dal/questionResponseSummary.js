@@ -66,6 +66,31 @@ class QuestionResponseSummaryDal {
     }
     return true;
   }
+
+  static async updateCounter(
+    questionId,
+    questionType,
+    wrongCount,
+    rightCount,
+    totalAttempts,
+  ) {
+    const query = `UPDATE question_response_summary
+    SET
+      incorrect_attempts = incorrect_attempts + $3,
+      correct_attempts = correct_attempts + $4,
+      total_attempts = total_attempts + $5
+    WHERE question_id = $1
+      AND question_type = $2
+    `;
+    const result = await pool.query(query, [
+      questionId,
+      questionType,
+      wrongCount,
+      rightCount,
+      totalAttempts,
+    ]);
+    return result.rows[0];
+  }
 }
 
 module.exports = { QuestionResponseSummaryDal };

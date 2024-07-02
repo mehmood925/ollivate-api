@@ -66,6 +66,20 @@ class UserQuestionBacklogDal {
     }
     return true;
   }
+
+  static async findByQuestionIdAndUserId(questionId, userId) {
+    const query = `
+      SELECT *
+      FROM "user_question_backlog"
+      WHERE question_id = $1 AND user_id = $2
+      LIMIT 1;
+    `;
+    const result = await pool.query(query, [questionId, userId]);
+    if (result.rows.length === 0) {
+      return null;
+    }
+    return result.rows[0];
+  }
 }
 
 module.exports = { UserQuestionBacklogDal };
