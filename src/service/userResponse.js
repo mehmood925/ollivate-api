@@ -109,18 +109,35 @@ class UserResponseService {
           question.questionId,
           userId,
         );
-
       if (existingBacklogEntry) {
-        await UserQuestionBacklogDal.update(existingBacklogEntry.id, {
-          response_status: responseStatus,
-          view_count: existingBacklogEntry.viewCount + 1,
-          wrong_count: wrongCount,
-          report_count: existingBacklogEntry.reportCount + question.reportCount,
-          state,
-          next_schedule_time_epoc: nextScheduleTimeEpoc,
-          last_time_asked_epoc: existingBacklogEntry.next_schedule_time_epoc,
-          hint_shown: question.hintChecked,
-        });
+        await UserQuestionBacklogDal.updateById(existingBacklogEntry.id, [
+          { column: 'response_status', value: responseStatus },
+          {
+            column: 'view_count',
+            value: existingBacklogEntry.view_count + 1,
+          },
+          { column: 'wrong_count', value: wrongCount },
+          {
+            column: 'report_count',
+            value: existingBacklogEntry.report_count + question.reportCount,
+          },
+          {
+            column: 'state',
+            value: state,
+          },
+          {
+            column: 'next_schedule_time_epoc',
+            value: nextScheduleTimeEpoc,
+          },
+          {
+            column: 'last_time_asked_epoc',
+            value: existingBacklogEntry.next_schedule_time_epoc,
+          },
+          {
+            column: 'hint_shown',
+            value: question.hintChecked,
+          },
+        ]);
       } else {
         await UserQuestionBacklogDal.create({
           question_id: question.questionId,

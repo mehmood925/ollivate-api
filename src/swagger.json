@@ -1025,6 +1025,69 @@
           }
         }
       }
+    },
+    "/api/v1/userResponse/saveUserResponse": {
+      "post": {
+        "operationId": "save-user-response",
+        "tags": ["User Response"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "questionId": { "type": "integer", "required": true },
+                  "parentId": { "type": "integer", "required": true },
+                  "questionType": { "type": "string", "required": true },
+                  "xpLinked": { "type": "integer", "required": true },
+                  "hintChecked": { "type": "boolean", "required": true },
+                  "reportCount": { "type": "integer", "required": true },
+                  "timeSpent": { "type": "integer", "required": true },
+                  "levelId": { "type": "integer", "required": true },
+                  "isLevelCompleted": { "type": "boolean" },
+                  "options": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "optionId": { "type": "integer" },
+                        "isCorrect": { "type": "boolean" }
+                      },
+                      "required": ["optionId", "isCorrect"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -70,7 +70,7 @@ class UserQuestionBacklogDal {
   static async findByQuestionIdAndUserId(questionId, userId) {
     const query = `
       SELECT *
-      FROM "user_question_backlog"
+      FROM "user_questions_backlog"
       WHERE question_id = $1 AND user_id = $2
       LIMIT 1;
     `;
