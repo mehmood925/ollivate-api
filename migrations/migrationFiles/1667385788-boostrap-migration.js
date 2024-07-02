@@ -110,7 +110,7 @@ module.exports = {
       "view_count" INTEGER,
       "wrong_count" INTEGER,
       "report_count" INTEGER,
-      "state" VARCHAR(8),
+      "state" VARCHAR(255),
       "next_schedule_time_epoc" BIGINT,
       "last_time_asked_epoc" BIGINT,
       "hint_shown" BOOLEAN NOT NULL,
@@ -123,7 +123,7 @@ module.exports = {
       "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
       "parent_id" INTEGER NOT NULL REFERENCES "tag"(id),
       "user_id" INTEGER NOT NULL REFERENCES "user"(id),
-      "status" VARCHAR(8) NOT NULL,
+      "status" VARCHAR(255) NOT NULL,
       "total_time_spent" BIGINT,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
@@ -155,8 +155,8 @@ module.exports = {
       "user_id" INTEGER NOT NULL REFERENCES "user"(id),
       "tag_id" INTEGER NOT NULL REFERENCES "tag"(id),
       "parent_id" INTEGER REFERENCES "tag"(id),
-      "status" VARCHAR(12) NOT NULL,
-      "tag_type" VARCHAR(11) NOT NULL,
+      "status" VARCHAR(255) NOT NULL,
+      "tag_type" VARCHAR(255) NOT NULL,
       "user_answer_count" INTEGER,
       "total_questions" INTEGER,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -169,6 +169,7 @@ module.exports = {
     CREATE INDEX IF NOT EXISTS tag_search_index ON tag("tag_search_index");
     CREATE INDEX IF NOT EXISTS tag_type ON tag("type");
     CREATE INDEX IF NOT EXISTS question_type ON question_metadata("question_type");
+    CREATE INDEX IF NOT EXISTS response_status ON user_questions_backlog("response_status");
     `,
   down: `
     DROP TABLE IF EXISTS "user_tag";
