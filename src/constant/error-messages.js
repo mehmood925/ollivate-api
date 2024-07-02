@@ -75,4 +75,7 @@ module.exports = {
   ERROR_SEEDING_DATA: {
     message: 'Error in seeding',
   },
+  ERROR_SAVING_QUESTIONS: {
+    message: 'Error in saving questions. Please contact your administartor.',
+  },
 };

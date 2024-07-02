@@ -19,5 +19,9 @@ module.exports = {
     // Temporarily updated the time for some testing, will change it to 3600.
     BLOCK_USER_TEMPORARY_IN_SECONDS: 120,
     DOMAIN: 'domain',
+    CORRECT: 'correct',
+    INCORRECT: 'incorrect',
+    LEARN: 'learn',
+    REVISED: 'revised',
   },
 };
