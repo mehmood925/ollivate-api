@@ -585,6 +585,446 @@
           }
         }
       }
+    },
+    "/api/v1/tag/listDomains": {
+      "get": {
+        "operationId": "list-domains",
+        "tags": ["Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "tag_search_index": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "parent_id": {
+                        "type": ["integer", "null"]
+                      },
+                      "total_no_of_questions": {
+                        "type": "integer"
+                      },
+                      "format": {
+                        "type": ["string", "null"]
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": ["string", "null"]
+                      },
+                      "created_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "updated_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "question_version": {
+                        "type": ["string", "null"]
+                      },
+                      "question_code": {
+                        "type": ["integer", "null"]
+                      },
+                      "lesson_version": {
+                        "type": ["string", "null"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/listDataByParentAndType": {
+      "get": {
+        "operationId": "list-categories-topics-by-parent-and-type",
+        "tags": ["Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "parentId",
+            "in": "query",
+            "description": "parent id of entity",
+            "required": true
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Type of entity need to be fetched",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "tag_search_index": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "parent_id": {
+                        "type": ["integer"]
+                      },
+                      "total_no_of_questions": {
+                        "type": "integer"
+                      },
+                      "format": {
+                        "type": ["string", "null"]
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": ["string", "null"]
+                      },
+                      "created_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "updated_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "question_version": {
+                        "type": ["string", "null"]
+                      },
+                      "question_code": {
+                        "type": ["integer", "null"]
+                      },
+                      "lesson_version": {
+                        "type": ["string", "null"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/listLevelsAndLessons": {
+      "get": {
+        "operationId": "list-levels-and-lessons",
+        "tags": ["Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "topicId",
+            "in": "query",
+            "description": "topic id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "properties": {
+                    "tag_id": {
+                      "type": "integer"
+                    },
+                    "tag_title": {
+                      "type": "string"
+                    },
+                    "tag_type": {
+                      "type": "string"
+                    },
+                    "parent_id": {
+                      "type": "integer"
+                    },
+                    "total_questions": {
+                      "type": "integer"
+                    },
+                    "tag_search_index": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "user_tag_status": {
+                      "type": "string"
+                    },
+                    "lessons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tag_id": {
+                            "type": "integer"
+                          },
+                          "tag_title": {
+                            "type": "string"
+                          },
+                          "tag_type": {
+                            "type": "string"
+                          },
+                          "parent_id": {
+                            "type": "integer"
+                          },
+                          "total_questions": {
+                            "type": "integer"
+                          },
+                          "tag_search_index": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "lesson_version": {
+                            "type": "string"
+                          },
+                          "user_tag_status": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/listQuestionsByLesson": {
+      "get": {
+        "operationId": "list-questions-of-lesson",
+        "tags": ["Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "lessonId",
+            "in": "query",
+            "description": "lesson id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "example": {
+                    "items": [
+                      {
+                        "questionId": 8,
+                        "questionTitle": "Which of the following nerve fibers are unmyelinated?",
+                        "metadataId": 33,
+                        "questionType": "M.C.Q",
+                        "statement": "Which of the following nerve fibers are unmyelinated?",
+                        "xpLinked": 20,
+                        "imageUrl": null,
+                        "metadataStatus": "active",
+                        "hint": "C fibers are the correct answer as they are unmyelinated and responsible for transmitting slow, chronic pain signals, temperature, and certain reflexes. Unlike A, A, and A fibers, which are myelinated and responsible for transmitting various modalities such as proprioception, touch, and fast pain, C fibers lack a myelin sheath, contributing to their slower conduction velocity. This characteristic influences how local anesthetics aZect these fibers, typically requiring higher concentrations to block the conduction in C fibers compared to their myelinated counterparts.",
+                        "rational": "C fibers are the correct answer as they are unmyelinated and responsible for transmitting slow, chronic pain signals, temperature, and certain reflexes. Unlike A, A, and A fibers, which are myelinated and responsible for transmitting various modalities such as proprioception, touch, and fast pain, C fibers lack a myelin sheath, contributing to their slower conduction velocity. This characteristic influences how local anesthetics aZect these fibers, typically requiring higher concentrations to block the conduction in C fibers compared to their myelinated counterparts.",
+                        "questionVersion": "new",
+                        "options": [
+                          {
+                            "optionId": 155,
+                            "optionText": "C fibers"
+                          },
+                          {
+                            "optionId": 156,
+                            "optionText": "A fibers"
+                          },
+                          {
+                            "optionId": 157,
+                            "optionText": "A fibers"
+                          },
+                          {
+                            "optionId": 158,
+                            "optionText": "A fibers"
+                          }
+                        ],
+                        "answers": [
+                          {
+                            "answerId": 47,
+                            "answerOptionId": 155,
+                            "answerText": "C fibers"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/userTag/saveUserTag": {
+      "post": {
+        "operationId": "save-user-tag",
+        "tags": ["User Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "tagId": {
+                  "example": 1,
+                  "required": true
+                },
+                "tagType": {
+                  "example": "domain"
+                },
+                "parentId": {
+                  "example": null
+                },
+                "totalQuestions": {
+                  "example": 75,
+                  "required": true
+                },
+                "status": {
+                  "example": "in-progress",
+                  "required": true
+                },
+                "userAnswerCount": {
+                  "example": 0
+                },
+                "onboardingStatus": {
+                  "example": "in-progress"
+                },
+                "onboardingStage": {
+                  "example": 2
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

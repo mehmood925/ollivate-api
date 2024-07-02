@@ -10,7 +10,6 @@ userTagRouter.post(
   '/saveUserTag',
   validationMiddleware(userTagValidations.saveUserTag),
   authMiddleware,
-
   UserTagController.saveUserTag,
 );
 
