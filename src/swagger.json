@@ -876,6 +876,88 @@
           }
         }
       }
+    },
+    "/api/v1/tag/listQuestionsByLesson": {
+      "get": {
+        "operationId": "list-questions-of-lesson",
+        "tags": ["Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "lessonId",
+            "in": "query",
+            "description": "lesson id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "example": {
+                    "items": [
+                      {
+                        "questionId": 8,
+                        "questionTitle": "Which of the following nerve fibers are unmyelinated?",
+                        "metadataId": 33,
+                        "questionType": "M.C.Q",
+                        "statement": "Which of the following nerve fibers are unmyelinated?",
+                        "xpLinked": 20,
+                        "imageUrl": null,
+                        "metadataStatus": "active",
+                        "hint": "C fibers are the correct answer as they are unmyelinated and responsible for transmitting slow, chronic pain signals, temperature, and certain reflexes. Unlike A, A, and A fibers, which are myelinated and responsible for transmitting various modalities such as proprioception, touch, and fast pain, C fibers lack a myelin sheath, contributing to their slower conduction velocity. This characteristic influences how local anesthetics aZect these fibers, typically requiring higher concentrations to block the conduction in C fibers compared to their myelinated counterparts.",
+                        "rational": "C fibers are the correct answer as they are unmyelinated and responsible for transmitting slow, chronic pain signals, temperature, and certain reflexes. Unlike A, A, and A fibers, which are myelinated and responsible for transmitting various modalities such as proprioception, touch, and fast pain, C fibers lack a myelin sheath, contributing to their slower conduction velocity. This characteristic influences how local anesthetics aZect these fibers, typically requiring higher concentrations to block the conduction in C fibers compared to their myelinated counterparts.",
+                        "questionVersion": "new",
+                        "options": [
+                          {
+                            "optionId": 155,
+                            "optionText": "C fibers"
+                          },
+                          {
+                            "optionId": 156,
+                            "optionText": "A fibers"
+                          },
+                          {
+                            "optionId": 157,
+                            "optionText": "A fibers"
+                          },
+                          {
+                            "optionId": 158,
+                            "optionText": "A fibers"
+                          }
+                        ],
+                        "answers": [
+                          {
+                            "answerId": 47,
+                            "answerOptionId": 155,
+                            "answerText": "C fibers"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
