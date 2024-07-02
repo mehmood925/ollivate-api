@@ -775,6 +775,107 @@
           }
         }
       }
+    },
+    "/api/v1/tag/listLevelsAndLessons": {
+      "get": {
+        "operationId": "list-levels-and-lessons",
+        "tags": ["Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "topicId",
+            "in": "query",
+            "description": "topic id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "properties": {
+                    "tag_id": {
+                      "type": "integer"
+                    },
+                    "tag_title": {
+                      "type": "string"
+                    },
+                    "tag_type": {
+                      "type": "string"
+                    },
+                    "parent_id": {
+                      "type": "integer"
+                    },
+                    "total_questions": {
+                      "type": "integer"
+                    },
+                    "tag_search_index": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "user_tag_status": {
+                      "type": "string"
+                    },
+                    "lessons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tag_id": {
+                            "type": "integer"
+                          },
+                          "tag_title": {
+                            "type": "string"
+                          },
+                          "tag_type": {
+                            "type": "string"
+                          },
+                          "parent_id": {
+                            "type": "integer"
+                          },
+                          "total_questions": {
+                            "type": "integer"
+                          },
+                          "tag_search_index": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "lesson_version": {
+                            "type": "string"
+                          },
+                          "user_tag_status": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
