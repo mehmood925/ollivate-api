@@ -958,6 +958,73 @@
           }
         }
       }
+    },
+    "/api/v1/userTag/saveUserTag": {
+      "post": {
+        "operationId": "save-user-tag",
+        "tags": ["User Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "tagId": {
+                  "example": 1,
+                  "required": true
+                },
+                "tagType": {
+                  "example": "domain"
+                },
+                "parentId": {
+                  "example": null
+                },
+                "totalQuestions": {
+                  "example": 75,
+                  "required": true
+                },
+                "status": {
+                  "example": "in-progress",
+                  "required": true
+                },
+                "userAnswerCount": {
+                  "example": 0
+                },
+                "onboardingStatus": {
+                  "example": "in-progress"
+                },
+                "onboardingStage": {
+                  "example": 2
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
