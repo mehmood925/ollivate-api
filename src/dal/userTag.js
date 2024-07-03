@@ -80,6 +80,47 @@ class UserTagDal {
     const result = await pool.query(query, values);
     return result;
   }
+
+  static async listUserTopics(userId, tagType) {
+    const query = `
+      SELECT 
+        ut.id AS user_tag_id,
+        ut.tag_id AS topic_tag_id,
+        topic.title AS topic_title,
+        ut.parent_id AS category_tag_id,
+        category.title AS category_title,
+        ut.status AS topic_status
+      FROM 
+          user_tag ut
+      LEFT JOIN 
+          tag category ON ut.parent_id = category.id
+      LEFT JOIN 
+          tag topic ON ut.tag_id = topic.id
+      WHERE 
+          ut.user_id = $1
+          AND ut.tag_type = $2;
+    `;
+    const result = await pool.query(query, [userId, tagType]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getCompletedLevelCount(parentId, tagType, userId, status) {
+    const query = `
+       SELECT 
+        CAST(COUNT(*) AS INTEGER) AS completed_level_count
+      FROM 
+        user_tag
+      WHERE 
+        parent_id = $1
+        AND tag_type = $2
+        AND user_id = $3
+        AND status = $4;
+    `;
+    const result = await pool.query(query, [parentId, tagType, userId, status]);
+    if (result.rows.length === 0) return [];
+    return result.rows[0].completed_level_count;
+  }
 }
 
 module.exports = { UserTagDal };

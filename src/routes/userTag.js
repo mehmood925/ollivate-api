@@ -13,4 +13,10 @@ userTagRouter.post(
   UserTagController.saveUserTag,
 );
 
+userTagRouter.get(
+  '/listCourseCatalog',
+  authMiddleware,
+  UserTagController.listCourseCatalog,
+);
+
 module.exports = userTagRouter;
