@@ -1,4 +1,5 @@
 const { UserDal } = require('../dal');
+const { TagDal } = require('../dal/tag');
 const { UserTagDal } = require('../dal/userTag');
 
 class UserTagService {
@@ -31,6 +32,28 @@ class UserTagService {
         },
       ]);
     }
+  }
+
+  static async listCourseCatalog(params) {
+    const userTopics = await UserTagDal.listUserTopics(params.id, 'topic');
+    const userCatalog = await Promise.all(
+      userTopics.map(async (topic) => {
+        const totalLevelCount = await TagDal.getLevelCount(topic.topic_tag_id);
+        const completedLevelCount = await UserTagDal.getCompletedLevelCount(
+          topic.topic_tag_id,
+          'level',
+          params.id,
+          'completed',
+        );
+        return {
+          ...topic,
+          total_level_count: totalLevelCount,
+          completed_level_count: completedLevelCount,
+        };
+      }),
+    );
+
+    return userCatalog;
   }
 }
 
