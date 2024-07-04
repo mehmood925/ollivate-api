@@ -52,15 +52,13 @@ class UserResponseService {
 
   static processQuestions = async (params, userId) => {
     let xpAchieved = 0;
-    let rightCount = 0;
-    let wrongCount = 0;
-    const processOption = async (question, option) => {
+    const processOption = async (question, option, counts) => {
       let questionStatus = CONSTANTS.CORRECT;
       if (!option.isCorrect) {
-        wrongCount += 1;
+        counts.wrongCount += 1;
         questionStatus = CONSTANTS.INCORRECT;
       } else {
-        rightCount += 1;
+        counts.rightCount += 1;
       }
       await UserResponseDal.create({
         question_id: question.questionId,
@@ -84,43 +82,72 @@ class UserResponseService {
     };
 
     const processQuestion = async (question) => {
-      let responseStatus = CONSTANTS.CORRECT;
+      let state;
+      let nextScheduleTimeEpoc;
+      const counts = { rightCount: 0, wrongCount: 0 };
+
+      await Promise.all(
+        question.options.map((option) =>
+          processOption(question, option, counts),
+        ),
+      );
+
+      let responseStatus;
       if (question.hintChecked) {
         responseStatus = CONSTANTS.INCORRECT;
+        counts.wrongCount += 1;
+        counts.rightCount -= 1;
       } else {
+        responseStatus = CONSTANTS.CORRECT;
         xpAchieved += question.xpLinked;
       }
 
-      let state;
-      let nextScheduleTimeEpoc;
-      if (question.wrongCount === 0) {
-        state = CONSTANTS.REVISED;
-        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(4);
-      } else {
-        state = CONSTANTS.LEARN;
-        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(2);
-      }
-
-      await Promise.all(
-        question.options.map((option) => processOption(question, option)),
-      );
       const existingBacklogEntry =
         await UserQuestionBacklogDal.findByQuestionIdAndUserId(
           question.questionId,
           userId,
         );
 
+      if (counts.wrongCount === 0) {
+        state = CONSTANTS.REVISED;
+        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(4);
+      } else {
+        responseStatus = CONSTANTS.INCORRECT;
+        state = CONSTANTS.LEARN;
+        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(2);
+      }
       if (existingBacklogEntry) {
-        await UserQuestionBacklogDal.update(existingBacklogEntry.id, {
-          response_status: responseStatus,
-          view_count: existingBacklogEntry.viewCount + 1,
-          wrong_count: wrongCount,
-          report_count: existingBacklogEntry.reportCount + question.reportCount,
-          state,
-          next_schedule_time_epoc: nextScheduleTimeEpoc,
-          last_time_asked_epoc: existingBacklogEntry.next_schedule_time_epoc,
-          hint_shown: question.hintChecked,
-        });
+        await UserQuestionBacklogDal.updateById(existingBacklogEntry.id, [
+          { column: 'response_status', value: responseStatus },
+          {
+            column: 'view_count',
+            value: existingBacklogEntry.view_count + 1,
+          },
+          {
+            column: 'wrong_count',
+            value: existingBacklogEntry.wrong_count + counts.wrongCount,
+          },
+          {
+            column: 'report_count',
+            value: existingBacklogEntry.report_count + question.reportCount,
+          },
+          {
+            column: 'state',
+            value: state,
+          },
+          {
+            column: 'next_schedule_time_epoc',
+            value: nextScheduleTimeEpoc,
+          },
+          {
+            column: 'last_time_asked_epoc',
+            value: existingBacklogEntry.next_schedule_time_epoc,
+          },
+          {
+            column: 'hint_shown',
+            value: question.hintChecked,
+          },
+        ]);
       } else {
         await UserQuestionBacklogDal.create({
           question_id: question.questionId,
@@ -128,7 +155,7 @@ class UserResponseService {
           user_id: userId,
           response_status: responseStatus,
           view_count: 1,
-          wrong_count: wrongCount,
+          wrong_count: counts.wrongCount,
           report_count: question.reportCount,
           state,
           next_schedule_time_epoc: nextScheduleTimeEpoc,
@@ -139,9 +166,9 @@ class UserResponseService {
       await QuestionResponseSummaryDal.updateCounter(
         question.questionId,
         question.questionType,
-        wrongCount,
-        rightCount,
-        wrongCount + rightCount,
+        counts.wrongCount,
+        counts.rightCount,
+        counts.wrongCount + counts.rightCount,
       );
     };
 

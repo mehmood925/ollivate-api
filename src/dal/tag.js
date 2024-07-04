@@ -98,6 +98,7 @@ class TagDal {
       t.tag_search_index AS tag_search_index,
       t.status AS status,
       t.lesson_version AS lesson_version,
+      t.lesson_xp as lesson_xp,
       COALESCE(ut.status, 'start') AS user_tag_status
     FROM
       tag t
@@ -109,6 +110,20 @@ class TagDal {
     const result = await pool.query(query, [levelIds, userId]);
     if (result.rows.length === 0) return [];
     return result.rows;
+  }
+
+  static async getLevelCount(topicId) {
+    const query = `
+    SELECT
+      CAST(COUNT(*) AS INTEGER) AS level_count
+    FROM
+      tag t
+    WHERE
+      t.parent_id = $1;
+  `;
+    const result = await pool.query(query, [topicId]);
+    const levelCount = result.rows[0].level_count;
+    return levelCount;
   }
 
   static async getQuestionByQuestionId(question) {

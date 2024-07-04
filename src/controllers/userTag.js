@@ -16,6 +16,20 @@ class UserTagController {
       return next(error);
     }
   }
+
+  static async listCourseCatalog(req, res, next) {
+    try {
+      const result = await UserTagService.listCourseCatalog(
+        req.headers.loggedUser,
+      );
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserTagController };
