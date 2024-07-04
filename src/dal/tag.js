@@ -1,3 +1,4 @@
+const { DateTime } = require('luxon');
 const pool = require('../utils/database');
 
 class TagDal {
@@ -158,6 +159,21 @@ class TagDal {
     const result = await pool.query(query, [question.id, question.type]);
     if (result.rows.length === 0) return [];
     return result.rows;
+  }
+
+  static async updateById(id, array) {
+    let columns = '';
+    array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value},`;
+      else columns += `"${element.column}" = '${element.value}',`;
+    });
+    columns += `"updated_at" = '${DateTime.now().toFormat(
+      'yyyy-MM-dd HH:mm:ss.SSS',
+    )}'`;
+    const query = `UPDATE "tag" SET ${columns} WHERE id = ${id}`;
+    const result = await pool.query(query);
+    return result;
   }
 }
 
