@@ -12,6 +12,7 @@ const EmailTemplate = require('../utils/emailTemplate');
 const { generateRandomCode } = require('../utils/randomNumberGeneration');
 const { generateTokens } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
+const { UserTagDal } = require('../dal/userTag');
 
 const complexityOptions = {
   min: 8,
@@ -94,7 +95,6 @@ class UserService {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
     const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, user.id);
-
     if (isBlocked) {
       throw new CustomError(ERROR_CODES.BLOCK_USER);
     }
@@ -115,7 +115,24 @@ class UserService {
       refreshToken,
       CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
     );
-    return { accessToken, refreshToken };
+    const userTagsData = await UserTagDal.getAllByIndex('user_id', user.id);
+    let topicId = null;
+    let domainId = null;
+    let categoryId = null;
+    userTagsData.forEach((data) => {
+      if (data.tag_type === 'domain') domainId = data.tag_id;
+      else if (data.tag_type === 'category') categoryId = data.tag_id;
+      else if (data.tag_type === 'topic') topicId = data.tag_id;
+    });
+    return {
+      accessToken,
+      refreshToken,
+      onboardingStatus: user.onboarding_status,
+      onboardingStage: user.onboarding_stage,
+      domainId,
+      categoryId,
+      topicId,
+    };
   }
 
   static async verifyEmail(params) {
