@@ -175,6 +175,38 @@ class TagDal {
     const result = await pool.query(query);
     return result;
   }
+
+  static async getTopicHierarchyAndCompletionDetails(topicId, userId) {
+    const query = `
+      SELECT 
+        topic.id AS topic_id,
+        topic.parent_id AS category_id,
+        category.parent_id AS domain_id,
+        topic.title AS topic_title,
+        category.title AS category_title,
+        domain.title AS domain_title,
+        domain_tag.user_answer_count AS domain_answer_count,
+        domain.total_no_of_questions AS domain_total_questions
+      FROM 
+        tag AS topic
+      JOIN 
+        user_tag AS topic_tag ON topic.id = topic_tag.tag_id AND topic_tag.user_id = $2
+      JOIN 
+        tag AS category ON topic.parent_id = category.id
+      JOIN 
+        user_tag AS category_tag ON category.id = category_tag.tag_id AND category_tag.user_id = $2
+      JOIN 
+        tag AS domain ON category.parent_id = domain.id
+      JOIN 
+        user_tag AS domain_tag ON domain.id = domain_tag.tag_id AND domain_tag.user_id = $2
+      WHERE 
+        topic.id = $1;
+    `;
+
+    const values = [topicId, userId];
+    const result = await pool.query(query, values);
+    return result.rows[0];
+  }
 }
 
 module.exports = { TagDal };
