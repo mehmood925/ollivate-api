@@ -17,7 +17,7 @@ class TagService {
     let spacedRepititionLimit = 0;
     if (lesson.title !== 'Lesson 1') spacedRepititionLimit = 2;
     if (lesson.lesson_version === 'revised') spacedRepititionLimit = 10;
-    let newQuestions = await TagDal.listQuestionsByLesson(lessonId);
+    const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
     const spacedRepititionQuestions = await getSpacedRepetitionQuestions(
       userId,
       spacedRepititionLimit,
