@@ -14,7 +14,12 @@ class TagService {
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
     const lesson = await TagDal.getByIndex('id', lessonId);
-    const spacedRepLimit = lesson.title !== 'Lesson 1' ? (lesson.lesson_version === 'revised' ? 10 : 2) : 0;
+    const spacedRepLimit =
+      lesson.title !== 'Lesson 1'
+        ? lesson.lesson_version === 'revised'
+          ? 10
+          : 2
+        : 0;
     const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
     const spacedRepititionQuestions = await getSpacedRepetitionQuestions(
       userId,

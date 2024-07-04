@@ -19,4 +19,11 @@ userTagRouter.get(
   UserTagController.listCourseCatalog,
 );
 
+userTagRouter.post(
+  '/saveTopicStatus',
+  authMiddleware,
+  validationMiddleware(userTagValidations.saveTopicStatus),
+  UserTagController.saveTopicStatus,
+);
+
 module.exports = userTagRouter;

@@ -1,3 +1,4 @@
+const { CONSTANTS } = require('../constant/constant');
 const { UserDal } = require('../dal');
 const { TagDal } = require('../dal/tag');
 const { UserTagDal } = require('../dal/userTag');
@@ -54,6 +55,59 @@ class UserTagService {
     );
 
     return userCatalog;
+  }
+
+  static async saveTopicStatus(params) {
+    const { data, userId } = params;
+    const updatedTopic = await UserTagDal.updateTagStatus(
+      data.topicId,
+      userId,
+      'topic',
+      CONSTANTS.COMPLETED,
+    );
+    const topics = await UserTagDal.getDataByParentId(
+      userId,
+      updatedTopic.parent_id,
+      'topic',
+    );
+    await UserTagService.handleCategoryUpdation(topics, updatedTopic, userId);
+    return true;
+  }
+
+  static async handleCategoryUpdation(topics, updatedTopic, userId) {
+    if (UserTagService.areAllEntitiesCompleted(topics)) {
+      const updatedCategory = await UserTagDal.updateTagStatus(
+        updatedTopic.parent_id,
+        userId,
+        'category',
+        CONSTANTS.COMPLETED,
+      );
+      const categories = await UserTagDal.getDataByParentId(
+        userId,
+        updatedCategory.parent_id,
+        'category',
+      );
+      await UserTagService.handleDomainUpdation(
+        categories,
+        updatedCategory,
+        userId,
+      );
+    }
+  }
+
+  static async handleDomainUpdation(categories, updatedCategory, userId) {
+    if (UserTagService.areAllEntitiesCompleted(categories)) {
+      await UserTagDal.updateTagStatus(
+        updatedCategory.parent_id,
+        userId,
+        'domain',
+        CONSTANTS.COMPLETED,
+      );
+    }
+  }
+
+  static areAllEntitiesCompleted(entities) {
+    return entities.every((entity) => entity.status === CONSTANTS.COMPLETED);
   }
 }
 

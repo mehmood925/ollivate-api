@@ -12,3 +12,7 @@ module.exports.saveUserTag = Joi.object({
   onboardingStatus: Joi.string().valid('in-progress', 'completed').optional(),
   userAnswerCount: Joi.number().integer().min(0).optional(),
 });
+
+module.exports.saveTopicStatus = Joi.object({
+  topicId: Joi.number().integer().positive().required(),
+});
