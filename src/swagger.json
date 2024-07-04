@@ -1091,6 +1091,64 @@
           }
         }
       }
+    },
+    "/api/v1/userTag/listCourseCatalog": {
+      "get": {
+        "operationId": "list-user-course-catalog",
+        "tags": ["User Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "example": {
+                    "items": [
+                      {
+                        "user_tag_id": 3,
+                        "topic_tag_id": 5,
+                        "topic_title": "Renal",
+                        "category_tag_id": 2,
+                        "category_title": "Anatomy, Physiology and Pathophysiology",
+                        "topic_status": "in-progress",
+                        "total_level_count": 1,
+                        "completed_level_count": 1
+                      },
+                      {
+                        "user_tag_id": 6,
+                        "topic_tag_id": 4,
+                        "topic_title": "Respiratory",
+                        "category_tag_id": 2,
+                        "category_title": "Anatomy, Physiology and Pathophysiology",
+                        "topic_status": "in-progress",
+                        "total_level_count": 0,
+                        "completed_level_count": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
