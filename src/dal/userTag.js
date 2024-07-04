@@ -73,12 +73,13 @@ class UserTagDal {
     SET status = $4
     WHERE tag_id = $1
       AND user_id = $2
-      AND tag_type = $3;
+      AND tag_type = $3
+    RETURNING *;
   `;
 
     const values = [tagId, userId, tagType, status];
     const result = await pool.query(query, values);
-    return result;
+    return result.rows[0];
   }
 
   static async listUserTopics(userId, tagType) {
@@ -120,6 +121,19 @@ class UserTagDal {
     const result = await pool.query(query, [parentId, tagType, userId, status]);
     if (result.rows.length === 0) return [];
     return result.rows[0].completed_level_count;
+  }
+
+  static async getDataByParentId(userId, parentId, tagType) {
+    const query = `
+      SELECT *
+      FROM "user_tag"
+      WHERE parent_id = $1
+        AND user_id = $2
+        AND tag_type = $3;
+    `;
+    const values = [parentId, userId, tagType];
+    const result = await pool.query(query, values);
+    return result.rows;
   }
 }
 

@@ -30,6 +30,21 @@ class UserTagController {
       return next(error);
     }
   }
+
+  static async saveTopicStatus(req, res, next) {
+    try {
+      const result = await UserTagService.saveTopicStatus({
+        data: req.body,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserTagController };
