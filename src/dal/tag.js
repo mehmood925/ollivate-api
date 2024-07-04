@@ -91,6 +91,7 @@ class TagDal {
       t.tag_search_index AS tag_search_index,
       t.status AS status,
       t.lesson_version AS lesson_version,
+      t.lesson_xp as lesson_xp,
       COALESCE(ut.status, 'start') AS user_tag_status
     FROM
       tag t

@@ -53,7 +53,8 @@ module.exports = {
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "question_version" VARCHAR(7),
       "question_code" INTEGER,
-      "lesson_version" VARCHAR(7)
+      "lesson_version" VARCHAR(7),
+      "lesson_xp" INTEGER
     );
 
     CREATE TABLE IF NOT EXISTS "question_metadata" (
@@ -114,6 +115,7 @@ module.exports = {
       "next_schedule_time_epoc" BIGINT,
       "last_time_asked_epoc" BIGINT,
       "hint_shown" BOOLEAN NOT NULL,
+      "last_state" VARCHAR(25),
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );

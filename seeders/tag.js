@@ -51,6 +51,12 @@ async function updateTagQuestionCount(client, tagId, questionCount) {
   await client.query(query, values);
 }
 
+async function updateLessonXP(client, tagId, totalXP) {
+  const query = 'UPDATE tag SET lesson_xp = $1 WHERE id = $2';
+  const values = [totalXP, tagId];
+  await client.query(query, values);
+}
+
 // calculate number of lessons and levels
 const calculateLessonsAndLevels = (totalQuestions) => {
   const numLessons = Math.ceil(totalQuestions / 8);
@@ -276,6 +282,7 @@ const seedTag = async (client) => {
                 }
 
                 let lessonQuestionCount = 0;
+                let lessonXp = 0;
                 const questionInsertPromises = [];
                 const filteredQuestions = questions.filter((question) => {
                   const rawTopicId = question.topic_ids[0];
@@ -316,6 +323,8 @@ const seedTag = async (client) => {
                     lessonQuestionCount += 1;
                   }
                   currentQuestionIndex += 1;
+                  // adding xp as 20. It will be updated when data will be provided by client.
+                  lessonXp += 20;
                 }
                 await Promise.all(questionInsertPromises);
                 currentLessonIndex += 1;
@@ -324,6 +333,7 @@ const seedTag = async (client) => {
                   lessonId,
                   lessonQuestionCount,
                 );
+                await updateLessonXP(client, lessonId, lessonXp);
                 levelQuestionCount += lessonQuestionCount;
                 await updateTagQuestionCount(
                   client,

@@ -82,13 +82,6 @@ class UserResponseService {
     };
 
     const processQuestion = async (question) => {
-      let responseStatus = CONSTANTS.CORRECT;
-      if (question.hintChecked) {
-        responseStatus = CONSTANTS.INCORRECT;
-      } else {
-        xpAchieved += question.xpLinked;
-      }
-
       let state;
       let nextScheduleTimeEpoc;
       const counts = { rightCount: 0, wrongCount: 0 };
@@ -98,12 +91,15 @@ class UserResponseService {
           processOption(question, option, counts),
         ),
       );
-      if (counts.wrongCount === 0) {
-        state = CONSTANTS.REVISED;
-        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(4);
+
+      let responseStatus;
+      if (question.hintChecked) {
+        responseStatus = CONSTANTS.INCORRECT;
+        counts.wrongCount += 1;
+        counts.rightCount -= 1;
       } else {
-        state = CONSTANTS.LEARN;
-        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(2);
+        responseStatus = CONSTANTS.CORRECT;
+        xpAchieved += question.xpLinked;
       }
 
       const existingBacklogEntry =
@@ -111,6 +107,15 @@ class UserResponseService {
           question.questionId,
           userId,
         );
+
+      if (counts.wrongCount === 0) {
+        state = CONSTANTS.REVISED;
+        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(4);
+      } else {
+        responseStatus = CONSTANTS.INCORRECT;
+        state = CONSTANTS.LEARN;
+        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(2);
+      }
       if (existingBacklogEntry) {
         await UserQuestionBacklogDal.updateById(existingBacklogEntry.id, [
           { column: 'response_status', value: responseStatus },
@@ -118,7 +123,10 @@ class UserResponseService {
             column: 'view_count',
             value: existingBacklogEntry.view_count + 1,
           },
-          { column: 'wrong_count', value: counts.wrongCount },
+          {
+            column: 'wrong_count',
+            value: existingBacklogEntry.wrong_count + counts.wrongCount,
+          },
           {
             column: 'report_count',
             value: existingBacklogEntry.report_count + question.reportCount,
