@@ -83,6 +83,7 @@ class UserResponseService {
 
     const processQuestion = async (question) => {
       let state;
+      let lastState;
       let nextScheduleTimeEpoc;
       const counts = { rightCount: 0, wrongCount: 0 };
 
@@ -108,60 +109,40 @@ class UserResponseService {
           userId,
         );
 
-      if (counts.wrongCount === 0) {
-        state = CONSTANTS.REVISED;
-        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(4);
-      } else {
-        responseStatus = CONSTANTS.INCORRECT;
-        state = CONSTANTS.LEARN;
-        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(2);
-      }
       if (existingBacklogEntry) {
-        await UserQuestionBacklogDal.updateById(existingBacklogEntry.id, [
-          { column: 'response_status', value: responseStatus },
-          {
-            column: 'view_count',
-            value: existingBacklogEntry.view_count + 1,
-          },
-          {
-            column: 'wrong_count',
-            value: existingBacklogEntry.wrong_count + counts.wrongCount,
-          },
-          {
-            column: 'report_count',
-            value: existingBacklogEntry.report_count + question.reportCount,
-          },
-          {
-            column: 'state',
-            value: state,
-          },
-          {
-            column: 'next_schedule_time_epoc',
-            value: nextScheduleTimeEpoc,
-          },
-          {
-            column: 'last_time_asked_epoc',
-            value: existingBacklogEntry.next_schedule_time_epoc,
-          },
-          {
-            column: 'hint_shown',
-            value: question.hintChecked,
-          },
-        ]);
-      } else {
-        await UserQuestionBacklogDal.create({
-          question_id: question.questionId,
-          question_type: question.questionType,
-          user_id: userId,
-          response_status: responseStatus,
-          view_count: 1,
-          wrong_count: counts.wrongCount,
-          report_count: question.reportCount,
+        ({ state, nextScheduleTimeEpoc, responseStatus, lastState } =
+          UserResponseService.handleStateForExistingBacklogEntry(
+            counts,
+            state,
+            nextScheduleTimeEpoc,
+            existingBacklogEntry.last_state,
+            responseStatus,
+          ));
+        await UserResponseService.handleExistingBacklogEntry(
+          existingBacklogEntry,
+          responseStatus,
+          counts,
+          question,
           state,
-          next_schedule_time_epoc: nextScheduleTimeEpoc,
-          last_time_asked_epoc: 0,
-          hint_shown: question.hintChecked,
-        });
+          nextScheduleTimeEpoc,
+          lastState,
+        );
+      } else {
+        ({ state, nextScheduleTimeEpoc, responseStatus } =
+          UserResponseService.handleStateForNewBacklogEntry(
+            counts,
+            state,
+            nextScheduleTimeEpoc,
+            responseStatus,
+          ));
+        await UserResponseService.handleNewBacklogEntry(
+          question,
+          userId,
+          responseStatus,
+          counts,
+          state,
+          nextScheduleTimeEpoc,
+        );
       }
       await QuestionResponseSummaryDal.updateCounter(
         question.questionId,
@@ -175,6 +156,157 @@ class UserResponseService {
     await Promise.all(params.map(processQuestion));
     return xpAchieved;
   };
+
+  static handleStateForNewBacklogEntry(
+    counts,
+    state,
+    nextScheduleTimeEpoc,
+    responseStatus,
+  ) {
+    if (counts.wrongCount === 0) {
+      state = CONSTANTS.LEARN;
+      // if correct in first attempt, ask after 3 days, state will be learn
+      nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(3);
+    } else {
+      responseStatus = CONSTANTS.INCORRECT;
+      state = CONSTANTS.NEW;
+      // if not correct in first attempt, ask after 1 day, state will be new
+      nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(1);
+    }
+    return { state, nextScheduleTimeEpoc, responseStatus };
+  }
+
+  static handleStateForExistingBacklogEntry(
+    counts,
+    state,
+    nextScheduleTimeEpoc,
+    lastState,
+    responseStatus,
+  ) {
+    if (counts.wrongCount === 0 && responseStatus === CONSTANTS.CORRECT) {
+      ({ lastState, state, nextScheduleTimeEpoc } =
+        UserResponseService.handleStates(
+          lastState,
+          state,
+          nextScheduleTimeEpoc,
+        ));
+    } else {
+      responseStatus = CONSTANTS.INCORRECT;
+      state = CONSTANTS.NEW;
+      // if not correct, state cycle will restart, ask after 1 day, state will be new
+      lastState = CONSTANTS.NEW;
+      nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(1);
+    }
+    return { state, nextScheduleTimeEpoc, responseStatus, lastState };
+  }
+
+  static handleStates(lastState, state, nextScheduleTimeEpoc) {
+    switch (lastState) {
+      case CONSTANTS.NEW:
+        state = CONSTANTS.LEARN;
+        lastState = CONSTANTS.LEARN;
+        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(3);
+        break;
+      case CONSTANTS.LEARN:
+        state = CONSTANTS.REVISED;
+        lastState = CONSTANTS.REVISED11;
+        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(7);
+        break;
+      case CONSTANTS.REVISED11:
+        state = CONSTANTS.REVISED;
+        lastState = CONSTANTS.REVISED18;
+        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(7);
+        break;
+      case CONSTANTS.REVISED18:
+        state = CONSTANTS.REVISED;
+        lastState = CONSTANTS.REVISED48;
+        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(30);
+        break;
+      case CONSTANTS.REVISED48:
+        state = CONSTANTS.MASTER;
+        lastState = CONSTANTS.MASTER;
+        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(90);
+        break;
+      case CONSTANTS.MASTER:
+        state = CONSTANTS.MASTER;
+        lastState = CONSTANTS.MASTER;
+        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(90);
+        break;
+      default:
+        break;
+    }
+    return { lastState, state, nextScheduleTimeEpoc };
+  }
+
+  static async handleNewBacklogEntry(
+    question,
+    userId,
+    responseStatus,
+    counts,
+    state,
+    nextScheduleTimeEpoc,
+  ) {
+    await UserQuestionBacklogDal.create({
+      question_id: question.questionId,
+      question_type: question.questionType,
+      user_id: userId,
+      response_status: responseStatus,
+      view_count: 1,
+      wrong_count: counts.wrongCount,
+      report_count: question.reportCount,
+      state,
+      next_schedule_time_epoc: nextScheduleTimeEpoc,
+      last_time_asked_epoc: 0,
+      hint_shown: question.hintChecked,
+      last_state: state,
+    });
+  }
+
+  static async handleExistingBacklogEntry(
+    existingBacklogEntry,
+    responseStatus,
+    counts,
+    question,
+    state,
+    nextScheduleTimeEpoc,
+    lastState,
+  ) {
+    await UserQuestionBacklogDal.updateById(existingBacklogEntry.id, [
+      { column: 'response_status', value: responseStatus },
+      {
+        column: 'view_count',
+        value: existingBacklogEntry.view_count + 1,
+      },
+      {
+        column: 'wrong_count',
+        value: existingBacklogEntry.wrong_count + counts.wrongCount,
+      },
+      {
+        column: 'report_count',
+        value: existingBacklogEntry.report_count + question.reportCount,
+      },
+      {
+        column: 'state',
+        value: state,
+      },
+      {
+        column: 'next_schedule_time_epoc',
+        value: nextScheduleTimeEpoc,
+      },
+      {
+        column: 'last_time_asked_epoc',
+        value: existingBacklogEntry.next_schedule_time_epoc,
+      },
+      {
+        column: 'hint_shown',
+        value: question.hintChecked,
+      },
+      {
+        column: 'last_state',
+        value: lastState,
+      },
+    ]);
+  }
 }
 
 module.exports = { UserResponseService };
