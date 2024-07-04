@@ -135,6 +135,44 @@ class UserTagDal {
     const result = await pool.query(query, values);
     return result.rows;
   }
+
+  static async updateAnswerCount(count, tagId, userId) {
+    const query = `
+    WITH RECURSIVE hierarchy AS (
+      SELECT 
+        ut.id, 
+        ut.tag_id, 
+        ut.parent_id, 
+        ut.tag_type 
+      FROM 
+        user_tag ut 
+      WHERE 
+        ut.tag_id = $2 
+        AND ut.user_id = $3
+      UNION ALL
+      SELECT 
+        ut.id, 
+        ut.tag_id, 
+        ut.parent_id, 
+        ut.tag_type 
+      FROM 
+        user_tag ut 
+      INNER JOIN 
+        hierarchy h 
+      ON 
+        ut.tag_id = h.parent_id
+    )
+    UPDATE user_tag ut
+    SET user_answer_count = user_answer_count + $1
+    FROM hierarchy h
+    WHERE ut.id = h.id
+    RETURNING ut.*;
+  `;
+
+    const values = [count, tagId, userId];
+    const result = await pool.query(query, values);
+    return result.rows;
+  }
 }
 
 module.exports = { UserTagDal };
