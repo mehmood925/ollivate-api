@@ -21,8 +21,13 @@ module.exports = {
     DOMAIN: 'domain',
     CORRECT: 'correct',
     INCORRECT: 'incorrect',
+    NEW: 'new',
     LEARN: 'learn',
     REVISED: 'revised',
     COMPLETED: 'completed',
+    REVISED11: 'revised11',
+    REVISED18: 'revised18',
+    REVISED48: 'revised48',
+    MASTER: 'master',
   },
 };
