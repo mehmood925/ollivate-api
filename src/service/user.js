@@ -116,25 +116,22 @@ class UserService {
       CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
     );
     const userTagsData = await UserTagDal.getAllByIndex('user_id', user.id);
-    const tags = userTagsData.reduce(
-      (acc, { tag_type, tag_id }) => {
-        if (
-          tag_type === 'domain' ||
-          tag_type === 'category' ||
-          tag_type === 'topic'
-        ) {
-          acc[`${tag_type}Id`] = tag_id;
-        }
-        return acc;
-      },
-      { domainId: null, categoryId: null, topicId: null },
-    );
+    let topicId = null;
+    let domainId = null;
+    let categoryId = null;
+    userTagsData.forEach((data) => {
+      if (data.tag_type === 'domain') domainId = data.tag_id;
+      else if (data.tag_type === 'category') categoryId = data.tag_id;
+      else if (data.tag_type === 'topic') topicId = data.tag_id;
+    });
     return {
       accessToken,
       refreshToken,
       onboardingStatus: user.onboarding_status,
       onboardingStage: user.onboarding_stage,
-      ...tags,
+      domainId,
+      categoryId,
+      topicId,
     };
   }
 
