@@ -863,6 +863,9 @@
                           "lesson_version": {
                             "type": "string"
                           },
+                          "lesson_xp": {
+                            "type": "integer"
+                          },
                           "user_tag_status": {
                             "type": "string"
                           }
