@@ -35,14 +35,17 @@ async function getSpacedRepetitionQuestions(userId, limit) {
     .slice(0, limit)
     .map((obj) => ({ id: obj.question_id, type: obj.question_type }));
 
-  const questions = await Promise.all(
+  let questions = await Promise.all(
     questionRecords.map(async (question) => {
       const response = await TagDal.getQuestionByQuestionId(question);
       return response;
     }),
   );
-
-  return questions.flat();
+  questions = questions.filter((subArray) => subArray.length > 0);
+  return {
+    spacedRepititionQuestions: questions.flat(),
+    length: questions.length,
+  };
 }
 
 module.exports = { getSpacedRepetitionQuestions };
