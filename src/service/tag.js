@@ -1,5 +1,6 @@
 const { TagDal } = require('../dal/tag');
 const { CONSTANTS } = require('../constant/constant');
+const { getSpacedRepetitionQuestions } = require('../utils/spaceRepitition');
 
 class TagService {
   static async listDomains() {
@@ -10,8 +11,16 @@ class TagService {
     return TagDal.getDataByParentAndType(params.parentId, params.type);
   }
 
-  static async listQuestionsByLesson(lessonId) {
-    const result = await TagDal.listQuestionsByLesson(lessonId);
+  static async listQuestionsByLesson(params) {
+    const { lessonId, userId } = params;
+    const lesson = await TagDal.getByIndex('id', lessonId);
+    const spacedRepLimit = lesson.title !== 'Lesson 1' ? (lesson.lesson_version === 'revised' ? 10 : 2) : 0;
+    const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
+    const spacedRepititionQuestions = await getSpacedRepetitionQuestions(
+      userId,
+      spacedRepLimit,
+    );
+    const result = [...newQuestions, ...spacedRepititionQuestions];
     const questions = {};
 
     result.forEach((row) => {

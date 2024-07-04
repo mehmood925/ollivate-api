@@ -31,7 +31,10 @@ class TagController {
 
   static async listQuestionsByLesson(req, res, next) {
     try {
-      const result = await TagService.listQuestionsByLesson(req.query.lessonId);
+      const result = await TagService.listQuestionsByLesson({
+        lessonId: req.query.lessonId,
+        userId: req.headers.loggedUser.id,
+      });
       return responseHandler({
         response: res,
         result,
