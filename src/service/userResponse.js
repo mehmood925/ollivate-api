@@ -37,6 +37,12 @@ class UserResponseService {
         'lesson',
         CONSTANTS.COMPLETED,
       );
+
+      await UserTagDal.updateAnswerCount(
+        params.length,
+        params[0].parentId,
+        userId,
+      );
       if (params[0].isLevelCompleted) {
         await UserTagDal.updateTagStatus(
           params[0].levelId,

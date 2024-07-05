@@ -84,7 +84,40 @@ class TagService {
       lessons,
       levels,
     );
-    return levelsWithLessons;
+    const dashboardStats = await TagService.processDomainProgress(params);
+    return {
+      levelsWithLessons,
+      dashboardStats,
+    };
+  }
+
+  static async processDomainProgress(params) {
+    const stats = await TagDal.getTopicHierarchyAndCompletionDetails(
+      params.topicId,
+      params.userId,
+    );
+    /* eslint-disable camelcase */
+    const {
+      topic_title,
+      category_title,
+      domain_title,
+      domain_answer_count,
+      domain_total_questions,
+    } = stats;
+
+    let completionPercentage = 0;
+    if (domain_total_questions > 0) {
+      completionPercentage =
+        (domain_answer_count / domain_total_questions) * 100;
+    }
+    const dashboardStats = {
+      topicTitle: topic_title,
+      categoryTitle: category_title,
+      domainTitle: domain_title,
+      completionPercentage,
+    };
+    /* eslint-enable camelcase */
+    return dashboardStats;
   }
 
   static processLevelsAndLessons(lessons, levels) {
