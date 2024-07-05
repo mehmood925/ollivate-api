@@ -1174,6 +1174,88 @@
           }
         }
       }
+    },
+    "/api/v1/userTag/listCatalogStats": {
+      "get": {
+        "operationId": "list-user-catalog-stats",
+        "tags": ["User Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "domain id",
+            "in": "query",
+            "description": "domain id"
+          },
+          {
+            "name": "category id",
+            "in": "query",
+            "description": "category id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "object",
+                  "example": {
+                    "domainsStats": [
+                      {
+                        "domain_id": 1,
+                        "domain_title": "Basic Sciences",
+                        "total_no_of_questions": 75,
+                        "user_answer_count": 18,
+                        "completion_percentage": 24
+                      }
+                    ],
+                    "categoriesStats": [
+                      {
+                        "category_id": 2,
+                        "category_title": "Anatomy, Physiology and Pathophysiology",
+                        "total_no_of_questions": 12,
+                        "user_answer_count": 12,
+                        "completion_percentage": 100
+                      },
+                      {
+                        "category_id": 24,
+                        "category_title": "Pharmacology",
+                        "total_no_of_questions": 55,
+                        "user_answer_count": 0,
+                        "completion_percentage": 0
+                      }
+                    ],
+                    "topicsStats": [
+                      {
+                        "topic_id": 25,
+                        "topic_title": "General Pharmacology",
+                        "total_no_of_questions": 0,
+                        "user_answer_count": 0,
+                        "completion_percentage": 0,
+                        "total_levels": 0,
+                        "completed_levels": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
