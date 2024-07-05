@@ -4,6 +4,7 @@ const refreshTokenRouter = require('./refreshToken');
 const tagRouter = require('./tag');
 const userTagRouter = require('./userTag');
 const userResponseRouter = require('./userResponse');
+const leaderboardRouter = require('./leaderboard');
 
 const router = express.Router();
 const setRouter = (app) => {
@@ -13,6 +14,7 @@ const setRouter = (app) => {
   router.use('/tag', tagRouter);
   router.use('/userTag', userTagRouter);
   router.use('/userResponse', userResponseRouter);
+  router.use('/leaderboard', leaderboardRouter);
 };
 
 module.exports = { setRouter };

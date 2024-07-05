@@ -59,7 +59,7 @@ class UserService {
       onboarding_status: 'in-progress',
       onboarding_stage: 0,
       terms_and_conditions_accepted: params.terms_and_conditions_accepted,
-      isActive: true,
+      is_active: true,
       created_by: null,
       updated_by: null,
     });

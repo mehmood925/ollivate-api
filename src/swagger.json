@@ -1174,6 +1174,51 @@
           }
         }
       }
+    },
+    "/api/v1/leaderboard/leaderboardStandings": {
+      "get": {
+        "operationId": "dashboard-leaderboard",
+        "tags": ["Leaderboard"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "object",
+                  "properties": {
+                    "existsInTopTwenty": {
+                      "type": "boolean"
+                    },
+                    "loggedUser": {
+                      "type": "object"
+                    },
+                    "leaderboard": {
+                      "example":[]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
