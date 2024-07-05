@@ -808,33 +808,9 @@
                   "type": "string"
                 },
                 "result": {
-                  "type": "array",
+                  "type": "object",
                   "properties": {
-                    "tag_id": {
-                      "type": "integer"
-                    },
-                    "tag_title": {
-                      "type": "string"
-                    },
-                    "tag_type": {
-                      "type": "string"
-                    },
-                    "parent_id": {
-                      "type": "integer"
-                    },
-                    "total_questions": {
-                      "type": "integer"
-                    },
-                    "tag_search_index": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string"
-                    },
-                    "user_tag_status": {
-                      "type": "string"
-                    },
-                    "lessons": {
+                    "levelsWithLessons": {
                       "type": "array",
                       "items": {
                         "type": "object",
@@ -860,15 +836,64 @@
                           "status": {
                             "type": "string"
                           },
-                          "lesson_version": {
-                            "type": "string"
-                          },
-                          "lesson_xp": {
-                            "type": "integer"
-                          },
                           "user_tag_status": {
                             "type": "string"
+                          },
+                          "lessons": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "tag_id": {
+                                  "type": "integer"
+                                },
+                                "tag_title": {
+                                  "type": "string"
+                                },
+                                "tag_type": {
+                                  "type": "string"
+                                },
+                                "parent_id": {
+                                  "type": "integer"
+                                },
+                                "total_questions": {
+                                  "type": "integer"
+                                },
+                                "tag_search_index": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string"
+                                },
+                                "lesson_version": {
+                                  "type": "string"
+                                },
+                                "lesson_xp": {
+                                  "type": "integer"
+                                },
+                                "user_tag_status": {
+                                  "type": "string"
+                                }
+                              }
+                            }
                           }
+                        }
+                      }
+                    },
+                    "dashboardStats": {
+                      "type": "object",
+                      "properties": {
+                        "topicTitle": {
+                          "type": "string"
+                        },
+                        "categoryTitle": {
+                          "type": "string"
+                        },
+                        "domainTitle": {
+                          "type": "string"
+                        },
+                        "completionPercentage": {
+                          "type": "number"
                         }
                       }
                     }

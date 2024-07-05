@@ -26,4 +26,10 @@ userTagRouter.post(
   UserTagController.saveTopicStatus,
 );
 
+userTagRouter.get(
+  '/listCatalogStats',
+  authMiddleware,
+  UserTagController.listCatalogStats,
+);
+
 module.exports = userTagRouter;

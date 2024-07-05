@@ -109,6 +109,30 @@ class UserTagService {
   static areAllEntitiesCompleted(entities) {
     return entities.every((entity) => entity.status === CONSTANTS.COMPLETED);
   }
+
+  static async listCatalogStats(params) {
+    const { userId } = params;
+    const domainsStats = await UserTagDal.listDomainsWithStats(userId);
+    let categoriesStats;
+    let topicsStats;
+    if (params?.domainId) {
+      categoriesStats = await UserTagDal.listCategoriesWithStats(
+        userId,
+        params.domainId,
+      );
+    }
+    if (params?.categoryId) {
+      topicsStats = await UserTagDal.listTopicsWithStats(
+        userId,
+        params.categoryId,
+      );
+    }
+    return {
+      domainsStats,
+      categoriesStats,
+      topicsStats,
+    };
+  }
 }
 
 module.exports = { UserTagService };

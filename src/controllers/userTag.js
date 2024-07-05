@@ -45,6 +45,22 @@ class UserTagController {
       return next(error);
     }
   }
+
+  static async listCatalogStats(req, res, next) {
+    try {
+      const result = await UserTagService.listCatalogStats({
+        userId: req.headers.loggedUser.id,
+        domainId: req.query.domainId,
+        categoryId: req.query.categoryId,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserTagController };
