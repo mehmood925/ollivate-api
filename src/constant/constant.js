@@ -15,9 +15,7 @@ module.exports = {
     USER_REFRESH_TOKENS: 'USER_REFRESH_TOKENS',
     FORGET_PASSWORD_CODE_TRIES: 'FORGET_PASSWORD_CODE_TRIES',
     REFRESH_TOKEN_EXPIRY_DAYS: 15,
-    // BLOCK_USER_TEMPORARY_IN_SECONDS: 3600,
-    // Temporarily updated the time for some testing, will change it to 3600.
-    BLOCK_USER_TEMPORARY_IN_SECONDS: 120,
+    BLOCK_USER_TEMPORARY_IN_SECONDS: 3600,
     DOMAIN: 'domain',
     CORRECT: 'correct',
     INCORRECT: 'incorrect',
