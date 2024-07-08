@@ -78,4 +78,7 @@ module.exports = {
   ERROR_SAVING_QUESTIONS: {
     message: 'Error in saving questions. Please contact your administartor.',
   },
+  USER_TAG_ALREADY_EXISTS: {
+    message: 'A user with this tag already exists.',
+  },
 };
