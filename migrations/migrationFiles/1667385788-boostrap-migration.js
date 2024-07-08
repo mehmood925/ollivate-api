@@ -23,6 +23,7 @@ module.exports = {
         "terms_and_conditions_accepted" BOOLEAN NOT NULL,
         "email_notifications" BOOLEAN NOT NULL,
         "is_active" BOOLEAN NOT NULL,
+        "role" VARCHAR(255) NOT NULL,
         "created_by" INTEGER,
         "updated_by" INTEGER,
         "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,

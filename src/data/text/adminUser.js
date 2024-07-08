@@ -1,0 +1,30 @@
+const getAdminUsers = () => [
+  {
+    role: 'admin',
+    email_verified: true,
+    terms_and_conditions_accepted: true,
+    first_name: 'Marium',
+    last_name: 'Shahid',
+    email: 'marium.shahid@tkxel.com',
+    password: 'Passwordis000$',
+    display_name: 'Marium Shahid',
+    is_active: true,
+    created_by: null,
+    updated_by: null,
+    xp_achieved: 0,
+    position: 'initial',
+    last_active_time: 0,
+    streak_days: 0,
+    email_verification_otp: 0,
+    email_verification_otp_expiry: 0,
+    forget_password_otp: null,
+    forget_password_otp_expiry: null,
+    forget_password_otp_verified: false,
+    email_notifications: true,
+    reset_password_expiry: null,
+    onboarding_status: 'completed',
+    onboarding_stage: 4,
+  },
+];
+
+module.exports = { getAdminUsers };
