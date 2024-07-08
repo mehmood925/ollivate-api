@@ -1,6 +1,7 @@
 const { TagDal } = require('../dal/tag');
 const { CONSTANTS } = require('../constant/constant');
 const { getSpacedRepetitionQuestions } = require('../utils/spaceRepitition');
+const { shuffleList } = require('../utils/shuffle');
 
 class TagService {
   static async listDomains() {
@@ -59,6 +60,7 @@ class TagService {
           optionId: row.option_id,
           optionText: row.option_text,
         });
+        shuffleList(questions[row.question_id].options);
       }
 
       if (row.answer_id) {
