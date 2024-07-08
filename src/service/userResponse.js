@@ -20,6 +20,7 @@ class UserResponseService {
         params,
         userId,
       );
+      const streak = user.streak_days + 1;
       await UserDal.updateById(user.id, [
         {
           column: 'xp_achieved',
@@ -28,7 +29,7 @@ class UserResponseService {
         // streak functionality will be finalized later.
         {
           column: 'streak_days',
-          value: (user.streak_days += 1),
+          value: streak,
         },
       ]);
       await UserTagDal.updateTagStatus(
@@ -51,6 +52,7 @@ class UserResponseService {
           CONSTANTS.COMPLETED,
         );
       }
+      return { streak };
     } catch (error) {
       throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
     }
