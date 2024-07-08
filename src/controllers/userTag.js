@@ -4,7 +4,7 @@ const { responseHandler } = require('../utils/response');
 class UserTagController {
   static async saveUserTag(req, res, next) {
     try {
-      const result = await UserTagService.saveUserDomain({
+      const result = await UserTagService.saveUserTag({
         user: req.headers.loggedUser,
         data: req.body,
       });

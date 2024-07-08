@@ -2,9 +2,18 @@ const { CONSTANTS } = require('../constant/constant');
 const { UserDal } = require('../dal');
 const { TagDal } = require('../dal/tag');
 const { UserTagDal } = require('../dal/userTag');
+const ERROR_CODES = require('../constant/error-messages');
+const CustomError = require('../utils/error');
 
 class UserTagService {
-  static async saveUserDomain(params) {
+  static async saveUserTag(params) {
+    const userTag = await UserTagDal.getDataByUserAndTagId(
+      params.data.tagId,
+      params.user.id,
+    );
+    if (userTag) {
+      throw new CustomError(ERROR_CODES.USER_TAG_ALREADY_EXISTS);
+    }
     await UserTagDal.create({
       user_id: params.user.id,
       tag_id: params.data.tagId,
