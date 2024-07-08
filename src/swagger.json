@@ -1114,7 +1114,8 @@
                 "result": {
                   "type": "object",
                   "example": {
-                    "streak": 55
+                    "streak": 55,
+                    "xpAchieved": 20
                   }
                 }
               }

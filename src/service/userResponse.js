@@ -52,7 +52,7 @@ class UserResponseService {
           CONSTANTS.COMPLETED,
         );
       }
-      return { streak };
+    return { streak, xpAchieved };
     } catch (error) {
       throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
     }
@@ -108,7 +108,9 @@ class UserResponseService {
         counts.rightCount -= 1;
       } else {
         responseStatus = CONSTANTS.CORRECT;
-        xpAchieved += question.xpLinked;
+        if (counts.wrongCount === 0) {
+          xpAchieved += question.xpLinked;
+        }
       }
 
       const existingBacklogEntry =
