@@ -262,6 +262,19 @@ class UserTagDal {
     const result = await pool.query(query, [userId, categoryId]);
     return result.rows;
   }
+
+  static async getDataByUserAndTagId(tagId, userId) {
+    const query = `
+      SELECT *
+      FROM "user_tag"
+      WHERE tag_id = $1
+      AND user_id = $2;
+    `;
+    const values = [tagId, userId];
+    const result = await pool.query(query, values);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { UserTagDal };
