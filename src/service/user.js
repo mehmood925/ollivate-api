@@ -60,6 +60,7 @@ class UserService {
       onboarding_stage: 0,
       terms_and_conditions_accepted: params.terms_and_conditions_accepted,
       is_active: true,
+      role: 'user',
       created_by: null,
       updated_by: null,
     });
