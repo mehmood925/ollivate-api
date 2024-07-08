@@ -1110,6 +1110,12 @@
                 },
                 "message": {
                   "type": "string"
+                },
+                "result": {
+                  "type": "object",
+                  "example": {
+                    "streak": 55
+                  }
                 }
               }
             }
