@@ -9,6 +9,7 @@ const {
 const {
   seedOptionAndQuestionResponseSummary,
 } = require('./optionAndQuestionResponseSummary');
+const { seedAdmin } = require('./admin');
 
 try {
   (async () => {
@@ -23,6 +24,7 @@ try {
     await seedTag(client);
     await seedQuestionsMetaDataAndAnswerAndOption(client);
     await seedOptionAndQuestionResponseSummary(client);
+    await seedAdmin(client);
   })();
 } catch (e) {
   throw new CustomError(ERROR_CODES.ERROR_SEEDING_DATA);
