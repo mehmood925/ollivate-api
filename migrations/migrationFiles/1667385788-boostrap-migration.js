@@ -22,7 +22,7 @@ module.exports = {
         "onboarding_stage" INTEGER,
         "terms_and_conditions_accepted" BOOLEAN NOT NULL,
         "email_notifications" BOOLEAN NOT NULL,
-        "isActive" BOOLEAN NOT NULL,
+        "is_active" BOOLEAN NOT NULL,
         "created_by" INTEGER,
         "updated_by" INTEGER,
         "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,

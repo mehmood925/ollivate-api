@@ -66,5 +66,33 @@ class UserDal {
     }
     return true;
   }
+
+  static async getUserRank(id) {
+    const query = `
+      WITH RankedScores AS (
+      SELECT id, display_name, xp_achieved, RANK() OVER (ORDER BY xp_achieved DESC) AS rank FROM "user")
+      SELECT id, display_name, xp_achieved, rank FROM RankedScores
+      WHERE id = ${id};
+      `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getleaderboardStats() {
+    const query = `
+      WITH RankedScores AS (
+      SELECT id, display_name, xp_achieved,
+      ROW_NUMBER() OVER (ORDER BY xp_achieved DESC, id) AS rank
+      FROM "user"
+      )
+      SELECT id, display_name, xp_achieved, rank
+      FROM RankedScores
+      LIMIT 20
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
 }
 module.exports = { UserDal };
