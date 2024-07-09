@@ -207,6 +207,20 @@ class TagDal {
     const result = await pool.query(query, values);
     return result.rows[0];
   }
+
+  static async getCountByCreationTime(creationTime) {
+    const query = `
+    SELECT
+      CAST(COUNT(*) AS INTEGER) AS current_count
+    FROM
+      tag t
+    WHERE
+      t.created_at = $1;
+  `;
+    const result = await pool.query(query, [creationTime]);
+    const currentTagCount = result.rows[0].current_count;
+    return currentTagCount;
+  }
 }
 
 module.exports = { TagDal };

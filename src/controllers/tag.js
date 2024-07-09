@@ -1,4 +1,6 @@
+const { CONSTANTS } = require('../constant/constant');
 const { TagService } = require('../service/tag');
+const { uploadData } = require('../uploads/uploadFileAndInsertData');
 const { responseHandler } = require('../utils/response');
 
 class TagController {
@@ -53,6 +55,22 @@ class TagController {
       return responseHandler({
         response: res,
         result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async uploadFiles(req, res, next) {
+    try {
+      const createdAt = new Date();
+      const lookupFilePath = req.files.lookupFile[0].path;
+      const questionsFilePath = req.files.questionsFile[0].path;
+      uploadData(lookupFilePath, questionsFilePath, createdAt);
+      return responseHandler({
+        response: res,
+        message: CONSTANTS.UPLOAD_RESPONSE,
+        result: { creationTime: createdAt },
       });
     } catch (error) {
       return next(error);
