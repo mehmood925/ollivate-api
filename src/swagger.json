@@ -1309,7 +1309,7 @@
         }
       }
     },
-    "/api/v1/admin/login": {
+    "/api/v1/user/admin/login": {
       "post": {
         "operationId": "admin-login",
         "tags": ["Web Console"],
