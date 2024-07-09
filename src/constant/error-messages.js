@@ -88,4 +88,8 @@ module.exports = {
     code: 401,
     message: 'Authentication failure!',
   },
+  ACCOUNT_DEACTIVATED: {
+    code: 401,
+    message: 'Account is deactivated!',
+  },
 };

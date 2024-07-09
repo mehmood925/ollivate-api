@@ -89,55 +89,64 @@ class UserService {
   }
 
   static async login(params) {
-    const user = await UserDal.getByIndex('email', params.email);
-    if (!user) {
+    const profile = await UserDal.getByIndex('email', params.email);
+    if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-    if (user.role !== CONSTANTS.USER) {
+    if (!(await bcrypt.compare(params.password, profile.password))) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-    if (!(await bcrypt.compare(params.password, user.password))) {
-      throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
+    if (!profile.email_verified) {
+      throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     }
-    const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, user.id);
+    if (!profile.is_active) {
+      throw new CustomError(ERROR_CODES.ACCOUNT_DEACTIVATED);
+    }
+    const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
     if (isBlocked) {
       throw new CustomError(ERROR_CODES.BLOCK_USER);
     }
-    if (!user.email_verified) {
-      throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
-    }
     const { accessToken, refreshToken } = generateTokens({
-      id: user.id,
-      email: user.email,
-      role: user.role,
+      id: profile.id,
+      email: profile.email,
+      role: profile.role,
     });
     await UserTokensDal.create({
-      user_id: user.id,
+      user_id: profile.id,
       token: accessToken,
     });
     RedisCache.setWithExpiry(
       CONSTANTS.USER_REFRESH_TOKENS,
-      user.id,
+      profile.id,
       refreshToken,
       CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
     );
-    const userTagsData = await UserTagDal.getAllByIndex('user_id', user.id);
-    const topicId = [];
-    const domainId = [];
-    const categoryId = [];
-    userTagsData.forEach((data) => {
-      if (data.tag_type === 'domain') domainId.push(data.tag_id);
-      else if (data.tag_type === 'category') categoryId.push(data.tag_id);
-      else if (data.tag_type === 'topic') topicId.push(data.tag_id);
-    });
+    if (profile.role === CONSTANTS.USER) {
+      const userTagsData = await UserTagDal.getAllByIndex(
+        'user_id',
+        profile.id,
+      );
+      const topicId = [];
+      const domainId = [];
+      const categoryId = [];
+      userTagsData.forEach((data) => {
+        if (data.tag_type === 'domain') domainId.push(data.tag_id);
+        else if (data.tag_type === 'category') categoryId.push(data.tag_id);
+        else if (data.tag_type === 'topic') topicId.push(data.tag_id);
+      });
+      return {
+        accessToken,
+        refreshToken,
+        onboardingStatus: profile.onboarding_status,
+        onboardingStage: profile.onboarding_stage,
+        domainId,
+        categoryId,
+        topicId,
+      };
+    }
     return {
       accessToken,
       refreshToken,
-      onboardingStatus: user.onboarding_status,
-      onboardingStage: user.onboarding_stage,
-      domainId,
-      categoryId,
-      topicId,
     };
   }
 
