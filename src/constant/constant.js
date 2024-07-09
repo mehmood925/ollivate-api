@@ -27,5 +27,7 @@ module.exports = {
     REVISED18: 'revised18',
     REVISED48: 'revised48',
     MASTER: 'master',
+    ADMIN: 'admin',
+    USER: 'user',
   },
 };

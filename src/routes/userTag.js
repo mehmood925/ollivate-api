@@ -3,32 +3,33 @@ const { UserTagController } = require('../controllers/userTag');
 const validationMiddleware = require('../middleware/validation');
 const userTagValidations = require('../validations/userTag');
 const { authMiddleware } = require('../middleware/auth');
+const { CONSTANTS } = require('../constant/constant');
 
 const userTagRouter = express.Router();
 
 userTagRouter.post(
   '/saveUserTag',
   validationMiddleware(userTagValidations.saveUserTag),
-  authMiddleware,
+  authMiddleware([CONSTANTS.USER]),
   UserTagController.saveUserTag,
 );
 
 userTagRouter.get(
   '/listCourseCatalog',
-  authMiddleware,
+  authMiddleware([CONSTANTS.USER]),
   UserTagController.listCourseCatalog,
 );
 
 userTagRouter.post(
   '/saveTopicStatus',
-  authMiddleware,
+  authMiddleware([CONSTANTS.USER]),
   validationMiddleware(userTagValidations.saveTopicStatus),
   UserTagController.saveTopicStatus,
 );
 
 userTagRouter.get(
   '/listCatalogStats',
-  authMiddleware,
+  authMiddleware([CONSTANTS.USER]),
   UserTagController.listCatalogStats,
 );
 

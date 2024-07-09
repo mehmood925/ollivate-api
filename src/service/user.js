@@ -60,7 +60,7 @@ class UserService {
       onboarding_stage: 0,
       terms_and_conditions_accepted: params.terms_and_conditions_accepted,
       is_active: true,
-      role: 'user',
+      role: CONSTANTS.USER,
       created_by: null,
       updated_by: null,
     });
@@ -73,6 +73,7 @@ class UserService {
     const { accessToken, refreshToken } = generateTokens({
       id: user.id,
       email: user.email,
+      role: user.role,
     });
     await UserTokensDal.create({
       user_id: user.id,
@@ -92,6 +93,9 @@ class UserService {
     if (!user) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
+    if (user.role !== CONSTANTS.USER) {
+      throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
+    }
     if (!(await bcrypt.compare(params.password, user.password))) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
@@ -105,6 +109,7 @@ class UserService {
     const { accessToken, refreshToken } = generateTokens({
       id: user.id,
       email: user.email,
+      role: user.role,
     });
     await UserTokensDal.create({
       user_id: user.id,
@@ -117,13 +122,13 @@ class UserService {
       CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
     );
     const userTagsData = await UserTagDal.getAllByIndex('user_id', user.id);
-    let topicId = null;
-    let domainId = null;
-    let categoryId = null;
+    const topicId = [];
+    const domainId = [];
+    const categoryId = [];
     userTagsData.forEach((data) => {
-      if (data.tag_type === 'domain') domainId = data.tag_id;
-      else if (data.tag_type === 'category') categoryId = data.tag_id;
-      else if (data.tag_type === 'topic') topicId = data.tag_id;
+      if (data.tag_type === 'domain') domainId.push(data.tag_id);
+      else if (data.tag_type === 'category') categoryId.push(data.tag_id);
+      else if (data.tag_type === 'topic') topicId.push(data.tag_id);
     });
     return {
       accessToken,
@@ -170,6 +175,7 @@ class UserService {
     const { accessToken, refreshToken } = generateTokens({
       id: user.id,
       email: user.email,
+      role: user.role,
     });
     await UserTokensDal.create({
       user_id: user.id,
@@ -287,6 +293,9 @@ class UserService {
     if (!profile) {
       return true;
     }
+    if (profile.role !== CONSTANTS.USER) {
+      throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
+    }
     const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
     if (isBlocked) {
       throw new CustomError(ERROR_CODES.BLOCK_USER);
@@ -342,6 +351,9 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
+    if (profile.role !== CONSTANTS.USER) {
+      throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
+    }
     const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
     if (isBlocked) {
       throw new CustomError(ERROR_CODES.USER_IS_BLOCKED);
@@ -381,6 +393,9 @@ class UserService {
     const profile = await UserDal.getByIndex('email', params.email);
     if (!profile) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    if (profile.role !== CONSTANTS.USER) {
+      throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
     }
     const pass = passCom(complexityOptions).validate(params.password); // password validation
     if (pass.error) {
@@ -423,6 +438,7 @@ class UserService {
         const { accessToken, refreshToken: newRefreshToken } = generateTokens({
           id: user.id,
           email: user.email,
+          role: user.role,
         });
         RedisCache.setWithExpiry(
           CONSTANTS.USER_REFRESH_TOKENS,

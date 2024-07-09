@@ -52,7 +52,7 @@ class UserResponseService {
           CONSTANTS.COMPLETED,
         );
       }
-    return { streak, xpAchieved };
+      return { streak, xpAchieved };
     } catch (error) {
       throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
     }

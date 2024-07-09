@@ -3,6 +3,7 @@ const { UserController } = require('../controllers/user');
 const validationMiddleware = require('../middleware/validation');
 const userValidations = require('../validations/user');
 const { authMiddleware } = require('../middleware/auth');
+const { CONSTANTS } = require('../constant/constant');
 
 const adminRouter = express.Router();
 adminRouter.post(
@@ -17,17 +18,25 @@ adminRouter.post(
 );
 adminRouter.post('/verifyEmail', UserController.verifyEmail);
 adminRouter.post('/resendCode', UserController.resendCode);
-adminRouter.post('/logout', authMiddleware, UserController.logout);
-adminRouter.get('/getProfile', authMiddleware, UserController.getProfile);
+adminRouter.post(
+  '/logout',
+  authMiddleware([CONSTANTS.USER]),
+  UserController.logout,
+);
+adminRouter.get(
+  '/getProfile',
+  authMiddleware([CONSTANTS.USER]),
+  UserController.getProfile,
+);
 adminRouter.patch(
   '/updateProfile',
-  authMiddleware,
+  authMiddleware([CONSTANTS.USER]),
   validationMiddleware(userValidations.updateProfile),
   UserController.updateProfile,
 );
 adminRouter.patch(
   '/updatePassword',
-  authMiddleware,
+  authMiddleware([CONSTANTS.USER]),
   validationMiddleware(userValidations.updatePassword),
   UserController.updatePassword,
 );
