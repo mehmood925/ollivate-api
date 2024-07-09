@@ -165,6 +165,16 @@ module.exports = {
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS "upload_history" (
+      "id" SERIAL PRIMARY KEY,
+      "creation_time" BIGINT,
+      "total_tag_count" INTEGER,
+      "status" VARCHAR(255) NOT NULL,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+    
     
     CREATE INDEX IF NOT EXISTS user_email ON "user"("email");
     CREATE INDEX IF NOT EXISTS user_token_user_id ON user_token("user_id");
@@ -173,8 +183,10 @@ module.exports = {
     CREATE INDEX IF NOT EXISTS tag_type ON tag("type");
     CREATE INDEX IF NOT EXISTS question_type ON question_metadata("question_type");
     CREATE INDEX IF NOT EXISTS response_status ON user_questions_backlog("response_status");
+    CREATE INDEX IF NOT EXISTS creation_time ON upload_history("creation_time");
     `,
   down: `
+    DROP TABLE IF EXISTS "upload_history";
     DROP TABLE IF EXISTS "user_tag";
     DROP TABLE IF EXISTS "question_response_summary";
     DROP TABLE IF EXISTS "option_response_summary";
