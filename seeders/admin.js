@@ -21,7 +21,7 @@ const seedAdmin = async (client) => {
       try {
         await createUser(client, adminUser);
       } catch (error) {
-       // console.log(error);
+        // console.log(error);
       }
     });
     await Promise.all(adminUserPromises);

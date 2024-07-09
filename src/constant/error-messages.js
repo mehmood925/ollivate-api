@@ -81,4 +81,15 @@ module.exports = {
   USER_TAG_ALREADY_EXISTS: {
     message: 'A user with this tag already exists.',
   },
+  AUTH_HEADER_REQUIRED: {
+    message: 'Authorization header is required',
+  },
+  UNAUTHENTICATED: {
+    code: 401,
+    message: 'Authentication failure!',
+  },
+  ACCOUNT_DEACTIVATED: {
+    code: 401,
+    message: 'Account is deactivated!',
+  },
 };
