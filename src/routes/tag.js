@@ -2,6 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const { TagController } = require('../controllers/tag');
 const { authMiddleware } = require('../middleware/auth');
+const { CONSTANTS } = require('../constant/constant');
 const {
   fileExtensionValidation,
 } = require('../middleware/fileExtensionValidation');
@@ -39,7 +40,7 @@ tagRouter.post(
     { name: 'lookupFile', maxCount: 1 },
     { name: 'questionsFile', maxCount: 1 },
   ]),
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ADMIN]),
   fileExtensionValidation,
   TagController.uploadFiles,
 );
