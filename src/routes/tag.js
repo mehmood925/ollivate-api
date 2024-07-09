@@ -1,9 +1,15 @@
 const express = require('express');
+const multer = require('multer');
 const { TagController } = require('../controllers/tag');
 const { authMiddleware } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
+const {
+  fileExtensionValidation,
+} = require('../middleware/fileExtensionValidation');
 
 const tagRouter = express.Router();
+const upload = multer({ dest: 'uploads/' });
+
 tagRouter.get(
   '/listDomains',
   authMiddleware([CONSTANTS.USER]),
@@ -26,6 +32,17 @@ tagRouter.get(
   '/listLevelsAndLessons',
   authMiddleware([CONSTANTS.USER]),
   TagController.listLevelsAndLessons,
+);
+
+tagRouter.post(
+  '/uploadMetaData',
+  upload.fields([
+    { name: 'lookupFile', maxCount: 1 },
+    { name: 'questionsFile', maxCount: 1 },
+  ]),
+  authMiddleware([CONSTANTS.ADMIN]),
+  fileExtensionValidation,
+  TagController.uploadFiles,
 );
 
 module.exports = tagRouter;

@@ -1,5 +1,4 @@
 const fs = require('fs');
-const path = require('path');
 
 const readJSONFile = (filePath) => {
   try {
@@ -11,25 +10,25 @@ const readJSONFile = (filePath) => {
   }
 };
 
-async function fetchQuestionsFromTagTable(client) {
+async function fetchQuestionsFromTagTable(client, createdAt) {
   const query = {
-    text: 'SELECT id, title, format FROM tag WHERE type = $1',
-    values: ['question'],
+    text: 'SELECT id, title, format FROM tag WHERE type = $1 AND created_at = $2;',
+    values: ['question', createdAt],
   };
 
   const result = await client.query(query);
   return result.rows;
 }
 
-async function insertQuestionOption(client, metadata) {
+async function insertQuestionOption(client, metadata, createdAt) {
   const options = [...metadata.correct_answers, ...metadata.wrong_answers];
 
   const optionInsertPromises = options.map(async (option) => {
     const queryOption = {
-      text: `INSERT INTO question_option (question_id, question_type, option)
-               VALUES ($1, $2, $3)
+      text: `INSERT INTO question_option (question_id, question_type, option, created_at)
+               VALUES ($1, $2, $3, $4)
                RETURNING id, option`,
-      values: [metadata.question_id, metadata.question_type, option],
+      values: [metadata.question_id, metadata.question_type, option, createdAt],
     };
 
     const resultOption = await client.query(queryOption);
@@ -48,6 +47,7 @@ async function insertQuestionAnswer(
   questionType,
   correctAnswers,
   options,
+  createdAt,
 ) {
   const correctOptionIds = correctAnswers
     .map((answer) => {
@@ -58,10 +58,10 @@ async function insertQuestionAnswer(
 
   const answerInsertPromises = correctOptionIds.map(async (optionId) => {
     const queryAnswer = {
-      text: `INSERT INTO question_answer (question_id, question_type, option_id)
-               VALUES ($1, $2, $3)
+      text: `INSERT INTO question_answer (question_id, question_type, option_id, created_at)
+               VALUES ($1, $2, $3, $4)
                RETURNING id`,
-      values: [questionId, questionType, optionId],
+      values: [questionId, questionType, optionId, createdAt],
     };
 
     const resultAnswer = await client.query(queryAnswer);
@@ -72,14 +72,12 @@ async function insertQuestionAnswer(
 }
 
 // Insertion function
-const seedQuestionsMetaDataAndAnswerAndOption = async (client) => {
+const seedQuestionsMetaDataAndAnswerAndOption = async (
+  client,
+  questionsFilePath,
+  createdAt,
+) => {
   try {
-    const questionsFilePath = path.join(
-      __dirname,
-      '../',
-      'src/data/text/local_Anesthetics_slim.json',
-    );
-
     const questions = readJSONFile(questionsFilePath);
     if (!questions) {
       throw new Error(
@@ -87,7 +85,7 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (client) => {
       );
     }
 
-    const tagQuestions = await fetchQuestionsFromTagTable(client);
+    const tagQuestions = await fetchQuestionsFromTagTable(client, createdAt);
 
     questions.forEach(async (jsonQuestion) => {
       const matchedQuestion = tagQuestions.find(
@@ -106,12 +104,16 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (client) => {
           rational: jsonQuestion.correct_answer_explanation,
         };
 
-        const options = await insertQuestionOption(client, {
-          question_id: matchedQuestion.id,
-          question_type: matchedQuestion.format,
-          correct_answers: jsonQuestion.correct_answers,
-          wrong_answers: jsonQuestion.wrong_answers,
-        });
+        const options = await insertQuestionOption(
+          client,
+          {
+            question_id: matchedQuestion.id,
+            question_type: matchedQuestion.format,
+            correct_answers: jsonQuestion.correct_answers,
+            wrong_answers: jsonQuestion.wrong_answers,
+          },
+          createdAt,
+        );
 
         await insertQuestionAnswer(
           client,
@@ -119,12 +121,13 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (client) => {
           matchedQuestion.format,
           jsonQuestion.correct_answers,
           options,
+          createdAt,
         );
 
         // Insert metadata into question_metadata table
         const queryMetadata = {
-          text: `INSERT INTO question_metadata (question_id, question_type, statement, xp_linked, image_url, status, hint, rational, question_version)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+          text: `INSERT INTO question_metadata (question_id, question_type, statement, xp_linked, image_url, status, hint, rational, question_version, created_at)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
                  RETURNING id`,
           values: [
             questionMetadata.question_id,
@@ -136,6 +139,7 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (client) => {
             questionMetadata.hint,
             questionMetadata.rational,
             'new',
+            createdAt,
           ],
         };
         await client.query(queryMetadata);

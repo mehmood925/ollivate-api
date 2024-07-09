@@ -92,4 +92,10 @@ module.exports = {
     code: 401,
     message: 'Account is deactivated!',
   },
+  ERROR_IN_UPLOADING_DATA: {
+    message: 'Error in uploading file',
+  },
+  ERROR_IN_FETCHING_HISTORY: {
+    message: 'Record not found. Please contact your administrator.',
+  },
 };

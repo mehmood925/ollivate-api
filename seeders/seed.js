@@ -2,13 +2,6 @@ require('dotenv').config();
 const { Pool } = require('pg');
 const ERROR_CODES = require('../src/constant/error-messages');
 const CustomError = require('../src/utils/error');
-const { seedTag } = require('./tag');
-const {
-  seedQuestionsMetaDataAndAnswerAndOption,
-} = require('./questionMetadataAndOptionAndAnswer');
-const {
-  seedOptionAndQuestionResponseSummary,
-} = require('./optionAndQuestionResponseSummary');
 const { seedAdmin } = require('./admin');
 
 try {
@@ -21,9 +14,6 @@ try {
       password: process.env.DB_PASS,
       port: 5432,
     });
-    await seedTag(client);
-    await seedQuestionsMetaDataAndAnswerAndOption(client);
-    await seedOptionAndQuestionResponseSummary(client);
     await seedAdmin(client);
   })();
 } catch (e) {

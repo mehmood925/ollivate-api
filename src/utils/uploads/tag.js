@@ -1,5 +1,4 @@
 const fs = require('fs');
-const path = require('path');
 
 const readJSONFile = (filePath) => {
   try {
@@ -21,6 +20,7 @@ const insertTag = async (
   tagSearchIndex,
   type,
   parentId,
+  createdAt,
   questionCount = 0,
   format = null,
   status = 'active',
@@ -28,8 +28,8 @@ const insertTag = async (
   lessonVersion = null,
 ) => {
   const res = await client.query(
-    `INSERT INTO tag (title, tag_search_index, type, parent_id, total_no_of_questions, format, status, question_version,lesson_version) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+    `INSERT INTO tag (title, tag_search_index, type, parent_id, total_no_of_questions, format, status, question_version,lesson_version, created_at) 
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
     [
       title,
       tagSearchIndex,
@@ -40,6 +40,7 @@ const insertTag = async (
       status,
       questionVersion,
       lessonVersion,
+      createdAt,
     ],
   );
   return res.rows[0].id;
@@ -64,29 +65,45 @@ const calculateLessonsAndLevels = (totalQuestions) => {
   return { numLessons, numLevels };
 };
 
-// insertion function
-const seedTag = async (client) => {
-  // Paths to JSON files
-  const domainsFilePath = path.join(
-    __dirname,
-    '../',
-    'src/data/text/domain_category_topic.json',
-  );
-  const questionsFilePath = path.join(
-    __dirname,
-    '../',
-    'src/data/text/local_Anesthetics_slim.json',
-  );
+async function insertUploadHistory(client, creationTime, totalTagCount) {
+  try {
+    const queryText = `
+      INSERT INTO "upload_history" (creation_time, total_tag_count, status)
+      VALUES ($1, $2, $3)
+      RETURNING *;
+    `;
+    const values = [creationTime, totalTagCount, 'in-progress'];
+    await client.query(queryText, values);
+    // console.log('Inserted row:', res.rows[0]);
+  } catch (err) {
+    // console.error('Error inserting data:', err);
+  }
+}
 
-  const domains = readJSONFile(domainsFilePath);
+// insertion function
+const seedTag = async (
+  client,
+  lookupFilePath,
+  questionsFilePath,
+  createdAt,
+) => {
+  const domains = readJSONFile(lookupFilePath);
   if (!domains)
-    throw new Error(`Unable to read domains JSON file at '${domainsFilePath}'`);
+    throw new Error(`Unable to read domains JSON file at '${lookupFilePath}'`);
 
   const questions = readJSONFile(questionsFilePath);
   if (!questions)
     throw new Error(
       `Unable to read questions JSON file at '${questionsFilePath}'`,
     );
+
+  const creationTime = Math.floor(createdAt.getTime() / 1000);
+  // maintain upload history
+  await insertUploadHistory(
+    client,
+    creationTime,
+    questions.length + Object.keys(domains).length,
+  );
 
   // Initialize question counts
   const questionCounts = {
@@ -183,6 +200,7 @@ const seedTag = async (client) => {
             value.domain,
             'domain',
             null,
+            createdAt,
             questionCounts.domain[value.domain],
             null,
             'active',
@@ -199,6 +217,7 @@ const seedTag = async (client) => {
             `${value.domain}-${value.category}`,
             'category',
             domainId,
+            createdAt,
             questionCounts.category[value.category],
             null,
             'active',
@@ -214,6 +233,7 @@ const seedTag = async (client) => {
           value.tagSearchIndex,
           'topic',
           categoryId,
+          createdAt,
           questionCounts.topic[key],
           null,
           'active',
@@ -242,6 +262,7 @@ const seedTag = async (client) => {
                 levelTagSearchIndex,
                 'level',
                 topicId,
+                createdAt,
                 0,
                 null,
                 'active',
@@ -265,6 +286,7 @@ const seedTag = async (client) => {
                   lessonTagSearchIndex,
                   'lesson',
                   levelId,
+                  createdAt,
                   0,
                   null,
                   'active',
@@ -313,10 +335,12 @@ const seedTag = async (client) => {
                       `${topicData.tagSearchIndex}-level${actualLevelIndex}-lesson${actualLessonIndex}-${question.question}`,
                       'question',
                       lessonId,
+                      createdAt,
                       0,
                       'M.C.Q',
                       'active',
                       'new',
+                      null,
                     );
                     questionInsertPromises.push(insertPromise);
                     questionCounter.lesson[lessonKey] += 1;
@@ -355,6 +379,7 @@ const seedTag = async (client) => {
                 revisedLessonTagSearchIndex,
                 'lesson',
                 levelId,
+                createdAt,
                 0,
                 null,
                 'active',
@@ -374,7 +399,6 @@ const seedTag = async (client) => {
   }
 
   await insertData();
-
   // console.log('Data insertion complete');
 };
 

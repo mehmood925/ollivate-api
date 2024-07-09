@@ -5,6 +5,7 @@ const tagRouter = require('./tag');
 const userTagRouter = require('./userTag');
 const userResponseRouter = require('./userResponse');
 const leaderboardRouter = require('./leaderboard');
+const uploadHistoryRouter = require('./uploadHistory');
 
 const router = express.Router();
 const setRouter = (app) => {
@@ -15,6 +16,7 @@ const setRouter = (app) => {
   router.use('/userTag', userTagRouter);
   router.use('/userResponse', userResponseRouter);
   router.use('/leaderboard', leaderboardRouter);
+  router.use('/uploadHistory', uploadHistoryRouter);
 };
 
 module.exports = { setRouter };

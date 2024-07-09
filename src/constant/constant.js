@@ -29,5 +29,7 @@ module.exports = {
     MASTER: 'master',
     ADMIN: 'admin',
     USER: 'user',
+    UPLOAD_RESPONSE:
+      'Please wait while the items are being uploaded. This might take a few minutes...',
   },
 };
