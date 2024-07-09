@@ -1,6 +1,6 @@
 const { CONSTANTS } = require('../constant/constant');
 const { TagService } = require('../service/tag');
-const { uploadData } = require('../uploads/uploadFileAndInsertData');
+const { uploadData } = require('../utils/uploads/uploadFileAndInsertData');
 const { responseHandler } = require('../utils/response');
 
 class TagController {

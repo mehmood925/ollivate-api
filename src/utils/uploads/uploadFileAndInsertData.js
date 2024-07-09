@@ -1,8 +1,8 @@
 require('dotenv').config();
 const fs = require('fs');
-const pool = require('../utils/database');
-const ERROR_CODES = require('../constant/error-messages');
-const CustomError = require('../utils/error');
+const pool = require('../database');
+const ERROR_CODES = require('../../constant/error-messages');
+const CustomError = require('../error');
 const { seedTag } = require('./tag');
 const {
   seedQuestionsMetaDataAndAnswerAndOption,
