@@ -6,7 +6,7 @@ const { CONSTANTS } = require('../constant/constant');
 const {
   fileExtensionValidation,
 } = require('../middleware/fileExtensionValidation');
-const { uploads } = require('../utils/uploadFileConfig');
+const { uploads } = require('../utils/s3BucketConfig');
 
 const tagRouter = express.Router();
 const upload = multer({ dest: 'uploads/' });
@@ -47,7 +47,7 @@ tagRouter.post(
 );
 
 tagRouter.post(
-  '/upload',
+  '/admin/uploadToBucket',
   uploads.single('file'),
   TagController.uploadDomainIcon,
 );

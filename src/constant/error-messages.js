@@ -101,4 +101,7 @@ module.exports = {
   FILE_NOT_FOUND: {
     message: 'File not found',
   },
+  INVALID_URL: {
+    message: 'Invalid URL',
+  },
 };
