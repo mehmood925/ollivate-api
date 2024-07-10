@@ -6,6 +6,7 @@ const { CONSTANTS } = require('../constant/constant');
 const {
   fileExtensionValidation,
 } = require('../middleware/fileExtensionValidation');
+const { uploads } = require('../utils/uploadFileConfig');
 
 const tagRouter = express.Router();
 const upload = multer({ dest: 'uploads/' });
@@ -43,6 +44,12 @@ tagRouter.post(
   authMiddleware([CONSTANTS.ADMIN]),
   fileExtensionValidation,
   TagController.uploadFiles,
+);
+
+tagRouter.post(
+  '/upload',
+  uploads.single('file'),
+  TagController.uploadDomainIcon,
 );
 
 module.exports = tagRouter;

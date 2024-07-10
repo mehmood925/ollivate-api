@@ -98,4 +98,7 @@ module.exports = {
   ERROR_IN_FETCHING_HISTORY: {
     message: 'Record not found. Please contact your administrator.',
   },
+  FILE_NOT_FOUND: {
+    message: 'File not found',
+  },
 };

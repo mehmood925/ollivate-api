@@ -48,7 +48,7 @@ const authMiddleware = (roles) => async (req, res, next) => {
     req.headers.loggedUser = user;
     return next();
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
