@@ -9,6 +9,7 @@ const questionSchema = Joi.object({
   questionId: Joi.number().integer().required(),
   parentId: Joi.number().integer().required(),
   questionType: Joi.string().valid('M.C.Q').required(),
+  questionVersion: Joi.string().valid('new', 'revised').required(),
   xpLinked: Joi.number().integer().min(0).required(),
   hintChecked: Joi.boolean().required(),
   reportCount: Joi.number().integer().min(0).required(),

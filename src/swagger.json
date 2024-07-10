@@ -1078,6 +1078,7 @@
                   "questionId": { "type": "integer", "required": true },
                   "parentId": { "type": "integer", "required": true },
                   "questionType": { "type": "string", "required": true },
+                  "questionVersion": { "type": "string", "required": true },
                   "xpLinked": { "type": "integer", "required": true },
                   "hintChecked": { "type": "boolean", "required": true },
                   "reportCount": { "type": "integer", "required": true },
@@ -1196,12 +1197,12 @@
             "required": true
           },
           {
-            "name": "domain id",
+            "name": "domainId",
             "in": "query",
             "description": "domain id"
           },
           {
-            "name": "category id",
+            "name": "categoryId",
             "in": "query",
             "description": "category id"
           }
@@ -1350,6 +1351,47 @@
                     "refreshToken": {
                       "type": "string"
                     }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/uploadHistory/fetchFileProgress": {
+      "get": {
+        "operationId": "fetch-file-history",
+        "tags": ["Web Console"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "creationTime",
+            "in": "query",
+            "description": "creation time"
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "example": {
+                    "progress": 100
                   }
                 }
               }
