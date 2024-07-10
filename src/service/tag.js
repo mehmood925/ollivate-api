@@ -2,7 +2,7 @@ const { TagDal } = require('../dal/tag');
 const { CONSTANTS } = require('../constant/constant');
 const { getSpacedRepetitionQuestions } = require('../utils/spaceRepitition');
 const { shuffleList } = require('../utils/shuffle');
-const { uploadFileToS3 } = require('../utils/uploadFileConfig');
+const { uploadFileToS3 } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 
@@ -153,6 +153,31 @@ class TagService {
     }
     const location = await uploadFileToS3(file);
     return location;
+  }
+
+  static async createDomain(params) {
+    const { name, url, loggedUser } = params;
+    const existingDomain = await TagDal.getByIndex('title', name);
+    if (existingDomain) {
+      throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
+    }
+    const domain = await TagDal.create({
+      title: name,
+      tag_search_index: name,
+      type: CONSTANTS.DOMAIN,
+      parent_id: null,
+      total_no_of_questions: 0,
+      format: null,
+      status: 'inactive',
+      icon: url,
+      question_version: null,
+      question_code: null,
+      lesson_version: null,
+      lesson_xp: null,
+      created_by: loggedUser.id,
+      updated_by: loggedUser.id,
+    });
+    return domain;
   }
 }
 

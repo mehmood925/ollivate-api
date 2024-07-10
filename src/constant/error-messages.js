@@ -104,4 +104,7 @@ module.exports = {
   INVALID_URL: {
     message: 'Invalid URL',
   },
+  USE_DIFFERENT_NAME: {
+    message: 'Please use a different name',
+  },
 };
