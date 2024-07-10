@@ -39,8 +39,9 @@ class UserResponseService {
         CONSTANTS.COMPLETED,
       );
 
+      const answerCount = UserResponseService.calculateAnswerCount(params);
       await UserTagDal.updateAnswerCount(
-        params.length,
+        answerCount,
         params[0].parentId,
         userId,
       );
@@ -108,7 +109,10 @@ class UserResponseService {
         counts.rightCount -= 1;
       } else {
         responseStatus = CONSTANTS.CORRECT;
-        if (counts.wrongCount === 0) {
+        if (
+          counts.wrongCount === 0 &&
+          question.questionVersion === CONSTANTS.NEW
+        ) {
           xpAchieved += question.xpLinked;
         }
       }
@@ -166,6 +170,11 @@ class UserResponseService {
     await Promise.all(params.map(processQuestion));
     return xpAchieved;
   };
+
+  static calculateAnswerCount(params) {
+    return params.filter((item) => item.questionVersion === CONSTANTS.NEW)
+      .length;
+  }
 
   static handleStateForNewBacklogEntry(
     counts,
