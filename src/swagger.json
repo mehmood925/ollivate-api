@@ -1078,6 +1078,7 @@
                   "questionId": { "type": "integer", "required": true },
                   "parentId": { "type": "integer", "required": true },
                   "questionType": { "type": "string", "required": true },
+                  "questionVersion": { "type": "string", "required": true },
                   "xpLinked": { "type": "integer", "required": true },
                   "hintChecked": { "type": "boolean", "required": true },
                   "reportCount": { "type": "integer", "required": true },
