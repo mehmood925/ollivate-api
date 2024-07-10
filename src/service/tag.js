@@ -5,6 +5,7 @@ const { shuffleList } = require('../utils/shuffle');
 const { uploadFileToS3 } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
+const { uploads } = require('../utils/s3BucketConfig');
 
 class TagService {
   static async listDomains() {
@@ -147,20 +148,18 @@ class TagService {
     return lessons;
   }
 
-  static async uploadDomainIcon(file) {
-    if (!file) {
-      throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
-    }
-    const location = await uploadFileToS3(file);
-    return location;
-  }
-
-  static async createDomain(params) {
-    const { name, url, loggedUser } = params;
+  static async createDomain(req) {
+    const name = req.query.name;
+    const loggedUser = req.headers.loggedUser;
     const existingDomain = await TagDal.getByIndex('title', name);
     if (existingDomain) {
       throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
+    if (!req.file) {
+      throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
+    }
+    const url = await uploadFileToS3(req.file);
+    
     const domain = await TagDal.create({
       title: name,
       tag_search_index: name,

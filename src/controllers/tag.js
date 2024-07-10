@@ -77,22 +77,9 @@ class TagController {
     }
   }
 
-  static async uploadDomainIcon(req, res, next) {
-    try {
-      const result = await TagService.uploadDomainIcon(req.file);
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
   static async createDomain(req, res, next) {
     try {
-      req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.createDomain(req.body);
+      const result = await TagService.createDomain(req);
       return responseHandler({
         response: res,
         result,

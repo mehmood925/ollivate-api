@@ -49,16 +49,9 @@ tagRouter.post(
 );
 
 tagRouter.post(
-  '/admin/uploadToBucket',
-  authMiddleware([CONSTANTS.ADMIN]),
-  uploads.single('file'),
-  TagController.uploadDomainIcon,
-);
-
-tagRouter.post(
   '/admin/createDomain',
   authMiddleware([CONSTANTS.ADMIN]),
-  validationMiddleware(tagValidations.createDomain),
+  uploads.single('file'),
   TagController.createDomain,
 );
 
