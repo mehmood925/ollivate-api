@@ -76,6 +76,18 @@ class TagController {
       return next(error);
     }
   }
+
+  static async uploadDomainIcon(req, res, next) {
+    try {
+      const result = await TagService.uploadDomainIcon(req.file);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { TagController };

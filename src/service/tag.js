@@ -2,6 +2,9 @@ const { TagDal } = require('../dal/tag');
 const { CONSTANTS } = require('../constant/constant');
 const { getSpacedRepetitionQuestions } = require('../utils/spaceRepitition');
 const { shuffleList } = require('../utils/shuffle');
+const { uploadFileToS3 } = require('../utils/uploadFileConfig');
+const ERROR_CODES = require('../constant/error-messages');
+const CustomError = require('../utils/error');
 
 class TagService {
   static async listDomains() {
@@ -142,6 +145,14 @@ class TagService {
     const levelIds = levels.map((level) => level.tag_id);
     const lessons = await TagDal.getLessonsByLevel(levelIds, params.userId);
     return lessons;
+  }
+
+  static async uploadDomainIcon(file) {
+    if (!file) {
+      throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
+    }
+    const location = await uploadFileToS3(file);
+    return location;
   }
 }
 
