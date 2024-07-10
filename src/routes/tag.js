@@ -55,13 +55,11 @@ tagRouter.post(
   TagController.uploadDomainIcon,
 );
 
-
 tagRouter.post(
   '/admin/createDomain',
   authMiddleware([CONSTANTS.ADMIN]),
   validationMiddleware(tagValidations.createDomain),
   TagController.createDomain,
 );
-
 
 module.exports = tagRouter;
