@@ -896,6 +896,17 @@
                           "type": "number"
                         }
                       }
+                    },
+                    "userStats": {
+                      "type": "object",
+                      "properties": {
+                        "streakDays": {
+                          "type": "integer"
+                        },
+                        "xpAchieved": {
+                          "type": "integer"
+                        }
+                      }
                     }
                   }
                 }

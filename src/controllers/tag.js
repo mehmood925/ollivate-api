@@ -50,7 +50,7 @@ class TagController {
     try {
       const result = await TagService.listLevelsAndLessons({
         topicId: req.query.topicId,
-        userId: req.headers.loggedUser.id,
+        user: req.headers.loggedUser,
       });
       return responseHandler({
         response: res,
