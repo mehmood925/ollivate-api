@@ -2,10 +2,9 @@ const { TagDal } = require('../dal/tag');
 const { CONSTANTS } = require('../constant/constant');
 const { getSpacedRepetitionQuestions } = require('../utils/spaceRepitition');
 const { shuffleList } = require('../utils/shuffle');
-const { uploadFileToS3 } = require('../utils/s3BucketConfig');
+const { uploadFileToS3, deleteFromS3 } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
-const { uploads } = require('../utils/s3BucketConfig');
 
 class TagService {
   static async listDomains() {
@@ -182,6 +181,45 @@ class TagService {
       updated_by: loggedUser.id,
     });
     return domain;
+  }
+
+  static async updateDomain(req) {
+    const loggedUser = req.headers.loggedUser;
+    const { id, name, status } = req.query;
+    const domain = await TagDal.getByIndex('id', id);
+    if(domain.title !== name) {
+      const existingDomain = await TagDal.getByIndex('title', name);
+      if(existingDomain)  throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME); 
+    }
+    let url = domain.icon;
+    if (req.file) {
+      await deleteFromS3(url);
+      url = await uploadFileToS3(req.file);
+    }
+    let tagSearchIndex = domain.tag_search_index.split('-')
+    await TagDal.updateById(id, [
+      {
+        column: 'title',
+        value: name,
+      },
+      {
+        column: 'tag_search_index',
+        value: `${name}${tagSearchIndex[1] ? '-'+tagSearchIndex[1]: ''}${tagSearchIndex[2] ? '-'+tagSearchIndex[2]: ''}`,
+      },
+      {
+        column: 'status',
+        value: status,
+      },
+      {
+        column: 'icon',
+        value: url,
+      },
+      {
+        column: 'updated_by',
+        value: loggedUser.id,
+      },
+    ])    
+    return true;
   }
 }
 
