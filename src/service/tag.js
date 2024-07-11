@@ -2,9 +2,10 @@ const { TagDal } = require('../dal/tag');
 const { CONSTANTS } = require('../constant/constant');
 const { getSpacedRepetitionQuestions } = require('../utils/spaceRepitition');
 const { shuffleList } = require('../utils/shuffle');
-const { uploadFileToS3 } = require('../utils/uploadFileConfig');
+const { uploadFileToS3 } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
+const { uploads } = require('../utils/s3BucketConfig');
 
 class TagService {
   static async listDomains() {
@@ -152,12 +153,35 @@ class TagService {
     return lessons;
   }
 
-  static async uploadDomainIcon(file) {
-    if (!file) {
+  static async createDomain(req) {
+    const name = req.query.name;
+    const loggedUser = req.headers.loggedUser;
+    const existingDomain = await TagDal.getByIndex('title', name);
+    if (existingDomain) {
+      throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
+    }
+    if (!req.file) {
       throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
     }
-    const location = await uploadFileToS3(file);
-    return location;
+    const url = await uploadFileToS3(req.file);
+    
+    const domain = await TagDal.create({
+      title: name,
+      tag_search_index: name,
+      type: CONSTANTS.DOMAIN,
+      parent_id: null,
+      total_no_of_questions: 0,
+      format: null,
+      status: 'active',
+      icon: url,
+      question_version: null,
+      question_code: null,
+      lesson_version: null,
+      lesson_xp: null,
+      created_by: loggedUser.id,
+      updated_by: loggedUser.id,
+    });
+    return domain;
   }
 }
 

@@ -221,6 +221,18 @@ class TagDal {
     const currentTagCount = result.rows[0].current_count;
     return currentTagCount;
   }
+
+  static async create(params) {
+    let keys = Object.keys(params);
+    keys = keys.map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const query = `INSERT INTO "tag" (${keys.join(', ')})
+    VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
+    RETURNING *;
+  `;
+    const response = await pool.query(query, values);
+    return response.rows[0];
+  }
 }
 
 module.exports = { TagDal };

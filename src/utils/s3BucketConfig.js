@@ -44,7 +44,22 @@ const uploadFileToS3 = (file) => {
   });
 };
 
+const deleteFromS3 = async (url) => {
+  const urlParts = new URL(url);
+  const bucket = urlParts.hostname.split('.')[0];
+  const key = decodeURIComponent(urlParts.pathname.substring(1));
+
+  const deleteParams = {
+    Bucket: bucket,
+    Key: key,
+  };
+
+  await s3.deleteObject(deleteParams).promise();
+  return true;
+};
+
 module.exports = {
   uploads,
   uploadFileToS3,
+  deleteFromS3,
 };
