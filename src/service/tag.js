@@ -167,7 +167,7 @@ class TagService {
       parent_id: null,
       total_no_of_questions: 0,
       format: null,
-      status: 'inactive',
+      status: 'active',
       icon: url,
       question_version: null,
       question_code: null,
