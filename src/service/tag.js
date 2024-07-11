@@ -75,7 +75,17 @@ class TagService {
       }
     });
 
-    return Object.values(questions);
+    const sortedQuestions = Object.values(questions).sort((a, b) => {
+      if (a.questionVersion === 'new' && b.questionVersion !== 'new') {
+        return -1;
+      }
+      if (a.questionVersion !== 'new' && b.questionVersion === 'new') {
+        return 1;
+      }
+      return 0;
+    });
+
+    return sortedQuestions;
   }
 
   static async listLevelsAndLessons(params) {
@@ -163,7 +173,7 @@ class TagService {
       throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
     }
     const url = await uploadFileToS3(req.file);
-    
+
     const domain = await TagDal.create({
       title: name,
       tag_search_index: name,
@@ -187,16 +197,16 @@ class TagService {
     const loggedUser = req.headers.loggedUser;
     const { id, name, status } = req.query;
     const domain = await TagDal.getByIndex('id', id);
-    if(domain.title !== name) {
+    if (domain.title !== name) {
       const existingDomain = await TagDal.getByIndex('title', name);
-      if(existingDomain)  throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME); 
+      if (existingDomain) throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
     let url = domain.icon;
     if (req.file) {
       await deleteFromS3(url);
       url = await uploadFileToS3(req.file);
     }
-    let tagSearchIndex = domain.tag_search_index.split('-')
+    let tagSearchIndex = domain.tag_search_index.split('-');
     await TagDal.updateById(id, [
       {
         column: 'title',
@@ -204,7 +214,7 @@ class TagService {
       },
       {
         column: 'tag_search_index',
-        value: `${name}${tagSearchIndex[1] ? '-'+tagSearchIndex[1]: ''}${tagSearchIndex[2] ? '-'+tagSearchIndex[2]: ''}`,
+        value: `${name}${tagSearchIndex[1] ? '-' + tagSearchIndex[1] : ''}${tagSearchIndex[2] ? '-' + tagSearchIndex[2] : ''}`,
       },
       {
         column: 'status',
@@ -218,7 +228,7 @@ class TagService {
         column: 'updated_by',
         value: loggedUser.id,
       },
-    ])    
+    ]);
     return true;
   }
 }
