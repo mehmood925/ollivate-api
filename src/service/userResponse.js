@@ -16,20 +16,18 @@ class UserResponseService {
   static async saveUserResponse(params, user) {
     try {
       const userId = user.id;
+
       const xpAchieved = await UserResponseService.processQuestions(
         params,
         userId,
       );
-      const streak = user.streak_days + 1;
+      const newStreakCounter =
+        await UserResponseService.calculateStreakCounter(user);
+
       await UserDal.updateById(user.id, [
         {
           column: 'xp_achieved',
           value: user.xp_achieved + xpAchieved,
-        },
-        // streak functionality will be finalized later.
-        {
-          column: 'streak_days',
-          value: streak,
         },
       ]);
       await UserTagDal.updateTagStatus(
@@ -53,7 +51,7 @@ class UserResponseService {
           CONSTANTS.COMPLETED,
         );
       }
-      return { streak, xpAchieved };
+      return { streak: newStreakCounter, xpAchieved };
     } catch (error) {
       throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
     }
@@ -170,6 +168,47 @@ class UserResponseService {
     await Promise.all(params.map(processQuestion));
     return xpAchieved;
   };
+
+  static async calculateStreakCounter(user) {
+    const now = Math.floor(Date.now() / 1000);
+    const twentyFourHours = 24 * 60 * 60;
+    const twoHours = 2 * 60 * 60;
+    /* eslint-disable camelcase */
+    const { streak_days, last_lesson_completed_at } = user;
+    let newStreakCounter = streak_days || 0;
+
+    // Determine if the lesson is attempted within the last 2 hours before the streak breaks
+    const isWithinTwoHoursBeforeBreak =
+      last_lesson_completed_at &&
+      now - last_lesson_completed_at >= twentyFourHours - twoHours &&
+      now - last_lesson_completed_at < twentyFourHours;
+
+    // Determine if the lesson is attempted exactly after 24 hours
+    const isAfterTwentyFourHours =
+      last_lesson_completed_at &&
+      now - last_lesson_completed_at >= twentyFourHours;
+
+    if (
+      !last_lesson_completed_at ||
+      isAfterTwentyFourHours ||
+      isWithinTwoHoursBeforeBreak
+    ) {
+      // Increment streak counter and update last lesson completion time
+      newStreakCounter += 1;
+      await UserDal.updateById(user.id, [
+        {
+          column: 'streak_days',
+          value: newStreakCounter,
+        },
+        {
+          column: 'last_lesson_completed_at',
+          value: now,
+        },
+      ]);
+    }
+    /* eslint-enable camelcase */
+    return newStreakCounter;
+  }
 
   static calculateAnswerCount(params) {
     return params.filter((item) => item.questionVersion === CONSTANTS.NEW)
