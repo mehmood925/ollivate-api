@@ -185,7 +185,8 @@ class UserTagDal {
         WHEN t.total_no_of_questions > 0 THEN 
           COALESCE((ut.user_answer_count::float / t.total_no_of_questions) * 100, 0)
         ELSE 0
-      END AS completion_percentage
+      END AS completion_percentage,
+      COALESCE(ut.status, 'start') AS status
     FROM 
       tag t
     LEFT JOIN 
@@ -213,7 +214,8 @@ class UserTagDal {
         WHEN c.total_no_of_questions > 0 THEN 
           COALESCE((ut.user_answer_count::float / c.total_no_of_questions) * 100, 0)
         ELSE 0
-      END AS completion_percentage
+      END AS completion_percentage,
+      COALESCE(ut.status, 'start') AS status
     FROM 
       tag c
     LEFT JOIN 
@@ -243,6 +245,7 @@ class UserTagDal {
           COALESCE((ut.user_answer_count::FLOAT / t.total_no_of_questions) * 100, 0)::FLOAT
         ELSE 0::FLOAT
       END AS completion_percentage,
+      COALESCE(ut.status, 'start') AS status,
       COUNT(l.id)::INTEGER AS total_levels,
       COALESCE(SUM(CASE WHEN ul.id IS NOT NULL THEN 1 ELSE 0 END), 0)::INTEGER AS completed_levels
     FROM 
@@ -257,7 +260,7 @@ class UserTagDal {
       t.type = 'topic'
       AND t.parent_id = $2
     GROUP BY 
-      t.id, ut.user_answer_count, t.total_no_of_questions;
+      t.id, ut.user_answer_count, t.total_no_of_questions, ut.status;
   `;
     const result = await pool.query(query, [userId, categoryId]);
     return result.rows;
