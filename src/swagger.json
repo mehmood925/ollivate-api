@@ -1227,7 +1227,8 @@
                         "domain_title": "Basic Sciences",
                         "total_no_of_questions": 75,
                         "user_answer_count": 18,
-                        "completion_percentage": 24
+                        "completion_percentage": 24,
+                        "status": "in-progress"
                       }
                     ],
                     "categoriesStats": [
@@ -1236,14 +1237,16 @@
                         "category_title": "Anatomy, Physiology and Pathophysiology",
                         "total_no_of_questions": 12,
                         "user_answer_count": 12,
-                        "completion_percentage": 100
+                        "completion_percentage": 100,
+                        "status": "in-progress"
                       },
                       {
                         "category_id": 24,
                         "category_title": "Pharmacology",
                         "total_no_of_questions": 55,
                         "user_answer_count": 0,
-                        "completion_percentage": 0
+                        "completion_percentage": 0,
+                        "status": "in-progress"
                       }
                     ],
                     "topicsStats": [
@@ -1254,7 +1257,8 @@
                         "user_answer_count": 0,
                         "completion_percentage": 0,
                         "total_levels": 0,
-                        "completed_levels": 0
+                        "completed_levels": 0,
+                        "status": "in-progress"
                       }
                     ]
                   }
