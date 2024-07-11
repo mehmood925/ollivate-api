@@ -1410,6 +1410,106 @@
           }
         }
       }
+    },
+    "/api/v1/tag/admin/createDomain": {
+      "post": {
+        "operationId": "create-domain",
+        "tags": ["Web Console - Domain Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "name",
+            "in": "query"
+          },
+          {
+            "name": "file",
+            "in": "formData",
+            "description": "File upload",
+            "type": "file",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/updateDomain": {
+      "post": {
+        "operationId": "update-domain",
+        "tags": ["Web Console - Domain Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": true
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": true
+          },
+          {
+            "name": "file",
+            "in": "formData",
+            "description": "File upload",
+            "type": "file"
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
