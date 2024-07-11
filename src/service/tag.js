@@ -81,7 +81,7 @@ class TagService {
   static async listLevelsAndLessons(params) {
     const levels = await TagDal.getLevelsWithStatus(
       params.topicId,
-      params.userId,
+      params.user.id,
     );
     const lessons = await TagService.getLessonsByLevels(levels, params);
 
@@ -90,16 +90,21 @@ class TagService {
       levels,
     );
     const dashboardStats = await TagService.processDomainProgress(params);
+    const userStats = {
+      streakDays: params.user.streak_days,
+      xpAchieved: params.user.xp_achieved,
+    };
     return {
       levelsWithLessons,
       dashboardStats,
+      userStats,
     };
   }
 
   static async processDomainProgress(params) {
     const stats = await TagDal.getTopicHierarchyAndCompletionDetails(
       params.topicId,
-      params.userId,
+      params.user.id,
     );
     /* eslint-disable camelcase */
     const {
@@ -143,7 +148,7 @@ class TagService {
 
   static async getLessonsByLevels(levels, params) {
     const levelIds = levels.map((level) => level.tag_id);
-    const lessons = await TagDal.getLessonsByLevel(levelIds, params.userId);
+    const lessons = await TagDal.getLessonsByLevel(levelIds, params.user.id);
     return lessons;
   }
 
