@@ -62,45 +62,57 @@ class UserResponseService {
   static processQuestions = async (params, userId) => {
     let xpAchieved = 0;
     const processOption = async (question, option, counts) => {
-      let questionStatus = CONSTANTS.CORRECT;
+      const promises = [];
       if (!option.isCorrect) {
         counts.wrongCount += 1;
-        questionStatus = CONSTANTS.INCORRECT;
+        counts.questionStatus = CONSTANTS.INCORRECT;
       } else {
         counts.rightCount += 1;
       }
-      await UserResponseDal.create({
-        question_id: question.questionId,
-        question_type: question.questionType,
-        option_id: option.optionId,
-        parent_id: question.parentId,
-        user_id: userId,
+      option.optionIds.forEach(async (id) => {
+        promises.push(
+          await UserResponseDal.create({
+            question_id: question.questionId,
+            question_type: question.questionType,
+            option_id: id,
+            parent_id: question.parentId,
+            user_id: userId,
+          }),
+        );
+        promises.push(
+          await OptionResponseSummaryDal.updateCounter(
+            question.questionId,
+            question.questionType,
+            id,
+          ),
+        );
       });
-      await UserQuestionTimelineDal.create({
-        question_id: question.questionId,
-        user_id: userId,
-        parent_id: question.parentId,
-        total_time_spent: question.timeSpent,
-        status: questionStatus,
-      });
-      await OptionResponseSummaryDal.updateCounter(
-        question.questionId,
-        question.questionType,
-        option.optionId,
-      );
+      await Promise.all(promises);
     };
 
     const processQuestion = async (question) => {
       let state;
       let lastState;
       let nextScheduleTimeEpoc;
-      const counts = { rightCount: 0, wrongCount: 0 };
+      const counts = {
+        rightCount: 0,
+        wrongCount: 0,
+        questionStatus: CONSTANTS.CORRECT,
+      };
 
       await Promise.all(
         question.options.map((option) =>
           processOption(question, option, counts),
         ),
       );
+
+      await UserQuestionTimelineDal.create({
+        question_id: question.questionId,
+        user_id: userId,
+        parent_id: question.parentId,
+        total_time_spent: question.timeSpent,
+        status: counts.questionStatus,
+      });
 
       let responseStatus;
       if (question.hintChecked) {
