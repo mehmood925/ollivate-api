@@ -1101,10 +1101,17 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "optionId": { "type": "integer" },
-                        "isCorrect": { "type": "boolean" }
+                        "optionIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          }
+                        },
+                        "isCorrect": {
+                          "type": "boolean"
+                        }
                       },
-                      "required": ["optionId", "isCorrect"]
+                      "required": ["optionIds", "isCorrect"]
                     }
                   }
                 }
