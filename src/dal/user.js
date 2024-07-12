@@ -81,11 +81,10 @@ class UserDal {
 
   static async getleaderboardStats() {
     const query = `
-      WITH RankedScores AS (
-      SELECT id, display_name, xp_achieved,
+      WITH RankedScores AS
+      (SELECT id, display_name, xp_achieved,
       ROW_NUMBER() OVER (ORDER BY xp_achieved DESC, id) AS rank
-      FROM "user"
-      )
+      FROM "user" WHERE role = 'user')
       SELECT id, display_name, xp_achieved, rank
       FROM RankedScores
       LIMIT 20

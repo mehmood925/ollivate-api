@@ -1514,6 +1514,68 @@
           }
         }
       }
+    },
+    "/api/v1/tag/admin/listConsoleDomains": {
+      "post": {
+        "operationId": "list-console-domain",
+        "tags": ["Web Console - Domain Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "example": 1,
+                  "required": true
+                },
+                "limit": {
+                  "example": 10,
+                  "required": true
+                },
+                "filters": {
+                  "example": {
+                    "name": null,
+                    "status": null,
+                    "createdBy": 1,
+                    "fromDate": "2024-05-10",
+                    "toDate": "2024-05-12"
+                  },
+                  "required": true
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "example": []
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
