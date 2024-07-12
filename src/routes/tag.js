@@ -1,6 +1,8 @@
 const express = require('express');
 const multer = require('multer');
 const { TagController } = require('../controllers/tag');
+const validationMiddleware = require('../middleware/validation');
+const tagValidations = require('../validations/tag');
 const { authMiddleware } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
 const {
@@ -58,6 +60,13 @@ tagRouter.post(
   authMiddleware([CONSTANTS.ADMIN]),
   uploads.single('file'),
   TagController.updateDomain,
+);
+
+tagRouter.post(
+  '/admin/listConsoleDomains',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(tagValidations.listConsoleDomains),
+  TagController.listConsoleDomains,
 );
 
 module.exports = tagRouter;

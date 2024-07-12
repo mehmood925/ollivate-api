@@ -231,6 +231,12 @@ class TagService {
     ]);
     return true;
   }
+
+  static async listConsoleDomains(params) {
+    const query = TagDal.generateListConsoleDomainsQuery(params);
+    const result = await TagDal.fetchByQuery(query);
+    return result;
+  }
 }
 
 module.exports = { TagService };

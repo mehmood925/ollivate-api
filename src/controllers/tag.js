@@ -100,6 +100,19 @@ class TagController {
       return next(error);
     }
   }
+
+  static async listConsoleDomains(req, res, next) {
+    try {
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await TagService.listConsoleDomains(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { TagController };

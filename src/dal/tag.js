@@ -233,6 +233,39 @@ class TagDal {
     const response = await pool.query(query, values);
     return response.rows[0];
   }
+
+  static generateListConsoleDomainsQuery(params) {
+    const page = params.page || 1;
+    const limit = params.limit || 10;
+    const filters = params.filters || {};
+    const name = filters.name;
+    const status = filters.status;
+    const createdBy = filters.createdBy;
+    const fromDate = filters.fromDate;
+    const toDate = filters.toDate;
+    const offset = (page - 1) * limit;
+    let baseQuery = 'SELECT * FROM tag';
+    const whereClauses = [];
+    if (name) whereClauses.push(`title LIKE '%${name}%'`);
+    if (status) whereClauses.push(`status = '${status}'`);
+    if (createdBy !== null && createdBy !== undefined)
+      whereClauses.push(`created_by = ${createdBy}`);
+    if (fromDate && toDate)
+      whereClauses.push(`created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+    else if (fromDate) whereClauses.push(`created_at >= '${fromDate}'`);
+    else if (toDate) whereClauses.push(`created_at <= '${toDate}'`);
+    if (whereClauses.length > 0)
+      baseQuery += ' WHERE ' + whereClauses.join(' AND ');
+    baseQuery += ` LIMIT ${limit} OFFSET ${offset}`;
+    return baseQuery;
+  }
+
+  static async fetchByQuery(query) {
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+  
 }
 
 module.exports = { TagDal };

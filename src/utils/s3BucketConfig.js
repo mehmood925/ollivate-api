@@ -28,7 +28,7 @@ const uploads = multer({
 const uploadFileToS3 = (file) => {
   const params = {
     Bucket: process.env.AWS_S3_BUCKET_NAME,
-    Key: `${Date.now()}_${file.originalname}`,
+    Key: `${Date.now()}_9e550abf5adb_${file.originalname}`,
     Body: file.buffer,
     ContentType: file.mimetype,
   };
