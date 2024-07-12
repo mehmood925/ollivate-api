@@ -63,6 +63,7 @@ class UserService {
       role: CONSTANTS.USER,
       created_by: null,
       updated_by: null,
+      is_streak_notification_sent: false,
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);

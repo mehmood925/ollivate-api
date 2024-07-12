@@ -24,6 +24,7 @@ const getAdminUsers = () => [
     reset_password_expiry: null,
     onboarding_status: 'completed',
     onboarding_stage: 4,
+    is_streak_notification_sent: false,
   },
 ];
 

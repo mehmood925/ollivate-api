@@ -27,6 +27,7 @@ module.exports = {
         "last_lesson_completed_at" BIGINT,
         "created_by" INTEGER,
         "updated_by" INTEGER,
+        "is_streak_notification_sent" BOOLEAN,
         "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
         "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );

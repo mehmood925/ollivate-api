@@ -205,6 +205,10 @@ class UserResponseService {
           column: 'last_lesson_completed_at',
           value: now,
         },
+        {
+          column: 'is_streak_notification_sent',
+          value: false,
+        },
       ]);
     }
     /* eslint-enable camelcase */
