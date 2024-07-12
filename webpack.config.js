@@ -59,6 +59,5 @@ module.exports = {
       querystring: false,
     },
   },
-  parallelism: 4,
   target: 'node',
 };
