@@ -163,8 +163,8 @@ class TagService {
   }
 
   static async createDomain(req) {
-    const name = req.query.name;
-    const loggedUser = req.headers.loggedUser;
+    const { name } = req.query;
+    const { loggedUser } = req.headers;
     const existingDomain = await TagDal.getByIndex('title', name);
     if (existingDomain) {
       throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
@@ -194,7 +194,7 @@ class TagService {
   }
 
   static async updateDomain(req) {
-    const loggedUser = req.headers.loggedUser;
+    const { loggedUser } = req.headers;
     const { id, name, status } = req.query;
     const domain = await TagDal.getByIndex('id', id);
     if (domain.title !== name) {
@@ -206,7 +206,7 @@ class TagService {
       await deleteFromS3(url);
       url = await uploadFileToS3(req.file);
     }
-    let tagSearchIndex = domain.tag_search_index.split('-');
+    const tagSearchIndex = domain.tag_search_index.split('-');
     await TagDal.updateById(id, [
       {
         column: 'title',
@@ -241,9 +241,14 @@ class TagService {
   static async getDomainById(params) {
     let result = await TagDal.getByIndex('id', params.id);
     if (result) {
-      const [url, fileName] = result.icon?.split("_9e550abf5adb_");
-      result.fileName = fileName;  
+      const res = result.icon?.split('_9e550abf5adb_');
+      result.fileName = res[1];
     }
+    return result;
+  }
+
+  static async getTagTimeline(params) {
+    const result = await TagDal.getFirstAndLastEntry(params.type);
     return result;
   }
 }

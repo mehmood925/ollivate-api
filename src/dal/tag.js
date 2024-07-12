@@ -235,14 +235,8 @@ class TagDal {
   }
 
   static generateListConsoleDomainsQuery(params) {
-    const page = params.page || 1;
-    const limit = params.limit || 10;
-    const filters = params.filters || {};
-    const name = filters.name;
-    const status = filters.status;
-    const createdBy = filters.createdBy;
-    const fromDate = filters.fromDate;
-    const toDate = filters.toDate;
+    const { page, limit } = params;
+    const { name, status, createdBy, fromDate, toDate } = params.filters;
     const offset = (page - 1) * limit;
     let baseQuery = 'SELECT * FROM tag';
     const whereClauses = [];
@@ -265,7 +259,16 @@ class TagDal {
     if (result.rows.length === 0) return [];
     return result.rows;
   }
-  
+
+  static async getFirstAndLastEntry(type) {
+    const query = `SELECT 
+      MIN(created_at) AS earliest_created_at, 
+      MAX(created_at) AS latest_created_at
+      FROM "tag" WHERE type = '${type}'`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
 }
 
 module.exports = { TagDal };

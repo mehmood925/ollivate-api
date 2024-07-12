@@ -75,4 +75,10 @@ tagRouter.get(
   TagController.getDomainById,
 );
 
+tagRouter.get(
+  '/admin/getTagTimeline',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.getTagTimeline,
+);
+
 module.exports = tagRouter;
