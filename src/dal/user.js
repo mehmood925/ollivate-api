@@ -93,5 +93,17 @@ class UserDal {
     if (result.rows.length === 0) return [];
     return result.rows;
   }
+
+  static async listAllAdmins(params) {
+    const offset = (params.page - 1) * params.limit;
+    const query = `
+      SELECT * FROM "user"
+      WHERE role = 'admin'
+      LIMIT ${params.limit} OFFSET ${offset}
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
 }
 module.exports = { UserDal };

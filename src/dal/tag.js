@@ -266,8 +266,8 @@ class TagDal {
       MAX(created_at) AS latest_created_at
       FROM "tag" WHERE type = '${type}'`;
     const result = await pool.query(query);
-    if (result.rows.length === 0) return [];
-    return result.rows;
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
   }
 }
 

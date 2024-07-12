@@ -137,3 +137,8 @@ module.exports.resetPassword = Joi.object({
     .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
     .required(),
 });
+
+module.exports.listAllAdmins = Joi.object({
+  page: Joi.number().min(1).max(10000).required(),
+  limit: Joi.number().min(1).max(10000).required(),
+});
