@@ -172,27 +172,27 @@ class UserResponseService {
   static async calculateStreakCounter(user) {
     const now = Date.now(); // current time in milliseconds
     const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
-    const twoHours = 2 * 60 * 60 * 1000; // 2 hours in milliseconds
+    const sixHours = 6 * 60 * 60 * 1000; // 6 hours in milliseconds
 
     /* eslint-disable camelcase */
     const { streak_days, last_lesson_completed_at } = user;
     let newStreakCounter = streak_days || 0;
 
-    // Determine if the lesson is attempted within the last 2 hours before the streak breaks
-    const isWithinTwoHoursBeforeBreak =
+    // Determine if the lesson is attempted within the last 6 hours before the streak breaks
+    const isWithinSixHoursBeforeBreak =
       last_lesson_completed_at &&
-      now - last_lesson_completed_at >= twentyFourHours - twoHours &&
+      now - last_lesson_completed_at >= twentyFourHours - sixHours &&
       now - last_lesson_completed_at < twentyFourHours;
 
     // Determine if the lesson is attempted exactly after 24 hours
-    const isAfterTwentyFourHours =
+    const isTwentyFourHours =
       last_lesson_completed_at &&
-      now - last_lesson_completed_at == twentyFourHours;
+      now - last_lesson_completed_at === twentyFourHours;
 
     if (
       !last_lesson_completed_at ||
-      isAfterTwentyFourHours ||
-      isWithinTwoHoursBeforeBreak
+      isTwentyFourHours ||
+      isWithinSixHoursBeforeBreak
     ) {
       // Increment streak counter and update last lesson completion time
       newStreakCounter += 1;
