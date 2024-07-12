@@ -117,7 +117,20 @@ class TagController {
   static async getDomainById(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getDomainById({id: req.query.id});
+      const result = await TagService.getDomainById({ id: req.query.id });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async getTagTimeline(req, res, next) {
+    try {
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await TagService.getTagTimeline({ type: req.query.type });
       return responseHandler({
         response: res,
         result,
