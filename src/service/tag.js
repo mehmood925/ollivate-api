@@ -233,35 +233,9 @@ class TagService {
   }
 
   static async listConsoleDomains(params) {
-    const query = this.generateQuery(params);
+    const query = TagDal.generateListConsoleDomainsQuery(params);
     const result = await TagDal.fetchByQuery(query);
     return result;
-  }
-
-  static generateQuery(params) {
-    const page = params.page || 1;
-    const limit = params.limit || 10;
-    const filters = params.filters || {};
-    const name = filters.name;
-    const status = filters.status;
-    const createdBy = filters.createdBy;
-    const fromDate = filters.fromDate;
-    const toDate = filters.toDate;
-    const offset = (page - 1) * limit;
-    let baseQuery = 'SELECT * FROM tag';
-    const whereClauses = [];
-    if (name) whereClauses.push(`title LIKE '%${name}%'`);
-    if (status) whereClauses.push(`status = '${status}'`);
-    if (createdBy !== null && createdBy !== undefined)
-      whereClauses.push(`created_by = ${createdBy}`);
-    if (fromDate && toDate)
-      whereClauses.push(`created_at BETWEEN '${fromDate}' AND '${toDate}'`);
-    else if (fromDate) whereClauses.push(`created_at >= '${fromDate}'`);
-    else if (toDate) whereClauses.push(`created_at <= '${toDate}'`);
-    if (whereClauses.length > 0)
-      baseQuery += ' WHERE ' + whereClauses.join(' AND ');
-    baseQuery += ` LIMIT ${limit} OFFSET ${offset}`;
-    return baseQuery;
   }
 }
 
