@@ -1,3 +1,4 @@
+const { CONSTANTS } = require('../constant/constant');
 const { TagDal } = require('../dal/tag');
 const pool = require('./database');
 
@@ -42,8 +43,12 @@ async function getSpacedRepetitionQuestions(userId, limit) {
     }),
   );
   questions = questions.filter((subArray) => subArray.length > 0);
+  const spacedRepititionQuestions = questions.flat().map((question) => ({
+    ...question,
+    question_version: CONSTANTS.REVISED,
+  }));
   return {
-    spacedRepititionQuestions: questions.flat(),
+    spacedRepititionQuestions,
     length: questions.length,
   };
 }

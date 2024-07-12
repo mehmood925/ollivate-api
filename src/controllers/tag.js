@@ -50,7 +50,7 @@ class TagController {
     try {
       const result = await TagService.listLevelsAndLessons({
         topicId: req.query.topicId,
-        userId: req.headers.loggedUser.id,
+        user: req.headers.loggedUser,
       });
       return responseHandler({
         response: res,
@@ -77,9 +77,60 @@ class TagController {
     }
   }
 
-  static async uploadDomainIcon(req, res, next) {
+  static async createDomain(req, res, next) {
     try {
-      const result = await TagService.uploadDomainIcon(req.file);
+      const result = await TagService.createDomain(req);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async updateDomain(req, res, next) {
+    try {
+      const result = await TagService.updateDomain(req);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async listConsoleDomains(req, res, next) {
+    try {
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await TagService.listConsoleDomains(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async getDomainById(req, res, next) {
+    try {
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await TagService.getDomainById({ id: req.query.id });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async getTagTimeline(req, res, next) {
+    try {
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await TagService.getTagTimeline({ type: req.query.type });
       return responseHandler({
         response: res,
         result,

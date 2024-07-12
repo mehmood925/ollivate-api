@@ -896,6 +896,17 @@
                           "type": "number"
                         }
                       }
+                    },
+                    "userStats": {
+                      "type": "object",
+                      "properties": {
+                        "streakDays": {
+                          "type": "integer"
+                        },
+                        "xpAchieved": {
+                          "type": "integer"
+                        }
+                      }
                     }
                   }
                 }
@@ -1090,10 +1101,17 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "optionId": { "type": "integer" },
-                        "isCorrect": { "type": "boolean" }
+                        "optionIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          }
+                        },
+                        "isCorrect": {
+                          "type": "boolean"
+                        }
                       },
-                      "required": ["optionId", "isCorrect"]
+                      "required": ["optionIds", "isCorrect"]
                     }
                   }
                 }
@@ -1227,7 +1245,8 @@
                         "domain_title": "Basic Sciences",
                         "total_no_of_questions": 75,
                         "user_answer_count": 18,
-                        "completion_percentage": 24
+                        "completion_percentage": 24,
+                        "status": "in-progress"
                       }
                     ],
                     "categoriesStats": [
@@ -1236,14 +1255,16 @@
                         "category_title": "Anatomy, Physiology and Pathophysiology",
                         "total_no_of_questions": 12,
                         "user_answer_count": 12,
-                        "completion_percentage": 100
+                        "completion_percentage": 100,
+                        "status": "in-progress"
                       },
                       {
                         "category_id": 24,
                         "category_title": "Pharmacology",
                         "total_no_of_questions": 55,
                         "user_answer_count": 0,
-                        "completion_percentage": 0
+                        "completion_percentage": 0,
+                        "status": "in-progress"
                       }
                     ],
                     "topicsStats": [
@@ -1254,7 +1275,8 @@
                         "user_answer_count": 0,
                         "completion_percentage": 0,
                         "total_levels": 0,
-                        "completed_levels": 0
+                        "completed_levels": 0,
+                        "status": "in-progress"
                       }
                     ]
                   }
@@ -1393,6 +1415,295 @@
                   "example": {
                     "progress": 100
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/createDomain": {
+      "post": {
+        "operationId": "create-domain",
+        "tags": ["Web Console - Domain Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "name",
+            "in": "query"
+          },
+          {
+            "name": "file",
+            "in": "formData",
+            "description": "File upload",
+            "type": "file",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/updateDomain": {
+      "post": {
+        "operationId": "update-domain",
+        "tags": ["Web Console - Domain Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": true
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": true
+          },
+          {
+            "name": "file",
+            "in": "formData",
+            "description": "File upload",
+            "type": "file"
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/listConsoleDomains": {
+      "post": {
+        "operationId": "list-console-domain",
+        "tags": ["Web Console - Domain Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "example": 1,
+                  "required": true
+                },
+                "limit": {
+                  "example": 10,
+                  "required": true
+                },
+                "filters": {
+                  "example": {
+                    "name": null,
+                    "status": null,
+                    "createdBy": 1,
+                    "fromDate": "2024-05-10",
+                    "toDate": "2024-05-12"
+                  },
+                  "required": true
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "example": []
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/getDomainById": {
+      "get": {
+        "operationId": "list-console-domain",
+        "tags": ["Web Console - Domain Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/getTagTimeline": {
+      "get": {
+        "operationId": "list-console-domain",
+        "tags": ["Web Console - Domain Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/admin/listAllAdmins": {
+      "post": {
+        "operationId": "list-admins",
+        "tags": ["Web Console"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "number"
+                },
+                "limit": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array"
                 }
               }
             }

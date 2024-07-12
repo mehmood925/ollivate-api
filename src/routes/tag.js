@@ -1,12 +1,14 @@
 const express = require('express');
 const multer = require('multer');
 const { TagController } = require('../controllers/tag');
+const validationMiddleware = require('../middleware/validation');
+const tagValidations = require('../validations/tag');
 const { authMiddleware } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
 const {
   fileExtensionValidation,
 } = require('../middleware/fileExtensionValidation');
-const { uploads } = require('../utils/uploadFileConfig');
+const { uploads } = require('../utils/s3BucketConfig');
 
 const tagRouter = express.Router();
 const upload = multer({ dest: 'uploads/' });
@@ -47,9 +49,36 @@ tagRouter.post(
 );
 
 tagRouter.post(
-  '/upload',
+  '/admin/createDomain',
+  authMiddleware([CONSTANTS.ADMIN]),
   uploads.single('file'),
-  TagController.uploadDomainIcon,
+  TagController.createDomain,
+);
+
+tagRouter.post(
+  '/admin/updateDomain',
+  authMiddleware([CONSTANTS.ADMIN]),
+  uploads.single('file'),
+  TagController.updateDomain,
+);
+
+tagRouter.post(
+  '/admin/listConsoleDomains',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(tagValidations.listConsoleDomains),
+  TagController.listConsoleDomains,
+);
+
+tagRouter.get(
+  '/admin/getDomainById',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.getDomainById,
+);
+
+tagRouter.get(
+  '/admin/getTagTimeline',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.getTagTimeline,
 );
 
 module.exports = tagRouter;

@@ -2,7 +2,7 @@ const { TagDal } = require('../dal/tag');
 const { CONSTANTS } = require('../constant/constant');
 const { getSpacedRepetitionQuestions } = require('../utils/spaceRepitition');
 const { shuffleList } = require('../utils/shuffle');
-const { uploadFileToS3 } = require('../utils/uploadFileConfig');
+const { uploadFileToS3, deleteFromS3 } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 
@@ -75,13 +75,23 @@ class TagService {
       }
     });
 
-    return Object.values(questions);
+    const sortedQuestions = Object.values(questions).sort((a, b) => {
+      if (a.questionVersion === 'new' && b.questionVersion !== 'new') {
+        return -1;
+      }
+      if (a.questionVersion !== 'new' && b.questionVersion === 'new') {
+        return 1;
+      }
+      return 0;
+    });
+
+    return sortedQuestions;
   }
 
   static async listLevelsAndLessons(params) {
     const levels = await TagDal.getLevelsWithStatus(
       params.topicId,
-      params.userId,
+      params.user.id,
     );
     const lessons = await TagService.getLessonsByLevels(levels, params);
 
@@ -90,16 +100,21 @@ class TagService {
       levels,
     );
     const dashboardStats = await TagService.processDomainProgress(params);
+    const userStats = {
+      streakDays: params.user.streak_days,
+      xpAchieved: params.user.xp_achieved,
+    };
     return {
       levelsWithLessons,
       dashboardStats,
+      userStats,
     };
   }
 
   static async processDomainProgress(params) {
     const stats = await TagDal.getTopicHierarchyAndCompletionDetails(
       params.topicId,
-      params.userId,
+      params.user.id,
     );
     /* eslint-disable camelcase */
     const {
@@ -143,16 +158,98 @@ class TagService {
 
   static async getLessonsByLevels(levels, params) {
     const levelIds = levels.map((level) => level.tag_id);
-    const lessons = await TagDal.getLessonsByLevel(levelIds, params.userId);
+    const lessons = await TagDal.getLessonsByLevel(levelIds, params.user.id);
     return lessons;
   }
 
-  static async uploadDomainIcon(file) {
-    if (!file) {
+  static async createDomain(req) {
+    const { name } = req.query;
+    const { loggedUser } = req.headers;
+    const existingDomain = await TagDal.getByIndex('title', name);
+    if (existingDomain) {
+      throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
+    }
+    if (!req.file) {
       throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
     }
-    const location = await uploadFileToS3(file);
-    return location;
+    const url = await uploadFileToS3(req.file);
+
+    const domain = await TagDal.create({
+      title: name,
+      tag_search_index: name,
+      type: CONSTANTS.DOMAIN,
+      parent_id: null,
+      total_no_of_questions: 0,
+      format: null,
+      status: 'active',
+      icon: url,
+      question_version: null,
+      question_code: null,
+      lesson_version: null,
+      lesson_xp: null,
+      created_by: loggedUser.id,
+      updated_by: loggedUser.id,
+    });
+    return domain;
+  }
+
+  static async updateDomain(req) {
+    const { loggedUser } = req.headers;
+    const { id, name, status } = req.query;
+    const domain = await TagDal.getByIndex('id', id);
+    if (domain.title !== name) {
+      const existingDomain = await TagDal.getByIndex('title', name);
+      if (existingDomain) throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
+    }
+    let url = domain.icon;
+    if (req.file) {
+      await deleteFromS3(url);
+      url = await uploadFileToS3(req.file);
+    }
+    const tagSearchIndex = domain.tag_search_index.split('-');
+    await TagDal.updateById(id, [
+      {
+        column: 'title',
+        value: name,
+      },
+      {
+        column: 'tag_search_index',
+        value: `${name}${tagSearchIndex[1] ? '-' + tagSearchIndex[1] : ''}${tagSearchIndex[2] ? '-' + tagSearchIndex[2] : ''}`,
+      },
+      {
+        column: 'status',
+        value: status,
+      },
+      {
+        column: 'icon',
+        value: url,
+      },
+      {
+        column: 'updated_by',
+        value: loggedUser.id,
+      },
+    ]);
+    return true;
+  }
+
+  static async listConsoleDomains(params) {
+    const query = TagDal.generateListConsoleDomainsQuery(params);
+    const result = await TagDal.fetchByQuery(query);
+    return result;
+  }
+
+  static async getDomainById(params) {
+    let result = await TagDal.getByIndex('id', params.id);
+    if (result) {
+      const res = result.icon?.split('_9e550abf5adb_');
+      result.fileName = res[1];
+    }
+    return result;
+  }
+
+  static async getTagTimeline(params) {
+    const result = await TagDal.getFirstAndLastEntry(params.type);
+    return result;
   }
 }
 

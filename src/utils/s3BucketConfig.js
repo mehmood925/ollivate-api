@@ -28,7 +28,7 @@ const uploads = multer({
 const uploadFileToS3 = (file) => {
   const params = {
     Bucket: process.env.AWS_S3_BUCKET_NAME,
-    Key: `${Date.now()}_${file.originalname}`,
+    Key: `${Date.now()}_9e550abf5adb_${file.originalname}`,
     Body: file.buffer,
     ContentType: file.mimetype,
   };
@@ -44,7 +44,22 @@ const uploadFileToS3 = (file) => {
   });
 };
 
+const deleteFromS3 = async (url) => {
+  const urlParts = new URL(url);
+  const bucket = urlParts.hostname.split('.')[0];
+  const key = decodeURIComponent(urlParts.pathname.substring(1));
+
+  const deleteParams = {
+    Bucket: bucket,
+    Key: key,
+  };
+
+  await s3.deleteObject(deleteParams).promise();
+  return true;
+};
+
 module.exports = {
   uploads,
   uploadFileToS3,
+  deleteFromS3,
 };

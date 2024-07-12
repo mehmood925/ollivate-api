@@ -1,7 +1,7 @@
 const Joi = require('joi');
 
 const optionSchema = Joi.object({
-  optionId: Joi.number().integer().required(),
+  optionIds: Joi.array().items(Joi.number().integer()).min(1).required(),
   isCorrect: Joi.boolean().required(),
 });
 

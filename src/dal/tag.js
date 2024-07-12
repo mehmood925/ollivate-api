@@ -221,6 +221,54 @@ class TagDal {
     const currentTagCount = result.rows[0].current_count;
     return currentTagCount;
   }
+
+  static async create(params) {
+    let keys = Object.keys(params);
+    keys = keys.map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const query = `INSERT INTO "tag" (${keys.join(', ')})
+    VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
+    RETURNING *;
+  `;
+    const response = await pool.query(query, values);
+    return response.rows[0];
+  }
+
+  static generateListConsoleDomainsQuery(params) {
+    const { page, limit } = params;
+    const { name, status, createdBy, fromDate, toDate } = params.filters;
+    const offset = (page - 1) * limit;
+    let baseQuery = 'SELECT * FROM tag';
+    const whereClauses = [];
+    if (name) whereClauses.push(`title LIKE '%${name}%'`);
+    if (status) whereClauses.push(`status = '${status}'`);
+    if (createdBy !== null && createdBy !== undefined)
+      whereClauses.push(`created_by = ${createdBy}`);
+    if (fromDate && toDate)
+      whereClauses.push(`created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+    else if (fromDate) whereClauses.push(`created_at >= '${fromDate}'`);
+    else if (toDate) whereClauses.push(`created_at <= '${toDate}'`);
+    if (whereClauses.length > 0)
+      baseQuery += ' WHERE ' + whereClauses.join(' AND ');
+    baseQuery += ` LIMIT ${limit} OFFSET ${offset}`;
+    return baseQuery;
+  }
+
+  static async fetchByQuery(query) {
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getFirstAndLastEntry(type) {
+    const query = `SELECT 
+      MIN(created_at) AS earliest_created_at, 
+      MAX(created_at) AS latest_created_at
+      FROM "tag" WHERE type = '${type}'`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { TagDal };

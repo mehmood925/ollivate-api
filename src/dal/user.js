@@ -81,14 +81,25 @@ class UserDal {
 
   static async getleaderboardStats() {
     const query = `
-      WITH RankedScores AS (
-      SELECT id, display_name, xp_achieved,
+      WITH RankedScores AS
+      (SELECT id, display_name, xp_achieved,
       ROW_NUMBER() OVER (ORDER BY xp_achieved DESC, id) AS rank
-      FROM "user"
-      )
+      FROM "user" WHERE role = 'user')
       SELECT id, display_name, xp_achieved, rank
       FROM RankedScores
       LIMIT 20
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async listAllAdmins(params) {
+    const offset = (params.page - 1) * params.limit;
+    const query = `
+      SELECT * FROM "user"
+      WHERE role = 'admin'
+      LIMIT ${params.limit} OFFSET ${offset}
     `;
     const result = await pool.query(query);
     if (result.rows.length === 0) return [];
