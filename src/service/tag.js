@@ -237,6 +237,15 @@ class TagService {
     const result = await TagDal.fetchByQuery(query);
     return result;
   }
+
+  static async getDomainById(params) {
+    let result = await TagDal.getByIndex('id', params.id);
+    if (result) {
+      const [url, fileName] = result.icon?.split("_9e550abf5adb_");
+      result.fileName = fileName;  
+    }
+    return result;
+  }
 }
 
 module.exports = { TagService };
