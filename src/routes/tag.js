@@ -69,4 +69,10 @@ tagRouter.post(
   TagController.listConsoleDomains,
 );
 
+tagRouter.get(
+  '/admin/getDomainById',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.getDomainById,
+);
+
 module.exports = tagRouter;
