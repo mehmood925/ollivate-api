@@ -170,9 +170,10 @@ class UserResponseService {
   };
 
   static async calculateStreakCounter(user) {
-    const now = Math.floor(Date.now() / 1000);
-    const twentyFourHours = 24 * 60 * 60;
-    const twoHours = 2 * 60 * 60;
+    const now = Date.now(); // current time in milliseconds
+    const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+    const twoHours = 2 * 60 * 60 * 1000; // 2 hours in milliseconds
+
     /* eslint-disable camelcase */
     const { streak_days, last_lesson_completed_at } = user;
     let newStreakCounter = streak_days || 0;
@@ -186,7 +187,7 @@ class UserResponseService {
     // Determine if the lesson is attempted exactly after 24 hours
     const isAfterTwentyFourHours =
       last_lesson_completed_at &&
-      now - last_lesson_completed_at >= twentyFourHours;
+      now - last_lesson_completed_at == twentyFourHours;
 
     if (
       !last_lesson_completed_at ||
