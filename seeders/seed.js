@@ -22,12 +22,11 @@ try {
       port: 5432,
     });
     const createdAt = new Date();
-   // await seedAdmin(client);
+    await seedAdmin(client);
     await seedTag(client, createdAt);
     await seedQuestionsMetaDataAndAnswerAndOption(client, createdAt);
     await seedOptionAndQuestionResponseSummary(client, createdAt);
   })();
 } catch (e) {
-  console.log("error: ",e);
   throw new CustomError(ERROR_CODES.ERROR_SEEDING_DATA);
 }
