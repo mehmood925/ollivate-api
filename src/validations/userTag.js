@@ -16,3 +16,7 @@ module.exports.saveUserTag = Joi.object({
 module.exports.saveTopicStatus = Joi.object({
   topicId: Joi.number().integer().positive().required(),
 });
+
+module.exports.saveLevelStatus = Joi.object({
+  levelId: Joi.number().integer().positive().required(),
+});
