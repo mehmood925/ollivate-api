@@ -61,6 +61,21 @@ class UserTagController {
       return next(error);
     }
   }
+
+  static async saveLevelStatus(req, res, next) {
+    try {
+      const result = await UserTagService.saveLevelStatus({
+        userId: req.headers.loggedUser.id,
+        levelId: req.body.levelId,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserTagController };
