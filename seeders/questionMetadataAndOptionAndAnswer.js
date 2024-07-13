@@ -78,7 +78,7 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (client, createdAt) => {
     const questionsFilePath = path.join(
       __dirname,
       '../',
-      'src/data/text/local_Anesthetics_slim.json',
+      'src/data/text/combined_questions.json',
     );
 
     const questions = readJSONFile(questionsFilePath);
