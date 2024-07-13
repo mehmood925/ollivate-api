@@ -1,0 +1,392 @@
+{
+    "I": {
+        "domain": "Basic Sciences",
+        "category": "",
+        "topic": ""
+    },
+    "I.A": {
+        "domain": "Basic Sciences",
+        "category": "Anatomy, Physiology and Pathophysiology",
+        "topic": ""
+    },
+    "I.A.1": {
+        "domain": "Basic Sciences",
+        "category": "Anatomy, Physiology and Pathophysiology",
+        "topic": "Cardiovascular"
+    },
+    "I.A.2": {
+        "domain": "Basic Sciences",
+        "category": "Anatomy, Physiology and Pathophysiology",
+        "topic": "Respiratory"
+    },
+    "I.A.2.a": {
+        "domain": "Basic Sciences",
+        "category": "Anatomy, Physiology and Pathophysiology",
+        "topic": "Resp A&P"
+    },
+    "I.A.3": {
+        "domain": "Basic Sciences",
+        "category": "Anatomy, Physiology and Pathophysiology",
+        "topic": "CNS"
+    },
+    "I.A.4": {
+        "domain": "Basic Sciences",
+        "category": "Anatomy, Physiology and Pathophysiology",
+        "topic": "Renal"
+    },
+    "I.A.5": {
+        "domain": "Basic Sciences",
+        "category": "Anatomy, Physiology and Pathophysiology",
+        "topic": "Neuro"
+    },
+    "I.A.6": {
+        "domain": "Basic Sciences",
+        "category": "Anatomy, Physiology and Pathophysiology",
+        "topic": "Hepatic"
+    },
+    "I.A.6.a": {
+        "domain": "Basic Sciences",
+        "category": "Anatomy, Physiology and Pathophysiology",
+        "topic": "Hepatic"
+    },
+    "I.B": {
+        "domain": "Basic Sciences",
+        "category": "Pharmacology",
+        "topic": ""
+    },
+    "I.B.1": {
+        "domain": "Basic Sciences",
+        "category": "Pharmacology",
+        "topic": "General Pharmacology"
+    },
+    "I.B.2": {
+        "domain": "Basic Sciences",
+        "category": "Pharmacology",
+        "topic": "Pharmacokinetics and Pharmacodynamics"
+    },
+    "I.B.3": {
+        "domain": "Basic Sciences",
+        "category": "Pharmacology",
+        "topic": "General Anesthetics"
+    },
+    "I.B.4": {
+        "domain": "Basic Sciences",
+        "category": "Pharmacology",
+        "topic": "Local Anesthetics"
+    },
+    "I.B.5": {
+        "domain": "Basic Sciences",
+        "category": "Pharmacology",
+        "topic": "Cardiac Patho"
+    },
+    "I.B.11": {
+        "domain": "Basic Sciences",
+        "category": "Pharmacology",
+        "topic": "SUD"
+    },
+    "I.C": {
+        "domain": "Basic Sciences",
+        "category": "Pathophysiology",
+        "topic": ""
+    },
+    "I.C.1": {
+        "domain": "Basic Sciences",
+        "category": "Pathophysiology",
+        "topic": "Principles of Pharm"
+    },
+    "I.C.2": {
+        "domain": "Basic Sciences",
+        "category": "Pathophysiology",
+        "topic": "Inhalational Agents"
+    },
+    "I.C.3": {
+        "domain": "Basic Sciences",
+        "category": "Pathophysiology",
+        "topic": "IV Anesthetics"
+    },
+    "I.C.5": {
+        "domain": "Basic Sciences",
+        "category": "Pathophysiology",
+        "topic": "Locals"
+    },
+    "I.C.12": {
+        "domain": "Basic Sciences",
+        "category": "Pathophysiology",
+        "topic": "Psych Meds"
+    },
+    "I.C.14": {
+        "domain": "Basic Sciences",
+        "category": "Pathophysiology",
+        "topic": "Histamine"
+    },
+    "I.D.1": {
+        "domain": "Basic Sciences",
+        "category": "Biochemistry",
+        "topic": ""
+    },
+    "I.D.2": {
+        "domain": "Basic Sciences",
+        "category": "Physics",
+        "topic": ""
+    },
+    "II": {
+        "domain": "Equipment, Instrumentation and Technology",
+        "category": "",
+        "topic": ""
+    },
+    "II.A": {
+        "domain": "Equipment, Instrumentation and Technology",
+        "category": "Anesthesia Workstations",
+        "topic": ""
+    },
+    "II.A.8": {
+        "domain": "Equipment, Instrumentation and Technology",
+        "category": "Anesthesia Workstations",
+        "topic": "Vent"
+    },
+    "II.B": {
+        "domain": "Equipment, Instrumentation and Technology",
+        "category": "Airway Equipment",
+        "topic": ""
+    },
+    "II.B.1": {
+        "domain": "Equipment, Instrumentation and Technology",
+        "category": "Airway Equipment",
+        "topic": "Laryngoscopes"
+    },
+    "II.B.2": {
+        "domain": "Equipment, Instrumentation and Technology",
+        "category": "Airway Equipment",
+        "topic": "Endotracheal Tubes"
+    },
+    "II.B.3": {
+        "domain": "Equipment, Instrumentation and Technology",
+        "category": "Airway Equipment",
+        "topic": "Supraglottic Devices"
+    },
+    "II.C": {
+        "domain": "Equipment, Instrumentation and Technology",
+        "category": "Monitoring Equipment",
+        "topic": ""
+    },
+    "II.C.1": {
+        "domain": "Equipment, Instrumentation and Technology",
+        "category": "Monitoring Equipment",
+        "topic": "Non-Invasive Monitors"
+    },
+    "II.C.2": {
+        "domain": "Equipment, Instrumentation and Technology",
+        "category": "Monitoring Equipment",
+        "topic": "Invasive Monitors"
+    },
+    "II.D": {
+        "domain": "Equipment, Instrumentation and Technology",
+        "category": "Intravenous and Infusion Devices",
+        "topic": ""
+    },
+    "III": {
+        "domain": "General Principles of Anesthesia",
+        "category": "",
+        "topic": ""
+    },
+    "III.A": {
+        "domain": "General Principles of Anesthesia",
+        "category": "Preoperative Assessment",
+        "topic": ""
+    },
+    "III.B": {
+        "domain": "General Principles of Anesthesia",
+        "category": "Perioperative Management",
+        "topic": ""
+    },
+    "III.C": {
+        "domain": "General Principles of Anesthesia",
+        "category": "Postoperative Care",
+        "topic": ""
+    },
+    "III.D": {
+        "domain": "General Principles of Anesthesia",
+        "category": "Fluid Management",
+        "topic": ""
+    },
+    "III.E": {
+        "domain": "General Principles of Anesthesia",
+        "category": "Blood Product Management",
+        "topic": "Fluid"
+    },
+    "III.F": {
+        "domain": "General Principles of Anesthesia",
+        "category": "Pain Management",
+        "topic": ""
+    },
+    "III.G": {
+        "domain": "General Principles of Anesthesia",
+        "category": "Testing",
+        "topic": ""
+    },
+    "III.G.1": {
+        "domain": "General Principles of Anesthesia",
+        "category": "Testing",
+        "topic": "Testing data"
+    },
+    "III.H": {
+        "domain": "General Principles of Anesthesia",
+        "category": "Sedation",
+        "topic": ""
+    },
+    "III.I": {
+        "domain": "General Principles of Anesthesia",
+        "category": "Airway Management",
+        "topic": ""
+    },
+    "III.J": {
+        "domain": "General Principles of Anesthesia",
+        "category": "Patient Safety",
+        "topic": ""
+    },
+    "IV": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "",
+        "topic": ""
+    },
+    "IV.2": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "",
+        "topic": "Crani"
+    },
+    "IV.3": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "",
+        "topic": "Crani"
+    },
+    "IV.A": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Diagnostic/Therapeutic Procedures",
+        "topic": ""
+    },
+    "IV.A.1": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Diagnostic/Therapeutic Procedures",
+        "topic": "Endoscopy"
+    },
+    "IV.A.2": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Diagnostic/Therapeutic Procedures",
+        "topic": "Interventional Radiology"
+    },
+    "IV.A.10": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Diagnostic/Therapeutic Procedures",
+        "topic": "Resuscitation"
+    },
+    "IV.A.10.a": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Diagnostic/Therapeutic Procedures",
+        "topic": "Basic Life Support (BLS)"
+    },
+    "IV.A.10.b": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Diagnostic/Therapeutic Procedures",
+        "topic": "Advanced Cardiac Life Support (ACLS)"
+    },
+    "IV.A.10.c": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Diagnostic/Therapeutic Procedures",
+        "topic": "Pediatric Advanced Life Support (PALS)"
+    },
+    "IV.A.10.d": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Diagnostic/Therapeutic Procedures",
+        "topic": "Resuscitation"
+    },
+    "IV.B": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Obstetric Anesthesia",
+        "topic": ""
+    },
+    "IV.B.1": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Obstetric Anesthesia",
+        "topic": "Labor Analgesia"
+    },
+    "IV.B.2": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Obstetric Anesthesia",
+        "topic": "Cesarean Delivery"
+    },
+    "IV.B.3": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Obstetric Anesthesia",
+        "topic": "High-Risk Obstetrics"
+    },
+    "IV.B.4": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Obstetric Anesthesia",
+        "topic": "Obesity"
+    },
+    "IV.B.5": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Obstetric Anesthesia",
+        "topic": "SUD"
+    },
+    "IV.B.6": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Obstetric Anesthesia",
+        "topic": "Obstetric Anesthesia"
+    },
+    "IV.C": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Pediatric Anesthesia",
+        "topic": ""
+    },
+    "IV.D": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Geriatric Anesthesia",
+        "topic": ""
+    },
+    "IV.E": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Cardiovascular Surgery",
+        "topic": "Cardiac"
+    },
+    "IV.F": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Neurosurgery",
+        "topic": ""
+    },
+    "IV.G": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Trauma and Emergency Surgery",
+        "topic": ""
+    },
+    "IV.H": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Ambulatory Surgery",
+        "topic": ""
+    },
+    "IV.I": {
+        "domain": "Anesthesia for Surgical Procedures and Special Populations",
+        "category": "Organ Transplantation",
+        "topic": ""
+    },
+    "V": {
+        "domain": "Critical Care and Pain Medicine",
+        "category": "",
+        "topic": ""
+    },
+    "V.A": {
+        "domain": "Critical Care and Pain Medicine",
+        "category": "Intensive Care Management",
+        "topic": ""
+    },
+    "V.B": {
+        "domain": "Critical Care and Pain Medicine",
+        "category": "Chronic Pain Management",
+        "topic": ""
+    },
+    "V.C": {
+        "domain": "Critical Care and Pain Medicine",
+        "category": "Acute Pain Management",
+        "topic": ""
+    }
+}

@@ -72,12 +72,12 @@ const seedTag = async (client, createdAt) => {
   const domainsFilePath = path.join(
     __dirname,
     '../',
-    'src/data/text/domain_category_topic.json',
+    'src/data/text/domain_category_topic v2.json',
   );
   const questionsFilePath = path.join(
     __dirname,
     '../',
-    'src/data/text/local_Anesthetics_slim.json',
+    'src/data/text/combined_questions.json',
   );
 
   const domains = readJSONFile(domainsFilePath);
@@ -124,6 +124,7 @@ const seedTag = async (client, createdAt) => {
 
   // Process questions to count them by topic and initialize counts for domain, category, and levels
   questions.forEach((question) => {
+    if (question.topic_ids.length === 0) return;
     let modifiedTopicId = question.topic_ids[0];
     if (question.topic_ids[0].length > 5) {
       modifiedTopicId = question.topic_ids[0].slice(0, -2);
@@ -292,6 +293,9 @@ const seedTag = async (client, createdAt) => {
                 let lessonXp = 0;
                 const questionInsertPromises = [];
                 const filteredQuestions = questions.filter((question) => {
+                  if (question.topic_ids.length === 0) {
+                    return false;
+                  }
                   const rawTopicId = question.topic_ids[0];
                   let topicIdForQuestion = rawTopicId;
                   if (rawTopicId.length > 5) {
@@ -306,6 +310,9 @@ const seedTag = async (client, createdAt) => {
                   questionCounter.lesson[lessonKey] < 8
                 ) {
                   const question = filteredQuestions[currentQuestionIndex];
+                  if (question.topic_ids.length === 0) {
+                    return false;
+                  }
                   const rawTopicId = question.topic_ids[0];
                   let topicIdForQuestion = rawTopicId;
                   if (rawTopicId.length > 5) {
