@@ -33,4 +33,11 @@ userTagRouter.get(
   UserTagController.listCatalogStats,
 );
 
+userTagRouter.post(
+  '/saveLevelStatus',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(userTagValidations.saveLevelStatus),
+  UserTagController.saveLevelStatus,
+);
+
 module.exports = userTagRouter;
