@@ -142,6 +142,17 @@ class UserTagService {
       topicsStats,
     };
   }
+
+  static async saveLevelStatus(params) {
+    const { userId, levelId } = params;
+    await UserTagDal.updateTagStatus(
+      levelId,
+      userId,
+      'level',
+      CONSTANTS.COMPLETED,
+    );
+    return true;
+  }
 }
 
 module.exports = { UserTagService };
