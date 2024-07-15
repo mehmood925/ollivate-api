@@ -56,13 +56,6 @@ tagRouter.post(
 );
 
 tagRouter.post(
-  '/admin/updateDomain',
-  authMiddleware([CONSTANTS.ADMIN]),
-  uploads.single('file'),
-  TagController.updateDomain,
-);
-
-tagRouter.post(
   '/admin/listConsoleDomains',
   authMiddleware([CONSTANTS.ADMIN]),
   validationMiddleware(tagValidations.listConsoleDomains),
@@ -75,10 +68,31 @@ tagRouter.get(
   TagController.getDomainById,
 );
 
-tagRouter.get(
-  '/admin/getTagTimeline',
+tagRouter.post(
+  '/admin/updateDomain',
   authMiddleware([CONSTANTS.ADMIN]),
-  TagController.getTagTimeline,
+  uploads.single('file'),
+  TagController.updateDomain,
+);
+
+tagRouter.post(
+  '/admin/createCategory',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(tagValidations.createCategory),
+  TagController.createCategory,
+);
+
+tagRouter.post(
+  '/admin/listConsoleCategories',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(tagValidations.listConsoleCategories),
+  TagController.listConsoleCategories,
+);
+
+tagRouter.get(
+  '/admin/getFilterDropdownData',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.getFilterDropdownData,
 );
 
 module.exports = tagRouter;

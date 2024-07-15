@@ -31,5 +31,9 @@ module.exports = {
     USER: 'user',
     UPLOAD_RESPONSE:
       'Please wait while the items are being uploaded. This might take a few minutes...',
+    CATEGORY: 'category',
+    TOPIC: 'topic',
+    ACTIVE: 'active',
+    INACIVE: 'inactive',
   },
 };

@@ -167,18 +167,6 @@ class UserController {
       return next(error);
     }
   }
-
-  static async listAllAdmins(req, res, next) {
-    try {
-      const result = await UserService.listAllAdmins(req.body);
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
 }
 
 module.exports = { UserController };

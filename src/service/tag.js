@@ -5,6 +5,7 @@ const { shuffleList } = require('../utils/shuffle');
 const { uploadFileToS3, deleteFromS3 } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
+const { UserDal } = require('../dal');
 
 class TagService {
   static async listDomains() {
@@ -165,7 +166,7 @@ class TagService {
   static async createDomain(req) {
     const { name } = req.query;
     const { loggedUser } = req.headers;
-    const existingDomain = await TagDal.getByIndex('title', name);
+    const existingDomain = await TagDal.getDomainByName(name);
     if (existingDomain) {
       throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
@@ -181,7 +182,7 @@ class TagService {
       parent_id: null,
       total_no_of_questions: 0,
       format: null,
-      status: 'active',
+      status: CONSTANTS.ACTIVE,
       icon: url,
       question_version: null,
       question_code: null,
@@ -193,12 +194,28 @@ class TagService {
     return domain;
   }
 
+  static async listConsoleDomains(params) {
+    params.type = CONSTANTS.DOMAIN;
+    const query = TagDal.generateListConsoleTagsQuery(params);
+    const result = await TagDal.fetchByQuery(query);
+    return result;
+  }
+
+  static async getDomainById(params) {
+    const result = await TagDal.getDomainById(params.id);
+    if (result) {
+      const res = result.icon?.split('_9e550abf5adb_');
+      result.file_name = res[1];
+    }
+    return result;
+  }
+
   static async updateDomain(req) {
     const { loggedUser } = req.headers;
     const { id, name, status } = req.query;
-    const domain = await TagDal.getByIndex('id', id);
+    const domain = await TagDal.getDomainById(id);
     if (domain.title !== name) {
-      const existingDomain = await TagDal.getByIndex('title', name);
+      const existingDomain = await TagDal.getDomainByName(name);
       if (existingDomain) throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
     let url = domain.icon;
@@ -206,15 +223,10 @@ class TagService {
       await deleteFromS3(url);
       url = await uploadFileToS3(req.file);
     }
-    const tagSearchIndex = domain.tag_search_index.split('-');
     await TagDal.updateById(id, [
       {
         column: 'title',
         value: name,
-      },
-      {
-        column: 'tag_search_index',
-        value: `${name}${tagSearchIndex[1] ? '-' + tagSearchIndex[1] : ''}${tagSearchIndex[2] ? '-' + tagSearchIndex[2] : ''}`,
       },
       {
         column: 'status',
@@ -232,24 +244,57 @@ class TagService {
     return true;
   }
 
-  static async listConsoleDomains(params) {
-    const query = TagDal.generateListConsoleDomainsQuery(params);
+  static async createCategory(params) {
+    const { name, domainId, loggedUser } = params;
+    const existingCategory = await TagDal.getCategoryByName(name);
+    if (existingCategory) {
+      throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
+    }
+    const domain = await TagDal.getDomainById(domainId);
+    if (!domain) {
+      throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+    }
+    const category = await TagDal.create({
+      title: name,
+      tag_search_index: name,
+      type: CONSTANTS.CATEGORY,
+      parent_id: domainId,
+      total_no_of_questions: 0,
+      format: null,
+      status: CONSTANTS.ACTIVE,
+      icon: null,
+      question_version: null,
+      question_code: null,
+      lesson_version: null,
+      lesson_xp: null,
+      created_by: loggedUser.id,
+      updated_by: loggedUser.id,
+    });
+    return category;
+  }
+
+  static async listConsoleCategories(params) {
+    params.type = CONSTANTS.CATEGORY;
+    const query = TagDal.generateListConsoleTagsQuery(params);
     const result = await TagDal.fetchByQuery(query);
     return result;
   }
 
-  static async getDomainById(params) {
-    let result = await TagDal.getByIndex('id', params.id);
-    if (result) {
-      const res = result.icon?.split('_9e550abf5adb_');
-      result.fileName = res[1];
-    }
-    return result;
-  }
-
-  static async getTagTimeline(params) {
-    const result = await TagDal.getFirstAndLastEntry(params.type);
-    return result;
+  static async getFilterDropdownData(params) {
+    params.page = 1;
+    params.limit = 100;
+    const adminList = await UserDal.listAllAdmins(params);
+    const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
+    const creationTimeRange = await TagDal.getFirstAndLastEntry(params);
+    const tags = await TagDal.getDropdownTitles(params);
+    const titles = tags.map((tag) => tag.title);
+    return {
+      consoleManagementType: params.type,
+      titles,
+      status,
+      adminList,
+      creationTimeRange,
+    };
   }
 }
 

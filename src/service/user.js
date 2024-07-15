@@ -521,15 +521,5 @@ class UserService {
     const response = await RedisCache.ping();
     return response;
   }
-
-  static async listAllAdmins(params) {
-    const response = await UserDal.listAllAdmins(params);
-    return response.map((admin)=> {
-      return {
-        id: admin.id, 
-        name: admin.display_name
-      }
-    });
-  }
 }
 module.exports = { UserService };

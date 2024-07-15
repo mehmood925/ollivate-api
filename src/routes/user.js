@@ -61,11 +61,5 @@ adminRouter.post(
   validationMiddleware(userValidations.login),
   UserController.login,
 );
-adminRouter.post(
-  '/admin/listAllAdmins',
-  authMiddleware([CONSTANTS.ADMIN]),
-  validationMiddleware(userValidations.listAllAdmins),
-  UserController.listAllAdmins,
-);
 
 module.exports = adminRouter;
