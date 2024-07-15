@@ -63,6 +63,7 @@ class UserService {
       role: CONSTANTS.USER,
       created_by: null,
       updated_by: null,
+      last_lesson_completed_at: null,
       is_streak_notification_sent: false,
     });
 
