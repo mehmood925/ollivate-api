@@ -12,7 +12,8 @@
     "test": "jest --verbose",
     "test:watch": "jest --watchAll",
     "test:coverage": "jest --coverage",
-    "start": "nodemon --exec 'env DEBUG=provider:* node' ./src/index.js",
+    "start": "node ./src/index.js",
+    "dev": "nodemon --exec 'env DEBUG=provider:* node' ./src/index.js",
     "lint": "eslint .",
     "format": "prettier --write 'src/**/*.{js,ts}' './seeders/**/*.{js,ts}'",
     "build": "webpack --config webpack.config.js"
