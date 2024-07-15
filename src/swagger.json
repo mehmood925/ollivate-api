@@ -1422,6 +1422,58 @@
         }
       }
     },
+    "/api/v1/tag/admin/getFilterDropdownData": {
+      "get": {
+        "operationId": "Get-dropdown-filters",
+        "tags": ["Web Console"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "consoleManagementType": "domain",
+                  "titles": [
+                    "Basic Sciences",
+                    "General Principles of Anesthesia",
+                    "Equipment, Instrumentation and Technology",
+                    "Anesthesia for Surgical Procedures and Special Populations"
+                  ],
+                  "status": ["active", "inactive"],
+                  "adminList": [
+                    {
+                      "id": 1,
+                      "name": "Marium Shahid"
+                    }
+                  ],
+                  "creationTimeRange": {
+                    "earliest_created_at": "2024-07-15T12:49:26.851Z",
+                    "latest_created_at": "2024-07-15T12:49:26.851Z"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/tag/admin/createDomain": {
       "post": {
         "operationId": "create-domain",
@@ -1479,55 +1531,6 @@
         }
       }
     },
-    "/api/v1/tag/admin/updateDomain": {
-      "post": {
-        "operationId": "update-domain",
-        "tags": ["Web Console - Domain Management"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          },
-          {
-            "name": "id",
-            "in": "query",
-            "required": true
-          },
-          {
-            "name": "name",
-            "in": "query",
-            "required": true
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "required": true
-          },
-          {
-            "name": "file",
-            "in": "formData",
-            "description": "File upload",
-            "type": "file"
-          }
-        ],
-        "responses": {
-          "200": {
-            "schema": {
-              "type": "object",
-              "example": {
-                "code": 200,
-                "message": "success",
-                "result": true
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/tag/admin/listConsoleDomains": {
       "post": {
         "operationId": "list-console-domain",
@@ -1557,9 +1560,9 @@
                 },
                 "filters": {
                   "example": {
-                    "name": null,
-                    "status": null,
-                    "createdBy": 1,
+                    "name": ["domain"],
+                    "status": "active",
+                    "createdBy": [1, 2],
                     "fromDate": "2024-05-10",
                     "toDate": "2024-05-12"
                   },
@@ -1647,7 +1650,7 @@
                   "question_code": null,
                   "lesson_version": null,
                   "lesson_xp": null,
-                  "fileName": "aaaaaaa.png"
+                  "file_name": "aaaaaaa.png"
                 }
               }
             }
@@ -1655,9 +1658,9 @@
         }
       }
     },
-    "/api/v1/tag/admin/getTagTimeline": {
-      "get": {
-        "operationId": "list-console-domain",
+    "/api/v1/tag/admin/updateDomain": {
+      "post": {
+        "operationId": "update-domain",
         "tags": ["Web Console - Domain Management"],
         "parameters": [
           {
@@ -1669,24 +1672,97 @@
             "required": true
           },
           {
-            "name": "type",
+            "name": "id",
             "in": "query",
             "required": true
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": true
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": true
+          },
+          {
+            "name": "file",
+            "in": "formData",
+            "description": "File upload",
+            "type": "file"
           }
         ],
         "responses": {
           "200": {
             "schema": {
               "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/createCategory": {
+      "post": {
+        "operationId": "create-Category",
+        "tags": ["Web Console - Category Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
               "properties": {
-                "code": {
-                  "type": "integer"
+                "name": {
+                  "example": "category",
+                  "required": true
                 },
-                "message": {
-                  "type": "string"
-                },
+                "domainId": {
+                  "example": 153,
+                  "required": true
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
                 "result": {
-                  "type": "object"
+                  "id": 154,
+                  "title": "category1",
+                  "tag_search_index": "category1",
+                  "type": "category",
+                  "parent_id": 152,
+                  "total_no_of_questions": 0,
+                  "format": null,
+                  "status": "active",
+                  "icon": null,
+                  "created_by": 1,
+                  "updated_by": 1,
+                  "created_at": "2024-07-15T11:32:45.840Z",
+                  "updated_at": "2024-07-15T11:32:45.840Z",
+                  "question_version": null,
+                  "question_code": null,
+                  "lesson_version": null,
+                  "lesson_xp": null
                 }
               }
             }
@@ -1694,10 +1770,10 @@
         }
       }
     },
-    "/api/v1/user/admin/listAllAdmins": {
+    "/api/v1/tag/admin/listConsoleCategories": {
       "post": {
-        "operationId": "list-admins",
-        "tags": ["Web Console"],
+        "operationId": "list-console-categories",
+        "tags": ["Web Console - Category Management"],
         "parameters": [
           {
             "name": "Authorization",
@@ -1714,10 +1790,23 @@
               "type": "object",
               "properties": {
                 "page": {
-                  "type": "number"
+                  "example": 1,
+                  "required": true
                 },
                 "limit": {
-                  "type": "number"
+                  "example": 10,
+                  "required": true
+                },
+                "filters": {
+                  "example": {
+                    "name": ["category"],
+                    "status": "active",
+                    "createdBy": [1, 2],
+                    "domainId": null,
+                    "fromDate": "2024-05-10",
+                    "toDate": "2024-05-12"
+                  },
+                  "required": true
                 }
               }
             }
@@ -1727,16 +1816,30 @@
           "200": {
             "schema": {
               "type": "object",
-              "properties": {
-                "code": {
-                  "type": "integer"
-                },
-                "message": {
-                  "type": "string"
-                },
-                "result": {
-                  "type": "array"
-                }
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": [
+                  {
+                    "id": 154,
+                    "title": "category1",
+                    "tag_search_index": "category1",
+                    "type": "category",
+                    "parent_id": 152,
+                    "total_no_of_questions": 0,
+                    "format": null,
+                    "status": "active",
+                    "icon": null,
+                    "created_by": 1,
+                    "updated_by": 1,
+                    "created_at": "2024-07-15T11:32:45.840Z",
+                    "updated_at": "2024-07-15T11:32:45.840Z",
+                    "question_version": null,
+                    "question_code": null,
+                    "lesson_version": null,
+                    "lesson_xp": null
+                  }
+                ]
               }
             }
           }
