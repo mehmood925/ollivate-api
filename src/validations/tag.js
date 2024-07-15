@@ -5,16 +5,38 @@ module.exports.listConsoleDomains = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
   limit: Joi.number().min(1).max(1000).required(),
   filters: Joi.object({
-    name: safeString
-      .string()
-      .htmlStrip()
-      .withoutEquals()
-      .trim()
-      .allow(null)
+    name: Joi.array()
+      .items(safeString.string().htmlStrip().withoutEquals().trim().max(80))
       .required(),
     status: Joi.string().valid('active', 'inactive').allow(null).required(),
-    createdBy: Joi.number().integer().allow(null).required(),
+    createdBy: Joi.array().items(Joi.number().integer().max(100000)).required(),
     fromDate: Joi.date().iso().allow(null).required(),
     toDate: Joi.date().iso().allow(null).required(),
   }).required(),
+});
+
+module.exports.listConsoleCategories = Joi.object({
+  page: Joi.number().min(1).max(1000).required(),
+  limit: Joi.number().min(1).max(1000).required(),
+  filters: Joi.object({
+    name: Joi.array()
+      .items(safeString.string().htmlStrip().withoutEquals().trim().max(80))
+      .required(),
+    status: Joi.string().valid('active', 'inactive').allow(null).required(),
+    domainId: Joi.number().integer().allow(null).required(),
+    createdBy: Joi.array().items(Joi.number().integer().max(100000)).required(),
+    fromDate: Joi.date().iso().allow(null).required(),
+    toDate: Joi.date().iso().allow(null).required(),
+  }).required(),
+});
+
+module.exports.createCategory = Joi.object({
+  name: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .max(80)
+    .required(),
+  domainId: Joi.number().min(1).max(100000).required(),
 });

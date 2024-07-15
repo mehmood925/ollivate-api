@@ -1,5 +1,6 @@
 const { DateTime } = require('luxon');
 const pool = require('../utils/database');
+const { CONSTANTS } = require('../constant/constant');
 
 class TagDal {
   static async getAllByIndex(index, value) {
@@ -234,16 +235,30 @@ class TagDal {
     return response.rows[0];
   }
 
-  static generateListConsoleDomainsQuery(params) {
-    const { page, limit } = params;
+  static generateListConsoleTagsQuery(params) {
+    const { page, limit, type } = params;
     const { name, status, createdBy, fromDate, toDate } = params.filters;
     const offset = (page - 1) * limit;
     let baseQuery = 'SELECT * FROM tag';
     const whereClauses = [];
-    if (name) whereClauses.push(`title LIKE '%${name}%'`);
+    if (Array.isArray(name) && name.length > 0) {
+      const nameList = name.map(n => `'${n}'`).join(', ');
+      whereClauses.push(`title IN (${nameList})`);
+    }
+    if (Array.isArray(createdBy) && createdBy.length > 0) {
+      const createdByList = createdBy.join(', ');
+      whereClauses.push(`created_by IN (${createdByList})`);
+    }
     if (status) whereClauses.push(`status = '${status}'`);
-    if (createdBy !== null && createdBy !== undefined)
-      whereClauses.push(`created_by = ${createdBy}`);
+    if (type) whereClauses.push(`type = '${type}'`);
+    if (type === CONSTANTS.CATEGORY) {
+      if (params.domainId !== null && params.domainId !== undefined)
+        whereClauses.push(`parent_id = ${params.domainId}`);
+    }
+    if (type === CONSTANTS.TOPIC) {
+      if (params.categoryId !== null && params.categoryId !== undefined)
+        whereClauses.push(`parent_id = ${params.categoryId}`);
+    }
     if (fromDate && toDate)
       whereClauses.push(`created_at BETWEEN '${fromDate}' AND '${toDate}'`);
     else if (fromDate) whereClauses.push(`created_at >= '${fromDate}'`);
@@ -260,14 +275,45 @@ class TagDal {
     return result.rows;
   }
 
-  static async getFirstAndLastEntry(type) {
+  static async getFirstAndLastEntry(params) {
     const query = `SELECT 
       MIN(created_at) AS earliest_created_at, 
       MAX(created_at) AS latest_created_at
-      FROM "tag" WHERE type = '${type}'`;
+      FROM "tag" WHERE type = '${params.type}'`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+  }
+
+  static async getDomainById(value) {
+    const query = `SELECT * FROM "tag" WHERE "id" = $1 AND "type" = 'domain'`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getDomainByName(name) {
+    const query = `SELECT * FROM "tag" WHERE "title" = $1 AND "type" = 'domain'`;
+    const result = await pool.query(query, [name]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getCategoryByName(name) {
+    const query = `SELECT * FROM "tag" WHERE "title" = $1 AND "type" = 'category'`;
+    const result = await pool.query(query, [name]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getDropdownTitles(params) {
+    const { page, limit, type } = params;
+    const offset = (page - 1) * limit;
+    const query = `SELECT title
+      FROM "tag" WHERE type = '${type}' LIMIT ${limit} OFFSET ${offset}`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows;
   }
 }
 

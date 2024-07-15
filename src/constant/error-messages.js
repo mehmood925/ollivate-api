@@ -107,4 +107,10 @@ module.exports = {
   USE_DIFFERENT_NAME: {
     message: 'Please use a different name',
   },
+  DOMAIN_NOT_FOUND: {
+    message: 'Domain not found',
+  },
+  CATEGORY_NOT_FOUND: {
+    message: 'Category not found',
+  },
 };

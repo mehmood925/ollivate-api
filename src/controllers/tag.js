@@ -89,18 +89,6 @@ class TagController {
     }
   }
 
-  static async updateDomain(req, res, next) {
-    try {
-      const result = await TagService.updateDomain(req);
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
   static async listConsoleDomains(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
@@ -127,10 +115,50 @@ class TagController {
     }
   }
 
-  static async getTagTimeline(req, res, next) {
+  static async updateDomain(req, res, next) {
+    try {
+      const result = await TagService.updateDomain(req);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async createCategory(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getTagTimeline({ type: req.query.type });
+      const result = await TagService.createCategory(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async listConsoleCategories(req, res, next) {
+    try {
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await TagService.listConsoleCategories(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async getFilterDropdownData(req, res, next) {
+    try {
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await TagService.getFilterDropdownData({
+        type: req.query.type,
+      });
       return responseHandler({
         response: res,
         result,

@@ -97,7 +97,7 @@ class UserDal {
   static async listAllAdmins(params) {
     const offset = (params.page - 1) * params.limit;
     const query = `
-      SELECT * FROM "user"
+      SELECT id, display_name AS name FROM "user"
       WHERE role = 'admin'
       LIMIT ${params.limit} OFFSET ${offset}
     `;
