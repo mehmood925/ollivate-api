@@ -1451,10 +1451,26 @@
                 "result": {
                   "consoleManagementType": "domain",
                   "titles": [
-                    "Basic Sciences",
-                    "General Principles of Anesthesia",
-                    "Equipment, Instrumentation and Technology",
-                    "Anesthesia for Surgical Procedures and Special Populations"
+                    {
+                      "id": 1,
+                      "title": "Basic Sciences"
+                    },
+                    {
+                      "id": 461,
+                      "title": "General Principles of Anesthesia"
+                    },
+                    {
+                      "id": 451,
+                      "title": "Equipment, Instrumentation and Technology"
+                    },
+                    {
+                      "id": 488,
+                      "title": "Anesthesia for Surgical Procedures and Special Populations"
+                    },
+                    {
+                      "id": 504,
+                      "title": "huhu"
+                    }
                   ],
                   "status": ["active", "inactive"],
                   "adminList": [
@@ -1465,7 +1481,7 @@
                   ],
                   "creationTimeRange": {
                     "earliest_created_at": "2024-07-15T12:49:26.851Z",
-                    "latest_created_at": "2024-07-15T12:49:26.851Z"
+                    "latest_created_at": "2024-07-15T12:52:28.240Z"
                   }
                 }
               }

@@ -286,8 +286,7 @@ class TagService {
     const adminList = await UserDal.listAllAdmins(params);
     const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
     const creationTimeRange = await TagDal.getFirstAndLastEntry(params);
-    const tags = await TagDal.getDropdownTitles(params);
-    const titles = tags.map((tag) => tag.title);
+    const titles = await TagDal.getDropdownTitles(params);
     return {
       consoleManagementType: params.type,
       titles,
