@@ -28,7 +28,7 @@ pipelines:
           script:
             - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
               variables:
-                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION 
+                AWS_DEFAULT_REGION: 'us-east-2'
                 AWS_OIDC_ROLE_ARN: 'arn:aws:iam::${ACCOUNT_ID}:role/deploy-beanstalk-uat'
                 APPLICATION_NAME: 'ollivate'
                 ENVIRONMENT_NAME: 'Ollivate-env-1'
