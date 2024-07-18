@@ -6,10 +6,10 @@ module.exports.listConsoleDomains = Joi.object({
   limit: Joi.number().min(1).max(1000).required(),
   filters: Joi.object({
     name: Joi.array()
-      .items(safeString.string().htmlStrip().withoutEquals().trim().max(80))
-      .required(),
+      .items(safeString.string().htmlStrip().withoutEquals().trim().max(80).required())
+      .allow(null).required(),
     status: Joi.string().valid('active', 'inactive').allow(null).required(),
-    createdBy: Joi.array().items(Joi.number().integer().max(100000)).required(),
+    createdBy: Joi.array().items(Joi.number().integer().max(100000).required()).allow(null).required(),
     fromDate: Joi.date().iso().allow(null).required(),
     toDate: Joi.date().iso().allow(null).required(),
   }).required(),
@@ -20,11 +20,11 @@ module.exports.listConsoleCategories = Joi.object({
   limit: Joi.number().min(1).max(1000).required(),
   filters: Joi.object({
     name: Joi.array()
-      .items(safeString.string().htmlStrip().withoutEquals().trim().max(80))
-      .required(),
+      .items(safeString.string().htmlStrip().withoutEquals().trim().max(80).required())
+      .allow(null).required(),
     status: Joi.string().valid('active', 'inactive').allow(null).required(),
+    createdBy: Joi.array().items(Joi.number().integer().max(100000).required()).allow(null).required(),
     domainId: Joi.number().integer().allow(null).required(),
-    createdBy: Joi.array().items(Joi.number().integer().max(100000)).required(),
     fromDate: Joi.date().iso().allow(null).required(),
     toDate: Joi.date().iso().allow(null).required(),
   }).required(),
