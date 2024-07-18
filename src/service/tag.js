@@ -372,6 +372,13 @@ class TagService {
     });
     return topic;
   }
+
+  static async listConsoleTopics(params) {
+    params.type = CONSTANTS.TOPIC;
+    const query = TagDal.generateListConsoleTagsQuery(params);
+    const result = await TagDal.fetchByQuery(query);
+    return result;
+  }
 }
 
 module.exports = { TagService };

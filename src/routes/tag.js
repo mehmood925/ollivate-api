@@ -115,4 +115,11 @@ tagRouter.post(
   TagController.createTopic,
 );
 
+tagRouter.post(
+  '/admin/listConsoleTopics',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(tagValidations.listConsoleTopics),
+  TagController.listConsoleTopics,
+);
+
 module.exports = tagRouter;
