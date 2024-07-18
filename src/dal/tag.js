@@ -241,8 +241,9 @@ class TagDal {
     const offset = (page - 1) * limit;
     let baseQuery = 'SELECT * FROM tag';
     const whereClauses = [];
+
     if (Array.isArray(name) && name.length > 0) {
-      const nameList = name.map(n => `'${n}'`).join(', ');
+      const nameList = name.map((n) => `'${n}'`).join(', ');
       whereClauses.push(`title IN (${nameList})`);
     }
     if (Array.isArray(createdBy) && createdBy.length > 0) {
@@ -263,16 +264,27 @@ class TagDal {
       whereClauses.push(`created_at BETWEEN '${fromDate}' AND '${toDate}'`);
     else if (fromDate) whereClauses.push(`created_at >= '${fromDate}'`);
     else if (toDate) whereClauses.push(`created_at <= '${toDate}'`);
-    if (whereClauses.length > 0)
+
+    let countQuery = 'SELECT COUNT(*) AS total_row_count FROM tag';
+    if (whereClauses.length > 0) {
       baseQuery += ' WHERE ' + whereClauses.join(' AND ');
-    baseQuery += ` LIMIT ${limit} OFFSET ${offset}`;
-    return baseQuery;
+      countQuery += ' WHERE ' + whereClauses.join(' AND ');
+    }
+
+    const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
+
+    return { paginatedQuery, countQuery };
   }
 
   static async fetchByQuery(query) {
-    const result = await pool.query(query);
-    if (result.rows.length === 0) return [];
-    return result.rows;
+    const { paginatedQuery, countQuery } = query;
+    const result = await pool.query(paginatedQuery);
+    const count = await pool.query(countQuery);
+    return {
+      row_count: result.rowCount,
+      total_row_count: count.rows[0].total_row_count * 1,
+      rows: result.rows,
+    };
   }
 
   static async getFirstAndLastEntry(params) {
@@ -314,6 +326,13 @@ class TagDal {
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows;
+  }
+
+  static async getCategoryById(value) {
+    const query = `SELECT * FROM "tag" WHERE "id" = $1 AND "type" = 'category'`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
   }
 }
 

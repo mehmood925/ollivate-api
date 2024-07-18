@@ -6,10 +6,22 @@ module.exports.listConsoleDomains = Joi.object({
   limit: Joi.number().min(1).max(1000).required(),
   filters: Joi.object({
     name: Joi.array()
-      .items(safeString.string().htmlStrip().withoutEquals().trim().max(80).required())
-      .allow(null).required(),
+      .items(
+        safeString
+          .string()
+          .htmlStrip()
+          .withoutEquals()
+          .trim()
+          .max(80)
+          .required(),
+      )
+      .allow(null)
+      .required(),
     status: Joi.string().valid('active', 'inactive').allow(null).required(),
-    createdBy: Joi.array().items(Joi.number().integer().max(100000).required()).allow(null).required(),
+    createdBy: Joi.array()
+      .items(Joi.number().integer().max(100000).required())
+      .allow(null)
+      .required(),
     fromDate: Joi.date().iso().allow(null).required(),
     toDate: Joi.date().iso().allow(null).required(),
   }).required(),
@@ -20,10 +32,22 @@ module.exports.listConsoleCategories = Joi.object({
   limit: Joi.number().min(1).max(1000).required(),
   filters: Joi.object({
     name: Joi.array()
-      .items(safeString.string().htmlStrip().withoutEquals().trim().max(80).required())
-      .allow(null).required(),
+      .items(
+        safeString
+          .string()
+          .htmlStrip()
+          .withoutEquals()
+          .trim()
+          .max(80)
+          .required(),
+      )
+      .allow(null)
+      .required(),
     status: Joi.string().valid('active', 'inactive').allow(null).required(),
-    createdBy: Joi.array().items(Joi.number().integer().max(100000).required()).allow(null).required(),
+    createdBy: Joi.array()
+      .items(Joi.number().integer().max(100000).required())
+      .allow(null)
+      .required(),
     domainId: Joi.number().integer().allow(null).required(),
     fromDate: Joi.date().iso().allow(null).required(),
     toDate: Joi.date().iso().allow(null).required(),
@@ -39,4 +63,18 @@ module.exports.createCategory = Joi.object({
     .max(80)
     .required(),
   domainId: Joi.number().min(1).max(100000).required(),
+});
+
+module.exports.updateCategory = Joi.object({
+  id: Joi.number().min(1).max(100000).required(),
+  name: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .max(80)
+    .trim()
+    .allow(null)
+    .required(),
+  status: Joi.string().valid('active', 'inactive').allow(null).required(),
+  domainId: Joi.number().integer().allow(null).required(),
 });

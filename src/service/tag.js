@@ -296,6 +296,46 @@ class TagService {
       creationTimeRange,
     };
   }
+
+  static async getCategoryById(params) {
+    const result = await TagDal.getCategoryById(params.id);
+    return result;
+  }
+
+  static async updateCategory(params) {
+    const { id, name, status, domainId, loggedUser } = params;
+    const category = await TagDal.getCategoryById(id);
+    if (category.title !== name) {
+      const existingCategory = await TagDal.getCategoryByName(name);
+      if (existingCategory)
+        throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
+    }
+    if (domainId !== category.domain_id) {
+      const domain = await TagDal.getDomainById(domainId);
+      if (!domain) {
+        throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+      }
+    }
+    await TagDal.updateById(id, [
+      {
+        column: 'title',
+        value: name,
+      },
+      {
+        column: 'status',
+        value: status,
+      },
+      {
+        column: 'parent_id',
+        value: domainId,
+      },
+      {
+        column: 'updated_by',
+        value: loggedUser.id,
+      },
+    ]);
+    return true;
+  }
 }
 
 module.exports = { TagService };
