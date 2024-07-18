@@ -39,6 +39,13 @@ pipelines:
             - artifacts.zip
              
       - step:
+          name: build
+          script:
+            - zip -r 
+          artifacts:
+            - .zip
+             
+      - step:
           name: Deploy to UAT
           image: node:latest
           oidc: true
