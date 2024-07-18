@@ -150,11 +150,19 @@ class TagService {
       return acc;
     }, {});
 
-    const levelsWithLessons = levels.map((level) => ({
+    const levelsWithSortedLessons = levels.map((level) => ({
       ...level,
       lessons: lessonsByLevel[level.tag_id] || [],
     }));
-    return levelsWithLessons;
+
+    levelsWithSortedLessons.sort((a, b) =>
+      a.tag_title.localeCompare(b.tag_title),
+    );
+
+    levelsWithSortedLessons.forEach((level) => {
+      level.lessons.sort((a, b) => a.tag_title.localeCompare(b.tag_title));
+    });
+    return levelsWithSortedLessons;
   }
 
   static async getLessonsByLevels(levels, params) {
