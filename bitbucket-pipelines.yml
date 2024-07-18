@@ -11,8 +11,31 @@ pipelines:
   branches:
     development:
       - step:
-          name: Deploy to DEV
-          deployment: development
+          name: Deploy to UAT
+          image: node:latest
+          timeout: 2
+          script:
+            - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
+              variables:
+                AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION 
+                AWS_OIDC_ROLE_ARN: 'arn:aws:iam::058264490965:role/deploy-beanstalk-uat'
+                APPLICATION_NAME: 'ollivate'
+                ENVIRONMENT_NAME: 'Ollivate-env-1'
+                COMMAND: |
+    main:
+      - step:
+          name: SonarQube analysis
+          caches:
+            - sonar
+          script:
+            - pipe: sonarsource/sonarqube-scan:1.0.0
+              variables:
+                SONAR_HOST_URL: ${SONAR_HOST_URL}
+                SONAR_TOKEN: ${SONAR_TOKEN}
+    qa:
+      - step:
+          name: Deploy to QA
+          deployment: qa
           image: node:latest
           timeout: 2
           script:
