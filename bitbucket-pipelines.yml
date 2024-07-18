@@ -100,4 +100,3 @@ pipelines:
                   export AWS_REGION=$AWS_REGION
                   export AWS_S3_BUCKET_NAME=$AWS_S3_BUCKET_NAME
                   cd /home/ubuntu && ./ollivate-qa-be.sh
-
