@@ -1451,10 +1451,26 @@
                 "result": {
                   "consoleManagementType": "domain",
                   "titles": [
-                    "Basic Sciences",
-                    "General Principles of Anesthesia",
-                    "Equipment, Instrumentation and Technology",
-                    "Anesthesia for Surgical Procedures and Special Populations"
+                    {
+                      "id": 1,
+                      "title": "Basic Sciences"
+                    },
+                    {
+                      "id": 461,
+                      "title": "General Principles of Anesthesia"
+                    },
+                    {
+                      "id": 451,
+                      "title": "Equipment, Instrumentation and Technology"
+                    },
+                    {
+                      "id": 488,
+                      "title": "Anesthesia for Surgical Procedures and Special Populations"
+                    },
+                    {
+                      "id": 504,
+                      "title": "huhu"
+                    }
                   ],
                   "status": ["active", "inactive"],
                   "adminList": [
@@ -1465,7 +1481,7 @@
                   ],
                   "creationTimeRange": {
                     "earliest_created_at": "2024-07-15T12:49:26.851Z",
-                    "latest_created_at": "2024-07-15T12:49:26.851Z"
+                    "latest_created_at": "2024-07-15T12:52:28.240Z"
                   }
                 }
               }
@@ -1579,27 +1595,107 @@
               "example": {
                 "code": 200,
                 "message": "success",
-                "result": [
-                  {
-                    "id": 152,
-                    "title": "domain1",
-                    "tag_search_index": "domain1",
-                    "type": "domain",
-                    "parent_id": null,
-                    "total_no_of_questions": 0,
-                    "format": null,
-                    "status": "active",
-                    "icon": "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/1721021882211_9e550abf5adb_aaaaaaa.png",
-                    "created_by": 1,
-                    "updated_by": 1,
-                    "created_at": "2024-07-15T05:38:05.253Z",
-                    "updated_at": "2024-07-15T05:38:05.253Z",
-                    "question_version": null,
-                    "question_code": null,
-                    "lesson_version": null,
-                    "lesson_xp": null
-                  }
-                ]
+                "result": {
+                  "row_count": 5,
+                  "total_row_count": 5,
+                  "rows": [
+                    {
+                      "id": 1,
+                      "title": "Basic Sciences",
+                      "tag_search_index": "Basic Sciences",
+                      "type": "domain",
+                      "parent_id": null,
+                      "total_no_of_questions": 337,
+                      "format": null,
+                      "status": "active",
+                      "icon": null,
+                      "created_by": null,
+                      "updated_by": null,
+                      "created_at": "2024-07-15T12:49:26.851Z",
+                      "updated_at": "2024-07-15T12:49:26.951Z",
+                      "question_version": null,
+                      "question_code": null,
+                      "lesson_version": null,
+                      "lesson_xp": null
+                    },
+                    {
+                      "id": 461,
+                      "title": "General Principles of Anesthesia",
+                      "tag_search_index": "General Principles of Anesthesia",
+                      "type": "domain",
+                      "parent_id": null,
+                      "total_no_of_questions": 2,
+                      "format": null,
+                      "status": "active",
+                      "icon": null,
+                      "created_by": null,
+                      "updated_by": null,
+                      "created_at": "2024-07-15T12:49:26.851Z",
+                      "updated_at": "2024-07-15T12:49:27.213Z",
+                      "question_version": null,
+                      "question_code": null,
+                      "lesson_version": null,
+                      "lesson_xp": null
+                    },
+                    {
+                      "id": 451,
+                      "title": "Equipment, Instrumentation and Technology",
+                      "tag_search_index": "Equipment, Instrumentation and Technology",
+                      "type": "domain",
+                      "parent_id": null,
+                      "total_no_of_questions": 0,
+                      "format": null,
+                      "status": "active",
+                      "icon": null,
+                      "created_by": null,
+                      "updated_by": null,
+                      "created_at": "2024-07-15T12:49:26.851Z",
+                      "updated_at": "2024-07-15T12:49:27.209Z",
+                      "question_version": null,
+                      "question_code": null,
+                      "lesson_version": null,
+                      "lesson_xp": null
+                    },
+                    {
+                      "id": 488,
+                      "title": "Anesthesia for Surgical Procedures and Special Populations",
+                      "tag_search_index": "Anesthesia for Surgical Procedures and Special Populations",
+                      "type": "domain",
+                      "parent_id": null,
+                      "total_no_of_questions": 0,
+                      "format": null,
+                      "status": "active",
+                      "icon": null,
+                      "created_by": null,
+                      "updated_by": null,
+                      "created_at": "2024-07-15T12:49:26.851Z",
+                      "updated_at": "2024-07-15T12:49:27.230Z",
+                      "question_version": null,
+                      "question_code": null,
+                      "lesson_version": null,
+                      "lesson_xp": null
+                    },
+                    {
+                      "id": 504,
+                      "title": "huhu",
+                      "tag_search_index": "domain1",
+                      "type": "domain",
+                      "parent_id": null,
+                      "total_no_of_questions": 0,
+                      "format": null,
+                      "status": "active",
+                      "icon": "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/1721047946953_9e550abf5adb_aaaaaaa.png",
+                      "created_by": 1,
+                      "updated_by": 1,
+                      "created_at": "2024-07-15T12:52:28.240Z",
+                      "updated_at": "2024-07-15T12:57:21.921Z",
+                      "question_version": null,
+                      "question_code": null,
+                      "lesson_version": null,
+                      "lesson_xp": null
+                    }
+                  ]
+                }
               }
             }
           }
@@ -1819,27 +1915,154 @@
               "example": {
                 "code": 200,
                 "message": "success",
-                "result": [
-                  {
-                    "id": 154,
-                    "title": "category1",
-                    "tag_search_index": "category1",
-                    "type": "category",
-                    "parent_id": 152,
-                    "total_no_of_questions": 0,
-                    "format": null,
-                    "status": "active",
-                    "icon": null,
-                    "created_by": 1,
-                    "updated_by": 1,
-                    "created_at": "2024-07-15T11:32:45.840Z",
-                    "updated_at": "2024-07-15T11:32:45.840Z",
-                    "question_version": null,
-                    "question_code": null,
-                    "lesson_version": null,
-                    "lesson_xp": null
-                  }
-                ]
+                "result": {
+                  "row_count": 2,
+                  "total_row_count": 21,
+                  "rows": [
+                    {
+                      "id": 2,
+                      "title": "Anatomy, Physiology and Pathophysiology",
+                      "tag_search_index": "Basic Sciences-Anatomy, Physiology and Pathophysiology",
+                      "type": "category",
+                      "parent_id": 1,
+                      "total_no_of_questions": 23,
+                      "format": null,
+                      "status": "active",
+                      "icon": null,
+                      "created_by": null,
+                      "updated_by": null,
+                      "created_at": "2024-07-15T12:49:26.851Z",
+                      "updated_at": "2024-07-15T12:49:26.954Z",
+                      "question_version": null,
+                      "question_code": null,
+                      "lesson_version": null,
+                      "lesson_xp": null
+                    },
+                    {
+                      "id": 466,
+                      "title": "Postoperative Care",
+                      "tag_search_index": "General Principles of Anesthesia-Postoperative Care",
+                      "type": "category",
+                      "parent_id": 461,
+                      "total_no_of_questions": 0,
+                      "format": null,
+                      "status": "active",
+                      "icon": null,
+                      "created_by": null,
+                      "updated_by": null,
+                      "created_at": "2024-07-15T12:49:26.851Z",
+                      "updated_at": "2024-07-15T12:49:27.215Z",
+                      "question_version": null,
+                      "question_code": null,
+                      "lesson_version": null,
+                      "lesson_xp": null
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/getCategoryById": {
+      "get": {
+        "operationId": "get-category-by-id",
+        "tags": ["Web Console - Category Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": 505,
+                  "title": "mountain",
+                  "tag_search_index": "newcategory",
+                  "type": "category",
+                  "parent_id": 504,
+                  "total_no_of_questions": 0,
+                  "format": null,
+                  "status": "active",
+                  "icon": null,
+                  "created_by": 1,
+                  "updated_by": 1,
+                  "created_at": "2024-07-15T13:02:18.043Z",
+                  "updated_at": "2024-07-18T07:39:53.388Z",
+                  "question_version": null,
+                  "question_code": null,
+                  "lesson_version": null,
+                  "lesson_xp": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/updateCategory": {
+      "post": {
+        "operationId": "update-category",
+        "tags": ["Web Console - Category Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "example": 1,
+                  "required": true
+                },
+                "name": {
+                  "example": "name",
+                  "required": true
+                },
+                "status": {
+                  "example": "active",
+                  "required": true
+                },
+                "domainId": {
+                  "example": 24,
+                  "required": true
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": true
               }
             }
           }

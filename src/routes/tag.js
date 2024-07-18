@@ -95,4 +95,17 @@ tagRouter.get(
   TagController.getFilterDropdownData,
 );
 
+tagRouter.get(
+  '/admin/getCategoryById',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.getCategoryById,
+);
+
+tagRouter.post(
+  '/admin/updateCategory',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(tagValidations.updateCategory),
+  TagController.updateCategory,
+);
+
 module.exports = tagRouter;
