@@ -22,7 +22,6 @@ pipelines:
                 AWS_OIDC_ROLE_ARN: 'arn:aws:iam::058264490965:role/deploy-beanstalk-uat'
                 APPLICATION_NAME: 'ollivate'
                 ENVIRONMENT_NAME: 'Ollivate-env-1'
-                COMMAND: |
     main:
       - step:
           name: SonarQube analysis
