@@ -22,6 +22,8 @@ class UploadHistoryService {
       progress = 100;
     } else if (progress >= 100) {
       progress = 99.7;
+    } else if (progress === 0) {
+      progress = 59.5;
     }
     return {
       progress,
