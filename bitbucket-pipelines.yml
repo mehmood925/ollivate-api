@@ -13,9 +13,12 @@ pipelines:
       - step:
           name: build
           script:
-            - zip -r 
+            - npm install
+            - npm run build
+            - zip -r artifacts.zip migrations seeders src uploads .babelrc .ebextension bitbucket-pipelines.yml jest.config.js   package.json
+            - npm run start
           artifacts:
-            - .zip
+            - artifacts.zip
              
       - step:
           name: Deploy to UAT
@@ -26,10 +29,10 @@ pipelines:
             - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
               variables:
                 AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION 
-                AWS_OIDC_ROLE_ARN: 'arn:aws:iam::058264490965:role/deploy-beanstalk-uat'
+                AWS_OIDC_ROLE_ARN: 'arn:aws:iam::${ACCOUNT_ID}:role/deploy-beanstalk-uat'
                 APPLICATION_NAME: 'ollivate'
                 ENVIRONMENT_NAME: 'Ollivate-env-1'
-                ZIP_FILE: '.zip'
+                ZIP_FILE: 'artifacts.zip'
     main:
       - step:
           name: SonarQube analysis
