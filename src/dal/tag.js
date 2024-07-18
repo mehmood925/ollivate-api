@@ -334,6 +334,13 @@ class TagDal {
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
+
+  static async getTopicByName(name) {
+    const query = `SELECT * FROM "tag" WHERE "title" = $1 AND "type" = 'topic'`;
+    const result = await pool.query(query, [name]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { TagDal };

@@ -343,6 +343,35 @@ class TagService {
     ]);
     return true;
   }
+
+  static async createTopic(params) {
+    const { name, categoryId, loggedUser } = params;
+    const existingTopic = await TagDal.getTopicByName(name);
+    if (existingTopic) {
+      throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
+    }
+    const category = await TagDal.getCategoryById(categoryId);
+    if (!category) {
+      throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+    }
+    const topic = await TagDal.create({
+      title: name,
+      tag_search_index: name,
+      type: CONSTANTS.TOPIC,
+      parent_id: categoryId,
+      total_no_of_questions: 0,
+      format: null,
+      status: CONSTANTS.ACTIVE,
+      icon: null,
+      question_version: null,
+      question_code: null,
+      lesson_version: null,
+      lesson_xp: null,
+      created_by: loggedUser.id,
+      updated_by: loggedUser.id,
+    });
+    return topic;
+  }
 }
 
 module.exports = { TagService };

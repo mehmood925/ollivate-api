@@ -108,4 +108,11 @@ tagRouter.post(
   TagController.updateCategory,
 );
 
+tagRouter.post(
+  '/admin/createTopic',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(tagValidations.createTopic),
+  TagController.createTopic,
+);
+
 module.exports = tagRouter;

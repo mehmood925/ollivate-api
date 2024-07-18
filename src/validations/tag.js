@@ -78,3 +78,14 @@ module.exports.updateCategory = Joi.object({
   status: Joi.string().valid('active', 'inactive').allow(null).required(),
   domainId: Joi.number().integer().allow(null).required(),
 });
+
+module.exports.createTopic = Joi.object({
+  name: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .max(80)
+    .required(),
+  categoryId: Joi.number().min(1).max(100000).required(),
+});
