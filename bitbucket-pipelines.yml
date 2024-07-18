@@ -11,6 +11,13 @@ pipelines:
   branches:
     development:
       - step:
+          name: build
+          script:
+            - zip -r 
+          artifacts:
+            - .zip
+             
+      - step:
           name: Deploy to UAT
           image: node:latest
           oidc: true
@@ -22,6 +29,7 @@ pipelines:
                 AWS_OIDC_ROLE_ARN: 'arn:aws:iam::058264490965:role/deploy-beanstalk-uat'
                 APPLICATION_NAME: 'ollivate'
                 ENVIRONMENT_NAME: 'Ollivate-env-1'
+                ZIP_FILE: '.zip'
     main:
       - step:
           name: SonarQube analysis
