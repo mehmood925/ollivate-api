@@ -13,6 +13,7 @@ pipelines:
       - step:
           name: Deploy to UAT
           image: node:latest
+          oidc: true
           timeout: 2
           script:
             - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
