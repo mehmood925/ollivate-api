@@ -1,4 +1,4 @@
-image: maven:3.3.9
+image: node:18.19.0
 
 clone:
   depth: full
