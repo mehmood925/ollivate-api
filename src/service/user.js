@@ -365,9 +365,6 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
-    if (profile.role !== CONSTANTS.USER) {
-      throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
-    }
     const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
     if (isBlocked) {
       throw new CustomError(ERROR_CODES.USER_IS_BLOCKED);
