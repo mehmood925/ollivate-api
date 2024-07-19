@@ -379,6 +379,45 @@ class TagService {
     const result = await TagDal.fetchByQuery(query);
     return result;
   }
+
+  static async getTopicById(params) {
+    const result = await TagDal.getTopicById(params.id);
+    return result;
+  }
+
+  static async updateTopic(params) {
+    const { id, name, status, categoryId, loggedUser } = params;
+    const topic = await TagDal.getTopicById(id);
+    if (topic.title !== name) {
+      const eistingTopic = await TagDal.getTopicByName(name);
+      if (eistingTopic) throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
+    }
+    if (categoryId !== topic.parent_id) {
+      const category = await TagDal.getCategoryById(categoryId);
+      if (!category) {
+        throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+      }
+    }
+    await TagDal.updateById(id, [
+      {
+        column: 'title',
+        value: name,
+      },
+      {
+        column: 'status',
+        value: status,
+      },
+      {
+        column: 'parent_id',
+        value: categoryId,
+      },
+      {
+        column: 'updated_by',
+        value: loggedUser.id,
+      },
+    ]);
+    return true;
+  }
 }
 
 module.exports = { TagService };

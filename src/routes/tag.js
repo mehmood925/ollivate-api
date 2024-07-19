@@ -122,4 +122,16 @@ tagRouter.post(
   TagController.listConsoleTopics,
 );
 
+tagRouter.get(
+  '/admin/getTopicById',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.getTopicById,
+);
+
+tagRouter.post(
+  '/admin/updateTopic',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(tagValidations.updateTopic),
+  TagController.updateTopic,
+);
 module.exports = tagRouter;

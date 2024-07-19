@@ -250,15 +250,28 @@ class TagDal {
       const createdByList = createdBy.join(', ');
       whereClauses.push(`created_by IN (${createdByList})`);
     }
-    if (status) whereClauses.push(`status = '${status}'`);
+    if (Array.isArray(status) && status.length > 0) {
+      const statusList = status.map((n) => `'${n}'`).join(', ');
+      whereClauses.push(`status IN (${statusList})`);
+    }
     if (type) whereClauses.push(`type = '${type}'`);
     if (type === CONSTANTS.CATEGORY) {
-      if (params.domainId !== null && params.domainId !== undefined)
-        whereClauses.push(`parent_id = ${params.domainId}`);
+      if (
+        Array.isArray(params.filters.domainId) &&
+        params.filters.domainId.length > 0
+      ) {
+        const domainIdList = params.filters.domainId.join(', ');
+        whereClauses.push(`parent_id IN (${domainIdList})`);
+      }
     }
     if (type === CONSTANTS.TOPIC) {
-      if (params.categoryId !== null && params.categoryId !== undefined)
-        whereClauses.push(`parent_id = ${params.categoryId}`);
+      if (
+        Array.isArray(params.filters.categoryId) &&
+        params.filters.categoryId.length > 0
+      ) {
+        const categoryIdList = params.filters.categoryId.join(', ');
+        whereClauses.push(`parent_id IN (${categoryIdList})`);
+      }
     }
     if (fromDate && toDate)
       whereClauses.push(`created_at BETWEEN '${fromDate}' AND '${toDate}'`);
@@ -272,7 +285,6 @@ class TagDal {
     }
 
     const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
-
     return { paginatedQuery, countQuery };
   }
 

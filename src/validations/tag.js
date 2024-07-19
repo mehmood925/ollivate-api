@@ -17,7 +17,10 @@ module.exports.listConsoleDomains = Joi.object({
       )
       .allow(null)
       .required(),
-    status: Joi.string().valid('active', 'inactive').allow(null).required(),
+    status: Joi.array()
+      .items(Joi.string().valid('active', 'inactive').required())
+      .allow(null)
+      .required(),
     createdBy: Joi.array()
       .items(Joi.number().integer().max(100000).required())
       .allow(null)
@@ -43,12 +46,18 @@ module.exports.listConsoleCategories = Joi.object({
       )
       .allow(null)
       .required(),
-    status: Joi.string().valid('active', 'inactive').allow(null).required(),
+    status: Joi.array()
+      .items(Joi.string().valid('active', 'inactive').required())
+      .allow(null)
+      .required(),
     createdBy: Joi.array()
       .items(Joi.number().integer().max(100000).required())
       .allow(null)
       .required(),
-    domainId: Joi.number().integer().allow(null).required(),
+    domainId: Joi.array()
+      .items(Joi.number().integer().max(100000).required())
+      .allow(null)
+      .required(),
     fromDate: Joi.date().iso().allow(null).required(),
     toDate: Joi.date().iso().allow(null).required(),
   }).required(),
@@ -106,13 +115,33 @@ module.exports.listConsoleTopics = Joi.object({
       )
       .allow(null)
       .required(),
-    status: Joi.string().valid('active', 'inactive').allow(null).required(),
+    status: Joi.array()
+      .items(Joi.string().valid('active', 'inactive').required())
+      .allow(null)
+      .required(),
     createdBy: Joi.array()
       .items(Joi.number().integer().max(100000).required())
       .allow(null)
       .required(),
-    categoryId: Joi.number().integer().allow(null).required(),
+    categoryId: Joi.array()
+      .items(Joi.number().integer().max(100000).required())
+      .allow(null)
+      .required(),
     fromDate: Joi.date().iso().allow(null).required(),
     toDate: Joi.date().iso().allow(null).required(),
   }).required(),
+});
+
+module.exports.updateTopic = Joi.object({
+  id: Joi.number().min(1).max(100000).required(),
+  name: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .max(80)
+    .trim()
+    .allow(null)
+    .required(),
+  status: Joi.string().valid('active', 'inactive').allow(null).required(),
+  categoryId: Joi.number().integer().allow(null).required(),
 });
