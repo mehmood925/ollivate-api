@@ -116,3 +116,17 @@ module.exports.listConsoleTopics = Joi.object({
     toDate: Joi.date().iso().allow(null).required(),
   }).required(),
 });
+
+module.exports.updateTopic = Joi.object({
+  id: Joi.number().min(1).max(100000).required(),
+  name: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .max(80)
+    .trim()
+    .allow(null)
+    .required(),
+  status: Joi.string().valid('active', 'inactive').allow(null).required(),
+  categoryId: Joi.number().integer().allow(null).required(),
+});
