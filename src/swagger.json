@@ -2315,6 +2315,79 @@
           }
         }
       }
+    },
+    "/api/v1/tag/admin/listConsoleQuestions": {
+      "post": {
+        "operationId": "list-console-questions",
+        "tags": ["Web Console - Question Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "example": 1,
+                  "required": true
+                },
+                "limit": {
+                  "example": 10,
+                  "required": true
+                },
+                "filters": {
+                  "example": {
+                    "name": [
+                      "What effect does propofol have on postoperative nausea and vomiting (PONV)?"
+                    ],
+                    "status": ["active"],
+                    "createdBy": [1, 2],
+                    "topicId": null,
+                    "fromDate": "2024-05-10",
+                    "toDate": "2024-05-12"
+                  },
+                  "required": true
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "row_count": 1,
+                  "total_row_count": 55,
+                  "rows": [
+                    {
+                      "question_id": 426,
+                      "question_title": "What effect does propofol have on postoperative nausea and vomiting (PONV)?",
+                      "format": "M.C.Q",
+                      "created_by": null,
+                      "created_at": "2024-07-19T11:10:57.193Z",
+                      "status": "active",
+                      "topic_id": 276,
+                      "topic_title": "IV Anesthetics"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
