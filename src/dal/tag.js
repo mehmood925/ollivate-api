@@ -280,8 +280,8 @@ class TagDal {
 
     let countQuery = 'SELECT COUNT(*) AS total_row_count FROM tag';
     if (whereClauses.length > 0) {
-      baseQuery += ' WHERE ' + whereClauses.join(' AND ');
-      countQuery += ' WHERE ' + whereClauses.join(' AND ');
+      baseQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
+      countQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
     }
 
     const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
@@ -366,6 +366,62 @@ class TagDal {
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+  }
+
+  static generateListQuestionsQuery(params) {
+    const { page, limit, filters } = params;
+    const { name, status, createdBy, fromDate, toDate, topicId } = filters;
+    const offset = (page - 1) * limit;
+    let baseQuery = `
+      SELECT 
+          q.id AS question_id,
+          q.title AS question_title,
+          q.format,
+          q.created_by,
+          q.created_at,
+          q.status,
+          t.id AS topic_id,
+          t.title AS topic_title
+      FROM 
+          tag q
+      INNER JOIN 
+          tag t ON q.question_topic_id = t.id
+    `;
+    const whereClauses = ["q.type = 'question'"];
+
+    if (Array.isArray(name) && name.length > 0) {
+      const nameList = name.map((n) => `'${n}'`).join(', ');
+      whereClauses.push(`q.title IN (${nameList})`);
+    }
+    if (Array.isArray(createdBy) && createdBy.length > 0) {
+      const createdByList = createdBy.join(', ');
+      whereClauses.push(`q.created_by IN (${createdByList})`);
+    }
+    if (Array.isArray(status) && status.length > 0) {
+      const statusList = status.map((n) => `'${n}'`).join(', ');
+      whereClauses.push(`q.status IN (${statusList})`);
+    }
+    if (topicId && Array.isArray(topicId) && topicId.length > 0) {
+      const topicIdList = topicId.join(', ');
+      whereClauses.push(`q.question_topic_id IN (${topicIdList})`);
+    }
+    if (fromDate && toDate) {
+      whereClauses.push(`q.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+    } else if (fromDate) {
+      whereClauses.push(`q.created_at >= '${fromDate}'`);
+    } else if (toDate) {
+      whereClauses.push(`q.created_at <= '${toDate}'`);
+    }
+
+    let countQuery =
+      'SELECT COUNT(*) AS total_row_count FROM tag q INNER JOIN tag t ON q.question_topic_id = t.id';
+    if (whereClauses.length > 0) {
+      baseQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
+      countQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
+    }
+
+    const paginatedQuery = `${baseQuery} ORDER BY q.id LIMIT ${limit} OFFSET ${offset};`;
+    return { paginatedQuery, countQuery };
   }
 }
 

@@ -57,7 +57,8 @@ module.exports = {
       "question_version" VARCHAR(7),
       "question_code" INTEGER,
       "lesson_version" VARCHAR(7),
-      "lesson_xp" INTEGER
+      "lesson_xp" INTEGER,
+      "question_topic_id" INTEGER REFERENCES tag(id)
     );
 
     CREATE TABLE IF NOT EXISTS "question_metadata" (
