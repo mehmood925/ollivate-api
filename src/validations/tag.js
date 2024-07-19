@@ -145,3 +145,36 @@ module.exports.updateTopic = Joi.object({
   status: Joi.string().valid('active', 'inactive').allow(null).required(),
   categoryId: Joi.number().integer().allow(null).required(),
 });
+
+module.exports.listConsoleQuestions = Joi.object({
+  page: Joi.number().min(1).max(1000).required(),
+  limit: Joi.number().min(1).max(1000).required(),
+  filters: Joi.object({
+    name: Joi.array()
+      .items(
+        safeString
+          .string()
+          .htmlStrip()
+          .withoutEquals()
+          .trim()
+          .max(80)
+          .required(),
+      )
+      .allow(null)
+      .required(),
+    status: Joi.array()
+      .items(Joi.string().valid('active', 'inactive').required())
+      .allow(null)
+      .required(),
+    createdBy: Joi.array()
+      .items(Joi.number().integer().max(100000).required())
+      .allow(null)
+      .required(),
+    topicId: Joi.array()
+      .items(Joi.number().integer().max(100000).required())
+      .allow(null)
+      .required(),
+    fromDate: Joi.date().iso().allow(null).required(),
+    toDate: Joi.date().iso().allow(null).required(),
+  }).required(),
+});

@@ -418,6 +418,12 @@ class TagService {
     ]);
     return true;
   }
+
+  static async listConsoleQuestions(params) {
+    const query = TagDal.generateListQuestionsQuery(params);
+    const result = await TagDal.fetchByQuery(query);
+    return result;
+  }
 }
 
 module.exports = { TagService };
