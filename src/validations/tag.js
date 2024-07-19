@@ -89,3 +89,30 @@ module.exports.createTopic = Joi.object({
     .required(),
   categoryId: Joi.number().min(1).max(100000).required(),
 });
+
+module.exports.listConsoleTopics = Joi.object({
+  page: Joi.number().min(1).max(1000).required(),
+  limit: Joi.number().min(1).max(1000).required(),
+  filters: Joi.object({
+    name: Joi.array()
+      .items(
+        safeString
+          .string()
+          .htmlStrip()
+          .withoutEquals()
+          .trim()
+          .max(80)
+          .required(),
+      )
+      .allow(null)
+      .required(),
+    status: Joi.string().valid('active', 'inactive').allow(null).required(),
+    createdBy: Joi.array()
+      .items(Joi.number().integer().max(100000).required())
+      .allow(null)
+      .required(),
+    categoryId: Joi.number().integer().allow(null).required(),
+    fromDate: Joi.date().iso().allow(null).required(),
+    toDate: Joi.date().iso().allow(null).required(),
+  }).required(),
+});

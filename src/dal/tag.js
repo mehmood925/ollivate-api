@@ -341,6 +341,20 @@ class TagDal {
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
+
+  static async getTopicsByParentId(value) {
+    const query = `SELECT * FROM "tag" WHERE "parent_id" = $1 AND "type" = 'topic'`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getTopicById(value) {
+    const query = `SELECT * FROM "tag" WHERE "id" = $1 AND "type" = 'topic'`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { TagDal };
