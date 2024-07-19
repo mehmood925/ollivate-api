@@ -2388,6 +2388,62 @@
           }
         }
       }
+    },
+    "/api/v1/tag/admin/getQuestionsFilterDropDownData": {
+      "get": {
+        "operationId": "Get-question-dropdown-filters",
+        "tags": ["Web Console"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "consoleManagementType": "question",
+                  "questions": [
+                    {
+                      "id": 6,
+                      "title": "How much cardiac output does the vessel-rich group receive?"
+                    },
+                    {
+                      "id": 11,
+                      "title": "What is the definition of the apneic threshold?"
+                    }
+                  ],
+                  "topics": [
+                    {
+                      "id": 3,
+                      "title": "Cardiovascular"
+                    },
+                    {
+                      "id": 8,
+                      "title": "Respiratory"
+                    }
+                  ],
+                  "status": ["active", "inactive"],
+                  "creationTimeRange": {
+                    "earliest_created_at": "2024-07-19T12:00:17.189Z",
+                    "latest_created_at": "2024-07-19T12:00:17.189Z"
+                  },
+                  "questionTypes": ["M.C.Q"]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
