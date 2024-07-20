@@ -148,4 +148,10 @@ tagRouter.get(
   TagController.getQuestionsFilterDropdownData,
 );
 
+tagRouter.get(
+  '/admin/getQuestionById',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.getQuestionById,
+);
+
 module.exports = tagRouter;

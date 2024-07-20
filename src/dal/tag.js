@@ -423,6 +423,43 @@ class TagDal {
     const paginatedQuery = `${baseQuery} ORDER BY q.id LIMIT ${limit} OFFSET ${offset};`;
     return { paginatedQuery, countQuery };
   }
+
+  static async getQuestionById(value) {
+    const query = `
+    SELECT 
+        q.id AS question_id,
+        q.title AS question_title,
+        q.format,
+        q.status,
+        q.icon,
+        qm.question_type,
+        qm.hint,
+        qm.question_version,
+        qm.question_code,
+        topic.id AS topic_id,
+        topic.title AS topic_name,
+        category.id AS category_id,
+        category.title AS category_name,
+        domain.id AS domain_id,
+        domain.title AS domain_name
+    FROM 
+        tag q
+    LEFT JOIN 
+        question_metadata qm ON q.id = qm.question_id
+    LEFT JOIN 
+        tag topic ON q.question_topic_id = topic.id
+    LEFT JOIN 
+        tag category ON topic.parent_id = category.id
+    LEFT JOIN 
+        tag domain ON category.parent_id = domain.id
+    WHERE 
+        q.id = $1 AND q.type = 'question';
+  `;
+
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { TagDal };

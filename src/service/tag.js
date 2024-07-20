@@ -6,6 +6,8 @@ const { uploadFileToS3, deleteFromS3 } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { UserDal } = require('../dal');
+const { QuestionOptionDal } = require('../dal/questionOption');
+const { QuestionAnswerDal } = require('../dal/questionAnswer');
 
 class TagService {
   static async listDomains() {
@@ -445,6 +447,21 @@ class TagService {
       creationTimeRange,
       questionTypes,
     };
+  }
+
+  static async getQuestionById(params) {
+    const questionDetails = await TagDal.getQuestionById(params.id);
+    if (questionDetails) {
+      if (questionDetails.icon) {
+        const res = questionDetails.icon?.split('_9e550abf5adb_');
+        questionDetails.file_name = res[1]; // eslint-disable-line prefer-destructuring
+      }
+      const optionsResult = await QuestionOptionDal.getOptions(params.id);
+      const answerResult = await QuestionAnswerDal.getAnswers(params.id);
+      questionDetails.options = optionsResult;
+      questionDetails.answers = answerResult;
+    }
+    return questionDetails;
   }
 }
 

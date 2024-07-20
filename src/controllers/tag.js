@@ -271,6 +271,19 @@ class TagController {
       return next(error);
     }
   }
+
+  static async getQuestionById(req, res, next) {
+    try {
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await TagService.getQuestionById({ id: req.query.id });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { TagController };
