@@ -35,5 +35,7 @@ module.exports = {
     TOPIC: 'topic',
     ACTIVE: 'active',
     INACIVE: 'inactive',
+    MCQ: 'M.C.Q',
+    QUESTION: 'question'
   },
 };

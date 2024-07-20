@@ -134,11 +134,18 @@ tagRouter.post(
   validationMiddleware(tagValidations.updateTopic),
   TagController.updateTopic,
 );
+
 tagRouter.post(
   '/admin/listConsoleQuestions',
   authMiddleware([CONSTANTS.ADMIN]),
   validationMiddleware(tagValidations.listConsoleQuestions),
   TagController.listConsoleQuestions,
+);
+
+tagRouter.get(
+  '/admin/getQuestionsFilterDropDownData',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.getQuestionsFilterDropdownData,
 );
 
 module.exports = tagRouter;

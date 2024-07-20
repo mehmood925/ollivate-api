@@ -258,6 +258,19 @@ class TagController {
       return next(error);
     }
   }
+
+  static async getQuestionsFilterDropdownData(req, res, next) {
+    try {
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await TagService.getQuestionsFilterDropdownData();
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { TagController };

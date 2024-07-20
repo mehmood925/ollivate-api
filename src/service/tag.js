@@ -424,6 +424,28 @@ class TagService {
     const result = await TagDal.fetchByQuery(query);
     return result;
   }
+
+  static async getQuestionsFilterDropdownData() {
+    const params = {
+      page: 1,
+      limit: 100,
+      type: CONSTANTS.QUESTION,
+    };
+    const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
+    const questionTypes = [CONSTANTS.MCQ];
+    const creationTimeRange = await TagDal.getFirstAndLastEntry(params);
+    const questions = await TagDal.getDropdownTitles(params);
+    params.type = CONSTANTS.TOPIC;
+    const topics = await TagDal.getDropdownTitles(params);
+    return {
+      consoleManagementType: CONSTANTS.QUESTION,
+      questions,
+      topics,
+      status,
+      creationTimeRange,
+      questionTypes,
+    };
+  }
 }
 
 module.exports = { TagService };
