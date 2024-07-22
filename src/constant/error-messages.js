@@ -113,4 +113,8 @@ module.exports = {
   CATEGORY_NOT_FOUND: {
     message: 'Category not found',
   },
+  QUESTION_ALREADY_EXISTS: {
+    message:
+      'This question already exists. Please verify the details and try again with a different question.',
+  },
 };
