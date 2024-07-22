@@ -28,7 +28,7 @@ pipelines:
             - export RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN
             - export JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET
             - export JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION
-            - export REDIS_HOST=$REDIS_HOST
+            - export REDIS_HOST=$REDIS_HOST_UAT
             - npm install
             - apt-get update && apt-get install -y zip
             - npm run build
@@ -42,23 +42,23 @@ pipelines:
           oidc: true
           script:
             - apt-get update && apt-get install -y zip
-            - export DB_HOST=$DB_HOST_UAT
-            - export DB_NAME=$DB_NAME_UAT
-            - export DB_USER=$DB_USER_UAT
-            - export DB_PASS=$DB_PASS_UAT
-            - export SMTP_USERNAME=$SMTP_USERNAME
-            - export SMTP_PASSWORD=$SMTP_PASSWORD
-            - export SMTP_HOST=$SMTP_HOST
-            - export SENDER_EMAIL=$SENDER_EMAIL
-            - export SMTP_PORT=$SMTP_PORT
-            - export JWT_SECRET=$JWT_SECRET
-            - export JWT_EXPIRATION=$JWT_EXPIRATION
-            - export RESET_PASSWORD_TOKEN_SECRET_KEY=$RESET_PASSWORD_TOKEN_SECRET_KEY
-            - export RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN
-            - export JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET
-            - export JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION
-            - export REDIS_HOST=$REDIS_HOST_UAT
-            - zip -r artifacts.zip * .ebextensions *
+            - echo "DB_HOST_UAT=$DB_HOST_UAT" >> .env
+            - echo "DB_NAME_UAT=$DB_NAME_UAT" >> .env
+            - echo "DB_USER_UAT=$DB_USER_UAT" >> .env
+            - echo "DB_PASS_UAT=$DB_PASS_UAT" >> .env
+            - echo "SMTP_USERNAME=$SMTP_USERNAME" >> .env
+            - echo "SMTP_PASSWORD=$SMTP_PASSWORD" >> .env
+            - echo "SMTP_HOST=$SMTP_HOST" >> .env
+            - echo "SENDER_EMAIL=$SENDER_EMAIL" >> .env
+            - echo "SMTP_PORT=$SMTP_PORT" >> .env
+            - echo "JWT_SECRET=$JWT_SECRET" >> .env
+            - echo "JWT_EXPIRATION=$JWT_EXPIRATION" >> .env
+            - echo "RESET_PASSWORD_TOKEN_SECRET_KEY=$RESET_PASSWORD_TOKEN_SECRET_KEY" >> .env
+            - echo "RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN" >> .env
+            - echo "JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET" >> .env
+            - echo "JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION" >> .env
+            - echo "REDIS_HOST=$REDIS_HOST_UAT" >> .env        
+            - zip -r artifacts.zip * .ebextensions .env
             - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
               variables:
                 AWS_DEFAULT_REGION: 'us-east-2'
