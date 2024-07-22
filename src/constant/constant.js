@@ -39,5 +39,6 @@ module.exports = {
     QUESTION: 'question',
     LEVEL: 'level',
     LESSON: 'lesson',
+    REVISED_LESSON: 'Revised Lesson',
   },
 };
