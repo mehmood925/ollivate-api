@@ -28,8 +28,7 @@ pipelines:
             - export RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN
             - export JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET
             - export JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION
-            - export REDIS_HOST='master.redis-uat.au5x5v.use2.cache.amazonaws.com'
-            - export REDIS_PORT=6379
+            - export REDIS_HOST=$REDIS_HOST
             - npm install
             - apt-get update && apt-get install -y zip
             - npm run build
@@ -41,7 +40,6 @@ pipelines:
           name: Deploy to UAT
           image: node:latest
           oidc: true
-          timeout: 2
           script:
             - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
               variables:
@@ -50,9 +48,9 @@ pipelines:
                 APPLICATION_NAME: 'ollivate'
                 ENVIRONMENT_NAME: 'Ollivate-uat'
                 ZIP_FILE: 'artifacts.zip'
+            - pwd
             - cd /var/app/current
-            - export REDIS_HOST='master.redis-uat.au5x5v.use2.cache.amazonaws.com'
-            - export REDIS_PORT=6379
+            - export REDIS_HOST=$REDIS_HOST
             - npm install
             - nohup npm run start &
     main:
