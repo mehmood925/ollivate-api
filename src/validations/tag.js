@@ -187,7 +187,6 @@ module.exports.createQuestion = Joi.object({
     .trim()
     .max(80)
     .required(),
-  domainId: Joi.number().min(1).max(100000).required(),
   topicId: Joi.number().min(1).max(100000).required(),
   categoryId: Joi.number().min(1).max(100000).required(),
   format: Joi.string().valid('M.C.Q').required(),
