@@ -154,4 +154,11 @@ tagRouter.get(
   TagController.getQuestionById,
 );
 
+tagRouter.post(
+  '/admin/createQuestion',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(tagValidations.createQuestion),
+  TagController.createQuestion,
+);
+
 module.exports = tagRouter;

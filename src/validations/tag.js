@@ -178,3 +178,34 @@ module.exports.listConsoleQuestions = Joi.object({
     toDate: Joi.date().iso().allow(null).required(),
   }).required(),
 });
+
+module.exports.createQuestion = Joi.object({
+  title: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .max(80)
+    .required(),
+  domainId: Joi.number().min(1).max(100000).required(),
+  topicId: Joi.number().min(1).max(100000).required(),
+  categoryId: Joi.number().min(1).max(100000).required(),
+  format: Joi.string().valid('M.C.Q').required(),
+  hint: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .max(2500)
+    .required(),
+  rational: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .max(2500)
+    .required(),
+  url: safeString.string().htmlStrip().allow(null).required(),
+  correctOptions: Joi.array().items(Joi.string()).min(1).required(),
+  otherOptions: Joi.array().items(Joi.string()).min(1).required(),
+});

@@ -284,6 +284,21 @@ class TagController {
       return next(error);
     }
   }
+
+  static async createQuestion(req, res, next) {
+    try {
+      const result = await TagService.createQuestion(
+        req.body,
+        req.headers.loggedUser,
+      );
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { TagController };
