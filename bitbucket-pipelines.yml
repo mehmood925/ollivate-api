@@ -48,11 +48,6 @@ pipelines:
                 APPLICATION_NAME: 'ollivate'
                 ENVIRONMENT_NAME: 'Ollivate-uat'
                 ZIP_FILE: 'artifacts.zip'
-            - pwd
-            - cd /var/app/current
-            - export REDIS_HOST=$REDIS_HOST
-            - npm install
-            - nohup npm run start &
     main:
       - step:
           name: SonarQube analysis
