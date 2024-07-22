@@ -43,22 +43,21 @@ pipelines:
           script:
             - apt-get update && apt-get install -y zip
             - sed -i "s|__DB_HOST__|${DB_HOST_UAT}|g" .ebextensions/00_application.config
-            - echo "DB_HOST_UAT=$DB_HOST_UAT" >> .env
-            - echo "DB_NAME_UAT=$DB_NAME_UAT" >> .env
-            - echo "DB_USER_UAT=$DB_USER_UAT" >> .env
-            - echo "DB_PASS_UAT=$DB_PASS_UAT" >> .env
-            - echo "SMTP_USERNAME=$SMTP_USERNAME" >> .env
-            - echo "SMTP_PASSWORD=$SMTP_PASSWORD" >> .env
-            - echo "SMTP_HOST=$SMTP_HOST" >> .env
-            - echo "SENDER_EMAIL=$SENDER_EMAIL" >> .env
-            - echo "SMTP_PORT=$SMTP_PORT" >> .env
-            - echo "JWT_SECRET=$JWT_SECRET" >> .env
-            - echo "JWT_EXPIRATION=$JWT_EXPIRATION" >> .env
-            - echo "RESET_PASSWORD_TOKEN_SECRET_KEY=$RESET_PASSWORD_TOKEN_SECRET_KEY" >> .env
-            - echo "RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN" >> .env
-            - echo "JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET" >> .env
-            - echo "JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION" >> .env
-            - echo "REDIS_HOST=$REDIS_HOST_UAT" >> .env        
+            - sed -i "s|__DB_NAME__|${DB_NAME_UAT}|g" .ebextensions/00_application.config  
+            - sed -i "s|__DB_USER__|${DB_USER_UAT}|g" .ebextensions/00_application.config
+            - sed -i "s|__SMTP_USERNAME__|${SMTP_USERNAME}|g" .ebextensions/00_application.config
+            - sed -i "s|__SMTP_PASSWORD__|${SMTP_PASSWORD}|g" .ebextensions/00_application.config
+            - sed -i "s|__SMTP_HOST__|${SMTP_HOST}|g" .ebextensions/00_application.config
+            - sed -i "s|__SENDER_EMAIL__|${SENDER_EMAIL}|g" .ebextensions/00_application.config
+            - sed -i "s|__SMTP_PORT__|${SMTP_PORT}|g" .ebextensions/00_application.config
+            - sed -i "s|__JWT_SECRET__|${JWT_SECRET}|g" .ebextensions/00_application.config
+            - sed -i "s|__JWT_EXPIRATION__|${JWT_EXPIRATION}|g" .ebextensions/00_application.config
+            - sed -i "s|__RESET_PASSWORD_TOKEN_SECRET_KEY__|${RESET_PASSWORD_TOKEN_SECRET_KEY}|g" .ebextensions/00_application.config
+            - sed -i "s|__RESET_PASSWORD_TOKEN_SECRET_MIN__|${RESET_PASSWORD_TOKEN_SECRET_MIN}|g" .ebextensions/00_application.config
+            
+
+            
+            
             - zip -r artifacts.zip * .ebextensions .env
             - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
               variables:
