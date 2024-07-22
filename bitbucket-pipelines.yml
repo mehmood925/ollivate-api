@@ -54,10 +54,9 @@ pipelines:
             - sed -i "s|__JWT_EXPIRATION__|${JWT_EXPIRATION}|g" .ebextensions/00_application.config
             - sed -i "s|__RESET_PASSWORD_TOKEN_SECRET_KEY__|${RESET_PASSWORD_TOKEN_SECRET_KEY}|g" .ebextensions/00_application.config
             - sed -i "s|__RESET_PASSWORD_TOKEN_SECRET_MIN__|${RESET_PASSWORD_TOKEN_SECRET_MIN}|g" .ebextensions/00_application.config
-            
-
-            
-            
+            - sed -i "s|__JWT_REFRESH_SECRET__|${JWT_REFRESH_SECRET}|g" .ebextensions/00_application.config
+            - sed -i "s|__JWT_REFRESH_EXPIRATION__|${JWT_REFRESH_EXPIRATION}|g" .ebextensions/00_application.config
+            - sed -i "s|__REDIS_HOST__|${REDIS_HOST}|g" .ebextensions/00_application.config
             - zip -r artifacts.zip * .ebextensions .env
             - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
               variables:
