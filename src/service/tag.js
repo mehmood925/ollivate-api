@@ -205,7 +205,27 @@ class TagService {
   static async listConsoleDomains(params) {
     params.type = CONSTANTS.DOMAIN;
     const query = TagDal.generateListConsoleTagsQuery(params);
-    const result = await TagDal.fetchByQuery(query);
+    let result = await TagDal.fetchByQuery(query);
+    result.rows = await Promise.all(
+      result.rows.map(async (tag) => {
+        if (tag.type === CONSTANTS.DOMAIN) {
+          if (tag.icon) {
+            const res = tag.icon?.split('_9e550abf5adb_');
+            tag.file_name = res[1];
+          } else {
+            tag.file_name = null;
+          }
+        }
+        if (tag.created_by) {
+          tag.created_by = await UserDal.getNameById(tag.created_by);
+        }
+        if (tag.updated_by) {
+          tag.updated_by = await UserDal.getNameById(tag.updated_by);
+        }
+        return tag;
+      }),
+    );
+
     return result;
   }
 
@@ -291,14 +311,30 @@ class TagService {
   static async getFilterDropdownData(params) {
     params.page = 1;
     params.limit = 100;
+    let domainsDropdown = null;
+    let categoryDropdown = null;
     const adminList = await UserDal.listAllAdmins(params);
     const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
     const creationTimeRange = await TagDal.getFirstAndLastEntry(params);
     const titles = await TagDal.getDropdownTitles(params);
+    if (params.type === CONSTANTS.CATEGORY) {
+      domainsDropdown = await TagDal.getDropdownTitles({
+        ...params,
+        type: CONSTANTS.DOMAIN,
+      });
+    }
+    if (params.type === CONSTANTS.TOPIC) {
+      categoryDropdown = await TagDal.getDropdownTitles({
+        ...params,
+        type: CONSTANTS.CATEGORY,
+      });
+    }
     return {
       consoleManagementType: params.type,
       titles,
       status,
+      domainsDropdown,
+      categoryDropdown,
       adminList,
       creationTimeRange,
     };

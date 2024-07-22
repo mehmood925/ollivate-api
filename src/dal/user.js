@@ -105,5 +105,26 @@ class UserDal {
     if (result.rows.length === 0) return [];
     return result.rows;
   }
+
+  static async getCountByType(params) {
+    const query = `
+      SELECT COUNT(*) AS count FROM "user"
+      WHERE "role" = '${params.role}'
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    if (result.rows[0].count) return result.rows[0].count * 1;
+    return 0;
+  }
+
+  static async getNameById(id) {
+    const query = `
+      SELECT display_name FROM "user"
+      WHERE "id" = '${id}'
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].display_name;
+  }
 }
 module.exports = { UserDal };
