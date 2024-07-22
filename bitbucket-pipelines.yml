@@ -42,6 +42,7 @@ pipelines:
           oidc: true
           script:
             - apt-get update && apt-get install -y zip
+            - sed -i "s|__REDIS_HOST__|${REDIS_HOST}|g" .ebextensions/00_application.config
             - zip -r artifacts.zip * .ebextensions *
             - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
               variables:
