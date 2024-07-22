@@ -185,7 +185,7 @@ module.exports.createQuestion = Joi.object({
     .htmlStrip()
     .withoutEquals()
     .trim()
-    .max(80)
+    .max(5000)
     .required(),
   topicId: Joi.number().min(1).max(100000).required(),
   categoryId: Joi.number().min(1).max(100000).required(),
@@ -195,14 +195,14 @@ module.exports.createQuestion = Joi.object({
     .htmlStrip()
     .withoutEquals()
     .trim()
-    .max(2500)
+    .max(5000)
     .required(),
   rational: safeString
     .string()
     .htmlStrip()
     .withoutEquals()
     .trim()
-    .max(2500)
+    .max(5000)
     .required(),
   url: safeString.string().htmlStrip().allow(null).required(),
   correctOptions: Joi.array().items(Joi.string()).min(1).required(),
