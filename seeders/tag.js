@@ -74,12 +74,12 @@ const seedTag = async (client, createdAt) => {
   const domainsFilePath = path.join(
     __dirname,
     '../',
-    'src/data/text/domain_category_topic v2.json',
+    'src/data/text/domain_category_topic v3.json',
   );
   const questionsFilePath = path.join(
     __dirname,
     '../',
-    'src/data/text/combined_questions.json',
+    'src/data/text/combined_questions v2.json',
   );
 
   const domains = readJSONFile(domainsFilePath);
