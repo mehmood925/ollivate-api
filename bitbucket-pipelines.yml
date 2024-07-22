@@ -50,10 +50,11 @@ pipelines:
                 APPLICATION_NAME: 'ollivate'
                 ENVIRONMENT_NAME: 'Ollivate-uat'
                 ZIP_FILE: 'artifacts.zip'
+            - cd /var/app/current
             - export REDIS_HOST='master.redis-uat.au5x5v.use2.cache.amazonaws.com'
             - export REDIS_PORT=6379
             - npm install
-            - npm run start
+            - nohup npm run start &
     main:
       - step:
           name: SonarQube analysis
