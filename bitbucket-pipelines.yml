@@ -57,7 +57,7 @@ pipelines:
                    -e "s|__RESET_PASSWORD_TOKEN_SECRET_MIN__|${RESET_PASSWORD_TOKEN_SECRET_MIN}|g" \
                    -e "s|__JWT_REFRESH_SECRET__|${JWT_REFRESH_SECRET}|g" \
                    -e "s|__JWT_REFRESH_EXPIRATION__|${JWT_REFRESH_EXPIRATION}|g" \
-                   -e "s|__REDIS_HOST__|${REDIS_HOST}|g" /.ebextensions/00_application.config
+                   -e "s|__REDIS_HOST__|${REDIS_HOST}|g" /opt/atlassian/pipelines/agent/build/.ebextensions/00_application.config
 
             - zip -r artifacts.zip * .ebextensions
             - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
