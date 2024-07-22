@@ -730,6 +730,14 @@ class TagService {
     const newNumber = previousNumber + 1;
     return `${type} ${newNumber}`;
   }
+
+  static async uploadQuestionIcon(req) {
+    if (!req.file) {
+      throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
+    }
+    const url = await uploadFileToS3(req.file);
+    return url;
+  }
 }
 
 module.exports = { TagService };
