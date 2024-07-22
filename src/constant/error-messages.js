@@ -117,4 +117,7 @@ module.exports = {
     message:
       'This question already exists. Please verify the details and try again with a different question.',
   },
+  ERROR_CREATING_QUESTION: {
+    message: 'Error in creating question. Please try again later.',
+  },
 };
