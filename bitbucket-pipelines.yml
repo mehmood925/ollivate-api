@@ -59,6 +59,7 @@ pipelines:
             - sed -i "s|__JWT_REFRESH_SECRET__|${JWT_REFRESH_SECRET}|g" .ebextensions/00_application.config
             - sed -i "s|__JWT_REFRESH_EXPIRATION__|${JWT_REFRESH_EXPIRATION}|g" .ebextensions/00_application.config
             - sed -i "s|__REDIS_HOST__|${REDIS_HOST_UAT}|g" .ebextensions/00_application.config
+            - sed -i "s|__REDIS_PORT__|${REDIS_PORT}|g" .ebextensions/00_application.config
 
             - zip -r artifacts.zip * .ebextensions
             - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
