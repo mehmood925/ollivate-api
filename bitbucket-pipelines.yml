@@ -13,10 +13,10 @@ pipelines:
       - step:
           name: build
           script:
-            - export DB_HOST=$DB_HOST
-            - export DB_NAME=$DB_NAME
-            - export DB_USER=$DB_USER
-            - export DB_PASS=$DB_PASS
+            - export DB_HOST=$DB_HOST_UAT
+            - export DB_NAME=$DB_NAME_UAT
+            - export DB_USER=$DB_USER_UAT
+            - export DB_PASS=$DB_PASS_UAT
             - export SMTP_USERNAME=$SMTP_USERNAME
             - export SMTP_PASSWORD=$SMTP_PASSWORD
             - export SMTP_HOST=$SMTP_HOST
