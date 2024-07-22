@@ -370,7 +370,7 @@ class TagDal {
 
   static generateListQuestionsQuery(params) {
     const { page, limit, filters } = params;
-    const { name, status, createdBy, fromDate, toDate, topicId } = filters;
+    const { name, status, fromDate, toDate, topicId, type } = filters;
     const offset = (page - 1) * limit;
     let baseQuery = `
       SELECT 
@@ -399,13 +399,13 @@ class TagDal {
       const nameList = name.map((n) => `'${n}'`).join(', ');
       whereClauses.push(`q.title IN (${nameList})`);
     }
-    if (Array.isArray(createdBy) && createdBy.length > 0) {
-      const createdByList = createdBy.join(', ');
-      whereClauses.push(`q.created_by IN (${createdByList})`);
-    }
     if (Array.isArray(status) && status.length > 0) {
       const statusList = status.map((n) => `'${n}'`).join(', ');
       whereClauses.push(`q.status IN (${statusList})`);
+    }
+    if (Array.isArray(type) && type.length > 0) {
+      const typeList = type.map((n) => `'${n}'`).join(', ');
+      whereClauses.push(`q.format IN (${typeList})`);
     }
     if (topicId && Array.isArray(topicId) && topicId.length > 0) {
       const topicIdList = topicId.join(', ');
