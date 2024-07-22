@@ -16,7 +16,7 @@ pipelines:
             - apt-get update && apt-get install -y zip
             - npm install
             - npm run build
-            - zip -r artifacts.zip migrations seeders src uploads .babelrc .ebextension bitbucket-pipelines.yml jest.config.js   package.json
+            - zip -r artifacts.zip migrations seeders src uploads .babelrc .ebextension bitbucket-pipelines.yml jest.config.js package.json
             - npm run start
           artifacts:
             - artifacts.zip
@@ -32,7 +32,7 @@ pipelines:
                 AWS_DEFAULT_REGION: 'us-east-2'
                 AWS_OIDC_ROLE_ARN: 'arn:aws:iam::${ACCOUNT_ID}:role/deploy-beanstalk-uat'
                 APPLICATION_NAME: 'ollivate'
-                ENVIRONMENT_NAME: 'Ollivate-env-1'
+                ENVIRONMENT_NAME: 'Ollivate-uat'
                 ZIP_FILE: 'artifacts.zip'
     main:
       - step:
