@@ -8,6 +8,11 @@ const CustomError = require('../utils/error');
 const { UserDal } = require('../dal');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { QuestionAnswerDal } = require('../dal/questionAnswer');
+const { QuestionMetaDataDal } = require('../dal/questionMetaData');
+const {
+  QuestionResponseSummaryDal,
+} = require('../dal/questionResponseSummary');
+const { OptionResponseSummaryDal } = require('../dal/optionResponseSummary');
 
 class TagService {
   static async listDomains() {
@@ -498,6 +503,272 @@ class TagService {
       questionDetails.answers = answerResult;
     }
     return questionDetails;
+  }
+
+  static async createQuestion(params, loggedUser) {
+    await TagService.validateQuestionExistance(params);
+    const lastLevel = await TagDal.getLastLevelByTopicId(params.topicId);
+    let levelId;
+    let lessonId;
+    if (!lastLevel) {
+      // No existing level found; create a new level and a new lesson
+      ({ levelId, lessonId } = await TagService.createFirstLevelAndLesson(
+        params,
+        levelId,
+        lessonId,
+      ));
+
+      // Insert Revised Lesson
+      await TagService.createRevisedLesson(levelId);
+    } else {
+      // Existing level found
+      levelId = lastLevel.id;
+      const lessons = await TagDal.getLessonByLevelId(lastLevel.id);
+      const newLessonCount = lessons?.length || 0;
+
+      if (newLessonCount === 3) {
+        // Validate question count in last lesson
+        if (lessons[0].total_no_of_questions === 8) {
+          // create next level
+          const levelTitle = TagService.createLevelAndLessonTitle(
+            'Level',
+            lastLevel.title,
+          );
+          ({ levelId, lessonId } = await TagService.createNextLevelAndLesson(
+            levelTitle,
+            params,
+            levelId,
+            lessonId,
+          ));
+
+          // Insert Revised Lesson
+          await TagService.createRevisedLesson(lastLevel);
+        }
+        lessonId = lessons[0].id;
+      } else if (newLessonCount < 3 && lessons[0].total_no_of_questions < 8) {
+        lessonId = lessons[0].id;
+      } else {
+        // Create a new lesson in the existing level
+        const previousLesson = lessons[0];
+        const lessonTitle = TagService.createLevelAndLessonTitle(
+          'Lesson',
+          previousLesson.title,
+        );
+
+        lessonId = await TagService.createNewLessonInExistingLevel(
+          lessonTitle,
+          levelId,
+          lessonId,
+        );
+      }
+    }
+    const question = await TagService.handleTag(params, lessonId, loggedUser);
+    TagService.handleQuestionMetaData(question, params);
+    const optionsData = await TagService.handleAllOptions(params, question);
+
+    TagService.handleQuestionResponseSummary(question);
+
+    await TagService.handleOptionResponseSummary(optionsData, question);
+    await TagDal.updateQuestionCount(lessonId);
+    TagDal.updateLessonXP(lessonId);
+    return question;
+  }
+
+  static handleQuestionResponseSummary(question) {
+    QuestionResponseSummaryDal.create({
+      question_id: question.id,
+      question_type: CONSTANTS.NEW,
+      total_attempts: 0,
+      correct_attempts: 0,
+      incorrect_attempts: 0,
+    });
+  }
+
+  static handleQuestionMetaData(question, params) {
+    QuestionMetaDataDal.create({
+      question_id: question.id,
+      question_type: question.format,
+      statement: question.title,
+      xp_linked: 20,
+      image_url: question.icon || null,
+      status: CONSTANTS.ACTIVE,
+      hint: params.hint,
+      rational: params.rational,
+      question_version: CONSTANTS.NEW,
+      question_code: null,
+    });
+  }
+
+  static async handleTag(params, lessonId, loggedUser) {
+    return TagDal.create({
+      title: params.title,
+      tag_search_index: params.title,
+      type: CONSTANTS.QUESTION,
+      parent_id: lessonId,
+      format: params.format,
+      status: CONSTANTS.ACTIVE,
+      icon: params?.url,
+      question_version: CONSTANTS.NEW,
+      created_by: loggedUser.id,
+      question_topic_id: params.topicId,
+      total_no_of_questions: 0,
+    });
+  }
+
+  static async handleOptionResponseSummary(optionsData, question) {
+    const optionSummaryPromises = optionsData.map((option) =>
+      OptionResponseSummaryDal.create({
+        question_id: question.id,
+        question_type: CONSTANTS.NEW,
+        option_id: option.id,
+        option_selected_count: 0,
+      }),
+    );
+    await Promise.all(optionSummaryPromises);
+  }
+
+  static async handleAllOptions(params, question) {
+    const options = [...params.correctOptions, ...params?.otherOptions];
+    const optionsData = await TagService.handleOptionsInsertion(
+      options,
+      question,
+    );
+    await TagService.handleCorrectOptionsInsertion(
+      params,
+      optionsData,
+      question,
+    );
+    return optionsData;
+  }
+
+  static async handleCorrectOptionsInsertion(params, optionsData, question) {
+    const correctOptionIds = params.correctOptions
+      .map((answer) => {
+        const option = optionsData.find((opt) => opt.option === answer);
+        return option ? option.id : null;
+      })
+      .filter((id) => id !== null);
+    const answerInsertPromises = correctOptionIds.map(async (optionId) => {
+      QuestionAnswerDal.create({
+        question_id: question.id,
+        question_type: question.format,
+        option_id: optionId,
+      });
+    });
+    await Promise.all(answerInsertPromises);
+  }
+
+  static async handleOptionsInsertion(options, question) {
+    const optionInsertPromises = options.map((option) =>
+      QuestionOptionDal.create({
+        question_id: question.id,
+        question_type: CONSTANTS.NEW,
+        option,
+      }),
+    );
+    const optionsData = await Promise.all(optionInsertPromises);
+    return optionsData;
+  }
+
+  static async createNewLessonInExistingLevel(lessonTitle, levelId, lessonId) {
+    const newLesson = await TagService.createLesson(lessonTitle, levelId);
+    lessonId = newLesson.id;
+    return lessonId;
+  }
+
+  static async createLesson(lessonTitle, levelId) {
+    return TagDal.create({
+      title: lessonTitle,
+      tag_search_index: lessonTitle,
+      type: CONSTANTS.LESSON,
+      parent_id: levelId,
+      status: CONSTANTS.ACTIVE,
+      total_no_of_questions: 0,
+      icon: null,
+      question_version: null,
+      question_code: null,
+      lesson_version: CONSTANTS.NEW,
+      lesson_xp: 0,
+      format: null,
+      question_topic_id: null,
+    });
+  }
+
+  static async createNextLevelAndLesson(levelTitle, params, levelId, lessonId) {
+    const nextLevel = await TagService.createLevel(levelTitle, params);
+    levelId = nextLevel.id;
+
+    // create new lesson
+    const nextLesson = await TagService.createLesson('Lesson 1', levelId);
+    lessonId = nextLesson.id;
+    return { levelId, lessonId };
+  }
+
+  static async createLevel(levelTitle, params) {
+    return TagDal.create({
+      title: levelTitle,
+      tag_search_index: levelTitle,
+      type: CONSTANTS.LEVEL,
+      parent_id: params.topicId,
+      status: CONSTANTS.ACTIVE,
+      total_no_of_questions: 0,
+      icon: null,
+      question_version: null,
+      question_code: null,
+      lesson_version: null,
+      lesson_xp: null,
+      format: null,
+      question_topic_id: null,
+    });
+  }
+
+  static async createRevisedLesson(levelId) {
+    await TagDal.create({
+      title: CONSTANTS.REVISED_LESSON,
+      tag_search_index: CONSTANTS.REVISED_LESSON,
+      type: CONSTANTS.LESSON,
+      parent_id: levelId,
+      status: CONSTANTS.ACTIVE,
+      total_no_of_questions: 0,
+      icon: null,
+      question_version: null,
+      question_code: null,
+      lesson_version: CONSTANTS.REVISED,
+      lesson_xp: 0,
+      format: null,
+      question_topic_id: null,
+    });
+  }
+
+  static async createFirstLevelAndLesson(params, levelId, lessonId) {
+    const newLevel = await TagService.createLevel('Level 1', params);
+
+    levelId = newLevel.id;
+    // Create a new lesson in the new level
+    const newLesson = await TagService.createLesson('Lesson 1', levelId);
+    lessonId = newLesson.id;
+    return { levelId, lessonId };
+  }
+
+  static async validateQuestionExistance(params) {
+    const existingQuestion = await TagDal.getQuestionByName(params.title);
+    if (existingQuestion) {
+      throw new CustomError(ERROR_CODES.QUESTION_ALREADY_EXISTS);
+    }
+  }
+
+  static createLevelAndLessonTitle(type, previousTitle) {
+    const previousNumber = parseInt(previousTitle.split(' ')[1], 10);
+    const newNumber = previousNumber + 1;
+    return `${type} ${newNumber}`;
+  }
+
+  static async uploadQuestionIcon(req) {
+    if (!req.file) {
+      throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
+    }
+    const url = await uploadFileToS3(req.file);
+    return url;
   }
 }
 
