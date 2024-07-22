@@ -49,7 +49,6 @@ pipelines:
                 APPLICATION_NAME: 'ollivate'
                 ENVIRONMENT_NAME: 'Ollivate-uat'
                 ZIP_FILE: 'artifacts.zip'
-            - export REDIS_HOST=master.redis-uat.au5x5v.use2.cache.amazonaws.com
             - npm install
             - npm run start
     main:
