@@ -28,7 +28,8 @@ pipelines:
             - export RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN
             - export JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET
             - export JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION
-            - export REDIS_HOST=$REDIS_HOST
+            - export REDIS_HOST='master.redis-uat.au5x5v.use2.cache.amazonaws.com'
+            - export REDIS_PORT=6379
             - npm install
             - apt-get update && apt-get install -y zip
             - npm run build
