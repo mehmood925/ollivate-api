@@ -42,7 +42,7 @@ pipelines:
           oidc: true
           script:
             - apt-get update && apt-get install -y zip
-            - sed -i "s|\${DB_HOST_UAT}|${DB_HOST_UAT}|g" .ebextensions/00_application.config
+            - sed -i "s|__DB_HOST__|${DB_HOST_UAT}|g" .ebextensions/00_application.config
             - echo "DB_HOST_UAT=$DB_HOST_UAT" >> .env
             - echo "DB_NAME_UAT=$DB_NAME_UAT" >> .env
             - echo "DB_USER_UAT=$DB_USER_UAT" >> .env
