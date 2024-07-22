@@ -41,6 +41,25 @@ pipelines:
       - step:
           name: build
           script:
+<<<<<<< HEAD
+=======
+            - export DB_HOST=$DB_HOST
+            - export DB_NAME=$DB_NAME
+            - export DB_USER=$DB_USER
+            - export DB_PASS=$DB_PASS
+            - export SMTP_USERNAME=$SMTP_USERNAME
+            - export SMTP_PASSWORD=$SMTP_PASSWORD
+            - export SMTP_HOST=$SMTP_HOST
+            - export SENDER_EMAIL=$SENDER_EMAIL
+            - export SMTP_PORT=$SMTP_PORT
+            - export JWT_SECRET=$JWT_SECRET
+            - export JWT_EXPIRATION=$JWT_EXPIRATION
+            - export RESET_PASSWORD_TOKEN_SECRET_KEY=$RESET_PASSWORD_TOKEN_SECRET_KEY
+            - export RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN
+            - export JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET
+            - export JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION
+            - export REDIS_HOST=$REDIS_HOST
+>>>>>>> 6f4864b (bitbucket-pipelines.yml edited online with Bitbucket)
             - npm install
             - npm run build
             - zip -r artifacts.zip migrations seeders src uploads .babelrc .ebextension bitbucket-pipelines.yml jest.config.js package.json
@@ -60,6 +79,12 @@ pipelines:
                 APPLICATION_NAME: 'ollivate'
                 ENVIRONMENT_NAME: 'Ollivate-uat'
                 ZIP_FILE: 'artifacts.zip'
+<<<<<<< HEAD
+=======
+            - pwd
+            - cd /var/app/current
+            - export REDIS_HOST=$REDIS_HOST
+>>>>>>> 6f4864b (bitbucket-pipelines.yml edited online with Bitbucket)
             - npm install
             - npm run start
     main:
