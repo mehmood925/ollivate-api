@@ -33,7 +33,6 @@ pipelines:
             - npm install
             - npm run build
             - zip -r artifacts.zip migrations seeders src uploads .babelrc .ebextension bitbucket-pipelines.yml jest.config.js package.json
-            - npm run start
           artifacts:
             - artifacts.zip
              
@@ -50,6 +49,7 @@ pipelines:
                 APPLICATION_NAME: 'ollivate'
                 ENVIRONMENT_NAME: 'Ollivate-uat'
                 ZIP_FILE: 'artifacts.zip'
+            - npm run start
     main:
       - step:
           name: SonarQube analysis
