@@ -72,6 +72,7 @@ pipelines:
           oidc: true
           script:
             - apt-get update && apt-get install -y zip
+            - zip -r artifacts.zip * .ebextensions *
             - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
               variables:
                 AWS_DEFAULT_REGION: 'us-east-2'
