@@ -390,7 +390,7 @@ class TagDal {
           tag q
       INNER JOIN 
           tag t ON q.question_topic_id = t.id
-      INNER JOIN
+      LEFT JOIN 
           "user" u ON q.created_by = u.id    
     `;
     const whereClauses = ["q.type = 'question'"];
