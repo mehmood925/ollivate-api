@@ -51,7 +51,7 @@ pipelines:
                 ENVIRONMENT_NAME: 'Ollivate-uat'
                 ZIP_FILE: 'artifacts.zip'
             - npm install 
-            - npm star
+            - nohup npm start &
     main:
       - step:
           name: SonarQube analysis
