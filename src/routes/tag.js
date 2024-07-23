@@ -175,4 +175,16 @@ tagRouter.post(
   TagController.updateQuestionIcon,
 );
 
+tagRouter.get(
+  '/admin/listDomains',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.listDomains,
+);
+
+tagRouter.get(
+  '/admin/listDataByParentAndType',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.listDataByParentAndType,
+);
+
 module.exports = tagRouter;
