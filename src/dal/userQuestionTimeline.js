@@ -1,6 +1,3 @@
-const { DateTime } = require('luxon');
-const ERROR_CODES = require('../constant/error-messages');
-const CustomError = require('../utils/error');
 const pool = require('../utils/database');
 
 class UserQuestionTimelineDal {
@@ -30,41 +27,51 @@ class UserQuestionTimelineDal {
     return result.rows;
   }
 
-  static async updateById(id, array) {
-    let columns = '';
-    array.forEach((element) => {
-      if (typeof element.value !== 'string')
-        columns += `"${element.column}" = ${element.value},`;
-      else columns += `"${element.column}" = '${element.value}',`;
-    });
-    columns += `"updated_at" = '${DateTime.now().toFormat(
-      'yyyy-MM-dd HH:mm:ss.SSS',
-    )}'`;
-    const query = `UPDATE "user_question_timeline" SET ${columns} WHERE id = ${id}`;
+  static async generateReportQuery(params) {
+    const { startDate, endDate } = params.range;
+    const { domainId } = params;
+    const query = `
+    WITH RECURSIVE hierarchy AS (
+      SELECT 
+        id,
+        title,
+        type,
+        parent_id
+      FROM 
+        tag
+      WHERE 
+        id = ${domainId}
+
+      UNION ALL
+
+      SELECT 
+        t.id,
+        t.title,
+        t.type,
+        t.parent_id
+      FROM 
+        tag t
+      INNER JOIN 
+        hierarchy h ON t.parent_id = h.id
+    )
+    SELECT 
+      question_id AS id, status
+    FROM 
+      user_question_timeline u
+    INNER JOIN 
+      hierarchy h ON u.question_id = h.id
+    WHERE 
+      h.type = 'question'
+      AND h.id IN (
+        SELECT 
+          id 
+        FROM 
+          hierarchy
+      )
+      AND u.created_at BETWEEN '${startDate}' AND '${endDate}'
+    `;
     const result = await pool.query(query);
-    return result;
-  }
-
-  static async deleteById(id) {
-    const result = await pool.query(
-      'DELETE FROM "user_question_timeline" WHERE id = $1 RETURNING *',
-      [id],
-    );
-    if (result.rows.length === 0) {
-      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    }
-    return true;
-  }
-
-  static async deleteByIndex(index, value) {
-    const result = await pool.query(
-      `DELETE FROM "user_question_timeline" WHERE "${index}" = $1 RETURNING *`,
-      [value],
-    );
-    if (result.rows.length === 0) {
-      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    }
-    return true;
+    return result.rows;
   }
 }
 
