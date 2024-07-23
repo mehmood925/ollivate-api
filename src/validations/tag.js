@@ -238,7 +238,7 @@ module.exports.updateQuestion = Joi.object({
   correctOptions: Joi.array()
     .items(
       Joi.object({
-        id: Joi.number().allow(null),
+        id: Joi.number().min(1).max(100000).allow(null),
         title: safeString.string().htmlStrip().withoutEquals().required(),
       }),
     )
@@ -247,7 +247,7 @@ module.exports.updateQuestion = Joi.object({
   otherOptions: Joi.array()
     .items(
       Joi.object({
-        id: Joi.number().allow(null),
+        id: Joi.number().min(1).max(100000).allow(null),
         title: safeString.string().htmlStrip().withoutEquals().required(),
       }),
     )
@@ -255,20 +255,4 @@ module.exports.updateQuestion = Joi.object({
     .allow(null),
   status: Joi.string().valid('active', 'inactive').required().allow(null),
   format: Joi.string().valid('M.C.Q').required(),
-  domain: Joi.object({
-    updatedDomainId: Joi.number().required(),
-    existingDomainQuestionCount: Joi.number().required(),
-    categoryId: Joi.number().required(),
-    categoryQuestionCount: Joi.number().required(),
-  })
-    .required()
-    .allow(null),
-  category: Joi.object({
-    updatedCategoryId: Joi.number().required(),
-    existingCategoryQuestionCount: Joi.number().required(),
-    topicId: Joi.number().required(),
-    topicQuestionCount: Joi.number().required(),
-  })
-    .required()
-    .allow(null),
 });
