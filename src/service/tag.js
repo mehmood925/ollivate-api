@@ -305,6 +305,17 @@ class TagService {
     params.type = CONSTANTS.CATEGORY;
     const query = TagDal.generateListConsoleTagsQuery(params);
     const result = await TagDal.fetchByQuery(query);
+    result.rows = await Promise.all(
+      result.rows.map(async (tag) => {
+        if (tag.created_by) {
+          tag.created_by = await UserDal.getNameById(tag.created_by);
+        }
+        if (tag.updated_by) {
+          tag.updated_by = await UserDal.getNameById(tag.updated_by);
+        }
+        return tag;
+      }),
+    );
     return result;
   }
 
@@ -413,6 +424,17 @@ class TagService {
     params.type = CONSTANTS.TOPIC;
     const query = TagDal.generateListConsoleTagsQuery(params);
     const result = await TagDal.fetchByQuery(query);
+    result.rows = await Promise.all(
+      result.rows.map(async (tag) => {
+        if (tag.created_by) {
+          tag.created_by = await UserDal.getNameById(tag.created_by);
+        }
+        if (tag.updated_by) {
+          tag.updated_by = await UserDal.getNameById(tag.updated_by);
+        }
+        return tag;
+      }),
+    );
     return result;
   }
 
