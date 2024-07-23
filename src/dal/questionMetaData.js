@@ -66,6 +66,21 @@ class QuestionMetaDataDal {
     }
     return true;
   }
+
+  static async updateByQuestionId(questionId, array) {
+    let columns = '';
+    array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value},`;
+      else columns += `"${element.column}" = '${element.value}',`;
+    });
+    columns += `"updated_at" = '${DateTime.now().toFormat(
+      'yyyy-MM-dd HH:mm:ss.SSS',
+    )}'`;
+    const query = `UPDATE "question_metadata" SET ${columns} WHERE question_id = ${questionId}`;
+    const result = await pool.query(query);
+    return result;
+  }
 }
 
 module.exports = { QuestionMetaDataDal };

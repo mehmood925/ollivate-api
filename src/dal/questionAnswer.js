@@ -80,7 +80,7 @@ class QuestionAnswerDal {
     `;
     const result = await pool.query(answersQuery, [id]);
     if (result.rows.length === 0) return null;
-    return result.rows[0];
+    return result.rows;
   }
 }
 
