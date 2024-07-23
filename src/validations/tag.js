@@ -255,4 +255,6 @@ module.exports.updateQuestion = Joi.object({
     .allow(null),
   status: Joi.string().valid('active', 'inactive').required().allow(null),
   format: Joi.string().valid('M.C.Q').required(),
+  updatedTopicId: Joi.number().min(1).max(100000).required().allow(null),
+  lessonId: Joi.number().min(1).max(100000).required().allow(null),
 });

@@ -508,6 +508,20 @@ class TagService {
   static async createQuestion(params, loggedUser) {
     await TagService.validateQuestionExistance(params);
     const lastLevel = await TagDal.getLastLevelByTopicId(params.topicId);
+    const lessonId = await TagService.finalizeLevelAndLesson(lastLevel, params);
+    const question = await TagService.handleTag(params, lessonId, loggedUser);
+    TagService.handleQuestionMetaData(question, params);
+    const optionsData = await TagService.handleAllOptions(params, question);
+
+    TagService.handleQuestionResponseSummary(question);
+
+    await TagService.handleOptionResponseSummary(optionsData, question);
+    await TagDal.updateQuestionCount(lessonId);
+    TagDal.updateLessonXP(lessonId);
+    return question;
+  }
+
+  static async finalizeLevelAndLesson(lastLevel, params) {
     let levelId;
     let lessonId;
     if (!lastLevel) {
@@ -552,16 +566,7 @@ class TagService {
         );
       }
     }
-    const question = await TagService.handleTag(params, lessonId, loggedUser);
-    TagService.handleQuestionMetaData(question, params);
-    const optionsData = await TagService.handleAllOptions(params, question);
-
-    TagService.handleQuestionResponseSummary(question);
-
-    await TagService.handleOptionResponseSummary(optionsData, question);
-    await TagDal.updateQuestionCount(lessonId);
-    TagDal.updateLessonXP(lessonId);
-    return question;
+    return lessonId;
   }
 
   static handleQuestionResponseSummary(question) {
@@ -795,7 +800,30 @@ class TagService {
     await TagService.updateOtherOptions(params);
 
     await TagService.updateCorrectOptions(params);
+
+    await TagService.updateQuestionTopic(params);
     return true;
+  }
+
+  static async updateQuestionTopic(params) {
+    if (params.updatedTopicId !== undefined && params.updatedTopicId !== null) {
+      await TagDal.decreaseLessonXP(params.lessonId);
+      await TagDal.decreaseQuestionCount(params.lessonId);
+      const lastLevel = await TagDal.getLastLevelByTopicId(
+        params.updatedTopicId,
+      );
+      const lessonId = await TagService.finalizeLevelAndLesson(lastLevel, {
+        topicId: params.updatedTopicId,
+      });
+      await TagDal.updateById(params.questionId, [
+        {
+          column: 'parent_id',
+          value: lessonId,
+        },
+      ]);
+      TagDal.updateQuestionCount(lessonId);
+      TagDal.updateLessonXP(lessonId);
+    }
   }
 
   static updateQuestionTagAndMetaData(
