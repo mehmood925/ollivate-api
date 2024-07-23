@@ -511,25 +511,18 @@ class TagService {
     let levelId;
     let lessonId;
     if (!lastLevel) {
-      // No existing level found; create a new level and a new lesson
       ({ levelId, lessonId } = await TagService.createFirstLevelAndLesson(
         params,
         levelId,
         lessonId,
       ));
-
-      // Insert Revised Lesson
       await TagService.createRevisedLesson(levelId);
     } else {
-      // Existing level found
       levelId = lastLevel.id;
       const lessons = await TagDal.getLessonByLevelId(lastLevel.id);
       const newLessonCount = lessons?.length || 0;
-
       if (newLessonCount === 3) {
-        // Validate question count in last lesson
         if (lessons[0].total_no_of_questions === 8) {
-          // create next level
           const levelTitle = TagService.createLevelAndLessonTitle(
             'Level',
             lastLevel.title,
@@ -540,15 +533,12 @@ class TagService {
             levelId,
             lessonId,
           ));
-
-          // Insert Revised Lesson
           await TagService.createRevisedLesson(lastLevel);
         }
         lessonId = lessons[0].id;
       } else if (newLessonCount < 3 && lessons[0].total_no_of_questions < 8) {
         lessonId = lessons[0].id;
       } else {
-        // Create a new lesson in the existing level
         const previousLesson = lessons[0];
         const lessonTitle = TagService.createLevelAndLessonTitle(
           'Lesson',
@@ -697,8 +687,6 @@ class TagService {
   static async createNextLevelAndLesson(levelTitle, params, levelId, lessonId) {
     const nextLevel = await TagService.createLevel(levelTitle, params);
     levelId = nextLevel.id;
-
-    // create new lesson
     const nextLesson = await TagService.createLesson('Lesson 1', levelId);
     lessonId = nextLesson.id;
     return { levelId, lessonId };
@@ -742,9 +730,7 @@ class TagService {
 
   static async createFirstLevelAndLesson(params, levelId, lessonId) {
     const newLevel = await TagService.createLevel('Level 1', params);
-
     levelId = newLevel.id;
-    // Create a new lesson in the new level
     const newLesson = await TagService.createLesson('Lesson 1', levelId);
     lessonId = newLesson.id;
     return { levelId, lessonId };
@@ -769,6 +755,22 @@ class TagService {
     }
     const url = await uploadFileToS3(req.file);
     return url;
+  }
+
+  static async updateQuestionIcon(req) {
+    const { questionId, url } = req.query;
+    if (!req.file) {
+      throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
+    }
+    await deleteFromS3(url);
+    const updatedUrl = await uploadFileToS3(req.file);
+    await TagDal.updateById(questionId, [
+      {
+        column: 'icon',
+        value: updatedUrl,
+      },
+    ]);
+    return updatedUrl;
   }
 }
 
