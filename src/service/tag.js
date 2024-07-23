@@ -756,6 +756,22 @@ class TagService {
     const url = await uploadFileToS3(req.file);
     return url;
   }
+
+  static async updateQuestionIcon(req) {
+    const { questionId, url } = req.query;
+    if (!req.file) {
+      throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
+    }
+    await deleteFromS3(url);
+    const updatedUrl = await uploadFileToS3(req.file);
+    await TagDal.updateById(questionId, [
+      {
+        column: 'icon',
+        value: updatedUrl,
+      },
+    ]);
+    return updatedUrl;
+  }
 }
 
 module.exports = { TagService };

@@ -311,6 +311,18 @@ class TagController {
       return next(error);
     }
   }
+
+  static async updateQuestionIcon(req, res, next) {
+    try {
+      const result = await TagService.uploadQuestionIcon(req);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { TagController };

@@ -168,4 +168,11 @@ tagRouter.post(
   TagController.uploadQuestionIcon,
 );
 
+tagRouter.post(
+  '/admin/updateQuestionIcon',
+  authMiddleware([CONSTANTS.ADMIN]),
+  uploads.single('file'),
+  TagController.uploadQuestionIcon,
+);
+
 module.exports = tagRouter;
