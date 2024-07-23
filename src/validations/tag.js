@@ -208,3 +208,67 @@ module.exports.createQuestion = Joi.object({
   correctOptions: Joi.array().items(Joi.string()).min(1).required(),
   otherOptions: Joi.array().items(Joi.string()).min(1).required(),
 });
+
+module.exports.updateQuestion = Joi.object({
+  questionId: Joi.number().required(),
+  hint: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .max(5000)
+    .required()
+    .allow(null),
+  rational: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .max(5000)
+    .required()
+    .allow(null),
+  title: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .max(5000)
+    .required()
+    .allow(null),
+  correctOptions: Joi.array()
+    .items(
+      Joi.object({
+        id: Joi.number().allow(null),
+        title: safeString.string().htmlStrip().withoutEquals().required(),
+      }),
+    )
+    .required()
+    .allow(null),
+  otherOptions: Joi.array()
+    .items(
+      Joi.object({
+        id: Joi.number().allow(null),
+        title: safeString.string().htmlStrip().withoutEquals().required(),
+      }),
+    )
+    .required()
+    .allow(null),
+  status: Joi.string().valid('active', 'inactive').required().allow(null),
+  format: Joi.string().valid('M.C.Q').required(),
+  domain: Joi.object({
+    updatedDomainId: Joi.number().required(),
+    existingDomainQuestionCount: Joi.number().required(),
+    categoryId: Joi.number().required(),
+    categoryQuestionCount: Joi.number().required(),
+  })
+    .required()
+    .allow(null),
+  category: Joi.object({
+    updatedCategoryId: Joi.number().required(),
+    existingCategoryQuestionCount: Joi.number().required(),
+    topicId: Joi.number().required(),
+    topicQuestionCount: Joi.number().required(),
+  })
+    .required()
+    .allow(null),
+});

@@ -323,6 +323,21 @@ class TagController {
       return next(error);
     }
   }
+
+  static async updateQuestion(req, res, next) {
+    try {
+      const result = await TagService.updateQuestion(
+        req.body,
+        req.headers.loggedUser,
+      );
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { TagController };

@@ -212,13 +212,13 @@ class TagService {
   static async listConsoleDomains(params) {
     params.type = CONSTANTS.DOMAIN;
     const query = TagDal.generateListConsoleTagsQuery(params);
-    let result = await TagDal.fetchByQuery(query);
+    const result = await TagDal.fetchByQuery(query);
     result.rows = await Promise.all(
       result.rows.map(async (tag) => {
         if (tag.type === CONSTANTS.DOMAIN) {
           if (tag.icon) {
             const res = tag.icon?.split('_9e550abf5adb_');
-            tag.file_name = res[1];
+            tag.file_name = res[1]; // eslint-disable-line prefer-destructuring
           } else {
             tag.file_name = null;
           }
@@ -240,7 +240,7 @@ class TagService {
     const result = await TagDal.getDomainById(params.id);
     if (result) {
       const res = result.icon?.split('_9e550abf5adb_');
-      result.file_name = res[1];
+      result.file_name = res[1]; // eslint-disable-line prefer-destructuring
     }
     return result;
   }
@@ -771,6 +771,135 @@ class TagService {
       },
     ]);
     return updatedUrl;
+  }
+
+  static async updateQuestion(params, loggedUser) {
+    await TagService.validateQuestionExistance(params);
+    const tagUpdates = [];
+    const metaDataUpdates = [];
+    TagService.updateQuestionTagAndMetaData(
+      params,
+      loggedUser,
+      tagUpdates,
+      metaDataUpdates,
+    );
+    if (tagUpdates.length > 0) {
+      await TagDal.updateById(params.questionId, tagUpdates);
+    }
+    if (metaDataUpdates.length > 0) {
+      await QuestionMetaDataDal.updateByQuestionId(
+        params.questionId,
+        metaDataUpdates,
+      );
+    }
+    await TagService.updateOtherOptions(params);
+
+    await TagService.updateCorrectOptions(params);
+    return true;
+  }
+
+  static updateQuestionTagAndMetaData(
+    params,
+    loggedUser,
+    tagUpdates,
+    metaDataUpdates,
+  ) {
+    if (params.hint !== undefined && params.hint !== null) {
+      metaDataUpdates.push({
+        column: 'hint',
+        value: params.hint,
+      });
+    }
+    if (params.rational !== undefined && params.rational !== null) {
+      metaDataUpdates.push({
+        column: 'rational',
+        value: params.rational,
+      });
+    }
+    if (params.title !== undefined && params.title !== null) {
+      tagUpdates.push({
+        column: 'title',
+        value: params.title,
+      });
+      metaDataUpdates.push({
+        column: 'statement',
+        value: params.title,
+      });
+    }
+    if (params.status !== undefined && params.status !== null) {
+      tagUpdates.push({
+        column: 'status',
+        value: params.status,
+      });
+      metaDataUpdates.push({
+        column: 'status',
+        value: params.status,
+      });
+    }
+    tagUpdates.push({
+      column: 'updated_by',
+      value: loggedUser.id,
+    });
+    return { tagUpdates, metaDataUpdates };
+  }
+
+  static async updateCorrectOptions(params) {
+    if (params.correctOptions !== undefined && params.correctOptions !== null) {
+      const correctOptionsPromises = params.correctOptions.map((option) =>
+        option.id !== null
+          ? QuestionOptionDal.updateById(option.id, [
+              {
+                column: 'option',
+                value: option.title,
+              },
+            ])
+          : QuestionOptionDal.create({
+              question_id: params.questionId,
+              option: option.title,
+              question_type: params.format,
+            }).then((createdOption) => {
+              Promise.all([
+                OptionResponseSummaryDal.create({
+                  question_id: params.questionId,
+                  option_selected_count: 0,
+                  question_type: params.format,
+                  option_id: createdOption.id,
+                }),
+                QuestionAnswerDal.create({
+                  question_id: params.questionId,
+                  question_type: params.format,
+                  option_id: createdOption.id,
+                }),
+              ]);
+            }),
+      );
+      await Promise.all(correctOptionsPromises);
+    }
+  }
+
+  static async updateOtherOptions(params) {
+    if (params.otherOptions !== undefined && params.otherOptions !== null) {
+      const otherOptionsPromises = params.otherOptions.map((option) =>
+        option.id !== null
+          ? QuestionOptionDal.updateById(option.id, [
+              { column: 'option', value: option.title },
+            ])
+          : QuestionOptionDal.create({
+              question_id: params.questionId,
+              option: option.title,
+              question_type: params.format,
+            }).then((createdOption) =>
+              OptionResponseSummaryDal.create({
+                question_id: params.questionId,
+                option_selected_count: 0,
+                question_type: params.format,
+                option_id: createdOption.id,
+              }),
+            ),
+      );
+
+      await Promise.all(otherOptionsPromises);
+    }
   }
 }
 
