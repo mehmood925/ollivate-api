@@ -29,6 +29,7 @@ pipelines:
             - export JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET
             - export JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION
             - export REDIS_HOST=$REDIS_HOST_UAT
+            - echo $REDIS_HOST_UAT
             - npm install
             - apt-get update && apt-get install -y zip
             - npm run build
