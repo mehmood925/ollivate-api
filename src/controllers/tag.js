@@ -314,7 +314,7 @@ class TagController {
 
   static async updateQuestionIcon(req, res, next) {
     try {
-      const result = await TagService.uploadQuestionIcon(req);
+      const result = await TagService.updateQuestionIcon(req);
       return responseHandler({
         response: res,
         result,
