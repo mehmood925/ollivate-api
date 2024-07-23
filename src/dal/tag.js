@@ -435,6 +435,7 @@ class TagDal {
     SELECT 
         q.id AS question_id,
         q.title AS question_title,
+        q.parent_id AS lesson_id,
         q.format,
         q.status,
         q.icon,
@@ -544,6 +545,48 @@ class TagDal {
     const query = `
     UPDATE tag
     SET lesson_xp = lesson_xp + 20
+    WHERE id = $1 AND type = 'lesson';
+    `;
+    const result = await pool.query(query, [tagId]);
+    return result.rows;
+  }
+
+  static async decreaseQuestionCount(tagId) {
+    const query = `
+    WITH RECURSIVE hierarchy AS (
+      SELECT 
+        t.id, 
+        t.parent_id
+      FROM 
+        tag t
+      WHERE 
+        t.id = $1
+      UNION ALL
+      SELECT 
+        t.id, 
+        t.parent_id
+      FROM 
+        tag t
+      INNER JOIN 
+        hierarchy h 
+      ON 
+        t.id = h.parent_id
+    )
+    UPDATE tag t
+    SET total_no_of_questions = total_no_of_questions - 1
+    FROM hierarchy h
+    WHERE t.id = h.id
+    RETURNING t.*;
+  `;
+    const values = [tagId];
+    const result = await pool.query(query, values);
+    return result.rows;
+  }
+
+  static async decreaseLessonXP(tagId) {
+    const query = `
+    UPDATE tag
+    SET lesson_xp = lesson_xp - 20
     WHERE id = $1 AND type = 'lesson';
     `;
     const result = await pool.query(query, [tagId]);
