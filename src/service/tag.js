@@ -212,7 +212,7 @@ class TagService {
   static async listConsoleDomains(params) {
     params.type = CONSTANTS.DOMAIN;
     const query = TagDal.generateListConsoleTagsQuery(params);
-    let result = await TagDal.fetchByQuery(query);
+    const result = await TagDal.fetchByQuery(query);
     result.rows = await Promise.all(
       result.rows.map(async (tag) => {
         if (tag.type === CONSTANTS.DOMAIN) {
