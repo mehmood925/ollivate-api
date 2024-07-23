@@ -172,7 +172,7 @@ tagRouter.post(
   '/admin/updateQuestionIcon',
   authMiddleware([CONSTANTS.ADMIN]),
   uploads.single('file'),
-  TagController.uploadQuestionIcon,
+  TagController.updateQuestionIcon,
 );
 
 module.exports = tagRouter;
