@@ -148,4 +148,43 @@ tagRouter.get(
   TagController.getQuestionsFilterDropdownData,
 );
 
+tagRouter.get(
+  '/admin/getQuestionById',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.getQuestionById,
+);
+
+tagRouter.post(
+  '/admin/createQuestion',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(tagValidations.createQuestion),
+  TagController.createQuestion,
+);
+
+tagRouter.post(
+  '/admin/uploadQuestionIcon',
+  authMiddleware([CONSTANTS.ADMIN]),
+  uploads.single('file'),
+  TagController.uploadQuestionIcon,
+);
+
+tagRouter.post(
+  '/admin/updateQuestionIcon',
+  authMiddleware([CONSTANTS.ADMIN]),
+  uploads.single('file'),
+  TagController.updateQuestionIcon,
+);
+
+tagRouter.get(
+  '/admin/listDomains',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.listDomains,
+);
+
+tagRouter.get(
+  '/admin/listDataByParentAndType',
+  authMiddleware([CONSTANTS.ADMIN]),
+  TagController.listDataByParentAndType,
+);
+
 module.exports = tagRouter;

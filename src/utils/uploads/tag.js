@@ -1,4 +1,5 @@
 const fs = require('fs');
+const { CONSTANTS } = require('../../constant/constant');
 
 const readJSONFile = (filePath) => {
   try {
@@ -182,7 +183,7 @@ const seedTag = async (
       value,
       actualLevelIndex,
     ) {
-      const revisedLessonTitle = `Lesson ${Math.min(numLessons - levelIndex * 3, 3) + 1}`;
+      const revisedLessonTitle = CONSTANTS.REVISED_LESSON;
       const revisedLessonTagSearchIndex = `${value.tagSearchIndex}-level${actualLevelIndex}-lesson${Math.min(numLessons - levelIndex * 3, 3) + 1}`;
       return { revisedLessonTitle, revisedLessonTagSearchIndex };
     }

@@ -37,6 +37,9 @@ module.exports = {
     INACIVE: 'inactive',
     MCQ: 'M.C.Q',
     QUESTION: 'question',
+    LEVEL: 'level',
+    LESSON: 'lesson',
+    REVISED_LESSON: 'Revised Lesson',
     CRNA: 'crna',
   },
 };

@@ -370,7 +370,7 @@ class TagDal {
 
   static generateListQuestionsQuery(params) {
     const { page, limit, filters } = params;
-    const { name, status, createdBy, fromDate, toDate, topicId } = filters;
+    const { name, status, fromDate, toDate, topicId, type } = filters;
     const offset = (page - 1) * limit;
     let baseQuery = `
       SELECT 
@@ -381,11 +381,17 @@ class TagDal {
           q.created_at,
           q.status,
           t.id AS topic_id,
-          t.title AS topic_title
+          t.title AS topic_title,
+          u.first_name AS first_name,
+          u.last_name AS last_name,
+          u.email AS created_by_email,
+          u.id AS user_id
       FROM 
           tag q
       INNER JOIN 
           tag t ON q.question_topic_id = t.id
+      INNER JOIN
+          "user" u ON q.created_by = u.id    
     `;
     const whereClauses = ["q.type = 'question'"];
 
@@ -393,13 +399,13 @@ class TagDal {
       const nameList = name.map((n) => `'${n}'`).join(', ');
       whereClauses.push(`q.title IN (${nameList})`);
     }
-    if (Array.isArray(createdBy) && createdBy.length > 0) {
-      const createdByList = createdBy.join(', ');
-      whereClauses.push(`q.created_by IN (${createdByList})`);
-    }
     if (Array.isArray(status) && status.length > 0) {
       const statusList = status.map((n) => `'${n}'`).join(', ');
       whereClauses.push(`q.status IN (${statusList})`);
+    }
+    if (Array.isArray(type) && type.length > 0) {
+      const typeList = type.map((n) => `'${n}'`).join(', ');
+      whereClauses.push(`q.format IN (${typeList})`);
     }
     if (topicId && Array.isArray(topicId) && topicId.length > 0) {
       const topicIdList = topicId.join(', ');
@@ -422,6 +428,126 @@ class TagDal {
 
     const paginatedQuery = `${baseQuery} ORDER BY q.id LIMIT ${limit} OFFSET ${offset};`;
     return { paginatedQuery, countQuery };
+  }
+
+  static async getQuestionById(value) {
+    const query = `
+    SELECT 
+        q.id AS question_id,
+        q.title AS question_title,
+        q.format,
+        q.status,
+        q.icon,
+        qm.question_type,
+        qm.hint,
+        qm.question_version,
+        qm.question_code,
+        topic.id AS topic_id,
+        topic.title AS topic_name,
+        category.id AS category_id,
+        category.title AS category_name,
+        domain.id AS domain_id,
+        domain.title AS domain_name
+    FROM 
+        tag q
+    LEFT JOIN 
+        question_metadata qm ON q.id = qm.question_id
+    LEFT JOIN 
+        tag topic ON q.question_topic_id = topic.id
+    LEFT JOIN 
+        tag category ON topic.parent_id = category.id
+    LEFT JOIN 
+        tag domain ON category.parent_id = domain.id
+    WHERE 
+        q.id = $1 AND q.type = 'question';
+  `;
+
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getQuestionByName(name) {
+    const query = `SELECT * FROM "tag" WHERE "title" = $1 AND "type" = 'question'`;
+    const result = await pool.query(query, [name]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getLastLevelByTopicId(topicId) {
+    const query = ` 
+      SELECT 
+        id AS id,
+        title AS title
+      FROM 
+        tag
+      WHERE 
+        type = 'level' AND
+        parent_id = $1
+      ORDER BY 
+        title DESC
+      LIMIT 1;
+    `;
+
+    const result = await pool.query(query, [topicId]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getLessonByLevelId(levelId) {
+    const query = ` 
+    SELECT * FROM tag
+    WHERE 
+      type = 'lesson' AND
+      parent_id = $1 AND
+      lesson_version = 'new'
+    ORDER BY 
+        title DESC`;
+    const result = await pool.query(query, [levelId]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async updateQuestionCount(tagId) {
+    const query = `
+    WITH RECURSIVE hierarchy AS (
+      SELECT 
+        t.id, 
+        t.parent_id
+      FROM 
+        tag t
+      WHERE 
+        t.id = $1
+      UNION ALL
+      SELECT 
+        t.id, 
+        t.parent_id
+      FROM 
+        tag t
+      INNER JOIN 
+        hierarchy h 
+      ON 
+        t.id = h.parent_id
+    )
+    UPDATE tag t
+    SET total_no_of_questions = total_no_of_questions + 1
+    FROM hierarchy h
+    WHERE t.id = h.id
+    RETURNING t.*;
+  `;
+    const values = [tagId];
+    const result = await pool.query(query, values);
+    return result.rows;
+  }
+
+  static async updateLessonXP(tagId) {
+    const query = `
+    UPDATE tag
+    SET lesson_xp = lesson_xp + 20
+    WHERE id = $1 AND type = 'lesson';
+    `;
+    const result = await pool.query(query, [tagId]);
+    return result.rows;
   }
 }
 
