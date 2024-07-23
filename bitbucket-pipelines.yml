@@ -42,26 +42,6 @@ pipelines:
           oidc: true
           script:
             - apt-get update && apt-get install -y zip
-            - find / -name "00_application.config"
-            - sed -i "s|__DB_HOST__|${DB_HOST_UAT}|g" .ebextensions/00_application.config
-            - sed -i "s|__DB_NAME__|${DB_NAME_UAT}|g" .ebextensions/00_application.config
-            - sed -i "s|__DB_PASS__|${DB_PASS_UAT}|g" .ebextensions/00_application.config
-            - sed -i "s|__DB_USER__|${DB_USER_UAT}|g" .ebextensions/00_application.config
-            - sed -i "s|__SMTP_USERNAME__|${SMTP_USERNAME}|g" .ebextensions/00_application.config
-            - sed -i "s|__SMTP_PASSWORD__|${SMTP_PASSWORD}|g" .ebextensions/00_application.config
-            - sed -i "s|__SMTP_HOST__|${SMTP_HOST}|g" .ebextensions/00_application.config
-            - sed -i "s|__SENDER_EMAIL__|${SENDER_EMAIL}|g" .ebextensions/00_application.config
-            - sed -i "s|__SMTP_PORT__|${SMTP_PORT}|g" .ebextensions/00_application.config
-            - sed -i "s|__JWT_SECRET__|${JWT_SECRET}|g" .ebextensions/00_application.config
-            - sed -i "s|__JWT_EXPIRATION__|${JWT_EXPIRATION}|g" .ebextensions/00_application.config
-            - sed -i "s|__RESET_PASSWORD_TOKEN_SECRET_KEY__|${RESET_PASSWORD_TOKEN_SECRET_KEY}|g" .ebextensions/00_application.config
-            - sed -i "s|__RESET_PASSWORD_TOKEN_EXPIRY_MIN__|${RESET_PASSWORD_TOKEN_EXPIRY_MIN}|g" .ebextensions/00_application.config
-            - sed -i "s|__JWT_REFRESH_SECRET__|${JWT_REFRESH_SECRET}|g" .ebextensions/00_application.config
-            - sed -i "s|__JWT_REFRESH_EXPIRATION__|${JWT_REFRESH_EXPIRATION}|g" .ebextensions/00_application.config
-            - sed -i "s|__REDIS_HOST__|${REDIS_HOST_UAT}|g" .ebextensions/00_application.config
-            - sed -i "s|__REDIS_PORT__|${REDIS_PORT}|g" .ebextensions/00_application.config
-
-            - zip -r artifacts.zip * .ebextensions
             - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
               variables:
                 AWS_DEFAULT_REGION: 'us-east-2'
@@ -69,6 +49,8 @@ pipelines:
                 APPLICATION_NAME: 'ollivate'
                 ENVIRONMENT_NAME: 'Ollivate-uat'
                 ZIP_FILE: 'artifacts.zip'
+            - npm install 
+            - npm start
     main:
       - step:
           name: SonarQube analysis
