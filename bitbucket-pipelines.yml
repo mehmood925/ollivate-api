@@ -33,7 +33,7 @@ pipelines:
             - npm install
             - apt-get update && apt-get install -y zip
             - npm run build
-            - zip -r artifacts.zip migrations seeders src uploads .babelrc .ebextension bitbucket-pipelines.yml jest.config.js package.json .env
+            - zip -r artifacts.zip migrations seeders src uploads .babelrc .ebextensions bitbucket-pipelines.yml jest.config.js package.json .env
           artifacts:
             - artifacts.zip
              
