@@ -2444,6 +2444,82 @@
           }
         }
       }
+    },
+    "/api/v1/tag/admin/getQuestionById": {
+      "get": {
+        "operationId": "get-question-by-id",
+        "tags": ["Web Console - Question Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "question_id": 6,
+                  "question_title": "How much cardiac output does the vessel-rich group receive?",
+                  "format": "M.C.Q",
+                  "status": "active",
+                  "icon": null,
+                  "question_type": "M.C.Q",
+                  "hint": "The vessel-rich tissue group, which includes organs like the brain, heart, kidneys, and liver, comprises approximately 10% of the body weight and receives about 75% of the cardiac output. This high percentage of blood flow to these organs ensures they receive adequate oxygen and nutrients, reflecting their high metabolic activity and critical functions. Understanding this distribution is important in the context of anesthesia, as these tissues reach equilibrium with inhaled anesthetics more rapidly than less vascular tissues, affecting the onset and offset of anesthesia.",
+                  "question_version": "new",
+                  "question_code": null,
+                  "topic_id": 3,
+                  "topic_name": "Cardiovascular",
+                  "category_id": 2,
+                  "category_name": "Anatomy, Physiology and Pathophysiology",
+                  "domain_id": 1,
+                  "domain_name": "Basic Sciences",
+                  "options": [
+                    {
+                      "option_id": 1246,
+                      "option_title": "50%",
+                      "option_question_type": "M.C.Q"
+                    },
+                    {
+                      "option_id": 1247,
+                      "option_title": "90%",
+                      "option_question_type": "M.C.Q"
+                    },
+                    {
+                      "option_id": 1244,
+                      "option_title": "75%",
+                      "option_question_type": "M.C.Q"
+                    },
+                    {
+                      "option_id": 1241,
+                      "option_title": "25%",
+                      "option_question_type": "M.C.Q"
+                    }
+                  ],
+                  "answers": {
+                    "answer_id": 333,
+                    "answer_option_id": 1244,
+                    "answer_question_type": "M.C.Q"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

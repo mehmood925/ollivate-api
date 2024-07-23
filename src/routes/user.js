@@ -61,5 +61,10 @@ adminRouter.post(
   validationMiddleware(userValidations.login),
   UserController.login,
 );
+adminRouter.post(
+  '/admin/logout',
+  authMiddleware([CONSTANTS.ADMIN]),
+  UserController.logout,
+);
 
 module.exports = adminRouter;
