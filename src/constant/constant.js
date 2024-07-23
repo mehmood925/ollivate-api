@@ -36,6 +36,7 @@ module.exports = {
     ACTIVE: 'active',
     INACIVE: 'inactive',
     MCQ: 'M.C.Q',
-    QUESTION: 'question'
+    QUESTION: 'question',
+    CRNA: 'crna',
   },
 };

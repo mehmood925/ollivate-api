@@ -6,6 +6,7 @@ const userTagRouter = require('./userTag');
 const userResponseRouter = require('./userResponse');
 const leaderboardRouter = require('./leaderboard');
 const uploadHistoryRouter = require('./uploadHistory');
+const dashboardRouter = require('./dashboard');
 
 const router = express.Router();
 const setRouter = (app) => {
@@ -17,7 +18,8 @@ const setRouter = (app) => {
   router.use('/userResponse', userResponseRouter);
   router.use('/leaderboard', leaderboardRouter);
   router.use('/uploadHistory', uploadHistoryRouter);
-  router.use('/health', (req, res) => res.send('OK'))
+  router.use('/dashboard', dashboardRouter);
+  router.use('/health', (req, res) => res.send('OK'));
 };
 
 module.exports = { setRouter };
