@@ -39,6 +39,20 @@ class DashboardController {
       return next(error);
     }
   }
+
+  static async questionStatistics(req, res, next) {
+    try {
+      const result = await DashboardService.questionStatistics({
+        domainId: req.query.domainId,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { DashboardController };

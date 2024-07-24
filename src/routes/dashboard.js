@@ -21,4 +21,10 @@ router.get(
   DashboardController.questionStats,
 );
 
+router.get(
+  '/admin/questionStatistics',
+  authMiddleware([CONSTANTS.ADMIN]),
+  DashboardController.questionStatistics,
+);
+
 module.exports = router;
