@@ -167,6 +167,18 @@ class UserController {
       return next(error);
     }
   }
+
+  static async listFilterDropDownData(req, res, next) {
+    try {
+      const result = await UserService.listFilterDropDownData();
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserController };

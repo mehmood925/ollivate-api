@@ -523,5 +523,19 @@ class UserService {
     const response = await RedisCache.ping();
     return response;
   }
+
+  static async listFilterDropDownData() {
+    const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
+    const creationTimeRange = await UserDal.getFirstAndLastEntry();
+    const userType = [CONSTANTS.ADMIN, CONSTANTS.STUDENT];
+    const users = await UserDal.listUserNames();
+    return {
+      consoleManagementType: CONSTANTS.USER,
+      status,
+      creationTimeRange,
+      userType,
+      users,
+    };
+  }
 }
 module.exports = { UserService };
