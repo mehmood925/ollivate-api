@@ -424,11 +424,13 @@ class TagDal {
       whereClauses.push(`q.question_topic_id IN (${topicIdList})`);
     }
     if (fromDate && toDate) {
-      whereClauses.push(`q.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+      whereClauses.push(
+        `DATE(q.created_at) BETWEEN DATE('${fromDate}') AND DATE('${toDate}')`,
+      );
     } else if (fromDate) {
       whereClauses.push(`q.created_at >= '${fromDate}'`);
     } else if (toDate) {
-      whereClauses.push(`q.created_at <= '${toDate}'`);
+      whereClauses.push(`DATE(q.created_at) <= DATE('${toDate}')`);
     }
 
     let countQuery =
