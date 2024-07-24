@@ -187,4 +187,11 @@ tagRouter.get(
   TagController.listDataByParentAndType,
 );
 
+tagRouter.post(
+  '/admin/updateQuestion',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(tagValidations.updateQuestion),
+  TagController.updateQuestion,
+);
+
 module.exports = tagRouter;
