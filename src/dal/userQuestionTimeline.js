@@ -27,7 +27,7 @@ class UserQuestionTimelineDal {
     return result.rows;
   }
 
-  static async generateReportQuery(params) {
+  static async generateReportQueryWithDomainId(params) {
     const { startDate, endDate } = params.range;
     const { domainId } = params;
     const query = `
@@ -69,6 +69,20 @@ class UserQuestionTimelineDal {
           hierarchy
       )
       AND u.created_at BETWEEN '${startDate}' AND '${endDate}'
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  static async generateReportQueryWithoutDomainId(params) {
+    const { startDate, endDate } = params.range;
+    const query = `
+    SELECT 
+      question_id AS id, status
+    FROM 
+      user_question_timeline
+    WHERE 
+    created_at BETWEEN '${startDate}' AND '${endDate}'
     `;
     const result = await pool.query(query);
     return result.rows;

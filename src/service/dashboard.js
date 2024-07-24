@@ -1,7 +1,10 @@
 require('dotenv').config();
 const { CONSTANTS } = require('../constant/constant');
+const { TagDal } = require('../dal/tag');
 const { UserDal } = require('../dal/user');
 const { UserQuestionTimelineDal } = require('../dal/userQuestionTimeline');
+const ERROR_CODES = require('../constant/error-messages');
+const CustomError = require('../utils/error');
 
 class DashboardService {
   static async userCount() {
@@ -24,15 +27,32 @@ class DashboardService {
   static async questionStats(params) {
     const { domainId } = params;
     const monthlyRanges = this.getLastTwelveMonths();
-    const response = await Promise.all(
-      monthlyRanges.map(async (range) => {
-        const data = await UserQuestionTimelineDal.generateReportQuery({
-          domainId,
-          range,
-        });
-        return { month: range.month, ...this.processStatusData(data) };
-      }),
-    );
+    let response;
+    if (domainId) {
+      const domain = await TagDal.getByIndex('id', domainId);
+      if (domain.type !== CONSTANTS.DOMAIN)
+        throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+      response = await Promise.all(
+        monthlyRanges.map(async (range) => {
+          const data =
+            await UserQuestionTimelineDal.generateReportQueryWithDomainId({
+              domainId,
+              range,
+            });
+          return { month: range.month, ...this.processStatusData(data) };
+        }),
+      );
+    } else {
+      response = await Promise.all(
+        monthlyRanges.map(async (range) => {
+          const data =
+            await UserQuestionTimelineDal.generateReportQueryWithoutDomainId({
+              range,
+            });
+          return { month: range.month, ...this.processStatusData(data) };
+        }),
+      );
+    }
     return { response };
   }
 
