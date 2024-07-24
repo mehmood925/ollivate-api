@@ -14,9 +14,11 @@ console.log(`> Redis Host: ${redisHost}`);
 console.log('* Using only host and port to connect to redis...');
 const client = cacheClient.createClient({
   host: redisHost,
-  port: redisPort,
-  password: redisPassword,
+  port: redisPort
 });
+if(process.env.ENV === 'development') {
+  client['password'] = redisPassword
+}
 
 client.on('error', (err) => {
   console.log(`Redis Error : ${err}`);
