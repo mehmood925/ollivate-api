@@ -1,4 +1,4 @@
-image: maven:3.3.9
+image: node:18.19.0
 
 clone:
   depth: full
@@ -29,7 +29,6 @@ pipelines:
             - echo "JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET" >> .env
             - echo "JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION" >> .env
             - echo "REDIS_HOST=$REDIS_HOST_UAT" >> .env
-            - echo "REDIS_PORT=$REDIS_PORT" >> .env
             - cat .env
             - npm install
             - apt-get update && apt-get install -y zip
@@ -39,6 +38,7 @@ pipelines:
             - artifacts.zip
              
       - step:
+<<<<<<< HEAD
 <<<<<<< HEAD
           name: build
           script:
@@ -68,12 +68,17 @@ pipelines:
             - artifacts.zip
              
       - step:
+=======
+>>>>>>> 3468a1e (pipeline updated)
           name: Deploy to UAT
           image: node:latest
           oidc: true
           script:
             - apt-get update && apt-get install -y zip
+<<<<<<< HEAD
             - zip -r artifacts.zip * .ebextensions *
+=======
+>>>>>>> 3468a1e (pipeline updated)
             - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
               variables:
                 AWS_DEFAULT_REGION: 'us-east-2'
@@ -82,6 +87,7 @@ pipelines:
                 ENVIRONMENT_NAME: 'Ollivate-uat'
                 ZIP_FILE: 'artifacts.zip'
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
             - pwd
             - cd /var/app/current
@@ -89,6 +95,10 @@ pipelines:
 >>>>>>> 6f4864b (bitbucket-pipelines.yml edited online with Bitbucket)
             - npm install
             - npm run start
+=======
+            - npm install 
+            - nohup npm start &
+>>>>>>> 3468a1e (pipeline updated)
     main:
       - step:
           name: SonarQube analysis
@@ -103,10 +113,13 @@ pipelines:
       - step:
           name: Deploy to QA
           deployment: qa
+<<<<<<< HEAD
 =======
           name: Deploy to DEV
           deployment: development
 >>>>>>> efc72a7 (added redis port and merged qa to uat)
+=======
+>>>>>>> 3468a1e (pipeline updated)
           image: node:latest
           timeout: 2
           script:
@@ -139,6 +152,7 @@ pipelines:
                   export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
                   export AWS_REGION=$AWS_REGION
                   export AWS_S3_BUCKET_NAME=$AWS_S3_BUCKET_NAME
+<<<<<<< HEAD
 <<<<<<< HEAD
                   cd /home/ubuntu && ./ollivate-qa-be.sh
 =======
@@ -239,3 +253,7 @@ pipelines:
             - npm install 
             - nohup npm start &
 >>>>>>> efc72a7 (added redis port and merged qa to uat)
+=======
+                  cd /home/ubuntu && ./ollivate-qa-be.sh
+
+>>>>>>> 3468a1e (pipeline updated)
