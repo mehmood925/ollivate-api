@@ -6,7 +6,7 @@ const { responseHandler } = require('../utils/response');
 class TagController {
   static async listDomains(req, res, next) {
     try {
-      const result = await TagService.listDomains();
+      const result = await TagService.listDomains(req.headers.loggedUser);
       return responseHandler({
         response: res,
         result,
@@ -21,6 +21,7 @@ class TagController {
       const result = await TagService.listDataByParentAndType({
         parentId: req.query.parentId,
         type: req.query.type,
+        user: req.headers.loggedUser,
       });
       return responseHandler({
         response: res,
