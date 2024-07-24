@@ -157,7 +157,7 @@ module.exports.listConsoleQuestions = Joi.object({
           .htmlStrip()
           .withoutEquals()
           .trim()
-          .max(80)
+          .max(2500)
           .required(),
       )
       .allow(null)
