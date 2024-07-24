@@ -120,4 +120,7 @@ module.exports = {
   ERROR_CREATING_QUESTION: {
     message: 'Error in creating question. Please try again later.',
   },
+  LESSON_ID_REQUIRED: {
+    message: 'Lesson Id is required while updating topic.',
+  },
 };
