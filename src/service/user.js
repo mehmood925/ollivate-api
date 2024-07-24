@@ -537,5 +537,11 @@ class UserService {
       users,
     };
   }
+
+  static async listConsoleUsers(params) {
+    const query = UserDal.generateUserListingQuery(params);
+    const result = await UserDal.fetchByQuery(query);
+    return result;
+  }
 }
 module.exports = { UserService };
