@@ -102,42 +102,42 @@ pipelines:
                 SONAR_HOST_URL: ${SONAR_HOST_URL}
                 SONAR_TOKEN: ${SONAR_TOKEN}
 
-  qa:
+    qa:
       - step:
           name: Deploy to QA
           deployment: qa
           image: node:latest
           timeout: 2
           script:
-            - pipe: atlassian/ssh-run:0.2.8
-              variables:
-                SSH_USER: 'ubuntu'
-                SERVER: '$SERVER'
-                MODE: 'command'
-                SSH_KEY: $SSH_KEY
-                COMMAND: |
-                  export DB_HOST=$DB_HOST
-                  export DB_NAME=$DB_NAME
-                  export DB_USER=$DB_USER
-                  export DB_PASS=$DB_PASS
-                  export SMTP_USERNAME=$SMTP_USERNAME
-                  export SMTP_PASSWORD=$SMTP_PASSWORD
-                  export SMTP_HOST=$SMTP_HOST
-                  export SENDER_EMAIL=$SENDER_EMAIL
-                  export SMTP_PORT=$SMTP_PORT
-                  export JWT_SECRET=$JWT_SECRET
-                  export JWT_EXPIRATION=$JWT_EXPIRATION
-                  export RESET_PASSWORD_TOKEN_SECRET_KEY=$RESET_PASSWORD_TOKEN_SECRET_KEY
-                  export RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN
-                  export JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET
-                  export JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION
-                  export REDIS_USERNAME=$REDIS_USERNAME
-                  export REDIS_HOST=$REDIS_HOST
-                  export REDIS_PASSWORD=$REDIS_PASSWORD
-                  export AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
-                  export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
-                  export AWS_REGION=$AWS_REGION
-                  export AWS_S3_BUCKET_NAME=$AWS_S3_BUCKET_NAME
-                  export REGISTRATION_CODE=$REGISTRATION_CODE
-                  cd /home/ubuntu && ./ollivate-qa-be.sh
+              - pipe: atlassian/ssh-run:0.2.8
+                variables:
+                  SSH_USER: 'ubuntu'
+                  SERVER: '$SERVER'
+                  MODE: 'command'
+                  SSH_KEY: $SSH_KEY
+                  COMMAND: |
+                    export DB_HOST=$DB_HOST
+                    export DB_NAME=$DB_NAME
+                    export DB_USER=$DB_USER
+                    export DB_PASS=$DB_PASS
+                    export SMTP_USERNAME=$SMTP_USERNAME
+                    export SMTP_PASSWORD=$SMTP_PASSWORD
+                    export SMTP_HOST=$SMTP_HOST
+                    export SENDER_EMAIL=$SENDER_EMAIL
+                    export SMTP_PORT=$SMTP_PORT
+                    export JWT_SECRET=$JWT_SECRET
+                    export JWT_EXPIRATION=$JWT_EXPIRATION
+                    export RESET_PASSWORD_TOKEN_SECRET_KEY=$RESET_PASSWORD_TOKEN_SECRET_KEY
+                    export RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN
+                    export JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET
+                    export JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION
+                    export REDIS_USERNAME=$REDIS_USERNAME
+                    export REDIS_HOST=$REDIS_HOST
+                    export REDIS_PASSWORD=$REDIS_PASSWORD
+                    export AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
+                    export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
+                    export AWS_REGION=$AWS_REGION
+                    export AWS_S3_BUCKET_NAME=$AWS_S3_BUCKET_NAME
+                    export REGISTRATION_CODE=$REGISTRATION_CODE
+                    cd /home/ubuntu && ./ollivate-qa-be.sh
 
