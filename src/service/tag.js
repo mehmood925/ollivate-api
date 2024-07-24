@@ -335,7 +335,7 @@ class TagService {
     params.limit = 100;
     let domainsDropdown = null;
     let categoryDropdown = null;
-    const adminList = await UserDal.listAllAdmins(params);
+    const adminList = await UserDal.listAdmins(params);
     const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
     const creationTimeRange = await TagDal.getFirstAndLastEntry(params);
     const titles = await TagDal.getDropdownTitles(params);
@@ -496,16 +496,14 @@ class TagService {
 
   static async getQuestionsFilterDropdownData() {
     const params = {
-      page: 1,
-      limit: 100,
       type: CONSTANTS.QUESTION,
     };
     const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
     const questionTypes = [CONSTANTS.MCQ];
     const creationTimeRange = await TagDal.getFirstAndLastEntry(params);
-    const questions = await TagDal.getDropdownTitles(params);
+    const questions = await TagDal.getAllDropdownTitles(params);
     params.type = CONSTANTS.TOPIC;
-    const topics = await TagDal.getDropdownTitles(params);
+    const topics = await TagDal.getAllDropdownTitles(params);
     return {
       consoleManagementType: CONSTANTS.QUESTION,
       questions,

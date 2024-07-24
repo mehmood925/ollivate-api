@@ -352,6 +352,15 @@ class TagDal {
     return result.rows;
   }
 
+  static async getAllDropdownTitles(params) {
+    const { type } = params;
+    const query = `SELECT id, title
+      FROM "tag" WHERE type = '${type}'`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
+
   static async getCategoryById(value) {
     const query = `SELECT * FROM "tag" WHERE "id" = $1 AND "type" = 'category'`;
     const result = await pool.query(query, [value]);
