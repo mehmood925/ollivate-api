@@ -3,8 +3,13 @@ const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
 
 class TagDal {
-  static async getAllByIndex(index, value) {
-    const query = `SELECT * FROM "tag" WHERE "${index}" = $1`;
+  static async getAllByIndex(index, value, role) {
+    let query = `SELECT * FROM "tag" WHERE "${index}" = $1`;
+    if (role === CONSTANTS.USER) {
+      query += `
+          AND status = 'active'
+        `;
+    }
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return [];
     return result.rows;
@@ -17,14 +22,19 @@ class TagDal {
     return result.rows[0];
   }
 
-  static async getDataByParentAndType(parentId, type) {
-    const query = `
+  static async getDataByParentAndType(parentId, type, role) {
+    let query = `
         SELECT *
         FROM tag
         WHERE parent_id IS NOT NULL
         AND parent_id = $1
-        AND type = $2;
+        AND type = $2
       `;
+    if (role === CONSTANTS.USER) {
+      query += `
+          AND status = 'active'
+        `;
+    }
     const result = await pool.query(query, [parentId, type]);
     if (result.rows.length === 0) return [];
     return result.rows;
@@ -55,7 +65,7 @@ class TagDal {
       LEFT JOIN question_option qo ON q.id = qo.question_id
       LEFT JOIN question_answer qa ON q.id = qa.question_id AND qo.id = qa.option_id
     WHERE 
-      q.parent_id = $1
+      q.parent_id = $1 AND q.status = 'active'
     ORDER BY 
       q.id, qo.id, qa.id;
     `;
@@ -79,6 +89,8 @@ class TagDal {
         tag t
       LEFT JOIN
         user_tag ut ON t.id = ut.tag_id AND ut.tag_type = 'level' AND ut.parent_id = $1 AND ut.user_id = $2
+      INNER JOIN
+        tag parent ON t.parent_id = parent.id AND parent.status = 'active'
       WHERE
         t.parent_id = $1
         AND t.total_no_of_questions > 0

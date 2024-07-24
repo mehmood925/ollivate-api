@@ -13,14 +13,19 @@ const {
   QuestionResponseSummaryDal,
 } = require('../dal/questionResponseSummary');
 const { OptionResponseSummaryDal } = require('../dal/optionResponseSummary');
+const { param } = require('../routes/tag');
 
 class TagService {
-  static async listDomains() {
-    return TagDal.getAllByIndex('type', CONSTANTS.DOMAIN);
+  static async listDomains(loggedUser) {
+    return TagDal.getAllByIndex('type', CONSTANTS.DOMAIN, loggedUser.role);
   }
 
   static async listDataByParentAndType(params) {
-    return TagDal.getDataByParentAndType(params.parentId, params.type);
+    return TagDal.getDataByParentAndType(
+      params.parentId,
+      params.type,
+      params.user.role,
+    );
   }
 
   static async listQuestionsByLesson(params) {
@@ -828,6 +833,9 @@ class TagService {
   }
 
   static async updateQuestionTopic(params) {
+    if (params.lessonId === undefined || params.lessonId === null) {
+      throw new CustomError(ERROR_CODES.LESSON_ID_REQUIRED);
+    }
     if (params.updatedTopicId !== undefined && params.updatedTopicId !== null) {
       await TagDal.decreaseLessonXP(params.lessonId);
       await TagDal.decreaseQuestionCount(params.lessonId);
