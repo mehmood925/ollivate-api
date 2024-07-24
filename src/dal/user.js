@@ -225,7 +225,7 @@ class UserDal {
 
     let countQuery = 'SELECT COUNT(*) AS total_row_count FROM "user" u';
     if (whereClauses.length > 0) {
-      const whereClause = ' WHERE ' + whereClauses.join(' AND ');
+      const whereClause = ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
       baseQuery += whereClause;
       countQuery += whereClause;
     }
