@@ -12,6 +12,7 @@ pipelines:
     development:
       - step:
           name: Deploy to DEV
+          deployment: development
           image: node:latest
           timeout: 2
           script:
