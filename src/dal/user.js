@@ -218,7 +218,7 @@ class UserDal {
         `DATE(u.created_at) BETWEEN DATE('${fromDate}') AND DATE('${toDate}')`,
       );
     } else if (fromDate) {
-      whereClauses.push(`u.created_at >= '${fromDate}'`);
+      whereClauses.push(`DATE(u.created_at) >= DATE('${fromDate}')`);
     } else if (toDate) {
       whereClauses.push(`DATE(u.created_at) <= DATE('${toDate}')`);
     }

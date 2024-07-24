@@ -428,7 +428,7 @@ class TagDal {
         `DATE(q.created_at) BETWEEN DATE('${fromDate}') AND DATE('${toDate}')`,
       );
     } else if (fromDate) {
-      whereClauses.push(`q.created_at >= '${fromDate}'`);
+      whereClauses.push(`DATE(q.created_at) >= DATE('${fromDate}')`);
     } else if (toDate) {
       whereClauses.push(`DATE(q.created_at) <= DATE('${toDate}')`);
     }
