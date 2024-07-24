@@ -441,6 +441,7 @@ class TagDal {
         q.icon,
         qm.question_type,
         qm.hint,
+        qm.rational,
         qm.question_version,
         qm.question_code,
         topic.id AS topic_id,
