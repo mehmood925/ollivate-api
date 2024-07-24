@@ -144,5 +144,26 @@ class UserDal {
     if (result.rows.length === 0) return null;
     return result.rows[0].count * 1;
   }
+
+  static async getFirstAndLastEntry() {
+    const query = `SELECT 
+      MIN(created_at) AS earliest_created_at, 
+      MAX(created_at) AS latest_created_at
+      FROM "user"`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async listUserNames() {
+    const query = `SELECT
+      id, CONCAT(first_name, ' ', last_name) AS name
+      FROM
+        "user";
+      `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
 }
 module.exports = { UserDal };

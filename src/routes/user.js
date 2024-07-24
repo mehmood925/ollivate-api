@@ -66,5 +66,10 @@ adminRouter.post(
   authMiddleware([CONSTANTS.ADMIN]),
   UserController.logout,
 );
+adminRouter.get(
+  '/admin/listFilterDropDownData',
+  authMiddleware([CONSTANTS.ADMIN]),
+  UserController.listFilterDropDownData,
+);
 
 module.exports = adminRouter;
