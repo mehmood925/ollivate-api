@@ -114,7 +114,7 @@ pipelines:
                 MODE: 'command'
                 SSH_KEY: $SSH_KEY
                 COMMAND: |
-                                    # Export variables from Bitbucket settings (repository variables or deployment variables)
+                  # Export variables from Bitbucket settings (repository variables or deployment variables)
                   export DB_HOST=$DB_HOST
                   export DB_NAME=$DB_NAME
                   export DB_USER=$DB_USER
