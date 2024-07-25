@@ -19,6 +19,7 @@ const setRouter = (app) => {
   router.use('/leaderboard', leaderboardRouter);
   router.use('/uploadHistory', uploadHistoryRouter);
   router.use('/dashboard', dashboardRouter);
+  router.use('/health', (req, res) => res.send('OK'));
   app.use('/', (req, res) => res.send('OK'));
 };
 
