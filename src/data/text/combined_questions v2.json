@@ -22653,20 +22653,6 @@
         "images": []
     },
     {
-        "question_id": "I.D.2._Physics_003",
-        "question": "According to Laplace's law, the pressure (P) required to keep a sphere (such as an alveolus) inflated is given by:\n\nP=2T/r\n\nwhere:\n- P is the pressure required to keep the alveolus open,\n- T is the surface tension,\n- r is the radius of the alveolus.",
-        "correct_answer_explanation": "Laplace's law illustrates that the pressure needed to keep an alveolus open is directly proportional to the surface tension and inversely proportional to the radius of the alveolus. In smaller alveoli, the same surface tension results in higher pressure, which can lead to instability. This is why pulmonary surfactant, which reduces surface tension, is critical for maintaining alveolar stability and preventing collapse, especially in smaller alveoli.\n\n---",
-        "correct_answers": [],
-        "wrong_answers": [],
-        "assigned_topics": [
-            "I.D.2. Physics"
-        ],
-        "topic_ids": [
-            "I.D.2"
-        ],
-        "images": []
-    },
-    {
         "question_id": "I.D.2._Physics_004",
         "question": "Which factor has the greatest impact on flow through a tube?",
         "correct_answer_explanation": "Altering the radius of a tube exhibits the greatest impact on flow. According to Poiseuille's law, flow through a tube is proportional to the fourth power of the radius (r). This means that even small changes in the radius of the tube can lead to significant changes in flow. For example, doubling the radius of the tube increases the flow by 16 times (2^4). This principle is critical in understanding the effects of airway constriction in respiratory physiology and other applications involving fluid dynamics.\n\n---",
@@ -32786,34 +32772,6 @@
         "topic_ids": [
             "I.B.2",
             "I.A.1"
-        ],
-        "images": []
-    },
-    {
-        "question_id": "I.B.2._Resp_Patho_007",
-        "question": "What are the clinical presentations of impairments to gas diffusion in the lungs? (select 2)\n\n1. Hypoxemia  \n2. Increased A-a gradient  \n3. Hypercalcemia  \n4. Respiratory alkalosis",
-        "correct_answer_explanation": "Impairments to gas diffusion in the lungs can lead to hypoxemia, which is characterized by low oxygen levels in the blood. Additionally, there is an increased A-a gradient, which represents the difference in oxygen partial pressure between the alveoli and arterial blood. These clinical presentations are indicative of gas exchange abnormalities and may occur in conditions such as pulmonary fibrosis, interstitial lung diseases, or diffusion impairment due to other factors. Monitoring the A-a gradient can help in the assessment of gas diffusion impairments and guide clinical management.\n\n---",
-        "correct_answers": [],
-        "wrong_answers": [],
-        "assigned_topics": [
-            "I.B.2. Resp Patho"
-        ],
-        "topic_ids": [
-            "I.B.2"
-        ],
-        "images": []
-    },
-    {
-        "question_id": "I.B.2._Resp_Patho_008",
-        "question": "How do patients with hypoxemia due to hypoventilation or low FiO2 respond to supplemental oxygen?\n\n1. Extremely responsive to supplemental oxygen  \n2. Modest improvement in oxygenation  \n3. Limited response to supplemental oxygen  \n4. No improvement in oxygenation",
-        "correct_answer_explanation": "Patients who are hypoxemic due to hypoventilation or a low fraction of inspired oxygen (FiO2) are typically extremely responsive to supplemental oxygen. Administering oxygen to these patients can rapidly improve their oxygenation levels, helping to alleviate hypoxemia. This response is often observed in clinical settings to manage hypoxemia caused by various factors, including respiratory depression, inadequate ventilation, or low oxygen concentration in the inhaled air.\n\n---",
-        "correct_answers": [],
-        "wrong_answers": [],
-        "assigned_topics": [
-            "I.B.2. Resp Patho"
-        ],
-        "topic_ids": [
-            "I.B.2"
         ],
         "images": []
     },

@@ -335,7 +335,7 @@ class TagService {
     params.limit = 100;
     let domainsDropdown = null;
     let categoryDropdown = null;
-    const adminList = await UserDal.listAdmins(params);
+    const adminList = await UserDal.listAllAdmins(params);
     const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
     const creationTimeRange = await TagDal.getFirstAndLastEntry(params);
     const titles = await TagDal.getDropdownTitles(params);
