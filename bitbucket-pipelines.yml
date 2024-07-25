@@ -29,7 +29,7 @@ pipelines:
             - echo "JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET" >> .env
             - echo "JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION" >> .env
             - echo "REDIS_HOST=$REDIS_HOST_UAT" >> .env
-            #- echo "REDIS_PORT=$REDIS_PORT" >> .env
+            - echo "REDIS_PORT=$REDIS_PORT" >> .env
             - cat .env
             - npm install
             - apt-get update && apt-get install -y zip
