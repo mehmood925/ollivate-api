@@ -788,11 +788,13 @@ class TagService {
 
   static async updateQuestionIcon(req) {
     const { questionId, url } = req.query;
-    if (!req.file) {
-      throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
+    let updatedUrl = '';
+    if (url) {
+      await deleteFromS3(url);
     }
-    await deleteFromS3(url);
-    const updatedUrl = await uploadFileToS3(req.file);
+    if (req.file) {
+      updatedUrl = await uploadFileToS3(req.file);
+    }
     await TagDal.updateById(questionId, [
       {
         column: 'icon',
