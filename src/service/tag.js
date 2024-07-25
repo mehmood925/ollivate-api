@@ -832,10 +832,10 @@ class TagService {
   }
 
   static async updateQuestionTopic(params) {
-    if (params.lessonId === undefined || params.lessonId === null) {
-      throw new CustomError(ERROR_CODES.LESSON_ID_REQUIRED);
-    }
     if (params.updatedTopicId !== undefined && params.updatedTopicId !== null) {
+      if (params.lessonId === undefined || params.lessonId === null) {
+        throw new CustomError(ERROR_CODES.LESSON_ID_REQUIRED);
+      }
       await TagDal.decreaseLessonXP(params.lessonId);
       await TagDal.decreaseQuestionCount(params.lessonId);
       const lastLevel = await TagDal.getLastLevelByTopicId(
