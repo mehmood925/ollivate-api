@@ -2522,6 +2522,105 @@
           }
         }
       }
+    },
+    "/api/v1/tag/admin/createQuestion": {
+      "post": {
+        "operationId": "create-question",
+        "tags": ["Web Console - Question Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "categoryId": {
+                  "type": "integer",
+                  "example": 2
+                },
+                "correctOptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": ["Correct Op1"]
+                },
+                "format": {
+                  "type": "string",
+                  "example": "M.C.Q"
+                },
+                "hint": {
+                  "type": "string",
+                  "example": "Hint here"
+                },
+                "rational": {
+                  "type": "string",
+                  "example": "Rational here"
+                },
+                "otherOptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": ["Other op2"]
+                },
+                "title": {
+                  "type": "string",
+                  "example": "Custom Question"
+                },
+                "topicId": {
+                  "type": "integer",
+                  "example": 3
+                },
+                "url": {
+                  "type": "string",
+                  "nullable": true,
+                  "example": null
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": 2141,
+                  "title": "Custom Question",
+                  "tag_search_index": "Custom Question",
+                  "type": "question",
+                  "parent_id": 2121,
+                  "total_no_of_questions": 0,
+                  "format": "M.C.Q",
+                  "status": "active",
+                  "icon": null,
+                  "created_by": 1,
+                  "updated_by": null,
+                  "created_at": "2024-07-25T11:30:04.268Z",
+                  "updated_at": "2024-07-25T11:30:04.268Z",
+                  "question_version": "new",
+                  "question_code": null,
+                  "lesson_version": null,
+                  "lesson_xp": null,
+                  "question_topic_id": 3
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
