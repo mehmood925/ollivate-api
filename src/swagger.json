@@ -2477,6 +2477,8 @@
                   "format": "M.C.Q",
                   "status": "active",
                   "icon": null,
+                  "lesson_id": 2134,
+                  "rational": "updated rational",
                   "question_type": "M.C.Q",
                   "hint": "The vessel-rich tissue group, which includes organs like the brain, heart, kidneys, and liver, comprises approximately 10% of the body weight and receives about 75% of the cardiac output. This high percentage of blood flow to these organs ensures they receive adequate oxygen and nutrients, reflecting their high metabolic activity and critical functions. Understanding this distribution is important in the context of anesthesia, as these tissues reach equilibrium with inhaled anesthetics more rapidly than less vascular tissues, affecting the onset and offset of anesthesia.",
                   "question_version": "new",
