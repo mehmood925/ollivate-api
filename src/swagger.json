@@ -2702,6 +2702,136 @@
           }
         }
       }
+    },
+    "/api/v1/tag/admin/updateQuestion": {
+      "post": {
+        "operationId": "update-question",
+        "tags": ["Web Console - Question Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": ["questionId", "format"],
+              "properties": {
+                "questionId": {
+                  "type": "integer",
+                  "example": 1356
+                },
+                "hint": {
+                  "type": "string",
+                  "nullable": true,
+                  "example": null
+                },
+                "rational": {
+                  "type": "string",
+                  "nullable": true,
+                  "example": null
+                },
+                "title": {
+                  "type": "string",
+                  "nullable": true,
+                  "example": null
+                },
+                "format": {
+                  "type": "string",
+                  "example": "M.C.Q"
+                },
+                "correctOptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 1
+                      },
+                      "title": {
+                        "type": "string",
+                        "example": "updated op"
+                      }
+                    },
+                    "required": ["title"]
+                  },
+                  "example": [
+                    {
+                      "id": 1,
+                      "title": "updated op"
+                    },
+                    {
+                      "title": "new op"
+                    }
+                  ]
+                },
+                "otherOptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 1
+                      },
+                      "title": {
+                        "type": "string",
+                        "example": "updated other op"
+                      }
+                    },
+                    "required": ["title"]
+                  },
+                  "example": [
+                    {
+                      "id": 1,
+                      "title": "updated other op"
+                    },
+                    {
+                      "title": "new other op"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "nullable": true,
+                  "example": "inactive"
+                },
+                "updatedTopicId": {
+                  "type": "integer",
+                  "nullable": true,
+                  "example": 1720
+                },
+                "lessonId": {
+                  "type": "integer",
+                  "nullable": true,
+                  "example": 1355
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": true
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
