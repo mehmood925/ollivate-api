@@ -13,11 +13,11 @@ console.log(`> Redis Host: ${redisHost}`);
 
 console.log('* Using only host and port to connect to redis...');
 const clientOptions = {
-  host: redisHost
+  host: redisHost,
+  port: redisPort
 };
 
 if (process.env.ENV === 'development') {
-  clientOptions.port = redisPort;
   clientOptions.password = redisPassword;
 }
 
