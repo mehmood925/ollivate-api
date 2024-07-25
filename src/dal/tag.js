@@ -352,6 +352,15 @@ class TagDal {
     return result.rows;
   }
 
+  static async getAllDropdownTitles(params) {
+    const { type } = params;
+    const query = `SELECT id, title
+      FROM "tag" WHERE type = '${type}'`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
+
   static async getCategoryById(value) {
     const query = `SELECT * FROM "tag" WHERE "id" = $1 AND "type" = 'category'`;
     const result = await pool.query(query, [value]);
@@ -424,11 +433,13 @@ class TagDal {
       whereClauses.push(`q.question_topic_id IN (${topicIdList})`);
     }
     if (fromDate && toDate) {
-      whereClauses.push(`q.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+      whereClauses.push(
+        `DATE(q.created_at) BETWEEN DATE('${fromDate}') AND DATE('${toDate}')`,
+      );
     } else if (fromDate) {
-      whereClauses.push(`q.created_at >= '${fromDate}'`);
+      whereClauses.push(`DATE(q.created_at) >= DATE('${fromDate}')`);
     } else if (toDate) {
-      whereClauses.push(`q.created_at <= '${toDate}'`);
+      whereClauses.push(`DATE(q.created_at) <= DATE('${toDate}')`);
     }
 
     let countQuery =

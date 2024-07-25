@@ -142,3 +142,32 @@ module.exports.listAllAdmins = Joi.object({
   page: Joi.number().min(1).max(10000).required(),
   limit: Joi.number().min(1).max(10000).required(),
 });
+
+module.exports.listConsoleUsers = Joi.object({
+  page: Joi.number().min(1).max(1000).required(),
+  limit: Joi.number().min(1).max(1000).required(),
+  filters: Joi.object({
+    name: Joi.array()
+      .items(
+        safeString
+          .string()
+          .htmlStrip()
+          .withoutEquals()
+          .trim()
+          .max(80)
+          .required(),
+      )
+      .allow(null)
+      .required(),
+    isActive: Joi.array()
+      .items(Joi.string().valid(true, false).required())
+      .allow(null)
+      .required(),
+    role: Joi.array()
+      .items(Joi.string().valid('user', 'admin').required())
+      .allow(null)
+      .required(),
+    fromDate: Joi.date().iso().allow(null).required(),
+    toDate: Joi.date().iso().allow(null).required(),
+  }).required(),
+});

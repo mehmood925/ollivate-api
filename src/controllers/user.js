@@ -179,6 +179,18 @@ class UserController {
       return next(error);
     }
   }
+
+  static async listConsoleUsers(req, res, next) {
+    try {
+      const result = await UserService.listConsoleUsers(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserController };
