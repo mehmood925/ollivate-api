@@ -2621,6 +2621,87 @@
           }
         }
       }
+    },
+    "/api/v1/tag/admin/uploadQuestionIcon": {
+      "post": {
+        "operationId": "upload-question-icon",
+        "tags": ["Web Console - Question Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "file",
+            "in": "formData",
+            "description": "File upload",
+            "type": "file",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "url": "url string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/updateQuestionIcon": {
+      "post": {
+        "operationId": "update-question-icon",
+        "tags": ["Web Console - Question Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "file",
+            "in": "formData",
+            "description": "File upload",
+            "type": "file"
+          },
+          {
+            "name": "url",
+            "in": "query"
+          },
+          {
+            "name": "questionId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "url": "url string"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
