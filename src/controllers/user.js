@@ -26,6 +26,18 @@ class UserController {
     }
   }
 
+  static async adminLogin(req, res, next) {
+    try {
+      const result = await UserService.adminLogin(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   static async verifyEmail(req, res, next) {
     try {
       const result = await UserService.verifyEmail({
@@ -183,6 +195,21 @@ class UserController {
   static async listConsoleUsers(req, res, next) {
     try {
       const result = await UserService.listConsoleUsers(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async updateUser(req, res, next) {
+    try {
+      const result = await UserService.updateUser(
+        req.body,
+        req.headers.loggedUser,
+      );
       return responseHandler({
         response: res,
         result,

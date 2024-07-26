@@ -59,7 +59,7 @@ adminRouter.get('/redis', UserController.redis);
 adminRouter.post(
   '/admin/login',
   validationMiddleware(userValidations.login),
-  UserController.login,
+  UserController.adminLogin,
 );
 adminRouter.post(
   '/admin/logout',
@@ -76,6 +76,13 @@ adminRouter.post(
   authMiddleware([CONSTANTS.ADMIN]),
   validationMiddleware(userValidations.listConsoleUsers),
   UserController.listConsoleUsers,
+);
+
+adminRouter.post(
+  '/admin/updateUser',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(userValidations.updateUser),
+  UserController.updateUser,
 );
 
 module.exports = adminRouter;

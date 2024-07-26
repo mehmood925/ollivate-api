@@ -171,3 +171,36 @@ module.exports.listConsoleUsers = Joi.object({
     toDate: Joi.date().iso().allow(null).required(),
   }).required(),
 });
+
+module.exports.updateUser = Joi.object({
+  displayName: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .allow(null)
+    .required(),
+  userId: Joi.number().min(1).max(100000).required(),
+  isActive: Joi.string().valid(true, false).allow(null).required(),
+  role: Joi.string().valid('user', 'admin').allow(null).required(),
+  firstName: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .allow(null)
+    .required(),
+  lastName: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .allow(null)
+    .required(),
+});
