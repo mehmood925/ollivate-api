@@ -90,7 +90,8 @@ module.exports = {
   },
   ACCOUNT_DEACTIVATED: {
     code: 401,
-    message: 'Account is deactivated!',
+    message:
+      'Your account has been deactivated. If you believe this is a mistake, please contact our support team for assistance.',
   },
   ERROR_IN_UPLOADING_DATA: {
     message: 'Error in uploading file',
