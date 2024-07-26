@@ -616,6 +616,13 @@ class TagDal {
     const result = await pool.query(query, [tagId]);
     return result.rows;
   }
+
+  static async getNameById(id) {
+    let query = `SELECT title FROM "tag" WHERE id = ${id}`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].title;
+  }
 }
 
 module.exports = { TagDal };

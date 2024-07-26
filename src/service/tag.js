@@ -324,6 +324,7 @@ class TagService {
         if (tag.updated_by) {
           tag.updated_by = await UserDal.getNameById(tag.updated_by);
         }
+        tag.parent = await TagDal.getNameById(tag.parent_id);
         return tag;
       }),
     );
@@ -443,6 +444,7 @@ class TagService {
         if (tag.updated_by) {
           tag.updated_by = await UserDal.getNameById(tag.updated_by);
         }
+        tag.parent = await TagDal.getNameById(tag.parent_id);
         return tag;
       }),
     );
