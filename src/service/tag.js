@@ -453,7 +453,8 @@ class TagService {
 
   static async getTopicById(params) {
     const result = await TagDal.getTopicById(params.id);
-    return result;
+    const topicAncestors = await TagDal.getTopicAncestors(result.parent_id);
+    return { ...result, ...topicAncestors };
   }
 
   static async updateTopic(params) {
