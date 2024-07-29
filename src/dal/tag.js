@@ -623,6 +623,26 @@ class TagDal {
     if (result.rows.length === 0) return null;
     return result.rows[0].title;
   }
+
+  static async getTopicAncestors(categoryId) {
+    const query = `
+      SELECT
+        c.id AS category_id,
+        c.title AS category_title,
+        d.id AS domain_id,
+        d.title AS domain_title
+      FROM
+        "tag" c
+      LEFT JOIN
+        "tag" d ON c.parent_id = d.id AND d.type = 'domain'
+      WHERE
+        c.id = $1 AND c.type = 'category';
+      ;
+    `;
+    const result = await pool.query(query, [categoryId]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { TagDal };
