@@ -417,8 +417,8 @@ class TagDal {
     const whereClauses = ["q.type = 'question'"];
 
     if (Array.isArray(name) && name.length > 0) {
-      const nameList = name.map((n) => `'${n}'`).join(', ');
-      whereClauses.push(`q.title IN (${nameList})`);
+      const nameConditions = name.map((n) => `q.title ILIKE '%${n}%'`);
+      whereClauses.push(`(${nameConditions.join(' OR ')})`);
     }
     if (Array.isArray(status) && status.length > 0) {
       const statusList = status.map((n) => `'${n}'`).join(', ');
