@@ -19,10 +19,10 @@ try {
       database: process.env.DB_NAME,
       user: process.env.DB_USER,
       password: process.env.DB_PASS,
-      port: 5432,
+      port: 5433,
     });
     const createdAt = new Date();
-    await seedAdmin(client);
+    // await seedAdmin(client);
     await seedTag(client, createdAt);
     await seedQuestionsMetaDataAndAnswerAndOption(client, createdAt);
     await seedOptionAndQuestionResponseSummary(client, createdAt);
