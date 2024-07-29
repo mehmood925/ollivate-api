@@ -45,6 +45,7 @@ const insertTag = async (
       lessonVersion,
       createdAt,
       questionTopicId,
+      questionCode
     ],
   );
   return res.rows[0].id;

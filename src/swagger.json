@@ -2838,6 +2838,182 @@
           }
         }
       }
+    },
+    "/api/v1/user/admin/listFilterDropDownData": {
+      "get": {
+        "operationId": "Get-user-dropdown-filters",
+        "tags": ["Web Console"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "consoleManagementType": "user",
+                  "status": ["active", "inactive"],
+                  "creationTimeRange": {
+                    "earliest_created_at": "2024-07-22T08:24:59.087Z",
+                    "latest_created_at": "2024-07-25T09:34:57.069Z"
+                  },
+                  "userType": ["admin", "student"],
+                  "users": [
+                    {
+                      "id": 1,
+                      "name": "John Dave"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/admin/listConsoleUsers": {
+      "post": {
+        "operationId": "Get-user-dropdown-filters",
+        "tags": ["Web Console - User Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "example": 1,
+                  "required": true
+                },
+                "limit": {
+                  "example": 10,
+                  "required": true
+                },
+                "filters": {
+                  "example": {
+                    "name": ["John dave"],
+                    "isActive": [true, false],
+                    "fromDate": "2024-07-02T19:00:00.000Z",
+                    "toDate": "2024-07-02T19:00:00.000Z",
+                    "role": ["admin", "user"]
+                  },
+                  "required": true
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "row_count": 1,
+                  "total_row_count": 1,
+                  "rows": [
+                    {
+                      "id": 1,
+                      "name": "Marium Shahid",
+                      "email": "marium.shahid@tkxel.com",
+                      "role": "admin",
+                      "created_at": "2024-07-22T08:24:59.087Z",
+                      "is_active": true,
+                      "display_name": "Marium Shahid",
+                      "created_by": null,
+                      "xp_achieved": 0,
+                      "created_by_name": " "
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/admin/updateUser": {
+      "post": {
+        "operationId": "update-user",
+        "tags": ["Web Console - User Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "integer",
+                  "example": 2,
+                  "required": true
+                },
+                "firstName": {
+                  "type": "string",
+                  "example": "John"
+                },
+                "lastName": {
+                  "type": "string",
+                  "example": "Dave"
+                },
+                "role": {
+                  "type": "string",
+                  "example": "user"
+                },
+                "displayName": {
+                  "type": "string",
+                  "example": "Updated Display Name"
+                },
+                "isActive": {
+                  "type": "boolean",
+                  "example": false
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": true
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

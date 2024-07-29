@@ -198,10 +198,11 @@ class UserDal {
     `;
     const whereClauses = [];
 
-    if (name) {
-      whereClauses.push(
-        `(u.first_name || ' ' || u.last_name) ILIKE '%${name}%'`,
+    if (Array.isArray(name) && name.length > 0) {
+      const nameConditions = name.map(
+        (n) => `(u.first_name || ' ' || u.last_name) ILIKE '%${n}%'`,
       );
+      whereClauses.push(`(${nameConditions.join(' OR ')})`);
     }
     if (Array.isArray(isActive) && isActive.length > 0) {
       const isActiveList = isActive
