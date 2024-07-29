@@ -2880,6 +2880,78 @@
           }
         }
       }
+    },
+    "/api/v1/user/admin/listConsoleUsers": {
+      "post": {
+        "operationId": "Get-user-dropdown-filters",
+        "tags": ["Web Console - User Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "example": 1,
+                  "required": true
+                },
+                "limit": {
+                  "example": 10,
+                  "required": true
+                },
+                "filters": {
+                  "example": {
+                    "name": ["John dave"],
+                    "isActive": [true, false],
+                    "fromDate": "2024-07-02T19:00:00.000Z",
+                    "toDate": "2024-07-02T19:00:00.000Z",
+                    "role": ["admin", "user"]
+                  },
+                  "required": true
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "row_count": 1,
+                  "total_row_count": 1,
+                  "rows": [
+                    {
+                      "id": 1,
+                      "name": "Marium Shahid",
+                      "email": "marium.shahid@tkxel.com",
+                      "role": "admin",
+                      "created_at": "2024-07-22T08:24:59.087Z",
+                      "is_active": true,
+                      "display_name": "Marium Shahid",
+                      "created_by": null,
+                      "xp_achieved": 0,
+                      "created_by_name": " "
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
