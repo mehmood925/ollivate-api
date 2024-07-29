@@ -2838,6 +2838,48 @@
           }
         }
       }
+    },
+    "/api/v1/user/admin/listFilterDropDownData": {
+      "get": {
+        "operationId": "Get-user-dropdown-filters",
+        "tags": ["Web Console"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "consoleManagementType": "user",
+                  "status": ["active", "inactive"],
+                  "creationTimeRange": {
+                    "earliest_created_at": "2024-07-22T08:24:59.087Z",
+                    "latest_created_at": "2024-07-25T09:34:57.069Z"
+                  },
+                  "userType": ["admin", "student"],
+                  "users": [
+                    {
+                      "id": 1,
+                      "name": "John Dave"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
