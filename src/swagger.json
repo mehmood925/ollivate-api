@@ -2952,6 +2952,68 @@
           }
         }
       }
+    },
+    "/api/v1/user/admin/updateUser": {
+      "post": {
+        "operationId": "update-user",
+        "tags": ["Web Console - User Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "integer",
+                  "example": 2,
+                  "required": true
+                },
+                "firstName": {
+                  "type": "string",
+                  "example": "John"
+                },
+                "lastName": {
+                  "type": "string",
+                  "example": "Dave"
+                },
+                "role": {
+                  "type": "string",
+                  "example": "user"
+                },
+                "displayName": {
+                  "type": "string",
+                  "example": "Updated Display Name"
+                },
+                "isActive": {
+                  "type": "boolean",
+                  "example": false
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": true
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
