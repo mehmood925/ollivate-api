@@ -124,4 +124,7 @@ module.exports = {
   LESSON_ID_REQUIRED: {
     message: 'Lesson Id is required while updating topic.',
   },
+  USER_NOT_FOUND: {
+    message: 'User not found.',
+  },
 };
