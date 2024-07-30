@@ -2261,7 +2261,11 @@
                   "question_version": null,
                   "question_code": null,
                   "lesson_version": null,
-                  "lesson_xp": null
+                  "lesson_xp": null,
+                  "category_id": 2,
+                  "category_title": "A Category",
+                  "domain_id": 1,
+                  "domain_title": "Basic Sciences"
                 }
               }
             }
