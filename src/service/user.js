@@ -573,6 +573,10 @@ class UserService {
   }
 
   static async updateUser(params, loggedUser) {
+    const user = await UserDal.getByIndex('id', params.userId);
+    if (!user) {
+      throw new CustomError(ERROR_CODES.USER_NOT_FOUND);
+    }
     const userUpdates = [];
     UserService.handleUserUpdation(params, userUpdates);
     if (userUpdates.length > 0) {
