@@ -77,7 +77,7 @@ const seedTag = async (client, createdAt) => {
   const domainsFilePath = path.join(
     __dirname,
     '../',
-    'src/data/text/domain_category_topic v3.json',
+    'src/data/text/domain_category_topic v4.json',
   );
   const questionsFilePath = path.join(
     __dirname,
@@ -130,10 +130,11 @@ const seedTag = async (client, createdAt) => {
   // Process questions to count them by topic and initialize counts for domain, category, and levels
   questions.forEach((question) => {
     if (question.topic_ids.length === 0) return;
-    let modifiedTopicId = question.topic_ids[0];
-    if (question.topic_ids[0].length > 5) {
-      modifiedTopicId = question.topic_ids[0].slice(0, -2);
-    }
+    const modifiedTopicId = question.topic_ids[0];
+    // keys > 5 don't have sub-topic in questions data
+    // if (question.topic_ids[0].length > 5) {
+    //   modifiedTopicId = question.topic_ids[0].slice(0, -2);
+    // }
     const topicData = topicsData[modifiedTopicId];
     if (!topicData) return;
 
@@ -302,10 +303,11 @@ const seedTag = async (client, createdAt) => {
                     return false;
                   }
                   const rawTopicId = question.topic_ids[0];
-                  let topicIdForQuestion = rawTopicId;
-                  if (rawTopicId.length > 5) {
-                    topicIdForQuestion = rawTopicId.slice(0, -2);
-                  }
+                  const topicIdForQuestion = rawTopicId;
+                  // keys > 5 don't have sub-topic in questions data
+                  // if (rawTopicId.length > 5) {
+                  //   topicIdForQuestion = rawTopicId.slice(0, -2);
+                  // }
                   const topicData = topicsData[topicIdForQuestion];
                   return topicData && topicData.topic === value.topic;
                 });
@@ -315,14 +317,15 @@ const seedTag = async (client, createdAt) => {
                   questionCounter.lesson[lessonKey] < 8
                 ) {
                   const question = filteredQuestions[currentQuestionIndex];
-                  if (question.topic_ids.length === 0) {
+                  if (question?.topic_ids.length === 0) {
                     return false;
                   }
                   const rawTopicId = question.topic_ids[0];
-                  let topicIdForQuestion = rawTopicId;
-                  if (rawTopicId.length > 5) {
-                    topicIdForQuestion = rawTopicId.slice(0, -2);
-                  }
+                  const topicIdForQuestion = rawTopicId;
+                  // keys > 5 don't have sub-topic in questions data
+                  // if (rawTopicId.length > 5) {
+                  //   topicIdForQuestion = rawTopicId.slice(0, -2);
+                  // }
 
                   const topicData = topicsData[topicIdForQuestion];
                   if (topicData) {
