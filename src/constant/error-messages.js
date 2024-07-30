@@ -86,7 +86,7 @@ module.exports = {
   },
   UNAUTHENTICATED: {
     code: 401,
-    message: 'Unauthorized',
+    message: 'Authentication failure!',
   },
   ACCOUNT_DEACTIVATED: {
     code: 401,
