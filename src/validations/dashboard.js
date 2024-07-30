@@ -3,7 +3,7 @@ const { safeString } = require('./customValidation');
 
 module.exports.questionStatistics = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
-  limit: Joi.number().min(1).max(1000).required(),
+  limit: Joi.number().min(1).max(50).required(),
   filters: Joi.object({
     name: safeString
       .string()
