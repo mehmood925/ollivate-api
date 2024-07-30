@@ -721,7 +721,6 @@ class TagDal {
       `;
 
     const result = await pool.query(query);
-    console.log({ length: result.rows.length });
     return result.rows;
   }
 
