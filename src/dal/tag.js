@@ -618,7 +618,7 @@ class TagDal {
   }
 
   static async getNameById(id) {
-    let query = `SELECT title FROM "tag" WHERE id = ${id}`;
+    const query = `SELECT title FROM "tag" WHERE id = ${id}`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows[0].title;
@@ -676,6 +676,7 @@ class TagDal {
     if (result.rows.length === 0) return null;
     return result.rows[0].total_count * 1;
   }
+
   static async generateQuestionStatisticsQueryWithCategory(params) {
     const { page, limit, name, categoryId, sortBy, sortByTime } = params;
     const offset = (page - 1) * limit;
@@ -695,6 +696,8 @@ class TagDal {
       case 'minimum_incorrect_answers':
         orderByClause = 'qrs.incorrect_attempts ASC';
         break;
+      default:
+        orderByClause = 'qrs.correct_attempts DESC';
     }
 
     let timeOrderByClause;
@@ -799,6 +802,8 @@ class TagDal {
       case 'minimum_incorrect_answers':
         orderByClause = 'qrs.incorrect_attempts ASC';
         break;
+      default:
+        orderByClause = 'qrs.correct_attempts DESC';
     }
 
     let timeOrderByClause;

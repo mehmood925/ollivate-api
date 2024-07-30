@@ -147,6 +147,7 @@ class DashboardService {
       delete question.option_4_count;
       delete question.hint_count;
       delete question.total_time_spent;
+      return true;
     });
     return {
       row_count: response.length,
@@ -156,10 +157,10 @@ class DashboardService {
   }
 
   static getLastTwelveMonths() {
-    let result = [];
-    let today = new Date();
-    let currentYear = today.getFullYear();
-    let currentMonth = today.getMonth();
+    const result = [];
+    const today = new Date();
+    const currentYear = today.getFullYear();
+    const currentMonth = today.getMonth();
 
     for (let i = 0; i < 12; i++) {
       let startMonth = currentMonth - i;
@@ -170,10 +171,10 @@ class DashboardService {
         year -= 1;
       }
 
-      let startDate = new Date(year, startMonth, 2);
+      const startDate = new Date(year, startMonth, 2);
       let endDate;
       if (i === 0) {
-        let tomorrow = new Date(today);
+        const tomorrow = new Date(today);
         endDate = tomorrow;
         endDate.setDate(tomorrow.getDate() + 1);
       } else {
@@ -191,16 +192,16 @@ class DashboardService {
   }
 
   static processStatusData(data) {
-    let result = {
+    const result = {
       total: 0,
       correct: 0,
       incorrect: 0,
     };
-    let uniqueIds = new Set();
-    let statusCountMap = new Map();
+    const uniqueIds = new Set();
+    const statusCountMap = new Map();
     data.forEach((item) => {
-      let id = item.id;
-      let status = item.status;
+      const { id } = item;
+      const { status } = item;
       if (!uniqueIds.has(id)) {
         uniqueIds.add(id);
         result.total++;
@@ -209,7 +210,7 @@ class DashboardService {
         statusCountMap.set(id, { correct: 0, incorrect: 0 });
       }
 
-      let count = statusCountMap.get(id);
+      const count = statusCountMap.get(id);
       if (status === 'correct') {
         count.correct++;
       } else {

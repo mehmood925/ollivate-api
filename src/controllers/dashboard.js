@@ -48,7 +48,6 @@ class DashboardController {
         result,
       });
     } catch (error) {
-      console.log({error})
       return next(error);
     }
   }

@@ -23,7 +23,6 @@ if (process.env.ENV === 'development') {
 
 const client = cacheClient.createClient(clientOptions);
 
-
 client.on('error', (err) => {
   console.log(`Redis Error : ${err}`);
 });

@@ -141,7 +141,7 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (
             questionMetadata.rational,
             'new',
             createdAt,
-            questionMetadata.question_code
+            questionMetadata.question_code,
           ],
         };
         await client.query(queryMetadata);
