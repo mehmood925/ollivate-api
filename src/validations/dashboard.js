@@ -1,0 +1,30 @@
+const Joi = require('joi');
+const { safeString } = require('./customValidation');
+
+module.exports.questionStatistics = Joi.object({
+  page: Joi.number().min(1).max(1000).required(),
+  limit: Joi.number().min(1).max(1000).required(),
+  filters: Joi.object({
+    name: safeString
+      .string()
+      .htmlStrip()
+      .withoutEquals()
+      .trim()
+      .max(80)
+      .allow(null)
+      .required(),
+    categoryId: Joi.array()
+      .items(Joi.number().integer().max(100000).required())
+      .allow(null)
+      .required(),
+    sortBy: Joi.string()
+      .valid(
+        'maximum_correct_answers',
+        'maximum_incorrect_answers',
+        'minimum_correct_answers',
+        'minimum_incorrect_answers',
+      )
+      .required(),
+    sortByTime: Joi.string().valid('maximum', 'minimum').allow(null).required(),
+  }).required(),
+});

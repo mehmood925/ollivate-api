@@ -2,6 +2,8 @@ const express = require('express');
 const { DashboardController } = require('../controllers/dashboard');
 const { authMiddleware } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
+const validationMiddleware = require('../middleware/validation');
+const dashboardValidations = require('../validations/dashboard');
 
 const router = express.Router();
 router.get(
@@ -21,9 +23,10 @@ router.get(
   DashboardController.questionStats,
 );
 
-router.get(
+router.post(
   '/admin/questionStatistics',
   authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(dashboardValidations.questionStatistics),
   DashboardController.questionStatistics,
 );
 

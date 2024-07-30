@@ -42,14 +42,13 @@ class DashboardController {
 
   static async questionStatistics(req, res, next) {
     try {
-      const result = await DashboardService.questionStatistics({
-        domainId: req.query.domainId,
-      });
+      const result = await DashboardService.questionStatistics(req.body);
       return responseHandler({
         response: res,
         result,
       });
     } catch (error) {
+      console.log({error})
       return next(error);
     }
   }

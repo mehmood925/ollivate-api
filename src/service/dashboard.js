@@ -57,34 +57,22 @@ class DashboardService {
   }
 
   static async questionStatistics(params) {
-    const { domainId } = params;
-    const monthlyRanges = this.getLastTwelveMonths();
-    let response;
-    if (domainId) {
-      const domain = await TagDal.getByIndex('id', domainId);
-      if (domain.type !== CONSTANTS.DOMAIN)
-        throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
-      response = await Promise.all(
-        monthlyRanges.map(async (range) => {
-          const data =
-            await UserQuestionTimelineDal.generateReportQueryWithDomainId({
-              domainId,
-              range,
-            });
-          return { month: range.month, ...this.processStatusData(data) };
-        }),
-      );
-    } else {
-      response = await Promise.all(
-        monthlyRanges.map(async (range) => {
-          const data =
-            await UserQuestionTimelineDal.generateReportQueryWithoutDomainId({
-              range,
-            });
-          return { month: range.month, ...this.processStatusData(data) };
-        }),
-      );
-    }
+    const { page, limit, filters } = params;
+    const { name, categoryId, sortBy, sortByTime } = filters;
+    await Promise.all(
+      categoryId.map(async (id) => {
+        const category = await TagDal.getCategoryById(id);
+        if (!category) throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+      }),
+    );
+    const response = await TagDal.generateQuestionStatisticsQueryWithCategory({
+      page,
+      limit,
+      name,
+      categoryId,
+      sortBy,
+      sortByTime,
+    });
     return { response };
   }
 
