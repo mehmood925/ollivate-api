@@ -56,11 +56,111 @@ class DashboardService {
     return { response };
   }
 
+  static async questionStatistics(params) {
+    const { page, limit, filters } = params;
+    const { name, categoryId, sortBy, sortByTime } = filters;
+    if (categoryId)
+      await Promise.all(
+        categoryId.map(async (id) => {
+          const category = await TagDal.getCategoryById(id);
+          if (!category) throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+        }),
+      );
+    let response;
+    let totalCount;
+    if (!categoryId) {
+      totalCount = await TagDal.countQuestionStatisticsQueryWithoutCategory({
+        name,
+      });
+      response = await TagDal.generateQuestionStatisticsQueryWithoutCategory({
+        page,
+        limit,
+        name,
+        sortBy,
+        sortByTime,
+      });
+    } else {
+      totalCount = await TagDal.countQuestionStatisticsQueryWithCategory({
+        name,
+        categoryId,
+      });
+      response = await TagDal.generateQuestionStatisticsQueryWithCategory({
+        page,
+        limit,
+        name,
+        categoryId,
+        sortBy,
+        sortByTime,
+      });
+    }
+    response.map((question) => {
+      if (question.total_attempts > 0) {
+        question.correct_attempts_percentage = (
+          (question.correct_attempts / question.total_attempts) *
+          100
+        ).toFixed(2);
+        question.incorrect_attempts_percentage = (
+          (question.incorrect_attempts / question.total_attempts) *
+          100
+        ).toFixed(2);
+        question.option_1_percentage = (
+          (question.option_1_count / question.total_attempts) *
+          100
+        ).toFixed(2);
+        question.option_2_percentage = (
+          (question.option_2_count / question.total_attempts) *
+          100
+        ).toFixed(2);
+        question.option_3_percentage = (
+          (question.option_3_count / question.total_attempts) *
+          100
+        ).toFixed(2);
+        question.option_4_percentage = (
+          (question.option_4_count / question.total_attempts) *
+          100
+        ).toFixed(2);
+        question.hint_percantage = (
+          (question.hint_count / question.total_attempts) *
+          100
+        ).toFixed(2);
+        question.avg_time_spent = Math.ceil(
+          question.total_time_spent / question.total_attempts,
+        );
+      } else {
+        question.correct_attempts_percentage = 0;
+        question.incorrect_attempts_percentage = 0;
+        question.option_1_percentage = 0;
+        question.option_2_percentage = 0;
+        question.option_3_percentage = 0;
+        question.option_4_percentage = 0;
+        question.hint_percantage = 0;
+        question.avg_time_spent = 0;
+      }
+      question.report_count *= 1;
+      delete question.parent_id;
+      delete question.total_attempts;
+      delete question.correct_attempts;
+      delete question.incorrect_attempts;
+      delete question.option_1_count;
+      delete question.option_2_count;
+      delete question.option_3_count;
+      delete question.option_4_count;
+      delete question.hint_count;
+      delete question.total_time_spent;
+      return true;
+    });
+    return {
+      row_count: response.length,
+      total_row_count: totalCount,
+      rows: response,
+    };
+  }
+
   static getLastTwelveMonths() {
-    let result = [];
-    let today = new Date();
-    let currentYear = today.getFullYear();
-    let currentMonth = today.getMonth();
+    const result = [];
+    const today = new Date();
+    const currentYear = today.getFullYear();
+    const currentMonth = today.getMonth();
 
     for (let i = 0; i < 12; i++) {
       let startMonth = currentMonth - i;
@@ -71,10 +171,10 @@ class DashboardService {
         year -= 1;
       }
 
-      let startDate = new Date(year, startMonth, 2);
+      const startDate = new Date(year, startMonth, 2);
       let endDate;
       if (i === 0) {
-        let tomorrow = new Date(today);
+        const tomorrow = new Date(today);
         endDate = tomorrow;
         endDate.setDate(tomorrow.getDate() + 1);
       } else {
@@ -92,16 +192,16 @@ class DashboardService {
   }
 
   static processStatusData(data) {
-    let result = {
+    const result = {
       total: 0,
       correct: 0,
       incorrect: 0,
     };
-    let uniqueIds = new Set();
-    let statusCountMap = new Map();
+    const uniqueIds = new Set();
+    const statusCountMap = new Map();
     data.forEach((item) => {
-      let id = item.id;
-      let status = item.status;
+      const { id } = item;
+      const { status } = item;
       if (!uniqueIds.has(id)) {
         uniqueIds.add(id);
         result.total++;
@@ -110,7 +210,7 @@ class DashboardService {
         statusCountMap.set(id, { correct: 0, incorrect: 0 });
       }
 
-      let count = statusCountMap.get(id);
+      const count = statusCountMap.get(id);
       if (status === 'correct') {
         count.correct++;
       } else {
