@@ -48,6 +48,14 @@ const authMiddleware = (roles) => async (req, res, next) => {
     req.headers.loggedUser = user;
     return next();
   } catch (error) {
+    if (error?.expiredAt)
+      return res
+        .status(401)
+        .send({
+          code: 401,
+          message: 'Authorization token is expired',
+          result: null,
+        });
     return next(error);
   }
 };
