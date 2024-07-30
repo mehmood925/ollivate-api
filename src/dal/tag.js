@@ -676,6 +676,7 @@ class TagDal {
     if (result.rows.length === 0) return null;
     return result.rows[0].total_count * 1;
   }
+
   static async generateQuestionStatisticsQueryWithCategory(params) {
     const { page, limit, name, categoryId, sortBy, sortByTime } = params;
     const offset = (page - 1) * limit;
@@ -695,6 +696,8 @@ class TagDal {
       case 'minimum_incorrect_answers':
         orderByClause = 'qrs.incorrect_attempts ASC';
         break;
+      default:
+        orderByClause = 'qrs.correct_attempts DESC';
     }
 
     let timeOrderByClause;
@@ -799,6 +802,8 @@ class TagDal {
       case 'minimum_incorrect_answers':
         orderByClause = 'qrs.incorrect_attempts ASC';
         break;
+      default:
+        orderByClause = 'qrs.correct_attempts DESC';
     }
 
     let timeOrderByClause;
