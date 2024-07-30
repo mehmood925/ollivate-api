@@ -41,5 +41,6 @@ module.exports = {
     LESSON: 'lesson',
     REVISED_LESSON: 'Revised Lesson',
     CRNA: 'crna',
+    STUDENT: 'student',
   },
 };

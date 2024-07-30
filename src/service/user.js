@@ -95,19 +95,10 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-    if (!(await bcrypt.compare(params.password, profile.password))) {
-      throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
+    if (profile.role !== CONSTANTS.USER) {
+      throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
     }
-    if (!profile.email_verified) {
-      throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
-    }
-    if (!profile.is_active) {
-      throw new CustomError(ERROR_CODES.ACCOUNT_DEACTIVATED);
-    }
-    const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
-    if (isBlocked) {
-      throw new CustomError(ERROR_CODES.BLOCK_USER);
-    }
+    await UserService.processLoginValidations(params, profile);
     const { accessToken, refreshToken } = generateTokens({
       id: profile.id,
       email: profile.email,
@@ -123,33 +114,70 @@ class UserService {
       refreshToken,
       CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
     );
-    if (profile.role === CONSTANTS.USER) {
-      const userTagsData = await UserTagDal.getAllByIndex(
-        'user_id',
-        profile.id,
-      );
-      const topicId = [];
-      const domainId = [];
-      const categoryId = [];
-      userTagsData.forEach((data) => {
-        if (data.tag_type === 'domain') domainId.push(data.tag_id);
-        else if (data.tag_type === 'category') categoryId.push(data.tag_id);
-        else if (data.tag_type === 'topic') topicId.push(data.tag_id);
-      });
-      return {
-        accessToken,
-        refreshToken,
-        onboardingStatus: profile.onboarding_status,
-        onboardingStage: profile.onboarding_stage,
-        domainId,
-        categoryId,
-        topicId,
-      };
+    const userTagsData = await UserTagDal.getAllByIndex('user_id', profile.id);
+    const topicId = [];
+    const domainId = [];
+    const categoryId = [];
+    userTagsData.forEach((data) => {
+      if (data.tag_type === 'domain') domainId.push(data.tag_id);
+      else if (data.tag_type === 'category') categoryId.push(data.tag_id);
+      else if (data.tag_type === 'topic') topicId.push(data.tag_id);
+    });
+    return {
+      accessToken,
+      refreshToken,
+      onboardingStatus: profile.onboarding_status,
+      onboardingStage: profile.onboarding_stage,
+      domainId,
+      categoryId,
+      topicId,
+    };
+  }
+
+  static async adminLogin(params) {
+    const profile = await UserDal.getByIndex('email', params.email);
+    if (!profile) {
+      throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
+    if (profile.role !== CONSTANTS.ADMIN) {
+      throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
+    }
+    await UserService.processLoginValidations(params, profile);
+    const { accessToken, refreshToken } = generateTokens({
+      id: profile.id,
+      email: profile.email,
+      role: profile.role,
+    });
+    await UserTokensDal.create({
+      user_id: profile.id,
+      token: accessToken,
+    });
+    RedisCache.setWithExpiry(
+      CONSTANTS.USER_REFRESH_TOKENS,
+      profile.id,
+      refreshToken,
+      CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
+    );
     return {
       accessToken,
       refreshToken,
     };
+  }
+
+  static async processLoginValidations(params, profile) {
+    if (!(await bcrypt.compare(params.password, profile.password))) {
+      throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
+    }
+    if (!profile.email_verified) {
+      throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
+    }
+    if (!profile.is_active) {
+      throw new CustomError(ERROR_CODES.ACCOUNT_DEACTIVATED);
+    }
+    const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
+    if (isBlocked) {
+      throw new CustomError(ERROR_CODES.BLOCK_USER);
+    }
   }
 
   static async verifyEmail(params) {
@@ -522,6 +550,72 @@ class UserService {
   static async redis() {
     const response = await RedisCache.ping();
     return response;
+  }
+
+  static async listFilterDropDownData() {
+    const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
+    const creationTimeRange = await UserDal.getFirstAndLastEntry();
+    const userType = [CONSTANTS.ADMIN, CONSTANTS.STUDENT];
+    const users = await UserDal.listUserNames();
+    return {
+      consoleManagementType: CONSTANTS.USER,
+      status,
+      creationTimeRange,
+      userType,
+      users,
+    };
+  }
+
+  static async listConsoleUsers(params) {
+    const query = UserDal.generateUserListingQuery(params);
+    const result = await UserDal.fetchByQuery(query);
+    return result;
+  }
+
+  static async updateUser(params, loggedUser) {
+    const userUpdates = [];
+    UserService.handleUserUpdation(params, userUpdates);
+    if (userUpdates.length > 0) {
+      userUpdates.push({
+        column: 'updated_by',
+        value: loggedUser.id,
+      });
+      await UserDal.updateById(params.userId, userUpdates);
+    }
+    return true;
+  }
+
+  static handleUserUpdation(params, userUpdates) {
+    if (params.displayName !== undefined && params.displayName !== null) {
+      userUpdates.push({
+        column: 'display_name',
+        value: params.displayName,
+      });
+    }
+    if (params.isActive !== undefined && params.isActive !== null) {
+      userUpdates.push({
+        column: 'is_active',
+        value: params.isActive,
+      });
+    }
+    if (params.role !== undefined && params.role !== null) {
+      userUpdates.push({
+        column: 'role',
+        value: params.role,
+      });
+    }
+    if (params.firstName !== undefined && params.firstName !== null) {
+      userUpdates.push({
+        column: 'first_name',
+        value: params.firstName,
+      });
+    }
+    if (params.lastName !== undefined && params.lastName !== null) {
+      userUpdates.push({
+        column: 'last_name',
+        value: params.lastName,
+      });
+    }
   }
 }
 module.exports = { UserService };

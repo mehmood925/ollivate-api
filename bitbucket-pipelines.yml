@@ -12,6 +12,7 @@ pipelines:
     development:
       - step:
           name: Deploy to DEV
+          deployment: development
           image: node:latest
           timeout: 2
           script:
@@ -41,6 +42,7 @@ pipelines:
                   export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
                   export AWS_REGION=$AWS_REGION
                   export AWS_S3_BUCKET_NAME=$AWS_S3_BUCKET_NAME
+                  export REGISTRATION_CODE=$REGISTRATION_CODE
                   cd /home/ubuntu && ./ollivate-dev-be.sh
     main:
       - step:

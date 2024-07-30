@@ -157,7 +157,7 @@ module.exports.listConsoleQuestions = Joi.object({
           .htmlStrip()
           .withoutEquals()
           .trim()
-          .max(80)
+          .max(2500)
           .required(),
       )
       .allow(null)
@@ -207,4 +207,54 @@ module.exports.createQuestion = Joi.object({
   url: safeString.string().htmlStrip().allow(null).required(),
   correctOptions: Joi.array().items(Joi.string()).min(1).required(),
   otherOptions: Joi.array().items(Joi.string()).min(1).required(),
+});
+
+module.exports.updateQuestion = Joi.object({
+  questionId: Joi.number().required(),
+  hint: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .max(5000)
+    .required()
+    .allow(null),
+  rational: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .max(5000)
+    .required()
+    .allow(null),
+  title: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .max(5000)
+    .required()
+    .allow(null),
+  correctOptions: Joi.array()
+    .items(
+      Joi.object({
+        id: Joi.number().min(1).max(100000).allow(null),
+        title: safeString.string().htmlStrip().withoutEquals().required(),
+      }),
+    )
+    .required()
+    .allow(null),
+  otherOptions: Joi.array()
+    .items(
+      Joi.object({
+        id: Joi.number().min(1).max(100000).allow(null),
+        title: safeString.string().htmlStrip().withoutEquals().required(),
+      }),
+    )
+    .required()
+    .allow(null),
+  status: Joi.string().valid('active', 'inactive').required().allow(null),
+  format: Joi.string().valid('M.C.Q').required(),
+  updatedTopicId: Joi.number().min(1).max(100000).required().allow(null),
+  lessonId: Joi.number().min(1).max(100000).required().allow(null),
 });

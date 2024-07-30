@@ -94,9 +94,9 @@ class UserTagDal {
       FROM 
           user_tag ut
       LEFT JOIN 
-          tag category ON ut.parent_id = category.id
+          tag category ON ut.parent_id = category.id AND category.status = 'active'
       LEFT JOIN 
-          tag topic ON ut.tag_id = topic.id
+          tag topic ON ut.tag_id = topic.id AND topic.status = 'active'
       WHERE 
           ut.user_id = $1
           AND ut.tag_type = $2;
@@ -196,7 +196,7 @@ class UserTagDal {
       AND ut.user_id = $1 
       AND ut.tag_type = 'domain'
     WHERE 
-      t.type = 'domain';
+      t.type = 'domain' AND t.status = 'active';
   `;
 
     const result = await pool.query(query, [userId]);
@@ -226,7 +226,7 @@ class UserTagDal {
       AND ut.tag_type = 'category'
     WHERE 
       c.type = 'category'
-      AND c.parent_id = $2;
+      AND c.parent_id = $2 AND c.status = 'active';
   `;
 
     const result = await pool.query(query, [userId, domainId]);
@@ -259,6 +259,7 @@ class UserTagDal {
     WHERE 
       t.type = 'topic'
       AND t.parent_id = $2
+      AND t.status = 'active'
     GROUP BY 
       t.id, ut.user_answer_count, t.total_no_of_questions, ut.status;
   `;

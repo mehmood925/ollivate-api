@@ -1936,7 +1936,9 @@
                       "question_version": null,
                       "question_code": null,
                       "lesson_version": null,
-                      "lesson_xp": null
+                      "lesson_xp": null,
+                      "question_topic_id": null,
+                      "parent": "Basic Sciences"
                     },
                     {
                       "id": 466,
@@ -1955,7 +1957,9 @@
                       "question_version": null,
                       "question_code": null,
                       "lesson_version": null,
-                      "lesson_xp": null
+                      "lesson_xp": null,
+                      "question_topic_id": null,
+                      "parent": "Basic Sciences"
                     }
                   ]
                 }
@@ -2202,7 +2206,9 @@
                       "question_version": null,
                       "question_code": null,
                       "lesson_version": null,
-                      "lesson_xp": null
+                      "lesson_xp": null,
+                      "question_topic_id": null,
+                      "parent": "Anatomy, Physiology and Pathophysiology"
                     }
                   ]
                 }
@@ -2255,7 +2261,11 @@
                   "question_version": null,
                   "question_code": null,
                   "lesson_version": null,
-                  "lesson_xp": null
+                  "lesson_xp": null,
+                  "category_id": 2,
+                  "category_title": "A Category",
+                  "domain_id": 1,
+                  "domain_title": "Basic Sciences"
                 }
               }
             }
@@ -2477,6 +2487,8 @@
                   "format": "M.C.Q",
                   "status": "active",
                   "icon": null,
+                  "lesson_id": 2134,
+                  "rational": "updated rational",
                   "question_type": "M.C.Q",
                   "hint": "The vessel-rich tissue group, which includes organs like the brain, heart, kidneys, and liver, comprises approximately 10% of the body weight and receives about 75% of the cardiac output. This high percentage of blood flow to these organs ensures they receive adequate oxygen and nutrients, reflecting their high metabolic activity and critical functions. Understanding this distribution is important in the context of anesthesia, as these tissues reach equilibrium with inhaled anesthetics more rapidly than less vascular tissues, affecting the onset and offset of anesthesia.",
                   "question_version": "new",
@@ -2515,6 +2527,492 @@
                     "answer_question_type": "M.C.Q"
                   }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/createQuestion": {
+      "post": {
+        "operationId": "create-question",
+        "tags": ["Web Console - Question Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "categoryId": {
+                  "type": "integer",
+                  "example": 2
+                },
+                "correctOptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": ["Correct Op1"]
+                },
+                "format": {
+                  "type": "string",
+                  "example": "M.C.Q"
+                },
+                "hint": {
+                  "type": "string",
+                  "example": "Hint here"
+                },
+                "rational": {
+                  "type": "string",
+                  "example": "Rational here"
+                },
+                "otherOptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "example": ["Other op2"]
+                },
+                "title": {
+                  "type": "string",
+                  "example": "Custom Question"
+                },
+                "topicId": {
+                  "type": "integer",
+                  "example": 3
+                },
+                "url": {
+                  "type": "string",
+                  "nullable": true,
+                  "example": null
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": 2141,
+                  "title": "Custom Question",
+                  "tag_search_index": "Custom Question",
+                  "type": "question",
+                  "parent_id": 2121,
+                  "total_no_of_questions": 0,
+                  "format": "M.C.Q",
+                  "status": "active",
+                  "icon": null,
+                  "created_by": 1,
+                  "updated_by": null,
+                  "created_at": "2024-07-25T11:30:04.268Z",
+                  "updated_at": "2024-07-25T11:30:04.268Z",
+                  "question_version": "new",
+                  "question_code": null,
+                  "lesson_version": null,
+                  "lesson_xp": null,
+                  "question_topic_id": 3
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/uploadQuestionIcon": {
+      "post": {
+        "operationId": "upload-question-icon",
+        "tags": ["Web Console - Question Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "file",
+            "in": "formData",
+            "description": "File upload",
+            "type": "file",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "url": "url string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/updateQuestionIcon": {
+      "post": {
+        "operationId": "update-question-icon",
+        "tags": ["Web Console - Question Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "file",
+            "in": "formData",
+            "description": "File upload",
+            "type": "file"
+          },
+          {
+            "name": "url",
+            "in": "query"
+          },
+          {
+            "name": "questionId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "url": "url string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/updateQuestion": {
+      "post": {
+        "operationId": "update-question",
+        "tags": ["Web Console - Question Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "required": ["questionId", "format"],
+              "properties": {
+                "questionId": {
+                  "type": "integer",
+                  "example": 1356
+                },
+                "hint": {
+                  "type": "string",
+                  "nullable": true,
+                  "example": null
+                },
+                "rational": {
+                  "type": "string",
+                  "nullable": true,
+                  "example": null
+                },
+                "title": {
+                  "type": "string",
+                  "nullable": true,
+                  "example": null
+                },
+                "format": {
+                  "type": "string",
+                  "example": "M.C.Q"
+                },
+                "correctOptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 1
+                      },
+                      "title": {
+                        "type": "string",
+                        "example": "updated op"
+                      }
+                    },
+                    "required": ["title"]
+                  },
+                  "example": [
+                    {
+                      "id": 1,
+                      "title": "updated op"
+                    },
+                    {
+                      "title": "new op"
+                    }
+                  ]
+                },
+                "otherOptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 1
+                      },
+                      "title": {
+                        "type": "string",
+                        "example": "updated other op"
+                      }
+                    },
+                    "required": ["title"]
+                  },
+                  "example": [
+                    {
+                      "id": 1,
+                      "title": "updated other op"
+                    },
+                    {
+                      "title": "new other op"
+                    }
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "nullable": true,
+                  "example": "inactive"
+                },
+                "updatedTopicId": {
+                  "type": "integer",
+                  "nullable": true,
+                  "example": 1720
+                },
+                "lessonId": {
+                  "type": "integer",
+                  "nullable": true,
+                  "example": 1355
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/admin/listFilterDropDownData": {
+      "get": {
+        "operationId": "Get-user-dropdown-filters",
+        "tags": ["Web Console"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "consoleManagementType": "user",
+                  "status": ["active", "inactive"],
+                  "creationTimeRange": {
+                    "earliest_created_at": "2024-07-22T08:24:59.087Z",
+                    "latest_created_at": "2024-07-25T09:34:57.069Z"
+                  },
+                  "userType": ["admin", "student"],
+                  "users": [
+                    {
+                      "id": 1,
+                      "name": "John Dave"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/admin/listConsoleUsers": {
+      "post": {
+        "operationId": "Get-user-dropdown-filters",
+        "tags": ["Web Console - User Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "example": 1,
+                  "required": true
+                },
+                "limit": {
+                  "example": 10,
+                  "required": true
+                },
+                "filters": {
+                  "example": {
+                    "name": ["John dave"],
+                    "isActive": [true, false],
+                    "fromDate": "2024-07-02T19:00:00.000Z",
+                    "toDate": "2024-07-02T19:00:00.000Z",
+                    "role": ["admin", "user"]
+                  },
+                  "required": true
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "row_count": 1,
+                  "total_row_count": 1,
+                  "rows": [
+                    {
+                      "id": 1,
+                      "name": "Marium Shahid",
+                      "email": "marium.shahid@tkxel.com",
+                      "role": "admin",
+                      "created_at": "2024-07-22T08:24:59.087Z",
+                      "is_active": true,
+                      "display_name": "Marium Shahid",
+                      "created_by": null,
+                      "xp_achieved": 0,
+                      "created_by_name": " "
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/admin/updateUser": {
+      "post": {
+        "operationId": "update-user",
+        "tags": ["Web Console - User Management"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "integer",
+                  "example": 2,
+                  "required": true
+                },
+                "firstName": {
+                  "type": "string",
+                  "example": "John"
+                },
+                "lastName": {
+                  "type": "string",
+                  "example": "Dave"
+                },
+                "role": {
+                  "type": "string",
+                  "example": "user"
+                },
+                "displayName": {
+                  "type": "string",
+                  "example": "Updated Display Name"
+                },
+                "isActive": {
+                  "type": "boolean",
+                  "example": false
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": true
               }
             }
           }

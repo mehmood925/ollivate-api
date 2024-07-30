@@ -105,6 +105,7 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (client, createdAt) => {
           status: 'active',
           hint: jsonQuestion.correct_answer_explanation,
           rational: jsonQuestion.correct_answer_explanation,
+          question_code: jsonQuestion.question_id,
         };
 
         const options = await insertQuestionOption(
@@ -129,8 +130,8 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (client, createdAt) => {
 
         // Insert metadata into question_metadata table
         const queryMetadata = {
-          text: `INSERT INTO question_metadata (question_id, question_type, statement, xp_linked, image_url, status, hint, rational, question_version, created_at)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+          text: `INSERT INTO question_metadata (question_id, question_type, statement, xp_linked, image_url, status, hint, rational, question_version, created_at, question_code)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
                  RETURNING id`,
           values: [
             questionMetadata.question_id,
@@ -143,6 +144,7 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (client, createdAt) => {
             questionMetadata.rational,
             'new',
             createdAt,
+            questionMetadata.question_code,
           ],
         };
         await client.query(queryMetadata);

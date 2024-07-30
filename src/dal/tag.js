@@ -3,8 +3,13 @@ const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
 
 class TagDal {
-  static async getAllByIndex(index, value) {
-    const query = `SELECT * FROM "tag" WHERE "${index}" = $1`;
+  static async getAllByIndex(index, value, role) {
+    let query = `SELECT * FROM "tag" WHERE "${index}" = $1`;
+    if (role === CONSTANTS.USER) {
+      query += `
+          AND status = 'active'
+        `;
+    }
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return [];
     return result.rows;
@@ -17,14 +22,19 @@ class TagDal {
     return result.rows[0];
   }
 
-  static async getDataByParentAndType(parentId, type) {
-    const query = `
+  static async getDataByParentAndType(parentId, type, role) {
+    let query = `
         SELECT *
         FROM tag
         WHERE parent_id IS NOT NULL
         AND parent_id = $1
-        AND type = $2;
+        AND type = $2
       `;
+    if (role === CONSTANTS.USER) {
+      query += `
+          AND status = 'active'
+        `;
+    }
     const result = await pool.query(query, [parentId, type]);
     if (result.rows.length === 0) return [];
     return result.rows;
@@ -55,7 +65,7 @@ class TagDal {
       LEFT JOIN question_option qo ON q.id = qo.question_id
       LEFT JOIN question_answer qa ON q.id = qa.question_id AND qo.id = qa.option_id
     WHERE 
-      q.parent_id = $1
+      q.parent_id = $1 AND q.status = 'active'
     ORDER BY 
       q.id, qo.id, qa.id;
     `;
@@ -79,6 +89,8 @@ class TagDal {
         tag t
       LEFT JOIN
         user_tag ut ON t.id = ut.tag_id AND ut.tag_type = 'level' AND ut.parent_id = $1 AND ut.user_id = $2
+      INNER JOIN
+        tag parent ON t.parent_id = parent.id AND parent.status = 'active'
       WHERE
         t.parent_id = $1
         AND t.total_no_of_questions > 0
@@ -340,6 +352,15 @@ class TagDal {
     return result.rows;
   }
 
+  static async getAllDropdownTitles(params) {
+    const { type } = params;
+    const query = `SELECT id, title
+      FROM "tag" WHERE type = '${type}'`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
+
   static async getCategoryById(value) {
     const query = `SELECT * FROM "tag" WHERE "id" = $1 AND "type" = 'category'`;
     const result = await pool.query(query, [value]);
@@ -390,14 +411,14 @@ class TagDal {
           tag q
       INNER JOIN 
           tag t ON q.question_topic_id = t.id
-      INNER JOIN
+      LEFT JOIN 
           "user" u ON q.created_by = u.id    
     `;
     const whereClauses = ["q.type = 'question'"];
 
     if (Array.isArray(name) && name.length > 0) {
-      const nameList = name.map((n) => `'${n}'`).join(', ');
-      whereClauses.push(`q.title IN (${nameList})`);
+      const nameConditions = name.map((n) => `q.title ILIKE '%${n}%'`);
+      whereClauses.push(`(${nameConditions.join(' OR ')})`);
     }
     if (Array.isArray(status) && status.length > 0) {
       const statusList = status.map((n) => `'${n}'`).join(', ');
@@ -412,11 +433,13 @@ class TagDal {
       whereClauses.push(`q.question_topic_id IN (${topicIdList})`);
     }
     if (fromDate && toDate) {
-      whereClauses.push(`q.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+      whereClauses.push(
+        `DATE(q.created_at) BETWEEN DATE('${fromDate}') AND DATE('${toDate}')`,
+      );
     } else if (fromDate) {
-      whereClauses.push(`q.created_at >= '${fromDate}'`);
+      whereClauses.push(`DATE(q.created_at) >= DATE('${fromDate}')`);
     } else if (toDate) {
-      whereClauses.push(`q.created_at <= '${toDate}'`);
+      whereClauses.push(`DATE(q.created_at) <= DATE('${toDate}')`);
     }
 
     let countQuery =
@@ -435,11 +458,13 @@ class TagDal {
     SELECT 
         q.id AS question_id,
         q.title AS question_title,
+        q.parent_id AS lesson_id,
         q.format,
         q.status,
         q.icon,
         qm.question_type,
         qm.hint,
+        qm.rational,
         qm.question_version,
         qm.question_code,
         topic.id AS topic_id,
@@ -550,179 +575,73 @@ class TagDal {
     return result.rows;
   }
 
-  static async generateQuestionStatisticsQueryWithCategory(params) {
-    const { page, limit, name, categoryId, sortBy, sortByTime } = params;
-    const offset = (page - 1) * limit;
-    
-
-    let workingNeedImprovements = `
-    WITH RECURSIVE hierarchy AS ( SELECT id, title, type, parent_id FROM tag WHERE id = ANY(ARRAY[${categoryId}]) UNION ALL  SELECT t.id, t.title, t.type, t.parent_id FROM tag t INNER JOIN hierarchy h ON t.parent_id = h.id
-    )    
-    SELECT
-    q.id,
-    q.title,
-    parent_tag.title AS category,
-    qrs.total_attempts,
-    qrs.correct_attempts,
-    qrs.incorrect_attempts,
-    
-    COALESCE(ors1.option_selected_count, 0) AS option_1_count,
-    COALESCE(ors2.option_selected_count, 0) AS option_2_count,
-    COALESCE(ors3.option_selected_count, 0) AS option_3_count,
-    COALESCE(ors4.option_selected_count, 0) AS option_4_count,
-    
-    COALESCE(uqb.report_count, 0) AS report_count,
-    COALESCE(uqt.total_time_spent, 0) AS total_time_spent
-    FROM
-
-    tag q
-    INNER JOIN question_response_summary qrs ON q.id = qrs.question_id
-
-    LEFT JOIN hierarchy h ON q.id = h.id
-    LEFT JOIN (
-        SELECT
-            question_id,
-            SUM(option_selected_count) AS total_option_selected_count
-        FROM option_response_summary
-        GROUP BY question_id
-    ) ors_total ON q.id = ors_total.question_id
-    LEFT JOIN option_response_summary ors1 ON q.id = ors1.question_id AND ors1.id = (
-        SELECT id
-        FROM option_response_summary
-        WHERE question_id = q.id
-        LIMIT 1
+  static async decreaseQuestionCount(tagId) {
+    const query = `
+    WITH RECURSIVE hierarchy AS (
+      SELECT 
+        t.id, 
+        t.parent_id
+      FROM 
+        tag t
+      WHERE 
+        t.id = $1
+      UNION ALL
+      SELECT 
+        t.id, 
+        t.parent_id
+      FROM 
+        tag t
+      INNER JOIN 
+        hierarchy h 
+      ON 
+        t.id = h.parent_id
     )
-    LEFT JOIN option_response_summary ors2 ON q.id = ors2.question_id AND ors2.id = (
-        SELECT id
-        FROM option_response_summary
-        WHERE question_id = q.id
-        OFFSET 1
-        LIMIT 1
-    )
-    LEFT JOIN option_response_summary ors3 ON q.id = ors3.question_id AND ors3.id = (
-        SELECT id
-        FROM option_response_summary
-        WHERE question_id = q.id
-        OFFSET 2
-        LIMIT 1
-    )
-    LEFT JOIN option_response_summary ors4 ON q.id = ors4.question_id AND ors4.id = (
-        SELECT id
-        FROM option_response_summary
-        WHERE question_id = q.id
-        OFFSET 3
-        LIMIT 1
-    )
-    LEFT JOIN (
-        SELECT
-            question_id,
-            SUM(report_count) AS report_count
-        FROM user_questions_backlog
-
-        GROUP BY question_id
-    ) uqb ON q.id = uqb.question_id
-    LEFT JOIN (
-
-        SELECT
-            question_id,
-            SUM(total_time_spent) AS total_time_spent,
-            COUNT(*) AS total_entries
-        FROM user_question_timeline
-        GROUP BY question_id
-    ) uqt ON q.id = uqt.question_id
-     LEFT JOIN tag parent_tag ON q.parent_id = parent_tag.id
-    WHERE h.type = 'question'
-    `;
-
-    let query = `
-    WITH category_hierarchy AS (
-      SELECT t1.id AS question_id,
-        t6.title AS categoryTitle
-      FROM tag t1
-      JOIN tag t2 ON t1.parent_id = t2.id
-      JOIN tag t3 ON t2.parent_id = t3.id
-      JOIN tag t4 ON t3.parent_id = t4.id
-      JOIN tag t5 ON t4.parent_id = t5.id
-      JOIN tag t6 ON t5.parent_id = t6.id
-      WHERE t1.type = 'question'
-    )
-    SELECT qrs.id,
-      q.title,
-      ch.categoryTitle,
-      qrs.correct_attempts,
-      CASE WHEN qrs.total_attempts > 0 THEN (qrs.correct_attempts * 100.0 / qrs.total_attempts) ELSE 0 END AS correct_attempts_percentage,
-      qrs.incorrect_attempts,
-      CASE WHEN qrs.total_attempts > 0 THEN (qrs.incorrect_attempts * 100.0 / qrs.total_attempts) ELSE 0 END AS incorrect_attempts_percentage,
-      COALESCE(o1.option_selected_count, 0) AS option_1_count,
-      CASE WHEN o1_total.total_option_count > 0 THEN (COALESCE(o1.option_selected_count, 0) * 100.0 / o1_total.total_option_count) ELSE 0 END AS option_1_percentage,
-      COALESCE(o2.option_selected_count, 0) AS option_2_count,
-      CASE WHEN o2_total.total_option_count > 0 THEN (COALESCE(o2.option_selected_count, 0) * 100.0 / o2_total.total_option_count) ELSE 0 END AS option_2_percentage,
-      COALESCE(o3.option_selected_count, 0) AS option_3_count,
-      CASE WHEN o3_total.total_option_count > 0 THEN (COALESCE(o3.option_selected_count, 0) * 100.0 / o3_total.total_option_count) ELSE 0 END AS option_3_percentage,
-      COALESCE(o4.option_selected_count, 0) AS option_4_count,
-      CASE WHEN o4_total.total_option_count > 0 THEN (COALESCE(o4.option_selected_count, 0) * 100.0 / o4_total.total_option_count) ELSE 0 END AS option_4_percentage,
-      COALESCE(ub.report_count_sum, 0) AS report_count,
-      COALESCE(ut.total_time_spent_sum, 0) AS total_time_spent,
-      CASE WHEN ut.row_count > 0 THEN (ut.total_time_spent_sum / ut.row_count) ELSE 0 END AS average_time_spent
-    FROM question_response_summary qrs
-    JOIN tag q ON q.id = qrs.question_id
-    JOIN category_hierarchy ch ON qrs.question_id = ch.question_id
-    LEFT JOIN (SELECT question_id, SUM(report_count) AS report_count_sum
-    FROM user_questions_backlog GROUP BY question_id) ub ON qrs.question_id = ub.question_id
-    LEFT JOIN (SELECT question_id, SUM(total_time_spent) AS total_time_spent_sum, COUNT(*) AS row_count
-    FROM user_question_timeline
-    GROUP BY question_id
-    ) ut ON qrs.question_id = ut.question_id
-    LEFT JOIN question_option qo1 ON qrs.question_id = qo1.question_id AND qo1.id = 1
-    LEFT JOIN question_option qo2 ON qrs.question_id = qo2.question_id AND qo2.id = 2
-    LEFT JOIN question_option qo3 ON qrs.question_id = qo3.question_id AND qo3.id = 3
-    LEFT JOIN question_option qo4 ON qrs.question_id = qo4.question_id AND qo4.id = 4
-    LEFT JOIN (
-    SELECT question_id, SUM(option_selected_count) AS total_option_count
-    FROM option_response_summary
-    GROUP BY question_id
-    ) o1_total ON qrs.question_id = o1_total.question_id
-    LEFT JOIN (
-    SELECT question_id, SUM(option_selected_count) AS total_option_count
-    FROM option_response_summary
-    GROUP BY question_id
-    ) o2_total ON qrs.question_id = o2_total.question_id
-    LEFT JOIN (
-    SELECT question_id, SUM(option_selected_count) AS total_option_count
-    FROM option_response_summary
-    GROUP BY question_id
-    ) o3_total ON qrs.question_id = o3_total.question_id
-    LEFT JOIN (
-    SELECT question_id, SUM(option_selected_count) AS total_option_count
-    FROM option_response_summary
-    GROUP BY question_id
-    ) o4_total ON qrs.question_id = o4_total.question_id
-    LEFT JOIN option_response_summary o1 ON qrs.question_id = o1.question_id AND o1.option_id = 1
-    LEFT JOIN option_response_summary o2 ON qrs.question_id = o2.question_id AND o2.option_id = 2
-    LEFT JOIN option_response_summary o3 ON qrs.question_id = o3.question_id AND o3.option_id = 3
-    LEFT JOIN option_response_summary o4 ON qrs.question_id = o4.question_id AND o4.option_id = 4
-    WHERE (q.title ILIKE '%${name}%' OR ${name} IS NULL)
-    AND (ch.category_id = ANY(ARRAY[${categoryId}]) OR ${categoryId} IS NULL)
-    ORDER BY
-      CASE
-        WHEN ${sortBy} = 'maximum_correct_answers' THEN qrs.correct_attempts
-        WHEN ${sortBy} = 'maximum_incorrect_answers' THEN qrs.incorrect_attempts
-        WHEN ${sortBy} = 'minimum_correct_answers' THEN qrs.correct_attempts
-        WHEN ${sortBy} = 'minimum_incorrect_answers' THEN qrs.incorrect_attempts
-      END DESC,
-      CASE
-        WHEN ${sortByTime} = 'maximum' THEN ut.total_time_spent_sum
-        WHEN ${sortByTime} = 'minimum' THEN ut.total_time_spent_sum
-      END ASC
-    LIMIT ${limit} OFFSET ${offset};
-    `;
-
-    // if (name) {
-    //   query += ` AND (q.title ILIKE '%${name}%')`;
-    // }
-    // query += `LIMIT ${limit} OFFSET ${offset};`;
-    const result = await pool.query(query);
+    UPDATE tag t
+    SET total_no_of_questions = total_no_of_questions - 1
+    FROM hierarchy h
+    WHERE t.id = h.id
+    RETURNING t.*;
+  `;
+    const values = [tagId];
+    const result = await pool.query(query, values);
     return result.rows;
+  }
+
+  static async decreaseLessonXP(tagId) {
+    const query = `
+    UPDATE tag
+    SET lesson_xp = lesson_xp - 20
+    WHERE id = $1 AND type = 'lesson';
+    `;
+    const result = await pool.query(query, [tagId]);
+    return result.rows;
+  }
+
+  static async getNameById(id) {
+    let query = `SELECT title FROM "tag" WHERE id = ${id}`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].title;
+  }
+
+  static async getTopicAncestors(categoryId) {
+    const query = `
+      SELECT
+        c.id AS category_id,
+        c.title AS category_title,
+        d.id AS domain_id,
+        d.title AS domain_title
+      FROM
+        "tag" c
+      LEFT JOIN
+        "tag" d ON c.parent_id = d.id AND d.type = 'domain'
+      WHERE
+        c.id = $1 AND c.type = 'category';
+      ;
+    `;
+    const result = await pool.query(query, [categoryId]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
   }
 }
 

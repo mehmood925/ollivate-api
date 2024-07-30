@@ -144,5 +144,95 @@ class UserDal {
     if (result.rows.length === 0) return null;
     return result.rows[0].count * 1;
   }
+
+  static async getFirstAndLastEntry() {
+    const query = `SELECT 
+      MIN(created_at) AS earliest_created_at, 
+      MAX(created_at) AS latest_created_at
+      FROM "user"`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async listUserNames() {
+    const query = `SELECT
+      id, CONCAT(first_name, ' ', last_name) AS name
+      FROM
+        "user";
+      `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async fetchByQuery(query) {
+    const { paginatedQuery, countQuery } = query;
+    const result = await pool.query(paginatedQuery);
+    const count = await pool.query(countQuery);
+    return {
+      row_count: result.rowCount,
+      total_row_count: count.rows[0].total_row_count * 1,
+      rows: result.rows,
+    };
+  }
+
+  static generateUserListingQuery(params) {
+    const { page, limit } = params;
+    const { name, isActive, role, fromDate, toDate } = params.filters;
+    const offset = (page - 1) * limit;
+    let baseQuery = `
+      SELECT
+        u.id,
+        CONCAT(u.first_name, ' ', u.last_name) AS name,
+        u.email,
+        u.role,
+        u.created_at,
+        u.is_active,
+        u.display_name,
+        u.created_by,
+        u.xp_achieved,
+        CONCAT(creator.first_name, ' ', creator.last_name) AS created_by_name
+      FROM "user" u
+      LEFT JOIN "user" creator ON u.created_by = creator.id
+    `;
+    const whereClauses = [];
+
+    if (Array.isArray(name) && name.length > 0) {
+      const nameConditions = name.map(
+        (n) => `(u.first_name || ' ' || u.last_name) ILIKE '%${n}%'`,
+      );
+      whereClauses.push(`(${nameConditions.join(' OR ')})`);
+    }
+    if (Array.isArray(isActive) && isActive.length > 0) {
+      const isActiveList = isActive
+        .map((s) => (s ? 'true' : 'false'))
+        .join(', ');
+      whereClauses.push(`u.is_active IN (${isActiveList})`);
+    }
+    if (Array.isArray(role) && role.length > 0) {
+      const roleList = role.map((r) => `'${r}'`).join(', ');
+      whereClauses.push(`u.role IN (${roleList})`);
+    }
+    if (fromDate && toDate) {
+      whereClauses.push(
+        `DATE(u.created_at) BETWEEN DATE('${fromDate}') AND DATE('${toDate}')`,
+      );
+    } else if (fromDate) {
+      whereClauses.push(`DATE(u.created_at) >= DATE('${fromDate}')`);
+    } else if (toDate) {
+      whereClauses.push(`DATE(u.created_at) <= DATE('${toDate}')`);
+    }
+
+    let countQuery = 'SELECT COUNT(*) AS total_row_count FROM "user" u';
+    if (whereClauses.length > 0) {
+      const whereClause = ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
+      baseQuery += whereClause;
+      countQuery += whereClause;
+    }
+
+    const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
+    return { paginatedQuery, countQuery };
+  }
 }
 module.exports = { UserDal };
