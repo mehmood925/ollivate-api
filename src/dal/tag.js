@@ -644,82 +644,176 @@ class TagDal {
     return result.rows[0];
   }
 
-  static async prepareQuestionStatisticsDashboardData() {
-    const query = `
-      WITH RECURSIVE CategoryHierarchy AS (
-      SELECT 
-        t.id,
-        t.title,
-        t.parent_id,
-        t.type,
-        CAST(t.id AS INTEGER) AS path,
-        t.title AS category_title
-      FROM tag t
-      WHERE t.type = 'category'
+  static async generateQuestionStatisticsQueryWithCategory(params) {
+    const { page, limit, name, categoryId, sortBy, sortByTime } = params;
+    const offset = (page - 1) * limit;
 
-      UNION ALL
+    let workingNeedImprovements = `
+  WITH RECURSIVE hierarchy AS ( SELECT id, title, type, parent_id FROM tag WHERE id = ANY(ARRAY[${categoryId}]) UNION ALL  SELECT t.id, t.title, t.type, t.parent_id FROM tag t INNER JOIN hierarchy h ON t.parent_id = h.id
+  )    
+  SELECT
+  q.id,
+  q.title,
+  parent_tag.title AS category,
+  qrs.total_attempts,
+  qrs.correct_attempts,
+  qrs.incorrect_attempts,
+  
+  COALESCE(ors1.option_selected_count, 0) AS option_1_count,
+  COALESCE(ors2.option_selected_count, 0) AS option_2_count,
+  COALESCE(ors3.option_selected_count, 0) AS option_3_count,
+  COALESCE(ors4.option_selected_count, 0) AS option_4_count,
+  
+  COALESCE(uqb.report_count, 0) AS report_count,
+  COALESCE(uqt.total_time_spent, 0) AS total_time_spent
+  FROM
 
-      SELECT 
-        t.id,
-        t.title,
-        t.parent_id,
-        t.type,
-        ch.path AS path,
-        ch.category_title
-      FROM tag t
-      INNER JOIN CategoryHierarchy ch ON t.parent_id = ch.id
-      )
+  tag q
+  INNER JOIN question_response_summary qrs ON q.id = qrs.question_id
 
-      SELECT 
-        t.id,
-        t.title,
-        t.parent_id,
-        ch.category_title,
-        ch.path,
-        qrs.total_attempts,
-        qrs.correct_attempts,
-        qrs.incorrect_attempts,
-        qo1.option AS option_1_title,
-        COALESCE(qo1.option_selected_count, 0) AS option_1_count,
-        qo2.option AS option_2_title,
-        COALESCE(qo2.option_selected_count, 0) AS option_2_count,
-        qo3.option AS option_3_title,
-        COALESCE(qo3.option_selected_count, 0) AS option_3_count,
-        qo4.option AS option_4_title,
-        COALESCE(qo4.option_selected_count, 0) AS option_4_count,
-        COALESCE(uqb.report_count, 0) AS report_count,
-        COALESCE(qrs.hint_count, 0) AS hint_count,
-        COALESCE(qrs.time_spent, 0) AS total_time_spent
-      FROM question_response_summary qrs
-      INNER JOIN tag t ON qrs.question_id = t.id
-      LEFT JOIN question_option qo1 ON qrs.question_id = qo1.question_id AND qo1.id = (
-      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 0
-      )
-      LEFT JOIN question_option qo2 ON qrs.question_id = qo2.question_id AND qo2.id = (
-      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 1)
-      LEFT JOIN question_option qo3 ON qrs.question_id = qo3.question_id AND qo3.id = (
-      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 2)
-      LEFT JOIN question_option qo4 ON qrs.question_id = qo4.question_id AND qo4.id = (
-      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 3)
-      LEFT JOIN (
+  LEFT JOIN hierarchy h ON q.id = h.id
+  LEFT JOIN (
       SELECT
-        question_id,
-        SUM(report_count) AS report_count
-      FROM user_questions_backlog
+          question_id,
+          SUM(option_selected_count) AS total_option_selected_count
+      FROM option_response_summary
       GROUP BY question_id
-      ) uqb ON qrs.question_id = uqb.question_id
-      LEFT JOIN (
+  ) ors_total ON q.id = ors_total.question_id
+  LEFT JOIN option_response_summary ors1 ON q.id = ors1.question_id AND ors1.id = (
+      SELECT id
+      FROM option_response_summary
+      WHERE question_id = q.id
+      LIMIT 1
+  )
+  LEFT JOIN option_response_summary ors2 ON q.id = ors2.question_id AND ors2.id = (
+      SELECT id
+      FROM option_response_summary
+      WHERE question_id = q.id
+      OFFSET 1
+      LIMIT 1
+  )
+  LEFT JOIN option_response_summary ors3 ON q.id = ors3.question_id AND ors3.id = (
+      SELECT id
+      FROM option_response_summary
+      WHERE question_id = q.id
+      OFFSET 2
+      LIMIT 1
+  )
+  LEFT JOIN option_response_summary ors4 ON q.id = ors4.question_id AND ors4.id = (
+      SELECT id
+      FROM option_response_summary
+      WHERE question_id = q.id
+      OFFSET 3
+      LIMIT 1
+  )
+  LEFT JOIN (
       SELECT
-        question_id,
-        SUM(total_time_spent) AS total_time_spent,
-        COUNT(*) AS total_entries
+          question_id,
+          SUM(report_count) AS report_count
+      FROM user_questions_backlog
+
+      GROUP BY question_id
+  ) uqb ON q.id = uqb.question_id
+  LEFT JOIN (
+
+      SELECT
+          question_id,
+          SUM(total_time_spent) AS total_time_spent,
+          COUNT(*) AS total_entries
       FROM user_question_timeline
       GROUP BY question_id
-      ) uqt ON qrs.question_id = uqt.question_id
-      LEFT JOIN CategoryHierarchy ch ON t.parent_id = ch.id
-      WHERE t.type = 'question'
-      `;
+  ) uqt ON q.id = uqt.question_id
+   LEFT JOIN tag parent_tag ON q.parent_id = parent_tag.id
+  WHERE h.type = 'question'
+  `;
 
+    let query = `
+  WITH category_hierarchy AS (
+    SELECT t1.id AS question_id,
+      t6.title AS categoryTitle
+    FROM tag t1
+    JOIN tag t2 ON t1.parent_id = t2.id
+    JOIN tag t3 ON t2.parent_id = t3.id
+    JOIN tag t4 ON t3.parent_id = t4.id
+    JOIN tag t5 ON t4.parent_id = t5.id
+    JOIN tag t6 ON t5.parent_id = t6.id
+    WHERE t1.type = 'question'
+  )
+  SELECT qrs.id,
+    q.title,
+    ch.categoryTitle,
+    qrs.correct_attempts,
+    CASE WHEN qrs.total_attempts > 0 THEN (qrs.correct_attempts * 100.0 / qrs.total_attempts) ELSE 0 END AS correct_attempts_percentage,
+    qrs.incorrect_attempts,
+    CASE WHEN qrs.total_attempts > 0 THEN (qrs.incorrect_attempts * 100.0 / qrs.total_attempts) ELSE 0 END AS incorrect_attempts_percentage,
+    COALESCE(o1.option_selected_count, 0) AS option_1_count,
+    CASE WHEN o1_total.total_option_count > 0 THEN (COALESCE(o1.option_selected_count, 0) * 100.0 / o1_total.total_option_count) ELSE 0 END AS option_1_percentage,
+    COALESCE(o2.option_selected_count, 0) AS option_2_count,
+    CASE WHEN o2_total.total_option_count > 0 THEN (COALESCE(o2.option_selected_count, 0) * 100.0 / o2_total.total_option_count) ELSE 0 END AS option_2_percentage,
+    COALESCE(o3.option_selected_count, 0) AS option_3_count,
+    CASE WHEN o3_total.total_option_count > 0 THEN (COALESCE(o3.option_selected_count, 0) * 100.0 / o3_total.total_option_count) ELSE 0 END AS option_3_percentage,
+    COALESCE(o4.option_selected_count, 0) AS option_4_count,
+    CASE WHEN o4_total.total_option_count > 0 THEN (COALESCE(o4.option_selected_count, 0) * 100.0 / o4_total.total_option_count) ELSE 0 END AS option_4_percentage,
+    COALESCE(ub.report_count_sum, 0) AS report_count,
+    COALESCE(ut.total_time_spent_sum, 0) AS total_time_spent,
+    CASE WHEN ut.row_count > 0 THEN (ut.total_time_spent_sum / ut.row_count) ELSE 0 END AS average_time_spent
+  FROM question_response_summary qrs
+  JOIN tag q ON q.id = qrs.question_id
+  JOIN category_hierarchy ch ON qrs.question_id = ch.question_id
+  LEFT JOIN (SELECT question_id, SUM(report_count) AS report_count_sum
+  FROM user_questions_backlog GROUP BY question_id) ub ON qrs.question_id = ub.question_id
+  LEFT JOIN (SELECT question_id, SUM(total_time_spent) AS total_time_spent_sum, COUNT(*) AS row_count
+  FROM user_question_timeline
+  GROUP BY question_id
+  ) ut ON qrs.question_id = ut.question_id
+  LEFT JOIN question_option qo1 ON qrs.question_id = qo1.question_id AND qo1.id = 1
+  LEFT JOIN question_option qo2 ON qrs.question_id = qo2.question_id AND qo2.id = 2
+  LEFT JOIN question_option qo3 ON qrs.question_id = qo3.question_id AND qo3.id = 3
+  LEFT JOIN question_option qo4 ON qrs.question_id = qo4.question_id AND qo4.id = 4
+  LEFT JOIN (
+  SELECT question_id, SUM(option_selected_count) AS total_option_count
+  FROM option_response_summary
+  GROUP BY question_id
+  ) o1_total ON qrs.question_id = o1_total.question_id
+  LEFT JOIN (
+  SELECT question_id, SUM(option_selected_count) AS total_option_count
+  FROM option_response_summary
+  GROUP BY question_id
+  ) o2_total ON qrs.question_id = o2_total.question_id
+  LEFT JOIN (
+  SELECT question_id, SUM(option_selected_count) AS total_option_count
+  FROM option_response_summary
+  GROUP BY question_id
+  ) o3_total ON qrs.question_id = o3_total.question_id
+  LEFT JOIN (
+  SELECT question_id, SUM(option_selected_count) AS total_option_count
+  FROM option_response_summary
+  GROUP BY question_id
+  ) o4_total ON qrs.question_id = o4_total.question_id
+  LEFT JOIN option_response_summary o1 ON qrs.question_id = o1.question_id AND o1.option_id = 1
+  LEFT JOIN option_response_summary o2 ON qrs.question_id = o2.question_id AND o2.option_id = 2
+  LEFT JOIN option_response_summary o3 ON qrs.question_id = o3.question_id AND o3.option_id = 3
+  LEFT JOIN option_response_summary o4 ON qrs.question_id = o4.question_id AND o4.option_id = 4
+  WHERE (q.title ILIKE '%${name}%' OR ${name} IS NULL)
+  AND (ch.category_id = ANY(ARRAY[${categoryId}]) OR ${categoryId} IS NULL)
+  ORDER BY
+    CASE
+      WHEN ${sortBy} = 'maximum_correct_answers' THEN qrs.correct_attempts
+      WHEN ${sortBy} = 'maximum_incorrect_answers' THEN qrs.incorrect_attempts
+      WHEN ${sortBy} = 'minimum_correct_answers' THEN qrs.correct_attempts
+      WHEN ${sortBy} = 'minimum_incorrect_answers' THEN qrs.incorrect_attempts
+    END DESC,
+    CASE
+      WHEN ${sortByTime} = 'maximum' THEN ut.total_time_spent_sum
+      WHEN ${sortByTime} = 'minimum' THEN ut.total_time_spent_sum
+    END ASC
+  LIMIT ${limit} OFFSET ${offset};
+  `;
+
+    // if (name) {
+    //   query += ` AND (q.title ILIKE '%${name}%')`;
+    // }
+    // query += `LIMIT ${limit} OFFSET ${offset};`;
     const result = await pool.query(query);
     return result.rows;
   }
