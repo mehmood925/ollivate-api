@@ -603,6 +603,9 @@ class TagService {
       total_attempts: 0,
       correct_attempts: 0,
       incorrect_attempts: 0,
+      hint_count: 0,
+      time_spent: 0,
+      report_count: 0,
     });
   }
 
@@ -686,6 +689,7 @@ class TagService {
         question_id: question.id,
         question_type: CONSTANTS.NEW,
         option,
+        option_selected_count: 0,
       }),
     );
     const optionsData = await Promise.all(optionInsertPromises);
@@ -917,6 +921,7 @@ class TagService {
               question_id: params.questionId,
               option: option.title,
               question_type: params.format,
+              option_selected_count: 0,
             }).then((createdOption) => {
               Promise.all([
                 OptionResponseSummaryDal.create({
@@ -948,6 +953,7 @@ class TagService {
               question_id: params.questionId,
               option: option.title,
               question_type: params.format,
+              option_selected_count: 0,
             }).then((createdOption) =>
               OptionResponseSummaryDal.create({
                 question_id: params.questionId,

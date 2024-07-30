@@ -25,8 +25,8 @@ async function insertQuestionOption(client, metadata, createdAt) {
 
   const optionInsertPromises = options.map(async (option) => {
     const queryOption = {
-      text: `INSERT INTO question_option (question_id, question_type, option, created_at)
-               VALUES ($1, $2, $3, $4)
+      text: `INSERT INTO question_option (question_id, question_type, option, created_at, option_selected_count)
+               VALUES ($1, $2, $3, $4, 0)
                RETURNING id, option`,
       values: [metadata.question_id, metadata.question_type, option, createdAt],
     };
@@ -141,7 +141,7 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (
             questionMetadata.rational,
             'new',
             createdAt,
-            questionMetadata.question_code
+            questionMetadata.question_code,
           ],
         };
         await client.query(queryMetadata);

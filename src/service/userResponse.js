@@ -11,6 +11,7 @@ const {
   QuestionResponseSummaryDal,
 } = require('../dal/questionResponseSummary');
 const { UserTagDal } = require('../dal/userTag');
+const { QuestionOptionDal } = require('../dal/questionOption');
 
 class UserResponseService {
   static async saveUserResponse(params, user) {
@@ -38,11 +39,13 @@ class UserResponseService {
       );
 
       const answerCount = UserResponseService.calculateAnswerCount(params);
-      await UserTagDal.updateAnswerCount(
-        answerCount,
-        params[0].parentId,
-        userId,
-      );
+      if (answerCount > 0) {
+        await UserTagDal.updateAnswerCount(
+          answerCount,
+          params[0].parentId,
+          userId,
+        );
+      }
       if (params[0].isLevelCompleted) {
         await UserTagDal.updateTagStatus(
           params[0].levelId,
@@ -84,6 +87,13 @@ class UserResponseService {
             id,
           ),
         );
+        promises.push(
+          await QuestionOptionDal.updateOptionSelectionCounter(
+            question.questionId,
+            question.questionType,
+            id,
+          ),
+        );
       });
       await Promise.all(promises);
     };
@@ -113,10 +123,12 @@ class UserResponseService {
       });
 
       let responseStatus;
+      let hintCount = 0;
       if (question.hintChecked) {
         responseStatus = CONSTANTS.INCORRECT;
         counts.wrongCount += 1;
         counts.rightCount -= 1;
+        hintCount += 1;
       } else {
         responseStatus = CONSTANTS.CORRECT;
         if (
@@ -168,12 +180,15 @@ class UserResponseService {
           nextScheduleTimeEpoc,
         );
       }
-      await QuestionResponseSummaryDal.updateCounter(
+      await QuestionResponseSummaryDal.updateStats(
         question.questionId,
         question.questionType,
         counts.wrongCount,
         counts.rightCount,
         counts.wrongCount + counts.rightCount,
+        question.reportCount,
+        question.timeSpent,
+        hintCount,
       );
     };
 

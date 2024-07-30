@@ -40,8 +40,8 @@ async function insertDataInQuestionResponseSummary(
   createdAt,
 ) {
   const insertQuery = `
-        INSERT INTO question_response_summary (question_id, question_type, total_attempts, correct_attempts, incorrect_attempts, created_at)
-        VALUES ($1, $2, 0, 0, 0, $3)
+        INSERT INTO question_response_summary (question_id, question_type, total_attempts, correct_attempts, incorrect_attempts, created_at, hint_count, time_spent, report_count)
+        VALUES ($1, $2, 0, 0, 0, $3, 0, 0, 0)
       `;
   const insertPromises = questions.map((question) =>
     client.query(insertQuery, [
