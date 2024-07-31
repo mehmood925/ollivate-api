@@ -516,8 +516,7 @@ class TagService {
         await TagDal.updateById(toDomain.id, [
           {
             column: 'total_no_of_questions',
-            value:
-              toDomain.total_no_of_questions + topic.total_no_of_questions,
+            value: toDomain.total_no_of_questions + topic.total_no_of_questions,
           },
         ]);
         await TagDal.updateById(fromDomain.id, [
@@ -914,6 +913,10 @@ class TagService {
         {
           column: 'parent_id',
           value: lessonId,
+        },
+        {
+          column: 'question_topic_id',
+          value: params.updatedTopicId,
         },
       ]);
       TagDal.updateQuestionCount(lessonId);
