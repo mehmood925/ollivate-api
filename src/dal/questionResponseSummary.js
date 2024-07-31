@@ -67,18 +67,24 @@ class QuestionResponseSummaryDal {
     return true;
   }
 
-  static async updateCounter(
+  static async updateStats(
     questionId,
     questionType,
     wrongCount,
     rightCount,
     totalAttempts,
+    reportCount,
+    totalTimeSpent,
+    hintCount,
   ) {
     const query = `UPDATE question_response_summary
     SET
       incorrect_attempts = incorrect_attempts + $3,
       correct_attempts = correct_attempts + $4,
-      total_attempts = total_attempts + $5
+      total_attempts = total_attempts + $5,
+      report_count = report_count + $6,
+      time_spent = time_spent + $7,
+      hint_count = hint_count + $8
     WHERE question_id = $1
       AND question_type = $2
     `;
@@ -88,6 +94,9 @@ class QuestionResponseSummaryDal {
       wrongCount,
       rightCount,
       totalAttempts,
+      reportCount,
+      totalTimeSpent,
+      hintCount,
     ]);
     return result.rows[0];
   }
