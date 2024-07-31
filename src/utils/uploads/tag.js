@@ -324,7 +324,11 @@ const seedTag = async (
                   //   topicIdForQuestion = rawTopicId.slice(0, -2);
                   // }
                   const topicData = topicsData[topicIdForQuestion];
-                  return topicData && topicData.topic === value.topic;
+                  return (
+                    topicData &&
+                    topicData.topic === value.topic &&
+                    topicData.id === value.id
+                  );
                 });
 
                 while (
