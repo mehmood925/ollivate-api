@@ -618,7 +618,7 @@ class TagDal {
   }
 
   static async getNameById(id) {
-    let query = `SELECT title FROM "tag" WHERE id = ${id}`;
+    const query = `SELECT title FROM "tag" WHERE id = ${id}`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows[0].title;
@@ -642,6 +642,238 @@ class TagDal {
     const result = await pool.query(query, [categoryId]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+  }
+
+  static async countQuestionStatisticsQueryWithCategory(params) {
+    const { name, categoryId } = params;
+    const sqlInClause = `(${categoryId.join(', ')})`;
+    let query = `
+    SELECT COUNT(*) AS total_count
+    FROM tag AS q
+    JOIN tag AS l ON q.parent_id = l.id
+    JOIN tag AS lv ON l.parent_id = lv.id
+    JOIN tag AS t ON lv.parent_id = t.id
+    JOIN tag AS c ON t.parent_id = c.id
+    WHERE q.type = 'question'
+      AND (c.id IN ${sqlInClause})
+    `;
+    if (name) query += ` AND q.title  LIKE '%${name}%';`;
+    else query += `;`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].total_count * 1;
+  }
+
+  static async countQuestionStatisticsQueryWithoutCategory(params) {
+    const { name } = params;
+    let query = `
+    SELECT COUNT(*) AS total_count
+    FROM tag
+    WHERE type = 'question'
+    `;
+    if (name) query += ` AND title  LIKE '%${name}%'`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].total_count * 1;
+  }
+
+  static async generateQuestionStatisticsQueryWithCategory(params) {
+    const { page, limit, name, categoryId, sortBy, sortByTime } = params;
+    const offset = (page - 1) * limit;
+    const sqlInClause = `(${categoryId.join(', ')})`;
+
+    let orderByClause;
+    switch (sortBy) {
+      case 'maximum_correct_answers':
+        orderByClause = 'qrs.correct_attempts DESC';
+        break;
+      case 'maximum_incorrect_answers':
+        orderByClause = 'qrs.incorrect_attempts DESC';
+        break;
+      case 'minimum_correct_answers':
+        orderByClause = 'qrs.correct_attempts ASC';
+        break;
+      case 'minimum_incorrect_answers':
+        orderByClause = 'qrs.incorrect_attempts ASC';
+        break;
+      default:
+        orderByClause = 'qrs.correct_attempts DESC';
+    }
+
+    let timeOrderByClause;
+    if (sortByTime === 'maximum') timeOrderByClause = 'qrs.time_spent DESC';
+    else timeOrderByClause = 'qrs.time_spent ASC';
+
+    let query = `
+      WITH RECURSIVE CategoryHierarchy AS (
+      SELECT 
+        t.id,
+        t.title,
+        t.parent_id,
+        t.type,
+        CAST(t.id AS VARCHAR) AS path,
+        t.title AS category_title
+      FROM tag t
+      WHERE t.type = 'category' AND (t.id IN ${sqlInClause})
+
+      UNION ALL
+
+      SELECT 
+        t.id,
+        t.title,
+        t.parent_id,
+        t.type,
+        CONCAT(ch.path, '>', t.id) AS path,
+        ch.category_title
+      FROM tag t
+      INNER JOIN CategoryHierarchy ch ON t.parent_id = ch.id
+      )
+
+      SELECT 
+        t.id,
+        t.title,
+        t.parent_id,
+        ch.category_title,
+        qrs.total_attempts,
+        qrs.correct_attempts,
+        qrs.incorrect_attempts,
+        qo1.option AS option_1_title,
+        COALESCE(qo1.option_selected_count, 0) AS option_1_count,
+        qo2.option AS option_2_title,
+        COALESCE(qo2.option_selected_count, 0) AS option_2_count,
+        qo3.option AS option_3_title,
+        COALESCE(qo3.option_selected_count, 0) AS option_3_count,
+        qo4.option AS option_4_title,
+        COALESCE(qo4.option_selected_count, 0) AS option_4_count,
+        COALESCE(uqb.report_count, 0) AS report_count,
+        COALESCE(qrs.hint_count, 0) AS hint_count,
+        COALESCE(qrs.time_spent, 0) AS total_time_spent
+      FROM question_response_summary qrs
+      INNER JOIN tag t ON qrs.question_id = t.id
+      LEFT JOIN question_option qo1 ON qrs.question_id = qo1.question_id AND qo1.id = (
+      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 0
+      )
+      LEFT JOIN question_option qo2 ON qrs.question_id = qo2.question_id AND qo2.id = (
+      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 1)
+      LEFT JOIN question_option qo3 ON qrs.question_id = qo3.question_id AND qo3.id = (
+      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 2)
+      LEFT JOIN question_option qo4 ON qrs.question_id = qo4.question_id AND qo4.id = (
+      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 3)
+      LEFT JOIN (
+      SELECT
+        question_id,
+        SUM(report_count) AS report_count
+      FROM user_questions_backlog
+      GROUP BY question_id
+      ) uqb ON qrs.question_id = uqb.question_id
+      LEFT JOIN (
+      SELECT
+        question_id,
+        SUM(total_time_spent) AS total_time_spent,
+        COUNT(*) AS total_entries
+      FROM user_question_timeline
+      GROUP BY question_id
+      ) uqt ON qrs.question_id = uqt.question_id
+      LEFT JOIN CategoryHierarchy ch ON t.id = ch.id
+      WHERE ch.path IS NOT NULL
+      `;
+    if (name) query += ` AND t.title LIKE '%${name}%'`;
+    if (timeOrderByClause)
+      query += `ORDER BY ${orderByClause}, ${timeOrderByClause} LIMIT ${limit} OFFSET ${offset};`;
+    else query += `ORDER BY ${orderByClause} LIMIT ${limit} OFFSET ${offset};`;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  static async generateQuestionStatisticsQueryWithoutCategory(params) {
+    const { page, limit, name, sortBy, sortByTime } = params;
+    const offset = (page - 1) * limit;
+    let orderByClause;
+    switch (sortBy) {
+      case 'maximum_correct_answers':
+        orderByClause = 'qrs.correct_attempts DESC';
+        break;
+      case 'maximum_incorrect_answers':
+        orderByClause = 'qrs.incorrect_attempts DESC';
+        break;
+      case 'minimum_correct_answers':
+        orderByClause = 'qrs.correct_attempts ASC';
+        break;
+      case 'minimum_incorrect_answers':
+        orderByClause = 'qrs.incorrect_attempts ASC';
+        break;
+      default:
+        orderByClause = 'qrs.correct_attempts DESC';
+    }
+
+    let timeOrderByClause;
+    if (sortByTime === 'maximum') timeOrderByClause = 'qrs.time_spent DESC';
+    else timeOrderByClause = 'qrs.time_spent ASC';
+
+    let query = `
+      WITH RECURSIVE CategoryHierarchy AS (
+      SELECT 
+        t.id,
+        t.title,
+        t.parent_id,
+        t.type,
+        CAST(t.id AS VARCHAR) AS path,
+        t.title AS category_title
+      FROM tag t
+      WHERE t.type = 'category'
+
+      UNION ALL
+
+      SELECT 
+        t.id,
+        t.title,
+        t.parent_id,
+        t.type,
+        CONCAT(ch.path, '>', t.id) AS path,
+        ch.category_title
+      FROM tag t
+      INNER JOIN CategoryHierarchy ch ON t.parent_id = ch.id
+      )
+
+      SELECT 
+        t.id,
+        t.title,
+        t.parent_id,
+        ch.category_title,
+        qrs.total_attempts,
+        qrs.correct_attempts,
+        qrs.incorrect_attempts,
+        qo1.option AS option_1_title,
+        COALESCE(qo1.option_selected_count, 0) AS option_1_count,
+        qo2.option AS option_2_title,
+        COALESCE(qo2.option_selected_count, 0) AS option_2_count,
+        qo3.option AS option_3_title,
+        COALESCE(qo3.option_selected_count, 0) AS option_3_count,
+        qo4.option AS option_4_title,
+        COALESCE(qo4.option_selected_count, 0) AS option_4_count,
+        COALESCE(qrs.report_count, 0) AS report_count,
+        COALESCE(qrs.hint_count, 0) AS hint_count,
+        COALESCE(qrs.time_spent, 0) AS total_time_spent
+      FROM tag t
+      INNER JOIN question_response_summary qrs ON t.id = qrs.question_id
+      LEFT JOIN question_option qo1 ON qrs.question_id = qo1.question_id AND qo1.id = (
+      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 0)
+      LEFT JOIN question_option qo2 ON qrs.question_id = qo2.question_id AND qo2.id = (
+      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 1)
+      LEFT JOIN question_option qo3 ON qrs.question_id = qo3.question_id AND qo3.id = (
+       SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 2)
+      LEFT JOIN question_option qo4 ON qrs.question_id = qo4.question_id AND qo4.id = (
+      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 3)
+      LEFT JOIN CategoryHierarchy ch ON t.id = ch.id
+      WHERE t.type = 'question'
+      `;
+    if (name) query += ` AND t.title LIKE '%${name}%'`;
+    if (timeOrderByClause)
+      query += `ORDER BY ${orderByClause}, ${timeOrderByClause} LIMIT ${limit} OFFSET ${offset};`;
+    else query += `ORDER BY ${orderByClause} LIMIT ${limit} OFFSET ${offset};`;
+
+    const result = await pool.query(query);
+    return result.rows;
   }
 }
 

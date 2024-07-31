@@ -44,6 +44,7 @@ pipelines:
                   export AWS_S3_BUCKET_NAME=$AWS_S3_BUCKET_NAME
                   export REGISTRATION_CODE=$REGISTRATION_CODE
                   cd /home/ubuntu && ./ollivate-dev-be.sh
+                  
     main:
       - step:
           name: SonarQube analysis
