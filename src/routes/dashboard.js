@@ -33,7 +33,7 @@ router.post(
 router.get(
   '/admin/dropdownCategories',
   authMiddleware([CONSTANTS.ADMIN]),
-  validationMiddleware(dashboardValidations.dropdownCategories, (isGet = true)),
+  // validationMiddleware(dashboardValidations.dropdownCategories, (isGet = true)),
   DashboardController.dropdownCategories,
 );
 
