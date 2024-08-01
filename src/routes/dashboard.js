@@ -30,4 +30,11 @@ router.post(
   DashboardController.questionStatistics,
 );
 
+router.get(
+  '/admin/dropdownCategories',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(dashboardValidations.dropdownCategories, (isGet = true)),
+  DashboardController.dropdownCategories,
+);
+
 module.exports = router;
