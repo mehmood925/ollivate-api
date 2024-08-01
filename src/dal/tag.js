@@ -879,7 +879,8 @@ class TagDal {
   static async getCategoriesForDropdown(params) {
     const { page, limit } = params;
     const offset = (page - 1) * limit;
-    const query = `SELECT id, title FROM "tag" WHERE "type" = 'category' LIMIT ${limit} OFFSET ${offset}`;
+    // const query = `SELECT id, title FROM "tag" WHERE "type" = 'category' LIMIT ${limit} OFFSET ${offset}`;
+    const query = `SELECT id, title FROM "tag" WHERE "type" = 'category'`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return [];
     return result.rows;
