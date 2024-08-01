@@ -632,7 +632,7 @@ class TagService {
             levelId,
             lessonId,
           ));
-          await TagService.createRevisedLesson(lastLevel);
+          await TagService.createRevisedLesson(levelId);
         }
         lessonId = lessons[0].id;
       } else if (newLessonCount < 3 && lessons[0].total_no_of_questions < 8) {
