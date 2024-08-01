@@ -244,7 +244,7 @@ class TagService {
     const result = await TagDal.getDomainById(params.id);
     if (result) {
       const res = result.icon?.split('_9e550abf5adb_');
-      result.file_name = res[1]; // eslint-disable-line prefer-destructuring
+      result.file_name = res ? res[1] : null; // eslint-disable-line prefer-destructuring
     }
     return result;
   }
@@ -259,7 +259,7 @@ class TagService {
     }
     let url = domain.icon;
     if (req.file) {
-      await deleteFromS3(url);
+      if (url) await deleteFromS3(url);
       url = await uploadFileToS3(req.file);
     }
     await TagDal.updateById(id, [
@@ -376,11 +376,29 @@ class TagService {
       if (existingCategory)
         throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
-    if (domainId !== category.domain_id) {
-      const domain = await TagDal.getDomainById(domainId);
-      if (!domain) {
+    if (domainId !== category.parent_id) {
+      const toDomain = await TagDal.getDomainById(domainId);
+      if (!toDomain) {
         throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
       }
+      const fromDomain = await TagDal.getDomainById(category.parent_id);
+      if (!fromDomain) {
+        throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+      }
+      await TagDal.updateById(toDomain.id, [
+        {
+          column: 'total_no_of_questions',
+          value:
+            toDomain.total_no_of_questions + category.total_no_of_questions,
+        },
+      ]);
+      await TagDal.updateById(fromDomain.id, [
+        {
+          column: 'total_no_of_questions',
+          value:
+            fromDomain.total_no_of_questions - category.total_no_of_questions,
+        },
+      ]);
     }
     await TagDal.updateById(id, [
       {
@@ -465,9 +483,49 @@ class TagService {
       if (eistingTopic) throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
     if (categoryId !== topic.parent_id) {
-      const category = await TagDal.getCategoryById(categoryId);
-      if (!category) {
+      const toCategory = await TagDal.getCategoryById(categoryId);
+      if (!toCategory) {
         throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+      }
+      const fromCategory = await TagDal.getCategoryById(topic.parent_id);
+      if (!fromCategory) {
+        throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+      }
+      await TagDal.updateById(toCategory.id, [
+        {
+          column: 'total_no_of_questions',
+          value: toCategory.total_no_of_questions + topic.total_no_of_questions,
+        },
+      ]);
+      await TagDal.updateById(fromCategory.id, [
+        {
+          column: 'total_no_of_questions',
+          value:
+            fromCategory.total_no_of_questions - topic.total_no_of_questions,
+        },
+      ]);
+      if (fromCategory.parent_id !== toCategory.parent_id) {
+        const toDomain = await TagDal.getDomainById(toCategory.parent_id);
+        if (!toDomain) {
+          throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+        }
+        const fromDomain = await TagDal.getDomainById(fromCategory.parent_id);
+        if (!fromDomain) {
+          throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+        }
+        await TagDal.updateById(toDomain.id, [
+          {
+            column: 'total_no_of_questions',
+            value: toDomain.total_no_of_questions + topic.total_no_of_questions,
+          },
+        ]);
+        await TagDal.updateById(fromDomain.id, [
+          {
+            column: 'total_no_of_questions',
+            value:
+              fromDomain.total_no_of_questions - topic.total_no_of_questions,
+          },
+        ]);
       }
     }
     await TagDal.updateById(id, [
@@ -574,7 +632,7 @@ class TagService {
             levelId,
             lessonId,
           ));
-          await TagService.createRevisedLesson(lastLevel);
+          await TagService.createRevisedLesson(levelId);
         }
         lessonId = lessons[0].id;
       } else if (newLessonCount < 3 && lessons[0].total_no_of_questions < 8) {
@@ -855,6 +913,10 @@ class TagService {
         {
           column: 'parent_id',
           value: lessonId,
+        },
+        {
+          column: 'question_topic_id',
+          value: params.updatedTopicId,
         },
       ]);
       TagDal.updateQuestionCount(lessonId);

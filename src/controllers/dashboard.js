@@ -51,6 +51,18 @@ class DashboardController {
       return next(error);
     }
   }
+
+  static async dropdownCategories(req, res, next) {
+    try {
+      const result = await DashboardService.dropdownCategories(req.query);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { DashboardController };
