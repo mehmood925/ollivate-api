@@ -28,3 +28,8 @@ module.exports.questionStatistics = Joi.object({
     sortByTime: Joi.string().valid('maximum', 'minimum').allow(null).required(),
   }).required(),
 });
+
+module.exports.dropdownCategories = Joi.object({
+  page: Joi.number().min(1).max(100).required(),
+  limit: Joi.number().min(1).max(100).required(),
+});

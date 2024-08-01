@@ -224,5 +224,11 @@ class DashboardService {
     });
     return result;
   }
+
+  static async dropdownCategories(params) {
+    const categories = await TagDal.getCategoriesForDropdown(params);
+    return categories;
+    
+  }
 }
 module.exports = { DashboardService };
