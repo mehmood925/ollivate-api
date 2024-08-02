@@ -159,6 +159,7 @@ class UserService {
       CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
     );
     return {
+      name: profile.display_name,
       accessToken,
       refreshToken,
     };
