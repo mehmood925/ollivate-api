@@ -189,12 +189,7 @@ class TagService {
     if (existingDomain) {
       throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
-    if (!req.file) {
-      throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
-    }
-    const url = await uploadFileToS3(req.file);
-
-    const domain = await TagDal.create({
+    let domainObj = {
       title: name,
       tag_search_index: name,
       type: CONSTANTS.DOMAIN,
@@ -202,14 +197,16 @@ class TagService {
       total_no_of_questions: 0,
       format: null,
       status: CONSTANTS.ACTIVE,
-      icon: url,
+      icon: null,
       question_version: null,
       question_code: null,
       lesson_version: null,
       lesson_xp: null,
       created_by: loggedUser.id,
       updated_by: loggedUser.id,
-    });
+    };
+    if (req.file) domainObj.icon = await uploadFileToS3(req.file);
+    const domain = await TagDal.create(domainObj);
     return domain;
   }
 
