@@ -1372,6 +1372,9 @@
                     },
                     "refreshToken": {
                       "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
                     }
                   }
                 }
