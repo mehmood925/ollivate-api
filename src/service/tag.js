@@ -742,7 +742,7 @@ class TagService {
     const optionInsertPromises = options.map((option) =>
       QuestionOptionDal.create({
         question_id: question.id,
-        question_type: CONSTANTS.NEW,
+        question_type: question.format,
         option,
         option_selected_count: 0,
       }),
