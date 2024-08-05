@@ -333,9 +333,6 @@ class UserService {
     if (!profile) {
       return true;
     }
-    if (profile.role !== CONSTANTS.USER) {
-      throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
-    }
     if (!profile.email_verified) {
       return true;
     }
@@ -433,9 +430,6 @@ class UserService {
     const profile = await UserDal.getByIndex('email', params.email);
     if (!profile) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    }
-    if (profile.role !== CONSTANTS.USER) {
-      throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
     }
     const pass = passCom(complexityOptions).validate(params.password); // password validation
     if (pass.error) {
