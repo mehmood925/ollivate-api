@@ -890,7 +890,43 @@ class TagService {
     await TagService.updateCorrectOptions(params);
 
     await TagService.updateQuestionTopic(params);
+
+    await TagService.deleteOtherOptions(params);
+
+    await TagService.deleteCorrectOptions(params);
+
     return true;
+  }
+
+  static async deleteCorrectOptions(params) {
+    if (
+      params.deletedCorrectOptions !== undefined &&
+      params.deletedCorrectOptions !== null
+    ) {
+      const deletedCorrectOptions = params.deletedCorrectOptions.map((id) =>
+        Promise.all([
+          OptionResponseSummaryDal.deleteByIndex('option_id', id),
+          QuestionAnswerDal.deleteByIndex('option_id', id),
+          QuestionOptionDal.deleteById(id),
+        ]),
+      );
+      await Promise.all(deletedCorrectOptions);
+    }
+  }
+
+  static async deleteOtherOptions(params) {
+    if (
+      params.deletedOtherOptions !== undefined &&
+      params.deletedOtherOptions !== null
+    ) {
+      const deletedOtherOptions = params.deletedOtherOptions.map((id) =>
+        Promise.all([
+          OptionResponseSummaryDal.deleteByIndex('option_id', id),
+          QuestionOptionDal.deleteById(id),
+        ]),
+      );
+      await Promise.all(deletedOtherOptions);
+    }
   }
 
   static async updateQuestionTopic(params) {
@@ -969,7 +1005,7 @@ class TagService {
   static async updateCorrectOptions(params) {
     if (params.correctOptions !== undefined && params.correctOptions !== null) {
       const correctOptionsPromises = params.correctOptions.map((option) =>
-        option.id !== null
+        option.id !== null && option.id !== undefined
           ? QuestionOptionDal.updateById(option.id, [
               {
                 column: 'option',
@@ -1004,7 +1040,7 @@ class TagService {
   static async updateOtherOptions(params) {
     if (params.otherOptions !== undefined && params.otherOptions !== null) {
       const otherOptionsPromises = params.otherOptions.map((option) =>
-        option.id !== null
+        option.id !== null && option.id !== undefined
           ? QuestionOptionDal.updateById(option.id, [
               { column: 'option', value: option.title },
             ])
