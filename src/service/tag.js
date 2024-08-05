@@ -905,8 +905,8 @@ class TagService {
     ) {
       const deletedCorrectOptions = params.deletedCorrectOptions.map((id) =>
         Promise.all([
-          OptionResponseSummaryDal.deleteByIndex('option_id', id),
           QuestionAnswerDal.deleteByIndex('option_id', id),
+          OptionResponseSummaryDal.deleteByIndex('option_id', id),
           QuestionOptionDal.deleteById(id),
         ]),
       );
