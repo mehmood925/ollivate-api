@@ -127,4 +127,7 @@ module.exports = {
   USER_NOT_FOUND: {
     message: 'User not found.',
   },
+  DASHBOARD_CRON_ERROR: {
+    message: 'Dashboard Cron Job Error',
+  },
 };

@@ -1,0 +1,20 @@
+const cron = require('node-cron');
+const { DashboardService } = require('../service/dashboard');
+const CustomError = require('../utils/error');
+const ERROR_CODES = require('../constant/error-messages');
+
+class dashboardCron {
+  static async updateDashboardData() {
+    cron.schedule('0 */3 * * *', async () => {
+      try {
+        console.log('CRON JOB STARTED AT ', new Date());
+        await DashboardService.questionStatisticsCron();
+        console.log('CRON JOB COMPLETED AT ', new Date());
+      } catch (error) {
+        throw new CustomError(ERROR_CODES.DASHBOARD_CRON_ERROR);
+      }
+    });
+  }
+}
+
+module.exports = dashboardCron;
