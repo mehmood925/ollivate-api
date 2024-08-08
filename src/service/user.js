@@ -26,6 +26,9 @@ const complexityOptions = {
 class UserService {
   static async register(params) {
     const existingProfile = await UserDal.getByIndex('email', params.email);
+    if (params.registration_code !== process.env.REGISTRATION_CODE) {
+      throw new CustomError(ERROR_CODES.INVALID_REGISTRATION_CODE);
+    }
     if (existingProfile) {
       throw new CustomError(ERROR_CODES.USER_ALREADY_EXISTS);
     }
