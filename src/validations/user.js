@@ -40,6 +40,14 @@ module.exports.register = Joi.object({
     .max(16)
     .required(),
   terms_and_conditions_accepted: Joi.boolean().required(),
+  registration_code: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .required(),
 });
 
 module.exports.login = Joi.object({

@@ -10,11 +10,11 @@ module.exports.questionStatistics = Joi.object({
       .htmlStrip()
       .withoutEquals()
       .trim()
-      .max(80)
+      .max(2000)
       .allow(null)
       .required(),
     categoryId: Joi.array()
-      .items(Joi.number().integer().max(100000).required())
+      .items(Joi.number().integer().max(10000000).required())
       .allow(null)
       .required(),
     sortBy: Joi.string()
