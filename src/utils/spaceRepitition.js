@@ -11,7 +11,7 @@ async function fetchUserQuestions(params) {
 }
 
 const calculateScore = (question, currentTime) => {
-  const daysSince = (time) => Math.floor((currentTime - time) / 86400000 / 10);
+  const daysSince = (time) => Math.floor((currentTime - time) / 86400000000 / 10);
   return (
     question.wrong_count * 2 +
     daysSince(question.next_schedule_time_epoc) +
