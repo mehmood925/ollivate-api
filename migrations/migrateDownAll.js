@@ -9,6 +9,7 @@ const client = new Client({
   user: process.env.DB_USER,
   password: process.env.DB_PASS,
   port: 5432,
+  ssl:false
 });
 
 const runMigrations = async () => {
