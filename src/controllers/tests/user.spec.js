@@ -1,5 +1,6 @@
-/ eslint-disable max-len /;
-jest.mock('../../utils/cache');
+/* eslint-disable max-len */ jest.mock('../../utils/cache');
+
+// eslint-disable-next-line jest/no-mocks-import
 require('../../__mocks__/utils/cache');
 
 const { UserController } = require('../user');
@@ -19,7 +20,7 @@ describe('controller/user', () => {
       jest.spyOn(UserService, 'register').mockResolvedValueOnce(result);
 
       await UserController.register(req, res, next);
-      expect(res.status).toBeCalledWith(200);
+      expect(res.status).toHaveBeenCalledWith(200);
       expect(res.result).toEqual(result);
     });
   });
@@ -37,7 +38,7 @@ describe('controller/user', () => {
       jest.spyOn(UserService, 'login').mockResolvedValueOnce(result);
 
       await UserController.login(req, res, next);
-      expect(res.status).toBeCalledWith(200);
+      expect(res.status).toHaveBeenCalledWith(200);
       expect(res.result).toEqual(result);
     });
   });

@@ -1,0 +1,92 @@
+const pool = require('../utils/database');
+
+class UserQuestionTimelineDal {
+  static async create(params) {
+    let keys = Object.keys(params);
+    keys = keys.map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const query = `INSERT INTO "user_question_timeline" (${keys.join(', ')})
+        VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
+        RETURNING *;
+      `;
+    const response = await pool.query(query, values);
+    return response.rows[0];
+  }
+
+  static async getByIndex(index, value) {
+    const query = `SELECT * FROM "user_question_timeline" WHERE "${index}" = $1`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getAllByIndex(index, value) {
+    const query = `SELECT * FROM "user_question_timeline" WHERE "${index}" = $1`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async generateReportQueryWithDomainId(params) {
+    const { startDate, endDate } = params.range;
+    const { domainId } = params;
+    const query = `
+    WITH RECURSIVE hierarchy AS (
+      SELECT 
+        id,
+        title,
+        type,
+        parent_id
+      FROM 
+        tag
+      WHERE 
+        id = ${domainId}
+
+      UNION ALL
+
+      SELECT 
+        t.id,
+        t.title,
+        t.type,
+        t.parent_id
+      FROM 
+        tag t
+      INNER JOIN 
+        hierarchy h ON t.parent_id = h.id
+    )
+    SELECT 
+      question_id AS id, status
+    FROM 
+      user_question_timeline u
+    INNER JOIN 
+      hierarchy h ON u.question_id = h.id
+    WHERE 
+      h.type = 'question'
+      AND h.id IN (
+        SELECT 
+          id 
+        FROM 
+          hierarchy
+      )
+      AND u.created_at BETWEEN '${startDate}' AND '${endDate}'
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  static async generateReportQueryWithoutDomainId(params) {
+    const { startDate, endDate } = params.range;
+    const query = `
+    SELECT 
+      question_id AS id, status
+    FROM 
+      user_question_timeline
+    WHERE 
+    created_at BETWEEN '${startDate}' AND '${endDate}'
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+}
+
+module.exports = { UserQuestionTimelineDal };

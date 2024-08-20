@@ -1,13 +1,13 @@
+const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
-const { DateTime } = require('luxon');
 
 class UserDal {
   static async create(params) {
     let keys = Object.keys(params);
     keys = keys.map((key) => `"${key}"`);
-    let values = Object.values(params);
+    const values = Object.values(params);
     const query = `INSERT INTO "user" (${keys.join(', ')})
     VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
     RETURNING *;
@@ -35,11 +35,10 @@ class UserDal {
     array.forEach((element) => {
       if (typeof element.value !== 'string')
         columns += `"${element.column}" = ${element.value},`;
-      else
-      columns += `"${element.column}" = '${element.value}',`;
+      else columns += `"${element.column}" = '${element.value}',`;
     });
     columns += `"updated_at" = '${DateTime.now().toFormat(
-      'yyyy-MM-dd HH:mm:ss.SSS'
+      'yyyy-MM-dd HH:mm:ss.SSS',
     )}'`;
     const query = `UPDATE "user" SET ${columns} WHERE id = ${id}`;
     const result = await pool.query(query);
@@ -49,7 +48,7 @@ class UserDal {
   static async deleteById(id) {
     const result = await pool.query(
       'DELETE FROM "user" WHERE id = $1 RETURNING *',
-      [id]
+      [id],
     );
     if (result.rows.length === 0) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
@@ -60,12 +59,180 @@ class UserDal {
   static async deleteByIndex(index, value) {
     const result = await pool.query(
       `DELETE FROM "user" WHERE "${index}" = $1 RETURNING *`,
-      [value]
+      [value],
     );
     if (result.rows.length === 0) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
     return true;
+  }
+
+  static async getUserRank(id) {
+    const query = `
+      WITH RankedScores AS (
+      SELECT id, display_name, xp_achieved, RANK() OVER (ORDER BY xp_achieved DESC) AS rank FROM "user")
+      SELECT id, display_name, xp_achieved, rank FROM RankedScores
+      WHERE id = ${id};
+      `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getleaderboardStats() {
+    const query = `
+      WITH RankedScores AS
+      (SELECT id, display_name, xp_achieved,
+      ROW_NUMBER() OVER (ORDER BY xp_achieved DESC, id) AS rank
+      FROM "user" WHERE role = 'user')
+      SELECT id, display_name, xp_achieved, rank
+      FROM RankedScores
+      LIMIT 20
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async listAllAdmins(params) {
+    const offset = (params.page - 1) * params.limit;
+    const query = `
+      SELECT id, display_name AS name FROM "user"
+      WHERE role = 'admin'
+      LIMIT ${params.limit} OFFSET ${offset}
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getCountByType(params) {
+    const query = `
+      SELECT COUNT(*) AS count FROM "user"
+      WHERE is_active = true AND "role" = '${params.role}'
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    if (result.rows[0].count) return result.rows[0].count * 1;
+    return 0;
+  }
+
+  static async getNameById(id) {
+    const query = `
+      SELECT display_name FROM "user"
+      WHERE is_active = true AND "id" = '${id}'
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].display_name;
+  }
+
+  static async getAllUserCount() {
+    const query = `
+     SELECT COUNT(*) AS count FROM "user" WHERE is_active = true
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].count * 1;
+  }
+
+  static async getNewUserCount(date) {
+    const query = `
+     SELECT COUNT(*) AS count FROM "user" WHERE is_active = true AND created_at >= '${date}'
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].count * 1;
+  }
+
+  static async getFirstAndLastEntry() {
+    const query = `SELECT 
+      MIN(created_at) AS earliest_created_at, 
+      MAX(created_at) AS latest_created_at
+      FROM "user"`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async listUserNames() {
+    const query = `SELECT
+      id, CONCAT(first_name, ' ', last_name) AS name
+      FROM
+        "user";
+      `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async fetchByQuery(query) {
+    const { paginatedQuery, countQuery } = query;
+    const result = await pool.query(paginatedQuery);
+    const count = await pool.query(countQuery);
+    return {
+      row_count: result.rowCount,
+      total_row_count: count.rows[0].total_row_count * 1,
+      rows: result.rows,
+    };
+  }
+
+  static generateUserListingQuery(params) {
+    const { page, limit } = params;
+    const { name, isActive, role, fromDate, toDate } = params.filters;
+    const offset = (page - 1) * limit;
+    let baseQuery = `
+      SELECT
+        u.id,
+        CONCAT(u.first_name, ' ', u.last_name) AS name,
+        u.email,
+        u.role,
+        u.created_at,
+        u.is_active,
+        u.display_name,
+        u.created_by,
+        u.xp_achieved,
+        CONCAT(creator.first_name, ' ', creator.last_name) AS created_by_name
+      FROM "user" u
+      LEFT JOIN "user" creator ON u.created_by = creator.id
+    `;
+    const whereClauses = [];
+
+    if (Array.isArray(name) && name.length > 0) {
+      const nameConditions = name.map(
+        (n) => `(u.first_name || ' ' || u.last_name) ILIKE '%${n}%'`,
+      );
+      whereClauses.push(`(${nameConditions.join(' OR ')})`);
+    }
+    if (Array.isArray(isActive) && isActive.length > 0) {
+      const isActiveList = isActive
+        .map((s) => (s ? 'true' : 'false'))
+        .join(', ');
+      whereClauses.push(`u.is_active IN (${isActiveList})`);
+    }
+    if (Array.isArray(role) && role.length > 0) {
+      const roleList = role.map((r) => `'${r}'`).join(', ');
+      whereClauses.push(`u.role IN (${roleList})`);
+    }
+    if (fromDate && toDate) {
+      whereClauses.push(
+        `DATE(u.created_at) BETWEEN DATE('${fromDate}') AND DATE('${toDate}')`,
+      );
+    } else if (fromDate) {
+      whereClauses.push(`DATE(u.created_at) >= DATE('${fromDate}')`);
+    } else if (toDate) {
+      whereClauses.push(`DATE(u.created_at) <= DATE('${toDate}')`);
+    }
+
+    let countQuery = 'SELECT COUNT(*) AS total_row_count FROM "user" u';
+    if (whereClauses.length > 0) {
+      const whereClause = ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
+      baseQuery += whereClause;
+      countQuery += whereClause;
+    }
+
+    const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
+    return { paginatedQuery, countQuery };
   }
 }
 module.exports = { UserDal };

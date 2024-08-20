@@ -1,4 +1,5 @@
 require('dotenv').config();
+
 module.exports = {
   CONSTANTS: {
     FORGET_EMAIL_SUBJECT: 'Password Reset Link',
@@ -15,5 +16,31 @@ module.exports = {
     FORGET_PASSWORD_CODE_TRIES: 'FORGET_PASSWORD_CODE_TRIES',
     REFRESH_TOKEN_EXPIRY_DAYS: 15,
     BLOCK_USER_TEMPORARY_IN_SECONDS: 3600,
+    DOMAIN: 'domain',
+    CORRECT: 'correct',
+    INCORRECT: 'incorrect',
+    NEW: 'new',
+    LEARN: 'learn',
+    REVISED: 'revised',
+    COMPLETED: 'completed',
+    REVISED11: 'revised11',
+    REVISED18: 'revised18',
+    REVISED48: 'revised48',
+    MASTER: 'master',
+    ADMIN: 'admin',
+    USER: 'user',
+    UPLOAD_RESPONSE:
+      'Please wait while the items are being uploaded. This might take a few minutes...',
+    CATEGORY: 'category',
+    TOPIC: 'topic',
+    ACTIVE: 'active',
+    INACIVE: 'inactive',
+    MCQ: 'M.C.Q',
+    QUESTION: 'question',
+    LEVEL: 'level',
+    LESSON: 'lesson',
+    REVISED_LESSON: 'Revised Lesson',
+    CRNA: 'crna',
+    STUDENT: 'student',
   },
 };

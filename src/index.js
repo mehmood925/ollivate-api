@@ -7,48 +7,54 @@ const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('./swagger.json');
 const { setRouter } = require('./routes/api');
 const { globalErrorHandler } = require('./utils/response');
+const dashboardCron = require('./crons/dashboard');
+
 // require('../src/utils/cache');
-/////////////////// EXPRESS APP ///////////////////
+// EXPRESS APP
 const app = express();
 app.server = http.createServer(app);
 
-/////////////////// BODY PARSER ///////////////////
+// BODY PARSER
 app.use(bodyParser.urlencoded({ extended: false }));
 
-////////////// PARSE application/json /////////////
+// PARSE application/json
 app.use(
   bodyParser.json({
     limit: `${process.env.BODYPARSER_LIMIT}kb`,
-  })
+  }),
 );
 
-////////////////////// CORS //////////////////////
+// CORS
 app.use(
   cors({
     maxAge: process.env.CORS_MAX_AGE_SEC,
-  })
+  }),
 );
 
-/////////////////// SWAGGER UI ///////////////////
+// SWAGGER UI
 if (process.env.ENV === 'development') {
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 }
 
-/////////////// SET PUBLIC ROUTER ////////////////
+// SET PUBLIC ROUTER
 setRouter(app);
 
-/////// GLOBAL ERROR LANDLER AS MIDDLEWARE //////
+// GLOBAL ERROR LANDLER AS MIDDLEWARE
 app.use((err, req, res, next) => globalErrorHandler(err, req, res, next));
 
-////////////// EXPRESS APP SERVER ///////////////
+// CRON JOBS
+dashboardCron.updateDashboardData();
+
+// EXPRESS APP SERVER
 app.server.listen(process.env.PORT || 3000, () => {
+  /* eslint-disable no-console */
   console.log(
-    `Started server on => http://localhost:${app.server.address().port}`
+    `Started server on => http://localhost:${app.server.address().port}`,
   );
   console.log(
     `Docs available on => http://localhost:${
       app.server.address().port
-    }/api-docs`
+    }/api-docs`,
   );
 });
 

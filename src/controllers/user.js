@@ -1,5 +1,6 @@
 const { UserService } = require('../service/user');
 const { responseHandler } = require('../utils/response');
+
 class UserController {
   static async register(req, res, next) {
     try {
@@ -9,7 +10,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -21,7 +22,19 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
+    }
+  }
+
+  static async adminLogin(req, res, next) {
+    try {
+      const result = await UserService.adminLogin(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
     }
   }
 
@@ -36,7 +49,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -51,7 +64,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -65,7 +78,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -77,7 +90,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -90,7 +103,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -103,33 +116,31 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
   static async forgetPassword(req, res, next) {
     try {
-      req.body.loggedUser = req.headers.loggedUser;
       const result = await UserService.forgetPassword(req.body);
       return responseHandler({
         response: res,
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
   static async verifyForgetPasswordCode(req, res, next) {
     try {
-      req.body.loggedUser = req.headers.loggedUser;
       const result = await UserService.verifyForgetPasswordCode(req.body);
       return responseHandler({
         response: res,
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -141,7 +152,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -153,7 +164,7 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
     }
   }
 
@@ -165,7 +176,46 @@ class UserController {
         result,
       });
     } catch (error) {
-      next(error);
+      return next(error);
+    }
+  }
+
+  static async listFilterDropDownData(req, res, next) {
+    try {
+      const result = await UserService.listFilterDropDownData();
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async listConsoleUsers(req, res, next) {
+    try {
+      const result = await UserService.listConsoleUsers(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async updateUser(req, res, next) {
+    try {
+      const result = await UserService.updateUser(
+        req.body,
+        req.headers.loggedUser,
+      );
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
     }
   }
 }

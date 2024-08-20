@@ -28,7 +28,22 @@ pipelines:
                   export DB_PASS=$DB_PASS
                   export SMTP_USERNAME=$SMTP_USERNAME
                   export SMTP_PASSWORD=$SMTP_PASSWORD
+                  export SMTP_HOST=$SMTP_HOST
+                  export SENDER_EMAIL=$SENDER_EMAIL
+                  export SMTP_PORT=$SMTP_PORT
+                  export JWT_SECRET=$JWT_SECRET
+                  export JWT_EXPIRATION=$JWT_EXPIRATION
+                  export RESET_PASSWORD_TOKEN_SECRET_KEY=$RESET_PASSWORD_TOKEN_SECRET_KEY
+                  export RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN
+                  export JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET
+                  export JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION
+                  export AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID
+                  export AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY
+                  export AWS_REGION=$AWS_REGION
+                  export AWS_S3_BUCKET_NAME=$AWS_S3_BUCKET_NAME
+                  export REGISTRATION_CODE=$REGISTRATION_CODE
                   cd /home/ubuntu && ./ollivate-dev-be.sh
+                  
     main:
       - step:
           name: SonarQube analysis

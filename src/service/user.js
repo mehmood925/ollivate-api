@@ -11,7 +11,10 @@ const CONST_VARS = require('../constant/constant');
 const EmailTemplate = require('../utils/emailTemplate');
 const { generateRandomCode } = require('../utils/randomNumberGeneration');
 const { generateTokens } = require('../middleware/auth');
-const _complexityOptions = {
+const { CONSTANTS } = require('../constant/constant');
+const { UserTagDal } = require('../dal/userTag');
+
+const complexityOptions = {
   min: 8,
   max: 26,
   lowerCase: 1,
@@ -19,28 +22,25 @@ const _complexityOptions = {
   numeric: 1,
   symbol: 1,
 };
-const { CONSTANTS } = require('../constant/constant');
 
 class UserService {
   static async register(params) {
-    console.log("SIGN UP")
-    const _existingProfile = await UserDal.getByIndex('email', params.email);
-    if (_existingProfile) {
-      console.log("exists already")
+    const existingProfile = await UserDal.getByIndex('email', params.email);
+    if (params.registration_code !== process.env.REGISTRATION_CODE) {
+      throw new CustomError(ERROR_CODES.INVALID_REGISTRATION_CODE);
+    }
+    if (existingProfile) {
       throw new CustomError(ERROR_CODES.USER_ALREADY_EXISTS);
     }
-    const _pass = passCom(_complexityOptions).validate(params.password); // password validation
-    if (_pass.error) {
+    const pass = passCom(complexityOptions).validate(params.password); // password validation
+    if (pass.error) {
       throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
     }
-    console.log("password passed")
     const verificationCode = generateRandomCode();
-    console.log("verification code generated ", verificationCode)
     const verificationExpiry = new Date(
       Date.now() +
-        CONSTANTS.EMAIL_CONFIRMATION_CODE_EXPIRY_TIME_IN_SECONDS * 1000
+        CONSTANTS.EMAIL_CONFIRMATION_CODE_EXPIRY_TIME_IN_SECONDS * 1000,
     ).getTime();
-    console.log("verification expiry ", verificationExpiry)
     const user = await UserDal.create({
       first_name: params.first_name,
       last_name: params.last_name,
@@ -59,65 +59,129 @@ class UserService {
       forget_password_otp_verified: false,
       email_notifications: true,
       reset_password_expiry: null,
-      onboarding_status: params.onboarding_status,
+      onboarding_status: 'in-progress',
+      onboarding_stage: 0,
       terms_and_conditions_accepted: params.terms_and_conditions_accepted,
-      isActive: true,
+      is_active: true,
+      role: CONSTANTS.USER,
       created_by: null,
       updated_by: null,
+      last_lesson_completed_at: null,
+      is_streak_notification_sent: false,
     });
-    console.log({user})
-    console.log("user created")
+
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
-    console.log("USER_EMAIL_OTP_ATTEMPTS record created")
     UserService.sendEmailVerificationCode({
       email: params.email,
       verificationCode,
     });
-    console.log("email sent")
-    return { verificationExpiry };
-  }
-
-  static async login(params) {
-    console.log("LOGIN")
-    const user = await UserDal.getByIndex('email', params.email);
-    if (!user) {
-      console.log("not found")
-      throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
-    }
-    if (!(await bcrypt.compare(params.password, user.password))) {
-      throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
-    }
-    console.log("user found")
-    const _isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, user.id);
-    console.log(_isBlocked)
-    console.log("redis record fetched")
-    if (_isBlocked) {
-      console.log("user is blocked")
-      throw new CustomError(ERROR_CODES.BLOCK_USER);
-    }
-    if (!user.email_verified) {
-      console.log("user is not verified")
-      throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
-    }
-    console.log("user is verified")
     const { accessToken, refreshToken } = generateTokens({
       id: user.id,
       email: user.email,
+      role: user.role,
     });
-    console.log("tokens generated")
     await UserTokensDal.create({
       user_id: user.id,
       token: accessToken,
     });
-    console.log("sign in token inserted")
     RedisCache.setWithExpiry(
       CONSTANTS.USER_REFRESH_TOKENS,
       user.id,
       refreshToken,
-      CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS
+      CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
     );
-    console.log("refresh token inserted in redis")
-    return { accessToken, refreshToken };
+    return { accessToken, refreshToken, verificationExpiry };
+  }
+
+  static async login(params) {
+    const profile = await UserDal.getByIndex('email', params.email);
+    if (!profile) {
+      throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
+    }
+    if (profile.role !== CONSTANTS.USER) {
+      throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
+    }
+    await UserService.processLoginValidations(params, profile);
+    const { accessToken, refreshToken } = generateTokens({
+      id: profile.id,
+      email: profile.email,
+      role: profile.role,
+    });
+    await UserTokensDal.create({
+      user_id: profile.id,
+      token: accessToken,
+    });
+    RedisCache.setWithExpiry(
+      CONSTANTS.USER_REFRESH_TOKENS,
+      profile.id,
+      refreshToken,
+      CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
+    );
+    const userTagsData = await UserTagDal.getAllByIndex('user_id', profile.id);
+    const topicId = [];
+    const domainId = [];
+    const categoryId = [];
+    userTagsData.forEach((data) => {
+      if (data.tag_type === 'domain') domainId.push(data.tag_id);
+      else if (data.tag_type === 'category') categoryId.push(data.tag_id);
+      else if (data.tag_type === 'topic') topicId.push(data.tag_id);
+    });
+    return {
+      accessToken,
+      refreshToken,
+      onboardingStatus: profile.onboarding_status,
+      onboardingStage: profile.onboarding_stage,
+      domainId,
+      categoryId,
+      topicId,
+    };
+  }
+
+  static async adminLogin(params) {
+    const profile = await UserDal.getByIndex('email', params.email);
+    if (!profile) {
+      throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
+    }
+    if (profile.role !== CONSTANTS.ADMIN) {
+      throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
+    }
+    await UserService.processLoginValidations(params, profile);
+    const { accessToken, refreshToken } = generateTokens({
+      id: profile.id,
+      email: profile.email,
+      role: profile.role,
+    });
+    await UserTokensDal.create({
+      user_id: profile.id,
+      token: accessToken,
+    });
+    RedisCache.setWithExpiry(
+      CONSTANTS.USER_REFRESH_TOKENS,
+      profile.id,
+      refreshToken,
+      CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
+    );
+    return {
+      name: profile.display_name,
+      accessToken,
+      refreshToken,
+    };
+  }
+
+  static async processLoginValidations(params, profile) {
+    if (!(await bcrypt.compare(params.password, profile.password))) {
+      throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
+    }
+    if (!profile.email_verified) {
+      throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
+    }
+    if (!profile.is_active) {
+      throw new CustomError(ERROR_CODES.ACCOUNT_DEACTIVATED);
+    }
+    const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
+    if (isBlocked) {
+      throw new CustomError(ERROR_CODES.BLOCK_USER);
+    }
   }
 
   static async verifyEmail(params) {
@@ -146,8 +210,21 @@ class UserService {
         column: 'email_verified',
         value: true,
       },
+      {
+        column: 'onboarding_stage',
+        value: 1,
+      },
     ]);
-    return true;
+    const { accessToken, refreshToken } = generateTokens({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    });
+    await UserTokensDal.create({
+      user_id: user.id,
+      token: accessToken,
+    });
+    return { accessToken, refreshToken };
   }
 
   static async resendCode(params) {
@@ -169,7 +246,7 @@ class UserService {
     await UserService.validateAttempts(user);
     RedisCache.incrementWithOriginalExpiry(
       CONSTANTS.USER_EMAIL_OTP_ATTEMPTS,
-      user.id
+      user.id,
     );
     const { verificationCode, verificationExpiry } =
       await UserService.handleUserOtpUpdation(user);
@@ -181,11 +258,11 @@ class UserService {
   }
 
   static async logout(params) {
-    const _profile = await UserDal.getByIndex('email', params.user.email);
-    if (!_profile) {
+    const profile = await UserDal.getByIndex('email', params.user.email);
+    if (!profile) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
-    await UserTokensDal.deleteByIndex('user_id', _profile.id);
+    await UserTokensDal.deleteByIndex('user_id', profile.id);
     return true;
   }
 
@@ -205,11 +282,11 @@ class UserService {
   }
 
   static async updateProfile(params) {
-    const _profile = await UserDal.getByIndex('id', params.loggedUser.id);
-    if (!_profile) {
+    const profile = await UserDal.getByIndex('id', params.loggedUser.id);
+    if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_PASSWORD);
     }
-    await UserDal.updateById(_profile.id, [
+    await UserDal.updateById(profile.id, [
       {
         column: 'first_name',
         value: params.first_name,
@@ -231,21 +308,21 @@ class UserService {
   }
 
   static async updatePassword(params) {
-    const _profile = await UserDal.getByIndex('id', params.loggedUser.id);
-    if (!_profile) {
+    const profile = await UserDal.getByIndex('id', params.loggedUser.id);
+    if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_PASSWORD);
     }
-    if (!(await bcrypt.compare(params.password, _profile.password))) {
+    if (!(await bcrypt.compare(params.password, profile.password))) {
       throw new CustomError(ERROR_CODES.INVALID_PASSWORD);
     }
     if (params.password === params.newPassword) {
       throw new CustomError(ERROR_CODES.CANNOT_USE_OLD_PASSWORD);
     }
-    const _pass = passCom(_complexityOptions).validate(params.newPassword); // password validation
-    if (_pass.error) {
+    const pass = passCom(complexityOptions).validate(params.newPassword); // password validation
+    if (pass.error) {
       throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
     }
-    await UserDal.updateById(_profile.id, [
+    await UserDal.updateById(profile.id, [
       {
         column: 'password',
         value: bcrypt.hashSync(params.newPassword, bcrypt.genSaltSync(2)),
@@ -255,85 +332,82 @@ class UserService {
   }
 
   static async forgetPassword(params) {
-    const _profile = await UserDal.getByIndex('email', params.email);
-    if (!_profile) {
+    const profile = await UserDal.getByIndex('email', params.email);
+    if (!profile) {
       return true;
     }
-    const _isBlocked = await RedisCache.get(
-      CONSTANTS.BLOCKED_USERS,
-      _profile.id
-    );
-    if (_isBlocked) {
+    if (!profile.email_verified) {
+      return true;
+    }
+    const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
+    if (isBlocked) {
       throw new CustomError(ERROR_CODES.BLOCK_USER);
     }
 
-    let _counter = 0;
-    const _currentCounter = await RedisCache.get(
+    let counter = 0;
+    const currentCounter = await RedisCache.get(
       CONSTANTS.FORGET_PASSWORD_CODE_TRIES,
-      _profile.id
+      profile.id,
     );
-    if (_currentCounter) _counter = _currentCounter;
-    if (_currentCounter >= 3) {
+    if (currentCounter) counter = currentCounter;
+    if (currentCounter >= 3) {
       RedisCache.setWithExpiry(
         CONSTANTS.BLOCKED_USERS,
-        _profile.id,
+        profile.id,
         true,
-        CONSTANTS.BLOCK_USER_TEMPORARY_IN_SECONDS
+        CONSTANTS.BLOCK_USER_TEMPORARY_IN_SECONDS,
       );
-      await RedisCache.del(CONSTANTS.FORGET_PASSWORD_CODE_TRIES, _profile.id);
-      await UserTokensDal.deleteByIndex('user_id', _profile.id);
+      await RedisCache.del(CONSTANTS.FORGET_PASSWORD_CODE_TRIES, profile.id);
+      await UserTokensDal.deleteByIndex('user_id', profile.id);
       throw new CustomError(ERROR_CODES.USER_IS_BLOCKED);
     }
-    const _code = generateRandomCode();
-    const _currentTime = new Date(Date.now()).getTime();
-    const _oneSecond = 1000;
+    const code = generateRandomCode();
+    const currentTime = new Date(Date.now()).getTime();
+    const oneSecond = 1000;
     const expiryTime =
-      CONSTANTS.FORGET_PASSWORD_CODE_EXPIRY_IN_SECONDS * _oneSecond;
-    const _codeExpiryTime = _currentTime + expiryTime;
-    await UserDal.updateById(_profile.id, [
+      CONSTANTS.FORGET_PASSWORD_CODE_EXPIRY_IN_SECONDS * oneSecond;
+    const codeExpiryTime = currentTime + expiryTime;
+    await UserDal.updateById(profile.id, [
       {
         column: 'forget_password_otp',
-        value: _code,
+        value: code,
       },
       {
         column: 'forget_password_otp_expiry',
-        value: _codeExpiryTime,
+        value: codeExpiryTime,
       },
     ]);
     RedisCache.set(
       CONSTANTS.FORGET_PASSWORD_CODE_TRIES,
-      _profile.id,
-      ++_counter
+      profile.id,
+      (counter += 1),
     );
     UserService.sendForgetPasswordCode({
       email: params.email,
-      _code,
+      verificationCode: code,
     });
     return true;
   }
 
   static async verifyForgetPasswordCode(params) {
-    const _profile = await UserDal.getByIndex('email', params.email);
-    if (!_profile) {
+    const profile = await UserDal.getByIndex('email', params.email);
+    if (!profile) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
-    const _isBlocked = await RedisCache.get(
-      CONSTANTS.BLOCKED_USERS,
-      _profile.id
-    );
-    if (_isBlocked) {
+    const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
+    if (isBlocked) {
       throw new CustomError(ERROR_CODES.USER_IS_BLOCKED);
     }
-    if (_profile.forget_password_otp !== params.code) {
+    if (profile.forget_password_otp !== params.code) {
       throw new CustomError(ERROR_CODES.WRONG_CODE);
     }
     const currentTime = new Date(Date.now()).getTime();
-    if (_profile.forget_password_otp_expiry < currentTime) {
+    if (profile.forget_password_otp_expiry < currentTime) {
       throw new CustomError(ERROR_CODES.CODE_EXPIRED);
     }
     const resetPassExpiry =
       currentTime + CONSTANTS.RESET_PASSWORD_ENDPOINT_EXPIRY_IN_SECONDS * 1000;
-    await UserDal.updateById(_profile.id, [
+    await UserDal.updateById(profile.id, [
       {
         column: 'forget_password_otp',
         value: null,
@@ -351,27 +425,27 @@ class UserService {
         value: resetPassExpiry,
       },
     ]);
-    RedisCache.del(CONSTANTS.FORGET_PASSWORD_CODE_TRIES, _profile.id);
+    RedisCache.del(CONSTANTS.FORGET_PASSWORD_CODE_TRIES, profile.id);
     return true;
   }
 
   static async resetPassword(params) {
-    const _profile = await UserDal.getByIndex('email', params.email);
-    if (!_profile) {
+    const profile = await UserDal.getByIndex('email', params.email);
+    if (!profile) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
-    const _pass = passCom(_complexityOptions).validate(params.password); // password validation
-    if (_pass.error) {
+    const pass = passCom(complexityOptions).validate(params.password); // password validation
+    if (pass.error) {
       throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
     }
     const currentTime = new Date(Date.now()).getTime();
-    if (!_profile.reset_password_expiry) {
+    if (!profile.reset_password_expiry) {
       throw new CustomError(ERROR_CODES.CANNOT_RESET);
     }
-    if (_profile.reset_password_expiry < currentTime) {
+    if (profile.reset_password_expiry < currentTime) {
       throw new CustomError(ERROR_CODES.RESET_PASS_LINK_EXPIRED);
     }
-    await UserDal.updateById(_profile.id, [
+    await UserDal.updateById(profile.id, [
       {
         column: 'password',
         value: bcrypt.hashSync(params.password, bcrypt.genSaltSync(2)),
@@ -386,7 +460,7 @@ class UserService {
 
   static async refreshToken(params) {
     const refreshToken = params.refresh_token;
-    if (!refreshToken) return res.sendStatus(401);
+    if (!refreshToken) throw new CustomError(ERROR_CODES.AUTH_TOKEN_INVALID);
     const result = jwt.verify(
       refreshToken,
       process.env.JWT_REFRESH_SECRET,
@@ -394,26 +468,27 @@ class UserService {
         if (err) throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
         const refreshTokenCheck = await RedisCache.get(
           CONSTANTS.USER_REFRESH_TOKENS,
-          user.id
+          user.id,
         );
         if (refreshTokenCheck !== refreshToken)
           throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
         const { accessToken, refreshToken: newRefreshToken } = generateTokens({
           id: user.id,
           email: user.email,
+          role: user.role,
         });
         RedisCache.setWithExpiry(
           CONSTANTS.USER_REFRESH_TOKENS,
           user.id,
           newRefreshToken,
-          CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60
+          CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60,
         );
         await UserTokensDal.create({
           user_id: user.id,
           token: accessToken,
         });
         return { accessToken, refreshToken: newRefreshToken };
-      }
+      },
     );
     return result;
   }
@@ -422,14 +497,14 @@ class UserService {
     const maxFailedAttempts = 4;
     const attempts = await RedisCache.get(
       CONSTANTS.USER_EMAIL_OTP_ATTEMPTS,
-      user.id
+      user.id,
     );
     if (attempts >= maxFailedAttempts) {
       RedisCache.setWithExpiry(
         CONSTANTS.BLOCKED_USERS,
         user.id,
         true,
-        CONSTANTS.BLOCK_USER_TEMPORARY_IN_SECONDS
+        CONSTANTS.BLOCK_USER_TEMPORARY_IN_SECONDS,
       );
       throw new CustomError(ERROR_CODES.USER_IS_BLOCKED);
     }
@@ -439,7 +514,7 @@ class UserService {
     const verificationCode = generateRandomCode();
     const verificationExpiry = new Date(
       Date.now() +
-        CONSTANTS.EMAIL_CONFIRMATION_CODE_EXPIRY_TIME_IN_SECONDS * 1000
+        CONSTANTS.EMAIL_CONFIRMATION_CODE_EXPIRY_TIME_IN_SECONDS * 1000,
     ).getTime();
     await UserDal.updateById(user.id, [
       {
@@ -473,6 +548,76 @@ class UserService {
   static async redis() {
     const response = await RedisCache.ping();
     return response;
+  }
+
+  static async listFilterDropDownData() {
+    const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
+    const creationTimeRange = await UserDal.getFirstAndLastEntry();
+    const userType = [CONSTANTS.ADMIN, CONSTANTS.STUDENT];
+    const users = await UserDal.listUserNames();
+    return {
+      consoleManagementType: CONSTANTS.USER,
+      status,
+      creationTimeRange,
+      userType,
+      users,
+    };
+  }
+
+  static async listConsoleUsers(params) {
+    const query = UserDal.generateUserListingQuery(params);
+    const result = await UserDal.fetchByQuery(query);
+    return result;
+  }
+
+  static async updateUser(params, loggedUser) {
+    const user = await UserDal.getByIndex('id', params.userId);
+    if (!user) {
+      throw new CustomError(ERROR_CODES.USER_NOT_FOUND);
+    }
+    const userUpdates = [];
+    UserService.handleUserUpdation(params, userUpdates);
+    if (userUpdates.length > 0) {
+      userUpdates.push({
+        column: 'updated_by',
+        value: loggedUser.id,
+      });
+      await UserDal.updateById(params.userId, userUpdates);
+    }
+    return true;
+  }
+
+  static handleUserUpdation(params, userUpdates) {
+    if (params.displayName !== undefined && params.displayName !== null) {
+      userUpdates.push({
+        column: 'display_name',
+        value: params.displayName,
+      });
+    }
+    if (params.isActive !== undefined && params.isActive !== null) {
+      userUpdates.push({
+        column: 'is_active',
+        value: params.isActive,
+      });
+    }
+    if (params.role !== undefined && params.role !== null) {
+      userUpdates.push({
+        column: 'role',
+        value: params.role,
+      });
+    }
+    if (params.firstName !== undefined && params.firstName !== null) {
+      userUpdates.push({
+        column: 'first_name',
+        value: params.firstName,
+      });
+    }
+    if (params.lastName !== undefined && params.lastName !== null) {
+      userUpdates.push({
+        column: 'last_name',
+        value: params.lastName,
+      });
+    }
   }
 }
 module.exports = { UserService };

@@ -3,79 +3,68 @@ const jwt = require('jsonwebtoken');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { UserDal, UserTokensDal } = require('../dal/index');
-const authMiddleware = async (req, res, next) => {
+
+const verifyAuthToken = async (token) => {
+  const verifiedToken = jwt.verify(token, process.env.JWT_SECRET, {
+    algorithms: ['HS256'],
+  });
+  if (
+    !verifiedToken ||
+    (verifiedToken.exp && Math.floor(Date.now() / 1000) > verifiedToken.exp)
+  ) {
+    throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
+  }
+  return verifiedToken;
+};
+
+const validateAuthToken = (token) => {
+  if (!token) throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
+  const [bearer, authToken] = token.split(' ');
+  if (bearer !== 'Bearer' || !authToken) return null;
+  return authToken;
+};
+
+const authMiddleware = (roles) => async (req, res, next) => {
   try {
-    if (!req.headers.authorization) {
-      throw new CustomError(ERROR_CODES.AUTH_TOKEN_REQUIRED);
-    }
-    const tokens = req.headers.authorization.split(' ');
-    if (
-      tokens &&
-      tokens.length > 0 &&
-      tokens[0] === 'Bearer' &&
-      tokens[1] &&
-      tokens[1] !== 'null'
-    ) {
-      verify(tokens[1], (err, user) => {
-        if (err) {
-          return res
-            .status(401)
-            .send({ code: 401, message: err.message, result: null });
-        }
-        req.headers.loggedUser = user;
-        return next();
-      });
-    } else {
+    const token = validateAuthToken(req.headers.authorization);
+    if (!token)
       return res
         .status(401)
         .send({ code: 401, message: 'Authorization header is required' });
-    }
+
+    const verifiedToken = await verifyAuthToken(token);
+    const userTokens = await UserTokensDal.getAllByIndex(
+      'user_id',
+      verifiedToken.id,
+    );
+    if (!userTokens.some((item) => item.token === token))
+      throw new CustomError(ERROR_CODES.AUTH_TOKEN_INVALID);
+
+    const user = await UserDal.getByIndex('id', verifiedToken.id);
+    if (!user || !user.is_active || !roles.includes(user.role))
+      throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
+    if (!user.email_verified) throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
+    delete user.password;
+    req.headers.loggedUser = user;
+    return next();
   } catch (error) {
-    console.log('error', 'policy list error in authentication', {
-      meta: { error: error.stack },
-    });
-    next(error);
+    if (error?.expiredAt)
+      return res.status(401).send({
+        code: 401,
+        message: 'Authorization token is expired',
+        result: null,
+      });
+    return next(error);
   }
 };
 
-const generateTokens = (payload) => {
-  const accessToken = jwt.sign(payload, process.env.JWT_SECRET, {
+const generateTokens = (payload) => ({
+  accessToken: jwt.sign(payload, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRATION,
-  });
-  const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_SECRET, {
+  }),
+  refreshToken: jwt.sign(payload, process.env.JWT_REFRESH_SECRET, {
     expiresIn: process.env.JWT_REFRESH_EXPIRATION,
-  });
-  return { accessToken, refreshToken };
-};
+  }),
+});
 
-const verify = async (token, done) => {
-  jwt.verify(token, process.env.JWT_SECRET, {}, async (err, decoded) => {
-    if (err) {
-      switch (err.message) {
-        case 'jwt expired':
-          return done(ERROR_CODES.AUTH_TOKEN_EXPIRED);
-        case 'invalid token':
-          return done(ERROR_CODES.AUTH_TOKEN_INVALID);
-        default:
-          return done(ERROR_CODES.AUTH_TOKEN_INVALID);
-      }
-    } else {
-      const userTokens = await UserTokensDal.getAllByIndex(
-        'user_id',
-        decoded.id
-      );
-      const tokenExists = userTokens.some((item) => item.token === token);
-      if (!tokenExists) return done(ERROR_CODES.AUTH_TOKEN_INVALID);
-      const user = await UserDal.getByIndex('id', decoded.id);
-      if (!user) return done(ERROR_CODES.AUTH_TOKEN_INVALID);
-      return user && user.id
-        ? done(null, user)
-        : done(ERROR_CODES.AUTH_TOKEN_EXPIRED);
-    }
-  });
-};
-
-module.exports = {
-  authMiddleware,
-  generateTokens,
-};
+module.exports = { authMiddleware, generateTokens };

@@ -29,7 +29,7 @@ module.exports.register = Joi.object({
   email: Joi.string()
     .max(324)
     .trim()
-    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
     .required(),
   password: safeString
     .string()
@@ -40,7 +40,7 @@ module.exports.register = Joi.object({
     .max(16)
     .required(),
   terms_and_conditions_accepted: Joi.boolean().required(),
-  onboarding_status: safeString
+  registration_code: safeString
     .string()
     .htmlStrip()
     .withoutEquals()
@@ -54,7 +54,7 @@ module.exports.login = Joi.object({
   email: Joi.string()
     .max(324)
     .trim()
-    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
     .required(),
   password: safeString
     .string()
@@ -117,7 +117,7 @@ module.exports.forgetPassword = Joi.object({
   email: Joi.string()
     .max(324)
     .trim()
-    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
     .required(),
 });
 
@@ -125,7 +125,7 @@ module.exports.verifyForgetPasswordCode = Joi.object({
   email: Joi.string()
     .max(324)
     .trim()
-    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
     .required(),
   code: Joi.string().max(4).required(),
 });
@@ -142,6 +142,73 @@ module.exports.resetPassword = Joi.object({
   email: Joi.string()
     .max(324)
     .trim()
-    .regex(new RegExp(/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/))
+    .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
+    .required(),
+});
+
+module.exports.listAllAdmins = Joi.object({
+  page: Joi.number().min(1).max(10000).required(),
+  limit: Joi.number().min(1).max(10000).required(),
+});
+
+module.exports.listConsoleUsers = Joi.object({
+  page: Joi.number().min(1).max(1000).required(),
+  limit: Joi.number().min(1).max(1000).required(),
+  filters: Joi.object({
+    name: Joi.array()
+      .items(
+        safeString
+          .string()
+          .htmlStrip()
+          .withoutEquals()
+          .trim()
+          .max(80)
+          .required(),
+      )
+      .allow(null)
+      .required(),
+    isActive: Joi.array()
+      .items(Joi.string().valid(true, false).required())
+      .allow(null)
+      .required(),
+    role: Joi.array()
+      .items(Joi.string().valid('user', 'admin').required())
+      .allow(null)
+      .required(),
+    fromDate: Joi.date().iso().allow(null).required(),
+    toDate: Joi.date().iso().allow(null).required(),
+  }).required(),
+});
+
+module.exports.updateUser = Joi.object({
+  displayName: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .allow(null)
+    .required(),
+  userId: Joi.number().min(1).max(100000).required(),
+  isActive: Joi.string().valid(true, false).allow(null).required(),
+  role: Joi.string().valid('user', 'admin').allow(null).required(),
+  firstName: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .allow(null)
+    .required(),
+  lastName: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
+    .allow(null)
     .required(),
 });

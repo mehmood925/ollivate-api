@@ -9,18 +9,8 @@ const responseHandler = (data) => {
   });
 };
 
-const requestHelper = (request) => {
-  if (request.body) {
-    if (request.body.password) {
-      delete request.body.password;
-    }
-    return request.body;
-  }
-  return 'noBody';
-};
-
+// eslint-disable-next-line no-unused-vars
 const globalErrorHandler = (err, request, response, next) => {
-  const originalError = err;
   if (!(err instanceof CustomError)) {
     if (err instanceof Error) {
       err = new CustomError({
@@ -28,9 +18,9 @@ const globalErrorHandler = (err, request, response, next) => {
       });
     }
   }
-  const userId = !request.loggedUser ? 0 : request.loggedUser.id;
+
   if (request?.body?.user) delete request?.body?.user;
-  console.error('error', `URL: ${request.url}`, { error: originalError.stack });
+  // console.error('error', `URL: ${request.url}`, { error: originalError.stack });
   return responseHandler({
     response,
     message: err.message,

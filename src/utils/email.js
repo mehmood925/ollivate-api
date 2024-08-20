@@ -4,7 +4,7 @@ require('dotenv').config();
 class emailService {
   static async sendEmail(params) {
     try {
-      let transporter = nodemailer.createTransport({
+      const transporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
         port: process.env.SMTP_PORT,
         auth: {
@@ -13,7 +13,7 @@ class emailService {
         },
       });
 
-      let mailOptions = {
+      const mailOptions = {
         to: params.email,
         from: process.env.SENDER_EMAIL,
         subject: params.subject,

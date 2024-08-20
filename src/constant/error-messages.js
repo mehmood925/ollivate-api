@@ -52,7 +52,7 @@ module.exports = {
     message: 'User blocked due to multiple failed attempts.',
   },
   VERIFY_EMAIL: {
-    message: 'Please verify your email first.',
+    message: 'Your email is not verified. Please verify your email first.',
   },
   ALREADY_VERIFIED_EMAIL: {
     message: 'User already verified. Please sign-in to proceed.',
@@ -71,5 +71,66 @@ module.exports = {
   },
   CANNOT_RESEND_CODE: {
     message: 'OTP not expired. Please wait before requesting a new code.',
+  },
+  ERROR_SEEDING_DATA: {
+    message: 'Error in seeding',
+  },
+  ERROR_SAVING_QUESTIONS: {
+    message: 'Error in saving questions. Please contact your administartor.',
+  },
+  USER_TAG_ALREADY_EXISTS: {
+    message: 'A user with this tag already exists.',
+  },
+  AUTH_HEADER_REQUIRED: {
+    message: 'Authorization header is required',
+  },
+  UNAUTHENTICATED: {
+    code: 401,
+    message: 'Authentication failure!',
+  },
+  ACCOUNT_DEACTIVATED: {
+    code: 401,
+    message:
+      'Your account has been deactivated. If you believe this is a mistake, please contact our support team for assistance.',
+  },
+  ERROR_IN_UPLOADING_DATA: {
+    message: 'Error in uploading file',
+  },
+  ERROR_IN_FETCHING_HISTORY: {
+    message: 'Record not found. Please contact your administrator.',
+  },
+  FILE_NOT_FOUND: {
+    message: 'File not found',
+  },
+  INVALID_URL: {
+    message: 'Invalid URL',
+  },
+  USE_DIFFERENT_NAME: {
+    message: 'Please use a different name',
+  },
+  DOMAIN_NOT_FOUND: {
+    message: 'Domain not found',
+  },
+  CATEGORY_NOT_FOUND: {
+    message: 'Category not found',
+  },
+  QUESTION_ALREADY_EXISTS: {
+    message:
+      'This question already exists. Please verify the details and try again with a different question.',
+  },
+  ERROR_CREATING_QUESTION: {
+    message: 'Error in creating question. Please try again later.',
+  },
+  LESSON_ID_REQUIRED: {
+    message: 'Lesson Id is required while updating topic.',
+  },
+  USER_NOT_FOUND: {
+    message: 'User not found.',
+  },
+  DASHBOARD_CRON_ERROR: {
+    message: 'Dashboard Cron Job Error',
+  },
+  INVALID_REGISTRATION_CODE: {
+    message: 'Incorrect regiatration code. Please try again.',
   },
 };

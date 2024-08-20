@@ -1,8 +1,13 @@
 const Joi = require('joi');
-const {
-  safeString,
-} = require('./customValidation');
+const { safeString } = require('./customValidation');
 
 module.exports.refreshToken = Joi.object({
-  refresh_token: safeString.string().htmlStrip().withoutEquals().trim().min(3).max(1000).required(),
+  refresh_token: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(1000)
+    .required(),
 });
