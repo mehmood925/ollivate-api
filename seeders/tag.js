@@ -393,47 +393,30 @@ const seedTag = async (client, createdAt) => {
           createdAt,
           updatedAt: createdAt,
         });
-
-        lessonIds[`${key}-level${levelIndex}-lesson${lessonIndex}`] = lessonId;
-        const questionChunkSize = Math.min(8, value.questions.length);
-        const chunk = value.questions.splice(0, questionChunkSize);
-        for (
-          let questionIndex = 0;
-          questionIndex < chunk.length;
-          questionIndex++
-        ) {
-          await insertQuestion({
+        let { resQuestions, resresLevelQuestionCount,
+        //   resLessonXp
+         } =
+          await processQuestions({
+            key,
+            levelIndex,
+            lessonIndex,
+            questions: value.questions,
+            lessonIds,
             client,
-            title: chunk[questionIndex].question,
-            type: 'question',
-            parentId: lessonId,
-            questionCount: 0,
-            status: 'active',
-            questionType: 'M.C.Q',
-            questionVersion: 'new',
-            questionTopicId: topicId,
-            questionCode: chunk[questionIndex].question_id,
+            //title: chunk[questionIndex].question,
+            lessonId,
+            topicId,
+            //questionCode: chunk[questionIndex].question_id,
             createdAt,
-            updatedAt: createdAt,
+            lessonQuestionCount,
+            levelQuestionCount,
+            lessonXp,
           });
-          lessonQuestionCount++;
-          levelQuestionCount++;
-          lessonXp += 20;
-        }
-        await updateTagQuestionCount(client, lessonId, lessonQuestionCount);
-        await updateLessonXP(client, lessonId, lessonXp);
+        (value.questions = resQuestions),
+          (levelQuestionCount = resresLevelQuestionCount);
+       // levelXp = resLessonXp;
       } // lesson loop ends here
-      await insertLesson({
-        client,
-        title: CONSTANTS.REVISED_LESSON,
-        type: 'lesson',
-        parentId: levelId,
-        questionCount: 0,
-        status: 'active',
-        lessonVersion: 'new',
-        createdAt,
-        updatedAt: createdAt,
-      });
+      await insertRevisedLesson({ client, levelId, createdAt });
       await updateTagQuestionCount(client, levelId, levelQuestionCount);
     } // level loop ends here
   }
@@ -441,4 +424,79 @@ const seedTag = async (client, createdAt) => {
   console.log('Data insertion complete');
 };
 
+const processQuestions = async (params) => {
+  let {
+    key,
+    levelIndex,
+    lessonIndex,
+    questions,
+    lessonIds,
+    client,
+    //title,
+    lessonId,
+    topicId,
+    //questionCode,
+    createdAt,
+    lessonQuestionCount,
+    levelQuestionCount,
+    lessonXp,
+  } = params;
+  let = params;
+  lessonIds[`${key}-level${levelIndex}-lesson${lessonIndex}`] = lessonId;
+  const questionChunkSize = Math.min(8, questions.length);
+  const chunk = questions.splice(0, questionChunkSize);
+  for (let questionIndex = 0; questionIndex < chunk.length; questionIndex++) {
+    await saveQuestion({
+      client,
+      title: chunk[questionIndex].question,
+      lessonId,
+      topicId,
+      questionCode: chunk[questionIndex].question_id,
+      createdAt,
+    });
+    lessonQuestionCount++;
+    levelQuestionCount++;
+    lessonXp += 20;
+  }
+  await updateTagQuestionCount(client, lessonId, lessonQuestionCount);
+  await updateLessonXP(client, lessonId, lessonXp);
+  return {
+    resQuestions: questions,
+    resresLevelQuestionCount: levelQuestionCount,
+//    resLessonXp: lessonXp,
+  };
+};
+
+const insertRevisedLesson = async (params) => {
+  const { client, levelId, createdAt } = params;
+  await insertLesson({
+    client,
+    title: CONSTANTS.REVISED_LESSON,
+    type: 'lesson',
+    parentId: levelId,
+    questionCount: 0,
+    status: 'active',
+    lessonVersion: 'new',
+    createdAt,
+    updatedAt: createdAt,
+  });
+};
+
+const saveQuestion = async (params) => {
+  const { client, title, lessonId, topicId, questionCode, createdAt } = params;
+  await insertQuestion({
+    client,
+    title,
+    type: 'question',
+    parentId: lessonId,
+    questionCount: 0,
+    status: 'active',
+    questionType: 'M.C.Q',
+    questionVersion: 'new',
+    questionTopicId: topicId,
+    questionCode,
+    createdAt,
+    updatedAt: createdAt,
+  });
+};
 module.exports = { seedTag };
