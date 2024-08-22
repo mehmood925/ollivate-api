@@ -315,64 +315,22 @@ const seedTag = async (client, createdAt) => {
       questionCount,
     });
     for (let levelIndex = 1; levelIndex <= levelCount; levelIndex++) {
-      if (!domainIds[value.domain]) {
-        const domainId = await insertDomain({
-          client,
-          title: value.domain,
-          type: 'domain',
-          questionCount: questionCounts.domain[value.domain],
-          status: 'active',
-          createdAt,
-          updatedAt: createdAt,
-        });
-        domainIds[value.domain] = domainId;
-      }
-      const domainId = domainIds[value.domain];
-      if (!categoryIds[value.category]) {
-        const categoryId = await insertCategory({
-          client,
-          title: value.category,
-          type: 'category',
-          parentId: domainId,
-          questionCount: questionCounts.category[value.category],
-          status: 'active',
-          createdAt,
-          updatedAt: createdAt,
-        });
-        categoryIds[value.category] = categoryId;
-      }
-      const categoryId = categoryIds[value.category];
-
-      // Insert topic
-      if (!topicIds[key]) {
-        const topicId = await insertTopic({
-          client,
-          title: value.topic,
-          type: 'topic',
-          parentId: categoryId,
-          questionCount: questionCounts.topic[key],
-          status: 'active',
-          createdAt,
-          updatedAt: createdAt,
-        });
-        topicIds[key] = topicId;
-      }
-      const topicId = topicIds[value.topic];
-
-      const levelTitle = `Level ${levelIndex}`;
-      let levelQuestionCount = 0;
-      const levelId = await insertLevel({
+      let {
+        domainId, categoryId, topicId, levelId, levelTitle
+      } = await insertTagsData({
         client,
-        title: levelTitle,
-        type: 'level',
-        parentId: topicId,
-        questionCount: 0,
-        status: 'active',
+        domainIds,
+        categoryIds,
+        topicIds,
+        levelIds,
+        value,
+        key,
+        questionCounts,
         createdAt,
-        updatedAt: createdAt,
+        levelIndex,
       });
-      levelIds[`${key}-level${levelIndex}`] = levelId;
-
+     
+      let levelQuestionCount = 0;
       for (
         let lessonIndex = 1;
         lessonIndex <= Math.min(lessonCount - (levelIndex - 1) * 3, 3);
@@ -393,28 +351,29 @@ const seedTag = async (client, createdAt) => {
           createdAt,
           updatedAt: createdAt,
         });
-        let { resQuestions, resresLevelQuestionCount,
-        //   resLessonXp
-         } =
-          await processQuestions({
-            key,
-            levelIndex,
-            lessonIndex,
-            questions: value.questions,
-            lessonIds,
-            client,
-            //title: chunk[questionIndex].question,
-            lessonId,
-            topicId,
-            //questionCode: chunk[questionIndex].question_id,
-            createdAt,
-            lessonQuestionCount,
-            levelQuestionCount,
-            lessonXp,
-          });
+        let {
+          resQuestions,
+          resresLevelQuestionCount,
+          //   resLessonXp
+        } = await processQuestions({
+          key,
+          levelIndex,
+          lessonIndex,
+          questions: value.questions,
+          lessonIds,
+          client,
+          //title: chunk[questionIndex].question,
+          lessonId,
+          topicId,
+          //questionCode: chunk[questionIndex].question_id,
+          createdAt,
+          lessonQuestionCount,
+          levelQuestionCount,
+          lessonXp,
+        });
         (value.questions = resQuestions),
           (levelQuestionCount = resresLevelQuestionCount);
-       // levelXp = resLessonXp;
+        // levelXp = resLessonXp;
       } // lesson loop ends here
       await insertRevisedLesson({ client, levelId, createdAt });
       await updateTagQuestionCount(client, levelId, levelQuestionCount);
@@ -422,6 +381,84 @@ const seedTag = async (client, createdAt) => {
   }
 
   console.log('Data insertion complete');
+};
+
+const insertTagsData = async (params) => {
+  let {
+    client,
+    domainIds,
+    categoryIds,
+    topicIds,
+    levelIds,
+    value,
+    key,
+    questionCounts,
+    createdAt,
+    levelIndex,
+  } = params;
+  if (!domainIds[value.domain]) {
+    const domainId = await insertDomain({
+      client,
+      title: value.domain,
+      type: 'domain',
+      questionCount: questionCounts.domain[value.domain],
+      status: 'active',
+      createdAt,
+      updatedAt: createdAt,
+    });
+    domainIds[value.domain] = domainId;
+  }
+  const domainId = domainIds[value.domain];
+  if (!categoryIds[value.category]) {
+    const categoryId = await insertCategory({
+      client,
+      title: value.category,
+      type: 'category',
+      parentId: domainId,
+      questionCount: questionCounts.category[value.category],
+      status: 'active',
+      createdAt,
+      updatedAt: createdAt,
+    });
+    categoryIds[value.category] = categoryId;
+  }
+  const categoryId = categoryIds[value.category];
+
+  // Insert topic
+  if (!topicIds[key]) {
+    const topicId = await insertTopic({
+      client,
+      title: value.topic,
+      type: 'topic',
+      parentId: categoryId,
+      questionCount: questionCounts.topic[key],
+      status: 'active',
+      createdAt,
+      updatedAt: createdAt,
+    });
+    topicIds[key] = topicId;
+  }
+  const topicId = topicIds[value.topic];
+
+  const levelTitle = `Level ${levelIndex}`;
+  const levelId = await insertLevel({
+    client,
+    title: levelTitle,
+    type: 'level',
+    parentId: topicId,
+    questionCount: 0,
+    status: 'active',
+    createdAt,
+    updatedAt: createdAt,
+  });
+  levelIds[`${key}-level${levelIndex}`] = levelId;
+  return {
+    domainId,
+    categoryId,
+    topicId,
+    levelId,
+    levelTitle,
+  };
 };
 
 const processQuestions = async (params) => {
@@ -463,7 +500,7 @@ const processQuestions = async (params) => {
   return {
     resQuestions: questions,
     resresLevelQuestionCount: levelQuestionCount,
-//    resLessonXp: lessonXp,
+    //    resLessonXp: lessonXp,
   };
 };
 
