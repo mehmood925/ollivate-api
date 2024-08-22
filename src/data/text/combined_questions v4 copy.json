@@ -1,0 +1,160 @@
+[
+  {
+    "question_id": "Muscle_Relaxants__anticholinergics_33.000.MCQ.125",
+    "question": "Where is plasma cholinesterase, an enzyme that metabolizes esters, produced?",
+    "correct_answer_explanation": "Plasma cholinesterase, an enzyme that metabolizes esters, is produced by the liver. This enzyme plays a crucial role in the metabolism of certain drugs, including succinylcholine and ester local anesthetics. The kidneys, pancreas, and spleen are not responsible for the production of plasma cholinesterase.",
+    "correct_answers": ["Liver"],
+    "wrong_answers": ["Kidneys", "Pancreas", "Spleen"],
+    "assigned_topics": [
+      "I.C.4. Relaxants and Reversal",
+      "I.A.6.a. Liver",
+      "I.C.4. Locals"
+    ],
+    "topic_ids": ["I.A.6", "I.C.4"],
+    "images": []
+  },
+  {
+    "question_id": "Pharm_Principles_26.000.MCQ.027",
+    "question": "What happens to the nonionized fraction of a drug in the renal tubules?",
+    "correct_answer_explanation": "In the renal tubules, the nonionized (lipid-soluble) fraction of a drug is more likely to be reabsorbed back into the bloodstream. This is because nonionized molecules can more easily cross the lipid membranes of the tubular cells due to their lipid solubility. The reabsorption process can influence the drug's elimination from the body, affecting its duration of action. Drugs that remain nonionized at the pH of the renal tubules can thus be reabsorbed and potentially recirculate within the body, while ionized (water-soluble) drugs are more likely to be excreted in the urine. This principle is important for understanding the renal excretion of drugs and designing strategies to modify drug elimination, such as by altering urine pH to affect the ionization state of drugs.",
+    "correct_answers": ["It is reabsorbed in the renal tubules."],
+    "wrong_answers": [
+      "It is actively secreted into the renal tubule lumen.",
+      "It undergoes further metabolism within the renal tubules.",
+      "It is directly excreted into the urine without reabsorption."
+    ],
+    "assigned_topics": [
+      "I.A.6.b. Renal",
+      "I.C.1. Pharmacology - General principles"
+    ],
+    "topic_ids": ["I.A.6", "I.C.1"],
+    "images": []
+  },
+  {
+    "question_id": "Pharm_Principles_26.000.MCQ.029",
+    "question": "What typically happens to the ionized portion of a drug in the body?",
+    "correct_answer_explanation": "The ionized portion of a drug in the body is typically excreted in the urine. Ionized drugs are water-soluble, which makes them less likely to cross the lipid membranes of cells and more likely to be eliminated through the kidneys. The process of urine formation in the renal tubules favors the excretion of ionized substances because they do not easily pass back into the bloodstream from the filtrate. This principle is particularly important in the pharmacokinetics of drug elimination, as manipulating the pH of urine can influence the ionization of drugs, thereby affecting their reabsorption and elimination.",
+    "correct_answers": ["It is excreted in the urine."],
+    "wrong_answers": [
+      "It is reabsorbed back into the bloodstream.",
+      "It becomes volatile and is exhaled through the lungs.",
+      "It is stored in fat tissues for prolonged periods."
+    ],
+    "assigned_topics": [
+      "I.C.1. Pharmacology - General principles",
+      "I.A.6.b. Renal"
+    ],
+    "topic_ids": ["I.A.6", "I.C.1"],
+    "images": []
+  },
+  {
+    "question_id": "Pharm_Principles_26.000.MCQ.030",
+    "question": "How does urinary pH affect the renal elimination of drugs that exist in both ionized and nonionized forms?",
+    "correct_answer_explanation": "The renal elimination of drugs that can exist in both ionized and nonionized forms is significantly influenced by urinary pH. This is because urinary pH affects the ionization state of a drug; acidic drugs become more ionized in alkaline urine, and basic drugs become more ionized in acidic urine. Since ionized drugs are more water-soluble and less likely to cross cell membranes, they are less likely to be reabsorbed in the renal tubules and are therefore more readily excreted in the urine. Manipulating urinary pH can be a strategy to enhance the elimination of certain drugs, making it an important consideration in drug dosing and in the treatment of drug overdoses.",
+    "correct_answers": [
+      "Renal elimination of these drugs depends in part on urinary pH, which influences their ionization state."
+    ],
+    "wrong_answers": [
+      "Urinary pH has no effect on the renal elimination of drugs in ionized and nonionized forms.",
+      "Only drugs in the nonionized form are affected by changes in urinary pH.",
+      "Urinary pH exclusively affects the elimination of drugs in their ionized form, leaving nonionized drugs unaffected."
+    ],
+    "assigned_topics": [
+      "I.C.1. Pharmacology - General principles",
+      "I.A.6.b. Renal"
+    ],
+    "topic_ids": ["I.A.6", "I.C.1"],
+    "images": []
+  },
+  {
+    "question_id": "Pharm_Principles_26.000.MCQ.032",
+    "question": "How does first-pass hepatic metabolism affect the bioavailability of highly metabolized drugs?",
+    "correct_answer_explanation": "First-pass hepatic metabolism significantly reduces the bioavailability of highly metabolized drugs. When a drug is administered orally, it is absorbed from the gastrointestinal tract and transported directly to the liver via the portal vein before it reaches the systemic circulation. In the liver, metabolic enzymes can substantially modify or break down the drug, reducing the amount of active drug that enters the systemic circulation. This reduction in the concentration of the drug that reaches the systemic circulation directly impacts its bioavailability, which is the proportion of the drug that is available to exert its therapeutic effect. This phenomenon is particularly important when considering the dosing and administration route of drugs that are subject to extensive first-pass metabolism.",
+    "correct_answers": [
+      "The bioavailability of highly metabolized drugs may be significantly reduced by first-pass hepatic metabolism."
+    ],
+    "wrong_answers": [
+      "First-pass hepatic metabolism increases the bioavailability of highly metabolized drugs.",
+      "First-pass hepatic metabolism has no effect on the bioavailability of drugs.",
+      "The process selectively enhances the therapeutic effects of drugs without altering their bioavailability."
+    ],
+    "assigned_topics": [
+      "I.C.1. Pharmacology - General principles",
+      "I.A.6.a. Liver"
+    ],
+    "topic_ids": ["I.A.6", "I.C.1"],
+    "images": []
+  },
+  {
+    "question_id": "Pharm_Principles_26.000.MCQ.045",
+    "question": "What is the rate-limiting step of clearance for drugs like alfentanil that have a low hepatic extraction ratio?",
+    "correct_answer_explanation": "For drugs like alfentanil that have a low hepatic extraction ratio, the rate-limiting step in their clearance is the liver's metabolic capacity. This means that the efficiency and speed of the liver enzymes responsible for metabolizing the drug primarily determine how quickly the drug is cleared from the body. In contrast, for drugs with a high extraction ratio, liver blood flow tends to be the rate-limiting step. Understanding whether a drug has a high or low hepatic extraction ratio helps in predicting how changes in liver function or blood flow may affect the drug's clearance and, consequently, its dosing requirements.",
+    "correct_answers": ["The metabolic capacity of the liver."],
+    "wrong_answers": [
+      "The blood flow to the liver.",
+      "The drug's ability to cross cell membranes.",
+      "The renal excretion of the drug."
+    ],
+    "assigned_topics": [
+      "I.C.1. Pharmacology - General principles",
+      "I.A.6.a. Liver"
+    ],
+    "topic_ids": ["I.A.6", "I.C.1"],
+    "images": []
+  },
+  {
+    "question_id": "Pharm_Principles_26.000.MCQ.047",
+    "question": "What describes the process of enterohepatic recirculation?",
+    "correct_answer_explanation": "Enterohepatic recirculation refers to the cycle where a drug or its metabolites are excreted into the bile, pass into the small intestine, and are then reabsorbed back into the bloodstream. This reabsorbed substance can then be transported back to the liver, potentially undergoing further metabolism or re-excretion into the bile. This cycle can prolong the presence of a drug or its metabolites in the body, affecting both the duration and intensity of its pharmacological action. Understanding enterohepatic recirculation is crucial for predicting drug behavior, especially for those drugs that undergo significant recycling through this process, as it can impact dosing schedules and the potential for drug interactions or side effects.",
+    "correct_answers": [
+      "The process by which drugs are excreted into the bile, reabsorbed in the intestine, and then returned to the liver."
+    ],
+    "wrong_answers": [
+      "It is the elimination of drugs through the intestinal tract without reabsorption.",
+      "The process where drugs are directly absorbed into the hepatic tissue without entering the bile.",
+      "A mechanism where drugs are excreted through the urine and then reabsorbed in the kidneys."
+    ],
+    "assigned_topics": [
+      "I.C.1. Pharmacology - General principles",
+      "I.A.6.a. Liver"
+    ],
+    "topic_ids": ["I.A.6", "I.C.1"],
+    "images": []
+  },
+  {
+    "question_id": "Pharm_Principles_26.000.MCQ.064",
+    "question": "How is the clearance of drugs with a high extraction ratio related to liver blood flow?",
+    "correct_answer_explanation": "The clearance of drugs with a high extraction ratio is closely linked to liver blood flow. These drugs are so efficiently metabolized by the liver that the rate at which blood is delivered to the liver becomes the limiting factor for their clearance. Thus, any changes in liver blood flow can significantly impact the clearance rates of high extraction ratio drugs. This relationship is crucial when considering the effects of conditions that alter hepatic blood flow, such as heart failure or cirrhosis, on drug pharmacokinetics. Understanding this concept helps in adjusting drug dosages to avoid toxicity or therapeutic failure, particularly in patients with compromised liver function or altered hemodynamics.",
+    "correct_answers": [
+      "Drugs with a high extraction ratio are cleared by the liver primarily in proportion to liver blood flow."
+    ],
+    "wrong_answers": [
+      "The clearance of high extraction ratio drugs is independent of liver blood flow and relies solely on enzymatic activity.",
+      "High extraction ratio drugs are cleared at a constant rate regardless of changes in liver blood flow.",
+      "The clearance of these drugs decreases with increased liver blood flow."
+    ],
+    "assigned_topics": [
+      "I.C.1. Pharmacology - General principles",
+      "I.A.6.a. Liver"
+    ],
+    "topic_ids": ["I.A.6", "I.C.1"],
+    "images": []
+  },
+  {
+    "question_id": "Pharm_Principles_26.000.MCQ.065",
+    "question": "What determines the clearance of propofol in the context of its liver metabolism?",
+    "correct_answer_explanation": "Propofol's clearance is highly dependent on hepatic blood flow because the liver effectively metabolizes and removes almost all the propofol that passes through it. This characteristic classifies propofol as a high extraction ratio drug, where the rate of liver blood flow, rather than the variable efficiency of hepatic enzymes, predominantly determines its clearance. In clinical settings, this relationship means that any condition affecting hepatic blood flow can significantly influence propofol's pharmacokinetics, potentially affecting its sedative effects and necessitating careful monitoring and dosage adjustments.",
+    "correct_answers": ["Hepatic blood flow."],
+    "wrong_answers": [
+      "Efficiency of hepatic enzymes, with liver blood flow having minimal impact.",
+      "The clearance of propofol is independent of both hepatic blood flow and enzyme efficiency.",
+      "Hepatic enzyme induction is the primary factor influencing propofol clearance."
+    ],
+    "assigned_topics": [
+      "I.C.1. Pharmacology - General principles",
+      "I.A.6.a. Liver"
+    ],
+    "topic_ids": ["I.A.6", "I.C.1"],
+    "images": []
+  }
+]
