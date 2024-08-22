@@ -283,48 +283,6 @@ const prepareLookupTopics = (params) => {
   return lookupTopics;
 };
 
-const seedTag = async (client, createdAt) => {
-  const lookupObject = readJSONFile(domainsFilePath);
-  if (!lookupObject)
-    throw new Error(`Unable to read domains JSON file at '${domainsFilePath}'`);
-
-  const rawQuestions = readJSONFile(questionsFilePath);
-  if (!rawQuestions)
-    throw new Error(
-      `Unable to read questions JSON file at '${questionsFilePath}'`,
-    );
-
-  // Build topics data and question counts
-  const lookupTopics = prepareLookupTopics({ lookupObject });
-  let questions = prepareQuestions({ rawQuestions, lookupTopics });
-  const questionCounts = prepareTagQuestionCounts({ questions, lookupTopics });
-  let structuredQuestions = prepareStrucutredQuestions({
-    questions,
-    lookupTopics,
-  });
-  const structuredQuestionsArray = Object.entries(structuredQuestions);
-  let domainIds = {};
-  let categoryIds = {};
-  let topicIds = {};
-  let levelIds = {};
-  let lessonIds = {};
-  for (let i = 0; i < structuredQuestionsArray.length; i++) {
-    await processQuestionsArray({
-      client,
-      createdAt,
-      domainIds,
-      categoryIds,
-      topicIds,
-      levelIds,
-      lessonIds,
-      question: structuredQuestionsArray[i],
-      questionCounts,
-    });
-  }
-
-  console.log('Data insertion complete');
-};
-
 const processQuestionsArray = async (params) => {
   let {
     client,
@@ -559,6 +517,48 @@ const saveQuestion = async (params) => {
     createdAt,
     updatedAt: createdAt,
   });
+};
+
+const seedTag = async (client, createdAt) => {
+  const lookupObject = readJSONFile(domainsFilePath);
+  if (!lookupObject)
+    throw new Error(`Unable to read domains JSON file at '${domainsFilePath}'`);
+
+  const rawQuestions = readJSONFile(questionsFilePath);
+  if (!rawQuestions)
+    throw new Error(
+      `Unable to read questions JSON file at '${questionsFilePath}'`,
+    );
+
+  // Build topics data and question counts
+  const lookupTopics = prepareLookupTopics({ lookupObject });
+  let questions = prepareQuestions({ rawQuestions, lookupTopics });
+  const questionCounts = prepareTagQuestionCounts({ questions, lookupTopics });
+  let structuredQuestions = prepareStrucutredQuestions({
+    questions,
+    lookupTopics,
+  });
+  const structuredQuestionsArray = Object.entries(structuredQuestions);
+  let domainIds = {};
+  let categoryIds = {};
+  let topicIds = {};
+  let levelIds = {};
+  let lessonIds = {};
+  for (let i = 0; i < structuredQuestionsArray.length; i++) {
+    await processQuestionsArray({
+      client,
+      createdAt,
+      domainIds,
+      categoryIds,
+      topicIds,
+      levelIds,
+      lessonIds,
+      question: structuredQuestionsArray[i],
+      questionCounts,
+    });
+  }
+
+  console.log('Data insertion complete');
 };
 
 module.exports = { seedTag };
