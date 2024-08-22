@@ -309,15 +309,42 @@ const seedTag = async (client, createdAt) => {
   let levelIds = {};
   let lessonIds = {};
   for (let i = 0; i < structuredQuestionsArray.length; i++) {
-    let [key, value] = structuredQuestionsArray[i];
-    const questionCount = value.questions.length;
-    const { levelCount, lessonCount } = calculateLessonsAndLevels({
-      questionCount,
+    await processQuestionsArray({
+      client,
+      createdAt,
+      domainIds,
+      categoryIds,
+      topicIds,
+      levelIds,
+      lessonIds,
+      question: structuredQuestionsArray[i],
+      questionCounts,
     });
-    for (let levelIndex = 1; levelIndex <= levelCount; levelIndex++) {
-      let {
-        domainId, categoryId, topicId, levelId, levelTitle
-      } = await insertTagsData({
+  }
+
+  console.log('Data insertion complete');
+};
+
+const processQuestionsArray = async (params) => {
+  let {
+    client,
+    createdAt,
+    domainIds,
+    categoryIds,
+    topicIds,
+    levelIds,
+    lessonIds,
+    question,
+    questionCounts,
+  } = params;
+  let [key, value] = question;
+  const questionCount = value.questions.length;
+  const { levelCount, lessonCount } = calculateLessonsAndLevels({
+    questionCount,
+  });
+  for (let levelIndex = 1; levelIndex <= levelCount; levelIndex++) {
+    let { domainId, categoryId, topicId, levelId, levelTitle } =
+      await insertTagsData({
         client,
         domainIds,
         categoryIds,
@@ -329,58 +356,55 @@ const seedTag = async (client, createdAt) => {
         createdAt,
         levelIndex,
       });
-     
-      let levelQuestionCount = 0;
-      for (
-        let lessonIndex = 1;
-        lessonIndex <= Math.min(lessonCount - (levelIndex - 1) * 3, 3);
-        lessonIndex++
-      ) {
-        const lessonTitle = `Lesson ${lessonIndex}`;
-        let lessonXp = 0;
-        let lessonQuestionCount = 0;
-        // Insert lesson
-        const lessonId = await insertLesson({
-          client,
-          title: lessonTitle,
-          type: 'lesson',
-          parentId: levelId,
-          questionCount: 0,
-          status: 'active',
-          lessonVersion: 'new',
-          createdAt,
-          updatedAt: createdAt,
-        });
-        let {
-          resQuestions,
-          resresLevelQuestionCount,
-          //   resLessonXp
-        } = await processQuestions({
-          key,
-          levelIndex,
-          lessonIndex,
-          questions: value.questions,
-          lessonIds,
-          client,
-          //title: chunk[questionIndex].question,
-          lessonId,
-          topicId,
-          //questionCode: chunk[questionIndex].question_id,
-          createdAt,
-          lessonQuestionCount,
-          levelQuestionCount,
-          lessonXp,
-        });
-        (value.questions = resQuestions),
-          (levelQuestionCount = resresLevelQuestionCount);
-        // levelXp = resLessonXp;
-      } // lesson loop ends here
-      await insertRevisedLesson({ client, levelId, createdAt });
-      await updateTagQuestionCount(client, levelId, levelQuestionCount);
-    } // level loop ends here
-  }
 
-  console.log('Data insertion complete');
+    let levelQuestionCount = 0;
+    for (
+      let lessonIndex = 1;
+      lessonIndex <= Math.min(lessonCount - (levelIndex - 1) * 3, 3);
+      lessonIndex++
+    ) {
+      const lessonTitle = `Lesson ${lessonIndex}`;
+      let lessonXp = 0;
+      let lessonQuestionCount = 0;
+      // Insert lesson
+      const lessonId = await insertLesson({
+        client,
+        title: lessonTitle,
+        type: 'lesson',
+        parentId: levelId,
+        questionCount: 0,
+        status: 'active',
+        lessonVersion: 'new',
+        createdAt,
+        updatedAt: createdAt,
+      });
+      let {
+        resQuestions,
+        resresLevelQuestionCount,
+        //   resLessonXp
+      } = await processQuestions({
+        key,
+        levelIndex,
+        lessonIndex,
+        questions: value.questions,
+        lessonIds,
+        client,
+        //title: chunk[questionIndex].question,
+        lessonId,
+        topicId,
+        //questionCode: chunk[questionIndex].question_id,
+        createdAt,
+        lessonQuestionCount,
+        levelQuestionCount,
+        lessonXp,
+      });
+      (value.questions = resQuestions),
+        (levelQuestionCount = resresLevelQuestionCount);
+      // levelXp = resLessonXp;
+    } // lesson loop ends here
+    await insertRevisedLesson({ client, levelId, createdAt });
+    await updateTagQuestionCount(client, levelId, levelQuestionCount);
+  }
 };
 
 const insertTagsData = async (params) => {
@@ -536,4 +560,5 @@ const saveQuestion = async (params) => {
     updatedAt: createdAt,
   });
 };
+
 module.exports = { seedTag };
