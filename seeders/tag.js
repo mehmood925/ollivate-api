@@ -390,45 +390,13 @@ const seedTag = async (client, createdAt) => {
   let lessonIds = {};
 
   async function insertData() {
-    // function processRevisedLessonIndex(
-    //   lessonCount,
-    //   levelIndex,
-    //   value,
-    // ) {
-    //   const revisedLessonTitle = CONSTANTS.REVISED_LESSON;
-    //   //const revisedLessonTagSearchIndex = `${value.tagSearchIndex}-level${actualLevelIndex}-lesson${Math.min(numLessons - levelIndex * 3, 3) + 1}`;
-    //   return { revisedLessonTitle, revisedLessonTagSearchIndex };
-    // }
-
-    //await Promise.all(
-    //structuredQuestionsArray.map(async ([key, value]) => {
     for (let i = 0; i < structuredQuestionsArray.length; i++) {
       let [key, value] = structuredQuestionsArray[i];
-      /**
-          key: 'I.C.3.b',
-          value: {
-              domain: 'Basic Sciences',
-              category: 'Pharmacology',
-              topic: 'Sedative/hypnotics',
-              questions: [ [Object], [Object], [Object], [Object], [Object] ]
-          }
-         */
-      console.log(
-        `=================== TOPIC: ${value.topic} =====================`,
-      );
-      console.log(`DOMAIN: ${value.domain}`);
       const questionCount = value.questions.length;
-      console.log({ questionCount });
       const { levelCount, lessonCount } = calculateLessonsAndLevels({
         questionCount,
       });
-      console.log({ levelCount });
-      console.log({ lessonCount });
       for (let levelIndex = 1; levelIndex <= levelCount; levelIndex++) {
-        console.log(`============ LEVEL INDEX: ${levelIndex} ==============`);
-        // Insert domain if not already inserted
-        //let questionIndex = 0;
-        console.log({ domainIds });
         if (!domainIds[value.domain]) {
           const domainId = await insertDomain({
             client,
@@ -439,29 +407,9 @@ const seedTag = async (client, createdAt) => {
             createdAt,
             updatedAt: createdAt,
           });
-          // await insertTag(
-          //   client,
-          //   value.domain,
-          //   value.domain,
-          //   'domain',
-          //   null,
-          //   createdAt,
-          //   questionCounts.domain[value.domain],
-          //   null,
-          //   'active',
-          // );
-          console.log(
-            `---- added domain ${value.domain} in db with domainId: ${domainId}---`,
-          );
           domainIds[value.domain] = domainId;
-          console.log(
-            `---- added domain ${value.domain} in domainIds set with domainId: ${domainId}---`,
-          );
-          console.log({ domainIds });
         }
         const domainId = domainIds[value.domain];
-        //console.log({domainId})
-        // Insert category if not already inserted
         if (!categoryIds[value.category]) {
           const categoryId = await insertCategory({
             client,
@@ -473,23 +421,12 @@ const seedTag = async (client, createdAt) => {
             createdAt,
             updatedAt: createdAt,
           });
-          // await insertTag(
-          //   client,
-          //   value.category,
-          //   value.category,
-          //   'category',
-          //   domainId,
-          //   createdAt,
-          //   questionCounts.category[value.category],
-          //   null,
-          //   'active',
-          // );
           categoryIds[value.category] = categoryId;
         }
         const categoryId = categoryIds[value.category];
 
         // Insert topic
-        if (!topicIds[value.topic]) {
+        if (!topicIds[key]) {
           const topicId = await insertTopic({
             client,
             title: value.topic,
@@ -500,24 +437,12 @@ const seedTag = async (client, createdAt) => {
             createdAt,
             updatedAt: createdAt,
           });
-          // await insertTag(
-          //   client,
-          //   value.topic,
-          //   value.topic,
-          //   'topic',
-          //   categoryId,
-          //   createdAt,
-          //   questionCounts.topic[key],
-          //   null,
-          //   'active',
-          // );
-          topicIds[value.topic] = topicId;
+          topicIds[key] = topicId;
         }
         const topicId = topicIds[value.topic];
 
         const levelTitle = `Level ${levelIndex}`;
         let levelQuestionCount = 0;
-
         const levelId = await insertLevel({
           client,
           title: levelTitle,
@@ -528,17 +453,6 @@ const seedTag = async (client, createdAt) => {
           createdAt,
           updatedAt: createdAt,
         });
-        // await insertTag(
-        //   client,
-        //   levelTitle,
-        //   levelTitle,
-        //   'level',
-        //   topicId,
-        //   createdAt,
-        //   0, // somehow we have to update this counter
-        //   null,
-        //   'active',
-        // );
         levelIds[`${key}-level${levelIndex}`] = levelId;
 
         for (
@@ -561,23 +475,9 @@ const seedTag = async (client, createdAt) => {
             createdAt,
             updatedAt: createdAt,
           });
-          // await insertTag(
-          //   client,
-          //   lessonTitle,
-          //   lessonTitle,
-          //   'lesson',
-          //   levelId,
-          //   createdAt,
-          //   0, // somehow we have to update this counter
-          //   null,
-          //   'active',
-          //   null,
-          //   'new',
-          // );
+
           lessonIds[`${key}-level${levelIndex}-lesson${lessonIndex}`] =
             lessonId;
-          // const lessonKey = `${key}-level${levelIndex}-lesson${lessonIndex}`;
-          //let refQuestionIndex = questionIndex;
           const questionChunkSize = Math.min(8, value.questions.length);
           const chunk = value.questions.splice(0, questionChunkSize);
           for (
@@ -599,230 +499,27 @@ const seedTag = async (client, createdAt) => {
               createdAt,
               updatedAt: createdAt,
             });
-            // insertTag(
-            //   client,
-            //   chunk[questionIndex].question,
-            //   chunk[questionIndex].question,
-            //   'question',
-            //   lessonId,
-            //   createdAt,
-            //   0,
-            //   'M.C.Q',
-            //   'active',
-            //   'new',
-            //   null,
-            //   topicId,
-            //   chunk[questionIndex].question_id,
-            // );
             lessonQuestionCount++;
             levelQuestionCount++;
             lessonXp += 20;
-            //questionCounter.lesson[lessonKey] += 1;
-            //lessonQuestionCount += 1;
           }
           await updateTagQuestionCount(client, lessonId, lessonQuestionCount);
           await updateLessonXP(client, lessonId, lessonXp);
-
-          await insertLesson({
-            client,
-            title: CONSTANTS.REVISED_LESSON,
-            type: 'lesson',
-            parentId: levelId,
-            questionCount: 0,
-            status: 'active',
-            lessonVersion: 'new',
-            createdAt,
-            updatedAt: createdAt,
-          });
-          // await insertTag(
-          //   client,
-          //   CONSTANTS.REVISED_LESSON,
-          //   CONSTANTS.REVISED_LESSON,
-          //   'lesson',
-          //   levelId,
-          //   createdAt,
-          //   0,
-          //   null,
-          //   'active',
-          //   null,
-          //   'revised',
-          // );
         } // lesson loop ends here
-
+        await insertLesson({
+          client,
+          title: CONSTANTS.REVISED_LESSON,
+          type: 'lesson',
+          parentId: levelId,
+          questionCount: 0,
+          status: 'active',
+          lessonVersion: 'new',
+          createdAt,
+          updatedAt: createdAt,
+        });
         await updateTagQuestionCount(client, levelId, levelQuestionCount);
       } // level loop ends here
-    } //),
-    //);
-    // Insert levels and lessons dynamically
-    // let currentLessonIndex = 1;
-    // let currentQuestionIndex = 0;
-    // const questionCounter = { lesson: {} };
-
-    //       await Array.from({ length: numLevels }).reduce(
-    //         async (previousLevelPromise, _, levelIndex) => {
-    //           await previousLevelPromise;
-
-    //           const actualLevelIndex = levelIndex + 1;
-    //           const levelTitle = `Level ${actualLevelIndex}`;
-    //           const levelTagSearchIndex = `${value.tagSearchIndex}-level${actualLevelIndex}`;
-    //           let levelQuestionCount = 0;
-
-    //           // Insert level if there are lessons for this level
-    //           if (currentLessonIndex <= numLessons) {
-    //             const levelId = await insertTag(
-    //               client,
-    //               levelTitle,
-    //               levelTagSearchIndex,
-    //               'level',
-    //               topicId,
-    //               createdAt,
-    //               0,
-    //               null,
-    //               'active',
-    //             );
-    //             levelIds.set(`${key}-level${actualLevelIndex}`, levelId);
-
-    //             // Insert lessons for the current level
-    //             await Array.from({
-    //               length: Math.min(numLessons - levelIndex * 3, 3),
-    //             }).reduce(async (previousLessonPromise, __, lessonIndex) => {
-    //               await previousLessonPromise;
-
-    //               const actualLessonIndex = lessonIndex + 1;
-    //               const lessonTitle = `Lesson ${actualLessonIndex}`;
-    //               const lessonTagSearchIndex = `${value.tagSearchIndex}-level${actualLevelIndex}-lesson${actualLessonIndex}`;
-
-    //               // Insert lesson
-    //               const lessonId = await insertTag(
-    //                 client,
-    //                 lessonTitle,
-    //                 lessonTagSearchIndex,
-    //                 'lesson',
-    //                 levelId,
-    //                 createdAt,
-    //                 0,
-    //                 null,
-    //                 'active',
-    //                 null,
-    //                 'new',
-    //               );
-    //               lessonIds.set(
-    //                 `${key}-level${actualLevelIndex}-lesson${actualLessonIndex}`,
-    //                 lessonId,
-    //               );
-
-    //               const lessonKey = `${key}-level${actualLevelIndex}-lesson${actualLessonIndex}`;
-    //               if (!questionCounter.lesson[lessonKey]) {
-    //                 questionCounter.lesson[lessonKey] = 0;
-    //               }
-
-    //               let lessonQuestionCount = 0;
-    //               let lessonXp = 0;
-    //               const questionInsertPromises = [];
-    //               const filteredQuestions = questions.filter((question) => {
-    //                 if (question.topic_ids.length === 0) {
-    //                   return false;
-    //                 }
-    //                 const rawTopicId = question.topic_ids[0];
-    //                 const topicIdForQuestion = rawTopicId;
-    //                 // keys > 5 don't have sub-topic in questions data
-    //                 // if (rawTopicId.length > 5) {
-    //                 //   topicIdForQuestion = rawTopicId.slice(0, -2);
-    //                 // }
-
-    //                 const topicData = lookupTopics[topicIdForQuestion];
-    //                 return (
-    //                   topicData &&
-    //                   topicData.topic === value.topic &&
-    //                   topicData.id === value.id
-    //                 );
-    //               });
-
-    //               while (
-    //                 currentQuestionIndex < totalQuestions &&
-    //                 questionCounter.lesson[lessonKey] < 8
-    //               ) {
-    //                 const question = filteredQuestions[currentQuestionIndex];
-    //                 if (question?.topic_ids.length === 0) {
-    //                   return false;
-    //                 }
-    //                 const rawTopicId = question.topic_ids[0];
-    //                 const topicIdForQuestion = rawTopicId;
-    //                 // keys > 5 don't have sub-topic in questions data
-    //                 // if (rawTopicId.length > 5) {
-    //                 //   topicIdForQuestion = rawTopicId.slice(0, -2);
-    //                 // }
-
-    //                 const topicData = lookupTopics[topicIdForQuestion];
-    //                 if (topicData) {
-    //                   const insertPromise = insertTag(
-    //                     client,
-    //                     question.question,
-    //                     `${topicData.tagSearchIndex}-level${actualLevelIndex}-lesson${actualLessonIndex}-${question.question}`,
-    //                     'question',
-    //                     lessonId,
-    //                     createdAt,
-    //                     0,
-    //                     'M.C.Q',
-    //                     'active',
-    //                     'new',
-    //                     null,
-    //                     topicId,
-    //                     question.question_id,
-    //                   );
-    //                   questionInsertPromises.push(insertPromise);
-    //                   questionCounter.lesson[lessonKey] += 1;
-    //                   lessonQuestionCount += 1;
-    //                 }
-    //                 currentQuestionIndex += 1;
-    //                 // adding xp as 20. It will be updated when data will be provided by client.
-    //                 lessonXp += 20;
-    //               }
-    //               await Promise.all(questionInsertPromises);
-    //               currentLessonIndex += 1;
-    //               await updateTagQuestionCount(
-    //                 client,
-    //                 lessonId,
-    //                 lessonQuestionCount,
-    //               );
-    //               await updateLessonXP(client, lessonId, lessonXp);
-    //               levelQuestionCount += lessonQuestionCount;
-    //               await updateTagQuestionCount(
-    //                 client,
-    //                 levelId,
-    //                 levelQuestionCount,
-    //               );
-    //               return Promise.resolve();
-    //             }, Promise.resolve());
-    //             const { revisedLessonTitle, revisedLessonTagSearchIndex } =
-    //               processRevisedLessonIndex(
-    //                 numLessons,
-    //                 levelIndex,
-    //                 value,
-    //                 actualLevelIndex,
-    //               );
-    //             await insertTag(
-    //               client,
-    //               revisedLessonTitle,
-    //               revisedLessonTagSearchIndex,
-    //               'lesson',
-    //               levelId,
-    //               createdAt,
-    //               0,
-    //               null,
-    //               'active',
-    //               null,
-    //               'revised',
-    //             );
-    //           }
-    //           return Promise.resolve();
-    //         },
-    //         Promise.resolve(),
-    //       );
-
-    //       return Promise.resolve();
-    //     }),
-    //   );
+    }
   }
 
   await insertData();
