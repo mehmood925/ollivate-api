@@ -2,13 +2,15 @@ const bcrypt = require('bcrypt');
 const { getAdminUsers } = require('../src/data/text/adminUser');
 
 async function createUser(client, params) {
-  let keys = Object.keys(params);
-  keys = keys.map((key) => `"${key}"`);
-  const values = Object.values(params);
-  const query = `INSERT INTO "user" (${keys.join(', ')})
-      VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
-      RETURNING *;
-    `;
+  const keys = Object.keys(params).map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "user" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
   const response = await client.query(query, values);
   return response.rows[0];
 }
@@ -21,13 +23,12 @@ const seedAdmin = async (client) => {
       try {
         await createUser(client, adminUser);
       } catch (error) {
-        // console.log(error);
+        console.error(error);
       }
     });
     await Promise.all(adminUserPromises);
-    // console.log('Admin Users Seeded');
   } catch (error) {
-    // console.log(error);
+    console.error(error);
   }
 };
 

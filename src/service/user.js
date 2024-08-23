@@ -377,11 +377,8 @@ class UserService {
         value: codeExpiryTime,
       },
     ]);
-    RedisCache.set(
-      CONSTANTS.FORGET_PASSWORD_CODE_TRIES,
-      profile.id,
-      (counter += 1),
-    );
+    counter = counter + 1;
+    RedisCache.set(CONSTANTS.FORGET_PASSWORD_CODE_TRIES, profile.id, counter);
     UserService.sendForgetPasswordCode({
       email: params.email,
       verificationCode: code,

@@ -238,8 +238,8 @@ class DashboardService {
     return result;
   }
 
-  static async dropdownCategories(params) {
-    const categories = await TagDal.getCategoriesForDropdown(params);
+  static async dropdownCategories() {
+    const categories = await TagDal.getCategoriesForDropdown();
     return categories;
   }
 }

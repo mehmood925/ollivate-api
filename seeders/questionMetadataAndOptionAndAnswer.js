@@ -78,7 +78,7 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (client, createdAt) => {
     const questionsFilePath = path.join(
       __dirname,
       '../',
-      'src/data/text/combined_questions v3.json',
+      'src/data/text/combined_questions v4.json',
     );
 
     const questions = readJSONFile(questionsFilePath);
@@ -151,7 +151,7 @@ const seedQuestionsMetaDataAndAnswerAndOption = async (client, createdAt) => {
       }
     });
   } catch (err) {
-    // console.error('Error inserting data:', err);
+    console.error('Error inserting data:', err);
   }
 };
 
