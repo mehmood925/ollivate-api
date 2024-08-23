@@ -609,8 +609,6 @@ class TagService {
     if (!lastLevel) {
       ({ levelId, lessonId } = await TagService.createFirstLevelAndLesson(
         params,
-        levelId,
-        lessonId,
       ));
       await TagService.createRevisedLesson(levelId);
     } else {
@@ -626,8 +624,6 @@ class TagService {
           ({ levelId, lessonId } = await TagService.createNextLevelAndLesson(
             levelTitle,
             params,
-            levelId,
-            lessonId,
           ));
           await TagService.createRevisedLesson(levelId);
         }
@@ -644,7 +640,6 @@ class TagService {
         lessonId = await TagService.createNewLessonInExistingLevel(
           lessonTitle,
           levelId,
-          lessonId,
         );
       }
     }
@@ -751,10 +746,9 @@ class TagService {
     return optionsData;
   }
 
-  static async createNewLessonInExistingLevel(lessonTitle, levelId, lessonId) {
+  static async createNewLessonInExistingLevel(lessonTitle, levelId) {
     const newLesson = await TagService.createLesson(lessonTitle, levelId);
-    lessonId = newLesson.id;
-    return lessonId;
+    return newLesson.id;
   }
 
   static async createLesson(lessonTitle, levelId) {
@@ -775,12 +769,10 @@ class TagService {
     });
   }
 
-  static async createNextLevelAndLesson(levelTitle, params, levelId, lessonId) {
+  static async createNextLevelAndLesson(levelTitle, params) {
     const nextLevel = await TagService.createLevel(levelTitle, params);
-    levelId = nextLevel.id;
-    const nextLesson = await TagService.createLesson('Lesson 1', levelId);
-    lessonId = nextLesson.id;
-    return { levelId, lessonId };
+    const nextLesson = await TagService.createLesson('Lesson 1', nextLevel.id);
+    return { levelId: nextLevel.id, lessonId: nextLesson.id };
   }
 
   static async createLevel(levelTitle, params) {
@@ -819,12 +811,10 @@ class TagService {
     });
   }
 
-  static async createFirstLevelAndLesson(params, levelId, lessonId) {
+  static async createFirstLevelAndLesson(params) {
     const newLevel = await TagService.createLevel('Level 1', params);
-    levelId = newLevel.id;
-    const newLesson = await TagService.createLesson('Lesson 1', levelId);
-    lessonId = newLesson.id;
-    return { levelId, lessonId };
+    const newLesson = await TagService.createLesson('Lesson 1', newLevel.id);
+    return { levelId: newLevel.id, lessonId: newLesson.id };
   }
 
   static async validateQuestionExistance(params) {

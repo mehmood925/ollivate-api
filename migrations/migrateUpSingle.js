@@ -6,7 +6,7 @@ const args = process.argv.slice(2);
 const migrationFile = args[0];
 
 if (!migrationFile) {
-  // console.error('Please provide a migration file name.');
+  console.error('Please provide a migration file name.');
   process.exit(1);
 }
 
@@ -23,16 +23,13 @@ const runMigration = async () => {
 
   try {
     await client.query('BEGIN');
-     // eslint-disable-next-line import/no-dynamic-require
     const migration = require(
       path.join(__dirname, 'migrationFiles', migrationFile),
     );
     await client.query(migration.up);
     await client.query('COMMIT');
-    // console.log('Migration ran successfully on file ', migrationFile);
   } catch (err) {
     await client.query('ROLLBACK');
-    // console.error('Migration failed:', err);
   } finally {
     await client.end();
   }
