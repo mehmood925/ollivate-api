@@ -236,13 +236,15 @@ class TagDal {
   }
 
   static async create(params) {
-    let keys = Object.keys(params);
-    keys = keys.map((key) => `"${key}"`);
+    const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
-    const query = `INSERT INTO "tag" (${keys.join(', ')})
-    VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
-    RETURNING *;
-  `;
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "tag" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
     const response = await pool.query(query, values);
     return response.rows[0];
   }
@@ -724,10 +726,7 @@ class TagDal {
     return result.rows;
   }
 
-  static async getCategoriesForDropdown(params) {
-    const { page, limit } = params;
-    // const offset = (page - 1) * limit;
-    // const query = `SELECT id, title FROM "tag" WHERE "type" = 'category' LIMIT ${limit} OFFSET ${offset}`;
+  static async getCategoriesForDropdown() {
     const query = `SELECT id, title FROM "tag" WHERE "type" = 'category'`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return [];

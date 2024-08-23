@@ -48,10 +48,10 @@ dashboardCron.updateDashboardData();
 // EXPRESS APP SERVER
 app.server.listen(process.env.PORT || 3000, () => {
   /* eslint-disable no-console */
-  console.log(
+  console.info(
     `Started server on => http://localhost:${app.server.address().port}`,
   );
-  console.log(
+  console.info(
     `Docs available on => http://localhost:${
       app.server.address().port
     }/api-docs`,
