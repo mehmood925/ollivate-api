@@ -54,7 +54,7 @@ class DashboardController {
 
   static async dropdownCategories(req, res, next) {
     try {
-      const result = await DashboardService.dropdownCategories(req.query);
+      const result = await DashboardService.dropdownCategories();
       return responseHandler({
         response: res,
         result,

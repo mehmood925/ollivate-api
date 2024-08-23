@@ -60,3 +60,6 @@ coverage
 
 # Package-lock.json
 package-lock.json
+
+# Sonar Qube Scaner
+.scannerwork

@@ -3,13 +3,15 @@ const pool = require('../utils/database');
 
 class DashboardQuestionStatisticsDal {
   static async create(params) {
-    let keys = Object.keys(params);
-    keys = keys.map((key) => `"${key}"`);
+    const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
-    const query = `INSERT INTO "dashboard_question_statistics" (${keys.join(', ')})
-    VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
-    RETURNING *;
-  `;
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "dashboard_question_statistics" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
     const response = await pool.query(query, values);
     return response.rows[0];
   }
