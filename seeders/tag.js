@@ -1,6 +1,14 @@
+
+
+
+
+
 const fs = require('fs');
 const path = require('path');
 const { CONSTANTS } = require('../src/constant/constant');
+const {
+  seedQuestionsMetaDataAndAnswerAndOption,
+} = require('./questionMetadataAndOptionAndAnswer');
 
 const insertDomain = async (params) => {
   const { title, type, questionCount, status, createdAt, updatedAt } = params;
@@ -467,10 +475,9 @@ const processQuestions = async (params) => {
   for (let questionIndex = 0; questionIndex < chunk.length; questionIndex++) {
     await saveQuestion({
       client,
-      title: chunk[questionIndex].question,
+      question: chunk[questionIndex],
       lessonId,
       topicId,
-      questionCode: chunk[questionIndex].question_id,
       createdAt,
     });
     lessonQuestionCount++;
@@ -502,10 +509,10 @@ const insertRevisedLesson = async (params) => {
 };
 
 const saveQuestion = async (params) => {
-  const { client, title, lessonId, topicId, questionCode, createdAt } = params;
-  await insertQuestion({
+  let { client, question, lessonId, topicId, createdAt } = params;
+  const questionId = await insertQuestion({
     client,
-    title,
+    title: question.question,
     type: 'question',
     parentId: lessonId,
     questionCount: 0,
@@ -513,9 +520,16 @@ const saveQuestion = async (params) => {
     questionType: 'M.C.Q',
     questionVersion: 'new',
     questionTopicId: topicId,
-    questionCode,
+    questionCode: question.question_id,
     createdAt,
     updatedAt: createdAt,
+  });
+  question.id = questionId;
+  question.format = 'M.C.Q';
+  await seedQuestionsMetaDataAndAnswerAndOption({
+    client,
+    createdAt,
+    question,
   });
 };
 
