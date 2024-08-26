@@ -256,8 +256,7 @@ const insertTagsData = async (params) => {
     });
     topicIds[key] = topicId;
   }
-  const topicId = topicIds[value.topic];
-
+  const topicId = topicIds[key];
   const levelTitle = `Level ${levelIndex}`;
   const levelId = await insertLevel({
     client,
