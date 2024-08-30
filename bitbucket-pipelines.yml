@@ -14,6 +14,7 @@ pipelines:
           name: Deploy to DEV
           deployment: development
           image: node:latest
+          timeout: 2
           script:
             - pipe: atlassian/ssh-run:0.2.8
               variables:
@@ -54,68 +55,3 @@ pipelines:
               variables:
                 SONAR_HOST_URL: ${SONAR_HOST_URL}
                 SONAR_TOKEN: ${SONAR_TOKEN}
-    qa:
-      - step:
-          name: Deploy to QA
-          deployment: qa
-          image: node:latest
-          script:
-            - pipe: atlassian/ssh-run:0.2.8
-              variables:
-                SSH_USER: 'ubuntu'
-                SERVER: '$SERVER'
-                MODE: 'command'
-                SSH_KEY: $SSH_KEY
-                COMMAND: |
-                  export DB_HOST=$DB_HOST
-                  export DB_NAME=$DB_NAME
-                  export DB_USER=$DB_USER
-                  export DB_PASS=$DB_PASS
-                  export SMTP_USERNAME=$SMTP_USERNAME
-                  export SMTP_PASSWORD=$SMTP_PASSWORD
-                  export SMTP_HOST=$SMTP_HOST
-                  export SENDER_EMAIL=$SENDER_EMAIL
-                  export SMTP_PORT=$SMTP_PORT
-    uat:
-      - step:
-          name: build
-          script:
-            - export DB_HOST=$DB_HOST
-            - export DB_NAME=$DB_NAME
-            - export DB_USER=$DB_USER
-            - export DB_PASS=$DB_PASS
-            - export SMTP_USERNAME=$SMTP_USERNAME
-            - export SMTP_PASSWORD=$SMTP_PASSWORD
-            - export SMTP_HOST=$SMTP_HOST
-            - export SENDER_EMAIL=$SENDER_EMAIL
-            - export SMTP_PORT=$SMTP_PORT
-            - export JWT_SECRET=$JWT_SECRET
-            - export JWT_EXPIRATION=$JWT_EXPIRATION
-            - export RESET_PASSWORD_TOKEN_SECRET_KEY=$RESET_PASSWORD_TOKEN_SECRET_KEY
-            - export RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN
-            - export JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET
-            - export JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION
-            - export REDIS_HOST=$REDIS_HOST
-            - npm install
-            - apt-get update && apt-get install -y zip
-            - npm run build
-            - zip -r artifacts.zip migrations seeders src uploads .babelrc .ebextension bitbucket-pipelines.yml jest.config.js package.json
-          artifacts:
-            - artifacts.zip
-             
-      - step:
-          name: Deploy to UAT
-          image: node:latest
-          oidc: true
-          script:
-            - pipe: atlassian/aws-elasticbeanstalk-deploy:1.4.0
-              variables:
-                AWS_DEFAULT_REGION: 'us-east-2'
-                AWS_OIDC_ROLE_ARN: 'arn:aws:iam::${ACCOUNT_ID}:role/deploy-beanstalk-uat'
-                APPLICATION_NAME: 'ollivate'
-                ENVIRONMENT_NAME: 'Ollivate-uat'
-                ZIP_FILE: 'artifacts.zip'
-            - pwd
-            - export REDIS_HOST=$REDIS_HOST
-            - npm install
-            - nohup npm run start &
