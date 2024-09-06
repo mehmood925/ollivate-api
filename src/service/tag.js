@@ -607,9 +607,8 @@ class TagService {
     let levelId;
     let lessonId;
     if (!lastLevel) {
-      ({ levelId, lessonId } = await TagService.createFirstLevelAndLesson(
-        params,
-      ));
+      ({ levelId, lessonId } =
+        await TagService.createFirstLevelAndLesson(params));
       await TagService.createRevisedLesson(levelId);
     } else {
       levelId = lastLevel.id;
@@ -1051,6 +1050,34 @@ class TagService {
 
       await Promise.all(otherOptionsPromises);
     }
+  }
+
+  static async listMapscreenHierarchy(params) {
+    const tagHierarchy = await this.getTagHierarchy();
+    console.log({params})
+    console.log({tagHierarchy})
+    const userTags = await this.getUserTags(params);
+    const response = await this.mapProgressOnHierarchy({
+      tagHierarchy,
+      userTags,
+      userId: params.id,
+    });
+    return response;
+  }
+
+  static async getTagHierarchy() {
+    const thierarchy = await TagDal.getTagHierarchy();
+    return thierarchy;
+  }
+
+  static async getUserTags(params) {
+    const { id } = params;
+    return id;
+  }
+
+  static async mapProgressOnHierarchy(params) {
+    const { tagHierarchy, userTags, userId } = params;
+    return params;
   }
 }
 

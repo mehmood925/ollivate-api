@@ -732,6 +732,38 @@ class TagDal {
     if (result.rows.length === 0) return [];
     return result.rows;
   }
+
+  static async getTagHierarchy() {
+    const query = `
+    WITH RECURSIVE hierarchy AS (
+      SELECT
+        id,
+        title,
+        type,
+        parent_id,
+        CAST(title AS Text) AS path,
+        1 AS depth
+      FROM "tag"
+      WHERE type = 'domain'
+      UNION ALL
+      SELECT
+        t.id,
+        t.title,
+        t.type,
+        t.parent_id,
+        t.title || '>' || h.path,
+        h.depth + 1
+      FROM "tag" t
+      JOIN hierarchy h ON t.parent_id = h.id
+      WHERE h.depth < 5
+    )
+  SELECT *
+  FROM hierarchy
+  ORDER BY path;
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
 }
 
 module.exports = { TagDal };
