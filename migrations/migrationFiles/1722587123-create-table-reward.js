@@ -4,6 +4,7 @@ module.exports = {
       "id" SERIAL PRIMARY KEY,
       "title" VARCHAR(255),
       "is_consumable" BOOLEAN,
+      "is_active" BOOLEAN,
       "created_by" INTEGER,
       "updated_by" INTEGER,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
