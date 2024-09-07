@@ -733,33 +733,23 @@ class TagDal {
     return result.rows;
   }
 
-  static async getTagHierarchy() {
+  static async getDomains() {
     const query = `
-    WITH RECURSIVE hierarchy AS (
-      SELECT
-        id,
-        title,
-        type,
-        parent_id,
-        CAST(title AS Text) AS path,
-        1 AS depth
+      SELECT id, title, type, parent_id, total_no_of_questions, 0 AS progress
       FROM "tag"
       WHERE type = 'domain'
-      UNION ALL
-      SELECT
-        t.id,
-        t.title,
-        t.type,
-        t.parent_id,
-        t.title || '>' || h.path,
-        h.depth + 1
-      FROM "tag" t
-      JOIN hierarchy h ON t.parent_id = h.id
-      WHERE h.depth < 5
-    )
-  SELECT *
-  FROM hierarchy
-  ORDER BY path;
+      AND status = 'active'
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  static async getTagByParentId(id) {
+    const query = `
+      SELECT id, title, type, parent_id, total_no_of_questions, 0 AS progress
+      FROM "tag"
+      WHERE parent_id = ${id}
+      AND status = 'active'
     `;
     const result = await pool.query(query);
     return result.rows;

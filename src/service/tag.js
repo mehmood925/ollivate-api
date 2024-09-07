@@ -13,6 +13,7 @@ const {
   QuestionResponseSummaryDal,
 } = require('../dal/questionResponseSummary');
 const { OptionResponseSummaryDal } = require('../dal/optionResponseSummary');
+const { UserTagDal } = require('../dal/userTag');
 
 class TagService {
   static async listDomains(loggedUser) {
@@ -1053,31 +1054,103 @@ class TagService {
   }
 
   static async listMapscreenHierarchy(params) {
-    const tagHierarchy = await this.getTagHierarchy();
-    console.log({params})
-    console.log({tagHierarchy})
-    const userTags = await this.getUserTags(params);
-    const response = await this.mapProgressOnHierarchy({
-      tagHierarchy,
-      userTags,
-      userId: params.id,
+    const { userId } = params;
+    const tagHierarchy = await TagDal.getDomains();
+    const userTagsData = await UserTagDal.getUserTagsByUserId(userId);
+    const mapscreen = await this.mapProgressOnHierarchy({
+      domains: tagHierarchy,
+      userTagsData,
     });
-    return response;
-  }
-
-  static async getTagHierarchy() {
-    const thierarchy = await TagDal.getTagHierarchy();
-    return thierarchy;
-  }
-
-  static async getUserTags(params) {
-    const { id } = params;
-    return id;
+    return mapscreen;
   }
 
   static async mapProgressOnHierarchy(params) {
-    const { tagHierarchy, userTags, userId } = params;
-    return params;
+    let { domains, userTagsData } = params;
+    await Promise.all(
+      domains.map(async (domain) => {
+        const domainProgress = userTagsData.find(
+          (item) => item.tag_id === domain.id,
+        );
+        if (domainProgress) {
+          domain.progress = parseFloat(
+            (
+              (domainProgress.user_answer_count /
+                domain.total_no_of_questions) *
+              100
+            ).toFixed(2),
+          );
+        }
+        domain.categories = await TagDal.getTagByParentId(domain.id);
+        await Promise.all(
+          domain.categories.map(async (category) => {
+            const categoryProgress = userTagsData.find(
+              (item) => item.tag_id === category.id,
+            );
+            if (categoryProgress) {
+              category.progress = parseFloat(
+                (
+                  (categoryProgress.user_answer_count /
+                    category.total_no_of_questions) *
+                  100
+                ).toFixed(2),
+              );
+            }
+            category.topics = await TagDal.getTagByParentId(category.id);
+            await Promise.all(
+              category.topics.map(async (topic) => {
+                const topicProgress = userTagsData.find(
+                  (item) => item.tag_id === topic.id,
+                );
+                if (topicProgress) {
+                  topic.progress = parseFloat(
+                    (
+                      (topicProgress.user_answer_count /
+                        topic.total_no_of_questions) *
+                      100
+                    ).toFixed(2),
+                  );
+                }
+                topic.levels = await TagDal.getTagByParentId(topic.id);
+                await Promise.all(
+                  topic.levels.map(async (level) => {
+                    const levelProgress = userTagsData.find(
+                      (item) => item.tag_id === level.id,
+                    );
+                    if (levelProgress) {
+                      level.progress = parseFloat(
+                        (
+                          (levelProgress.user_answer_count /
+                            level.total_no_of_questions) *
+                          100
+                        ).toFixed(2),
+                      );
+                    }
+                    level.lessons = await TagDal.getTagByParentId(level.id);
+                    await Promise.all(
+                      level.lessons.map(async (lesson) => {
+                        const lessonProgress = userTagsData.find(
+                          (item) => item.tag_id === lesson.id,
+                        );
+                        if (lessonProgress) {
+                          lesson.progress = parseFloat(
+                            (
+                              (lessonProgress.user_answer_count /
+                                lesson.total_no_of_questions) *
+                              100
+                            ).toFixed(2),
+                          );
+                        }
+                      }),
+                    );
+                  }),
+                );
+              }),
+            );
+          }),
+        );
+      }),
+    );
+    return domains;
   }
 }
 
