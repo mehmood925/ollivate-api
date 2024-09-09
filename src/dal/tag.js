@@ -249,13 +249,10 @@ class TagDal {
     return response.rows[0];
   }
 
-  static generateListConsoleTagsQuery(params) {
-    const { page, limit, type } = params;
-    const { name, status, createdBy, fromDate, toDate } = params.filters;
-    const offset = (page - 1) * limit;
-    let baseQuery = 'SELECT * FROM tag';
-    const whereClauses = [];
-
+  static consoleTagQueryFilteration(params) {
+    const { type } = params;
+    const { name, status, createdBy } = params.filters;
+    let whereClauses;
     if (Array.isArray(name) && name.length > 0) {
       const nameList = name.map((n) => `'${n}'`).join(', ');
       whereClauses.push(`title IN (${nameList})`);
@@ -287,6 +284,15 @@ class TagDal {
         whereClauses.push(`parent_id IN (${categoryIdList})`);
       }
     }
+  }
+
+  static generateListConsoleTagsQuery(params) {
+    const { page, limit } = params;
+    const { fromDate, toDate } = params.filters;
+    const offset = (page - 1) * limit;
+    let baseQuery = 'SELECT * FROM tag';
+    let whereClauses = this.consoleTagQueryFilteration({ params });
+
     if (fromDate && toDate)
       whereClauses.push(`created_at BETWEEN '${fromDate}' AND '${toDate}'`);
     else if (fromDate) whereClauses.push(`created_at >= '${fromDate}'`);
@@ -294,8 +300,8 @@ class TagDal {
 
     let countQuery = 'SELECT COUNT(*) AS total_row_count FROM tag';
     if (whereClauses.length > 0) {
-      baseQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
-      countQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
+      baseQuery += ' WHERE ' + whereClauses.join(' AND ');
+      countQuery += ' WHERE ' + whereClauses.join(' AND ');
     }
 
     const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;

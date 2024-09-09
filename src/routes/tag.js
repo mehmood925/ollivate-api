@@ -11,7 +11,6 @@ const {
 const { uploads } = require('../utils/s3BucketConfig');
 
 const tagRouter = express.Router();
-const upload = multer({ dest: 'uploads/' });
 
 tagRouter.get(
   '/listDomains',
@@ -35,17 +34,6 @@ tagRouter.get(
   '/listLevelsAndLessons',
   authMiddleware([CONSTANTS.USER]),
   TagController.listLevelsAndLessons,
-);
-
-tagRouter.post(
-  '/uploadMetaData',
-  upload.fields([
-    { name: 'lookupFile', maxCount: 1 },
-    { name: 'questionsFile', maxCount: 1 },
-  ]),
-  authMiddleware([CONSTANTS.ADMIN]),
-  fileExtensionValidation,
-  TagController.uploadFiles,
 );
 
 tagRouter.post(

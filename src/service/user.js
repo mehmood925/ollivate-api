@@ -4,7 +4,7 @@ const jwt = require('jsonwebtoken');
 const passCom = require('joi-password-complexity');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
-const { emailService } = require('../utils/email');
+const { EmailService } = require('../utils/email');
 const { UserDal, UserTokensDal } = require('../dal/index');
 const RedisCache = require('../utils/cache');
 const CONST_VARS = require('../constant/constant');
@@ -527,7 +527,7 @@ class UserService {
   }
 
   static sendEmailVerificationCode(params) {
-    emailService.sendEmail({
+    EmailService.sendEmail({
       email: params.email,
       subject: CONST_VARS.CONSTANTS.EMAIL_VERIFICATION_SUBJECT,
       html: EmailTemplate.verificationEmailTemplate(params.verificationCode),
@@ -535,7 +535,7 @@ class UserService {
   }
 
   static sendForgetPasswordCode(params) {
-    emailService.sendEmail({
+    EmailService.sendEmail({
       email: params.email,
       subject: CONST_VARS.CONSTANTS.FORGET_PASSWORD_SUBJECT,
       html: EmailTemplate.forgetPasswordEmailTemplate(params.verificationCode),
