@@ -281,6 +281,20 @@ class UserTagDal {
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
+
+  static async getUserTagsByUserId(userId) {
+    const query = `
+    SELECT 
+      id, user_id, tag_id, parent_id, tag_type, user_answer_count
+    FROM 
+      user_tag
+    WHERE 
+      user_id = ${userId};
+  `;
+
+    const result = await pool.query(query);
+    return result.rows;
+  }
 }
 
 module.exports = { UserTagDal };

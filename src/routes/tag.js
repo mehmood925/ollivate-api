@@ -194,4 +194,10 @@ tagRouter.post(
   TagController.updateQuestion,
 );
 
+tagRouter.get(
+  '/listMapscreenHierarchy',
+  authMiddleware([CONSTANTS.USER]),
+  TagController.listMapscreenHierarchy,
+);
+
 module.exports = tagRouter;

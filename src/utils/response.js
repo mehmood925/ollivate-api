@@ -18,7 +18,9 @@ const globalErrorHandler = (err, request, response, next) => {
     }
   }
 
-  if (request?.body?.user) request?.body?.user = null;
+  if (request?.body?.user) {
+    request.body.user = null;
+  }
   return responseHandler({
     response,
     message: err.message,
