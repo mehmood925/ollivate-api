@@ -473,57 +473,75 @@ class TagService {
     return { ...result, ...topicAncestors };
   }
 
+  static async checkTopicTitle(params) {
+    const { name } = params;
+    if (topic.title !== name) {
+      const existingTopic = await TagDal.getTopicByName(name);
+      if (existingTopic) throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
+    }
+  }
+
+  static async updateTopicScenario(params) {
+    const { categoryId } = params;
+    const toCategory = await TagDal.getCategoryById(categoryId);
+    if (!toCategory) {
+      throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+    }
+    const fromCategory = await TagDal.getCategoryById(topic.parent_id);
+    if (!fromCategory) {
+      throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+    }
+    await TagDal.updateById(toCategory.id, [
+      {
+        column: 'total_no_of_questions',
+        value: toCategory.total_no_of_questions + topic.total_no_of_questions,
+      },
+    ]);
+    await TagDal.updateById(fromCategory.id, [
+      {
+        column: 'total_no_of_questions',
+        value: fromCategory.total_no_of_questions - topic.total_no_of_questions,
+      },
+    ]);
+    return { toCategory, fromCategory };
+  }
+
+  static async updateTopicCrossScenario(params) {
+    const { toCategory, fromCategory, topic } = params;
+    const toDomain = await TagDal.getDomainById(toCategory.parent_id);
+    if (!toDomain) {
+      throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+    }
+    const fromDomain = await TagDal.getDomainById(fromCategory.parent_id);
+    if (!fromDomain) {
+      throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+    }
+    await TagDal.updateById(toDomain.id, [
+      {
+        column: 'total_no_of_questions',
+        value: toDomain.total_no_of_questions + topic.total_no_of_questions,
+      },
+    ]);
+    await TagDal.updateById(fromDomain.id, [
+      {
+        column: 'total_no_of_questions',
+        value: fromDomain.total_no_of_questions - topic.total_no_of_questions,
+      },
+    ]);
+  }
+
   static async updateTopic(params) {
     const { id, name, status, categoryId, loggedUser } = params;
     const topic = await TagDal.getTopicById(id);
-    if (topic.title !== name) {
-      const eistingTopic = await TagDal.getTopicByName(name);
-      if (eistingTopic) throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
-    }
     if (categoryId !== topic.parent_id) {
-      const toCategory = await TagDal.getCategoryById(categoryId);
-      if (!toCategory) {
-        throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
-      }
-      const fromCategory = await TagDal.getCategoryById(topic.parent_id);
-      if (!fromCategory) {
-        throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
-      }
-      await TagDal.updateById(toCategory.id, [
-        {
-          column: 'total_no_of_questions',
-          value: toCategory.total_no_of_questions + topic.total_no_of_questions,
-        },
-      ]);
-      await TagDal.updateById(fromCategory.id, [
-        {
-          column: 'total_no_of_questions',
-          value:
-            fromCategory.total_no_of_questions - topic.total_no_of_questions,
-        },
-      ]);
+      const { toCategory, fromCategory } =
+        await this.updateTopicScenario(params);
       if (fromCategory.parent_id !== toCategory.parent_id) {
-        const toDomain = await TagDal.getDomainById(toCategory.parent_id);
-        if (!toDomain) {
-          throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
-        }
-        const fromDomain = await TagDal.getDomainById(fromCategory.parent_id);
-        if (!fromDomain) {
-          throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
-        }
-        await TagDal.updateById(toDomain.id, [
-          {
-            column: 'total_no_of_questions',
-            value: toDomain.total_no_of_questions + topic.total_no_of_questions,
-          },
-        ]);
-        await TagDal.updateById(fromDomain.id, [
-          {
-            column: 'total_no_of_questions',
-            value:
-              fromDomain.total_no_of_questions - topic.total_no_of_questions,
-          },
-        ]);
+        await this.updateTopicCrossScenario({
+          toCategory,
+          fromCategory,
+          topic,
+        });
       }
     }
     await TagDal.updateById(id, [
@@ -578,7 +596,7 @@ class TagService {
     if (questionDetails) {
       if (questionDetails.icon) {
         const res = questionDetails.icon?.split('_9e550abf5adb_');
-        questionDetails.file_name = res[1]; // eslint-disable-line prefer-destructuring
+        questionDetails.file_name = res[1];
       }
       const optionsResult = await QuestionOptionDal.getOptions(params.id);
       const answerResult = await QuestionAnswerDal.getAnswers(params.id);
@@ -621,7 +639,7 @@ class TagService {
             'Level',
             lastLevel.title,
           );
-          ({ levelId, lessonId } = await TagService.createNextLevelAndLesson(
+          ({ levelId } = await TagService.createNextLevelAndLesson(
             levelTitle,
             params,
           ));
@@ -703,7 +721,13 @@ class TagService {
   }
 
   static async handleAllOptions(params, question) {
-    const options = [...params.correctOptions, ...params?.otherOptions];
+    const correctOptions = Array.isArray(params.correctOptions)
+      ? params.correctOptions
+      : [];
+    const otherOptions = Array.isArray(params.otherOptions)
+      ? params.otherOptions
+      : [];
+    const options = [...correctOptions, ...otherOptions];
     const optionsData = await TagService.handleOptionsInsertion(
       options,
       question,

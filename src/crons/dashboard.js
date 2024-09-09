@@ -3,7 +3,7 @@ const { DashboardService } = require('../service/dashboard');
 const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
 
-class dashboardCron {
+class DashboardCron {
   static async updateDashboardData() {
     cron.schedule('*/15 * * * *', async () => {
       try {
@@ -18,4 +18,4 @@ class dashboardCron {
   }
 }
 
-module.exports = dashboardCron;
+module.exports = { DashboardCron };

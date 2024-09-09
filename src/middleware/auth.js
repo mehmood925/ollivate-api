@@ -41,7 +41,7 @@ const authMiddleware = (roles) => async (req, res, next) => {
       throw new CustomError(ERROR_CODES.AUTH_TOKEN_INVALID);
 
     const user = await UserDal.getByIndex('id', verifiedToken.id);
-    if (!user || !user.is_active || !roles.includes(user.role))
+    if (!user?.is_active || !roles.includes(user.role))
       throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
     if (!user.email_verified) throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     delete user.password;

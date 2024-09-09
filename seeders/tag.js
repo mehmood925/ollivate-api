@@ -137,7 +137,7 @@ const processQuestionsArray = async (params) => {
     questionCount,
   });
   for (let levelIndex = 1; levelIndex <= levelCount; levelIndex++) {
-    let { domainId, categoryId, topicId, levelId, levelTitle } =
+    let { topicId, levelId } =
       await insertTagsData({
         client,
         domainIds,
@@ -150,7 +150,7 @@ const processQuestionsArray = async (params) => {
         createdAt,
         levelIndex,
       });
-
+    
     let levelQuestionCount = 0;
     for (
       let lessonIndex = 1;
@@ -160,7 +160,6 @@ const processQuestionsArray = async (params) => {
       const lessonTitle = `Lesson ${lessonIndex}`;
       let lessonXp = 0;
       let lessonQuestionCount = 0;
-      // Insert lesson
       const lessonId = await insertLesson({
         client,
         title: lessonTitle,
@@ -175,7 +174,6 @@ const processQuestionsArray = async (params) => {
       let {
         resQuestions,
         resresLevelQuestionCount,
-        //   resLessonXp
       } = await processQuestions({
         key,
         levelIndex,
@@ -183,19 +181,16 @@ const processQuestionsArray = async (params) => {
         questions: value.questions,
         lessonIds,
         client,
-        //title: chunk[questionIndex].question,
         lessonId,
         topicId,
-        //questionCode: chunk[questionIndex].question_id,
         createdAt,
         lessonQuestionCount,
         levelQuestionCount,
         lessonXp,
       });
-      (value.questions = resQuestions),
-        (levelQuestionCount = resresLevelQuestionCount);
-      // levelXp = resLessonXp;
-    } // lesson loop ends here
+      (value.questions = resQuestions);
+      (levelQuestionCount = resresLevelQuestionCount);
+    }
     await insertRevisedLesson({ client, levelId, createdAt });
     await updateTagQuestionCount(client, levelId, levelQuestionCount);
   }
@@ -228,7 +223,7 @@ const insertTagsData = async (params) => {
   }
   const domainId = domainIds[value.domain];
   if (!categoryIds[value.category]) {
-    const categoryId = await insertCategory({
+    const categoryId = await insertCategoryOrTopicOrLevel({
       client,
       title: value.category,
       type: 'category',
@@ -242,9 +237,8 @@ const insertTagsData = async (params) => {
   }
   const categoryId = categoryIds[value.category];
 
-  // Insert topic
   if (!topicIds[key]) {
-    const topicId = await insertTopic({
+    const topicId = await insertCategoryOrTopicOrLevel({
       client,
       title: value.topic,
       type: 'topic',
@@ -258,7 +252,7 @@ const insertTagsData = async (params) => {
   }
   const topicId = topicIds[key];
   const levelTitle = `Level ${levelIndex}`;
-  const levelId = await insertLevel({
+  const levelId = await insertCategoryOrTopicOrLevel({
     client,
     title: levelTitle,
     type: 'level',
@@ -296,47 +290,7 @@ const insertDomain = async (params) => {
   return res.rows[0].id;
 };
 
-const insertCategory = async (params) => {
-  const { title, type, parentId, questionCount, status, createdAt, updatedAt } =
-    params;
-  const res = await params.client.query(
-    `INSERT INTO "tag" (title, type, parent_id, total_no_of_questions, status, created_at, updated_at, tag_search_index) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-    [
-      title,
-      type,
-      parentId,
-      questionCount,
-      status,
-      createdAt,
-      updatedAt,
-      'tagSearchIndex',
-    ],
-  );
-  return res.rows[0].id;
-};
-
-const insertTopic = async (params) => {
-  const { title, type, parentId, questionCount, status, createdAt, updatedAt } =
-    params;
-  const res = await params.client.query(
-    `INSERT INTO "tag" (title, type, parent_id, total_no_of_questions, status, created_at, updated_at, tag_search_index) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-    [
-      title,
-      type,
-      parentId,
-      questionCount,
-      status,
-      createdAt,
-      updatedAt,
-      'tagSearchIndex',
-    ],
-  );
-  return res.rows[0].id;
-};
-
-const insertLevel = async (params) => {
+const insertCategoryOrTopicOrLevel = async (params) => {
   const { title, type, parentId, questionCount, status, createdAt, updatedAt } =
     params;
   const res = await params.client.query(
@@ -462,16 +416,13 @@ const processQuestions = async (params) => {
     questions,
     lessonIds,
     client,
-    //title,
     lessonId,
     topicId,
-    //questionCode,
     createdAt,
     lessonQuestionCount,
     levelQuestionCount,
     lessonXp,
   } = params;
-  let = params;
   lessonIds[`${key}-level${levelIndex}-lesson${lessonIndex}`] = lessonId;
   const questionChunkSize = Math.min(8, questions.length);
   const chunk = questions.splice(0, questionChunkSize);
@@ -492,7 +443,6 @@ const processQuestions = async (params) => {
   return {
     resQuestions: questions,
     resresLevelQuestionCount: levelQuestionCount,
-    //    resLessonXp: lessonXp,
   };
 };
 
