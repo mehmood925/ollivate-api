@@ -313,10 +313,6 @@ class UserResponseService {
         nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(30);
         break;
       case CONSTANTS.REVISED48:
-        state = CONSTANTS.MASTER;
-        lastState = CONSTANTS.MASTER;
-        nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(90);
-        break;
       case CONSTANTS.MASTER:
         state = CONSTANTS.MASTER;
         lastState = CONSTANTS.MASTER;

@@ -1,4 +1,4 @@
-FROM node:16 as build
+FROM node:16 AS build
 WORKDIR /app
 ENV PATH /app/node_modules/.bin:$PATH
 COPY ./package*.json ./

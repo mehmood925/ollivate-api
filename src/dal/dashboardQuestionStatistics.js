@@ -68,28 +68,8 @@ class DashboardQuestionStatisticsDal {
   static async generateQuestionStatisticsQueryWithCategory(params) {
     const { page, limit, name, categoryId, sortBy, sortByTime } = params;
     const offset = (page - 1) * limit;
-    let orderByClause;
-    switch (sortBy) {
-      case 'maximum_correct_answers':
-        orderByClause = 'correct_attempts DESC';
-        break;
-      case 'maximum_incorrect_answers':
-        orderByClause = 'incorrect_attempts DESC';
-        break;
-      case 'minimum_correct_answers':
-        orderByClause = 'correct_attempts ASC';
-        break;
-      case 'minimum_incorrect_answers':
-        orderByClause = 'incorrect_attempts ASC';
-        break;
-      default:
-        orderByClause = 'correct_attempts DESC';
-    }
-
-    let timeOrderByClause;
-    if (sortByTime === 'maximum') timeOrderByClause = 'avg_time_spent DESC';
-    else timeOrderByClause = 'avg_time_spent ASC';
-
+    const orderByClause = this.setOrderByClause(sortBy);
+    const timeOrderByClause = this.setTimeOrderByClause(sortByTime);
     let query = `
     SELECT 
       question_id AS id,
@@ -143,6 +123,34 @@ class DashboardQuestionStatisticsDal {
 
     const result = await pool.query(query);
     return result.rows;
+  }
+
+  static setOrderByClause(sortBy) {
+    let orderByClause;
+    switch (sortBy) {
+      case 'maximum_correct_answers':
+        orderByClause = 'correct_attempts DESC';
+        break;
+      case 'maximum_incorrect_answers':
+        orderByClause = 'incorrect_attempts DESC';
+        break;
+      case 'minimum_correct_answers':
+        orderByClause = 'correct_attempts ASC';
+        break;
+      case 'minimum_incorrect_answers':
+        orderByClause = 'incorrect_attempts ASC';
+        break;
+      default:
+        orderByClause = 'correct_attempts DESC';
+    }
+    return orderByClause;
+  }
+
+  static setTimeOrderByClause(sortByTime) {
+    let timeOrderByClause;
+    if (sortByTime === 'maximum') timeOrderByClause = 'avg_time_spent DESC';
+    else timeOrderByClause = 'avg_time_spent ASC';
+    return timeOrderByClause;
   }
 }
 

@@ -7,7 +7,7 @@ const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('./swagger.json');
 const { setRouter } = require('./routes/api');
 const { globalErrorHandler } = require('./utils/response');
-const dashboardCron = require('./crons/dashboard');
+const { DashboardCron } = require('./crons/dashboard');
 
 // require('../src/utils/cache');
 // EXPRESS APP
@@ -43,7 +43,7 @@ setRouter(app);
 app.use((err, req, res, next) => globalErrorHandler(err, req, res, next));
 
 // CRON JOBS
-dashboardCron.updateDashboardData();
+DashboardCron.updateDashboardData();
 
 // EXPRESS APP SERVER
 app.server.listen(process.env.PORT || 3000, () => {
