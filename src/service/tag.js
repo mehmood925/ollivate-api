@@ -13,6 +13,7 @@ const {
   QuestionResponseSummaryDal,
 } = require('../dal/questionResponseSummary');
 const { OptionResponseSummaryDal } = require('../dal/optionResponseSummary');
+const { UserTagDal } = require('../dal/userTag');
 
 class TagService {
   static async listDomains(loggedUser) {
@@ -607,9 +608,8 @@ class TagService {
     let levelId;
     let lessonId;
     if (!lastLevel) {
-      ({ levelId, lessonId } = await TagService.createFirstLevelAndLesson(
-        params,
-      ));
+      ({ levelId, lessonId } =
+        await TagService.createFirstLevelAndLesson(params));
       await TagService.createRevisedLesson(levelId);
     } else {
       levelId = lastLevel.id;
@@ -1051,6 +1051,106 @@ class TagService {
 
       await Promise.all(otherOptionsPromises);
     }
+  }
+
+  static async listMapscreenHierarchy(params) {
+    const { userId } = params;
+    const tagHierarchy = await TagDal.getDomains();
+    const userTagsData = await UserTagDal.getUserTagsByUserId(userId);
+    const mapscreen = await this.mapProgressOnHierarchy({
+      domains: tagHierarchy,
+      userTagsData,
+    });
+    return mapscreen;
+  }
+
+  static async mapProgressOnHierarchy(params) {
+    let { domains, userTagsData } = params;
+    await Promise.all(
+      domains.map(async (domain) => {
+        const domainProgress = userTagsData.find(
+          (item) => item.tag_id === domain.id,
+        );
+        if (domainProgress) {
+          domain.progress = parseFloat(
+            (
+              (domainProgress.user_answer_count /
+                domain.total_no_of_questions) *
+              100
+            ).toFixed(2),
+          );
+        }
+        domain.categories = await TagDal.getTagByParentId(domain.id);
+        await Promise.all(
+          domain.categories.map(async (category) => {
+            const categoryProgress = userTagsData.find(
+              (item) => item.tag_id === category.id,
+            );
+            if (categoryProgress) {
+              category.progress = parseFloat(
+                (
+                  (categoryProgress.user_answer_count /
+                    category.total_no_of_questions) *
+                  100
+                ).toFixed(2),
+              );
+            }
+            category.topics = await TagDal.getTagByParentId(category.id);
+            await Promise.all(
+              category.topics.map(async (topic) => {
+                const topicProgress = userTagsData.find(
+                  (item) => item.tag_id === topic.id,
+                );
+                if (topicProgress) {
+                  topic.progress = parseFloat(
+                    (
+                      (topicProgress.user_answer_count /
+                        topic.total_no_of_questions) *
+                      100
+                    ).toFixed(2),
+                  );
+                }
+                topic.levels = await TagDal.getTagByParentId(topic.id);
+                await Promise.all(
+                  topic.levels.map(async (level) => {
+                    const levelProgress = userTagsData.find(
+                      (item) => item.tag_id === level.id,
+                    );
+                    if (levelProgress) {
+                      level.progress = parseFloat(
+                        (
+                          (levelProgress.user_answer_count /
+                            level.total_no_of_questions) *
+                          100
+                        ).toFixed(2),
+                      );
+                    }
+                    level.lessons = await TagDal.getTagByParentId(level.id);
+                    await Promise.all(
+                      level.lessons.map(async (lesson) => {
+                        const lessonProgress = userTagsData.find(
+                          (item) => item.tag_id === lesson.id,
+                        );
+                        if (lessonProgress) {
+                          lesson.progress = parseFloat(
+                            (
+                              (lessonProgress.user_answer_count /
+                                lesson.total_no_of_questions) *
+                              100
+                            ).toFixed(2),
+                          );
+                        }
+                      }),
+                    );
+                  }),
+                );
+              }),
+            );
+          }),
+        );
+      }),
+    );
+    return domains;
   }
 }
 

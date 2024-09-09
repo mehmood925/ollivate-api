@@ -732,6 +732,28 @@ class TagDal {
     if (result.rows.length === 0) return [];
     return result.rows;
   }
+
+  static async getDomains() {
+    const query = `
+      SELECT id, title, type, parent_id, total_no_of_questions, 0 AS progress
+      FROM "tag"
+      WHERE type = 'domain'
+      AND status = 'active'
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  static async getTagByParentId(id) {
+    const query = `
+      SELECT id, title, type, parent_id, total_no_of_questions, 0 AS progress
+      FROM "tag"
+      WHERE parent_id = ${id}
+      AND status = 'active'
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
 }
 
 module.exports = { TagDal };
