@@ -542,11 +542,6 @@ class UserService {
     });
   }
 
-  static async redis() {
-    const response = await RedisCache.ping();
-    return response;
-  }
-
   static async listFilterDropDownData() {
     const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
     const creationTimeRange = await UserDal.getFirstAndLastEntry();

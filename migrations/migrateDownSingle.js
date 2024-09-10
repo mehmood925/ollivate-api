@@ -6,7 +6,6 @@ const args = process.argv.slice(2);
 const migrationFile = args[0];
 
 if (!migrationFile) {
-  console.error('Please provide a migration file name.');
   process.exit(1);
 }
 
