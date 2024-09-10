@@ -137,20 +137,19 @@ const processQuestionsArray = async (params) => {
     questionCount,
   });
   for (let levelIndex = 1; levelIndex <= levelCount; levelIndex++) {
-    let { topicId, levelId } =
-      await insertTagsData({
-        client,
-        domainIds,
-        categoryIds,
-        topicIds,
-        levelIds,
-        value,
-        key,
-        questionCounts,
-        createdAt,
-        levelIndex,
-      });
-    
+    let { topicId, levelId } = await insertTagsData({
+      client,
+      domainIds,
+      categoryIds,
+      topicIds,
+      levelIds,
+      value,
+      key,
+      questionCounts,
+      createdAt,
+      levelIndex,
+    });
+
     let levelQuestionCount = 0;
     for (
       let lessonIndex = 1;
@@ -160,21 +159,29 @@ const processQuestionsArray = async (params) => {
       const lessonTitle = `Lesson ${lessonIndex}`;
       let lessonXp = 0;
       let lessonQuestionCount = 0;
-      const lessonId = await insertLesson({
+      let lessonId;
+      const existingLesson = await fetchByNameAndParentId({
         client,
         title: lessonTitle,
         type: 'lesson',
         parentId: levelId,
-        questionCount: 0,
-        status: 'active',
-        lessonVersion: 'new',
-        createdAt,
-        updatedAt: createdAt,
       });
-      let {
-        resQuestions,
-        resresLevelQuestionCount,
-      } = await processQuestions({
+      if (!existingLesson) {
+        lessonId = await insertLesson({
+          client,
+          title: lessonTitle,
+          type: 'lesson',
+          parentId: levelId,
+          questionCount: 0,
+          status: 'active',
+          lessonVersion: 'new',
+          createdAt,
+          updatedAt: createdAt,
+        });
+      } else {
+        lessonId = existingLesson.id;
+      }
+      let { resQuestions, resLevelQuestionCount } = await processQuestions({
         key,
         levelIndex,
         lessonIndex,
@@ -188,13 +195,34 @@ const processQuestionsArray = async (params) => {
         levelQuestionCount,
         lessonXp,
       });
-      (value.questions = resQuestions);
-      (levelQuestionCount = resresLevelQuestionCount);
+      value.questions = resQuestions;
+      levelQuestionCount = resLevelQuestionCount;
     }
     await insertRevisedLesson({ client, levelId, createdAt });
     await updateTagQuestionCount(client, levelId, levelQuestionCount);
   }
 };
+
+async function fetchByNameAndType(params) {
+  const { client, title, type } = params;
+  const query = `SELECT id, title FROM "tag" WHERE title = '${title}' AND type = '${type}'`;
+  const response = await client.query(query);
+  return response.rows[0];
+}
+
+async function fetchByNameAndParentId(params) {
+  const { client, title, type, parentId } = params;
+  const query = `SELECT id, title FROM "tag" WHERE title = '${title}' AND type = '${type}' AND parent_id = ${parentId}`;
+  const response = await client.query(query);
+  return response.rows[0];
+}
+
+async function fetchByQuestionCode(params) {
+  const { client, code } = params;
+  const query = `SELECT id, title FROM "tag" WHERE question_code = '${code}'`;
+  const response = await client.query(query);
+  return response.rows[0];
+}
 
 const insertTagsData = async (params) => {
   let {
@@ -209,60 +237,104 @@ const insertTagsData = async (params) => {
     createdAt,
     levelIndex,
   } = params;
+  let domainId;
   if (!domainIds[value.domain]) {
-    const domainId = await insertDomain({
+    const existingDomain = await fetchByNameAndType({
       client,
       title: value.domain,
       type: 'domain',
-      questionCount: questionCounts.domain[value.domain],
-      status: 'active',
-      createdAt,
-      updatedAt: createdAt,
     });
-    domainIds[value.domain] = domainId;
+    if (!existingDomain) {
+      domainId = await insertDomain({
+        client,
+        title: value.domain,
+        type: 'domain',
+        questionCount: questionCounts.domain[value.domain],
+        status: 'active',
+        createdAt,
+        updatedAt: createdAt,
+      });
+      domainIds[value.domain] = domainId;
+    } else {
+      domainIds[value.domain] = existingDomain.id;
+      domainId = existingDomain.id;
+    }
   }
-  const domainId = domainIds[value.domain];
+  domainId = domainIds[value.domain];
+  let categoryId;
   if (!categoryIds[value.category]) {
-    const categoryId = await insertCategoryOrTopicOrLevel({
+    const existingCategory = await fetchByNameAndType({
       client,
       title: value.category,
       type: 'category',
-      parentId: domainId,
-      questionCount: questionCounts.category[value.category],
-      status: 'active',
-      createdAt,
-      updatedAt: createdAt,
     });
-    categoryIds[value.category] = categoryId;
+    if (!existingCategory) {
+      categoryId = await insertCategoryOrTopicOrLevel({
+        client,
+        title: value.category,
+        type: 'category',
+        parentId: domainId,
+        questionCount: questionCounts.category[value.category],
+        status: 'active',
+        createdAt,
+        updatedAt: createdAt,
+      });
+      categoryIds[value.category] = categoryId;
+    } else {
+      categoryIds[value.category] = existingCategory.id;
+      categoryId = existingCategory.id;
+    }
   }
-  const categoryId = categoryIds[value.category];
-
+  categoryId = categoryIds[value.category];
+  let topicId;
   if (!topicIds[key]) {
-    const topicId = await insertCategoryOrTopicOrLevel({
+    const existingTopic = await fetchByNameAndType({
       client,
       title: value.topic,
       type: 'topic',
-      parentId: categoryId,
-      questionCount: questionCounts.topic[key],
-      status: 'active',
-      createdAt,
-      updatedAt: createdAt,
     });
-    topicIds[key] = topicId;
+    if (!existingTopic) {
+      topicId = await insertCategoryOrTopicOrLevel({
+        client,
+        title: value.topic,
+        type: 'topic',
+        parentId: categoryId,
+        questionCount: questionCounts.topic[key],
+        status: 'active',
+        createdAt,
+        updatedAt: createdAt,
+      });
+      topicIds[key] = topicId;
+    } else {
+      topicIds[key] = existingTopic.id;
+      topicId = existingTopic.id;
+    }
   }
-  const topicId = topicIds[key];
+  topicId = topicIds[key];
+  let levelId;
   const levelTitle = `Level ${levelIndex}`;
-  const levelId = await insertCategoryOrTopicOrLevel({
+  const existingLevel = await fetchByNameAndParentId({
     client,
     title: levelTitle,
     type: 'level',
     parentId: topicId,
-    questionCount: 0,
-    status: 'active',
-    createdAt,
-    updatedAt: createdAt,
   });
-  levelIds[`${key}-level${levelIndex}`] = levelId;
+  if (!existingLevel) {
+    levelId = await insertCategoryOrTopicOrLevel({
+      client,
+      title: levelTitle,
+      type: 'level',
+      parentId: topicId,
+      questionCount: 0,
+      status: 'active',
+      createdAt,
+      updatedAt: createdAt,
+    });
+    levelIds[`${key}-level${levelIndex}`] = levelId;
+  } else {
+    levelIds[`${key}-level${levelIndex}`] = existingLevel.id;
+    levelId = existingLevel.id;
+  }
   return {
     domainId,
     categoryId,
@@ -376,17 +448,25 @@ const insertQuestion = async (params) => {
 
 const insertRevisedLesson = async (params) => {
   const { client, levelId, createdAt } = params;
-  await insertLesson({
+  const existingLesson = await fetchByNameAndParentId({
     client,
     title: CONSTANTS.REVISED_LESSON,
     type: 'lesson',
     parentId: levelId,
-    questionCount: 0,
-    status: 'active',
-    lessonVersion: 'new',
-    createdAt,
-    updatedAt: createdAt,
   });
+  if (!existingLesson) {
+    await insertLesson({
+      client,
+      title: CONSTANTS.REVISED_LESSON,
+      type: 'lesson',
+      parentId: levelId,
+      questionCount: 0,
+      status: 'active',
+      lessonVersion: 'new',
+      createdAt,
+      updatedAt: createdAt,
+    });
+  }
 };
 
 async function updateTagQuestionCount(client, tagId, questionCount) {
@@ -442,33 +522,39 @@ const processQuestions = async (params) => {
   await updateLessonXP(client, lessonId, lessonXp);
   return {
     resQuestions: questions,
-    resresLevelQuestionCount: levelQuestionCount,
+    resLevelQuestionCount: levelQuestionCount,
   };
 };
 
 const saveQuestion = async (params) => {
   let { client, question, lessonId, topicId, createdAt } = params;
-  const questionId = await insertQuestion({
+  const existingQuestion = await fetchByQuestionCode({
     client,
-    title: question.question,
-    type: 'question',
-    parentId: lessonId,
-    questionCount: 0,
-    status: 'active',
-    questionType: 'M.C.Q',
-    questionVersion: 'new',
-    questionTopicId: topicId,
-    questionCode: question.question_id,
-    createdAt,
-    updatedAt: createdAt,
+    code: question.question_id,
   });
-  question.id = questionId;
-  question.format = 'M.C.Q';
-  await seedQuestionData({
-    client,
-    createdAt,
-    question,
-  });
+  if (!existingQuestion) {
+    const questionId = await insertQuestion({
+      client,
+      title: question.question,
+      type: 'question',
+      parentId: lessonId,
+      questionCount: 0,
+      status: 'active',
+      questionType: 'M.C.Q',
+      questionVersion: 'new',
+      questionTopicId: topicId,
+      questionCode: question.question_id,
+      createdAt,
+      updatedAt: createdAt,
+    });
+    question.id = questionId;
+    question.format = 'M.C.Q';
+    await seedQuestionData({
+      client,
+      createdAt,
+      question,
+    });
+  }
 };
 
 const seedTag = async (params) => {
@@ -511,8 +597,6 @@ const seedTag = async (params) => {
       questionCounts,
     });
   }
-
-  console.log('Data insertion complete');
 };
 
 module.exports = { seedTag };
