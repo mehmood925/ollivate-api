@@ -181,7 +181,7 @@ const processQuestionsArray = async (params) => {
       } else {
         lessonId = existingLesson.id;
       }
-      let { resQuestions, resresLevelQuestionCount } = await processQuestions({
+      let { resQuestions, resLevelQuestionCount } = await processQuestions({
         key,
         levelIndex,
         lessonIndex,
@@ -196,7 +196,7 @@ const processQuestionsArray = async (params) => {
         lessonXp,
       });
       value.questions = resQuestions;
-      levelQuestionCount = resresLevelQuestionCount;
+      levelQuestionCount = resLevelQuestionCount;
     }
     await insertRevisedLesson({ client, levelId, createdAt });
     await updateTagQuestionCount(client, levelId, levelQuestionCount);
@@ -522,7 +522,7 @@ const processQuestions = async (params) => {
   await updateLessonXP(client, lessonId, lessonXp);
   return {
     resQuestions: questions,
-    resresLevelQuestionCount: levelQuestionCount,
+    resLevelQuestionCount: levelQuestionCount,
   };
 };
 
