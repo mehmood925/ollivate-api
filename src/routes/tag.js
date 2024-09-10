@@ -5,9 +5,6 @@ const validationMiddleware = require('../middleware/validation');
 const tagValidations = require('../validations/tag');
 const { authMiddleware } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
-const {
-  fileExtensionValidation,
-} = require('../middleware/fileExtensionValidation');
 const { uploads } = require('../utils/s3BucketConfig');
 
 const tagRouter = express.Router();
