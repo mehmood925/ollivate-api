@@ -168,18 +168,6 @@ class UserController {
     }
   }
 
-  static async redis(req, res, next) {
-    try {
-      const result = await UserService.redis();
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
   static async listFilterDropDownData(req, res, next) {
     try {
       const result = await UserService.listFilterDropDownData();
