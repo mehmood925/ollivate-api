@@ -191,13 +191,6 @@ const processLessons = async (params) => {
   let lessonXp = 0;
   let lessonQuestionCount = 0;
   let lessonId;
-  // const existingLesson = await TagDal.fetchByNameAndParentId({
-  //   client,
-  //   title: lessonTitle,
-  //   type: 'lesson',
-  //   parentId: levelId,
-  // });
-  // if (!existingLesson) {
   lessonId = await TagDal.insertLesson({
     client,
     title: lessonTitle,
@@ -209,9 +202,6 @@ const processLessons = async (params) => {
     createdAt,
     updatedAt: createdAt,
   });
-  // } else {
-  //   lessonId = existingLesson.id;
-  // }
   params.questions = value.questions;
   params.lessonId = lessonId;
   params.lessonQuestionCount = lessonQuestionCount;
@@ -246,20 +236,10 @@ const insertTags = async (params) => {
       updatedAt: createdAt,
     });
     domainIds[value.domain] = domainId;
-    // } else {
-    //   domainIds[value.domain] = existingDomain.id;
-    //   domainId = existingDomain.id;
-    // }
   }
   domainId = domainIds[value.domain];
   let categoryId;
   if (!categoryIds[value.category]) {
-    // const existingCategory = await TagDal.fetchByNameAndType({
-    //   client,
-    //   title: value.category,
-    //   type: 'category',
-    // });
-    // if (!existingCategory) {
     categoryId = await TagDal.insertCategoryOrTopicOrLevel({
       client,
       title: value.category,
@@ -271,20 +251,10 @@ const insertTags = async (params) => {
       updatedAt: createdAt,
     });
     categoryIds[value.category] = categoryId;
-    // } else {
-    //   categoryIds[value.category] = existingCategory.id;
-    //   categoryId = existingCategory.id;
-    // }
   }
   categoryId = categoryIds[value.category];
   let topicId;
   if (!topicIds[key]) {
-    // const existingTopic = await TagDal.fetchByNameAndType({
-    //   client,
-    //   title: value.topic,
-    //   type: 'topic',
-    // });
-    // if (!existingTopic) {
     topicId = await TagDal.insertCategoryOrTopicOrLevel({
       client,
       title: value.topic,
@@ -296,21 +266,10 @@ const insertTags = async (params) => {
       updatedAt: createdAt,
     });
     topicIds[key] = topicId;
-    // } else {
-    //   topicIds[key] = existingTopic.id;
-    //   topicId = existingTopic.id;
-    // }
   }
   topicId = topicIds[key];
   let levelId;
   const levelTitle = `Level ${levelIndex}`;
-  // const existingLevel = await TagDal.fetchByNameAndParentId({
-  //   client,
-  //   title: levelTitle,
-  //   type: 'level',
-  //   parentId: topicId,
-  // });
-  // if (!existingLevel) {
   levelId = await TagDal.insertCategoryOrTopicOrLevel({
     client,
     title: levelTitle,
@@ -322,10 +281,6 @@ const insertTags = async (params) => {
     updatedAt: createdAt,
   });
   levelIds[`${key}-level${levelIndex}`] = levelId;
-  // } else {
-  //   levelIds[`${key}-level${levelIndex}`] = existingLevel.id;
-  //   levelId = existingLevel.id;
-  // }
   return {
     domainId,
     categoryId,
@@ -337,13 +292,6 @@ const insertTags = async (params) => {
 
 const insertRevisedLesson = async (params) => {
   const { client, levelId, createdAt } = params;
-  // const existingLesson = await TagDal.fetchByNameAndParentId({
-  //   client,
-  //   title: CONSTANTS.REVISED_LESSON,
-  //   type: 'lesson',
-  //   parentId: levelId,
-  // });
-  // if (!existingLesson) {
   await TagDal.insertLesson({
     client,
     title: CONSTANTS.REVISED_LESSON,
@@ -355,7 +303,6 @@ const insertRevisedLesson = async (params) => {
     createdAt,
     updatedAt: createdAt,
   });
-  // }
 };
 
 const calculateLessonsAndLevels = (params) => {
@@ -413,7 +360,6 @@ const saveQuestion = async (params) => {
     createdAt,
     question,
   });
-  // }
 };
 
 const seedTag = async (params) => {
