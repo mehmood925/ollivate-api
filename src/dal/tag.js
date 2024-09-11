@@ -752,7 +752,7 @@ class TagDal {
 
   static async getTagByParentId(id) {
     const query = `
-      SELECT id, title, type, parent_id, total_no_of_questions, 0 AS progress
+      SELECT id, title, type, parent_id, total_no_of_questions, icon, 0 AS progress
       FROM "tag"
       WHERE parent_id = ${id}
       AND status = 'active'

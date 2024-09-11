@@ -1103,6 +1103,10 @@ class TagService {
               100
             ).toFixed(2),
           );
+          if (domain.progress === 100) domain.status = 'completed';
+          else domain.status = 'inProgress';
+        } else {
+          domain.status = 'start';
         }
         domain.categories = await TagDal.getTagByParentId(domain.id);
         await Promise.all(
@@ -1118,6 +1122,10 @@ class TagService {
                   100
                 ).toFixed(2),
               );
+              if (category.progress === 100) category.status = 'completed';
+              else category.status = 'inProgress';
+            } else {
+              category.status = 'start';
             }
             category.topics = await TagDal.getTagByParentId(category.id);
             await Promise.all(
@@ -1133,6 +1141,10 @@ class TagService {
                       100
                     ).toFixed(2),
                   );
+                  if (topic.progress === 100) topic.status = 'completed';
+                  else topic.status = 'inProgress';
+                } else {
+                  topic.status = 'start';
                 }
                 topic.levels = await TagDal.getTagByParentId(topic.id);
                 await Promise.all(
@@ -1148,6 +1160,11 @@ class TagService {
                           100
                         ).toFixed(2),
                       );
+                      console.log({aa:level.progress})
+                      if (level.progress === 100) level.status = 'completed';
+                      else level.status = 'inProgress';
+                    } else {
+                      level.status = 'start';
                     }
                     level.lessons = await TagDal.getTagByParentId(level.id);
                     await Promise.all(
@@ -1163,6 +1180,11 @@ class TagService {
                               100
                             ).toFixed(2),
                           );
+                          if (lesson.progress === 100)
+                            lesson.status = 'completed';
+                          else lesson.status = 'inProgress';
+                        } else {
+                          lesson.status = 'start';
                         }
                       }),
                     );
