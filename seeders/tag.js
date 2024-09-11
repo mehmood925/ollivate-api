@@ -142,7 +142,7 @@ const processHierarchy = async (params) => {
   let levelQuestionCount = 0;
   params.topicId = topicId;
   params.levelId = levelId;
-  params.QuestionCount = levelQuestionCount;
+  params.levelQuestionCount = levelQuestionCount;
   params.levelTitle = levelTitle;
   params.value = value;
   for (
@@ -152,10 +152,14 @@ const processHierarchy = async (params) => {
     lessonIndex++
   ) {
     params.lessonIndex = lessonIndex;
-    await processLessons(params);
+    params = await processLessons(params);
   }
   await insertRevisedLesson(params);
-  await TagDal.updateTagQuestionCount(params);
+  await TagDal.updateTagQuestionCount({
+    client: params.client,
+    tagId: levelId,
+    questionCount: params.levelQuestionCount,
+  });
 };
 
 const processLessons = async (params) => {
@@ -175,7 +179,7 @@ const processLessons = async (params) => {
       tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${lessonTitle}`,
       type: 'lesson',
       parentId: params.levelId,
-      questionCount: 0,
+      questionCount: lessonQuestionCount,
       status: 'active',
       lessonVersion: 'new',
       createdAt: params.createdAt,
@@ -184,15 +188,15 @@ const processLessons = async (params) => {
     params.lessonId = lessonId;
   } else {
     params.lessonId = existingLesson.id;
+    lessonQuestionCount = existingLesson.total_no_of_questions;
   }
   params.questions = params.value.questions;
   params.lessonId = lessonId;
   params.lessonQuestionCount = lessonQuestionCount;
   params.lessonXp = lessonXp;
   params.lessonTitle = lessonTitle;
-  let { resQuestions, resLevelQuestionCount } = await processQuestions(params);
-  params.value.questions = resQuestions;
-  params.levelQuestionCount = resLevelQuestionCount;
+  params = await processQuestions(params);
+  return params;
 };
 
 const insertTags = async (params) => {
@@ -382,12 +386,14 @@ const processQuestions = async (params) => {
     params.lessonXp += 20;
   }
   params.questionCount = params.lessonQuestionCount;
-  await TagDal.updateTagQuestionCount(params);
+  await TagDal.updateTagQuestionCount({
+    client: params.client,
+    questionCount: params.lessonQuestionCount,
+    tagId: params.lessonId,
+  });
   await TagDal.updateLessonXP(params.client, params.lessonId, params.lessonXp);
-  return {
-    resQuestions: params.questions,
-    resLevelQuestionCount: params.levelQuestionCount,
-  };
+  params.value.questions = params.questions;
+  return params;
 };
 
 const saveQuestion = async (params) => {

@@ -741,7 +741,7 @@ class TagDal {
 
   static async getDomains() {
     const query = `
-      SELECT id, title, type, parent_id, total_no_of_questions, 0 AS progress
+      SELECT id, title, type, parent_id, total_no_of_questions, icon, 0 AS progress
       FROM "tag"
       WHERE type = 'domain'
       AND status = 'active'
@@ -770,7 +770,7 @@ class TagDal {
 
   static async fetchByTypeAndPath(params) {
     const { client, tag_search_index, type } = params;
-    const query = `SELECT id, title FROM "tag" WHERE tag_search_index = '${tag_search_index}' AND type = '${type}'`;
+    const query = `SELECT id, title, total_no_of_questions FROM "tag" WHERE tag_search_index = '${tag_search_index}' AND type = '${type}'`;
     const response = await client.query(query);
     return response.rows[0];
   }
