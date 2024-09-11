@@ -162,18 +162,28 @@ const processLessons = async (params) => {
   let lessonXp = 0;
   let lessonQuestionCount = 0;
   let lessonId;
-  lessonId = await TagDal.insertLesson({
+  const existingLesson = await TagDal.fetchByTypeAndPath({
     client: params.client,
-    title: lessonTitle,
     tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${lessonTitle}`,
     type: 'lesson',
-    parentId: params.levelId,
-    questionCount: 0,
-    status: 'active',
-    lessonVersion: 'new',
-    createdAt: params.createdAt,
-    updatedAt: params.createdAt,
   });
+  if (!existingLesson) {
+    lessonId = await TagDal.insertLesson({
+      client: params.client,
+      title: lessonTitle,
+      tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${lessonTitle}`,
+      type: 'lesson',
+      parentId: params.levelId,
+      questionCount: 0,
+      status: 'active',
+      lessonVersion: 'new',
+      createdAt: params.createdAt,
+      updatedAt: params.createdAt,
+    });
+    params.lessonId = lessonId;
+  } else {
+    params.lessonId = existingLesson.id;
+  }
   params.questions = params.value.questions;
   params.lessonId = lessonId;
   params.lessonQuestionCount = lessonQuestionCount;
@@ -199,65 +209,101 @@ const insertTags = async (params) => {
   } = params;
   let domainId;
   if (!domainIds[value.domain]) {
-    domainId = await TagDal.insertDomain({
+    const existingDomain = await TagDal.fetchByTypeAndPath({
       client,
-      title: value.domain,
       tag_search_index: value.domain,
       type: 'domain',
-      questionCount: questionCounts.domain[value.domain],
-      status: 'active',
-      createdAt,
-      updatedAt: createdAt,
     });
-    domainIds[value.domain] = domainId;
+    if (!existingDomain) {
+      domainId = await TagDal.insertDomain({
+        client,
+        title: value.domain,
+        tag_search_index: value.domain,
+        type: 'domain',
+        questionCount: questionCounts.domain[value.domain],
+        status: 'active',
+        createdAt,
+        updatedAt: createdAt,
+      });
+      domainIds[value.domain] = domainId;
+    } else {
+      domainIds[value.domain] = existingDomain.id;
+    }
   }
   domainId = domainIds[value.domain];
   let categoryId;
   if (!categoryIds[value.category]) {
-    categoryId = await TagDal.insertCategoryOrTopicOrLevel({
+    const existingCategory = await TagDal.fetchByTypeAndPath({
       client,
-      title: value.category,
       tag_search_index: `${value.domain}-${value.category}`,
       type: 'category',
-      parentId: domainId,
-      questionCount: questionCounts.category[value.category],
-      status: 'active',
-      createdAt,
-      updatedAt: createdAt,
     });
-    categoryIds[value.category] = categoryId;
+    if (!existingCategory) {
+      categoryId = await TagDal.insertCategoryOrTopicOrLevel({
+        client,
+        title: value.category,
+        tag_search_index: `${value.domain}-${value.category}`,
+        type: 'category',
+        parentId: domainId,
+        questionCount: questionCounts.category[value.category],
+        status: 'active',
+        createdAt,
+        updatedAt: createdAt,
+      });
+      categoryIds[value.category] = categoryId;
+    } else {
+      categoryIds[value.category] = existingCategory.id;
+    }
   }
   categoryId = categoryIds[value.category];
   let topicId;
   if (!topicIds[key]) {
-    topicId = await TagDal.insertCategoryOrTopicOrLevel({
+    const existingTopic = await TagDal.fetchByTypeAndPath({
       client,
-      title: value.topic,
       tag_search_index: `${value.domain}-${value.category}-${value.topic}`,
       type: 'topic',
-      parentId: categoryId,
-      questionCount: questionCounts.topic[key],
-      status: 'active',
-      createdAt,
-      updatedAt: createdAt,
     });
-    topicIds[key] = topicId;
+    if (!existingTopic) {
+      topicId = await TagDal.insertCategoryOrTopicOrLevel({
+        client,
+        title: value.topic,
+        tag_search_index: `${value.domain}-${value.category}-${value.topic}`,
+        type: 'topic',
+        parentId: categoryId,
+        questionCount: questionCounts.topic[key],
+        status: 'active',
+        createdAt,
+        updatedAt: createdAt,
+      });
+      topicIds[key] = topicId;
+    } else {
+      topicIds[key] = existingTopic.id;
+    }
   }
   topicId = topicIds[key];
   let levelId;
   const levelTitle = `Level ${levelIndex}`;
-  levelId = await TagDal.insertCategoryOrTopicOrLevel({
+  const existingLevel = await TagDal.fetchByTypeAndPath({
     client,
-    title: levelTitle,
     tag_search_index: `${value.domain}-${value.category}-${value.topic}-${levelTitle}`,
     type: 'level',
-    parentId: topicId,
-    questionCount: 0,
-    status: 'active',
-    createdAt,
-    updatedAt: createdAt,
   });
-  levelIds[`${key}-level${levelIndex}`] = levelId;
+  if (!existingLevel) {
+    levelId = await TagDal.insertCategoryOrTopicOrLevel({
+      client,
+      title: levelTitle,
+      tag_search_index: `${value.domain}-${value.category}-${value.topic}-${levelTitle}`,
+      type: 'level',
+      parentId: topicId,
+      questionCount: 0,
+      status: 'active',
+      createdAt,
+      updatedAt: createdAt,
+    });
+    levelIds[`${key}-level${levelIndex}`] = levelId;
+  } else {
+    levelIds[`${key}-level${levelIndex}`] = existingLevel.id;
+  }
   return {
     domainId,
     categoryId,
@@ -270,18 +316,25 @@ const insertTags = async (params) => {
 
 const insertRevisedLesson = async (params) => {
   const { client, levelId, createdAt } = params;
-  await TagDal.insertLesson({
+  const existingLesson = await TagDal.fetchByTypeAndPath({
     client,
-    title: CONSTANTS.REVISED_LESSON,
     tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${CONSTANTS.REVISED_LESSON}`,
     type: 'lesson',
-    parentId: levelId,
-    questionCount: 0,
-    status: 'active',
-    lessonVersion: 'new',
-    createdAt,
-    updatedAt: createdAt,
   });
+  if (!existingLesson) {
+    await TagDal.insertLesson({
+      client,
+      title: CONSTANTS.REVISED_LESSON,
+      tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${CONSTANTS.REVISED_LESSON}`,
+      type: 'lesson',
+      parentId: levelId,
+      questionCount: 0,
+      status: 'active',
+      lessonVersion: 'new',
+      createdAt,
+      updatedAt: createdAt,
+    });
+  }
 };
 
 const calculateLessonsAndLevels = (params) => {
@@ -315,28 +368,35 @@ const processQuestions = async (params) => {
 
 const saveQuestion = async (params) => {
   let { client, question, lessonId, topicId, createdAt } = params;
-  const questionId = await TagDal.insertQuestion({
+  const existingQuestion = await TagDal.fetchByTypeAndPath({
     client,
-    title: question.question,
-    tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${params.lessonTitle}`,
+    tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${params.lessonTitle}-${question.question_id}`,
     type: 'question',
-    parentId: lessonId,
-    questionCount: 0,
-    status: 'active',
-    questionType: 'M.C.Q',
-    questionVersion: 'new',
-    questionTopicId: topicId,
-    questionCode: question.question_id,
-    createdAt,
-    updatedAt: createdAt,
   });
-  question.id = questionId;
-  question.format = 'M.C.Q';
-  await seedQuestionData({
-    client,
-    createdAt,
-    question,
-  });
+  if (!existingQuestion) {
+    const questionId = await TagDal.insertQuestion({
+      client,
+      title: question.question,
+      tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${params.lessonTitle}-${question.question_id}`,
+      type: 'question',
+      parentId: lessonId,
+      questionCount: 0,
+      status: 'active',
+      questionType: 'M.C.Q',
+      questionVersion: 'new',
+      questionTopicId: topicId,
+      questionCode: question.question_id,
+      createdAt,
+      updatedAt: createdAt,
+    });
+    question.id = questionId;
+    question.format = 'M.C.Q';
+    await seedQuestionData({
+      client,
+      createdAt,
+      question,
+    });
+  }
 };
 
 const seedTag = async (params) => {
