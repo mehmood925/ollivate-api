@@ -788,16 +788,18 @@ class TagDal {
       tag_search_index,
       type,
       questionCount,
+      icon,
       status,
       createdAt,
       updatedAt,
     } = params;
     const res = await params.client.query(
-      `INSERT INTO "tag" (title, tag_search_index, type, total_no_of_questions, status, created_at, updated_at) 
-         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      `INSERT INTO "tag" (title, tag_search_index, icon, type, total_no_of_questions, status, created_at, updated_at) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
       [
         title,
         tag_search_index,
+        icon,
         type,
         questionCount,
         status,
@@ -808,7 +810,7 @@ class TagDal {
     return res.rows[0].id;
   }
 
-  static async insertCategoryOrTopicOrLevel(params) {
+  static async insertLevel(params) {
     const {
       title,
       tag_search_index,
@@ -825,6 +827,36 @@ class TagDal {
       [
         title,
         tag_search_index,
+        type,
+        parentId,
+        questionCount,
+        status,
+        createdAt,
+        updatedAt,
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async insertCategoryOrTopic(params) {
+    const {
+      title,
+      tag_search_index,
+      type,
+      icon,
+      parentId,
+      questionCount,
+      status,
+      createdAt,
+      updatedAt,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, tag_search_index, icon, type, parent_id, total_no_of_questions, status, created_at, updated_at) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+      [
+        title,
+        tag_search_index,
+        icon,
         type,
         parentId,
         questionCount,

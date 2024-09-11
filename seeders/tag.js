@@ -3,6 +3,7 @@ const path = require('path');
 const { CONSTANTS } = require('../src/constant/constant');
 const { seedQuestionData } = require('./questionData');
 const { TagDal } = require('../src/dal/tag');
+const { uploadSvgToS3 } = require('../src/utils/s3BucketConfig');
 
 const domainsFilePath = path.join(
   __dirname,
@@ -215,10 +216,16 @@ const insertTags = async (params) => {
       type: 'domain',
     });
     if (!existingDomain) {
+      const iconSearchIndex = `${value.domain.replace(/\s+/g, '').toLowerCase()}.svg`;
+      let { url } = await checkIcon({ client, iconSearchIndex });
+      if (!url) {
+        url = await saveIcon({ client, iconSearchIndex });
+      }
       domainId = await TagDal.insertDomain({
         client,
         title: value.domain,
         tag_search_index: value.domain,
+        icon: url,
         type: 'domain',
         questionCount: questionCounts.domain[value.domain],
         status: 'active',
@@ -239,10 +246,21 @@ const insertTags = async (params) => {
       type: 'category',
     });
     if (!existingCategory) {
-      categoryId = await TagDal.insertCategoryOrTopicOrLevel({
+      let iconSearchIndex =
+        `${value.domain}${value.category}`.replace(/\s+/g, '').toLowerCase() +
+        '.svg';
+      if (iconSearchIndex.includes('/')) {
+        iconSearchIndex = iconSearchIndex.replace('/', ':');
+      }
+      let { url } = await checkIcon({ client, iconSearchIndex });
+      if (!url) {
+        url = await saveIcon({ client, iconSearchIndex });
+      }
+      categoryId = await TagDal.insertCategoryOrTopic({
         client,
         title: value.category,
         tag_search_index: `${value.domain}-${value.category}`,
+        icon: url,
         type: 'category',
         parentId: domainId,
         questionCount: questionCounts.category[value.category],
@@ -264,10 +282,16 @@ const insertTags = async (params) => {
       type: 'topic',
     });
     if (!existingTopic) {
-      topicId = await TagDal.insertCategoryOrTopicOrLevel({
+      const iconSearchIndex = `topic.svg`;
+      let { url } = await checkIcon({ client, iconSearchIndex });
+      if (!url) {
+        url = await saveIcon({ client, iconSearchIndex });
+      }
+      topicId = await TagDal.insertCategoryOrTopic({
         client,
         title: value.topic,
         tag_search_index: `${value.domain}-${value.category}-${value.topic}`,
+        icon: url,
         type: 'topic',
         parentId: categoryId,
         questionCount: questionCounts.topic[key],
@@ -289,7 +313,7 @@ const insertTags = async (params) => {
     type: 'level',
   });
   if (!existingLevel) {
-    levelId = await TagDal.insertCategoryOrTopicOrLevel({
+    levelId = await TagDal.insertLevel({
       client,
       title: levelTitle,
       tag_search_index: `${value.domain}-${value.category}-${value.topic}-${levelTitle}`,
@@ -451,6 +475,19 @@ const seedTag = async (params) => {
   } catch (err) {
     console.log({ err });
   }
+};
+
+const checkIcon = async (params) => {
+  const { iconSearchIndex, client } = params;
+  const query = `SELECT * FROM "icons" WHERE tag_search_index = '${iconSearchIndex}'`;
+  const response = await client.query(query);
+  return response.rows[0];
+};
+const saveIcon = async (params) => {
+  const { iconSearchIndex, client } = params;
+  const url = await uploadSvgToS3({ title: iconSearchIndex });
+  const query = `INSERT INTO "icons" ("tag_search_index", "url") VALUES ('${iconSearchIndex}', '${url}') RETURNING *;`;
+  await client.query(query);
 };
 
 module.exports = { seedTag };
