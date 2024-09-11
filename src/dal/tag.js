@@ -891,7 +891,8 @@ class TagDal {
     return res.rows[0].id;
   }
 
-  static async updateTagQuestionCount(client, tagId, questionCount) {
+  static async updateTagQuestionCount(params) {
+    const { client, tagId, questionCount } = params;
     const query = 'UPDATE tag SET total_no_of_questions = $1 WHERE id = $2';
     const values = [questionCount, tagId];
     await client.query(query, values);
