@@ -136,12 +136,14 @@ const processTags = async (params) => {
 };
 
 const processHierarchy = async (params) => {
-  let { topicId, levelId } = await insertTags(params);
+  let { topicId, levelId, levelTitle, value } = await insertTags(params);
 
   let levelQuestionCount = 0;
   params.topicId = topicId;
   params.levelId = levelId;
   params.QuestionCount = levelQuestionCount;
+  params.levelTitle = levelTitle;
+  params.value = value;
   for (
     let lessonIndex = 1;
     lessonIndex <=
@@ -163,6 +165,7 @@ const processLessons = async (params) => {
   lessonId = await TagDal.insertLesson({
     client: params.client,
     title: lessonTitle,
+    tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${lessonTitle}`,
     type: 'lesson',
     parentId: params.levelId,
     questionCount: 0,
@@ -175,6 +178,7 @@ const processLessons = async (params) => {
   params.lessonId = lessonId;
   params.lessonQuestionCount = lessonQuestionCount;
   params.lessonXp = lessonXp;
+  params.lessonTitle = lessonTitle;
   let { resQuestions, resLevelQuestionCount } = await processQuestions(params);
   params.value.questions = resQuestions;
   params.levelQuestionCount = resLevelQuestionCount;
@@ -198,6 +202,7 @@ const insertTags = async (params) => {
     domainId = await TagDal.insertDomain({
       client,
       title: value.domain,
+      tag_search_index: value.domain,
       type: 'domain',
       questionCount: questionCounts.domain[value.domain],
       status: 'active',
@@ -212,6 +217,7 @@ const insertTags = async (params) => {
     categoryId = await TagDal.insertCategoryOrTopicOrLevel({
       client,
       title: value.category,
+      tag_search_index: `${value.domain}-${value.category}`,
       type: 'category',
       parentId: domainId,
       questionCount: questionCounts.category[value.category],
@@ -227,6 +233,7 @@ const insertTags = async (params) => {
     topicId = await TagDal.insertCategoryOrTopicOrLevel({
       client,
       title: value.topic,
+      tag_search_index: `${value.domain}-${value.category}-${value.topic}`,
       type: 'topic',
       parentId: categoryId,
       questionCount: questionCounts.topic[key],
@@ -242,6 +249,7 @@ const insertTags = async (params) => {
   levelId = await TagDal.insertCategoryOrTopicOrLevel({
     client,
     title: levelTitle,
+    tag_search_index: `${value.domain}-${value.category}-${value.topic}-${levelTitle}`,
     type: 'level',
     parentId: topicId,
     questionCount: 0,
@@ -256,6 +264,7 @@ const insertTags = async (params) => {
     topicId,
     levelId,
     levelTitle,
+    value,
   };
 };
 
@@ -264,6 +273,7 @@ const insertRevisedLesson = async (params) => {
   await TagDal.insertLesson({
     client,
     title: CONSTANTS.REVISED_LESSON,
+    tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${CONSTANTS.REVISED_LESSON}`,
     type: 'lesson',
     parentId: levelId,
     questionCount: 0,
@@ -308,6 +318,7 @@ const saveQuestion = async (params) => {
   const questionId = await TagDal.insertQuestion({
     client,
     title: question.question,
+    tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${params.lessonTitle}`,
     type: 'question',
     parentId: lessonId,
     questionCount: 0,
