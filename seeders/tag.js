@@ -121,37 +121,17 @@ const prepareStrucutredQuestions = (params) => {
 };
 
 const processTags = async (params) => {
-  let {
-    client,
-    createdAt,
-    domainIds,
-    categoryIds,
-    topicIds,
-    levelIds,
-    lessonIds,
-    question,
-    questionCounts,
-  } = params;
-  let [key, value] = question;
+  let [key, value] = params.question;
+  params.key = key;
+  params.value = value;
   const questionCount = value.questions.length;
   const { levelCount, lessonCount } = calculateLessonsAndLevels({
     questionCount,
   });
+  params.lessonCount = lessonCount;
   for (let levelIndex = 1; levelIndex <= levelCount; levelIndex++) {
-    await processHierarchy({
-      client,
-      domainIds,
-      categoryIds,
-      topicIds,
-      levelIds,
-      lessonIds,
-      value,
-      key,
-      questionCounts,
-      createdAt,
-      levelIndex,
-      lessonCount,
-    });
+    params.levelIndex = levelIndex;
+    await processHierarchy(params);
   }
 };
 
@@ -170,45 +150,21 @@ const processHierarchy = async (params) => {
     levelIndex,
     lessonCount,
   } = params;
-  let { topicId, levelId } = await insertTags({
-    client,
-    domainIds,
-    categoryIds,
-    topicIds,
-    levelIds,
-    value,
-    key,
-    questionCounts,
-    createdAt,
-    levelIndex,
-  });
+  let { topicId, levelId } = await insertTags(params);
 
   let levelQuestionCount = 0;
+  params.topicId = topicId;
+  params.levelId = levelId;
+  params.levelQuestionCount = levelQuestionCount;
   for (
     let lessonIndex = 1;
     lessonIndex <= Math.min(lessonCount - (levelIndex - 1) * 3, 3);
     lessonIndex++
   ) {
-    await processLessons({
-      client,
-      domainIds,
-      categoryIds,
-      topicIds,
-      levelIds,
-      lessonIds,
-      value,
-      key,
-      questionCounts,
-      createdAt,
-      levelIndex,
-      lessonCount,
-      topicId,
-      levelId,
-      levelQuestionCount,
-      lessonIndex,
-    });
+    params.lessonIndex = lessonIndex;
+    await processLessons(params);
   }
-  await insertRevisedLesson({ client, levelId, createdAt });
+  await insertRevisedLesson(params);
   await TagDal.updateTagQuestionCount(client, levelId, levelQuestionCount);
 };
 
@@ -256,20 +212,11 @@ const processLessons = async (params) => {
   // } else {
   //   lessonId = existingLesson.id;
   // }
-  let { resQuestions, resLevelQuestionCount } = await processQuestions({
-    key,
-    levelIndex,
-    lessonIndex,
-    questions: value.questions,
-    lessonIds,
-    client,
-    lessonId,
-    topicId,
-    createdAt,
-    lessonQuestionCount,
-    levelQuestionCount,
-    lessonXp,
-  });
+  params.questions = value.questions;
+  params.lessonId = lessonId;
+  params.lessonQuestionCount = lessonQuestionCount;
+  params.lessonXp = lessonXp;
+  let { resQuestions, resLevelQuestionCount } = await processQuestions(params);
   value.questions = resQuestions;
   levelQuestionCount = resLevelQuestionCount;
 };
@@ -289,12 +236,6 @@ const insertTags = async (params) => {
   } = params;
   let domainId;
   if (!domainIds[value.domain]) {
-    // const existingDomain = await TagDal.fetchByNameAndType({
-    //   client,
-    //   title: value.domain,
-    //   type: 'domain',
-    // });
-    // if (!existingDomain) {
     domainId = await TagDal.insertDomain({
       client,
       title: value.domain,
@@ -425,50 +366,32 @@ const calculateLessonsAndLevels = (params) => {
 };
 
 const processQuestions = async (params) => {
-  let {
-    key,
-    levelIndex,
-    lessonIndex,
-    questions,
-    lessonIds,
-    client,
-    lessonId,
-    topicId,
-    createdAt,
-    lessonQuestionCount,
-    levelQuestionCount,
-    lessonXp,
-  } = params;
-  lessonIds[`${key}-level${levelIndex}-lesson${lessonIndex}`] = lessonId;
-  const questionChunkSize = Math.min(8, questions.length);
-  const chunk = questions.splice(0, questionChunkSize);
+  params.lessonIds[
+    `${params.key}-level${params.levelIndex}-lesson${params.lessonIndex}`
+  ] = params.lessonId;
+  const questionChunkSize = Math.min(8, params.questions.length);
+  const chunk = params.questions.splice(0, questionChunkSize);
   for (let questionIndex = 0; questionIndex < chunk.length; questionIndex++) {
-    await saveQuestion({
-      client,
-      question: chunk[questionIndex],
-      lessonId,
-      topicId,
-      createdAt,
-    });
-    lessonQuestionCount++;
-    levelQuestionCount++;
-    lessonXp += 20;
+    params.question = chunk[questionIndex];
+    await saveQuestion(params);
+    params.lessonQuestionCount++;
+    params.levelQuestionCount++;
+    params.lessonXp += 20;
   }
-  await TagDal.updateTagQuestionCount(client, lessonId, lessonQuestionCount);
-  await TagDal.updateLessonXP(client, lessonId, lessonXp);
+  await TagDal.updateTagQuestionCount(
+    params.client,
+    params.lessonId,
+    params.lessonQuestionCount,
+  );
+  await TagDal.updateLessonXP(params.client, params.lessonId, params.lessonXp);
   return {
-    resQuestions: questions,
-    resLevelQuestionCount: levelQuestionCount,
+    resQuestions: params.questions,
+    resLevelQuestionCount: params.levelQuestionCount,
   };
 };
 
 const saveQuestion = async (params) => {
   let { client, question, lessonId, topicId, createdAt } = params;
-  // const existingQuestion = await TagDal.fetchByQuestionCode({
-  //   client,
-  //   code: question.question_id,
-  // });
-  // if (!existingQuestion) {
   const questionId = await TagDal.insertQuestion({
     client,
     title: question.question,
@@ -494,37 +417,41 @@ const saveQuestion = async (params) => {
 };
 
 const seedTag = async (params) => {
-  const { client, createdAt } = params;
-  const lookupObject = readJSONFile(domainsFilePath);
+  try {
+    const { client, createdAt } = params;
+    const lookupObject = readJSONFile(domainsFilePath);
 
-  if (!lookupObject) {
-    throw new Error(`Unable to read domains JSON file at '${domainsFilePath}'`);
-  }
+    if (!lookupObject) {
+      throw new Error(
+        `Unable to read domains JSON file at '${domainsFilePath}'`,
+      );
+    }
 
-  const rawQuestions = readJSONFile(questionsFilePath);
-  if (!rawQuestions) {
-    throw new Error(
-      `Unable to read questions JSON file at '${questionsFilePath}'`,
-    );
-  }
+    const rawQuestions = readJSONFile(questionsFilePath);
+    if (!rawQuestions) {
+      throw new Error(
+        `Unable to read questions JSON file at '${questionsFilePath}'`,
+      );
+    }
 
-  const lookupTopics = prepareLookupTopics({ lookupObject });
-  let questions = prepareQuestions({ rawQuestions, lookupTopics });
-  const questionCounts = prepareTagQuestionCounts({ questions, lookupTopics });
-  let structuredQuestions = prepareStrucutredQuestions({
-    questions,
-    lookupTopics,
-  });
+    const lookupTopics = prepareLookupTopics({ lookupObject });
+    let questions = prepareQuestions({ rawQuestions, lookupTopics });
+    const questionCounts = prepareTagQuestionCounts({
+      questions,
+      lookupTopics,
+    });
+    let structuredQuestions = prepareStrucutredQuestions({
+      questions,
+      lookupTopics,
+    });
 
-  const structuredQuestionsArray = Object.entries(structuredQuestions);
-  let domainIds = {};
-  let categoryIds = {};
-  let topicIds = {};
-  let levelIds = {};
-  let lessonIds = {};
-
-  for (let i = 0; i < structuredQuestionsArray.length; i++) {
-    await processTags({
+    const structuredQuestionsArray = Object.entries(structuredQuestions);
+    let domainIds = {};
+    let categoryIds = {};
+    let topicIds = {};
+    let levelIds = {};
+    let lessonIds = {};
+    const param = {
       client,
       createdAt,
       domainIds,
@@ -532,9 +459,14 @@ const seedTag = async (params) => {
       topicIds,
       levelIds,
       lessonIds,
-      question: structuredQuestionsArray[i],
       questionCounts,
-    });
+    };
+    for (let i = 0; i < structuredQuestionsArray.length; i++) {
+      param.question = structuredQuestionsArray[i];
+      await processTags(param);
+    }
+  } catch (err) {
+    console.log({ err });
   }
 };
 
