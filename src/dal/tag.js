@@ -760,6 +760,148 @@ class TagDal {
     const result = await pool.query(query);
     return result.rows;
   }
+
+  static async fetchByNameAndType(params) {
+    const { client, title, type } = params;
+    const query = `SELECT id, title FROM "tag" WHERE title = '${title}' AND type = '${type}'`;
+    const response = await client.query(query);
+    return response.rows[0];
+  }
+
+  static async fetchByNameAndParentId(params) {
+    const { client, title, type, parentId } = params;
+    const query = `SELECT id, title FROM "tag" WHERE title = '${title}' AND type = '${type}' AND parent_id = ${parentId}`;
+    const response = await client.query(query);
+    return response.rows[0];
+  }
+
+  static async fetchByQuestionCode(params) {
+    const { client, code } = params;
+    const query = `SELECT id, title FROM "tag" WHERE question_code = '${code}'`;
+    const response = await client.query(query);
+    return response.rows[0];
+  }
+
+  static async insertDomain(params) {
+    const { title, type, questionCount, status, createdAt, updatedAt } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, type, total_no_of_questions, status, created_at, updated_at, tag_search_index) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      [
+        title,
+        type,
+        questionCount,
+        status,
+        createdAt,
+        updatedAt,
+        'tagSearchIndex',
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async insertCategoryOrTopicOrLevel(params) {
+    const {
+      title,
+      type,
+      parentId,
+      questionCount,
+      status,
+      createdAt,
+      updatedAt,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, type, parent_id, total_no_of_questions, status, created_at, updated_at, tag_search_index) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+      [
+        title,
+        type,
+        parentId,
+        questionCount,
+        status,
+        createdAt,
+        updatedAt,
+        'tagSearchIndex',
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async insertLesson(params) {
+    const {
+      title,
+      type,
+      parentId,
+      questionCount,
+      lessonVersion,
+      status,
+      createdAt,
+      updatedAt,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, type, parent_id, total_no_of_questions, lesson_version, status, created_at, updated_at, tag_search_index) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+      [
+        title,
+        type,
+        parentId,
+        questionCount,
+        lessonVersion,
+        status,
+        createdAt,
+        updatedAt,
+        'tagSearchIndex',
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async insertQuestion(params) {
+    const {
+      title,
+      type,
+      parentId,
+      questionCount,
+      status,
+      questionType,
+      questionVersion,
+      questionTopicId,
+      questionCode,
+      createdAt,
+      updatedAt,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, type, parent_id, total_no_of_questions, status, format, question_version, question_topic_id, question_code, created_at, updated_at, tag_search_index) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+      [
+        title,
+        type,
+        parentId,
+        questionCount,
+        status,
+        questionType,
+        questionVersion,
+        questionTopicId,
+        questionCode,
+        createdAt,
+        updatedAt,
+        'tagSearchIndex',
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async updateTagQuestionCount(client, tagId, questionCount) {
+    const query = 'UPDATE tag SET total_no_of_questions = $1 WHERE id = $2';
+    const values = [questionCount, tagId];
+    await client.query(query, values);
+  }
+
+  static async updateLessonXP(client, tagId, totalXP) {
+    const query = 'UPDATE tag SET lesson_xp = $1 WHERE id = $2';
+    const values = [totalXP, tagId];
+    await client.query(query, values);
+  }
 }
 
 module.exports = { TagDal };
