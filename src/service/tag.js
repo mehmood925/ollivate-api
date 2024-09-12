@@ -31,13 +31,40 @@ class TagService {
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
     const lesson = await TagDal.getByIndex('id', lessonId);
+    console.log({
+      lesson: lesson.title,
+      version: lesson.lesson_version,
+      searchIndex: lesson.tag_search_index,
+    });
+    const tags = lesson.tag_search_index.split('-');
+    const domainName = tags[0];
+    const categoryName = tags[1];
+    const topicName = tags[2];
+    const domain = await TagDal.getDomainByName(domainName);
+    console.log({ domain });
+    const category = await TagDal.getCategoryByNameAndParentId(
+      categoryName,
+      domain.id,
+    );
+    console.log({category})
+    const topic = await TagDal.getTopicByNameAndParentId(
+      topicName,
+      category.id,
+    );
+    console.log({topic})
+    const topicId = topic.id;
     let spacedRepititionLimit = 0;
     if (lesson.title !== 'Lesson 1') spacedRepititionLimit = 2;
     if (lesson.lesson_version === 'revised') spacedRepititionLimit = 10;
+    console.log({ spacedRepititionLimit });
     const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
+    console.log({ newQuestions });
     const { spacedRepititionQuestions, length } =
       await getSpacedRepetitionQuestions(userId, spacedRepititionLimit);
+    //console.log({ spacedRepititionQuestions });
+    console.log({ length });
     if (lesson.lesson_version === 'revised') {
+      console.log('updating the total_no_of_questions on revised lesson');
       await TagDal.updateById(lessonId, [
         {
           column: 'total_no_of_questions',
@@ -48,8 +75,21 @@ class TagService {
           value: length * 20,
         },
       ]);
+      const userTag = await UserTagDal.getDataByUserAndTagId(lessonId, userId);
+      if (!userTag) {
+        await UserTagDal.create({
+          user_id: userId,
+          tag_id: lessonId,
+          parent_id: lesson.parent_id,
+          status: 'in-progress',
+          total_questions: length,
+          tag_type: 'lesson',
+          user_answer_count: 0,
+        });
+      }
     }
     const result = [...newQuestions, ...spacedRepititionQuestions];
+    //console.log({ result });
     const questions = {};
 
     result.forEach((row) => {
@@ -1160,7 +1200,6 @@ class TagService {
                           100
                         ).toFixed(2),
                       );
-                      console.log({aa:level.progress})
                       if (level.progress === 100) level.status = 'completed';
                       else level.status = 'inProgress';
                     } else {

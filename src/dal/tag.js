@@ -350,6 +350,20 @@ class TagDal {
     return result.rows[0];
   }
 
+  static async getCategoryByNameAndParentId(name, parent_id) {
+    const query = `SELECT * FROM "tag" WHERE "title" = $1 AND "type" = 'category' AND parent_id = $2`;
+    const result = await pool.query(query, [name, parent_id]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getTopicByNameAndParentId(name, parent_id) {
+    const query = `SELECT * FROM "tag" WHERE "title" = $1 AND "type" = 'topic' AND parent_id = $2`;
+    const result = await pool.query(query, [name, parent_id]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
   static async getDropdownTitles(params) {
     const { page, limit, type } = params;
     const offset = (page - 1) * limit;
