@@ -185,4 +185,9 @@ tagRouter.get(
   TagController.listMapscreenHierarchy,
 );
 
+tagRouter.get(
+  '/listMapscreenHierarchyByDomain',
+  authMiddleware([CONSTANTS.USER]),
+  TagController.listMapscreenHierarchy,
+);
 module.exports = tagRouter;

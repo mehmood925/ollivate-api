@@ -327,6 +327,7 @@ class TagController {
     try {
       const result = await TagService.listMapscreenHierarchy({
         userId: req.headers.loggedUser.id,
+        domainId: req.query.domainId
       });
       return responseHandler({
         response: res,
