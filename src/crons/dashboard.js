@@ -5,7 +5,7 @@ const ERROR_CODES = require('../constant/error-messages');
 
 class DashboardCron {
   static async updateDashboardData() {
-    cron.schedule('*/5 * * * *', async () => {
+    cron.schedule('*/15 * * * *', async () => {
       try {
         console.info('CRON JOB STARTED AT ', new Date());
         const result = await DashboardService.questionStatisticsCron();
