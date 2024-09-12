@@ -741,7 +741,7 @@ class TagDal {
 
   static async getDomains() {
     const query = `
-      SELECT id, title, type, parent_id, total_no_of_questions, 0 AS progress
+      SELECT id, title, type, parent_id, total_no_of_questions, icon, 0 AS progress
       FROM "tag"
       WHERE type = 'domain'
       AND status = 'active'
@@ -752,13 +752,199 @@ class TagDal {
 
   static async getTagByParentId(id) {
     const query = `
-      SELECT id, title, type, parent_id, total_no_of_questions, 0 AS progress
+      SELECT id, title, type, parent_id, total_no_of_questions, icon, 0 AS progress
       FROM "tag"
       WHERE parent_id = ${id}
       AND status = 'active'
     `;
     const result = await pool.query(query);
     return result.rows;
+  }
+
+  static async fetchByNameAndType(params) {
+    const { client, title, type } = params;
+    const query = `SELECT id, title FROM "tag" WHERE title = '${title}' AND type = '${type}'`;
+    const response = await client.query(query);
+    return response.rows[0];
+  }
+
+  static async fetchByTypeAndPath(params) {
+    const { client, tag_search_index, type } = params;
+    const query = `SELECT id, title, total_no_of_questions FROM "tag" WHERE tag_search_index = '${tag_search_index}' AND type = '${type}'`;
+    const response = await client.query(query);
+    return response.rows[0];
+  }
+
+  static async fetchByQuestionCode(params) {
+    const { client, code } = params;
+    const query = `SELECT id, title FROM "tag" WHERE question_code = '${code}'`;
+    const response = await client.query(query);
+    return response.rows[0];
+  }
+
+  static async insertDomain(params) {
+    const {
+      title,
+      tag_search_index,
+      type,
+      questionCount,
+      icon,
+      status,
+      createdAt,
+      updatedAt,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, tag_search_index, icon, type, total_no_of_questions, status, created_at, updated_at) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+      [
+        title,
+        tag_search_index,
+        icon,
+        type,
+        questionCount,
+        status,
+        createdAt,
+        updatedAt,
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async insertLevel(params) {
+    const {
+      title,
+      tag_search_index,
+      type,
+      parentId,
+      questionCount,
+      status,
+      createdAt,
+      updatedAt,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, tag_search_index, type, parent_id, total_no_of_questions, status, created_at, updated_at) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+      [
+        title,
+        tag_search_index,
+        type,
+        parentId,
+        questionCount,
+        status,
+        createdAt,
+        updatedAt,
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async insertCategoryOrTopic(params) {
+    const {
+      title,
+      tag_search_index,
+      type,
+      icon,
+      parentId,
+      questionCount,
+      status,
+      createdAt,
+      updatedAt,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, tag_search_index, icon, type, parent_id, total_no_of_questions, status, created_at, updated_at) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+      [
+        title,
+        tag_search_index,
+        icon,
+        type,
+        parentId,
+        questionCount,
+        status,
+        createdAt,
+        updatedAt,
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async insertLesson(params) {
+    const {
+      title,
+      tag_search_index,
+      type,
+      parentId,
+      questionCount,
+      lessonVersion,
+      status,
+      createdAt,
+      updatedAt,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, tag_search_index, type, parent_id, total_no_of_questions, lesson_version, status, created_at, updated_at) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+      [
+        title,
+        tag_search_index,
+        type,
+        parentId,
+        questionCount,
+        lessonVersion,
+        status,
+        createdAt,
+        updatedAt,
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async insertQuestion(params) {
+    const {
+      title,
+      tag_search_index,
+      type,
+      parentId,
+      questionCount,
+      status,
+      questionType,
+      questionVersion,
+      questionTopicId,
+      questionCode,
+      createdAt,
+      updatedAt,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, tag_search_index, type, parent_id, total_no_of_questions, status, format, question_version, question_topic_id, question_code, created_at, updated_at) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+      [
+        title,
+        tag_search_index,
+        type,
+        parentId,
+        questionCount,
+        status,
+        questionType,
+        questionVersion,
+        questionTopicId,
+        questionCode,
+        createdAt,
+        updatedAt,
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async updateTagQuestionCount(params) {
+    const { client, tagId, questionCount } = params;
+    const query = 'UPDATE tag SET total_no_of_questions = $1 WHERE id = $2';
+    const values = [questionCount, tagId];
+    await client.query(query, values);
+  }
+
+  static async updateLessonXP(client, tagId, totalXP) {
+    const query = 'UPDATE tag SET lesson_xp = $1 WHERE id = $2';
+    const values = [totalXP, tagId];
+    await client.query(query, values);
   }
 }
 
