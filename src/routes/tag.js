@@ -28,9 +28,9 @@ tagRouter.get(
 );
 
 tagRouter.get(
-  '/listLevelsAndLessons',
+  '/userStats',
   authMiddleware([CONSTANTS.USER]),
-  TagController.listLevelsAndLessons,
+  TagController.userStats,
 );
 
 tagRouter.post(
