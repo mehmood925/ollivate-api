@@ -27,7 +27,7 @@ const seedAdmin = async (params) => {
     const adminUsers = getAdminUsers();
     await Promise.all(
       adminUsers.map(async (adminUser) => {
-        adminUser.password = bcrypt.hash(adminUser.password, 10);
+        adminUser.password = await bcrypt.hash(adminUser.password, 10);
         try {
           const exists = await fetchUser(client, adminUser);
           if (!exists) {
