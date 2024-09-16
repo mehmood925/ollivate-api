@@ -5,6 +5,7 @@ const CustomError = require('../src/utils/error');
 const { seedAdmin } = require('./admin');
 const { seedTag } = require('./tag');
 const { seedIcons } = require('./seedIcons');
+const { seedAbbreviations } = require('./tagAbbreviation');
 
 const seedQuestions = async () => {
   try {
@@ -20,7 +21,9 @@ const seedQuestions = async () => {
     await seedAdmin({ client });
     await seedIcons({ client, createdAt });
     await seedTag({ client, createdAt });
+    await seedAbbreviations({client, createdAt})
   } catch (e) {
+    console.log(e)
     throw new CustomError(ERROR_CODES.ERROR_SEEDING_DATA);
   }
 };
