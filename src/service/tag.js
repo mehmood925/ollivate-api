@@ -31,40 +31,20 @@ class TagService {
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
     const lesson = await TagDal.getByIndex('id', lessonId);
-    console.log({
-      lesson: lesson.title,
-      version: lesson.lesson_version,
-      searchIndex: lesson.tag_search_index,
-    });
     const tags = lesson.tag_search_index.split('-');
-    const domainName = tags[0];
-    const categoryName = tags[1];
-    const topicName = tags[2];
-    const domain = await TagDal.getDomainByName(domainName);
-    console.log({ domain });
-    const category = await TagDal.getCategoryByNameAndParentId(
-      categoryName,
-      domain.id,
-    );
-    console.log({category})
-    const topic = await TagDal.getTopicByNameAndParentId(
-      topicName,
-      category.id,
-    );
-    console.log({topic})
-    const topicId = topic.id;
+    const tagSearchIndex = `${tags[0]}-${tags[1]}-${tags[2]}`;
     let spacedRepititionLimit = 0;
     if (lesson.title !== 'Lesson 1') spacedRepititionLimit = 2;
     if (lesson.lesson_version === 'revised') spacedRepititionLimit = 10;
-    console.log({ spacedRepititionLimit });
     const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
-    console.log({ newQuestions });
     const { spacedRepititionQuestions, length } =
-      await getSpacedRepetitionQuestions(userId, spacedRepititionLimit);
-    //console.log({ spacedRepititionQuestions });
+      await getSpacedRepetitionQuestions({
+        userId,
+        tagSearchIndex,
+        spacedRepititionLimit,
+      });
     console.log({ length });
     if (lesson.lesson_version === 'revised') {
-      console.log('updating the total_no_of_questions on revised lesson');
       await TagDal.updateById(lessonId, [
         {
           column: 'total_no_of_questions',
@@ -89,7 +69,6 @@ class TagService {
       }
     }
     const result = [...newQuestions, ...spacedRepititionQuestions];
-    //console.log({ result });
     const questions = {};
 
     result.forEach((row) => {
@@ -169,7 +148,6 @@ class TagService {
       params.topicId,
       params.user.id,
     );
-    /* eslint-disable camelcase */
     const {
       topic_title,
       category_title,
@@ -189,7 +167,6 @@ class TagService {
       domainTitle: domain_title,
       completionPercentage,
     };
-    /* eslint-enable camelcase */
     return dashboardStats;
   }
 
@@ -260,7 +237,7 @@ class TagService {
         if (tag.type === CONSTANTS.DOMAIN) {
           if (tag.icon) {
             const res = tag.icon?.split('_9e550abf5adb_');
-            tag.file_name = res[1]; // eslint-disable-line prefer-destructuring
+            tag.file_name = res[1];
           } else {
             tag.file_name = null;
           }
@@ -282,7 +259,7 @@ class TagService {
     const result = await TagDal.getDomainById(params.id);
     if (result) {
       const res = result.icon?.split('_9e550abf5adb_');
-      result.file_name = res ? res[1] : null; // eslint-disable-line prefer-destructuring
+      result.file_name = res ? res[1] : null;
     }
     return result;
   }

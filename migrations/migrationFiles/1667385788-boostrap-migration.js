@@ -110,6 +110,7 @@ module.exports = {
       "id" SERIAL PRIMARY KEY,
       "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
       "question_type" VARCHAR(25) NOT NULL,
+      "tag_search_index" VARCHAR(500),
       "user_id" INTEGER NOT NULL REFERENCES "user"(id),
       "response_status" VARCHAR(25),
       "view_count" INTEGER,

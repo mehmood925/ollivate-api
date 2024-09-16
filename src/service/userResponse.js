@@ -12,12 +12,19 @@ const {
 } = require('../dal/questionResponseSummary');
 const { UserTagDal } = require('../dal/userTag');
 const { QuestionOptionDal } = require('../dal/questionOption');
+const { TagDal } = require('../dal/tag');
 
 class UserResponseService {
   static async saveUserResponse(params, user) {
     try {
       const userId = user.id;
-
+      await Promise.all(
+        params.map(async (question) => {
+          const _question = await TagDal.getByIndex('id', question.questionId);
+          question.tag_search_index = _question.tag_search_index;
+          return true;
+        }),
+      );
       const xpAchieved = await UserResponseService.processQuestions(
         params,
         userId,
@@ -335,6 +342,7 @@ class UserResponseService {
     await UserQuestionBacklogDal.create({
       question_id: question.questionId,
       question_type: question.questionType,
+      tag_search_index: question.tag_search_index,
       user_id: userId,
       response_status: responseStatus,
       view_count: 1,
@@ -358,6 +366,7 @@ class UserResponseService {
     lastState,
   ) {
     await UserQuestionBacklogDal.updateById(existingBacklogEntry.id, [
+      { column: 'tag_search_index', value: question.tag_search_index },
       { column: 'response_status', value: responseStatus },
       {
         column: 'view_count',
