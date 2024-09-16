@@ -358,7 +358,7 @@ const insertRevisedLesson = async (params) => {
       parentId: levelId,
       questionCount: 0,
       status: 'active',
-      lessonVersion: 'new',
+      lessonVersion: 'revised',
       createdAt,
       updatedAt: createdAt,
     });

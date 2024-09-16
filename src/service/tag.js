@@ -31,12 +31,19 @@ class TagService {
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
     const lesson = await TagDal.getByIndex('id', lessonId);
+    const tags = lesson.tag_search_index.split('-');
+    const tagSearchIndex = `${tags[0]}-${tags[1]}-${tags[2]}`;
     let spacedRepititionLimit = 0;
     if (lesson.title !== 'Lesson 1') spacedRepititionLimit = 2;
     if (lesson.lesson_version === 'revised') spacedRepititionLimit = 10;
     const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
     const { spacedRepititionQuestions, length } =
-      await getSpacedRepetitionQuestions(userId, spacedRepititionLimit);
+      await getSpacedRepetitionQuestions({
+        userId,
+        tagSearchIndex,
+        spacedRepititionLimit,
+      });
+    console.log({ length });
     if (lesson.lesson_version === 'revised') {
       await TagDal.updateById(lessonId, [
         {
@@ -48,6 +55,18 @@ class TagService {
           value: length * 20,
         },
       ]);
+      const userTag = await UserTagDal.getDataByUserAndTagId(lessonId, userId);
+      if (!userTag) {
+        await UserTagDal.create({
+          user_id: userId,
+          tag_id: lessonId,
+          parent_id: lesson.parent_id,
+          status: 'in-progress',
+          total_questions: length,
+          tag_type: 'lesson',
+          user_answer_count: 0,
+        });
+      }
     }
     const result = [...newQuestions, ...spacedRepititionQuestions];
     const questions = {};
@@ -113,7 +132,6 @@ class TagService {
       params.topicId,
       params.user.id,
     );
-    /* eslint-disable camelcase */
     const {
       topic_title,
       category_title,
@@ -133,7 +151,6 @@ class TagService {
       domainTitle: domain_title,
       completionPercentage,
     };
-    /* eslint-enable camelcase */
     return dashboardStats;
   }
 
@@ -204,7 +221,7 @@ class TagService {
         if (tag.type === CONSTANTS.DOMAIN) {
           if (tag.icon) {
             const res = tag.icon?.split('_9e550abf5adb_');
-            tag.file_name = res[1]; // eslint-disable-line prefer-destructuring
+            tag.file_name = res[1];
           } else {
             tag.file_name = null;
           }
@@ -226,7 +243,7 @@ class TagService {
     const result = await TagDal.getDomainById(params.id);
     if (result) {
       const res = result.icon?.split('_9e550abf5adb_');
-      result.file_name = res ? res[1] : null; // eslint-disable-line prefer-destructuring
+      result.file_name = res ? res[1] : null;
     }
     return result;
   }
@@ -1149,7 +1166,6 @@ class TagService {
                           100
                         ).toFixed(2),
                       );
-                      console.log({aa:level.progress})
                       if (level.progress === 100) level.status = 'completed';
                       else level.status = 'inProgress';
                     } else {
