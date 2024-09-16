@@ -120,26 +120,10 @@ class TagService {
     return sortedQuestions;
   }
 
-  static async listLevelsAndLessons(params) {
-    const levels = await TagDal.getLevelsWithStatus(
-      params.topicId,
-      params.user.id,
-    );
-    const lessons = await TagService.getLessonsByLevels(levels, params);
-
-    const levelsWithLessons = TagService.processLevelsAndLessons(
-      lessons,
-      levels,
-    );
-    const dashboardStats = await TagService.processDomainProgress(params);
-    const userStats = {
+  static async userStats(params) {
+    return {
       streakDays: params.user.streak_days,
       xpAchieved: params.user.xp_achieved,
-    };
-    return {
-      levelsWithLessons,
-      dashboardStats,
-      userStats,
     };
   }
 
@@ -1095,8 +1079,13 @@ class TagService {
   }
 
   static async listMapscreenHierarchy(params) {
-    const { userId } = params;
-    const tagHierarchy = await TagDal.getDomains();
+    const { userId, domainId} = params;
+    let tagHierarchy;
+    if(domainId) {
+      tagHierarchy = await TagDal.getDomainByIdForMapscreen(domainId);
+    } else {
+      tagHierarchy = await TagDal.getDomains();
+    } 
     const userTagsData = await UserTagDal.getUserTagsByUserId(userId);
     const mapscreen = await this.mapProgressOnHierarchy({
       domains: tagHierarchy,

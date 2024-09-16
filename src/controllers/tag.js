@@ -46,10 +46,9 @@ class TagController {
     }
   }
 
-  static async listLevelsAndLessons(req, res, next) {
+  static async userStats(req, res, next) {
     try {
-      const result = await TagService.listLevelsAndLessons({
-        topicId: req.query.topicId,
+      const result = await TagService.userStats({
         user: req.headers.loggedUser,
       });
       return responseHandler({
@@ -327,6 +326,7 @@ class TagController {
     try {
       const result = await TagService.listMapscreenHierarchy({
         userId: req.headers.loggedUser.id,
+        domainId: req.query.domainId
       });
       return responseHandler({
         response: res,

@@ -764,6 +764,18 @@ class TagDal {
     return result.rows;
   }
 
+  static async getDomainByIdForMapscreen(domainId) {
+    const query = `
+      SELECT id, title, type, parent_id, total_no_of_questions, icon, 0 AS progress
+      FROM "tag"
+      WHERE type = 'domain'
+      AND status = 'active'
+      AND id = ${domainId}
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
   static async getTagByParentId(id) {
     const query = `
       SELECT id, title, type, parent_id, total_no_of_questions, icon, 0 AS progress

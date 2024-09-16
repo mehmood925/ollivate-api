@@ -28,9 +28,9 @@ tagRouter.get(
 );
 
 tagRouter.get(
-  '/listLevelsAndLessons',
+  '/userStats',
   authMiddleware([CONSTANTS.USER]),
-  TagController.listLevelsAndLessons,
+  TagController.userStats,
 );
 
 tagRouter.post(
@@ -185,4 +185,9 @@ tagRouter.get(
   TagController.listMapscreenHierarchy,
 );
 
+tagRouter.get(
+  '/listMapscreenHierarchyByDomain',
+  authMiddleware([CONSTANTS.USER]),
+  TagController.listMapscreenHierarchy,
+);
 module.exports = tagRouter;
