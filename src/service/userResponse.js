@@ -15,6 +15,31 @@ const { QuestionOptionDal } = require('../dal/questionOption');
 const { TagDal } = require('../dal/tag');
 
 class UserResponseService {
+  static async insertUserTag(params) {
+    const { title, type, userId, parentId } = params;
+    const tag = await TagDal.getTagByNameParentIdAndType({
+      title,
+      parentId,
+      type,
+    });
+    const userTag = await UserTagDal.getDataByUserAndTagId({
+      tagId: tag.id,
+      userId,
+    });
+    if (!userTag) {
+      await UserTagDal.create({
+        user_id: userId,
+        tag_id: tag.id,
+        parent_id: tag.parent_id || null,
+        status: 'in-progress',
+        total_questions: tag.total_no_of_questions,
+        tag_type: tag.type,
+        user_answer_count: 0,
+      });
+    }
+    return tag;
+  }
+
   static async saveUserResponse(params, user) {
     try {
       const userId = user.id;
@@ -25,6 +50,27 @@ class UserResponseService {
           return true;
         }),
       );
+      const level = await TagDal.getByIndex('id', params[0].levelId);
+      const tags = level.tag_search_index.split('-');
+      const domain = await this.insertUserTag({
+        title: tags[0],
+        parentId: null,
+        type: 'domain',
+        userId,
+      });
+      const category = await this.insertUserTag({
+        title: tags[1],
+        parentId: domain.id,
+        type: 'category',
+        userId,
+      });
+      await this.insertUserTag({
+        title: tags[2],
+        parentId: category.id,
+        type: 'topic',
+        userId,
+      });
+
       const xpAchieved = await UserResponseService.processQuestions(
         params,
         userId,
@@ -38,6 +84,7 @@ class UserResponseService {
           value: user.xp_achieved + xpAchieved,
         },
       ]);
+
       await UserTagDal.updateTagStatus(
         params[0].parentId,
         userId,
@@ -45,14 +92,26 @@ class UserResponseService {
         CONSTANTS.COMPLETED,
       );
 
+      const lessonUserTag = await UserTagDal.getByIndex(
+        'tag_id',
+        params[0].parentId,
+      );
+
+      const lessonTag = await TagDal.getByIndex('id', params[0].parentId);
       const answerCount = UserResponseService.calculateAnswerCount(params);
-      if (answerCount > 0) {
+
+      if (
+        answerCount > 0 &&
+        lessonUserTag.user_answer_count < lessonTag.total_no_of_questions &&
+        lessonTag.title !== CONSTANTS.REVISED_LESSON
+      ) {
         await UserTagDal.updateAnswerCount(
           answerCount,
           params[0].parentId,
           userId,
         );
       }
+
       if (params[0].isLevelCompleted) {
         await UserTagDal.updateTagStatus(
           params[0].levelId,

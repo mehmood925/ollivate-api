@@ -43,7 +43,6 @@ class TagService {
         tagSearchIndex,
         spacedRepititionLimit,
       });
-    console.log({ length });
     if (lesson.lesson_version === 'revised') {
       await TagDal.updateById(lessonId, [
         {
@@ -55,7 +54,10 @@ class TagService {
           value: length * 20,
         },
       ]);
-      const userTag = await UserTagDal.getDataByUserAndTagId(lessonId, userId);
+      const userTag = await UserTagDal.getDataByUserAndTagId({
+        tagId: lessonId,
+        userId,
+      });
       if (!userTag) {
         await UserTagDal.create({
           user_id: userId,
@@ -1079,13 +1081,13 @@ class TagService {
   }
 
   static async listMapscreenHierarchy(params) {
-    const { userId, domainId} = params;
+    const { userId, domainId } = params;
     let tagHierarchy;
-    if(domainId) {
+    if (domainId) {
       tagHierarchy = await TagDal.getDomainByIdForMapscreen(domainId);
     } else {
       tagHierarchy = await TagDal.getDomains();
-    } 
+    }
     const userTagsData = await UserTagDal.getUserTagsByUserId(userId);
     const mapscreen = await this.mapProgressOnHierarchy({
       domains: tagHierarchy,
@@ -1101,7 +1103,7 @@ class TagService {
         const domainProgress = userTagsData.find(
           (item) => item.tag_id === domain.id,
         );
-        if (domainProgress) {
+        if (domainProgress && domainProgress.user_answer_count > 0) {
           domain.progress = parseFloat(
             (
               (domainProgress.user_answer_count /
@@ -1113,6 +1115,7 @@ class TagService {
           else domain.status = 'inProgress';
         } else {
           domain.status = 'start';
+          domain.progress = 0;
         }
         domain.categories = await TagDal.getTagByParentId(domain.id);
         await Promise.all(
@@ -1120,7 +1123,7 @@ class TagService {
             const categoryProgress = userTagsData.find(
               (item) => item.tag_id === category.id,
             );
-            if (categoryProgress) {
+            if (categoryProgress && categoryProgress.user_answer_count > 0) {
               category.progress = parseFloat(
                 (
                   (categoryProgress.user_answer_count /
@@ -1132,6 +1135,7 @@ class TagService {
               else category.status = 'inProgress';
             } else {
               category.status = 'start';
+              category.progress = 0;
             }
             category.topics = await TagDal.getTagByParentId(category.id);
             await Promise.all(
@@ -1139,7 +1143,7 @@ class TagService {
                 const topicProgress = userTagsData.find(
                   (item) => item.tag_id === topic.id,
                 );
-                if (topicProgress) {
+                if (topicProgress && topicProgress.user_answer_count > 0) {
                   topic.progress = parseFloat(
                     (
                       (topicProgress.user_answer_count /
@@ -1151,6 +1155,7 @@ class TagService {
                   else topic.status = 'inProgress';
                 } else {
                   topic.status = 'start';
+                  topic.progress = 0;
                 }
                 topic.levels = await TagDal.getTagByParentId(topic.id);
                 await Promise.all(
@@ -1158,7 +1163,7 @@ class TagService {
                     const levelProgress = userTagsData.find(
                       (item) => item.tag_id === level.id,
                     );
-                    if (levelProgress) {
+                    if (levelProgress && levelProgress.user_answer_count > 0) {
                       level.progress = parseFloat(
                         (
                           (levelProgress.user_answer_count /
@@ -1170,6 +1175,7 @@ class TagService {
                       else level.status = 'inProgress';
                     } else {
                       level.status = 'start';
+                      level.progress = 0;
                     }
                     level.lessons = await TagDal.getTagByParentId(level.id);
                     await Promise.all(
@@ -1177,7 +1183,10 @@ class TagService {
                         const lessonProgress = userTagsData.find(
                           (item) => item.tag_id === lesson.id,
                         );
-                        if (lessonProgress) {
+                        if (
+                          lessonProgress &&
+                          lessonProgress.user_answer_count > 0
+                        ) {
                           lesson.progress = parseFloat(
                             (
                               (lessonProgress.user_answer_count /
@@ -1190,17 +1199,23 @@ class TagService {
                           else lesson.status = 'inProgress';
                         } else {
                           lesson.status = 'start';
+                          lesson.progress = 0;
                         }
                       }),
                     );
+                    level.lessons.sort((a, b) => a.id - b.id);
                   }),
                 );
+                topic.levels.sort((a, b) => a.id - b.id);
               }),
             );
+            category.topics.sort((a, b) => a.id - b.id);
           }),
         );
+        domain.categories.sort((a, b) => a.id - b.id);
       }),
     );
+    // domains.sort((a, b) => a.id - b.id);
     return domains;
   }
 }
