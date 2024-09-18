@@ -221,7 +221,11 @@ const insertTags = async (params) => {
     });
     if (!existingDomain) {
       const iconSearchIndex = `${value.domain.replace(/\s+/g, '').toLowerCase()}.svg`;
-      let { url } = await checkIcon({ client, iconSearchIndex });
+      let url = undefined
+      const result = await checkIcon({ client, iconSearchIndex });
+      if(result !== undefined) {
+        url = result?.url
+      }
       if (!url) {
         url = await saveIcon({ client, iconSearchIndex });
       }
@@ -256,7 +260,11 @@ const insertTags = async (params) => {
       if (iconSearchIndex.includes('/')) {
         iconSearchIndex = iconSearchIndex.replace('/', ':');
       }
-      let { url } = await checkIcon({ client, iconSearchIndex });
+      let url = undefined
+      const result = await checkIcon({ client, iconSearchIndex });
+      if(result !== undefined) {
+        url = result?.url
+      }
       if (!url) {
         url = await saveIcon({ client, iconSearchIndex });
       }
@@ -287,7 +295,11 @@ const insertTags = async (params) => {
     });
     if (!existingTopic) {
       const iconSearchIndex = `topic.svg`;
-      let { url } = await checkIcon({ client, iconSearchIndex });
+      let url = undefined
+      const result = await checkIcon({ client, iconSearchIndex });
+      if(result !== undefined) {
+         url  = result?.url
+      }
       if (!url) {
         url = await saveIcon({ client, iconSearchIndex });
       }
