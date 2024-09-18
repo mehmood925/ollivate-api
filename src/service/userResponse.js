@@ -102,7 +102,8 @@ class UserResponseService {
 
       if (
         answerCount > 0 &&
-        lessonUserTag.user_answer_count < lessonTag.total_no_of_questions
+        lessonUserTag.user_answer_count < lessonTag.total_no_of_questions &&
+        lessonTag.title !== CONSTANTS.REVISED_LESSON
       ) {
         await UserTagDal.updateAnswerCount(
           answerCount,
