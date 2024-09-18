@@ -756,7 +756,7 @@ class TagDal {
 
   static async getDomains() {
     const query = `
-      SELECT id, title, type, parent_id, total_no_of_questions, icon, 0 AS progress
+      SELECT id, title, type, parent_id, total_no_of_questions, abbreviation, icon, 0 AS progress
       FROM "tag"
       WHERE type = 'domain'
       AND status = 'active'
@@ -767,7 +767,7 @@ class TagDal {
 
   static async getDomainByIdForMapscreen(domainId) {
     const query = `
-      SELECT id, title, type, parent_id, total_no_of_questions, icon, 0 AS progress
+      SELECT id, title, type, parent_id, total_no_of_questions, abbreviation, icon, 0 AS progress
       FROM "tag"
       WHERE type = 'domain'
       AND status = 'active'
@@ -779,7 +779,7 @@ class TagDal {
 
   static async getTagByParentId(id) {
     const query = `
-      SELECT id, title, type, parent_id, total_no_of_questions, icon, 0 AS progress
+      SELECT id, title, type, parent_id, total_no_of_questions, abbreviation, icon, 0 AS progress
       FROM "tag"
       WHERE parent_id = ${id}
       AND status = 'active'
