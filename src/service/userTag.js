@@ -7,10 +7,10 @@ const CustomError = require('../utils/error');
 
 class UserTagService {
   static async saveUserTag(params) {
-    const userTag = await UserTagDal.getDataByUserAndTagId(
-      params.data.tagId,
-      params.user.id,
-    );
+    const userTag = await UserTagDal.getDataByUserAndTagId({
+      tagId: params.data.tagId,
+      userId: params.user.id,
+    });
     if (userTag) {
       throw new CustomError(ERROR_CODES.USER_TAG_ALREADY_EXISTS);
     }

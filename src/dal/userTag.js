@@ -269,7 +269,8 @@ class UserTagDal {
     return result.rows;
   }
 
-  static async getDataByUserAndTagId(tagId, userId) {
+  static async getDataByUserAndTagId(params) {
+    const { tagId, userId } = params;
     const query = `
       SELECT *
       FROM "user_tag"

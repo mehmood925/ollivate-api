@@ -43,7 +43,6 @@ class TagService {
         tagSearchIndex,
         spacedRepititionLimit,
       });
-    console.log({ length });
     if (lesson.lesson_version === 'revised') {
       await TagDal.updateById(lessonId, [
         {
@@ -55,7 +54,10 @@ class TagService {
           value: length * 20,
         },
       ]);
-      const userTag = await UserTagDal.getDataByUserAndTagId(lessonId, userId);
+      const userTag = await UserTagDal.getDataByUserAndTagId({
+        tagId: lessonId,
+        userId,
+      });
       if (!userTag) {
         await UserTagDal.create({
           user_id: userId,
@@ -1079,13 +1081,13 @@ class TagService {
   }
 
   static async listMapscreenHierarchy(params) {
-    const { userId, domainId} = params;
+    const { userId, domainId } = params;
     let tagHierarchy;
-    if(domainId) {
+    if (domainId) {
       tagHierarchy = await TagDal.getDomainByIdForMapscreen(domainId);
     } else {
       tagHierarchy = await TagDal.getDomains();
-    } 
+    }
     const userTagsData = await UserTagDal.getUserTagsByUserId(userId);
     const mapscreen = await this.mapProgressOnHierarchy({
       domains: tagHierarchy,
