@@ -12,7 +12,9 @@ module.exports = {
     ADD COLUMN IF NOT EXISTS time_spent BIGINT,
     ADD COLUMN IF NOT EXISTS total_attempts INTEGER,
     ADD COLUMN IF NOT EXISTS correct_attempts INTEGER,
-    ADD COLUMN IF NOT EXISTS incorrect_attempts INTEGER;
+    ADD COLUMN IF NOT EXISTS incorrect_attempts INTEGER,
+    ADD COLUMN IF NOT EXISTS direct_children INTEGER;
+    
 
     -- Create ENUM type first if it doesn't already exist
     DO $$
@@ -33,7 +35,8 @@ module.exports = {
 
     ALTER TABLE user_tag
     ADD COLUMN IF NOT EXISTS direct_dependents INTEGER,
-    ADD COLUMN IF NOT EXISTS completed_direct_dependents INTEGER;
+    ADD COLUMN IF NOT EXISTS completed_direct_dependents INTEGER,
+    ADD COLUMN IF NOT EXISTS completed_direct_children INTEGER;
 
     CREATE TABLE IF NOT EXISTS "tag_tag_rel" (
       "id" SERIAL PRIMARY KEY,
@@ -62,7 +65,8 @@ module.exports = {
     DROP COLUMN IF EXISTS time_spent,
     DROP COLUMN IF EXISTS total_attempts,
     DROP COLUMN IF EXISTS correct_attempts,
-    DROP COLUMN IF EXISTS incorrect_attempts;
+    DROP COLUMN IF EXISTS incorrect_attempts,
+    DROP COLUMN IF EXISTS direct_children;
 
     ALTER TABLE question_option
     DROP COLUMN IF EXISTS option_status;
@@ -77,6 +81,7 @@ module.exports = {
 
     ALTER TABLE user_tag
     DROP COLUMN IF EXISTS direct_dependents,
-    DROP COLUMN IF EXISTS completed_direct_dependents;
+    DROP COLUMN IF EXISTS completed_direct_dependents,
+    DROP COLUMN IF EXISTS completed_direct_children;
   `,
 };
