@@ -973,6 +973,14 @@ class TagDal {
     const values = [totalXP, tagId];
     await client.query(query, values);
   }
+
+  static async getDirectChildren(params) {
+    const { id } = params;
+    const query = `SELECT count(*) AS dependents FROM tag WHERE parent_id = $1`;
+    const result = await pool.query(query, [id]);
+    const dependents = result.rows[0].dependents;
+    return dependents;
+  }
 }
 
 module.exports = { TagDal };

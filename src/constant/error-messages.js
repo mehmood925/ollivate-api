@@ -133,4 +133,19 @@ module.exports = {
   INVALID_REGISTRATION_CODE: {
     message: 'Incorrect regiatration code. Please try again.',
   },
+  NOT_REGISTERED: {
+    message: 'You have not registered this lesson yet.',
+  },
+  LESSON_ALREADY_COMPLETED: {
+    message: 'You have already completed this lesson. Please proceed with a new lesson.',
+  },
+  TOPIC_ALREADY_COMPLETED: {
+    message: 'You have already completed this topic. Please proceed with a new topic.',
+  },
+  CATEGORY_ALREADY_COMPLETED: {
+    message: 'You have already completed this category. Please proceed with a new category.',
+  },
+  DOMAIN_ALREADY_COMPLETED: {
+    message: 'You have already completed this domain. Please proceed with a new domain.',
+  },
 };
