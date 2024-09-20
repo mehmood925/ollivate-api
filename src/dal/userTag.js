@@ -287,39 +287,30 @@ class UserTagDal {
   static async getUserTagsByUserId(userId) {
     const query = `
     SELECT 
-      id, user_id, tag_id, parent_id, tag_type, user_answer_count
+      id, user_id, tag_id, parent_id, tag_type, user_answer_count, direct_dependents, completed_direct_dependents, status
     FROM 
       user_tag
     WHERE 
       user_id = ${userId};
   `;
-
     const result = await pool.query(query);
     return result.rows;
   }
 
   static async checkChildrenRowsWithCompletedStatus(params) {
-    try {
-      const { id } = params;
-      const query = `SELECT count(*) AS count FROM user_tag WHERE parent_id = $1 AND status = $2`;
-      const result = await pool.query(query, [id, CONSTANTS.COMPLETED]);
-      const dependents = result.rows[0].count;
-      return dependents * 1;
-    } catch (err) {
-      console.log({ err });
-    }
+    const { id } = params;
+    const query = `SELECT count(*) AS count FROM user_tag WHERE parent_id = $1 AND status = $2`;
+    const result = await pool.query(query, [id, CONSTANTS.COMPLETED]);
+    const dependents = result.rows[0].count;
+    return dependents * 1;
   }
 
   static async checkChildrenRows(params) {
-    try {
-      const { id } = params;
-      const query = `SELECT count(*) AS count FROM user_tag WHERE parent_id = $1`;
-      const result = await pool.query(query, [id]);
-      const dependents = result.rows[0].count;
-      return dependents * 1;
-    } catch (err) {
-      console.log({ err });
-    }
+    const { id } = params;
+    const query = `SELECT count(*) AS count FROM user_tag WHERE parent_id = $1`;
+    const result = await pool.query(query, [id]);
+    const dependents = result.rows[0].count;
+    return dependents * 1;
   }
 }
 

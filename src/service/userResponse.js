@@ -15,34 +15,6 @@ const { QuestionOptionDal } = require('../dal/questionOption');
 const { TagDal } = require('../dal/tag');
 
 class UserResponseService {
-  static async insertUserTag(params) {
-    const { title, type, userId, parentId } = params;
-    const tag = await TagDal.getTagByNameParentIdAndType({
-      title,
-      parentId,
-      type,
-    });
-    const userTag = await UserTagDal.getDataByUserAndTagId({
-      tagId: tag.id,
-      userId,
-    });
-    if (!userTag) {
-      const directChildren = await TagDal.getDirectChildren({ id: tag.id });
-      await UserTagDal.create({
-        user_id: userId,
-        tag_id: tag.id,
-        parent_id: tag.parent_id || null,
-        status: 'in-progress',
-        total_questions: tag.total_no_of_questions,
-        tag_type: tag.type,
-        user_answer_count: 0,
-        direct_dependents: directChildren,
-        completed_direct_dependents: 0,
-      });
-    }
-    return tag;
-  }
-
   static async saveUserResponse(params, user) {
     const userId = user.id;
 
@@ -67,27 +39,6 @@ class UserResponseService {
         return true;
       }),
     );
-
-    const level = await TagDal.getByIndex('id', params[0].levelId);
-    const tags = level.tag_search_index.split('-');
-    const domain = await this.insertUserTag({
-      title: tags[0],
-      parentId: null,
-      type: 'domain',
-      userId,
-    });
-    const category = await this.insertUserTag({
-      title: tags[1],
-      parentId: domain.id,
-      type: 'category',
-      userId,
-    });
-    await this.insertUserTag({
-      title: tags[2],
-      parentId: category.id,
-      type: 'topic',
-      userId,
-    });
 
     const xpAchieved = await UserResponseService.processQuestions(
       params,
