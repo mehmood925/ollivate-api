@@ -7,33 +7,30 @@ async function insertQuestionOption(params) {
     wrong_answers,
     createdAt,
   } = params;
-  const options = [...correct_answers, ...wrong_answers];
+
+  const queryText = () => {
+    return `INSERT INTO question_option (question_id, question_type, option, created_at, option_selected_count, option_status)
+    VALUES ($1, $2, $3, $4, 0, $5)
+    RETURNING id, option`
+  }
 
   const optionsData = await Promise.all(
-    options.map(async (option) => {
+    correct_answers.map(async (option) => {
       const queryOption = {
-        text: `INSERT INTO question_option (question_id, question_type, option, created_at, option_selected_count)
-               VALUES ($1, $2, $3, $4, 0)
-               RETURNING id, option`,
-        values: [question_id, question_type, option, createdAt],
+        text: queryText(),
+        values: [question_id, question_type, option, createdAt, 'correct'],
       };
-
-      const resultOption = await client.query(queryOption);
-      await insertDataInOptionResponseSummary({
-        client,
-        createdAt,
-        option: {
-          question_id,
-          option_id: resultOption.rows[0].id,
-          question_type,
-        },
-      });
-      return {
-        id: resultOption.rows[0].id,
-        option: resultOption.rows[0].option,
-      };
+      await client.query(queryOption);
     }),
-  );
+
+    wrong_answers.map(async (option) => {
+      const queryOption = {
+        text: queryText(),
+        values: [question_id, question_type, option, createdAt, 'incorrect'],
+      };
+      await client.query(queryOption);
+    }))
+    
   return optionsData;
 }
 
@@ -91,18 +88,19 @@ async function insertDataInQuestionResponseSummary(params) {
 const seedQuestionData = async (params) => {
   const { client, createdAt, question } = params;
   try {
-    const questionMetadata = {
-      question_id: question.id,
-      question_type: question.format,
-      statement: question.question,
-      xp_linked: 20,
-      image_url: null,
-      status: 'active',
-      hint: question.correct_answer_explanation,
-      rational: question.correct_answer_explanation,
-      question_code: question.question_id,
-    };
-
+    // dont need this metadata any more
+    // const questionMetadata = {
+    //   question_id: question.id,
+    //   question_type: question.format,
+    //   statement: question.question,
+    //   xp_linked: 20,
+    //   image_url: null,
+    //   status: 'active',
+    //   hint: question.correct_answer_explanation,
+    //   rational: question.correct_answer_explanation,
+    //   question_code: question.question_id,
+    // };
+    // update this as well as options will have  additional fields
     const options = await insertQuestionOption({
       client,
       question_id: question.id,
@@ -110,44 +108,47 @@ const seedQuestionData = async (params) => {
       correct_answers: question.correct_answers,
       wrong_answers: question.wrong_answers,
       createdAt,
-    });
 
-    await insertQuestionAnswer({
-      client,
-      id: question.id,
-      format: question.format,
-      correct_answers: question.correct_answers,
-      options,
-      createdAt,
     });
+    
+    // no need for question answer
+    // await insertQuestionAnswer({
+    //   client,
+    //   id: question.id,
+    //   format: question.format,
+    //   correct_answers: question.correct_answers,
+    //   options,
+    //   createdAt,
+    // });
 
-    const queryMetadata = {
-      text: `INSERT INTO question_metadata (question_id, question_type, statement, xp_linked, image_url, status, hint, rational, question_version, created_at, question_code)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-                 RETURNING id`,
-      values: [
-        questionMetadata.question_id,
-        questionMetadata.question_type,
-        questionMetadata.statement,
-        questionMetadata.xp_linked,
-        questionMetadata.image_url,
-        questionMetadata.status,
-        questionMetadata.hint,
-        questionMetadata.rational,
-        'new',
-        createdAt,
-        questionMetadata.question_code,
-      ],
-    };
-    await client.query(queryMetadata);
-    await insertDataInQuestionResponseSummary({
-      client,
-      createdAt,
-      question: {
-        question_id: questionMetadata.question_id,
-        question_type: questionMetadata.question_type,
-      },
-    });
+    // const queryMetadata = {
+    //   text: `INSERT INTO question_metadata (question_id, question_type, statement, xp_linked, image_url, status, hint, rational, question_version, created_at, question_code)
+    //              VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+    //              RETURNING id`,
+    //   values: [
+    //     questionMetadata.question_id,
+    //     questionMetadata.question_type,
+    //     questionMetadata.statement,
+    //     questionMetadata.xp_linked,
+    //     questionMetadata.image_url,
+    //     questionMetadata.status,
+    //     questionMetadata.hint,
+    //     questionMetadata.rational,
+    //     'new',
+    //     createdAt,
+    //     questionMetadata.question_code,
+    //   ],
+    // };
+    // await client.query(queryMetadata);
+    // we dont need question response summary 
+    // await insertDataInQuestionResponseSummary({
+    //   client,
+    //   createdAt,
+    //   question: {
+    //     question_id: questionMetadata.question_id,
+    //     question_type: questionMetadata.question_type,
+    //   },
+    // });
   } catch (err) {
     console.error('Error inserting data:', err);
   }
