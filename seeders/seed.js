@@ -3,7 +3,7 @@ const { Pool } = require('pg');
 const ERROR_CODES = require('../src/constant/error-messages');
 const CustomError = require('../src/utils/error');
 const { seedAdmin } = require('./admin');
-const { seedTag } = require('./tag');
+const { seedTag } = require('./updatedTagSeeder');
 const { seedIcons } = require('./seedIcons');
 const { seedAbbreviations } = require('./tagAbbreviation');
 
