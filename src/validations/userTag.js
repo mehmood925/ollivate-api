@@ -5,7 +5,6 @@ module.exports.saveUserTag = Joi.object({
   tagType: Joi.string()
     .valid('domain', 'category', 'topic', 'level', 'lesson')
     .required(),
-  parentId: Joi.number().allow(null),
   totalQuestions: Joi.number().integer().min(0).required(),
   status: Joi.string().valid('in-progress', 'completed').required(),
   onboardingStage: Joi.number().integer().optional(),
