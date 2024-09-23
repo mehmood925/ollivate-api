@@ -26,6 +26,22 @@ class UserTagDal {
     return result.rows[0];
   }
 
+  static async updateCompleteDirectDes(childId) {
+    const query = `
+      UPDATE "user_tag"
+      SET completed_direct_dependents = completed_direct_dependents + 1
+      WHERE user_tag.tag_id = (
+        SELECT ttr.parent_id 
+        FROM "user_tag" ut
+        INNER JOIN "tag_tag_rel" ttr ON ut.tag_id = ttr.tag_id
+        WHERE ut.tag_id = $1 
+      ) RETURNING * ;
+      `
+    const result = await pool.query(query, [childId]);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
+
   static async getAllByIndex(index, value) {
     const query = `SELECT * FROM "user_tag" WHERE "${index}" = $1`;
     const result = await pool.query(query, [value]);

@@ -46,8 +46,9 @@ module.exports = {
     ADD COLUMN IF NOT EXISTS question_code VARCHAR(255);
 
     ALTER TABLE user_tag
-    ADD COLUMN IF NOT EXISTS direct_dependents INTEGER,
-    ADD COLUMN IF NOT EXISTS completed_direct_dependents INTEGER;
+    ADD COLUMN IF NOT EXISTS direct_dependents INTEGER default 0,
+    ADD COLUMN IF NOT EXISTS completed_direct_dependents INTEGER default 0,
+    DROP COLUMN IF EXISTS parent_id;
 
     CREATE TABLE IF NOT EXISTS "tag_tag_rel" (
       "id" SERIAL PRIMARY KEY,
@@ -62,6 +63,7 @@ module.exports = {
     CREATE INDEX IF NOT EXISTS tag_tag_rel_parent_id ON "tag_tag_rel" ("parent_id");
     CREATE INDEX IF NOT EXISTS tag_tag_rel_tag_search_index ON "tag_tag_rel" ("tag_search_index");
     CREATE INDEX IF NOT EXISTS tag_tag_rel_tag_search_index_id ON "tag_tag_rel" ("tag_search_index_id");
+
   `,
   
   down: `
@@ -95,6 +97,7 @@ module.exports = {
     ALTER TABLE user_tag
     DROP COLUMN IF EXISTS direct_dependents,
     DROP COLUMN IF EXISTS completed_direct_dependents,
+    DROP COLUMN IF EXISTS parent_id,
     DROP COLUMN IF EXISTS type;
 
     ALTER TABLE TAG
