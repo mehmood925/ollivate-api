@@ -28,10 +28,59 @@ class TagService {
     );
   }
 
+  static async insertUserTag(params) {
+    const { title, type, userId, parentId } = params;
+    const tag = await TagDal.getTagByNameParentIdAndType({
+      title,
+      parentId,
+      type,
+    });
+    const userTag = await UserTagDal.getDataByUserAndTagId({
+      tagId: tag.id,
+      userId,
+    });
+    if (!userTag) {
+      const directChildren = await TagDal.getDirectChildren({ id: tag.id });
+      await UserTagDal.create({
+        user_id: userId,
+        tag_id: tag.id,
+        parent_id: tag.parent_id || null,
+        status: 'in-progress',
+        total_questions: tag.total_no_of_questions,
+        tag_type: tag.type,
+        user_answer_count: 0,
+        direct_dependents: directChildren,
+        completed_direct_dependents: 0,
+      });
+    }
+    return tag;
+  }
+
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
     const lesson = await TagDal.getByIndex('id', lessonId);
-    const tags = lesson.tag_search_index.split('-');
+
+    const level = await TagDal.getByIndex('id', lesson.parent_id);
+    const tags = level.tag_search_index.split('-');
+    const domain = await this.insertUserTag({
+      title: tags[0],
+      parentId: null,
+      type: 'domain',
+      userId,
+    });
+    const category = await this.insertUserTag({
+      title: tags[1],
+      parentId: domain.id,
+      type: 'category',
+      userId,
+    });
+    await this.insertUserTag({
+      title: tags[2],
+      parentId: category.id,
+      type: 'topic',
+      userId,
+    });
+
     const tagSearchIndex = `${tags[0]}-${tags[1]}-${tags[2]}`;
     let spacedRepititionLimit = 0;
     if (lesson.title !== 'Lesson 1') spacedRepititionLimit = 2;
@@ -54,22 +103,42 @@ class TagService {
           value: length * 20,
         },
       ]);
-      const userTag = await UserTagDal.getDataByUserAndTagId({
-        tagId: lessonId,
-        userId,
-      });
-      if (!userTag) {
-        await UserTagDal.create({
-          user_id: userId,
-          tag_id: lessonId,
-          parent_id: lesson.parent_id,
-          status: 'in-progress',
-          total_questions: length,
-          tag_type: 'lesson',
-          user_answer_count: 0,
-        });
-      }
     }
+    const userTagLesson = await UserTagDal.getDataByUserAndTagId({
+      tagId: lessonId,
+      userId,
+    });
+    if (!userTagLesson) {
+      await UserTagDal.create({
+        user_id: userId,
+        tag_id: lessonId,
+        parent_id: lesson.parent_id,
+        status: 'in-progress',
+        total_questions: length,
+        tag_type: 'lesson',
+        user_answer_count: 0,
+      });
+    }
+    const userTagLevel = await UserTagDal.getDataByUserAndTagId({
+      tagId: lesson.parent_id,
+      userId,
+    });
+    if (!userTagLevel) {
+      const level = await TagDal.getByIndex('id', lesson.parent_id);
+      const directChildren = await TagDal.getDirectChildren({ id: level.id });
+      await UserTagDal.create({
+        user_id: userId,
+        tag_id: lesson.parent_id,
+        parent_id: level.parent_id,
+        status: 'in-progress',
+        total_questions: length,
+        tag_type: 'level',
+        user_answer_count: 0,
+        direct_dependents: directChildren,
+        completed_direct_dependents: 0,
+      });
+    }
+
     const result = [...newQuestions, ...spacedRepititionQuestions];
     const questions = {};
 
@@ -1103,119 +1172,129 @@ class TagService {
         const domainProgress = userTagsData.find(
           (item) => item.tag_id === domain.id,
         );
-        if (domainProgress && domainProgress.user_answer_count > 0) {
-          domain.progress = parseFloat(
-            (
-              (domainProgress.user_answer_count /
-                domain.total_no_of_questions) *
-              100
-            ).toFixed(2),
-          );
-          if (domain.progress === 100) domain.status = 'completed';
-          else domain.status = 'inProgress';
-        } else {
-          domain.status = 'start';
-          domain.progress = 0;
-        }
         domain.categories = await TagDal.getTagByParentId(domain.id);
         await Promise.all(
           domain.categories.map(async (category) => {
             const categoryProgress = userTagsData.find(
               (item) => item.tag_id === category.id,
             );
-            if (categoryProgress && categoryProgress.user_answer_count > 0) {
-              category.progress = parseFloat(
-                (
-                  (categoryProgress.user_answer_count /
-                    category.total_no_of_questions) *
-                  100
-                ).toFixed(2),
-              );
-              if (category.progress === 100) category.status = 'completed';
-              else category.status = 'inProgress';
-            } else {
-              category.status = 'start';
-              category.progress = 0;
-            }
             category.topics = await TagDal.getTagByParentId(category.id);
             await Promise.all(
               category.topics.map(async (topic) => {
                 const topicProgress = userTagsData.find(
                   (item) => item.tag_id === topic.id,
                 );
-                if (topicProgress && topicProgress.user_answer_count > 0) {
-                  topic.progress = parseFloat(
-                    (
-                      (topicProgress.user_answer_count /
-                        topic.total_no_of_questions) *
-                      100
-                    ).toFixed(2),
-                  );
-                  if (topic.progress === 100) topic.status = 'completed';
-                  else topic.status = 'inProgress';
-                } else {
-                  topic.status = 'start';
-                  topic.progress = 0;
-                }
                 topic.levels = await TagDal.getTagByParentId(topic.id);
                 await Promise.all(
                   topic.levels.map(async (level) => {
                     const levelProgress = userTagsData.find(
                       (item) => item.tag_id === level.id,
                     );
-                    if (levelProgress && levelProgress.user_answer_count > 0) {
-                      level.progress = parseFloat(
-                        (
-                          (levelProgress.user_answer_count /
-                            level.total_no_of_questions) *
-                          100
-                        ).toFixed(2),
-                      );
-                      if (level.progress === 100) level.status = 'completed';
-                      else level.status = 'inProgress';
-                    } else {
-                      level.status = 'start';
-                      level.progress = 0;
-                    }
                     level.lessons = await TagDal.getTagByParentId(level.id);
                     await Promise.all(
                       level.lessons.map(async (lesson) => {
                         const lessonProgress = userTagsData.find(
                           (item) => item.tag_id === lesson.id,
                         );
-                        if (
-                          lessonProgress &&
-                          lessonProgress.user_answer_count > 0
-                        ) {
-                          lesson.progress = parseFloat(
-                            (
-                              (lessonProgress.user_answer_count /
-                                lesson.total_no_of_questions) *
-                              100
-                            ).toFixed(2),
-                          );
-                          if (lesson.progress === 100)
-                            lesson.status = 'completed';
-                          else lesson.status = 'inProgress';
+                        if (lessonProgress) {
+                          if (lessonProgress.status === CONSTANTS.COMPLETED) {
+                            lesson.progress = 100;
+                            lesson.status = CONSTANTS.COMPLETED;
+                          } else {
+                            lesson.status = 'inProgress';
+                            lesson.progress = 0;
+                          }
                         } else {
                           lesson.status = 'start';
                           lesson.progress = 0;
                         }
                       }),
                     );
+                    if (levelProgress) {
+                      if (levelProgress.status === CONSTANTS.COMPLETED) {
+                        level.progress = 100;
+                      } else {
+                        level.status = 'inProgress';
+                        level.progress =
+                          (levelProgress.completed_direct_dependents /
+                            levelProgress.direct_dependents) *
+                          100;
+                      }
+                    } else {
+                      level.status = 'start';
+                      level.progress = 0;
+                    }
                     level.lessons.sort((a, b) => a.id - b.id);
                   }),
                 );
+                if (topicProgress) {
+                  if (topicProgress.status === CONSTANTS.COMPLETED) {
+                    topic.status = CONSTANTS.COMPLETED;
+                    topic.progress = 100;
+                  } else {
+                    const achievedTopicProgress = topic.levels.reduce(
+                      (sum, obj) => sum + obj.progress,
+                      0,
+                    );
+                    const totalTopicProgress = topic.levels.length * 100;
+                    topic.progress =
+                      (achievedTopicProgress / totalTopicProgress) * 100;
+                    topic.status = 'inProgress';
+                  }
+                } else {
+                  topic.status = 'start';
+                  topic.progress = 0;
+                }
                 topic.levels.sort((a, b) => a.id - b.id);
               }),
             );
+            if (categoryProgress) {
+              if (category.title === 'Anatomy and Physiology')
+                if (categoryProgress.status === CONSTANTS.COMPLETED) {
+                  category.progress = 100;
+                  category.status = CONSTANTS.COMPLETED;
+                } else {
+                  const achievedCategoryProgress = category.topics.reduce(
+                    (sum, obj) => sum + obj.progress,
+                    0,
+                  );
+                  const totalCategoryProgress = category.topics.length * 100;
+                  category.progress =
+                    (achievedCategoryProgress / totalCategoryProgress) * 100;
+                  category.status = 'inProgress';
+                }
+            } else {
+              category.status = 'start';
+              category.progress = 0;
+            }
+
             category.topics.sort((a, b) => a.id - b.id);
           }),
         );
+        if (domainProgress) {
+          if (domain.title === 'Basic Sciences')
+            if (domainProgress.status === CONSTANTS.COMPLETED) {
+              domain.progress = 100;
+              domain.status = CONSTANTS.COMPLETED;
+            } else {
+              const achievedDomainProgress = domain.categories.reduce(
+                (sum, obj) => sum + obj.progress,
+                0,
+              );
+              const totalDomainProgress = domain.categories.length * 100;
+              domain.progress =
+                (achievedDomainProgress / totalDomainProgress) * 100;
+              domain.status = 'inProgress';
+            }
+        } else {
+          domain.status = 'start';
+          domain.progress = 0;
+        }
+
         domain.categories.sort((a, b) => a.id - b.id);
       }),
     );
-    // domains.sort((a, b) => a.id - b.id);
+    domains.sort((a, b) => a.id - b.id);
     return domains;
   }
 }

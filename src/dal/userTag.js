@@ -2,6 +2,7 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
+const { CONSTANTS } = require('../constant/constant');
 
 class UserTagDal {
   static async create(params) {
@@ -286,15 +287,30 @@ class UserTagDal {
   static async getUserTagsByUserId(userId) {
     const query = `
     SELECT 
-      id, user_id, tag_id, parent_id, tag_type, user_answer_count
+      id, user_id, tag_id, parent_id, tag_type, user_answer_count, direct_dependents, completed_direct_dependents, status
     FROM 
       user_tag
     WHERE 
       user_id = ${userId};
   `;
-
     const result = await pool.query(query);
     return result.rows;
+  }
+
+  static async checkChildrenRowsWithCompletedStatus(params) {
+    const { id } = params;
+    const query = `SELECT count(*) AS count FROM user_tag WHERE parent_id = $1 AND status = $2`;
+    const result = await pool.query(query, [id, CONSTANTS.COMPLETED]);
+    const dependents = result.rows[0].count;
+    return dependents * 1;
+  }
+
+  static async checkChildrenRows(params) {
+    const { id } = params;
+    const query = `SELECT count(*) AS count FROM user_tag WHERE parent_id = $1`;
+    const result = await pool.query(query, [id]);
+    const dependents = result.rows[0].count;
+    return dependents * 1;
   }
 }
 
