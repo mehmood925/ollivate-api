@@ -508,20 +508,21 @@ class TagDal {
     return { paginatedQuery, countQuery };
   }
 
-  static async getQuestionById(value) {
+
+  static async getQuestionById(qId, topicId) {
     const query = `
     SELECT 
-        q.id AS question_id,
-        q.title AS question_title,
-        q.parent_id AS lesson_id,
-        q.format,
-        q.status,
-        q.icon,
-        qm.question_type,
-        qm.hint,
-        qm.rational,
-        qm.question_version,
-        qm.question_code,
+        t.id AS question_id,
+        t.title AS question_title,
+        ttr.parent_id AS lesson_id,
+        t.format,
+        t.status,
+        t.icon,
+        t.type,
+        t.hint,
+        t.rationale as rational,
+        t.version,
+        t.code,
         topic.id AS topic_id,
         topic.title AS topic_name,
         category.id AS category_id,
@@ -529,20 +530,24 @@ class TagDal {
         domain.id AS domain_id,
         domain.title AS domain_name
     FROM 
-        tag q
-    LEFT JOIN 
-        question_metadata qm ON q.id = qm.question_id
-    LEFT JOIN 
-        tag topic ON q.question_topic_id = topic.id
-    LEFT JOIN 
-        tag category ON topic.parent_id = category.id
-    LEFT JOIN 
-        tag domain ON category.parent_id = domain.id
+      tag t
+    INNER JOIN 
+      tag_tag_rel ttr on (t.id = ttr.tag_id)
+    INNER JOIN 
+      tag topic ON topic.id = $2
+    INNER JOIN 
+      tag_tag_rel topic_ttr on (topic.id = topic_ttr.tag_id)
+    INNER JOIN 
+        tag category ON topic_ttr.parent_id = category.id
+    INNER JOIN 
+      tag_tag_rel category_ttr on (category.id = category_ttr.tag_id)
+    INNER JOIN 
+        tag domain ON category_ttr.parent_id = domain.id
     WHERE 
-        q.id = $1 AND q.type = 'question';
+        t.id = $1 AND t.type = 'question';
   `;
 
-    const result = await pool.query(query, [value]);
+    const result = await pool.query(query, [qId, topicId]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
