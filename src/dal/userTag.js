@@ -158,34 +158,35 @@ class UserTagDal {
   static async updateAnswerCount(count, tagId, userId) {
     const query = `
     WITH RECURSIVE hierarchy AS (
+      -- Base case
       SELECT 
-        ut.id, 
-        ut.tag_id, 
-        ut.parent_id, 
-        ut.tag_type 
-      FROM 
-        user_tag ut 
+          ut.id, 
+          ut.tag_id, 
+          ut.tag_type,
+          ttr.parent_id 
+      FROM "user_tag" ut 
+      INNER JOIN "tag_tag_rel" ttr ON ut.tag_id = ttr.tag_id 
       WHERE 
-        ut.tag_id = $2 
-        AND ut.user_id = $3
+          ut.tag_id = $2 
+          AND ut.user_id = $3 
+  
       UNION ALL
+  
+      -- Recursive case
       SELECT 
-        ut.id, 
-        ut.tag_id, 
-        ut.parent_id, 
-        ut.tag_type 
-      FROM 
-        user_tag ut 
-      INNER JOIN 
-        hierarchy h 
-      ON 
-        ut.tag_id = h.parent_id
-    )
-    UPDATE user_tag ut
-    SET user_answer_count = user_answer_count + $1
-    FROM hierarchy h
-    WHERE ut.id = h.id
-    RETURNING ut.*;
+          ut.id, 
+          ut.tag_id, 
+          ut.tag_type,
+          ttr.parent_id
+      FROM "user_tag" ut 
+      INNER JOIN "tag_tag_rel" ttr ON ut.tag_id = ttr.tag_id 
+      INNER JOIN hierarchy h ON h.parent_id = ut.tag_id
+  )
+  UPDATE "user_tag" ut
+  SET user_answer_count = user_answer_count + $1
+  FROM hierarchy h
+  WHERE ut.id = h.id
+  RETURNING ut.*;
   `;
 
     const values = [count, tagId, userId];

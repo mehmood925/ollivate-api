@@ -100,7 +100,6 @@ module.exports = {
       "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
       "question_type" VARCHAR(25) NOT NULL,
       "option_id" INTEGER NOT NULL REFERENCES "question_option"(id),
-      "parent_id" INTEGER NOT NULL REFERENCES "tag"(id),
       "user_id" INTEGER NOT NULL REFERENCES "user"(id),
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL

@@ -39,16 +39,17 @@ module.exports = {
     ALTER TABLE question_option
     ADD COLUMN IF NOT EXISTS option_status option_status_enum;
 
-    ALTER TABLE user_questions_backlog 
-    ADD COLUMN IF NOT EXISTS question_code VARCHAR(255);
-
-    ALTER TABLE user_question_timeline 
-    ADD COLUMN IF NOT EXISTS question_code VARCHAR(255);
 
     ALTER TABLE user_tag
     ADD COLUMN IF NOT EXISTS direct_dependents INTEGER default 0,
     ADD COLUMN IF NOT EXISTS completed_direct_dependents INTEGER default 0,
     DROP COLUMN IF EXISTS parent_id;
+
+    ALTER TABLE "user_response" DROP COLUMN if exists parent_id;
+    ALTER TABLE "user_question_timeline" DROP COLUMN if exists parent_id;
+    ALTER TABLE "user_questions_backlog" DROP COLUMN if exists tag_search_index;
+    ALTER TABLE "user_questions_backlog" DROP COLUMN if exists question_code;
+
 
     CREATE TABLE IF NOT EXISTS "tag_tag_rel" (
       "id" SERIAL PRIMARY KEY,

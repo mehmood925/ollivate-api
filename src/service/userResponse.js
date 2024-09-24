@@ -18,41 +18,33 @@ class UserResponseService {
   static async saveUserResponse(params, user) {
     try {
       const userId = user.id;
-      await Promise.all(
-        params.map(async (question) => {
-          const _question = await TagDal.getByIndex('id', question.questionId);
-          question.tag_search_index = _question.tag_search_index;
-          return true;
-        }),
-      );
       const xpAchieved = await UserResponseService.processQuestions(
         params,
         userId,
       );
       const newStreakCounter =
         await UserResponseService.calculateStreakCounter(user);
-
-      await UserDal.updateById(user.id, [
-        {
-          column: 'xp_achieved',
-          value: user.xp_achieved + xpAchieved,
-        },
-      ]);
-      await UserTagDal.updateTagStatus(
-        params[0].parentId,
-        userId,
-        'lesson',
-        CONSTANTS.COMPLETED,
-      );
-
-      const answerCount = UserResponseService.calculateAnswerCount(params);
-      if (answerCount > 0) {
-        await UserTagDal.updateAnswerCount(
-          answerCount,
+        await UserDal.updateById(user.id, [
+          {
+            column: 'xp_achieved',
+            value: user.xp_achieved + xpAchieved,
+          },
+        ]);
+        await UserTagDal.updateTagStatus(
           params[0].parentId,
           userId,
+          'lesson',
+          CONSTANTS.COMPLETED,
         );
-      }
+
+        const answerCount = UserResponseService.calculateAnswerCount(params);
+        if (answerCount > 0) {
+          await UserTagDal.updateAnswerCount(
+            answerCount,
+            params[0].parentId,
+            userId,
+          );
+        }
       if (params[0].isLevelCompleted) {
         await UserTagDal.updateTagStatus(
           params[0].levelId,
@@ -61,8 +53,12 @@ class UserResponseService {
           CONSTANTS.COMPLETED,
         );
       }
-      return { streak: newStreakCounter, xpAchieved };
+      return { 
+        streak: newStreakCounter,
+         xpAchieved 
+        };
     } catch (error) {
+      console.log(error)
       throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
     }
   }
@@ -83,16 +79,8 @@ class UserResponseService {
             question_id: question.questionId,
             question_type: question.questionType,
             option_id: id,
-            parent_id: question.parentId,
             user_id: userId,
           }),
-        );
-        promises.push(
-          await OptionResponseSummaryDal.updateCounter(
-            question.questionId,
-            question.questionType,
-            id,
-          ),
         );
         promises.push(
           await QuestionOptionDal.updateOptionSelectionCounter(
@@ -124,11 +112,10 @@ class UserResponseService {
       await UserQuestionTimelineDal.create({
         question_id: question.questionId,
         user_id: userId,
-        parent_id: question.parentId,
+        //parent_id: question.parentId,
         total_time_spent: question.timeSpent,
         status: counts.questionStatus,
       });
-
       let responseStatus;
       let hintCount = 0;
       if (question.hintChecked) {
@@ -161,6 +148,7 @@ class UserResponseService {
             existingBacklogEntry.last_state,
             responseStatus,
           ));
+
         await UserResponseService.handleExistingBacklogEntry(
           existingBacklogEntry,
           responseStatus,
@@ -170,24 +158,27 @@ class UserResponseService {
           nextScheduleTimeEpoc,
           lastState,
         );
+
       } else {
-        ({ state, nextScheduleTimeEpoc, responseStatus } =
-          UserResponseService.handleStateForNewBacklogEntry(
-            counts,
-            state,
-            nextScheduleTimeEpoc,
-            responseStatus,
-          ));
-        await UserResponseService.handleNewBacklogEntry(
-          question,
-          userId,
-          responseStatus,
+        const {state: newState,
+          nextScheduleTimeEpoc: newNextScheduleTimeEpoc,
+          responseStatus: newResponseStatus} = UserResponseService.handleStateForNewBacklogEntry(
           counts,
           state,
           nextScheduleTimeEpoc,
+          responseStatus
         );
+        await UserResponseService.handleNewBacklogEntry(
+          question,
+          userId,
+          newResponseStatus,
+          counts,
+          newState,
+          newNextScheduleTimeEpoc,
+        );
+
       }
-      await QuestionResponseSummaryDal.updateStats(
+      await TagDal.updateStats(
         question.questionId,
         question.questionType,
         counts.wrongCount,
@@ -195,7 +186,7 @@ class UserResponseService {
         counts.wrongCount + counts.rightCount,
         question.reportCount,
         question.timeSpent,
-        hintCount,
+        hintCount
       );
     };
 
@@ -270,6 +261,7 @@ class UserResponseService {
       // if not correct in first attempt, ask after 1 day, state will be new
       nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(1);
     }
+    
     return { state, nextScheduleTimeEpoc, responseStatus };
   }
 
@@ -342,7 +334,7 @@ class UserResponseService {
     await UserQuestionBacklogDal.create({
       question_id: question.questionId,
       question_type: question.questionType,
-      tag_search_index: question.tag_search_index,
+      //tag_search_index: question.tag_search_index,
       user_id: userId,
       response_status: responseStatus,
       view_count: 1,
@@ -366,7 +358,7 @@ class UserResponseService {
     lastState,
   ) {
     await UserQuestionBacklogDal.updateById(existingBacklogEntry.id, [
-      { column: 'tag_search_index', value: question.tag_search_index },
+      //{ column: 'tag_search_index', value: question.tag_search_index },
       { column: 'response_status', value: responseStatus },
       {
         column: 'view_count',

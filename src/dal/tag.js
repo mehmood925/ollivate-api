@@ -1018,6 +1018,39 @@ class TagDal {
       client.release();
     }
   }
+  static async updateStats(
+    questionId,
+    questionType,
+    wrongCount,
+    rightCount,
+    totalAttempts,
+    reportCount,
+    totalTimeSpent,
+    hintCount,
+    ) {
+      const query = `UPDATE tag SET
+      incorrect_attempts = incorrect_attempts + $3, 
+      correct_attempts = correct_attempts + $4, 
+      total_attempts = total_attempts + $5, 
+      report_count = report_count + $6, 
+      time_spent = time_spent + $7, 
+      hint_count = hint_count + $8 
+      WHERE id = $1 
+      AND format = $2
+    `;
+    const result = await pool.query(query, [
+      questionId,
+      questionType,
+      wrongCount,
+      rightCount,
+      totalAttempts,
+      reportCount,
+      totalTimeSpent,
+      hintCount
+    ]);
+    return result.rows[0];
+  }
+
 }
 
 module.exports = { TagDal };
