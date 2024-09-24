@@ -264,6 +264,20 @@ class TagDal {
     return response.rows[0];
   }
 
+  static async createTagTagRel(params) {
+    const keys = Object.keys(params).map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "tag_tag_rel" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
+    const response = await pool.query(query, values);
+    return response.rows[0];
+  }
+
   static consoleTagQueryFilteration(params) {
     const { type } = params;
     const { name, status, createdBy } = params.filters;
@@ -528,15 +542,17 @@ class TagDal {
   static async getLastLevelByTopicId(topicId) {
     const query = ` 
       SELECT 
-        id AS id,
-        title AS title
+        t.id AS id,
+        t.title AS title 
       FROM 
-        tag
+        tag t 
+      INNER JOIN tag_tag_rel ttr 
+      on (t.id = ttr.tag_id)
       WHERE 
-        type = 'level' AND
-        parent_id = $1
+        t.type = 'level' AND
+        ttr.parent_id = $1
       ORDER BY 
-        title DESC
+        t.title DESC
       LIMIT 1;
     `;
 
@@ -547,13 +563,15 @@ class TagDal {
 
   static async getLessonByLevelId(levelId) {
     const query = ` 
-    SELECT * FROM tag
+    SELECT * FROM tag t 
+    inner join tag_tag_rel ttr 
+    on (t.id = ttr.tag_id)
     WHERE 
-      type = 'lesson' AND
-      parent_id = $1 AND
-      lesson_version = 'new'
+      t.type = 'lesson' AND
+      ttr.parent_id = $1 AND
+      t.version = 'new'
     ORDER BY 
-        title DESC`;
+        t.title DESC`;
     const result = await pool.query(query, [levelId]);
     if (result.rows.length === 0) return [];
     return result.rows;
@@ -564,21 +582,26 @@ class TagDal {
     WITH RECURSIVE hierarchy AS (
       SELECT 
         t.id, 
-        t.parent_id
+        ttr.parent_id
       FROM 
-        tag t
+        tag t 
+        inner join tag_tag_rel ttr on (t.id = ttr.tag_id)
       WHERE 
         t.id = $1
       UNION ALL
+
       SELECT 
         t.id, 
-        t.parent_id
+        ttr.parent_id
       FROM 
         tag t
+      inner join tag_tag_rel ttr on (t.id = ttr.tag_id)
+
       INNER JOIN 
         hierarchy h 
       ON 
         t.id = h.parent_id
+      
     )
     UPDATE tag t
     SET total_no_of_questions = total_no_of_questions + 1
@@ -594,7 +617,7 @@ class TagDal {
   static async updateLessonXP(tagId) {
     const query = `
     UPDATE tag
-    SET lesson_xp = lesson_xp + 20
+    SET linked_xp = linked_xp + 20
     WHERE id = $1 AND type = 'lesson';
     `;
     const result = await pool.query(query, [tagId]);
@@ -844,8 +867,8 @@ class TagDal {
   static async insertTagTagRel(params) {
     const { tagId, parentId, tagSearchIndex, tagSearchIndexId, type } = params;
     const res = await params.client.query(
-      `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, tag_search_index_id, type) 
-         VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
+         VALUES ($1, $2, $3, $4) RETURNING id`,
       [tagId, parentId, tagSearchIndex, tagSearchIndexId, type],
     );
     return res.rows[0].id;
@@ -1018,8 +1041,8 @@ class TagDal {
       const tagResponse = await client.query(tagQuery, tagValues);
       const tag = tagResponse.rows[0];
 
-      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, tag_search_index_id, type) 
-         VALUES ($1, $2, $3, $4, $5) RETURNING id`;
+      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
+         VALUES ($1, $2, $3, $4) RETURNING id`;
 
       const tagTagRelValues = [tag.id, null, params.title, tag.id, params.type];
       await client.query(tagTagRelQuery, tagTagRelValues);

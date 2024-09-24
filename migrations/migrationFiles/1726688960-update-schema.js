@@ -56,14 +56,12 @@ module.exports = {
       "tag_id" INTEGER NOT NULL REFERENCES "tag"(id),
       "parent_id" INTEGER REFERENCES "tag"(id),
       "tag_search_index" VARCHAR(255),
-      "tag_search_index_id" VARCHAR(255),
       "type" VARCHAR(255)
     );
     
     CREATE INDEX IF NOT EXISTS tag_tag_rel_tag_id ON "tag_tag_rel" ("tag_id");
     CREATE INDEX IF NOT EXISTS tag_tag_rel_parent_id ON "tag_tag_rel" ("parent_id");
     CREATE INDEX IF NOT EXISTS tag_tag_rel_tag_search_index ON "tag_tag_rel" ("tag_search_index");
-    CREATE INDEX IF NOT EXISTS tag_tag_rel_tag_search_index_id ON "tag_tag_rel" ("tag_search_index_id");
 
   `,
   

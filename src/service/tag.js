@@ -614,12 +614,7 @@ class TagService {
     const lastLevel = await TagDal.getLastLevelByTopicId(params.topicId);
     const lessonId = await TagService.finalizeLevelAndLesson(lastLevel, params);
     const question = await TagService.handleTag(params, lessonId, loggedUser);
-    TagService.handleQuestionMetaData(question, params);
-    const optionsData = await TagService.handleAllOptions(params, question);
-
-    TagService.handleQuestionResponseSummary(question);
-
-    await TagService.handleOptionResponseSummary(optionsData, question);
+    await TagService.handleAllOptions(params, question);
     await TagDal.updateQuestionCount(lessonId);
     TagDal.updateLessonXP(lessonId);
     return question;
@@ -696,19 +691,30 @@ class TagService {
   }
 
   static async handleTag(params, lessonId, loggedUser) {
-    return TagDal.create({
+    const tag = await TagDal.create({
       title: params.title,
-      tag_search_index: params.title,
+      // tag_search_index: params.title,
       type: CONSTANTS.QUESTION,
-      parent_id: lessonId,
+      // parent_id: lessonId,
       format: params.format,
       status: CONSTANTS.ACTIVE,
       icon: params?.url,
-      question_version: CONSTANTS.NEW,
+      version: CONSTANTS.NEW,
       created_by: loggedUser.id,
-      question_topic_id: params.topicId,
+      // question_topic_id: params.topicId,
       total_no_of_questions: 0,
+      linked_xp: 20,
+      images_url: params.url || null,
+      hint: params.hint,
+      rationale: params.rational
     });
+    await TagDal.createTagTagRel({
+      tag_id: tag.id,
+      parent_id: lessonId,
+      tag_search_index: params.title,
+      type: CONSTANTS.QUESTION
+    })
+    return tag
   }
 
   static async handleOptionResponseSummary(optionsData, question) {
@@ -724,20 +730,9 @@ class TagService {
   }
 
   static async handleAllOptions(params, question) {
-    const correctOptions = Array.isArray(params.correctOptions)
-      ? params.correctOptions
-      : [];
-    const otherOptions = Array.isArray(params.otherOptions)
-      ? params.otherOptions
-      : [];
-    const options = [...correctOptions, ...otherOptions];
     const optionsData = await TagService.handleOptionsInsertion(
-      options,
-      question,
-    );
-    await TagService.handleCorrectOptionsInsertion(
-      params,
-      optionsData,
+      params.correctOptions,
+      params.otherOptions,
       question,
     );
     return optionsData;
@@ -760,15 +755,30 @@ class TagService {
     await Promise.all(answerInsertPromises);
   }
 
-  static async handleOptionsInsertion(options, question) {
-    const optionInsertPromises = options.map((option) =>
+  static async handleOptionsInsertion(correctOptions, incorrectOptions, question) {
+    const correctOptionInsertPromises = correctOptions.map((option) =>
       QuestionOptionDal.create({
         question_id: question.id,
         question_type: question.format,
         option,
         option_selected_count: 0,
+        option_status: CONSTANTS?.CORRECT
       }),
     );
+    const incorrectOptionInsertPromises = incorrectOptions.map((option) =>
+      QuestionOptionDal.create({
+        question_id: question.id,
+        question_type: question.format,
+        option,
+        option_selected_count: 0,
+        option_status: CONSTANTS?.INCORRECT
+      }),
+    );
+    // Combine both correct and incorrect promises
+    const optionInsertPromises = [
+      ...correctOptionInsertPromises,
+      ...incorrectOptionInsertPromises,
+];
     const optionsData = await Promise.all(optionInsertPromises);
     return optionsData;
   }
@@ -779,21 +789,26 @@ class TagService {
   }
 
   static async createLesson(lessonTitle, levelId) {
-    return TagDal.create({
+    const lessonTag = await TagDal.create({
       title: lessonTitle,
-      tag_search_index: lessonTitle,
+      //tag_search_index: lessonTitle,
       type: CONSTANTS.LESSON,
-      parent_id: levelId,
+      // parent_id: levelId,
       status: CONSTANTS.ACTIVE,
       total_no_of_questions: 0,
       icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: CONSTANTS.NEW,
-      lesson_xp: 0,
-      format: null,
-      question_topic_id: null,
+      version: CONSTANTS.NEW,
+      code: null,
+      linked_xp: 0,
+      format: null
     });
+    await TagDal.createTagTagRel({
+      tag_id: lessonTag.id,
+      parent_id: levelId,
+      tag_search_index: lessonTitle,
+      type: 'lesson'
+    })
+    return lessonTag
   }
 
   static async createNextLevelAndLesson(levelTitle, params) {
@@ -803,39 +818,48 @@ class TagService {
   }
 
   static async createLevel(levelTitle, params) {
-    return TagDal.create({
+    const levelTag = await TagDal.create({
       title: levelTitle,
-      tag_search_index: levelTitle,
+      // tag_search_index: levelTitle,
       type: CONSTANTS.LEVEL,
-      parent_id: params.topicId,
+      // parent_id: params.topicId,
       status: CONSTANTS.ACTIVE,
       total_no_of_questions: 0,
       icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: null,
-      lesson_xp: null,
-      format: null,
-      question_topic_id: null,
+      version: null,
+      code: null,
+      linked_xp: null,
+      format: null
     });
+    await TagDal.createTagTagRel({
+      tag_id: levelTag.id,
+      parent_id: params.topicId,
+      tag_search_index: levelTitle,
+      type: 'level'
+    })
+    return levelTag
   }
 
   static async createRevisedLesson(levelId) {
-    await TagDal.create({
+    const lessonTag = await TagDal.create({
       title: CONSTANTS.REVISED_LESSON,
-      tag_search_index: CONSTANTS.REVISED_LESSON,
+      //tag_search_index: CONSTANTS.REVISED_LESSON,
       type: CONSTANTS.LESSON,
-      parent_id: levelId,
+      //parent_id: levelId,
       status: CONSTANTS.ACTIVE,
       total_no_of_questions: 0,
       icon: null,
-      question_version: null,
       question_code: null,
-      lesson_version: CONSTANTS.REVISED,
-      lesson_xp: 0,
-      format: null,
-      question_topic_id: null,
+      version: CONSTANTS.REVISED,
+      linked_xp: 0,
+      format: null
     });
+    await TagDal.createTagTagRel({
+      tag_id: lessonTag.id,
+      parent_id: levelId,
+      tag_search_index: CONSTANTS.REVISED_LESSON,
+      type: 'lesson'
+    })
   }
 
   static async createFirstLevelAndLesson(params) {
