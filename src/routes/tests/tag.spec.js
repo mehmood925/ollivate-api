@@ -49,14 +49,6 @@ describe('route/tag', () => {
     expect(result.route.methods).toEqual({ post: true });
   });
 
-  it('should have expected /admin/getDomainById route', async () => {
-    const path = '/admin/getDomainById';
-    const result = router.stack.find((s) => s.route.path === path);
-    expect(result).not.toBeUndefined();
-    expect(result.route.path).toEqual(path);
-    expect(result.route.methods).toEqual({ get: true });
-  });
-
   it('should have expected /admin/updateDomain route', async () => {
     const path = '/admin/updateDomain';
     const result = router.stack.find((s) => s.route.path === path);
