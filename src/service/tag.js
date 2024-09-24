@@ -930,21 +930,13 @@ class TagService {
   static async updateQuestion(params, loggedUser) {
     await TagService.validateQuestionExistance(params);
     const tagUpdates = [];
-    const metaDataUpdates = [];
-    TagService.updateQuestionTagAndMetaData(
+    TagService.updateQuestionTag(
       params,
       loggedUser,
-      tagUpdates,
-      metaDataUpdates,
+      tagUpdates
     );
     if (tagUpdates.length > 0) {
       await TagDal.updateById(params.questionId, tagUpdates);
-    }
-    if (metaDataUpdates.length > 0) {
-      await QuestionMetaDataDal.updateByQuestionId(
-        params.questionId,
-        metaDataUpdates,
-      );
     }
     await TagService.updateOtherOptions(params);
 
@@ -965,11 +957,7 @@ class TagService {
       params.deletedCorrectOptions !== null
     ) {
       const deletedCorrectOptions = params.deletedCorrectOptions.map((id) =>
-        Promise.all([
-          QuestionAnswerDal.deleteByIndex('option_id', id),
-          OptionResponseSummaryDal.deleteByIndex('option_id', id),
-          QuestionOptionDal.deleteById(id),
-        ]),
+        QuestionOptionDal.deleteById(id)
       );
       await Promise.all(deletedCorrectOptions);
     }
@@ -981,10 +969,7 @@ class TagService {
       params.deletedOtherOptions !== null
     ) {
       const deletedOtherOptions = params.deletedOtherOptions.map((id) =>
-        Promise.all([
-          OptionResponseSummaryDal.deleteByIndex('option_id', id),
-          QuestionOptionDal.deleteById(id),
-        ]),
+        QuestionOptionDal.deleteById(id)
       );
       await Promise.all(deletedOtherOptions);
     }
@@ -1003,36 +988,32 @@ class TagService {
       const lessonId = await TagService.finalizeLevelAndLesson(lastLevel, {
         topicId: params.updatedTopicId,
       });
-      await TagDal.updateById(params.questionId, [
+
+      await TagDal.updateTagTagRelByTagId(params.questionId, [
         {
-          column: 'parent_id',
-          value: lessonId,
+              column: 'parent_id',
+              value: lessonId,
         },
-        {
-          column: 'question_topic_id',
-          value: params.updatedTopicId,
-        },
-      ]);
+      ])
       TagDal.updateQuestionCount(lessonId);
       TagDal.updateLessonXP(lessonId);
     }
   }
 
-  static updateQuestionTagAndMetaData(
+  static updateQuestionTag(
     params,
     loggedUser,
-    tagUpdates,
-    metaDataUpdates,
+    tagUpdates
   ) {
     if (params.hint !== undefined && params.hint !== null) {
-      metaDataUpdates.push({
+      tagUpdates.push({
         column: 'hint',
         value: params.hint,
       });
     }
     if (params.rational !== undefined && params.rational !== null) {
-      metaDataUpdates.push({
-        column: 'rational',
+      tagUpdates.push({
+        column: 'rationale',
         value: params.rational,
       });
     }
@@ -1041,26 +1022,19 @@ class TagService {
         column: 'title',
         value: params.title,
       });
-      metaDataUpdates.push({
-        column: 'statement',
-        value: params.title,
-      });
     }
     if (params.status !== undefined && params.status !== null) {
       tagUpdates.push({
         column: 'status',
         value: params.status,
       });
-      metaDataUpdates.push({
-        column: 'status',
-        value: params.status,
-      });
     }
+
     tagUpdates.push({
       column: 'updated_by',
       value: loggedUser.id,
     });
-    return { tagUpdates, metaDataUpdates };
+    return { tagUpdates};
   }
 
   static async updateCorrectOptions(params) {
@@ -1072,27 +1046,19 @@ class TagService {
                 column: 'option',
                 value: option.title,
               },
+              {
+                column: 'option_status',
+                value: CONSTANTS.CORRECT
+              },
             ])
           : QuestionOptionDal.create({
               question_id: params.questionId,
               option: option.title,
               question_type: params.format,
               option_selected_count: 0,
-            }).then((createdOption) => {
-              Promise.all([
-                OptionResponseSummaryDal.create({
-                  question_id: params.questionId,
-                  option_selected_count: 0,
-                  question_type: params.format,
-                  option_id: createdOption.id,
-                }),
-                QuestionAnswerDal.create({
-                  question_id: params.questionId,
-                  question_type: params.format,
-                  option_id: createdOption.id,
-                }),
-              ]);
-            }),
+              option_status: CONSTANTS.CORRECT,
+              option_selected_count: 0
+            })
       );
       await Promise.all(correctOptionsPromises);
     }
@@ -1104,20 +1070,15 @@ class TagService {
         option.id !== null && option.id !== undefined
           ? QuestionOptionDal.updateById(option.id, [
               { column: 'option', value: option.title },
+              { column: 'option_status', value: CONSTANTS.INCORRECT },
             ])
           : QuestionOptionDal.create({
               question_id: params.questionId,
               option: option.title,
               question_type: params.format,
               option_selected_count: 0,
-            }).then((createdOption) =>
-              OptionResponseSummaryDal.create({
-                question_id: params.questionId,
-                option_selected_count: 0,
-                question_type: params.format,
-                option_id: createdOption.id,
-              }),
-            ),
+              option_status: CONSTANTS.INCORRECT
+            })
       );
 
       await Promise.all(otherOptionsPromises);

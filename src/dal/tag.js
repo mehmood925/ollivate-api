@@ -204,6 +204,21 @@ class TagDal {
     return result;
   }
 
+  static async updateTagTagRelByTagId(tagId, array) {
+    let columns = '';
+    array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value},`;
+      else columns += `"${element.column}" = '${element.value}',`;
+    });
+    columns += `"updated_at" = '${DateTime.now().toFormat(
+      'yyyy-MM-dd HH:mm:ss.SSS',
+    )}'`;
+    const query = `UPDATE "tag_tag_rel" SET ${columns} WHERE tag_id = ${tagId}`;
+    const result = await pool.query(query);
+    return result;
+  }
+
   static async getTopicHierarchyAndCompletionDetails(topicId, userId) {
     const query = `
       SELECT 
@@ -649,17 +664,23 @@ class TagDal {
     WITH RECURSIVE hierarchy AS (
       SELECT 
         t.id, 
-        t.parent_id
+        ttr.parent_id
       FROM 
         tag t
+      INNER JOIN tag_tag_rel ttr 
+        ON (t.id = ttr.tag_id)
       WHERE 
         t.id = $1
+
       UNION ALL
+
       SELECT 
         t.id, 
-        t.parent_id
+        ttr.parent_id
       FROM 
         tag t
+      INNER JOIN tag_tag_rel ttr 
+        ON (t.id = ttr.tag_id)
       INNER JOIN 
         hierarchy h 
       ON 
@@ -679,7 +700,7 @@ class TagDal {
   static async decreaseLessonXP(tagId) {
     const query = `
     UPDATE tag
-    SET lesson_xp = lesson_xp - 20
+    SET linked_xp = linked_xp - 20
     WHERE id = $1 AND type = 'lesson';
     `;
     const result = await pool.query(query, [tagId]);
