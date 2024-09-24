@@ -167,7 +167,7 @@ const insertTags = async (params) => {
     if (!domainIds[value.domain]) {
       const existingDomain = await TagDal.fetchByTypeAndPath({
         client,
-        tag_search_index: value.domain,
+        tag_search_index: value.domain.replace(/-/g, ' '),
         type: 'domain',
       });
       if (!existingDomain) {
@@ -183,7 +183,7 @@ const insertTags = async (params) => {
 
         domainId = await TagDal.insertDomain({
           client,
-          title: value.domain,
+          title: value.domain.replace(/-/g, ' '),
           icon: url,
           type: 'domain',
           questionCount: questionCounts.domain[value.domain],
@@ -192,26 +192,26 @@ const insertTags = async (params) => {
           updatedAt: createdAt,
           linkedXp: 0
         });
-        domainIds[value.domain] = domainId;
+        domainIds[value.domain.replace(/-/g, ' ')] = domainId;
         await TagDal.insertTagTagRel({
             tagId: domainId,
             parentId: null,
-            tagSearchIndex: value.domain,
+            tagSearchIndex: value.domain.replace(/-/g, ' '),
             tagSearchIndexId: domainId,
             client,
             type: 'domain'
         })
       } else {
-        domainIds[value.domain] = existingDomain.id;
+        domainIds[value.domain.replace(/-/g, ' ')] = existingDomain.id;
       }
     }
-    domainId = domainIds[value.domain];
+    domainId = domainIds[value.domain.replace(/-/g, ' ')];
     let categoryId;
     if (!categoryIds[value.category]) {
       const existingCategory = await TagDal.fetchByTypeAndPath({
         client,
         // title: value.category,
-        tag_search_index: `${value.domain}-${value.category}`,
+        tag_search_index: `${value.domain.replace(/-/g, ' ')}-${value.category.replace(/-/g, ' ')}`,
         type: 'category',
       });
       if (!existingCategory) {
@@ -231,7 +231,7 @@ const insertTags = async (params) => {
         }
         categoryId = await TagDal.insertCategoryOrTopic({
           client,
-          title: value.category,
+          title: value.category.replace(/-/g, ' '),
           // tag_search_index: `${value.domain}-${value.category}`,
           icon: url,
           type: 'category',
@@ -245,23 +245,23 @@ const insertTags = async (params) => {
         await TagDal.insertTagTagRel({
             tagId: categoryId,
             parentId: domainId,
-            tagSearchIndex: `${value.domain}-${value.category}`,
+            tagSearchIndex: `${value.domain.replace(/-/g, ' ')}-${value.category.replace(/-/g, ' ')}`,
             tagSearchIndexId: `${domainId}-${categoryId}`,
             client,
             type: 'category'
         })
-        categoryIds[value.category] = categoryId;
+        categoryIds[value.category.replace(/-/g, ' ')] = categoryId;
       } else {
-        categoryIds[value.category] = existingCategory.id;
+        categoryIds[value.category.replace(/-/g, ' ')] = existingCategory.id;
       }
     }
-    categoryId = categoryIds[value.category];
+    categoryId = categoryIds[value.category.replace(/-/g, ' ')];
     let topicId;
     if (!topicIds[key]) {
       const existingTopic = await TagDal.fetchByTypeAndPath({
         client,
         // title: value.topic,
-        tag_search_index: `${value.domain}-${value.category}-${value.topic}`,
+        tag_search_index: `${value.domain.replace(/-/g, ' ')}-${value.category.replace(/-/g, ' ')}-${value.topic.replace(/-/g, ' ')}`,
         type: 'topic',
       });
       if (!existingTopic) {
@@ -276,7 +276,7 @@ const insertTags = async (params) => {
         }
         topicId = await TagDal.insertCategoryOrTopic({
           client,
-          title: value.topic,
+          title: value.topic.replace(/-/g, ' '),
         //   tag_search_index: `${value.domain}-${value.category}-${value.topic}`,
           icon: url,
           type: 'topic',
@@ -290,7 +290,7 @@ const insertTags = async (params) => {
         await TagDal.insertTagTagRel({
             tagId: topicId,
             parentId: categoryId,
-            tagSearchIndex: `${value.domain}-${value.category}-${value.topic}`,
+            tagSearchIndex: `${value.domain.replace(/-/g, ' ')}-${value.category.replace(/-/g, ' ')}-${value.topic.replace(/-/g, ' ')}`,
             tagSearchIndexId: `${domainId}-${categoryId}-${topicId}`,
             client,
             type: 'topic'
@@ -306,7 +306,7 @@ const insertTags = async (params) => {
     const existingLevel = await TagDal.fetchByTypeAndPath({
       client,
       // title: levelTitle,
-      tag_search_index: `${value.domain}-${value.category}-${value.topic}-${levelTitle}`,
+      tag_search_index: `${value.domain.replace(/-/g, ' ')}-${value.category.replace(/-/g, ' ')}-${value.topic.replace(/-/g, ' ')}-${levelTitle}`,
       type: 'level',
     });
     if (!existingLevel) {
@@ -326,7 +326,7 @@ const insertTags = async (params) => {
       await TagDal.insertTagTagRel({
         tagId: levelId,
         parentId: topicId,
-        tagSearchIndex: `${value.domain}-${value.category}-${value.topic}-${levelTitle}`,
+        tagSearchIndex: `${value.domain.replace(/-/g, ' ')}-${value.category.replace(/-/g, ' ')}-${value.topic.replace(/-/g, ' ')}-${levelTitle}`,
         tagSearchIndexId: `${domainId}-${categoryId}-${topicId}-${levelId}`,
         client,
         type: 'level'
@@ -358,7 +358,7 @@ const saveQuestion = async (params) => {
     // need to update this based on new schema, insert new columns and keep old ones
     const questionId = await TagDal.insertQuestion({
       client,
-      title: question.question,
+      title: question.question.replace(/-/g, ' '),
       // tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${params.lessonTitle}-${question.question_id}`,
       type: 'question',
       // parentId: lessonId,
@@ -377,7 +377,7 @@ const saveQuestion = async (params) => {
     await TagDal.insertTagTagRel({
       tagId: questionId,
       parentId: params.lessonId, 
-      tagSearchIndex: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${params.lessonTitle}-${question.question_id}`,
+      tagSearchIndex: `${params.value.domain.replace(/-/g, ' ')}-${params.value.category.replace(/-/g, ' ')}-${params.value.topic.replace(/-/g, ' ')}-${params.levelTitle}-${params.lessonTitle}-${question.question_id.replace(/-/g, ' ')}`,
       tagSearchIndexId: `${params.domainId}-${params.categoryId}-${params.topicId}-${params.levelId}-${params.lessonId}-${questionId}`,
       client:params.client,
       type: 'question'
@@ -428,7 +428,7 @@ const processLessons = async (params) => {
   let lessonId;
   const existingLesson = await TagDal.fetchByTypeAndPath({
     client: params.client,
-    tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${lessonTitle}`,
+    tag_search_index: `${params.value.domain.replace(/-/g, ' ')}-${params.value.category.replace(/-/g, ' ')}-${params.value.topic.replace(/-/g, ' ')}-${params.levelTitle}-${lessonTitle}`,
     type: 'lesson',
   });
   if (!existingLesson) {
@@ -447,7 +447,7 @@ const processLessons = async (params) => {
     await TagDal.insertTagTagRel({
       tagId: lessonId,
       parentId: params.levelId, 
-      tagSearchIndex: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${lessonTitle}`,
+      tagSearchIndex: `${params.value.domain.replace(/-/g, ' ')}-${params.value.category.replace(/-/g, ' ')}-${params.value.topic.replace(/-/g, ' ')}-${params.levelTitle}-${lessonTitle}`,
       tagSearchIndexId: `${params.domainId}-${params.categoryId}-${params.topicId}-${params.levelId}-${lessonId}`,
       client:params.client,
       type: 'lesson'
@@ -470,7 +470,7 @@ const insertRevisedLesson = async (params) => {
   const { client, levelId, createdAt } = params;
   const existingLesson = await TagDal.fetchByTypeAndPath({
     client,
-    tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${CONSTANTS.REVISED_LESSON}`,
+    tag_search_index: `${params.value.domain.replace(/-/g, ' ')}-${params.value.category.replace(/-/g, ' ')}-${params.value.topic.replace(/-/g, ' ')}-${params.levelTitle}-${CONSTANTS.REVISED_LESSON}`,
     type: 'lesson',
   });
   if (!existingLesson) {

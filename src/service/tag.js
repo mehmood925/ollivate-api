@@ -30,7 +30,7 @@ class TagService {
 
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
-    const lesson = await TagDal.getByIndex('id', lessonId);
+    const lesson = await TagDal.getTagAndTagTagRel(lessonId);
     const tags = lesson.tag_search_index.split('-');
     const tagSearchIndex = `${tags[0]}-${tags[1]}-${tags[2]}`;
     let spacedRepititionLimit = 0;
@@ -43,15 +43,14 @@ class TagService {
         tagSearchIndex,
         spacedRepititionLimit,
       });
-    console.log({ length });
-    if (lesson.lesson_version === 'revised') {
+    if (lesson.version === 'revised') {
       await TagDal.updateById(lessonId, [
         {
           column: 'total_no_of_questions',
           value: length,
         },
         {
-          column: 'lesson_xp',
+          column: 'linked_xp',
           value: length * 20,
         },
       ]);
@@ -68,7 +67,10 @@ class TagService {
         });
       }
     }
-    const result = [...newQuestions, ...spacedRepititionQuestions];
+    const result = [
+      ...newQuestions, 
+      ...spacedRepititionQuestions
+    ];
     const questions = {};
 
     result.forEach((row) => {
@@ -76,7 +78,7 @@ class TagService {
         questions[row.question_id] = {
           questionId: row.question_id,
           questionTitle: row.question_title,
-          metadataId: row.metadata_id,
+          //metadataId: row.metadata_id,
           questionType: row.question_type,
           statement: row.statement,
           xpLinked: row.xp_linked,
@@ -98,9 +100,9 @@ class TagService {
         shuffleList(questions[row.question_id].options);
       }
 
-      if (row.answer_id) {
+      if (row.answer_option_text) {
         questions[row.question_id].answers.push({
-          answerId: row.answer_id,
+          // answerId: row.answer_id,
           answerOptionId: row.answer_option_id,
           answerText: row.answer_option_text,
         });
@@ -118,6 +120,7 @@ class TagService {
     });
 
     return sortedQuestions;
+    
   }
 
   static async userStats(params) {

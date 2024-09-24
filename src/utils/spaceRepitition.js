@@ -4,7 +4,11 @@ const pool = require('./database');
 
 async function fetchUserQuestions(params) {
   const { userId, currentTime, tagSearchIndex } = params;
-  const query = `SELECT * FROM "user_questions_backlog" WHERE "user_id" = $1 AND "next_schedule_time_epoc" < $2 AND "tag_search_index" ILIKE '%' || $3 || '%'`;
+  const query = `SELECT * FROM "user_questions_backlog" uqb
+    INNER JOIN "tag_tag_rel" ttr on (uqb.question_id = ttr.tag_id) 
+    WHERE uqb."user_id" = $1 AND 
+    uqb."next_schedule_time_epoc" < $2 AND 
+    ttr."tag_search_index" ILIKE '%' || $3 || '%'`;
   const result = await pool.query(query, [userId, currentTime, tagSearchIndex]);
   if (result.rows.length === 0) return [];
   return result.rows;
