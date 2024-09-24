@@ -13,7 +13,8 @@ module.exports = {
     ADD COLUMN IF NOT EXISTS total_attempts INTEGER DEFAULT 0,
     ADD COLUMN IF NOT EXISTS correct_attempts INTEGER DEFAULT 0,
     ADD COLUMN IF NOT EXISTS incorrect_attempts INTEGER DEFAULT 0,
-    ADD COLUMN IF NOT EXISTS direct_children INTEGER DEFAULT 0;
+    ADD COLUMN IF NOT EXISTS direct_children INTEGER DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL;
 
     ALTER TABLE tag
     ALTER COLUMN tag_search_index DROP NOT NULL;
@@ -79,7 +80,8 @@ module.exports = {
     DROP COLUMN IF EXISTS total_attempts,
     DROP COLUMN IF EXISTS correct_attempts,
     DROP COLUMN IF EXISTS incorrect_attempts,
-    DROP COLUMN IF EXISTS direct_children;
+    DROP COLUMN IF EXISTS direct_children,
+    DROP COLUMN IF EXISTS updated_at;
 
 
     ALTER TABLE question_option
