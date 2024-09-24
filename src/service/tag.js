@@ -58,29 +58,8 @@ class TagService {
 
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
-    const lesson = await TagDal.getByIndex('id', lessonId);
-
-    const level = await TagDal.getByIndex('id', lesson.parent_id);
-    const tags = level.tag_search_index.split('-');
-    const domain = await this.insertUserTag({
-      title: tags[0],
-      parentId: null,
-      type: 'domain',
-      userId,
-    });
-    const category = await this.insertUserTag({
-      title: tags[1],
-      parentId: domain.id,
-      type: 'category',
-      userId,
-    });
-    await this.insertUserTag({
-      title: tags[2],
-      parentId: category.id,
-      type: 'topic',
-      userId,
-    });
-
+    const lesson = await TagDal.getTagAndTagTagRel(lessonId);
+    const tags = lesson.tag_search_index.split('-');
     const tagSearchIndex = `${tags[0]}-${tags[1]}-${tags[2]}`;
     let spacedRepititionLimit = 0;
     if (lesson.title !== 'Lesson 1') spacedRepititionLimit = 2;
@@ -92,54 +71,22 @@ class TagService {
         tagSearchIndex,
         spacedRepititionLimit,
       });
-    if (lesson.lesson_version === 'revised') {
+    if (lesson.version === 'revised') {
       await TagDal.updateById(lessonId, [
         {
           column: 'total_no_of_questions',
           value: length,
         },
         {
-          column: 'lesson_xp',
+          column: 'linked_xp',
           value: length * 20,
         },
       ]);
     }
-    const userTagLesson = await UserTagDal.getDataByUserAndTagId({
-      tagId: lessonId,
-      userId,
-    });
-    if (!userTagLesson) {
-      await UserTagDal.create({
-        user_id: userId,
-        tag_id: lessonId,
-        parent_id: lesson.parent_id,
-        status: 'in-progress',
-        total_questions: length,
-        tag_type: 'lesson',
-        user_answer_count: 0,
-      });
-    }
-    const userTagLevel = await UserTagDal.getDataByUserAndTagId({
-      tagId: lesson.parent_id,
-      userId,
-    });
-    if (!userTagLevel) {
-      const level = await TagDal.getByIndex('id', lesson.parent_id);
-      const directChildren = await TagDal.getDirectChildren({ id: level.id });
-      await UserTagDal.create({
-        user_id: userId,
-        tag_id: lesson.parent_id,
-        parent_id: level.parent_id,
-        status: 'in-progress',
-        total_questions: length,
-        tag_type: 'level',
-        user_answer_count: 0,
-        direct_dependents: directChildren,
-        completed_direct_dependents: 0,
-      });
-    }
-
-    const result = [...newQuestions, ...spacedRepititionQuestions];
+    const result = [
+      ...newQuestions, 
+      ...spacedRepititionQuestions
+    ];
     const questions = {};
 
     result.forEach((row) => {
@@ -147,7 +94,7 @@ class TagService {
         questions[row.question_id] = {
           questionId: row.question_id,
           questionTitle: row.question_title,
-          metadataId: row.metadata_id,
+          //metadataId: row.metadata_id,
           questionType: row.question_type,
           statement: row.statement,
           xpLinked: row.xp_linked,
@@ -169,9 +116,9 @@ class TagService {
         shuffleList(questions[row.question_id].options);
       }
 
-      if (row.answer_id) {
+      if (row.answer_option_text) {
         questions[row.question_id].answers.push({
-          answerId: row.answer_id,
+          // answerId: row.answer_id,
           answerOptionId: row.answer_option_id,
           answerText: row.answer_option_text,
         });
@@ -189,6 +136,7 @@ class TagService {
     });
 
     return sortedQuestions;
+    
   }
 
   static async userStats(params) {

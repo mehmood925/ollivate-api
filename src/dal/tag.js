@@ -22,6 +22,15 @@ class TagDal {
     return result.rows[0];
   }
 
+  static async getTagAndTagTagRel(id) {
+    const query = `SELECT t.*, ttr.tag_search_index FROM "tag" t
+    INNER JOIN tag_tag_rel ttr on (t.id = ttr.tag_id) 
+    WHERE t.id = $1`;
+    const result = await pool.query(query, [id]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
   static async getDataByParentAndType(parentId, type, role) {
     let query = `
         SELECT *
@@ -45,29 +54,35 @@ class TagDal {
     SELECT 
       q.id AS question_id,
       q.title AS question_title,
-      q.question_version AS question_version,
-      qm.id AS metadata_id,
-      qm.question_type,
-      qm.statement,
-      qm.xp_linked,
-      qm.image_url,
-      qm.status AS metadata_status,
-      qm.hint,
-      qm.rational,
+      q.version AS question_version,
+      q.format as question_type,
+      q.title as statement,
+      q.linked_xp as xp_linked,
+      q.images_url as image_url,
+      q.status as metadata_status,
+      q.hint,
+      q.rationale as rational,
       qo.id AS option_id,
       qo.option AS option_text,
-      qa.id AS answer_id,
-      qa.option_id AS answer_option_id, 
-      qo.option AS answer_option_text
+
+      -- Conditional return for answer_option_text and answer_option_id
+      CASE
+          WHEN qo.option_status = 'correct' THEN qo.option
+          ELSE NULL
+      END AS answer_option_text,
+      
+      CASE
+          WHEN qo.option_status = 'correct' THEN qo.id
+          ELSE NULL
+      END AS answer_option_id
     FROM 
-      tag q
-      JOIN question_metadata qm ON q.id = qm.question_id
-      LEFT JOIN question_option qo ON q.id = qo.question_id
-      LEFT JOIN question_answer qa ON q.id = qa.question_id AND qo.id = qa.option_id
+      tag q 
+      INNER JOIN tag_tag_rel ttr on q.id = ttr.tag_id 
+      INNER JOIN question_option qo ON q.id = qo.question_id
     WHERE 
-      q.parent_id = $1 AND q.status = 'active'
+      ttr.parent_id = $1 AND q.status = 'active'
     ORDER BY 
-      q.id, qo.id, qa.id;
+      q.id, qo.id
     `;
     const result = await pool.query(query, [lessonId]);
     if (result.rows.length === 0) return [];

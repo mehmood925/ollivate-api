@@ -290,10 +290,12 @@ class UserTagDal {
   static async getDataByUserAndTagId(params) {
     const { tagId, userId } = params;
     const query = `
-      SELECT *
-      FROM "user_tag"
-      WHERE tag_id = $1
-      AND user_id = $2;
+      SELECT ut.*, ttr.parent_id, ttr.tag_search_index 
+      FROM "user_tag" ut
+      INNER JOIN "tag_tag_rel" ttr 
+      ON (ut.tag_id = ttr.tag_id)
+      WHERE ut.tag_id = $1
+      AND ut.user_id = $2;
     `;
     const values = [tagId, userId];
     const result = await pool.query(query, values);
