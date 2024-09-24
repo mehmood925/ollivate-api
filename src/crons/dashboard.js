@@ -12,6 +12,7 @@ class DashboardCron {
         console.info({ updated_records: result.length });
         console.info('CRON JOB COMPLETED AT ', new Date());
       } catch (error) {
+        console.log("CRON JOB ERROR ", error)
         throw new CustomError(ERROR_CODES.DASHBOARD_CRON_ERROR);
       }
     });

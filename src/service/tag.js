@@ -187,28 +187,36 @@ class TagService {
   static async createDomain(req) {
     const { name } = req.query;
     const { loggedUser } = req.headers;
+
     const existingDomain = await TagDal.getDomainByName(name);
     if (existingDomain) {
       throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
+
+    const existingDomainRel = await TagDal.fetchRelByPathAndType({
+      path: name,
+      type: CONSTANTS.DOMAIN,
+    });
+    if (existingDomainRel) {
+      throw new CustomError(ERROR_CODES.RECORD_ALREADY_EXISTS_IN_REL);
+    }
+
     let domainObj = {
       title: name,
-      tag_search_index: name,
       type: CONSTANTS.DOMAIN,
-      parent_id: null,
       total_no_of_questions: 0,
-      format: null,
       status: CONSTANTS.ACTIVE,
       icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: null,
-      lesson_xp: null,
+      linked_xp: 0,
+      direct_children: 0,
       created_by: loggedUser.id,
       updated_by: loggedUser.id,
     };
+
     if (req.file) domainObj.icon = await uploadFileToS3(req.file);
-    const domain = await TagDal.create(domainObj);
+
+    const domain = await TagDal.createDomain(domainObj);
+
     return domain;
   }
 
@@ -236,15 +244,6 @@ class TagService {
       }),
     );
 
-    return result;
-  }
-
-  static async getDomainById(params) {
-    const result = await TagDal.getDomainById(params.id);
-    if (result) {
-      const res = result.icon?.split('_9e550abf5adb_');
-      result.file_name = res ? res[1] : null;
-    }
     return result;
   }
 
@@ -1079,13 +1078,13 @@ class TagService {
   }
 
   static async listMapscreenHierarchy(params) {
-    const { userId, domainId} = params;
+    const { userId, domainId } = params;
     let tagHierarchy;
-    if(domainId) {
+    if (domainId) {
       tagHierarchy = await TagDal.getDomainByIdForMapscreen(domainId);
     } else {
       tagHierarchy = await TagDal.getDomains();
-    } 
+    }
     const userTagsData = await UserTagDal.getUserTagsByUserId(userId);
     const mapscreen = await this.mapProgressOnHierarchy({
       domains: tagHierarchy,

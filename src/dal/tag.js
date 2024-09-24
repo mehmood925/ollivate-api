@@ -252,7 +252,7 @@ class TagDal {
   static consoleTagQueryFilteration(params) {
     const { type } = params;
     const { name, status, createdBy } = params.filters;
-    let whereClauses;
+    let whereClauses = [];
     if (Array.isArray(name) && name.length > 0) {
       const nameList = name.map((n) => `'${n}'`).join(', ');
       whereClauses.push(`title IN (${nameList})`);
@@ -265,7 +265,9 @@ class TagDal {
       const statusList = status.map((n) => `'${n}'`).join(', ');
       whereClauses.push(`status IN (${statusList})`);
     }
-    if (type) whereClauses.push(`type = '${type}'`);
+    if (type) {
+      whereClauses.push(`type = '${type}'`);
+    }
     if (type === CONSTANTS.CATEGORY) {
       if (
         Array.isArray(params.filters.domainId) &&
@@ -284,20 +286,21 @@ class TagDal {
         whereClauses.push(`parent_id IN (${categoryIdList})`);
       }
     }
+    return whereClauses;
   }
 
   static generateListConsoleTagsQuery(params) {
     const { page, limit } = params;
     const { fromDate, toDate } = params.filters;
     const offset = (page - 1) * limit;
-    let baseQuery = 'SELECT * FROM tag';
-    let whereClauses = this.consoleTagQueryFilteration({ params });
-
+    let baseQuery = 'SELECT id, title, status, icon, created_by, created_at FROM tag';
+    let whereClauses = this.consoleTagQueryFilteration(params);
+    
     if (fromDate && toDate)
       whereClauses.push(`created_at BETWEEN '${fromDate}' AND '${toDate}'`);
     else if (fromDate) whereClauses.push(`created_at >= '${fromDate}'`);
     else if (toDate) whereClauses.push(`created_at <= '${toDate}'`);
-
+    
     let countQuery = 'SELECT COUNT(*) AS total_row_count FROM tag';
     if (whereClauses.length > 0) {
       baseQuery += ' WHERE ' + whereClauses.join(' AND ');
@@ -804,7 +807,7 @@ class TagDal {
       status,
       createdAt,
       updatedAt,
-      linkedXp
+      linkedXp,
     } = params;
     const res = await params.client.query(
       `INSERT INTO "tag" (title, icon, type, total_no_of_questions, status, created_at, updated_at, linked_xp) 
@@ -817,30 +820,18 @@ class TagDal {
         status,
         createdAt,
         updatedAt,
-        linkedXp
+        linkedXp,
       ],
     );
     return res.rows[0].id;
   }
 
   static async insertTagTagRel(params) {
-    const {
-      tagId,
-      parentId,
-      tagSearchIndex,
-      tagSearchIndexId,
-      type
-    } = params;
+    const { tagId, parentId, tagSearchIndex, tagSearchIndexId, type } = params;
     const res = await params.client.query(
       `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, tag_search_index_id, type) 
          VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-      [
-        tagId,
-        parentId,
-        tagSearchIndex,
-        tagSearchIndexId,
-        type
-      ],
+      [tagId, parentId, tagSearchIndex, tagSearchIndexId, type],
     );
     return res.rows[0].id;
   }
@@ -855,7 +846,7 @@ class TagDal {
       status,
       createdAt,
       updatedAt,
-      linkedXp
+      linkedXp,
     } = params;
     const res = await params.client.query(
       `INSERT INTO "tag" (title, type, total_no_of_questions, status, created_at, updated_at, linked_xp) 
@@ -869,7 +860,7 @@ class TagDal {
         status,
         createdAt,
         updatedAt,
-        linkedXp
+        linkedXp,
       ],
     );
     return res.rows[0].id;
@@ -886,7 +877,7 @@ class TagDal {
       status,
       createdAt,
       updatedAt,
-      linkedXp
+      linkedXp,
     } = params;
     const res = await params.client.query(
       `INSERT INTO "tag" (title, icon, type, total_no_of_questions, status, created_at, updated_at, linked_xp) 
@@ -901,7 +892,7 @@ class TagDal {
         status,
         createdAt,
         updatedAt,
-        linkedXp
+        linkedXp,
       ],
     );
     return res.rows[0].id;
@@ -922,15 +913,7 @@ class TagDal {
     const res = await params.client.query(
       `INSERT INTO "tag" (title, type, total_no_of_questions,version, status, created_at, updated_at) 
          VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-      [
-        title,
-        type,
-        questionCount,
-        version,
-        status,
-        createdAt,
-        updatedAt
-      ],
+      [title, type, questionCount, version, status, createdAt, updatedAt],
     );
     return res.rows[0].id;
   }
@@ -951,7 +934,7 @@ class TagDal {
       updatedAt,
       linked_xp,
       hint,
-      rationale
+      rationale,
     } = params;
     const res = await params.client.query(
       `INSERT INTO "tag" (title, type, total_no_of_questions, status, format, version, code, created_at, updated_at, linked_xp, hint, rationale) 
@@ -968,7 +951,7 @@ class TagDal {
         updatedAt,
         linked_xp,
         hint,
-        rationale
+        rationale,
       ],
     );
     return res.rows[0].id;
@@ -988,11 +971,53 @@ class TagDal {
   }
 
   static async updateDirectChildren(client, tagId, directChildCount) {
-    const query = 'UPDATE tag SET direct_children = direct_children + $1 WHERE id = $2';
+    const query =
+      'UPDATE tag SET direct_children = direct_children + $1 WHERE id = $2';
     const values = [directChildCount, tagId];
     await client.query(query, values);
   }
 
+  static async fetchRelByPathAndType(params) {
+    const { path, type } = params;
+    const query = `SELECT * FROM "tag_tag_rel" WHERE tag_search_index = '${path}' AND type = '${type}'`;
+    const response = await pool.query(query);
+    return response.rows[0];
+  }
+
+  static async createDomain(params) {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      const tagKeys = Object.keys(params).map((key) => `"${key}"`);
+      const tagValues = Object.values(params);
+      const tagPlaceholders = tagKeys.map((_, index) => `$${index + 1}`);
+
+      const tagQuery =
+        'INSERT INTO "tag" (' +
+        tagKeys.join(', ') +
+        ') VALUES (' +
+        tagPlaceholders.join(', ') +
+        ') RETURNING *;';
+
+      const tagResponse = await client.query(tagQuery, tagValues);
+      const tag = tagResponse.rows[0];
+
+      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, tag_search_index_id, type) 
+         VALUES ($1, $2, $3, $4, $5) RETURNING id`;
+
+      const tagTagRelValues = [tag.id, null, params.title, tag.id, params.type];
+      await client.query(tagTagRelQuery, tagTagRelValues);
+
+      await client.query('COMMIT');
+      return tag;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      console.log({ error });
+    } finally {
+      client.release();
+    }
+  }
 }
 
 module.exports = { TagDal };
