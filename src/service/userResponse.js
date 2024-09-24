@@ -16,184 +16,50 @@ const { TagDal } = require('../dal/tag');
 
 class UserResponseService {
   static async saveUserResponse(params, user) {
-    const userId = user.id;
+    try {
+      const userId = user.id;
+      const xpAchieved = await UserResponseService.processQuestions(
+        params,
+        userId,
+      );
+      const newStreakCounter =
+        await UserResponseService.calculateStreakCounter(user);
+        await UserDal.updateById(user.id, [
+          {
+            column: 'xp_achieved',
+            value: user.xp_achieved + xpAchieved,
+          },
+        ]);
+        await UserTagDal.updateTagStatus(
+          params[0].parentId,
+          userId,
+          'lesson',
+          CONSTANTS.COMPLETED,
+        );
 
-    const lesson = await UserTagDal.getByIndex('tag_id', params[0].parentId);
-    if (!lesson) {
-      throw new CustomError(ERROR_CODES.NOT_REGISTERED);
-    }
-    if (lesson.status === CONSTANTS.COMPLETED) {
-      throw new CustomError(ERROR_CODES.LESSON_ALREADY_COMPLETED);
-    }
-    await UserTagDal.updateById(lesson.id, [
-      {
-        column: 'status',
-        value: CONSTANTS.COMPLETED,
-      },
-    ]);
-
-    await Promise.all(
-      params.map(async (question) => {
-        const _question = await TagDal.getByIndex('id', question.questionId);
-        question.tag_search_index = _question.tag_search_index;
-        return true;
-      }),
-    );
-
-    const xpAchieved = await UserResponseService.processQuestions(
-      params,
-      userId,
-    );
-
-    const newStreakCounter =
-      await UserResponseService.calculateStreakCounter(user);
-    await UserDal.updateById(user.id, [
-      {
-        column: 'xp_achieved',
-        value: user.xp_achieved + xpAchieved,
-      },
-    ]);
-
-    const userTagLevel = await UserTagDal.getByIndex(
-      'tag_id',
-      lesson.parent_id,
-    );
-
-    if (
-      userTagLevel.direct_dependents ===
-      userTagLevel.completed_direct_dependents * 1 + 1
-    ) {
-      await UserTagDal.updateById(userTagLevel.id, [
-        {
-          column: 'status',
-          value: CONSTANTS.COMPLETED,
-        },
-      ]);
-    }
-
-    await UserTagDal.updateById(userTagLevel.id, [
-      {
-        column: 'completed_direct_dependents',
-        value: userTagLevel.completed_direct_dependents * 1 + 1,
-      },
-    ]);
-
-    const catId = await this.updateTopicUserTag({
-      tagId: userTagLevel.parent_id,
-    });
-
-    const domId = await this.updateCategoryUserTag({ tagId: catId });
-
-    await this.updateDomainUserTag({ tagId: domId });
-
-    return { streak: newStreakCounter, xpAchieved };
-  }
-
-  static async updateTopicUserTag(params) {
-    const { tagId } = params;
-
-    const topicUserTag = await UserTagDal.getByIndex('tag_id', tagId);
-    if (topicUserTag.status === CONSTANTS.COMPLETED) {
-      throw new CustomError(ERROR_CODES.TOPIC_ALREADY_COMPLETED);
-    }
-
-    const completedNumberOfChildren =
-      await UserTagDal.checkChildrenRowsWithCompletedStatus({
-        id: topicUserTag.tag_id,
-      });
-    const numberOfChildren = await UserTagDal.checkChildrenRows({
-      id: topicUserTag.tag_id,
-    });
-
-    if (completedNumberOfChildren === numberOfChildren) {
-      await UserTagDal.updateById(topicUserTag.id, [
-        {
-          column: 'completed_direct_dependents',
-          value: topicUserTag.completed_direct_dependents * 1 + 1,
-        },
-      ]);
-    }
-
-    if (completedNumberOfChildren === topicUserTag.direct_dependents) {
-      await UserTagDal.updateById(topicUserTag.id, [
-        {
-          column: 'status',
-          value: CONSTANTS.COMPLETED,
-        },
-      ]);
-    }
-
-    return topicUserTag.parent_id;
-  }
-
-  static async updateCategoryUserTag(params) {
-    const { tagId } = params;
-
-    const categoryUserTag = await UserTagDal.getByIndex('tag_id', tagId);
-    if (categoryUserTag.status === CONSTANTS.COMPLETED) {
-      throw new CustomError(ERROR_CODES.CATEGORY_ALREADY_COMPLETED);
-    }
-
-    const completedNumberOfChildren =
-      await UserTagDal.checkChildrenRowsWithCompletedStatus({
-        id: categoryUserTag.tag_id,
-      });
-    const numberOfChildren = await UserTagDal.checkChildrenRows({
-      id: categoryUserTag.tag_id,
-    });
-
-    if (completedNumberOfChildren === numberOfChildren) {
-      await UserTagDal.updateById(categoryUserTag.id, [
-        {
-          column: 'completed_direct_dependents',
-          value: categoryUserTag.completed_direct_dependents * 1 + 1,
-        },
-      ]);
-    }
-
-    if (completedNumberOfChildren === categoryUserTag.direct_dependents) {
-      await UserTagDal.updateById(categoryUserTag.id, [
-        {
-          column: 'status',
-          value: CONSTANTS.COMPLETED,
-        },
-      ]);
-    }
-
-    return categoryUserTag.parent_id;
-  }
-
-  static async updateDomainUserTag(params) {
-    const { tagId } = params;
-    const domainUserTag = await UserTagDal.getByIndex('tag_id', tagId);
-    if (domainUserTag.status === CONSTANTS.COMPLETED) {
-      throw new CustomError(ERROR_CODES.DOMAIN_ALREADY_COMPLETED);
-    }
-
-    const completedNumberOfChildren =
-      await UserTagDal.checkChildrenRowsWithCompletedStatus({
-        id: domainUserTag.tag_id,
-      });
-    const numberOfChildren = await UserTagDal.checkChildrenRows({
-      id: domainUserTag.tag_id,
-    });
-
-    if (completedNumberOfChildren === numberOfChildren) {
-      await UserTagDal.updateById(domainUserTag.id, [
-        {
-          column: 'completed_direct_dependents',
-          value: domainUserTag.completed_direct_dependents * 1 + 1,
-        },
-      ]);
-    }
-
-    if (completedNumberOfChildren === domainUserTag.direct_dependents) {
-      await UserTagDal.updateById(domainUserTag.id, [
-        {
-          column: 'status',
-          value: CONSTANTS.COMPLETED,
-        },
-      ]);
+        const answerCount = UserResponseService.calculateAnswerCount(params);
+        if (answerCount > 0) {
+          await UserTagDal.updateAnswerCount(
+            answerCount,
+            params[0].parentId,
+            userId,
+          );
+        }
+      if (params[0].isLevelCompleted) {
+        await UserTagDal.updateTagStatus(
+          params[0].levelId,
+          userId,
+          'level',
+          CONSTANTS.COMPLETED,
+        );
+      }
+      return { 
+        streak: newStreakCounter,
+         xpAchieved 
+        };
+    } catch (error) {
+      console.log(error)
+      throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
     }
   }
 
@@ -213,16 +79,8 @@ class UserResponseService {
             question_id: question.questionId,
             question_type: question.questionType,
             option_id: id,
-            parent_id: question.parentId,
             user_id: userId,
           }),
-        );
-        promises.push(
-          await OptionResponseSummaryDal.updateCounter(
-            question.questionId,
-            question.questionType,
-            id,
-          ),
         );
         promises.push(
           await QuestionOptionDal.updateOptionSelectionCounter(
@@ -254,11 +112,10 @@ class UserResponseService {
       await UserQuestionTimelineDal.create({
         question_id: question.questionId,
         user_id: userId,
-        parent_id: question.parentId,
+        //parent_id: question.parentId,
         total_time_spent: question.timeSpent,
         status: counts.questionStatus,
       });
-
       let responseStatus;
       let hintCount = 0;
       if (question.hintChecked) {
@@ -291,6 +148,7 @@ class UserResponseService {
             existingBacklogEntry.last_state,
             responseStatus,
           ));
+
         await UserResponseService.handleExistingBacklogEntry(
           existingBacklogEntry,
           responseStatus,
@@ -300,24 +158,27 @@ class UserResponseService {
           nextScheduleTimeEpoc,
           lastState,
         );
+
       } else {
-        ({ state, nextScheduleTimeEpoc, responseStatus } =
-          UserResponseService.handleStateForNewBacklogEntry(
-            counts,
-            state,
-            nextScheduleTimeEpoc,
-            responseStatus,
-          ));
-        await UserResponseService.handleNewBacklogEntry(
-          question,
-          userId,
-          responseStatus,
+        const {state: newState,
+          nextScheduleTimeEpoc: newNextScheduleTimeEpoc,
+          responseStatus: newResponseStatus} = UserResponseService.handleStateForNewBacklogEntry(
           counts,
           state,
           nextScheduleTimeEpoc,
+          responseStatus
         );
+        await UserResponseService.handleNewBacklogEntry(
+          question,
+          userId,
+          newResponseStatus,
+          counts,
+          newState,
+          newNextScheduleTimeEpoc,
+        );
+
       }
-      await QuestionResponseSummaryDal.updateStats(
+      await TagDal.updateStats(
         question.questionId,
         question.questionType,
         counts.wrongCount,
@@ -325,7 +186,7 @@ class UserResponseService {
         counts.wrongCount + counts.rightCount,
         question.reportCount,
         question.timeSpent,
-        hintCount,
+        hintCount
       );
     };
 
@@ -400,6 +261,7 @@ class UserResponseService {
       // if not correct in first attempt, ask after 1 day, state will be new
       nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(1);
     }
+    
     return { state, nextScheduleTimeEpoc, responseStatus };
   }
 
@@ -472,7 +334,7 @@ class UserResponseService {
     await UserQuestionBacklogDal.create({
       question_id: question.questionId,
       question_type: question.questionType,
-      tag_search_index: question.tag_search_index,
+      //tag_search_index: question.tag_search_index,
       user_id: userId,
       response_status: responseStatus,
       view_count: 1,
@@ -496,7 +358,7 @@ class UserResponseService {
     lastState,
   ) {
     await UserQuestionBacklogDal.updateById(existingBacklogEntry.id, [
-      { column: 'tag_search_index', value: question.tag_search_index },
+      //{ column: 'tag_search_index', value: question.tag_search_index },
       { column: 'response_status', value: responseStatus },
       {
         column: 'view_count',
