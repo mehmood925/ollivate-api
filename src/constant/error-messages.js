@@ -133,4 +133,7 @@ module.exports = {
   INVALID_REGISTRATION_CODE: {
     message: 'Incorrect regiatration code. Please try again.',
   },
+  RECORD_ALREADY_EXISTS_IN_REL: {
+    message: 'Please use a different name as this one is already taken',
+  },
 };
