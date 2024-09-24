@@ -460,31 +460,30 @@ class TagDal {
   }
 
   static generateListQuestionsQuery(params) {
+
     const { page, limit, filters } = params;
     const { name, status, fromDate, toDate, topicId, type } = filters;
     const offset = (page - 1) * limit;
     let baseQuery = `
-      SELECT 
-          q.id AS question_id,
-          q.title AS question_title,
-          q.format,
-          q.created_by,
-          q.created_at,
-          q.status,
-          t.id AS topic_id,
-          t.title AS topic_title,
-          u.first_name AS first_name,
-          u.last_name AS last_name,
-          u.email AS created_by_email,
-          u.id AS user_id
-      FROM 
-          tag q
-      INNER JOIN 
-          tag t ON q.question_topic_id = t.id
-      LEFT JOIN 
-          "user" u ON q.created_by = u.id    
+    select 
+      q.id AS question_id, 
+      q.title AS question_title, 
+      q.format, 
+      q.created_by, 
+      q.created_at, 
+      q.status, 
+      t.id AS topic_id, 
+      t.title AS topic_title  
+      from tag q 
+      inner join  
+      tag_tag_rel ttr on (q.id = ttr.tag_id) 
+      inner join 
+      tag t ON split_part(ttr.tag_search_index, '-', 3)  = t.title 
+      AND t.type = 'topic'
+      AND q.type = 'question' 
+      left join "user" u on (q.created_by = u.id) 
     `;
-    const whereClauses = ["q.type = 'question'"];
+    const whereClauses = [];
 
     if (Array.isArray(name) && name.length > 0) {
       const nameConditions = name.map((n) => `q.title ILIKE '%${n}%'`);
@@ -500,7 +499,7 @@ class TagDal {
     }
     if (topicId && Array.isArray(topicId) && topicId.length > 0) {
       const topicIdList = topicId.join(', ');
-      whereClauses.push(`q.question_topic_id IN (${topicIdList})`);
+      whereClauses.push(`t.id IN (${topicIdList})`);
     }
     if (fromDate && toDate) {
       whereClauses.push(
@@ -512,15 +511,19 @@ class TagDal {
       whereClauses.push(`DATE(q.created_at) <= DATE('${toDate}')`);
     }
 
-    let countQuery =
-      'SELECT COUNT(*) AS total_row_count FROM tag q INNER JOIN tag t ON q.question_topic_id = t.id';
     if (whereClauses.length > 0) {
       baseQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
-      countQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
     }
 
+    let countQuery =
+    `SELECT COUNT(*) AS total_row_count 
+    FROM (${baseQuery}) AS subquery `;
+    
     const paginatedQuery = `${baseQuery} ORDER BY q.id LIMIT ${limit} OFFSET ${offset};`;
-    return { paginatedQuery, countQuery };
+    return { 
+      paginatedQuery, 
+      countQuery
+     };
   }
 
 

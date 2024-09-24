@@ -14,6 +14,7 @@ const {
 } = require('../dal/questionResponseSummary');
 const { OptionResponseSummaryDal } = require('../dal/optionResponseSummary');
 const { UserTagDal } = require('../dal/userTag');
+const { param } = require('../routes/tag');
 
 class TagService {
   static async listDomains(loggedUser) {
