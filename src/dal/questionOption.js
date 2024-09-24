@@ -2,6 +2,7 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
+const { CONSTANTS } = require('../constant/constant');
 
 class QuestionOptionDal {
   static async create(params) {
@@ -79,6 +80,22 @@ class QuestionOptionDal {
         question_option qo
     WHERE 
         qo.question_id = $1;
+    `;
+    const result = await pool.query(answersQuery, [id]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getCorrectOptions(id) {
+    const answersQuery = `
+    SELECT 
+        qo.id AS answer_id,
+        qo.id AS answer_option_id,
+        qo.question_type AS answer_question_type
+    FROM 
+        question_option qo
+    WHERE 
+        qo.question_id = $1 and qo.option_status = '${CONSTANTS.CORRECT}';
     `;
     const result = await pool.query(answersQuery, [id]);
     if (result.rows.length === 0) return [];

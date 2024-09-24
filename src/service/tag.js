@@ -102,7 +102,7 @@ class TagService {
 
       if (row.answer_option_text) {
         questions[row.question_id].answers.push({
-          // answerId: row.answer_id,
+          answerId: row.answer_option_id,
           answerOptionId: row.answer_option_id,
           answerText: row.answer_option_text,
         });
@@ -595,14 +595,18 @@ class TagService {
   }
 
   static async getQuestionById(params) {
-    const questionDetails = await TagDal.getQuestionById(params.id);
+    const questionWithSearchIndex = await TagDal.getTagAndTagTagRel(params.id)
+    const tagSearchIndex = questionWithSearchIndex.tag_search_index.split('-')
+    const topicTitle = tagSearchIndex[2]
+    const topic = await TagDal.getByIndex('title', topicTitle)
+    const questionDetails = await TagDal.getQuestionById(params.id, topic.id);
     if (questionDetails) {
       if (questionDetails.icon) {
         const res = questionDetails.icon?.split('_9e550abf5adb_');
         questionDetails.file_name = res[1];
       }
       const optionsResult = await QuestionOptionDal.getOptions(params.id);
-      const answerResult = await QuestionAnswerDal.getAnswers(params.id);
+      const answerResult = await QuestionOptionDal.getCorrectOptions(params.id)
       questionDetails.options = optionsResult;
       questionDetails.answers = answerResult;
     }
