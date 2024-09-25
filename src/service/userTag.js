@@ -80,13 +80,16 @@ class UserTagService {
       'topic',
       CONSTANTS.COMPLETED,
     );
-    const topics = await UserTagDal.getDataByParentId(
-      userId,
-      updatedTopic.parent_id,
-      'topic',
-    );
-    await UserTagService.handleCategoryUpdation(topics, updatedTopic, userId);
-    return true;
+    if(updatedTopic) {
+      const topics = await UserTagDal.getDataByParentId(
+        userId,
+        updatedTopic.parent_id,
+        'topic',
+      );
+      await UserTagService.handleCategoryUpdation(topics, updatedTopic, userId);
+      return true;
+    }
+    return false
   }
 
   static async handleCategoryUpdation(topics, updatedTopic, userId) {

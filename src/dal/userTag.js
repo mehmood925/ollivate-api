@@ -88,11 +88,14 @@ class UserTagDal {
 
   static async updateTagStatus(tagId, userId, tagType, status) {
     const query = `
-    UPDATE "user_tag"
-    SET status = $4
-    WHERE tag_id = $1
-      AND user_id = $2
-      AND tag_type = $3
+    UPDATE "user_tag" ut
+    SET status = $4,
+    completed_direct_dependents = direct_dependents 
+    FROM "tag_tag_rel" ttr
+    WHERE ut.tag_id = ttr.tag_id
+      AND ut.tag_id = $1
+      AND ut.user_id = $2
+      AND ut.tag_type = $3
     RETURNING *;
   `;
 
@@ -144,11 +147,12 @@ class UserTagDal {
 
   static async getDataByParentId(userId, parentId, tagType) {
     const query = `
-      SELECT *
-      FROM "user_tag"
-      WHERE parent_id = $1
-        AND user_id = $2
-        AND tag_type = $3;
+      SELECT ut.*, ttr.parent_id 
+      FROM "user_tag" ut inner join "tag_tag_rel" ttr 
+      on (ut.tag_id = ttr.tag_id)
+      WHERE ttr.parent_id = $1
+        AND ut.user_id = $2
+        AND ut.tag_type = $3;
     `;
     const values = [parentId, userId, tagType];
     const result = await pool.query(query, values);
