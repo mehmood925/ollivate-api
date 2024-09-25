@@ -386,7 +386,7 @@ class TagService {
     }
     const parent = await TagDal.getParentId({ id: category.id });
     category.parent_id = parent.parent_id;
-    
+
     if (domainId !== category.parent_id) {
       const toDomain = await TagDal.getDomainById(domainId);
       if (!toDomain) {
@@ -443,25 +443,32 @@ class TagService {
     if (existingTopic) {
       throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
+
     const category = await TagDal.getCategoryById(categoryId);
     if (!category) {
       throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
     }
-    const topic = await TagDal.create({
-      title: name,
-      tag_search_index: name,
-      type: CONSTANTS.TOPIC,
-      parent_id: categoryId,
-      total_no_of_questions: 0,
-      format: null,
-      status: CONSTANTS.ACTIVE,
-      icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: null,
-      lesson_xp: null,
-      created_by: loggedUser.id,
-      updated_by: loggedUser.id,
+
+    const domain = await TagDal.getDomainById(category.parent_id);
+    if (!domain) {
+      throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+    }
+
+    const topic = await TagDal.createTopic({
+      topic: {
+        title: name,
+        type: CONSTANTS.TOPIC,
+        total_no_of_questions: 0,
+        status: CONSTANTS.ACTIVE,
+        icon: null,
+        abbreviation: name,
+        linked_xp: 0,
+        direct_children: 0,
+        created_by: loggedUser.id,
+        updated_by: loggedUser.id,
+      },
+      category,
+      domain,
     });
     return topic;
   }
@@ -486,17 +493,16 @@ class TagService {
   }
 
   static async getTopicById(params) {
-    const result = await TagDal.getTopicById(params.id);
-    const topicAncestors = await TagDal.getTopicAncestors(result.parent_id);
-    return { ...result, ...topicAncestors };
-  }
+    let result = await TagDal.getTopicById(params.id);
+    const tags = result.tag_search_index_id.split('-');
+    const domain = await TagDal.getDomainById(tags[0]);
+    const category = await TagDal.getCategoryById(tags[1]);
+    result.domain_title = domain.title;
+    result.domain_id = domain.id;
+    result.category_title = category.title;
+    result.category_id = category.id;
 
-  static async checkTopicTitle(params) {
-    const { name } = params;
-    if (topic.title !== name) {
-      const existingTopic = await TagDal.getTopicByName(name);
-      if (existingTopic) throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
-    }
+    return result;
   }
 
   static async updateTopicScenario(params) {
