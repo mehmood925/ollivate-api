@@ -138,19 +138,6 @@ class TagController {
     }
   }
 
-  static async getCategoryById(req, res, next) {
-    try {
-      req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getCategoryById({ id: req.query.id });
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
   static async updateCategory(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;

@@ -206,6 +206,18 @@ class TagDal {
     return result;
   }
 
+  static async updateTagRelById(id, array) {
+    let columns = '';
+    array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value}`;
+      else columns += `"${element.column}" = '${element.value}'`;
+    });
+    const query = `UPDATE "tag_tag_rel" SET ${columns} WHERE id = ${id}`;
+    const result = await pool.query(query);
+    return result;
+  }
+
   static async updateTagTagRelByTagId(tagId, array) {
     let columns = '';
     array.forEach((element) => {
@@ -295,7 +307,7 @@ class TagDal {
     return response.rows[0];
   }
 
-  static consoleTagQueryFilteration(params) {
+  static consoleDomainsQueryFilteration(params) {
     const { type } = params;
     const { name, status, createdBy } = params.filters;
     let whereClauses = [];
@@ -335,13 +347,13 @@ class TagDal {
     return whereClauses;
   }
 
-  static generateListConsoleTagsQuery(params) {
+  static generateListConsoleDomainsQuery(params) {
     const { page, limit } = params;
     const { fromDate, toDate } = params.filters;
     const offset = (page - 1) * limit;
     let baseQuery =
       'SELECT id, title, status, icon, created_by, created_at FROM tag';
-    let whereClauses = this.consoleTagQueryFilteration(params);
+    let whereClauses = this.consoleDomainsQueryFilteration(params);
 
     if (fromDate && toDate)
       whereClauses.push(`created_at BETWEEN '${fromDate}' AND '${toDate}'`);
@@ -349,6 +361,60 @@ class TagDal {
     else if (toDate) whereClauses.push(`created_at <= '${toDate}'`);
 
     let countQuery = 'SELECT COUNT(*) AS total_row_count FROM tag';
+    if (whereClauses.length > 0) {
+      baseQuery += ' WHERE ' + whereClauses.join(' AND ');
+      countQuery += ' WHERE ' + whereClauses.join(' AND ');
+    }
+
+    const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
+    return { paginatedQuery, countQuery };
+  }
+
+  static consoleTagQueryFilteration(params) {
+    const { type } = params;
+    const { name, status, createdBy } = params.filters;
+    let whereClauses = [];
+    if (Array.isArray(name) && name.length > 0) {
+      const nameList = name.map((n) => `'${n}'`).join(', ');
+      whereClauses.push(`t.title IN (${nameList})`);
+    }
+    if (Array.isArray(createdBy) && createdBy.length > 0) {
+      const createdByList = createdBy.join(', ');
+      whereClauses.push(`t.created_by IN (${createdByList})`);
+    }
+    if (Array.isArray(status) && status.length > 0) {
+      const statusList = status.map((n) => `'${n}'`).join(', ');
+      whereClauses.push(`t.status IN (${statusList})`);
+    }
+    if (type) {
+      whereClauses.push(`t.type = '${type}'`);
+    }
+    if (
+      Array.isArray(params.filters.domainId) &&
+      params.filters.domainId.length > 0
+    ) {
+      const domainIdList = params.filters.domainId.join(', ');
+      whereClauses.push(`ttr.parent_id IN (${domainIdList})`);
+    }
+
+    return whereClauses;
+  }
+
+  static generateListConsoleTagsQuery(params) {
+    const { page, limit } = params;
+    const { fromDate, toDate } = params.filters;
+    const offset = (page - 1) * limit;
+    let baseQuery =
+      'SELECT t.id, t.title, t.type, t.status, t.icon, t.created_by, t.created_at, ttr.tag_search_index, ttr.tag_search_index_id, ttr.parent_id FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id';
+    let whereClauses = this.consoleTagQueryFilteration(params);
+
+    if (fromDate && toDate)
+      whereClauses.push(`t.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+    else if (fromDate) whereClauses.push(`t.created_at >= '${fromDate}'`);
+    else if (toDate) whereClauses.push(`t.created_at <= '${toDate}'`);
+
+    let countQuery =
+      'SELECT COUNT(*) AS total_row_count FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id';
     if (whereClauses.length > 0) {
       baseQuery += ' WHERE ' + whereClauses.join(' AND ');
       countQuery += ' WHERE ' + whereClauses.join(' AND ');
@@ -1182,6 +1248,13 @@ class TagDal {
       totalTimeSpent,
       hintCount,
     ]);
+    return result.rows[0];
+  }
+
+  static async getParentId(params) {
+    const query = `SELECT id, parent_id FROM "tag_tag_rel" WHERE tag_id = $1`;
+    const result = await pool.query(query, [params.id]);
+    if (result.rows.length === 0) return null;
     return result.rows[0];
   }
 }

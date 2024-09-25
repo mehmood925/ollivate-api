@@ -238,7 +238,7 @@ class TagService {
 
   static async listConsoleDomains(params) {
     params.type = CONSTANTS.DOMAIN;
-    const query = TagDal.generateListConsoleTagsQuery(params);
+    const query = TagDal.generateListConsoleDomainsQuery(params);
     const result = await TagDal.fetchByQuery(query);
     result.rows = await Promise.all(
       result.rows.map(async (tag) => {
@@ -376,11 +376,6 @@ class TagService {
     };
   }
 
-  static async getCategoryById(params) {
-    const result = await TagDal.getCategoryById(params.id);
-    return result;
-  }
-
   static async updateCategory(params) {
     const { id, name, status, domainId, loggedUser } = params;
     const category = await TagDal.getCategoryById(id);
@@ -389,6 +384,9 @@ class TagService {
       if (existingCategory)
         throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
+    const parent = await TagDal.getParentId({ id: category.id });
+    category.parent_id = parent.parent_id;
+    
     if (domainId !== category.parent_id) {
       const toDomain = await TagDal.getDomainById(domainId);
       if (!toDomain) {
@@ -413,6 +411,7 @@ class TagService {
         },
       ]);
     }
+
     await TagDal.updateById(id, [
       {
         column: 'title',
@@ -423,14 +422,18 @@ class TagService {
         value: status,
       },
       {
-        column: 'parent_id',
-        value: domainId,
-      },
-      {
         column: 'updated_by',
         value: loggedUser.id,
       },
     ]);
+
+    await TagDal.updateTagRelById(parent.id, [
+      {
+        column: 'parent_id',
+        value: domainId,
+      },
+    ]);
+
     return true;
   }
 
