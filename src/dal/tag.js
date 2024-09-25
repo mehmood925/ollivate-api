@@ -897,10 +897,13 @@ class TagDal {
 
   static async getDomains() {
     const query = `
-      SELECT id, title, type, parent_id, total_no_of_questions, abbreviation, icon, 0 AS progress
-      FROM "tag"
-      WHERE type = 'domain'
-      AND status = 'active'
+      SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, 
+      t.abbreviation, t.icon, 0 AS progress  
+      FROM "tag" t 
+      inner join "tag_tag_rel" ttr 
+      on (t.id = ttr.tag_id) 
+      WHERE t.type = 'domain'
+      AND t.status = 'active'
     `;
     const result = await pool.query(query);
     return result.rows;
@@ -908,11 +911,13 @@ class TagDal {
 
   static async getDomainByIdForMapscreen(domainId) {
     const query = `
-      SELECT id, title, type, parent_id, total_no_of_questions, abbreviation, icon, 0 AS progress
-      FROM "tag"
-      WHERE type = 'domain'
-      AND status = 'active'
-      AND id = ${domainId}
+      SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, 
+      t.abbreviation, t.icon, 0 AS progress 
+      FROM "tag" t inner join "tag_tag_rel" ttr 
+      on (t.id = ttr.tag_id) 
+      WHERE t.type = 'domain'
+      AND t.status = 'active'
+      AND t.id = ${domainId}
     `;
     const result = await pool.query(query);
     return result.rows;
@@ -984,7 +989,7 @@ class TagDal {
     const res = await params.client.query(
       `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
          VALUES ($1, $2, $3, $4) RETURNING id`,
-      [tagId, parentId, tagSearchIndex, tagSearchIndexId, type],
+      [tagId, parentId, tagSearchIndex, type],
     );
     return res.rows[0].id;
   }
@@ -1305,6 +1310,21 @@ class TagDal {
     const result = await pool.query(query, [params.id]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+  }
+
+  static async getDirectDescendents(parentId, userId) {
+    const query = `
+      SELECT t.id, t.title, t.type, ttr.parent_id, 
+      t.total_no_of_questions, t.abbreviation, t.icon, 
+      COALESCE(ut.user_answer_count, 0) as user_answer_count, 
+      t.direct_children, t.status, 0 as progress from tag t 
+      inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
+      left join user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
+      where ttr.parent_id = $1
+    `;
+    const result = await pool.query(query, [parentId, userId]);
+    if (result.rows.length === 0) return null;
+    return result.rows;
   }
 }
 

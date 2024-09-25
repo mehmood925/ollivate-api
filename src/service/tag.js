@@ -1088,151 +1088,73 @@ class TagService {
 
   static async listMapscreenHierarchy(params) {
     const { userId, domainId } = params;
-    let tagHierarchy;
-    if (domainId) {
-      tagHierarchy = await TagDal.getDomainByIdForMapscreen(domainId);
+    let data = []
+    let domains = []
+    if(!domainId) {
+      domains = await TagDal.getDomains();
     } else {
-      tagHierarchy = await TagDal.getDomains();
+      domains = await TagDal.getDomainByIdForMapscreen(domainId);
     }
-    const userTagsData = await UserTagDal.getUserTagsByUserId(userId);
-    const mapscreen = await this.mapProgressOnHierarchy({
-      domains: tagHierarchy,
-      userTagsData,
-    });
-    return mapscreen;
+    data = this.mapScreenAndCalculation({
+      domains,
+      userId
+    }) 
+    return data
   }
 
-  static async mapProgressOnHierarchy(params) {
-    let { domains, userTagsData } = params;
-    await Promise.all(
-      domains.map(async (domain) => {
-        const domainProgress = userTagsData.find(
-          (item) => item.tag_id === domain.id,
-        );
-        domain.categories = await TagDal.getTagByParentId(domain.id);
-        await Promise.all(
-          domain.categories.map(async (category) => {
-            const categoryProgress = userTagsData.find(
-              (item) => item.tag_id === category.id,
-            );
-            category.topics = await TagDal.getTagByParentId(category.id);
-            await Promise.all(
-              category.topics.map(async (topic) => {
-                const topicProgress = userTagsData.find(
-                  (item) => item.tag_id === topic.id,
-                );
-                topic.levels = await TagDal.getTagByParentId(topic.id);
-                await Promise.all(
-                  topic.levels.map(async (level) => {
-                    const levelProgress = userTagsData.find(
-                      (item) => item.tag_id === level.id,
-                    );
-                    level.lessons = await TagDal.getTagByParentId(level.id);
-                    await Promise.all(
-                      level.lessons.map(async (lesson) => {
-                        const lessonProgress = userTagsData.find(
-                          (item) => item.tag_id === lesson.id,
-                        );
-                        if (lessonProgress) {
-                          if (lessonProgress.status === CONSTANTS.COMPLETED) {
-                            lesson.progress = 100;
-                            lesson.status = CONSTANTS.COMPLETED;
-                          } else {
-                            lesson.status = 'inProgress';
-                            lesson.progress = 0;
-                          }
-                        } else {
-                          lesson.status = 'start';
-                          lesson.progress = 0;
-                        }
-                      }),
-                    );
-                    if (levelProgress) {
-                      if (levelProgress.status === CONSTANTS.COMPLETED) {
-                        level.progress = 100;
-                      } else {
-                        level.status = 'inProgress';
-                        level.progress =
-                          (levelProgress.completed_direct_dependents /
-                            levelProgress.direct_dependents) *
-                          100;
-                      }
-                    } else {
-                      level.status = 'start';
-                      level.progress = 0;
-                    }
-                    level.lessons.sort((a, b) => a.id - b.id);
-                  }),
-                );
-                if (topicProgress) {
-                  if (topicProgress.status === CONSTANTS.COMPLETED) {
-                    topic.status = CONSTANTS.COMPLETED;
-                    topic.progress = 100;
-                  } else {
-                    const achievedTopicProgress = topic.levels.reduce(
-                      (sum, obj) => sum + obj.progress,
-                      0,
-                    );
-                    const totalTopicProgress = topic.levels.length * 100;
-                    topic.progress =
-                      (achievedTopicProgress / totalTopicProgress) * 100;
-                    topic.status = 'inProgress';
-                  }
-                } else {
-                  topic.status = 'start';
-                  topic.progress = 0;
-                }
-                topic.levels.sort((a, b) => a.id - b.id);
-              }),
-            );
-            if (categoryProgress) {
-              if (category.title === 'Anatomy and Physiology')
-                if (categoryProgress.status === CONSTANTS.COMPLETED) {
-                  category.progress = 100;
-                  category.status = CONSTANTS.COMPLETED;
-                } else {
-                  const achievedCategoryProgress = category.topics.reduce(
-                    (sum, obj) => sum + obj.progress,
-                    0,
-                  );
-                  const totalCategoryProgress = category.topics.length * 100;
-                  category.progress =
-                    (achievedCategoryProgress / totalCategoryProgress) * 100;
-                  category.status = 'inProgress';
-                }
-            } else {
-              category.status = 'start';
-              category.progress = 0;
-            }
+  static async mapScreenAndCalculation(params) {
+    try {
+      const {domains, userId} = params
+      const result = await Promise.all(domains.map(async domain => {
+        const domainData = await UserTagDal.getTagUserTag(domain.id, userId)
+        return await this.calculateProgressRecursive(domainData, userId)
+      }
+    ))
+    return result;
+    } catch (error) {
+      console.log("******* error ********* ")
+      console.log(error)
+    }
+  }
 
-            category.topics.sort((a, b) => a.id - b.id);
-          }),
-        );
-        if (domainProgress) {
-          if (domain.title === 'Basic Sciences')
-            if (domainProgress.status === CONSTANTS.COMPLETED) {
-              domain.progress = 100;
-              domain.status = CONSTANTS.COMPLETED;
-            } else {
-              const achievedDomainProgress = domain.categories.reduce(
-                (sum, obj) => sum + obj.progress,
-                0,
-              );
-              const totalDomainProgress = domain.categories.length * 100;
-              domain.progress =
-                (achievedDomainProgress / totalDomainProgress) * 100;
-              domain.status = 'inProgress';
-            }
-        } else {
-          domain.status = 'start';
-          domain.progress = 0;
-        }
+  static async calculateProgressRecursive(tag, userId) {
+    if(tag?.type === CONSTANTS.LESSON) {
+      tag[CONSTANTS.PROGRESS] = (tag?.user_answer_count / tag?.total_no_of_questions) * 100;
+      return tag;
+    } else {
+      const children = await TagDal.getDirectDescendents(tag.id, userId)
+      let tagProgressSum = 0
+      let finalProgress = 0
 
-        domain.categories.sort((a, b) => a.id - b.id);
-      }),
-    );
-    domains.sort((a, b) => a.id - b.id);
-    return domains;
+      // Recursively calculate children's progress
+      const childrenWithProgress = await Promise.all(children.map((child) => {
+        return this.calculateProgressRecursive(child, userId)
+      }));
+      if (childrenWithProgress.length > 0) {
+        childrenWithProgress.forEach(child => {
+          tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
+        });
+        finalProgress = tagProgressSum / childrenWithProgress.length;
+      }
+
+      tag[CONSTANTS.PROGRESS] = finalProgress;
+
+      switch (tag?.type) {
+        case CONSTANTS.LEVEL:
+          tag[CONSTANTS.LESSONS] = childrenWithProgress
+          break;
+        case CONSTANTS.TOPIC:
+          tag[CONSTANTS.LEVELS] = childrenWithProgress
+          break;
+        case CONSTANTS.CATEGORY:
+          tag[CONSTANTS.TOPICS] = childrenWithProgress
+          break;
+        case CONSTANTS.DOMAIN:
+          tag[CONSTANTS.CATEGORIES] = childrenWithProgress
+          break;
+      }
+      return tag
+    }
   }
 }
 

@@ -42,5 +42,11 @@ module.exports = {
     REVISED_LESSON: 'Revised Lesson',
     CRNA: 'crna',
     STUDENT: 'student',
+    PROGRESS: 'progress',
+    CATEGORIES: 'categories',
+    TOPICS: 'topics',
+    DOMAINS: 'domains',
+    LEVELS: 'levels',
+    LESSONS: 'lessons'
   },
 };

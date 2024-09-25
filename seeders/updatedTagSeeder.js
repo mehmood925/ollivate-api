@@ -547,8 +547,8 @@ const processTags = async (params) => {
      await TagDal.updateXP(params.client, params.domainId, params.topicXp);
 
       //update direct_children ()
-      await TagDal.updateDirectChildren(params.client, params.topicId, params.levelCount)
-      await TagDal.updateDirectChildren(params.client, params.categoryId, params.levelCount > 0 ? 1 : 0)
+      await TagDal.updateDirectChildren(params.client, params.topicId, levelCount) // need to change this as it will give error as its not idempotent
+      await TagDal.updateDirectChildren(params.client, params.categoryId, levelCount > 0 ? 1 : 0)
      //reset xp
      params.topicXp = 0
 
