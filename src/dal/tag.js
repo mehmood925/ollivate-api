@@ -888,7 +888,9 @@ class TagDal {
       inner join "tag_tag_rel" ttr 
       on (t.id = ttr.tag_id) 
       WHERE t.type = 'domain'
-      AND t.status = 'active'
+      AND t.status = 'active' 
+      ORDER BY 
+      t.id ASC;
     `;
     const result = await pool.query(query);
     return result.rows;
@@ -902,7 +904,9 @@ class TagDal {
       on (t.id = ttr.tag_id) 
       WHERE t.type = 'domain'
       AND t.status = 'active'
-      AND t.id = ${domainId}
+      AND t.id = ${domainId} 
+      ORDER BY 
+      t.id ASC;
     `;
     const result = await pool.query(query);
     return result.rows;
