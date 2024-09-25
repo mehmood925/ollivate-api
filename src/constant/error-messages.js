@@ -136,4 +136,7 @@ module.exports = {
   RECORD_ALREADY_EXISTS_IN_REL: {
     message: 'Please use a different name as this one is already taken',
   },
+  COULD_NOT_SAVE_DATA_IN_DB: {
+    message: 'System could not save the data in database',
+  },
 };
