@@ -90,6 +90,7 @@ class UserTagService {
       return true;
     }
     return false
+    return updatedTopic
   }
 
   static async handleCategoryUpdation(topics, updatedTopic, userId) {
