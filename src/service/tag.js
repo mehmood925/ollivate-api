@@ -500,7 +500,7 @@ class TagService {
     result.domain_title = domain.title;
     result.domain_id = domain.id;
     result.category_title = category.title;
-    result.category_id = category.id;
+    result.category_id = category.tag_id;
 
     return result;
   }
@@ -508,25 +508,33 @@ class TagService {
   static async updateTopicScenario(params) {
     const { categoryId } = params;
     const toCategory = await TagDal.getCategoryById(categoryId);
+
     if (!toCategory) {
       throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
     }
-    const fromCategory = await TagDal.getCategoryById(topic.parent_id);
+
+    const fromCategory = await TagDal.getCategoryById(params.topic.parent_id);
     if (!fromCategory) {
       throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
     }
-    await TagDal.updateById(toCategory.id, [
+
+    await TagDal.updateById(toCategory.tag_id, [
       {
         column: 'total_no_of_questions',
-        value: toCategory.total_no_of_questions + topic.total_no_of_questions,
+        value:
+          toCategory.total_no_of_questions + params.topic.total_no_of_questions,
       },
     ]);
-    await TagDal.updateById(fromCategory.id, [
+
+    await TagDal.updateById(fromCategory.tag_id, [
       {
         column: 'total_no_of_questions',
-        value: fromCategory.total_no_of_questions - topic.total_no_of_questions,
+        value:
+          fromCategory.total_no_of_questions -
+          params.topic.total_no_of_questions,
       },
     ]);
+
     return { toCategory, fromCategory };
   }
 
@@ -557,7 +565,29 @@ class TagService {
   static async updateTopic(params) {
     const { id, name, status, categoryId, loggedUser } = params;
     const topic = await TagDal.getTopicById(id);
+
+    topic.record_id = topic.id;
+    topic.id = id;
+    params.topic = topic;
+
+    const category = await TagDal.getCategoryById(categoryId);
+    if (!category) {
+      throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+    }
+
+    const domain = await TagDal.getDomainById(category.parent_id);
+    if (!domain) {
+      throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+    }
+
+    let tagSearchIndex = topic.tag_search_index;
+    let tagSearchIndexId = topic.tag_search_index_id;
+
     if (categoryId !== topic.parent_id) {
+      const tags = tagSearchIndex.split('-');
+      tagSearchIndex = `${domain.title}-${category.title}-${tags[2]}`;
+      const tagIds = tagSearchIndexId.split('-');
+      tagSearchIndexId = `${domain.id}-${categoryId}-${tagIds[2]}`;
       const { toCategory, fromCategory } =
         await this.updateTopicScenario(params);
       if (fromCategory.parent_id !== toCategory.parent_id) {
@@ -578,12 +608,23 @@ class TagService {
         value: status,
       },
       {
-        column: 'parent_id',
-        value: categoryId,
-      },
-      {
         column: 'updated_by',
         value: loggedUser.id,
+      },
+    ]);
+
+    await TagDal.updateTagRelById(topic.record_id, [
+      {
+        column: 'tag_search_index',
+        value: tagSearchIndex,
+      },
+      {
+        column: 'tag_search_index_id',
+        value: tagSearchIndexId,
+      },
+      {
+        column: 'parent_id',
+        value: categoryId,
       },
     ]);
     return true;
