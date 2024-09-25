@@ -456,10 +456,10 @@ class TagService {
     const result = await TagDal.fetchByQuery(query);
     result.rows = await Promise.all(
       result.rows.map(async (tag) => {
-        if (tag.created_by) {
+        if (tag.created_by !== null && tag.created_by !== undefined) {
           tag.created_by = await UserDal.getNameById(tag.created_by);
         }
-        if (tag.updated_by) {
+        if (tag.updated_by !== null && tag.updated_by !== undefined) {
           tag.updated_by = await UserDal.getNameById(tag.updated_by);
         }
         tag.parent = await TagDal.getNameById(tag.parent_id);
