@@ -36,14 +36,14 @@ class TagDal {
   static async getDataByParentAndType(parentId, type, role) {
     let query = `
         SELECT *
-        FROM tag
-        WHERE parent_id IS NOT NULL
-        AND parent_id = $1
-        AND type = $2
+        FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id
+        WHERE ttr.parent_id IS NOT NULL
+        AND ttr.parent_id = $1
+        AND t.type = $2
       `;
     if (role === CONSTANTS.USER) {
       query += `
-          AND status = 'active'
+          AND t.status = 'active'
         `;
     }
     const result = await pool.query(query, [parentId, type]);
@@ -486,14 +486,15 @@ class TagDal {
   }
 
   static async getCategoryById(value) {
-    const query = `SELECT * FROM "tag" WHERE "id" = $1 AND "type" = 'category'`;
+    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.id = $1 AND t.type = 'category'`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
 
   static async getTopicByName(name) {
-    const query = `SELECT * FROM "tag" WHERE "title" = $1 AND "type" = 'topic'`;
+    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'topic'`;
+
     const result = await pool.query(query, [name]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -507,7 +508,8 @@ class TagDal {
   }
 
   static async getTopicById(value) {
-    const query = `SELECT * FROM "tag" WHERE "id" = $1 AND "type" = 'topic'`;
+    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.id = $1 AND t.type = 'topic'`;
+
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -1180,6 +1182,50 @@ class TagDal {
       const tagTagRelValues = [
         tag.id,
         params.domain.id,
+        tagSearchIndex,
+        tagSearchIndexId,
+        params.category.type,
+      ];
+
+      await client.query(tagTagRelQuery, tagTagRelValues);
+      await client.query('COMMIT');
+      return tag;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw new CustomError(ERROR_CODES.COULD_NOT_SAVE_DATA_IN_DB);
+    } finally {
+      client.release();
+    }
+  }
+
+  static async createTopic(params) {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      const tagKeys = Object.keys(params.topic).map((key) => `"${key}"`);
+      const tagValues = Object.values(params.topic);
+      const tagPlaceholders = tagKeys.map((_, index) => `$${index + 1}`);
+
+      const tagQuery =
+        'INSERT INTO "tag" (' +
+        tagKeys.join(', ') +
+        ') VALUES (' +
+        tagPlaceholders.join(', ') +
+        ') RETURNING *;';
+
+      const tagResponse = await client.query(tagQuery, tagValues);
+      const tag = tagResponse.rows[0];
+
+      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, tag_search_index_id, type) 
+      VALUES ($1, $2, $3, $4, $5) RETURNING id`;
+
+      const tagSearchIndex = `${params.domain.title}-${params.category.title}-${params.topic.title}`;
+      const tagSearchIndexId = `${params.domain.id}-${params.category.tag_id}-${tag.id}`;
+
+      const tagTagRelValues = [
+        tag.id,
+        params.category.tag_id,
         tagSearchIndex,
         tagSearchIndexId,
         params.category.type,
