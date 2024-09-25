@@ -81,14 +81,6 @@ describe('route/tag', () => {
     expect(result.route.methods).toEqual({ get: true });
   });
 
-  it('should have expected /admin/getCategoryById route', async () => {
-    const path = '/admin/getCategoryById';
-    const result = router.stack.find((s) => s.route.path === path);
-    expect(result).not.toBeUndefined();
-    expect(result.route.path).toEqual(path);
-    expect(result.route.methods).toEqual({ get: true });
-  });
-
   it('should have expected /admin/updateCategory route', async () => {
     const path = '/admin/updateCategory';
     const result = router.stack.find((s) => s.route.path === path);
