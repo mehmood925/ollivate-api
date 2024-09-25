@@ -324,15 +324,32 @@ class UserTagDal {
   static async getUserTagsByUserId(userId) {
     const query = `
     SELECT 
-      id, user_id, tag_id, parent_id, tag_type, user_answer_count
+      ut.id, ut.user_id, ut.tag_id, ttr.parent_id, 
+      ut.tag_type, ut.user_answer_count
     FROM 
-      user_tag
+      user_tag ut inner join tag_tag_rel ttr 
+      on (ut.id = ttr.tag_id)
     WHERE 
-      user_id = ${userId};
+      ut.user_id = ${userId};
   `;
 
     const result = await pool.query(query);
     return result.rows;
+  }
+
+  static async getTagUserTag(tagId, userId) {
+    const query = `
+      SELECT 
+        t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions,
+        t.abbreviation, t.icon, 
+        COALESCE(ut.user_answer_count, 0) as user_answer_count, 
+        t.direct_children, t.status, 0 as progress 
+        from tag t inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
+        left join user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
+        where t.id = $1 
+    ` 
+    const result = await pool.query(query, [tagId, userId]);
+    return result.rows[0];
   }
 }
 
