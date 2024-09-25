@@ -84,10 +84,7 @@ class TagService {
         },
       ]);
     }
-    const result = [
-      ...newQuestions, 
-      ...spacedRepititionQuestions
-    ];
+    const result = [...newQuestions, ...spacedRepititionQuestions];
     const questions = {};
 
     result.forEach((row) => {
@@ -137,7 +134,6 @@ class TagService {
     });
 
     return sortedQuestions;
-    
   }
 
   static async userStats(params) {
@@ -311,21 +307,20 @@ class TagService {
     if (!domain) {
       throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
     }
-    const category = await TagDal.create({
-      title: name,
-      tag_search_index: name,
-      type: CONSTANTS.CATEGORY,
-      parent_id: domainId,
-      total_no_of_questions: 0,
-      format: null,
-      status: CONSTANTS.ACTIVE,
-      icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: null,
-      lesson_xp: null,
-      created_by: loggedUser.id,
-      updated_by: loggedUser.id,
+    const category = await TagDal.createCategory({
+      category: {
+        title: name,
+        type: CONSTANTS.CATEGORY,
+        total_no_of_questions: 0,
+        status: CONSTANTS.ACTIVE,
+        icon: null,
+        abbreviation: name,
+        direct_children: 0,
+        linked_xp: 0,
+        created_by: loggedUser.id,
+        updated_by: loggedUser.id,
+      },
+      domain,
     });
     return category;
   }
@@ -612,10 +607,10 @@ class TagService {
   }
 
   static async getQuestionById(params) {
-    const questionWithSearchIndex = await TagDal.getTagAndTagTagRel(params.id)
-    const tagSearchIndex = questionWithSearchIndex.tag_search_index.split('-')
-    const topicTitle = tagSearchIndex[2]
-    const topic = await TagDal.getByIndex('title', topicTitle)
+    const questionWithSearchIndex = await TagDal.getTagAndTagTagRel(params.id);
+    const tagSearchIndex = questionWithSearchIndex.tag_search_index.split('-');
+    const topicTitle = tagSearchIndex[2];
+    const topic = await TagDal.getByIndex('title', topicTitle);
     const questionDetails = await TagDal.getQuestionById(params.id, topic.id);
     if (questionDetails) {
       if (questionDetails.icon) {
@@ -623,7 +618,7 @@ class TagService {
         questionDetails.file_name = res[1];
       }
       const optionsResult = await QuestionOptionDal.getOptions(params.id);
-      const answerResult = await QuestionOptionDal.getCorrectOptions(params.id)
+      const answerResult = await QuestionOptionDal.getCorrectOptions(params.id);
       questionDetails.options = optionsResult;
       questionDetails.answers = answerResult;
     }
@@ -727,15 +722,15 @@ class TagService {
       linked_xp: 20,
       images_url: params.url || null,
       hint: params.hint,
-      rationale: params.rational
+      rationale: params.rational,
     });
     await TagDal.createTagTagRel({
       tag_id: tag.id,
       parent_id: lessonId,
       tag_search_index: params.title,
-      type: CONSTANTS.QUESTION
-    })
-    return tag
+      type: CONSTANTS.QUESTION,
+    });
+    return tag;
   }
 
   static async handleOptionResponseSummary(optionsData, question) {
@@ -776,14 +771,18 @@ class TagService {
     await Promise.all(answerInsertPromises);
   }
 
-  static async handleOptionsInsertion(correctOptions, incorrectOptions, question) {
+  static async handleOptionsInsertion(
+    correctOptions,
+    incorrectOptions,
+    question,
+  ) {
     const correctOptionInsertPromises = correctOptions.map((option) =>
       QuestionOptionDal.create({
         question_id: question.id,
         question_type: question.format,
         option,
         option_selected_count: 0,
-        option_status: CONSTANTS?.CORRECT
+        option_status: CONSTANTS?.CORRECT,
       }),
     );
     const incorrectOptionInsertPromises = incorrectOptions.map((option) =>
@@ -792,14 +791,14 @@ class TagService {
         question_type: question.format,
         option,
         option_selected_count: 0,
-        option_status: CONSTANTS?.INCORRECT
+        option_status: CONSTANTS?.INCORRECT,
       }),
     );
     // Combine both correct and incorrect promises
     const optionInsertPromises = [
       ...correctOptionInsertPromises,
       ...incorrectOptionInsertPromises,
-];
+    ];
     const optionsData = await Promise.all(optionInsertPromises);
     return optionsData;
   }
@@ -821,15 +820,15 @@ class TagService {
       version: CONSTANTS.NEW,
       code: null,
       linked_xp: 0,
-      format: null
+      format: null,
     });
     await TagDal.createTagTagRel({
       tag_id: lessonTag.id,
       parent_id: levelId,
       tag_search_index: lessonTitle,
-      type: 'lesson'
-    })
-    return lessonTag
+      type: 'lesson',
+    });
+    return lessonTag;
   }
 
   static async createNextLevelAndLesson(levelTitle, params) {
@@ -850,15 +849,15 @@ class TagService {
       version: null,
       code: null,
       linked_xp: null,
-      format: null
+      format: null,
     });
     await TagDal.createTagTagRel({
       tag_id: levelTag.id,
       parent_id: params.topicId,
       tag_search_index: levelTitle,
-      type: 'level'
-    })
-    return levelTag
+      type: 'level',
+    });
+    return levelTag;
   }
 
   static async createRevisedLesson(levelId) {
@@ -873,14 +872,14 @@ class TagService {
       question_code: null,
       version: CONSTANTS.REVISED,
       linked_xp: 0,
-      format: null
+      format: null,
     });
     await TagDal.createTagTagRel({
       tag_id: lessonTag.id,
       parent_id: levelId,
       tag_search_index: CONSTANTS.REVISED_LESSON,
-      type: 'lesson'
-    })
+      type: 'lesson',
+    });
   }
 
   static async createFirstLevelAndLesson(params) {
@@ -931,11 +930,7 @@ class TagService {
   static async updateQuestion(params, loggedUser) {
     await TagService.validateQuestionExistance(params);
     const tagUpdates = [];
-    TagService.updateQuestionTag(
-      params,
-      loggedUser,
-      tagUpdates
-    );
+    TagService.updateQuestionTag(params, loggedUser, tagUpdates);
     if (tagUpdates.length > 0) {
       await TagDal.updateById(params.questionId, tagUpdates);
     }
@@ -958,7 +953,7 @@ class TagService {
       params.deletedCorrectOptions !== null
     ) {
       const deletedCorrectOptions = params.deletedCorrectOptions.map((id) =>
-        QuestionOptionDal.deleteById(id)
+        QuestionOptionDal.deleteById(id),
       );
       await Promise.all(deletedCorrectOptions);
     }
@@ -970,7 +965,7 @@ class TagService {
       params.deletedOtherOptions !== null
     ) {
       const deletedOtherOptions = params.deletedOtherOptions.map((id) =>
-        QuestionOptionDal.deleteById(id)
+        QuestionOptionDal.deleteById(id),
       );
       await Promise.all(deletedOtherOptions);
     }
@@ -992,20 +987,16 @@ class TagService {
 
       await TagDal.updateTagTagRelByTagId(params.questionId, [
         {
-              column: 'parent_id',
-              value: lessonId,
+          column: 'parent_id',
+          value: lessonId,
         },
-      ])
+      ]);
       TagDal.updateQuestionCount(lessonId);
       TagDal.updateLessonXP(lessonId);
     }
   }
 
-  static updateQuestionTag(
-    params,
-    loggedUser,
-    tagUpdates
-  ) {
+  static updateQuestionTag(params, loggedUser, tagUpdates) {
     if (params.hint !== undefined && params.hint !== null) {
       tagUpdates.push({
         column: 'hint',
@@ -1035,7 +1026,7 @@ class TagService {
       column: 'updated_by',
       value: loggedUser.id,
     });
-    return { tagUpdates};
+    return { tagUpdates };
   }
 
   static async updateCorrectOptions(params) {
@@ -1049,7 +1040,7 @@ class TagService {
               },
               {
                 column: 'option_status',
-                value: CONSTANTS.CORRECT
+                value: CONSTANTS.CORRECT,
               },
             ])
           : QuestionOptionDal.create({
@@ -1058,8 +1049,8 @@ class TagService {
               question_type: params.format,
               option_selected_count: 0,
               option_status: CONSTANTS.CORRECT,
-              option_selected_count: 0
-            })
+              option_selected_count: 0,
+            }),
       );
       await Promise.all(correctOptionsPromises);
     }
@@ -1078,8 +1069,8 @@ class TagService {
               option: option.title,
               question_type: params.format,
               option_selected_count: 0,
-              option_status: CONSTANTS.INCORRECT
-            })
+              option_status: CONSTANTS.INCORRECT,
+            }),
       );
 
       await Promise.all(otherOptionsPromises);

@@ -1,6 +1,8 @@
 const { DateTime } = require('luxon');
 const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
+const CustomError = require('../utils/error');
+const ERROR_CODES = require('../constant/error-messages');
 
 class TagDal {
   static async getAllByIndex(index, value, role) {
@@ -337,14 +339,15 @@ class TagDal {
     const { page, limit } = params;
     const { fromDate, toDate } = params.filters;
     const offset = (page - 1) * limit;
-    let baseQuery = 'SELECT id, title, status, icon, created_by, created_at FROM tag';
+    let baseQuery =
+      'SELECT id, title, status, icon, created_by, created_at FROM tag';
     let whereClauses = this.consoleTagQueryFilteration(params);
-    
+
     if (fromDate && toDate)
       whereClauses.push(`created_at BETWEEN '${fromDate}' AND '${toDate}'`);
     else if (fromDate) whereClauses.push(`created_at >= '${fromDate}'`);
     else if (toDate) whereClauses.push(`created_at <= '${toDate}'`);
-    
+
     let countQuery = 'SELECT COUNT(*) AS total_row_count FROM tag';
     if (whereClauses.length > 0) {
       baseQuery += ' WHERE ' + whereClauses.join(' AND ');
@@ -460,7 +463,6 @@ class TagDal {
   }
 
   static generateListQuestionsQuery(params) {
-
     const { page, limit, filters } = params;
     const { name, status, fromDate, toDate, topicId, type } = filters;
     const offset = (page - 1) * limit;
@@ -515,17 +517,15 @@ class TagDal {
       baseQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
     }
 
-    let countQuery =
-    `SELECT COUNT(*) AS total_row_count 
+    let countQuery = `SELECT COUNT(*) AS total_row_count 
     FROM (${baseQuery}) AS subquery `;
-    
-    const paginatedQuery = `${baseQuery} ORDER BY q.id LIMIT ${limit} OFFSET ${offset};`;
-    return { 
-      paginatedQuery, 
-      countQuery
-     };
-  }
 
+    const paginatedQuery = `${baseQuery} ORDER BY q.id LIMIT ${limit} OFFSET ${offset};`;
+    return {
+      paginatedQuery,
+      countQuery,
+    };
+  }
 
   static async getQuestionById(qId, topicId) {
     const query = `
@@ -1092,8 +1092,8 @@ class TagDal {
       const tagResponse = await client.query(tagQuery, tagValues);
       const tag = tagResponse.rows[0];
 
-      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
-         VALUES ($1, $2, $3, $4) RETURNING id`;
+      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, tag_search_index_id, type) 
+         VALUES ($1, $2, $3, $4, $5) RETURNING id`;
 
       const tagTagRelValues = [tag.id, null, params.title, tag.id, params.type];
       await client.query(tagTagRelQuery, tagTagRelValues);
@@ -1102,11 +1102,56 @@ class TagDal {
       return tag;
     } catch (error) {
       await client.query('ROLLBACK');
-      console.log({ error });
+      throw new CustomError(ERROR_CODES.COULD_NOT_SAVE_DATA_IN_DB);
     } finally {
       client.release();
     }
   }
+
+  static async createCategory(params) {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      const tagKeys = Object.keys(params.category).map((key) => `"${key}"`);
+      const tagValues = Object.values(params.category);
+      const tagPlaceholders = tagKeys.map((_, index) => `$${index + 1}`);
+
+      const tagQuery =
+        'INSERT INTO "tag" (' +
+        tagKeys.join(', ') +
+        ') VALUES (' +
+        tagPlaceholders.join(', ') +
+        ') RETURNING *;';
+
+      const tagResponse = await client.query(tagQuery, tagValues);
+      const tag = tagResponse.rows[0];
+
+      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, tag_search_index_id, type) 
+      VALUES ($1, $2, $3, $4, $5) RETURNING id`;
+
+      const tagSearchIndex = `${params.domain.title}-${params.category.title}`;
+      const tagSearchIndexId = `${params.domain.id}-${tag.id}`;
+
+      const tagTagRelValues = [
+        tag.id,
+        params.domain.id,
+        tagSearchIndex,
+        tagSearchIndexId,
+        params.category.type,
+      ];
+
+      await client.query(tagTagRelQuery, tagTagRelValues);
+      await client.query('COMMIT');
+      return tag;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw new CustomError(ERROR_CODES.COULD_NOT_SAVE_DATA_IN_DB);
+    } finally {
+      client.release();
+    }
+  }
+
   static async updateStats(
     questionId,
     questionType,
@@ -1116,8 +1161,8 @@ class TagDal {
     reportCount,
     totalTimeSpent,
     hintCount,
-    ) {
-      const query = `UPDATE tag SET
+  ) {
+    const query = `UPDATE tag SET
       incorrect_attempts = incorrect_attempts + $3, 
       correct_attempts = correct_attempts + $4, 
       total_attempts = total_attempts + $5, 
@@ -1135,11 +1180,10 @@ class TagDal {
       totalAttempts,
       reportCount,
       totalTimeSpent,
-      hintCount
+      hintCount,
     ]);
     return result.rows[0];
   }
-
 }
 
 module.exports = { TagDal };
