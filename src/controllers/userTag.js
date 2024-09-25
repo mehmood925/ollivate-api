@@ -33,6 +33,7 @@ class UserTagController {
 
   static async saveTopicStatus(req, res, next) {
     try {
+      
       const result = await UserTagService.saveTopicStatus({
         data: req.body,
         userId: req.headers.loggedUser.id,
