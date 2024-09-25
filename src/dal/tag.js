@@ -210,9 +210,10 @@ class TagDal {
     let columns = '';
     array.forEach((element) => {
       if (typeof element.value !== 'string')
-        columns += `"${element.column}" = ${element.value}`;
-      else columns += `"${element.column}" = '${element.value}'`;
+        columns += `"${element.column}" = ${element.value},`;
+      else columns += `"${element.column}" = '${element.value}',`;
     });
+    columns = columns.slice(0, -1);
     const query = `UPDATE "tag_tag_rel" SET ${columns} WHERE id = ${id}`;
     const result = await pool.query(query);
     return result;
@@ -354,22 +355,22 @@ class TagDal {
     let baseQuery = `SELECT t.id, t.title, t.status, t.icon, ttr.parent_id, t.created_by, t.created_at FROM tag t 
     inner join tag_tag_rel ttr on (t.id = ttr.tag_id) `;
     let whereClauses = this.consoleTagQueryFilteration(params);
-    
+
     if (fromDate && toDate)
       whereClauses.push(`t.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
     else if (fromDate) whereClauses.push(`t.created_at >= '${fromDate}'`);
     else if (toDate) whereClauses.push(`t.created_at <= '${toDate}'`);
-    
+
     if (whereClauses.length > 0) {
       baseQuery += ' WHERE ' + whereClauses.join(' AND ');
     }
     let countQuery = `SELECT COUNT(*) AS total_row_count FROM (${baseQuery}) AS subquery `;
 
     const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
-    return { 
+    return {
       paginatedQuery,
-      countQuery
-     };
+      countQuery,
+    };
   }
 
   static consoleTagQueryFilteration(params) {
@@ -406,8 +407,7 @@ class TagDal {
     const { page, limit } = params;
     const { fromDate, toDate } = params.filters;
     const offset = (page - 1) * limit;
-    let baseQuery =
-    `SELECT t.id, t.title, t.type, t.status, t.icon, t.created_by,
+    let baseQuery = `SELECT t.id, t.title, t.type, t.status, t.icon, t.created_by,
        t.created_at, ttr.tag_search_index, ttr.tag_search_index_id, 
        ttr.parent_id FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id`;
     let whereClauses = this.consoleTagQueryFilteration(params);
@@ -1144,7 +1144,13 @@ class TagDal {
       const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, tag_search_index_id, type) 
          VALUES ($1, $2, $3, $4, $5) RETURNING id`;
 
-      const tagTagRelValues = [tag.id, null, params.title, tag.id, params.type];
+      const tagTagRelValues = [
+        tag.id,
+        null,
+        params.title,
+        tag.id,
+        CONSTANTS.DOMAIN,
+      ];
       await client.query(tagTagRelQuery, tagTagRelValues);
 
       await client.query('COMMIT');
@@ -1187,7 +1193,7 @@ class TagDal {
         params.domain.id,
         tagSearchIndex,
         tagSearchIndexId,
-        params.category.type,
+        CONSTANTS.CATEGORY,
       ];
 
       await client.query(tagTagRelQuery, tagTagRelValues);
@@ -1231,7 +1237,7 @@ class TagDal {
         params.category.tag_id,
         tagSearchIndex,
         tagSearchIndexId,
-        params.category.type,
+        CONSTANTS.TOPIC,
       ];
 
       await client.query(tagTagRelQuery, tagTagRelValues);
