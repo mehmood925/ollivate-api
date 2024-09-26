@@ -1181,12 +1181,16 @@ class TagService {
   static async mapScreenAndCalculation(params) {
     try {
       const {domains, userId} = params
-      const result = await Promise.all(domains.map(async domain => {
+      const finalResult = await Promise.all(domains.map(async domain => {
         const domainData = await UserTagDal.getTagUserTag(domain.id, userId)
-        return await this.calculateProgressRecursive(domainData, userId)
+        const result = await this.calculateProgressRecursive(domainData, userId)
+        result[CONSTANTS.STATUS] = result?.progress === 0 ? CONSTANTS.START : 
+        (result?.progress > 0 &&  result?.progress < 100) ? 
+        CONSTANTS.INPROGRESS : CONSTANTS.COMPLETED
+        return result
       }
     ))
-    return result;
+    return finalResult;
     } catch (error) {
       console.log("******* error ********* ")
       console.log(error)
@@ -1210,7 +1214,7 @@ class TagService {
         childrenWithProgress.forEach(child => {
           tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
         });
-        finalProgress = tagProgressSum / childrenWithProgress.length;
+        finalProgress = Math.ceil(tagProgressSum / childrenWithProgress.length);
       }
 
       tag[CONSTANTS.PROGRESS] = finalProgress;

@@ -1289,7 +1289,8 @@ class TagDal {
       SELECT t.id, t.title, t.type, ttr.parent_id, 
       t.total_no_of_questions, t.abbreviation, t.icon, 
       COALESCE(ut.user_answer_count, 0) as user_answer_count, 
-      t.direct_children, t.status, 0 as progress from tag t 
+      COALESCE(ut.status, 'start') as status,
+      t.direct_children, 0 as progress from tag t 
       inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
       left join user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
       where ttr.parent_id = $1
@@ -1298,6 +1299,48 @@ class TagDal {
     if (result.rows.length === 0) return null;
     return result.rows;
   }
-}
+
+  static async getParentDataInHierarchy(directParentId) {
+    const query = `
+    WITH RECURSIVE ancestors AS (
+      SELECT 
+          t.*, ttr.parent_id 
+      FROM 
+          tag t 
+      INNER JOIN 
+          tag_tag_rel ttr ON t.id = ttr.tag_id 
+      WHERE 
+          t.id = $1 
+  
+      UNION ALL 
+  
+      SELECT 
+          t.*,  ttr.parent_id 
+      FROM 
+          tag t 
+      INNER JOIN 
+          tag_tag_rel ttr ON t.id = ttr.tag_id 
+      INNER JOIN 
+          ancestors a ON a.parent_id = t.id 
+      )
+      SELECT * FROM ancestors;
+    `
+    const result = await pool.query(query, [directParentId]);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
+
+  static async getTagParentById(childId) {
+    const query = `
+      select t.*, ttr.parent_id from tag t 
+      inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
+      where t.id = $1
+    `
+    const result = await pool.query(query, [childId]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+}  
 
 module.exports = { TagDal };

@@ -17,7 +17,51 @@ const { TagDal } = require('../dal/tag');
 class UserResponseService {
   static async saveUserResponse(params, user) {
     try {
+      let parents = []
+      /* 
+      * save domain,category,topic,level in user tag if not exist
+      */
+      const lesson = await TagDal.getByIndex('id', params[0].parentId)
+      const answerCount = this.calculateAnswerCount(params);
+      const level = await TagDal.getTagParentById(lesson.id)
+      // handle lesson ansestors
+      const userTagParents = await UserTagDal.getParentDataInHierarchy(level.parent_id)
+      if(!userTagParents) {
+        const parentsTags = await TagDal.getParentDataInHierarchy(lesson.id)
+        parents = await Promise.all(parentsTags.map(async parent =>  {
+          return await UserTagDal.create({
+            user_id: user.id,
+            tag_id: parent.id,
+            status: CONSTANTS.INPROGRESS,
+            tag_type: parent.type,
+            user_answer_count : answerCount,
+            total_questions: parent.total_no_of_questions,
+            direct_dependents: parent.direct_children,
+            completed_direct_dependents: parent.type === CONSTANTS.LESSON ? answerCount : 0
+          })
+        }))
+      } else {
+        parents = userTagParents
+        //create lesson
+        await UserTagDal.create({
+          user_id: user.id,
+          tag_id: lesson.id,
+          status: CONSTANTS.COMPLETED,
+          tag_type: lesson.type,
+          user_answer_count : answerCount,
+          total_questions: lesson.total_no_of_questions,
+          direct_dependents: lesson.direct_children,
+          completed_direct_dependents: lesson.direct_children
+        })
+        await Promise.all(userTagParents.map(async userTag => {
+          const count = userTag.user_answer_count + answerCount
+          await UserTagDal.updateById(userTag.id, [
+            {column: 'user_answer_count', value: count}
+          ])
+        })) 
+      }
       const userId = user.id;
+      await this.handleUserTags(parents)
       const xpAchieved = await UserResponseService.processQuestions(
         params,
         userId,
@@ -30,37 +74,33 @@ class UserResponseService {
             value: user.xp_achieved + xpAchieved,
           },
         ]);
-        await UserTagDal.updateTagStatus(
-          params[0].parentId,
-          userId,
-          'lesson',
-          CONSTANTS.COMPLETED,
-        );
-
-        const answerCount = UserResponseService.calculateAnswerCount(params);
-        if (answerCount > 0) {
-          await UserTagDal.updateAnswerCount(
-            answerCount,
-            params[0].parentId,
-            userId,
-          );
-        }
-      if (params[0].isLevelCompleted) {
-        await UserTagDal.updateTagStatus(
-          params[0].levelId,
-          userId,
-          'level',
-          CONSTANTS.COMPLETED,
-        );
-      }
       return { 
         streak: newStreakCounter,
-         xpAchieved 
+        xpAchieved 
         };
     } catch (error) {
       console.log(error)
       throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
     }
+  }
+
+  static async handleUserTags (parents) {
+    //update direct_dependents and status in hierarchy
+    await Promise.all(parents.map(async parent => {
+      const childrenCount  = await UserTagDal.allQuestionsAnswered(parent.tag_id)
+      if(childrenCount?.all_questions_answered) {
+        await UserTagDal.updateById(parent.id, [
+            {
+              column: CONSTANTS.STATUS,
+              value: CONSTANTS.COMPLETED
+            },
+            {
+              column: CONSTANTS.COMPLETED_DIRECT_DEPENDENTS,
+              value: parent.direct_dependents
+            }
+        ])
+      }
+    }))
   }
 
   static processQuestions = async (params, userId) => {

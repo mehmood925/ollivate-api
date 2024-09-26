@@ -474,7 +474,7 @@ const insertRevisedLesson = async (params) => {
     type: 'lesson',
   });
   if (!existingLesson) {
-    await TagDal.insertLesson({
+    lessonId = await TagDal.insertLesson({
       client,
       title: CONSTANTS.REVISED_LESSON,
       //tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${CONSTANTS.REVISED_LESSON}`,
@@ -486,6 +486,16 @@ const insertRevisedLesson = async (params) => {
       createdAt,
       updatedAt: createdAt,
     });
+    await TagDal.insertTagTagRel({
+      tagId: lessonId,
+      parentId: levelId, 
+      tagSearchIndex: `${params.value.domain.replace(/-/g, ' ')}-${params.value.category.replace(/-/g, ' ')}-${params.value.topic.replace(/-/g, ' ')}-${params.levelTitle}-${CONSTANTS.REVISED_LESSON}`,
+      // tagSearchIndexId: `${params.domainId}-${params.categoryId}-${params.topicId}-${params.levelId}-${lessonId}`,
+      client:params.client,
+      type: 'lesson'
+    })
+    params.lessonId = lessonId;
+    params.lessonCountForDes++
   }
 };
 
