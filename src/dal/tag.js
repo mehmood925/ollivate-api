@@ -793,96 +793,14 @@ class TagDal {
     return result.rows[0];
   }
 
-  // static async prepareQuestionStatisticsDashboardData() {
-  //   const query = `
-  //     WITH RECURSIVE CategoryHierarchy AS (
-  //     SELECT
-  //       t.id,
-  //       t.title,
-  //       t.parent_id,
-  //       t.type,
-  //       CAST(t.id AS INTEGER) AS path,
-  //       t.title AS category_title
-  //     FROM tag t
-  //     WHERE t.type = 'category'
-
-  //     UNION ALL
-
-  //     SELECT
-  //       t.id,
-  //       t.title,
-  //       t.parent_id,
-  //       t.type,
-  //       ch.path AS path,
-  //       ch.category_title
-  //     FROM tag t
-  //     INNER JOIN CategoryHierarchy ch ON t.parent_id = ch.id
-  //     )
-
-  //     SELECT
-  //       t.id,
-  //       t.title,
-  //       t.parent_id,
-  //       ch.category_title,
-  //       ch.path,
-  //       qrs.total_attempts,
-  //       qrs.correct_attempts,
-  //       qrs.incorrect_attempts,
-  //       qo1.option AS option_1_title,
-  //       COALESCE(qo1.option_selected_count, 0) AS option_1_count,
-  //       qo2.option AS option_2_title,
-  //       COALESCE(qo2.option_selected_count, 0) AS option_2_count,
-  //       qo3.option AS option_3_title,
-  //       COALESCE(qo3.option_selected_count, 0) AS option_3_count,
-  //       qo4.option AS option_4_title,
-  //       COALESCE(qo4.option_selected_count, 0) AS option_4_count,
-  //       COALESCE(uqb.report_count, 0) AS report_count,
-  //       COALESCE(qrs.hint_count, 0) AS hint_count,
-  //       COALESCE(qrs.time_spent, 0) AS total_time_spent
-  //     FROM question_response_summary qrs
-  //     INNER JOIN tag t ON qrs.question_id = t.id
-  //     LEFT JOIN question_option qo1 ON qrs.question_id = qo1.question_id AND qo1.id = (
-  //     SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 0
-  //     )
-  //     LEFT JOIN question_option qo2 ON qrs.question_id = qo2.question_id AND qo2.id = (
-  //     SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 1)
-  //     LEFT JOIN question_option qo3 ON qrs.question_id = qo3.question_id AND qo3.id = (
-  //     SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 2)
-  //     LEFT JOIN question_option qo4 ON qrs.question_id = qo4.question_id AND qo4.id = (
-  //     SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 3)
-  //     LEFT JOIN (
-  //     SELECT
-  //       question_id,
-  //       SUM(report_count) AS report_count
-  //     FROM user_questions_backlog
-  //     GROUP BY question_id
-  //     ) uqb ON qrs.question_id = uqb.question_id
-  //     LEFT JOIN (
-  //     SELECT
-  //       question_id,
-  //       SUM(total_time_spent) AS total_time_spent,
-  //       COUNT(*) AS total_entries
-  //     FROM user_question_timeline
-  //     GROUP BY question_id
-  //     ) uqt ON qrs.question_id = uqt.question_id
-  //     LEFT JOIN CategoryHierarchy ch ON t.parent_id = ch.id
-  //     WHERE t.type = 'question'
-  //     `;
-
-  //   const result = await pool.query(query);
-  //   return result.rows;
-  // }
-
   static async prepareQuestionStatisticsDashboardData() {
     let query = `
       SELECT 
         t.id,
         t.title,
         SPLIT_PART(ttr.tag_search_index, '-', 2) AS category_title,
-        SPLIT_PART(ttr.tag_search_index_id, '-', 2)::integer AS category_id,
-        t.correct_attempts,
+        
         COALESCE((t.correct_attempts * 100 / NULLIF(t.total_attempts, 0)), 0) AS correct_attempts_percentage,
-        t.incorrect_attempts,
         COALESCE((t.incorrect_attempts * 100 / NULLIF(t.total_attempts, 0)), 0) AS incorrect_attempts_percentage,
         t.report_count,
         COALESCE((t.time_spent / NULLIF(t.total_attempts, 0))::integer, 0) AS avg_time_spent,
