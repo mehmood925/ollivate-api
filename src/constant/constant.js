@@ -47,6 +47,10 @@ module.exports = {
     TOPICS: 'topics',
     DOMAINS: 'domains',
     LEVELS: 'levels',
-    LESSONS: 'lessons'
+    LESSONS: 'lessons',
+    INPROGRESS: 'in-progress',
+    STATUS: 'status',
+    COMPLETED_DIRECT_DEPENDENTS: 'completed_direct_dependents',
+    START: 'start'
   },
 };

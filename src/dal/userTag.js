@@ -64,6 +64,24 @@ class UserTagDal {
     return result;
   }
 
+  static async updateByTagId(tag_id, array) {
+    console.log('parent id ' + tag_id)
+
+    let columns = '';
+    array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value},`;
+      else columns += `"${element.column}" = '${element.value}',`;
+    });
+    columns += `"updated_at" = '${DateTime.now().toFormat(
+      'yyyy-MM-dd HH:mm:ss.SSS',
+    )} '`;
+    console.log(columns)
+    const query = `UPDATE user_tag SET ${columns} WHERE 'tag_id' = $1 `
+    const result = await pool.query(query, [tag_id]);
+    return result;
+  }
+
   static async deleteById(id) {
     const result = await pool.query(
       'DELETE FROM "user_tag" WHERE id = $1 RETURNING *',
@@ -349,6 +367,61 @@ class UserTagDal {
         where t.id = $1 
     ` 
     const result = await pool.query(query, [tagId, userId]);
+    return result.rows[0];
+  }
+
+  static async getParentDataInHierarchy(id) {
+    console.log('inside get parentData in hierarchy ' + id)
+    const query = `
+    WITH RECURSIVE ancestors AS (
+      -- Base case: select the initial rows
+      SELECT 
+          ut.*, 
+          ttr.parent_id 
+      FROM 
+          user_tag ut
+      INNER JOIN 
+          tag_tag_rel ttr ON ut.tag_id = ttr.tag_id
+      WHERE 
+          ut.tag_id = $1
+    
+      UNION ALL 
+    
+      -- Recursive case: select ancestors based on previous result
+      SELECT 
+          ut.*, 
+          ttr.parent_id 
+      FROM 
+          user_tag ut 
+      INNER JOIN 
+          tag_tag_rel ttr ON ut.tag_id = ttr.tag_id 
+      INNER JOIN 
+          ancestors a ON a.parent_id = ut.tag_id
+    )
+    -- Final result: return all ancestors
+    SELECT *
+    FROM ancestors ut
+    ORDER BY ut.tag_id;
+  
+    `
+    const result = await pool.query(query, [id]);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
+
+  static async allQuestionsAnswered(id) {
+    const query = `
+    SELECT 
+          BOOL_OR(ut.total_questions = ut.user_answer_count) AS all_questions_answered
+      FROM 
+          user_tag ut
+      INNER JOIN 
+          tag_tag_rel ttr ON ut.tag_id = ttr.tag_id
+      WHERE 
+          ut.tag_id = $1 
+    `
+    const result = await pool.query(query, [id]);
+    if (result.rows.length === 0) return null;
     return result.rows[0];
   }
 }
