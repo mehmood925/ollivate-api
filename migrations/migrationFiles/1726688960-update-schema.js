@@ -1,6 +1,6 @@
 module.exports = {
   up: `
-    ALTER TABLE tag
+    ALTER TABLE IF EXISTS tag
     ADD COLUMN IF NOT EXISTS version VARCHAR(7),
     ADD COLUMN IF NOT EXISTS code VARCHAR(255),
     ADD COLUMN IF NOT EXISTS linked_xp INTEGER DEFAULT 0,
@@ -16,10 +16,10 @@ module.exports = {
     ADD COLUMN IF NOT EXISTS direct_children INTEGER DEFAULT 0,
     ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL;
 
-    ALTER TABLE tag
+    ALTER TABLE IF EXISTS tag
     ALTER COLUMN tag_search_index DROP NOT NULL;
     
-    ALTER TABLE tag 
+    ALTER TABLE IF EXISTS tag 
     DROP COLUMN IF EXISTS tag_search_index,
     DROP COLUMN IF EXISTS parent_id,
     DROP COLUMN IF EXISTS question_version,
@@ -37,19 +37,19 @@ module.exports = {
       END IF;
     END$$;
 
-    ALTER TABLE question_option
+    ALTER TABLE IF EXISTS question_option
     ADD COLUMN IF NOT EXISTS option_status option_status_enum;
 
 
-    ALTER TABLE user_tag
+    ALTER TABLE IF EXISTS user_tag
     ADD COLUMN IF NOT EXISTS direct_dependents INTEGER default 0,
     ADD COLUMN IF NOT EXISTS completed_direct_dependents INTEGER default 0,
     DROP COLUMN IF EXISTS parent_id;
 
-    ALTER TABLE "user_response" DROP COLUMN if exists parent_id;
-    ALTER TABLE "user_question_timeline" DROP COLUMN if exists parent_id;
-    ALTER TABLE "user_questions_backlog" DROP COLUMN if exists tag_search_index;
-    ALTER TABLE "user_questions_backlog" DROP COLUMN if exists question_code;
+    ALTER TABLE IF EXISTS "user_response" DROP COLUMN if exists parent_id;
+    ALTER TABLE IF EXISTS "user_question_timeline" DROP COLUMN if exists parent_id;
+    ALTER TABLE IF EXISTS "user_questions_backlog" DROP COLUMN if exists tag_search_index;
+    ALTER TABLE IF EXISTS "user_questions_backlog" DROP COLUMN if exists question_code;
 
 
     CREATE TABLE IF NOT EXISTS "tag_tag_rel" (
@@ -67,7 +67,7 @@ module.exports = {
   `,
   
   down: `
-    ALTER TABLE tag
+    ALTER TABLE IF EXISTS tag
     DROP COLUMN IF EXISTS version,
     DROP COLUMN IF EXISTS code,
     DROP COLUMN IF EXISTS linked_xp,
@@ -84,24 +84,24 @@ module.exports = {
     DROP COLUMN IF EXISTS updated_at;
 
 
-    ALTER TABLE question_option
+    ALTER TABLE IF EXISTS question_option
     DROP COLUMN IF EXISTS option_status;
 
     DROP TABLE IF EXISTS "tag_tag_rel";
 
-    ALTER TABLE user_questions_backlog 
+    ALTER TABLE IF EXISTS user_questions_backlog 
     DROP COLUMN IF EXISTS question_code;
 
-    ALTER TABLE user_question_timeline 
+    ALTER TABLE IF EXISTS user_question_timeline 
     DROP COLUMN IF EXISTS question_code;
 
-    ALTER TABLE user_tag
+    ALTER TABLE IF EXISTS user_tag
     DROP COLUMN IF EXISTS direct_dependents,
     DROP COLUMN IF EXISTS completed_direct_dependents,
     DROP COLUMN IF EXISTS parent_id,
     DROP COLUMN IF EXISTS type;
 
-    ALTER TABLE TAG
+    ALTER TABLE IF EXISTS TAG
     DROP COLUMN IF EXISTS tag_search_index;
 
   `,

@@ -90,23 +90,18 @@ class DashboardService {
 
   static async questionStatisticsCron() {
     const response = await TagDal.prepareQuestionStatisticsDashboardData();
-    console.log("done")
     response.sort((a, b) => a.id - b.id);
-    //await Promise.all(
-      //response.map(async (question) => {
-        for (let i=0;i<response.length; i++) {
-          const question = response[i]
+    await Promise.all(
+      response.map(async (question) => {
         const qtn = await DashboardQuestionStatisticsDal.getByIndex(
           'question_id',
           question.id,
         );
         if (!qtn) {
-          console.log({qtn: question})
           question.question_id = question.id;
           delete question.id;
           await DashboardQuestionStatisticsDal.create(question);
         } else {
-          console.log({qtn: qtn.title})
           delete question.id;
           const columns = Object.keys(question);
           let values = Object.values(question);
@@ -117,9 +112,8 @@ class DashboardService {
             values,
           );
         }
-      }
-   //   }),
-   // );
+      }),
+    );
     return { length: response.length, response };
   }
 
