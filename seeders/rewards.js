@@ -1,5 +1,4 @@
 const { rewards } = require('../src/data/text/rewards');
-const { logger } = require('../src/utils/logger');
 
 async function fetchRecord(client, params) {
   const { table, column, value } = params;
@@ -24,24 +23,16 @@ async function createRecord(client, params) {
 }
 
 const seedRewards = async (params) => {
-  try {
-    const { client } = params;
-    for (let record of rewards) {
-      try {
-        const rewardExists = await fetchRecord(client, {
-          table: 'reward',
-          column: 'title',
-          value: record.title,
-        });
-        if (!rewardExists) {
-          await createRecord(client, { table: 'reward', record });
-        }
-      } catch (error) {
-        logger.error(error);
-      }
+  const { client } = params;
+  for (let record of rewards) {
+    const rewardExists = await fetchRecord(client, {
+      table: 'reward',
+      column: 'title',
+      value: record.title,
+    });
+    if (!rewardExists) {
+      await createRecord(client, { table: 'reward', record });
     }
-  } catch (error) {
-    logger.error(error);
   }
 };
 

@@ -1,5 +1,4 @@
 const { questTypes } = require('../src/data/text/questTypes');
-const { logger } = require('../src/utils/logger');
 
 async function fetchRecord(client, params) {
   const { table, column, value } = params;
@@ -24,24 +23,16 @@ async function createRecord(client, params) {
 }
 
 const seedQuestTypes = async (params) => {
-  try {
-    const { client } = params;
-    for (let record of questTypes) {
-      try {
-        const questTypeExists = await fetchRecord(client, {
-          table: 'quest_type',
-          column: 'title',
-          value: record.title,
-        });
-        if (!questTypeExists) {
-          await createRecord(client, { table: 'quest_type', record });
-        }
-      } catch (error) {
-        logger.error(error);
-      }
+  const { client } = params;
+  for (let record of questTypes) {
+    const questTypeExists = await fetchRecord(client, {
+      table: 'quest_type',
+      column: 'title',
+      value: record.title,
+    });
+    if (!questTypeExists) {
+      await createRecord(client, { table: 'quest_type', record });
     }
-  } catch (error) {
-    logger.error(error);
   }
 };
 
