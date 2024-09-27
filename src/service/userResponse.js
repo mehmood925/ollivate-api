@@ -79,25 +79,20 @@ class UserResponseService {
           questions,
           userId,
         );
-      }
-      const userId = user.id;
-      await this.handleUserTags(parents);
-      const xpAchieved = await UserResponseService.processQuestions(
-        params,
-        userId,
-      );
-      const newStreakCounter =
+        const newStreakCounter =
         await UserResponseService.calculateStreakCounter(user);
-      await UserDal.updateById(user.id, [
-        {
-          column: 'xp_achieved',
-          value: user.xp_achieved + xpAchieved,
-        },
-      ]);
-      return {
-        streak: newStreakCounter,
-        xpAchieved,
-      };
+        await UserDal.updateById(user.id, [
+          {
+            column: 'xp_achieved',
+            value: user.xp_achieved + xpAchieved,
+          },
+        ]);
+        return {
+          streak: newStreakCounter,
+          xpAchieved,
+        };
+      }      
+      
     } catch (error) {
       console.log(error)
       throw new CustomError(ERROR_CODES.INVALID_DATA);
@@ -134,7 +129,7 @@ class UserResponseService {
     }))
   }
 
-  static processQuestions = async (params, userId) => {
+  static processQuestions = async (questions, userId) => {
     let xpAchieved = 0;
     const processOption = async (question, option, counts) => {
       const promises = [];
@@ -261,7 +256,7 @@ class UserResponseService {
       );
     };
 
-    await Promise.all(params.map(processQuestion));
+    await Promise.all(questions.map(processQuestion));
     return xpAchieved;
   };
 

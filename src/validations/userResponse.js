@@ -22,7 +22,7 @@ const questionSchema = Joi.object({
 module.exports.saveUserResponse = Joi.object({
   questions: Joi.array()
   .items(questionSchema)
-  .min(1)
+  .min(0)
   .required(),
   levelId: Joi.number().integer().required(),
   lessonId: Joi.number().integer().required()
