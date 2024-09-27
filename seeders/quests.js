@@ -23,37 +23,29 @@ async function createRecord(client, params) {
 }
 
 const seedQuests = async (params) => {
-  try {
-    const { client } = params;
-    for (let record of quests) {
-      try {
-        const questTypeExists = await fetchRecord(client, {
-          table: 'quest',
-          column: 'title',
-          value: record.title,
-        });
-        if (!questTypeExists) {
-          const reward_id = await fetchRecord(client, {
-            table: 'reward',
-            column: 'title',
-            value: record.reward_id,
-          });
-          const type_id = await fetchRecord(client, {
-            table: 'quest_type',
-            column: 'title',
-            value: record.type_id,
-          });
-          record.reward_id = reward_id.id;
-          record.type_id = type_id.id;
-          record.is_active = true;
-          await createRecord(client, { table: 'quest', record });
-        }
-      } catch (error) {
-        console.error(error);
-      }
+  const { client } = params;
+  for (let record of quests) {
+    const questTypeExists = await fetchRecord(client, {
+      table: 'quest',
+      column: 'title',
+      value: record.title,
+    });
+    if (!questTypeExists) {
+      const reward_id = await fetchRecord(client, {
+        table: 'reward',
+        column: 'title',
+        value: record.reward_id,
+      });
+      const type_id = await fetchRecord(client, {
+        table: 'quest_type',
+        column: 'title',
+        value: record.type_id,
+      });
+      record.reward_id = reward_id.id;
+      record.type_id = type_id.id;
+      record.is_active = true;
+      await createRecord(client, { table: 'quest', record });
     }
-  } catch (error) {
-    console.error(error);
   }
 };
 

@@ -23,24 +23,16 @@ async function createRecord(client, params) {
 }
 
 const seedRewards = async (params) => {
-  try {
-    const { client } = params;
-    for (let record of rewards) {
-      try {
-        const rewardExists = await fetchRecord(client, {
-          table: 'reward',
-          column: 'title',
-          value: record.title,
-        });
-        if (!rewardExists) {
-          await createRecord(client, { table: 'reward', record });
-        }
-      } catch (error) {
-        console.error(error);
-      }
+  const { client } = params;
+  for (let record of rewards) {
+    const rewardExists = await fetchRecord(client, {
+      table: 'reward',
+      column: 'title',
+      value: record.title,
+    });
+    if (!rewardExists) {
+      await createRecord(client, { table: 'reward', record });
     }
-  } catch (error) {
-    console.error(error);
   }
 };
 

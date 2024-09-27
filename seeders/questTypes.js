@@ -23,24 +23,16 @@ async function createRecord(client, params) {
 }
 
 const seedQuestTypes = async (params) => {
-  try {
-    const { client } = params;
-    for (let record of questTypes) {
-      try {
-        const questTypeExists = await fetchRecord(client, {
-          table: 'quest_type',
-          column: 'title',
-          value: record.title,
-        });
-        if (!questTypeExists) {
-          await createRecord(client, { table: 'quest_type', record });
-        }
-      } catch (error) {
-        console.error(error);
-      }
+  const { client } = params;
+  for (let record of questTypes) {
+    const questTypeExists = await fetchRecord(client, {
+      table: 'quest_type',
+      column: 'title',
+      value: record.title,
+    });
+    if (!questTypeExists) {
+      await createRecord(client, { table: 'quest_type', record });
     }
-  } catch (error) {
-    console.error(error);
   }
 };
 

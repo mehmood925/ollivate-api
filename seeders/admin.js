@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
 const { getAdminUsers } = require('../src/data/text/adminUser');
+const { logger } = require('../src/utils/logger');
 
 async function fetchUser(client, params) {
   const query = `SELECT id, email FROM "user" WHERE email = '${params.email}'`;
@@ -28,18 +29,14 @@ const seedAdmin = async (params) => {
     await Promise.all(
       adminUsers.map(async (adminUser) => {
         adminUser.password = await bcrypt.hash(adminUser.password, 10);
-        try {
-          const exists = await fetchUser(client, adminUser);
-          if (!exists) {
-            await createUser(client, adminUser);
-          }
-        } catch (error) {
-          console.error(error);
+        const exists = await fetchUser(client, adminUser);
+        if (!exists) {
+          await createUser(client, adminUser);
         }
       }),
     );
   } catch (error) {
-    console.error(error);
+    logger.error(error);
   }
 };
 

@@ -3,6 +3,7 @@ const path = require('path');
 const multer = require('multer');
 const AWS = require('aws-sdk');
 const fs = require('fs');
+const { logger } = require('../utils/logger');
 
 const s3 = new AWS.S3({
   accessKeyId: process.env.AWS_ACCESS_KEY_ID,
@@ -79,21 +80,21 @@ const uploadSvgToS3 = async (params) => {
     const data = await s3.upload(param).promise();
     return data.Location;
   } catch (err) {
-    console.error('Error uploading file:', err);
+    logger.error('Error uploading file:', err);
     throw err;
   }
 };
 
 const uploadToS3 = async (filePath, fileName) => {
   const fileContent = fs.readFileSync(filePath);
-  
+
   const params = {
     Bucket: process.env.AWS_S3_BUCKET_NAME,
     Key: `icons/${fileName}`, // File name you want to save as in S3
     Body: fileContent,
-    ContentType: 'image/svg+xml'
+    ContentType: 'image/svg+xml',
   };
-  
+
   // Uploading files to the bucket
   const data = await s3.upload(params).promise();
   return data.Location; // The URL of the uploaded file
