@@ -1,17 +1,19 @@
-const { getAdminUsers } = require('../src/data/text/adminUser');
+const { quests } = require('../src/data/text/quests');
 
-async function fetchUser(client, params) {
-  const query = `SELECT id, email FROM "user" WHERE email = '${params.email}'`;
+async function fetchRecord(client, params) {
+  const { table, column, value } = params;
+  const query = `SELECT id FROM ${table} WHERE ${column} = '${value}'`;
   const response = await client.query(query);
   return response.rows[0];
 }
 
-async function createUser(client, params) {
-  const keys = Object.keys(params).map((key) => `"${key}"`);
-  const values = Object.values(params);
+async function createRecord(client, params) {
+  const { record, table } = params;
+  const keys = Object.keys(record).map((key) => `"${key}"`);
+  const values = Object.values(record);
   const placeholders = keys.map((_, index) => `$${index + 1}`);
   const query =
-    'INSERT INTO "user" (' +
+    `INSERT INTO ${table} (` +
     keys.join(', ') +
     ') VALUES (' +
     placeholders.join(', ') +
@@ -20,26 +22,39 @@ async function createUser(client, params) {
   return response.rows[0];
 }
 
-const seedAdmin = async (params) => {
+const seedQuests = async (params) => {
   try {
     const { client } = params;
-    const adminUsers = getAdminUsers();
-    await Promise.all(
-      adminUsers.map(async (adminUser) => {
-        adminUser.password = await bcrypt.hash(adminUser.password, 10);
-        try {
-          const exists = await fetchUser(client, adminUser);
-          if (!exists) {
-            await createUser(client, adminUser);
-          }
-        } catch (error) {
-          console.error(error);
+    for (let record of quests) {
+      try {
+        const questTypeExists = await fetchRecord(client, {
+          table: 'quest',
+          column: 'title',
+          value: record.title,
+        });
+        if (!questTypeExists) {
+          const reward_id = await fetchRecord(client, {
+            table: 'reward',
+            column: 'title',
+            value: record.reward_id,
+          });
+          const type_id = await fetchRecord(client, {
+            table: 'quest_type',
+            column: 'title',
+            value: record.type_id,
+          });
+          record.reward_id = reward_id.id;
+          record.type_id = type_id.id;
+          record.is_active = true;
+          await createRecord(client, { table: 'quest', record });
         }
-      }),
-    );
+      } catch (error) {
+        console.error(error);
+      }
+    }
   } catch (error) {
     console.error(error);
   }
 };
 
-module.exports = { seedAdmin };
+module.exports = { seedQuests };
