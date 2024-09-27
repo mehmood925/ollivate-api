@@ -25,10 +25,7 @@ module.exports = {
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
     CREATE INDEX IF NOT EXISTS dqs_question_id ON "dashboard_question_statistics"("question_id");
-    CREATE INDEX IF NOT EXISTS dqs_category_id ON "dashboard_question_statistics"("category_id");
     CREATE INDEX IF NOT EXISTS dqs_avg_time_spent ON "dashboard_question_statistics"("avg_time_spent");
-    CREATE INDEX IF NOT EXISTS dqs_correct_attempts ON "dashboard_question_statistics"("correct_attempts");
-    CREATE INDEX IF NOT EXISTS dqs_incorrect_attempts ON "dashboard_question_statistics"("incorrect_attempts");
     `,
   down: `
     DROP TABLE IF EXISTS "dashboard_question_statistics";

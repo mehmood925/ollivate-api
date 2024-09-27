@@ -20,15 +20,13 @@ const runMigrations = async () => {
     const migrationFiles = fs
       .readdirSync(migrationDir)
       .filter((file) => file.endsWith('.js'));
-    const promises = migrationFiles.map(async (file) => {
+    for (let file of migrationFiles) {
       const migration = require(path.join(migrationDir, file));
       await client.query(migration.up);
-    });
-    await Promise.all(promises);
-
+    }
     await client.query('COMMIT');
   } catch (err) {
-    console.log({err})
+    console.log({ err });
     await client.query('ROLLBACK');
   } finally {
     await client.end();
