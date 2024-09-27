@@ -157,6 +157,21 @@ class TagDal {
     return levelCount;
   }
 
+  static async getTagCount(tagId) {
+    const query = `
+    SELECT
+      CAST(COUNT(*) AS INTEGER) AS tag_count 
+    FROM
+      tag t inner join tag_tag_rel ttr on 
+      (t.id = ttr.tag_id)
+    WHERE
+      ttr.parent_id = $1;
+  `;
+    const result = await pool.query(query, [tagId]);
+    const tagCount = result.rows[0].tag_count;
+    return tagCount;
+  }
+
   static async getQuestionByQuestionId(question) {
     const query = `
     SELECT 
@@ -1307,18 +1322,6 @@ class TagDal {
     if (result.rows.length === 0) return null;
     return result.rows;
   }
-
-  static async getTagParentById(childId) {
-    const query = `
-      select t.*, ttr.parent_id from tag t 
-      inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
-      where t.id = $1
-    `
-    const result = await pool.query(query, [childId]);
-    if (result.rows.length === 0) return null;
-    return result.rows[0];
-  }
-
 }  
 
 module.exports = { TagDal };
