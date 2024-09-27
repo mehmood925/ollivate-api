@@ -1286,7 +1286,7 @@ class TagDal {
       t.direct_children, 0 as progress from tag t 
       inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
       left join user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
-      where ttr.parent_id = $1
+      where ttr.parent_id = $1 order by t.title
     `;
     const result = await pool.query(query, [parentId, userId]);
     if (result.rows.length === 0) return null;
