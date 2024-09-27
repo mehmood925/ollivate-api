@@ -6,6 +6,9 @@ const { seedAdmin } = require('./admin');
 const { seedTag } = require('./updatedTagSeeder');
 const { seedIcons } = require('./seedIcons');
 const { seedAbbreviations } = require('./tagAbbreviation');
+const { seedRewards } = require('./rewards');
+const { seedQuestTypes } = require('./questTypes');
+const { seedQuests } = require('./quests');
 
 const seedQuestions = async () => {
   try {
@@ -21,9 +24,12 @@ const seedQuestions = async () => {
     await seedAdmin({ client });
     await seedIcons({ client, createdAt });
     await seedTag({ client, createdAt });
-    await seedAbbreviations({client, createdAt})
+    await seedAbbreviations({ client, createdAt });
+    await seedRewards({ client });
+    await seedQuestTypes({ client });
+    await seedQuests({ client });
   } catch (e) {
-    console.log(e)
+    console.log(e);
     throw new CustomError(ERROR_CODES.ERROR_SEEDING_DATA);
   }
 };
