@@ -2,9 +2,13 @@ require('dotenv').config();
 
 const quests = () => [
   {
-    title: '',
-    label: '',
-
+    title: 'Daily Explorer',
+    label: 'Answer any x new questions',
+    reward_id: 'xp',
+    type_id: 'daily',
+    expires_in: 100,
+    is_active: true,
+    stages: {}
   },
   {
     title: 'weekly',
