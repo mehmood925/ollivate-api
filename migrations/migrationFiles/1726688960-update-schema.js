@@ -16,11 +16,22 @@ module.exports = {
     ADD COLUMN IF NOT EXISTS direct_children INTEGER DEFAULT 0,
     ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL;
 
-    ALTER TABLE IF EXISTS tag
-    ALTER COLUMN tag_search_index DROP NOT NULL;
+    DO $$
+    BEGIN
+      IF EXISTS (
+        SELECT 1
+        FROM information_schema.columns 
+        WHERE table_name = 'tag'
+        AND column_name = 'tag_search_index'
+      )
+      THEN
+        ALTER TABLE "tag"
+        ALTER COLUMN "tag_search_index" DROP NOT NULL,
+        DROP COLUMN IF EXISTS tag_search_index;
+      END IF;
+    END $$;
     
     ALTER TABLE IF EXISTS tag 
-    DROP COLUMN IF EXISTS tag_search_index,
     DROP COLUMN IF EXISTS parent_id,
     DROP COLUMN IF EXISTS question_version,
     DROP COLUMN IF EXISTS question_code,
