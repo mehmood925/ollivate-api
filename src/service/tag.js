@@ -14,6 +14,7 @@ const {
 } = require('../dal/questionResponseSummary');
 const { OptionResponseSummaryDal } = require('../dal/optionResponseSummary');
 const { UserTagDal } = require('../dal/userTag');
+const { param } = require('../routes/tag');
 
 class TagService {
   static async listDomains(loggedUser) {
@@ -58,29 +59,8 @@ class TagService {
 
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
-    const lesson = await TagDal.getByIndex('id', lessonId);
-
-    const level = await TagDal.getByIndex('id', lesson.parent_id);
-    const tags = level.tag_search_index.split('-');
-    const domain = await this.insertUserTag({
-      title: tags[0],
-      parentId: null,
-      type: 'domain',
-      userId,
-    });
-    const category = await this.insertUserTag({
-      title: tags[1],
-      parentId: domain.id,
-      type: 'category',
-      userId,
-    });
-    await this.insertUserTag({
-      title: tags[2],
-      parentId: category.id,
-      type: 'topic',
-      userId,
-    });
-
+    const lesson = await TagDal.getTagAndTagTagRel(lessonId);
+    const tags = lesson.tag_search_index.split('-');
     const tagSearchIndex = `${tags[0]}-${tags[1]}-${tags[2]}`;
     let spacedRepititionLimit = 0;
     if (lesson.title !== 'Lesson 1') spacedRepititionLimit = 2;
@@ -92,53 +72,18 @@ class TagService {
         tagSearchIndex,
         spacedRepititionLimit,
       });
-    if (lesson.lesson_version === 'revised') {
+    if (lesson.version === 'revised') {
       await TagDal.updateById(lessonId, [
         {
           column: 'total_no_of_questions',
           value: length,
         },
         {
-          column: 'lesson_xp',
+          column: 'linked_xp',
           value: length * 20,
         },
       ]);
     }
-    const userTagLesson = await UserTagDal.getDataByUserAndTagId({
-      tagId: lessonId,
-      userId,
-    });
-    if (!userTagLesson) {
-      await UserTagDal.create({
-        user_id: userId,
-        tag_id: lessonId,
-        parent_id: lesson.parent_id,
-        status: 'in-progress',
-        total_questions: length,
-        tag_type: 'lesson',
-        user_answer_count: 0,
-      });
-    }
-    const userTagLevel = await UserTagDal.getDataByUserAndTagId({
-      tagId: lesson.parent_id,
-      userId,
-    });
-    if (!userTagLevel) {
-      const level = await TagDal.getByIndex('id', lesson.parent_id);
-      const directChildren = await TagDal.getDirectChildren({ id: level.id });
-      await UserTagDal.create({
-        user_id: userId,
-        tag_id: lesson.parent_id,
-        parent_id: level.parent_id,
-        status: 'in-progress',
-        total_questions: length,
-        tag_type: 'level',
-        user_answer_count: 0,
-        direct_dependents: directChildren,
-        completed_direct_dependents: 0,
-      });
-    }
-
     const result = [...newQuestions, ...spacedRepititionQuestions];
     const questions = {};
 
@@ -147,7 +92,7 @@ class TagService {
         questions[row.question_id] = {
           questionId: row.question_id,
           questionTitle: row.question_title,
-          metadataId: row.metadata_id,
+          //metadataId: row.metadata_id,
           questionType: row.question_type,
           statement: row.statement,
           xpLinked: row.xp_linked,
@@ -169,9 +114,9 @@ class TagService {
         shuffleList(questions[row.question_id].options);
       }
 
-      if (row.answer_id) {
+      if (row.answer_option_text) {
         questions[row.question_id].answers.push({
-          answerId: row.answer_id,
+          answerId: row.answer_option_id,
           answerOptionId: row.answer_option_id,
           answerText: row.answer_option_text,
         });
@@ -258,34 +203,42 @@ class TagService {
   static async createDomain(req) {
     const { name } = req.query;
     const { loggedUser } = req.headers;
+
     const existingDomain = await TagDal.getDomainByName(name);
     if (existingDomain) {
       throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
+
+    const existingDomainRel = await TagDal.fetchRelByPathAndType({
+      path: name,
+      type: CONSTANTS.DOMAIN,
+    });
+    if (existingDomainRel) {
+      throw new CustomError(ERROR_CODES.RECORD_ALREADY_EXISTS_IN_REL);
+    }
+
     let domainObj = {
       title: name,
-      tag_search_index: name,
       type: CONSTANTS.DOMAIN,
-      parent_id: null,
       total_no_of_questions: 0,
-      format: null,
       status: CONSTANTS.ACTIVE,
       icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: null,
-      lesson_xp: null,
+      linked_xp: 0,
+      direct_children: 0,
       created_by: loggedUser.id,
       updated_by: loggedUser.id,
     };
+
     if (req.file) domainObj.icon = await uploadFileToS3(req.file);
-    const domain = await TagDal.create(domainObj);
+
+    const domain = await TagDal.createDomain(domainObj);
+
     return domain;
   }
 
   static async listConsoleDomains(params) {
     params.type = CONSTANTS.DOMAIN;
-    const query = TagDal.generateListConsoleTagsQuery(params);
+    const query = TagDal.generateListConsoleDomainsQuery(params);
     const result = await TagDal.fetchByQuery(query);
     result.rows = await Promise.all(
       result.rows.map(async (tag) => {
@@ -307,15 +260,6 @@ class TagService {
       }),
     );
 
-    return result;
-  }
-
-  static async getDomainById(params) {
-    const result = await TagDal.getDomainById(params.id);
-    if (result) {
-      const res = result.icon?.split('_9e550abf5adb_');
-      result.file_name = res ? res[1] : null;
-    }
     return result;
   }
 
@@ -363,21 +307,20 @@ class TagService {
     if (!domain) {
       throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
     }
-    const category = await TagDal.create({
-      title: name,
-      tag_search_index: name,
-      type: CONSTANTS.CATEGORY,
-      parent_id: domainId,
-      total_no_of_questions: 0,
-      format: null,
-      status: CONSTANTS.ACTIVE,
-      icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: null,
-      lesson_xp: null,
-      created_by: loggedUser.id,
-      updated_by: loggedUser.id,
+    const category = await TagDal.createCategory({
+      category: {
+        title: name,
+        type: CONSTANTS.CATEGORY,
+        total_no_of_questions: 0,
+        status: CONSTANTS.ACTIVE,
+        icon: null,
+        abbreviation: name,
+        direct_children: 0,
+        linked_xp: 0,
+        created_by: loggedUser.id,
+        updated_by: loggedUser.id,
+      },
+      domain,
     });
     return category;
   }
@@ -433,33 +376,46 @@ class TagService {
     };
   }
 
-  static async getCategoryById(params) {
-    const result = await TagDal.getCategoryById(params.id);
-    return result;
-  }
-
   static async updateCategory(params) {
     const { id, name, status, domainId, loggedUser } = params;
     const category = await TagDal.getCategoryById(id);
+    category.record_id = category.id;
+    category.id = category.tag_id;
+
+    let tagSearchIndex = category.tag_search_index;
+    let tagSearchIndexId = category.tag_search_index_id;
+
     if (category.title !== name) {
       const existingCategory = await TagDal.getCategoryByName(name);
       if (existingCategory)
         throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
+
     if (domainId !== category.parent_id) {
       const toDomain = await TagDal.getDomainById(domainId);
       if (!toDomain) {
         throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
       }
+
       const fromDomain = await TagDal.getDomainById(category.parent_id);
       if (!fromDomain) {
         throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
       }
+
+      const tags = tagSearchIndex.split('-');
+      tagSearchIndex = `${toDomain.title}-${tags[1]}`;
+      const tagIds = tagSearchIndexId.split('-');
+      tagSearchIndexId = `${toDomain.id}-${tagIds[1]}`;
+
       await TagDal.updateById(toDomain.id, [
         {
           column: 'total_no_of_questions',
           value:
             toDomain.total_no_of_questions + category.total_no_of_questions,
+        },
+        {
+          column: 'direct_children',
+          value: toDomain.direct_children + 1,
         },
       ]);
       await TagDal.updateById(fromDomain.id, [
@@ -468,8 +424,13 @@ class TagService {
           value:
             fromDomain.total_no_of_questions - category.total_no_of_questions,
         },
+        {
+          column: 'direct_children',
+          value: toDomain.direct_children - 1,
+        },
       ]);
     }
+
     await TagDal.updateById(id, [
       {
         column: 'title',
@@ -480,14 +441,26 @@ class TagService {
         value: status,
       },
       {
-        column: 'parent_id',
-        value: domainId,
-      },
-      {
         column: 'updated_by',
         value: loggedUser.id,
       },
     ]);
+
+    await TagDal.updateTagRelById(category.record_id, [
+      {
+        column: 'parent_id',
+        value: domainId,
+      },
+      {
+        column: 'tag_search_index',
+        value: tagSearchIndex,
+      },
+      {
+        column: 'tag_search_index_id',
+        value: tagSearchIndexId,
+      },
+    ]);
+
     return true;
   }
 
@@ -497,25 +470,32 @@ class TagService {
     if (existingTopic) {
       throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
+
     const category = await TagDal.getCategoryById(categoryId);
     if (!category) {
       throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
     }
-    const topic = await TagDal.create({
-      title: name,
-      tag_search_index: name,
-      type: CONSTANTS.TOPIC,
-      parent_id: categoryId,
-      total_no_of_questions: 0,
-      format: null,
-      status: CONSTANTS.ACTIVE,
-      icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: null,
-      lesson_xp: null,
-      created_by: loggedUser.id,
-      updated_by: loggedUser.id,
+
+    const domain = await TagDal.getDomainById(category.parent_id);
+    if (!domain) {
+      throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+    }
+
+    const topic = await TagDal.createTopic({
+      topic: {
+        title: name,
+        type: CONSTANTS.TOPIC,
+        total_no_of_questions: 0,
+        status: CONSTANTS.ACTIVE,
+        icon: null,
+        abbreviation: name,
+        linked_xp: 0,
+        direct_children: 0,
+        created_by: loggedUser.id,
+        updated_by: loggedUser.id,
+      },
+      category,
+      domain,
     });
     return topic;
   }
@@ -526,10 +506,10 @@ class TagService {
     const result = await TagDal.fetchByQuery(query);
     result.rows = await Promise.all(
       result.rows.map(async (tag) => {
-        if (tag.created_by) {
+        if (tag.created_by !== null && tag.created_by !== undefined) {
           tag.created_by = await UserDal.getNameById(tag.created_by);
         }
-        if (tag.updated_by) {
+        if (tag.updated_by !== null && tag.updated_by !== undefined) {
           tag.updated_by = await UserDal.getNameById(tag.updated_by);
         }
         tag.parent = await TagDal.getNameById(tag.parent_id);
@@ -540,41 +520,56 @@ class TagService {
   }
 
   static async getTopicById(params) {
-    const result = await TagDal.getTopicById(params.id);
-    const topicAncestors = await TagDal.getTopicAncestors(result.parent_id);
-    return { ...result, ...topicAncestors };
-  }
+    let result = await TagDal.getTopicById(params.id);
+    const tags = result.tag_search_index_id.split('-');
+    const domain = await TagDal.getDomainById(tags[0]);
+    const category = await TagDal.getCategoryById(tags[1]);
+    result.domain_title = domain.title;
+    result.domain_id = domain.id;
+    result.category_title = category.title;
+    result.category_id = category.tag_id;
 
-  static async checkTopicTitle(params) {
-    const { name } = params;
-    if (topic.title !== name) {
-      const existingTopic = await TagDal.getTopicByName(name);
-      if (existingTopic) throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
-    }
+    return result;
   }
 
   static async updateTopicScenario(params) {
     const { categoryId } = params;
     const toCategory = await TagDal.getCategoryById(categoryId);
+
     if (!toCategory) {
       throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
     }
-    const fromCategory = await TagDal.getCategoryById(topic.parent_id);
+
+    const fromCategory = await TagDal.getCategoryById(params.topic.parent_id);
     if (!fromCategory) {
       throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
     }
-    await TagDal.updateById(toCategory.id, [
+
+    await TagDal.updateById(toCategory.tag_id, [
       {
         column: 'total_no_of_questions',
-        value: toCategory.total_no_of_questions + topic.total_no_of_questions,
+        value:
+          toCategory.total_no_of_questions + params.topic.total_no_of_questions,
+      },
+      {
+        column: 'direct_children',
+        value: toCategory.direct_children + 1,
       },
     ]);
-    await TagDal.updateById(fromCategory.id, [
+
+    await TagDal.updateById(fromCategory.tag_id, [
       {
         column: 'total_no_of_questions',
-        value: fromCategory.total_no_of_questions - topic.total_no_of_questions,
+        value:
+          fromCategory.total_no_of_questions -
+          params.topic.total_no_of_questions,
+      },
+      {
+        column: 'direct_children',
+        value: fromCategory.direct_children - 1,
       },
     ]);
+
     return { toCategory, fromCategory };
   }
 
@@ -605,7 +600,29 @@ class TagService {
   static async updateTopic(params) {
     const { id, name, status, categoryId, loggedUser } = params;
     const topic = await TagDal.getTopicById(id);
+
+    topic.record_id = topic.id;
+    topic.id = id;
+    params.topic = topic;
+
+    const category = await TagDal.getCategoryById(categoryId);
+    if (!category) {
+      throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+    }
+
+    const domain = await TagDal.getDomainById(category.parent_id);
+    if (!domain) {
+      throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+    }
+
+    let tagSearchIndex = topic.tag_search_index;
+    let tagSearchIndexId = topic.tag_search_index_id;
+
     if (categoryId !== topic.parent_id) {
+      const tags = tagSearchIndex.split('-');
+      tagSearchIndex = `${domain.title}-${category.title}-${name}`;
+      const tagIds = tagSearchIndexId.split('-');
+      tagSearchIndexId = `${domain.id}-${categoryId}-${tagIds[2]}`;
       const { toCategory, fromCategory } =
         await this.updateTopicScenario(params);
       if (fromCategory.parent_id !== toCategory.parent_id) {
@@ -626,12 +643,23 @@ class TagService {
         value: status,
       },
       {
-        column: 'parent_id',
-        value: categoryId,
-      },
-      {
         column: 'updated_by',
         value: loggedUser.id,
+      },
+    ]);
+
+    await TagDal.updateTagRelById(topic.record_id, [
+      {
+        column: 'tag_search_index',
+        value: tagSearchIndex,
+      },
+      {
+        column: 'tag_search_index_id',
+        value: tagSearchIndexId,
+      },
+      {
+        column: 'parent_id',
+        value: categoryId,
       },
     ]);
     return true;
@@ -664,14 +692,18 @@ class TagService {
   }
 
   static async getQuestionById(params) {
-    const questionDetails = await TagDal.getQuestionById(params.id);
+    const questionWithSearchIndex = await TagDal.getTagAndTagTagRel(params.id);
+    const tagSearchIndex = questionWithSearchIndex.tag_search_index.split('-');
+    const topicTitle = tagSearchIndex[2];
+    const topic = await TagDal.getByIndex('title', topicTitle);
+    const questionDetails = await TagDal.getQuestionById(params.id, topic.id);
     if (questionDetails) {
       if (questionDetails.icon) {
         const res = questionDetails.icon?.split('_9e550abf5adb_');
         questionDetails.file_name = res[1];
       }
       const optionsResult = await QuestionOptionDal.getOptions(params.id);
-      const answerResult = await QuestionAnswerDal.getAnswers(params.id);
+      const answerResult = await QuestionOptionDal.getCorrectOptions(params.id);
       questionDetails.options = optionsResult;
       questionDetails.answers = answerResult;
     }
@@ -683,12 +715,7 @@ class TagService {
     const lastLevel = await TagDal.getLastLevelByTopicId(params.topicId);
     const lessonId = await TagService.finalizeLevelAndLesson(lastLevel, params);
     const question = await TagService.handleTag(params, lessonId, loggedUser);
-    TagService.handleQuestionMetaData(question, params);
-    const optionsData = await TagService.handleAllOptions(params, question);
-
-    TagService.handleQuestionResponseSummary(question);
-
-    await TagService.handleOptionResponseSummary(optionsData, question);
+    await TagService.handleAllOptions(params, question);
     await TagDal.updateQuestionCount(lessonId);
     TagDal.updateLessonXP(lessonId);
     return question;
@@ -765,19 +792,30 @@ class TagService {
   }
 
   static async handleTag(params, lessonId, loggedUser) {
-    return TagDal.create({
+    const tag = await TagDal.create({
       title: params.title,
-      tag_search_index: params.title,
+      // tag_search_index: params.title,
       type: CONSTANTS.QUESTION,
-      parent_id: lessonId,
+      // parent_id: lessonId,
       format: params.format,
       status: CONSTANTS.ACTIVE,
       icon: params?.url,
-      question_version: CONSTANTS.NEW,
+      version: CONSTANTS.NEW,
       created_by: loggedUser.id,
-      question_topic_id: params.topicId,
+      // question_topic_id: params.topicId,
       total_no_of_questions: 0,
+      linked_xp: 20,
+      images_url: params.url || null,
+      hint: params.hint,
+      rationale: params.rational,
     });
+    await TagDal.createTagTagRel({
+      tag_id: tag.id,
+      parent_id: lessonId,
+      tag_search_index: params.title,
+      type: CONSTANTS.QUESTION,
+    });
+    return tag;
   }
 
   static async handleOptionResponseSummary(optionsData, question) {
@@ -793,20 +831,9 @@ class TagService {
   }
 
   static async handleAllOptions(params, question) {
-    const correctOptions = Array.isArray(params.correctOptions)
-      ? params.correctOptions
-      : [];
-    const otherOptions = Array.isArray(params.otherOptions)
-      ? params.otherOptions
-      : [];
-    const options = [...correctOptions, ...otherOptions];
     const optionsData = await TagService.handleOptionsInsertion(
-      options,
-      question,
-    );
-    await TagService.handleCorrectOptionsInsertion(
-      params,
-      optionsData,
+      params.correctOptions,
+      params.otherOptions,
       question,
     );
     return optionsData;
@@ -829,15 +856,34 @@ class TagService {
     await Promise.all(answerInsertPromises);
   }
 
-  static async handleOptionsInsertion(options, question) {
-    const optionInsertPromises = options.map((option) =>
+  static async handleOptionsInsertion(
+    correctOptions,
+    incorrectOptions,
+    question,
+  ) {
+    const correctOptionInsertPromises = correctOptions.map((option) =>
       QuestionOptionDal.create({
         question_id: question.id,
         question_type: question.format,
         option,
         option_selected_count: 0,
+        option_status: CONSTANTS?.CORRECT,
       }),
     );
+    const incorrectOptionInsertPromises = incorrectOptions.map((option) =>
+      QuestionOptionDal.create({
+        question_id: question.id,
+        question_type: question.format,
+        option,
+        option_selected_count: 0,
+        option_status: CONSTANTS?.INCORRECT,
+      }),
+    );
+    // Combine both correct and incorrect promises
+    const optionInsertPromises = [
+      ...correctOptionInsertPromises,
+      ...incorrectOptionInsertPromises,
+    ];
     const optionsData = await Promise.all(optionInsertPromises);
     return optionsData;
   }
@@ -848,21 +894,26 @@ class TagService {
   }
 
   static async createLesson(lessonTitle, levelId) {
-    return TagDal.create({
+    const lessonTag = await TagDal.create({
       title: lessonTitle,
-      tag_search_index: lessonTitle,
+      //tag_search_index: lessonTitle,
       type: CONSTANTS.LESSON,
-      parent_id: levelId,
+      // parent_id: levelId,
       status: CONSTANTS.ACTIVE,
       total_no_of_questions: 0,
       icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: CONSTANTS.NEW,
-      lesson_xp: 0,
+      version: CONSTANTS.NEW,
+      code: null,
+      linked_xp: 0,
       format: null,
-      question_topic_id: null,
     });
+    await TagDal.createTagTagRel({
+      tag_id: lessonTag.id,
+      parent_id: levelId,
+      tag_search_index: lessonTitle,
+      type: 'lesson',
+    });
+    return lessonTag;
   }
 
   static async createNextLevelAndLesson(levelTitle, params) {
@@ -872,38 +923,47 @@ class TagService {
   }
 
   static async createLevel(levelTitle, params) {
-    return TagDal.create({
+    const levelTag = await TagDal.create({
       title: levelTitle,
-      tag_search_index: levelTitle,
+      // tag_search_index: levelTitle,
       type: CONSTANTS.LEVEL,
-      parent_id: params.topicId,
+      // parent_id: params.topicId,
       status: CONSTANTS.ACTIVE,
       total_no_of_questions: 0,
       icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: null,
-      lesson_xp: null,
+      version: null,
+      code: null,
+      linked_xp: null,
       format: null,
-      question_topic_id: null,
     });
+    await TagDal.createTagTagRel({
+      tag_id: levelTag.id,
+      parent_id: params.topicId,
+      tag_search_index: levelTitle,
+      type: 'level',
+    });
+    return levelTag;
   }
 
   static async createRevisedLesson(levelId) {
-    await TagDal.create({
+    const lessonTag = await TagDal.create({
       title: CONSTANTS.REVISED_LESSON,
-      tag_search_index: CONSTANTS.REVISED_LESSON,
+      //tag_search_index: CONSTANTS.REVISED_LESSON,
       type: CONSTANTS.LESSON,
-      parent_id: levelId,
+      //parent_id: levelId,
       status: CONSTANTS.ACTIVE,
       total_no_of_questions: 0,
       icon: null,
-      question_version: null,
       question_code: null,
-      lesson_version: CONSTANTS.REVISED,
-      lesson_xp: 0,
+      version: CONSTANTS.REVISED,
+      linked_xp: 0,
       format: null,
-      question_topic_id: null,
+    });
+    await TagDal.createTagTagRel({
+      tag_id: lessonTag.id,
+      parent_id: levelId,
+      tag_search_index: CONSTANTS.REVISED_LESSON,
+      type: 'lesson',
     });
   }
 
@@ -955,21 +1015,9 @@ class TagService {
   static async updateQuestion(params, loggedUser) {
     await TagService.validateQuestionExistance(params);
     const tagUpdates = [];
-    const metaDataUpdates = [];
-    TagService.updateQuestionTagAndMetaData(
-      params,
-      loggedUser,
-      tagUpdates,
-      metaDataUpdates,
-    );
+    TagService.updateQuestionTag(params, loggedUser, tagUpdates);
     if (tagUpdates.length > 0) {
       await TagDal.updateById(params.questionId, tagUpdates);
-    }
-    if (metaDataUpdates.length > 0) {
-      await QuestionMetaDataDal.updateByQuestionId(
-        params.questionId,
-        metaDataUpdates,
-      );
     }
     await TagService.updateOtherOptions(params);
 
@@ -990,11 +1038,7 @@ class TagService {
       params.deletedCorrectOptions !== null
     ) {
       const deletedCorrectOptions = params.deletedCorrectOptions.map((id) =>
-        Promise.all([
-          QuestionAnswerDal.deleteByIndex('option_id', id),
-          OptionResponseSummaryDal.deleteByIndex('option_id', id),
-          QuestionOptionDal.deleteById(id),
-        ]),
+        QuestionOptionDal.deleteById(id),
       );
       await Promise.all(deletedCorrectOptions);
     }
@@ -1006,10 +1050,7 @@ class TagService {
       params.deletedOtherOptions !== null
     ) {
       const deletedOtherOptions = params.deletedOtherOptions.map((id) =>
-        Promise.all([
-          OptionResponseSummaryDal.deleteByIndex('option_id', id),
-          QuestionOptionDal.deleteById(id),
-        ]),
+        QuestionOptionDal.deleteById(id),
       );
       await Promise.all(deletedOtherOptions);
     }
@@ -1028,14 +1069,11 @@ class TagService {
       const lessonId = await TagService.finalizeLevelAndLesson(lastLevel, {
         topicId: params.updatedTopicId,
       });
-      await TagDal.updateById(params.questionId, [
+
+      await TagDal.updateTagTagRelByTagId(params.questionId, [
         {
           column: 'parent_id',
           value: lessonId,
-        },
-        {
-          column: 'question_topic_id',
-          value: params.updatedTopicId,
         },
       ]);
       TagDal.updateQuestionCount(lessonId);
@@ -1043,21 +1081,16 @@ class TagService {
     }
   }
 
-  static updateQuestionTagAndMetaData(
-    params,
-    loggedUser,
-    tagUpdates,
-    metaDataUpdates,
-  ) {
+  static updateQuestionTag(params, loggedUser, tagUpdates) {
     if (params.hint !== undefined && params.hint !== null) {
-      metaDataUpdates.push({
+      tagUpdates.push({
         column: 'hint',
         value: params.hint,
       });
     }
     if (params.rational !== undefined && params.rational !== null) {
-      metaDataUpdates.push({
-        column: 'rational',
+      tagUpdates.push({
+        column: 'rationale',
         value: params.rational,
       });
     }
@@ -1066,26 +1099,19 @@ class TagService {
         column: 'title',
         value: params.title,
       });
-      metaDataUpdates.push({
-        column: 'statement',
-        value: params.title,
-      });
     }
     if (params.status !== undefined && params.status !== null) {
       tagUpdates.push({
         column: 'status',
         value: params.status,
       });
-      metaDataUpdates.push({
-        column: 'status',
-        value: params.status,
-      });
     }
+
     tagUpdates.push({
       column: 'updated_by',
       value: loggedUser.id,
     });
-    return { tagUpdates, metaDataUpdates };
+    return { tagUpdates };
   }
 
   static async updateCorrectOptions(params) {
@@ -1097,26 +1123,18 @@ class TagService {
                 column: 'option',
                 value: option.title,
               },
+              {
+                column: 'option_status',
+                value: CONSTANTS.CORRECT,
+              },
             ])
           : QuestionOptionDal.create({
               question_id: params.questionId,
               option: option.title,
               question_type: params.format,
               option_selected_count: 0,
-            }).then((createdOption) => {
-              Promise.all([
-                OptionResponseSummaryDal.create({
-                  question_id: params.questionId,
-                  option_selected_count: 0,
-                  question_type: params.format,
-                  option_id: createdOption.id,
-                }),
-                QuestionAnswerDal.create({
-                  question_id: params.questionId,
-                  question_type: params.format,
-                  option_id: createdOption.id,
-                }),
-              ]);
+              option_status: CONSTANTS.CORRECT,
+              option_selected_count: 0,
             }),
       );
       await Promise.all(correctOptionsPromises);
@@ -1129,20 +1147,15 @@ class TagService {
         option.id !== null && option.id !== undefined
           ? QuestionOptionDal.updateById(option.id, [
               { column: 'option', value: option.title },
+              { column: 'option_status', value: CONSTANTS.INCORRECT },
             ])
           : QuestionOptionDal.create({
               question_id: params.questionId,
               option: option.title,
               question_type: params.format,
               option_selected_count: 0,
-            }).then((createdOption) =>
-              OptionResponseSummaryDal.create({
-                question_id: params.questionId,
-                option_selected_count: 0,
-                question_type: params.format,
-                option_id: createdOption.id,
-              }),
-            ),
+              option_status: CONSTANTS.INCORRECT,
+            }),
       );
 
       await Promise.all(otherOptionsPromises);
@@ -1151,151 +1164,79 @@ class TagService {
 
   static async listMapscreenHierarchy(params) {
     const { userId, domainId } = params;
-    let tagHierarchy;
-    if (domainId) {
-      tagHierarchy = await TagDal.getDomainByIdForMapscreen(domainId);
+    let data = []
+    let domains = []
+    if(!domainId) {
+      domains = await TagDal.getDomains();
     } else {
-      tagHierarchy = await TagDal.getDomains();
+      domains = await TagDal.getDomainByIdForMapscreen(domainId);
     }
-    const userTagsData = await UserTagDal.getUserTagsByUserId(userId);
-    const mapscreen = await this.mapProgressOnHierarchy({
-      domains: tagHierarchy,
-      userTagsData,
-    });
-    return mapscreen;
+    if(domains.length > 0) {
+      data = this.mapScreenAndCalculation({
+        domains,
+        userId
+      }) 
+    }
+    return data
   }
 
-  static async mapProgressOnHierarchy(params) {
-    let { domains, userTagsData } = params;
-    await Promise.all(
-      domains.map(async (domain) => {
-        const domainProgress = userTagsData.find(
-          (item) => item.tag_id === domain.id,
-        );
-        domain.categories = await TagDal.getTagByParentId(domain.id);
-        await Promise.all(
-          domain.categories.map(async (category) => {
-            const categoryProgress = userTagsData.find(
-              (item) => item.tag_id === category.id,
-            );
-            category.topics = await TagDal.getTagByParentId(category.id);
-            await Promise.all(
-              category.topics.map(async (topic) => {
-                const topicProgress = userTagsData.find(
-                  (item) => item.tag_id === topic.id,
-                );
-                topic.levels = await TagDal.getTagByParentId(topic.id);
-                await Promise.all(
-                  topic.levels.map(async (level) => {
-                    const levelProgress = userTagsData.find(
-                      (item) => item.tag_id === level.id,
-                    );
-                    level.lessons = await TagDal.getTagByParentId(level.id);
-                    await Promise.all(
-                      level.lessons.map(async (lesson) => {
-                        const lessonProgress = userTagsData.find(
-                          (item) => item.tag_id === lesson.id,
-                        );
-                        if (lessonProgress) {
-                          if (lessonProgress.status === CONSTANTS.COMPLETED) {
-                            lesson.progress = 100;
-                            lesson.status = CONSTANTS.COMPLETED;
-                          } else {
-                            lesson.status = 'inProgress';
-                            lesson.progress = 0;
-                          }
-                        } else {
-                          lesson.status = 'start';
-                          lesson.progress = 0;
-                        }
-                      }),
-                    );
-                    if (levelProgress) {
-                      if (levelProgress.status === CONSTANTS.COMPLETED) {
-                        level.progress = 100;
-                      } else {
-                        level.status = 'inProgress';
-                        level.progress =
-                          (levelProgress.completed_direct_dependents /
-                            levelProgress.direct_dependents) *
-                          100;
-                      }
-                    } else {
-                      level.status = 'start';
-                      level.progress = 0;
-                    }
-                    level.lessons.sort((a, b) => a.id - b.id);
-                  }),
-                );
-                if (topicProgress) {
-                  if (topicProgress.status === CONSTANTS.COMPLETED) {
-                    topic.status = CONSTANTS.COMPLETED;
-                    topic.progress = 100;
-                  } else {
-                    const achievedTopicProgress = topic.levels.reduce(
-                      (sum, obj) => sum + obj.progress,
-                      0,
-                    );
-                    const totalTopicProgress = topic.levels.length * 100;
-                    topic.progress =
-                      (achievedTopicProgress / totalTopicProgress) * 100;
-                    topic.status = 'inProgress';
-                  }
-                } else {
-                  topic.status = 'start';
-                  topic.progress = 0;
-                }
-                topic.levels.sort((a, b) => a.id - b.id);
-              }),
-            );
-            if (categoryProgress) {
-              if (category.title === 'Anatomy and Physiology')
-                if (categoryProgress.status === CONSTANTS.COMPLETED) {
-                  category.progress = 100;
-                  category.status = CONSTANTS.COMPLETED;
-                } else {
-                  const achievedCategoryProgress = category.topics.reduce(
-                    (sum, obj) => sum + obj.progress,
-                    0,
-                  );
-                  const totalCategoryProgress = category.topics.length * 100;
-                  category.progress =
-                    (achievedCategoryProgress / totalCategoryProgress) * 100;
-                  category.status = 'inProgress';
-                }
-            } else {
-              category.status = 'start';
-              category.progress = 0;
-            }
+  static async mapScreenAndCalculation(params) {
+    try {
+      const {domains, userId} = params
+      const finalResult = await Promise.all(domains.map(async domain => {
+        const domainData = await UserTagDal.getTagUserTag(domain.id, userId)
+        const result = await this.calculateProgressRecursive(domainData, userId)
+        result[CONSTANTS.STATUS] = result?.progress === 0 ? CONSTANTS.START : 
+        (result?.progress > 0 &&  result?.progress < 100) ? 
+        CONSTANTS.INPROGRESS : CONSTANTS.COMPLETED
+        return result
+      }
+    ))
+    return finalResult;
+    } catch (error) {
+      console.log("******* error ********* ")
+      console.log(error)
+    }
+  }
 
-            category.topics.sort((a, b) => a.id - b.id);
-          }),
-        );
-        if (domainProgress) {
-          if (domain.title === 'Basic Sciences')
-            if (domainProgress.status === CONSTANTS.COMPLETED) {
-              domain.progress = 100;
-              domain.status = CONSTANTS.COMPLETED;
-            } else {
-              const achievedDomainProgress = domain.categories.reduce(
-                (sum, obj) => sum + obj.progress,
-                0,
-              );
-              const totalDomainProgress = domain.categories.length * 100;
-              domain.progress =
-                (achievedDomainProgress / totalDomainProgress) * 100;
-              domain.status = 'inProgress';
-            }
-        } else {
-          domain.status = 'start';
-          domain.progress = 0;
-        }
+  static async calculateProgressRecursive(tag, userId) {
+    if(tag?.type === CONSTANTS.LESSON) {
+      tag[CONSTANTS.PROGRESS] = (tag?.user_answer_count / tag?.total_no_of_questions) * 100;
+      return tag;
+    } else {
+      const children = await TagDal.getDirectDescendents(tag.id, userId)
+      let tagProgressSum = 0
+      let finalProgress = 0
 
-        domain.categories.sort((a, b) => a.id - b.id);
-      }),
-    );
-    domains.sort((a, b) => a.id - b.id);
-    return domains;
+      // Recursively calculate children's progress
+      const childrenWithProgress = await Promise.all(children.map((child) => {
+        return this.calculateProgressRecursive(child, userId)
+      }));
+      if (childrenWithProgress.length > 0) {
+        childrenWithProgress.forEach(child => {
+          tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
+        });
+        finalProgress = Math.ceil(tagProgressSum / childrenWithProgress.length);
+      }
+
+      tag[CONSTANTS.PROGRESS] = finalProgress;
+
+      switch (tag?.type) {
+        case CONSTANTS.LEVEL:
+          tag[CONSTANTS.LESSONS] = childrenWithProgress
+          break;
+        case CONSTANTS.TOPIC:
+          tag[CONSTANTS.LEVELS] = childrenWithProgress
+          break;
+        case CONSTANTS.CATEGORY:
+          tag[CONSTANTS.TOPICS] = childrenWithProgress
+          break;
+        case CONSTANTS.DOMAIN:
+          tag[CONSTANTS.CATEGORIES] = childrenWithProgress
+          break;
+      }
+      return tag
+    }
   }
 }
 

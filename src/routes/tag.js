@@ -47,12 +47,6 @@ tagRouter.post(
   TagController.listConsoleDomains,
 );
 
-tagRouter.get(
-  '/admin/getDomainById',
-  authMiddleware([CONSTANTS.ADMIN]),
-  TagController.getDomainById,
-);
-
 tagRouter.post(
   '/admin/updateDomain',
   authMiddleware([CONSTANTS.ADMIN]),
@@ -78,12 +72,6 @@ tagRouter.get(
   '/admin/getFilterDropdownData',
   authMiddleware([CONSTANTS.ADMIN]),
   TagController.getFilterDropdownData,
-);
-
-tagRouter.get(
-  '/admin/getCategoryById',
-  authMiddleware([CONSTANTS.ADMIN]),
-  TagController.getCategoryById,
 );
 
 tagRouter.post(

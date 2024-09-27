@@ -85,19 +85,6 @@ class TagController {
     }
   }
 
-  static async getDomainById(req, res, next) {
-    try {
-      req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getDomainById({ id: req.query.id });
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
   static async updateDomain(req, res, next) {
     try {
       const result = await TagService.updateDomain(req);
@@ -142,19 +129,6 @@ class TagController {
       const result = await TagService.getFilterDropdownData({
         type: req.query.type,
       });
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
-  static async getCategoryById(req, res, next) {
-    try {
-      req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getCategoryById({ id: req.query.id });
       return responseHandler({
         response: res,
         result,

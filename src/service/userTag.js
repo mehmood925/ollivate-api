@@ -14,16 +14,22 @@ class UserTagService {
     if (userTag) {
       throw new CustomError(ERROR_CODES.USER_TAG_ALREADY_EXISTS);
     }
+
+    const tagData = await TagDal.getByIndex('id', params.data.tagId)
     await UserTagDal.create({
       user_id: params.user.id,
       tag_id: params.data.tagId,
-      parent_id: params.data.parentId || null,
       status: params.data.status,
       total_questions: params.data.totalQuestions,
       tag_type: params.data.tagType,
       user_answer_count: params?.data.userAnswerCount || 0,
+      direct_dependents: tagData?.direct_children,
+      completed_direct_dependents: params.data.tagType === CONSTANTS?.LESSON ? params.data.totalQuestions : 0
     });
-    await UserTagService.handleUserOnbaordingStatus(params);
+    if(params?.data.status === CONSTANTS.COMPLETED) {
+      await UserTagDal.updateCompleteDirectDes(params?.data?.tagId)
+    }
+    // await UserTagService.handleUserOnbaordingStatus(params);
   }
 
   static async handleUserOnbaordingStatus(params) {
@@ -74,13 +80,17 @@ class UserTagService {
       'topic',
       CONSTANTS.COMPLETED,
     );
-    const topics = await UserTagDal.getDataByParentId(
-      userId,
-      updatedTopic.parent_id,
-      'topic',
-    );
-    await UserTagService.handleCategoryUpdation(topics, updatedTopic, userId);
-    return true;
+    if(updatedTopic) {
+      const topics = await UserTagDal.getDataByParentId(
+        userId,
+        updatedTopic.parent_id,
+        'topic',
+      );
+      await UserTagService.handleCategoryUpdation(topics, updatedTopic, userId);
+      return true;
+    }
+    return false
+    return updatedTopic
   }
 
   static async handleCategoryUpdation(topics, updatedTopic, userId) {
