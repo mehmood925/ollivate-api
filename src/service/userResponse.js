@@ -13,94 +13,106 @@ const {
 const { UserTagDal } = require('../dal/userTag');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { TagDal } = require('../dal/tag');
+const { logger } = require('../utils/logger');
 
 class UserResponseService {
   static async saveUserResponse(params, user) {
     try {
-      let parents = []
-      /* 
-      * save domain,category,topic,level in user tag if not exist
-      */
-      const lesson = await TagDal.getByIndex('id', params[0].parentId)
+      let parents = [];
+      /*
+       * save domain,category,topic,level in user tag if not exist
+       */
+      const lesson = await TagDal.getByIndex('id', params[0].parentId);
       const answerCount = this.calculateAnswerCount(params);
-      const level = await TagDal.getTagParentById(lesson.id)
+      const level = await TagDal.getTagParentById(lesson.id);
       // handle lesson ansestors
-      const userTagParents = await UserTagDal.getParentDataInHierarchy(level.parent_id)
-      if(!userTagParents) {
-        const parentsTags = await TagDal.getParentDataInHierarchy(lesson.id)
-        parents = await Promise.all(parentsTags.map(async parent =>  {
-          return await UserTagDal.create({
-            user_id: user.id,
-            tag_id: parent.id,
-            status: CONSTANTS.INPROGRESS,
-            tag_type: parent.type,
-            user_answer_count : answerCount,
-            total_questions: parent.total_no_of_questions,
-            direct_dependents: parent.direct_children,
-            completed_direct_dependents: parent.type === CONSTANTS.LESSON ? answerCount : 0
-          })
-        }))
+      const userTagParents = await UserTagDal.getParentDataInHierarchy(
+        level.parent_id,
+      );
+      if (!userTagParents) {
+        const parentsTags = await TagDal.getParentDataInHierarchy(lesson.id);
+        parents = await Promise.all(
+          parentsTags.map(async (parent) => {
+            return await UserTagDal.create({
+              user_id: user.id,
+              tag_id: parent.id,
+              status: CONSTANTS.INPROGRESS,
+              tag_type: parent.type,
+              user_answer_count: answerCount,
+              total_questions: parent.total_no_of_questions,
+              direct_dependents: parent.direct_children,
+              completed_direct_dependents:
+                parent.type === CONSTANTS.LESSON ? answerCount : 0,
+            });
+          }),
+        );
       } else {
-        parents = userTagParents
+        parents = userTagParents;
         //create lesson
         await UserTagDal.create({
           user_id: user.id,
           tag_id: lesson.id,
           status: CONSTANTS.COMPLETED,
           tag_type: lesson.type,
-          user_answer_count : answerCount,
+          user_answer_count: answerCount,
           total_questions: lesson.total_no_of_questions,
           direct_dependents: lesson.direct_children,
-          completed_direct_dependents: lesson.direct_children
-        })
-        await Promise.all(userTagParents.map(async userTag => {
-          const count = userTag.user_answer_count + answerCount
-          await UserTagDal.updateById(userTag.id, [
-            {column: 'user_answer_count', value: count}
-          ])
-        })) 
+          completed_direct_dependents: lesson.direct_children,
+        });
+        await Promise.all(
+          userTagParents.map(async (userTag) => {
+            const count = userTag.user_answer_count + answerCount;
+            await UserTagDal.updateById(userTag.id, [
+              { column: 'user_answer_count', value: count },
+            ]);
+          }),
+        );
       }
       const userId = user.id;
-      await this.handleUserTags(parents)
+      await this.handleUserTags(parents);
       const xpAchieved = await UserResponseService.processQuestions(
         params,
         userId,
       );
       const newStreakCounter =
         await UserResponseService.calculateStreakCounter(user);
-        await UserDal.updateById(user.id, [
-          {
-            column: 'xp_achieved',
-            value: user.xp_achieved + xpAchieved,
-          },
-        ]);
-      return { 
+      await UserDal.updateById(user.id, [
+        {
+          column: 'xp_achieved',
+          value: user.xp_achieved + xpAchieved,
+        },
+      ]);
+      return {
         streak: newStreakCounter,
-        xpAchieved 
-        };
+        xpAchieved,
+      };
     } catch (error) {
-      console.log(error)
+      logger.error(error);
       throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
     }
   }
 
-  static async handleUserTags (parents) {
+  static async handleUserTags(parents) {
     //update direct_dependents and status in hierarchy
-    await Promise.all(parents.map(async parent => {
-      const childrenCount  = await UserTagDal.allQuestionsAnswered(parent.tag_id)
-      if(childrenCount?.all_questions_answered) {
-        await UserTagDal.updateById(parent.id, [
+    await Promise.all(
+      parents.map(async (parent) => {
+        const childrenCount = await UserTagDal.allQuestionsAnswered(
+          parent.tag_id,
+        );
+        if (childrenCount?.all_questions_answered) {
+          await UserTagDal.updateById(parent.id, [
             {
               column: CONSTANTS.STATUS,
-              value: CONSTANTS.COMPLETED
+              value: CONSTANTS.COMPLETED,
             },
             {
               column: CONSTANTS.COMPLETED_DIRECT_DEPENDENTS,
-              value: parent.direct_dependents
-            }
-        ])
-      }
-    }))
+              value: parent.direct_dependents,
+            },
+          ]);
+        }
+      }),
+    );
   }
 
   static processQuestions = async (params, userId) => {
@@ -198,15 +210,16 @@ class UserResponseService {
           nextScheduleTimeEpoc,
           lastState,
         );
-
       } else {
-        const {state: newState,
+        const {
+          state: newState,
           nextScheduleTimeEpoc: newNextScheduleTimeEpoc,
-          responseStatus: newResponseStatus} = UserResponseService.handleStateForNewBacklogEntry(
+          responseStatus: newResponseStatus,
+        } = UserResponseService.handleStateForNewBacklogEntry(
           counts,
           state,
           nextScheduleTimeEpoc,
-          responseStatus
+          responseStatus,
         );
         await UserResponseService.handleNewBacklogEntry(
           question,
@@ -216,7 +229,6 @@ class UserResponseService {
           newState,
           newNextScheduleTimeEpoc,
         );
-
       }
       await TagDal.updateStats(
         question.questionId,
@@ -226,7 +238,7 @@ class UserResponseService {
         counts.wrongCount + counts.rightCount,
         question.reportCount,
         question.timeSpent,
-        hintCount
+        hintCount,
       );
     };
 
@@ -301,7 +313,7 @@ class UserResponseService {
       // if not correct in first attempt, ask after 1 day, state will be new
       nextScheduleTimeEpoc = EpocCalculation.calculateFutureEpoch(1);
     }
-    
+
     return { state, nextScheduleTimeEpoc, responseStatus };
   }
 

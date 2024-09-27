@@ -1,4 +1,5 @@
 const { rewards } = require('../src/data/text/rewards');
+const { logger } = require('../src/utils/logger');
 
 async function fetchRecord(client, params) {
   const { table, column, value } = params;
@@ -36,11 +37,11 @@ const seedRewards = async (params) => {
           await createRecord(client, { table: 'reward', record });
         }
       } catch (error) {
-        console.error(error);
+        logger.error(error);
       }
     }
   } catch (error) {
-    console.error(error);
+    logger.error(error);
   }
 };
 

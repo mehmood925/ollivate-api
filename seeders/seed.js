@@ -9,6 +9,7 @@ const { seedAbbreviations } = require('./tagAbbreviation');
 const { seedRewards } = require('./rewards');
 const { seedQuestTypes } = require('./questTypes');
 const { seedQuests } = require('./quests');
+const { logger } = require('../src/utils/logger');
 
 const seedQuestions = async () => {
   try {
@@ -29,7 +30,7 @@ const seedQuestions = async () => {
     await seedQuestTypes({ client });
     await seedQuests({ client });
   } catch (e) {
-    console.log(e);
+    logger.error(e);
     throw new CustomError(ERROR_CODES.ERROR_SEEDING_DATA);
   }
 };

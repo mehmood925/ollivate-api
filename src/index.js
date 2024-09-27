@@ -8,6 +8,7 @@ const swaggerDocument = require('./swagger.json');
 const { setRouter } = require('./routes/api');
 const { globalErrorHandler } = require('./utils/response');
 const { DashboardCron } = require('./crons/dashboard');
+const { logger } = require('./utils/logger');
 
 // require('../src/utils/cache');
 // EXPRESS APP
@@ -48,10 +49,10 @@ DashboardCron.updateDashboardData();
 // EXPRESS APP SERVER
 app.server.listen(process.env.PORT || 3000, () => {
   /* eslint-disable no-console */
-  console.info(
+  logger.info(
     `Started server on => http://localhost:${app.server.address().port}`,
   );
-  console.info(
+  logger.info(
     `Docs available on => http://localhost:${
       app.server.address().port
     }/api-docs`,

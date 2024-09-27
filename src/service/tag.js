@@ -15,7 +15,7 @@ const {
 const { OptionResponseSummaryDal } = require('../dal/optionResponseSummary');
 const { UserTagDal } = require('../dal/userTag');
 const { param } = require('../routes/tag');
-
+const { logger } = require('../utils/logger');
 class TagService {
   static async listDomains(loggedUser) {
     return TagDal.getAllByIndex('type', CONSTANTS.DOMAIN, loggedUser.role);
@@ -1148,54 +1148,63 @@ class TagService {
 
   static async listMapscreenHierarchy(params) {
     const { userId, domainId } = params;
-    let data = []
-    let domains = []
-    if(!domainId) {
+    let data = [];
+    let domains = [];
+    if (!domainId) {
       domains = await TagDal.getDomains();
     } else {
       domains = await TagDal.getDomainByIdForMapscreen(domainId);
     }
     data = this.mapScreenAndCalculation({
       domains,
-      userId
-    }) 
-    return data
+      userId,
+    });
+    return data;
   }
 
   static async mapScreenAndCalculation(params) {
     try {
-      const {domains, userId} = params
-      const finalResult = await Promise.all(domains.map(async domain => {
-        const domainData = await UserTagDal.getTagUserTag(domain.id, userId)
-        const result = await this.calculateProgressRecursive(domainData, userId)
-        result[CONSTANTS.STATUS] = result?.progress === 0 ? CONSTANTS.START : 
-        (result?.progress > 0 &&  result?.progress < 100) ? 
-        CONSTANTS.INPROGRESS : CONSTANTS.COMPLETED
-        return result
-      }
-    ))
-    return finalResult;
+      const { domains, userId } = params;
+      const finalResult = await Promise.all(
+        domains.map(async (domain) => {
+          const domainData = await UserTagDal.getTagUserTag(domain.id, userId);
+          const result = await this.calculateProgressRecursive(
+            domainData,
+            userId,
+          );
+          result[CONSTANTS.STATUS] =
+            result?.progress === 0
+              ? CONSTANTS.START
+              : result?.progress > 0 && result?.progress < 100
+                ? CONSTANTS.INPROGRESS
+                : CONSTANTS.COMPLETED;
+          return result;
+        }),
+      );
+      return finalResult;
     } catch (error) {
-      console.log("******* error ********* ")
-      console.log(error)
+      logger.error(error);
     }
   }
 
   static async calculateProgressRecursive(tag, userId) {
-    if(tag?.type === CONSTANTS.LESSON) {
-      tag[CONSTANTS.PROGRESS] = (tag?.user_answer_count / tag?.total_no_of_questions) * 100;
+    if (tag?.type === CONSTANTS.LESSON) {
+      tag[CONSTANTS.PROGRESS] =
+        (tag?.user_answer_count / tag?.total_no_of_questions) * 100;
       return tag;
     } else {
-      const children = await TagDal.getDirectDescendents(tag.id, userId)
-      let tagProgressSum = 0
-      let finalProgress = 0
+      const children = await TagDal.getDirectDescendents(tag.id, userId);
+      let tagProgressSum = 0;
+      let finalProgress = 0;
 
       // Recursively calculate children's progress
-      const childrenWithProgress = await Promise.all(children.map((child) => {
-        return this.calculateProgressRecursive(child, userId)
-      }));
+      const childrenWithProgress = await Promise.all(
+        children.map((child) => {
+          return this.calculateProgressRecursive(child, userId);
+        }),
+      );
       if (childrenWithProgress.length > 0) {
-        childrenWithProgress.forEach(child => {
+        childrenWithProgress.forEach((child) => {
           tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
         });
         finalProgress = Math.ceil(tagProgressSum / childrenWithProgress.length);
@@ -1205,19 +1214,19 @@ class TagService {
 
       switch (tag?.type) {
         case CONSTANTS.LEVEL:
-          tag[CONSTANTS.LESSONS] = childrenWithProgress
+          tag[CONSTANTS.LESSONS] = childrenWithProgress;
           break;
         case CONSTANTS.TOPIC:
-          tag[CONSTANTS.LEVELS] = childrenWithProgress
+          tag[CONSTANTS.LEVELS] = childrenWithProgress;
           break;
         case CONSTANTS.CATEGORY:
-          tag[CONSTANTS.TOPICS] = childrenWithProgress
+          tag[CONSTANTS.TOPICS] = childrenWithProgress;
           break;
         case CONSTANTS.DOMAIN:
-          tag[CONSTANTS.CATEGORIES] = childrenWithProgress
+          tag[CONSTANTS.CATEGORIES] = childrenWithProgress;
           break;
       }
-      return tag
+      return tag;
     }
   }
 }

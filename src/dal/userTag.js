@@ -65,8 +65,7 @@ class UserTagDal {
   }
 
   static async updateByTagId(tag_id, array) {
-    console.log('parent id ' + tag_id)
-
+  
     let columns = '';
     array.forEach((element) => {
       if (typeof element.value !== 'string')
@@ -76,7 +75,6 @@ class UserTagDal {
     columns += `"updated_at" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS',
     )} '`;
-    console.log(columns)
     const query = `UPDATE user_tag SET ${columns} WHERE 'tag_id' = $1 `
     const result = await pool.query(query, [tag_id]);
     return result;
@@ -371,7 +369,6 @@ class UserTagDal {
   }
 
   static async getParentDataInHierarchy(id) {
-    console.log('inside get parentData in hierarchy ' + id)
     const query = `
     WITH RECURSIVE ancestors AS (
       -- Base case: select the initial rows

@@ -1,4 +1,5 @@
 const { questTypes } = require('../src/data/text/questTypes');
+const { logger } = require('../src/utils/logger');
 
 async function fetchRecord(client, params) {
   const { table, column, value } = params;
@@ -36,11 +37,11 @@ const seedQuestTypes = async (params) => {
           await createRecord(client, { table: 'quest_type', record });
         }
       } catch (error) {
-        console.error(error);
+        logger.error(error);
       }
     }
   } catch (error) {
-    console.error(error);
+    logger.error(error);
   }
 };
 
