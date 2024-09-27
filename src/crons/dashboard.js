@@ -13,7 +13,7 @@ class DashboardCron {
         logger.info({ updated_records: result.length });
         logger.info('CRON JOB COMPLETED AT ', new Date());
       } catch (error) {
-        logger.log('CRON JOB ERROR ', error);
+        logger.error('CRON JOB ERROR ', error);
         throw new CustomError(ERROR_CODES.DASHBOARD_CRON_ERROR);
       }
     });
