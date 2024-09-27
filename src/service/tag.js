@@ -31,12 +31,18 @@ class TagService {
 
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
+    const response = await TagDal.verifyTagExistance([
+      {id: lessonId, type: CONSTANTS.LESSON}
+    ]) 
+    if(!response) {
+      throw new CustomError(ERROR_CODES.INVALID_DATA)
+    } 
     const lesson = await TagDal.getTagAndTagTagRel(lessonId);
     const tags = lesson.tag_search_index.split('-');
     const tagSearchIndex = `${tags[0]}-${tags[1]}-${tags[2]}`;
     let spacedRepititionLimit = 0;
     if (lesson.title !== 'Lesson 1') spacedRepititionLimit = 2;
-    if (lesson.lesson_version === 'revised') spacedRepititionLimit = 10;
+    if (lesson.version === 'revised') spacedRepititionLimit = 10;
     const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
     const { spacedRepititionQuestions, length } =
       await getSpacedRepetitionQuestions({
@@ -55,18 +61,20 @@ class TagService {
           value: length * 20,
         },
       ]);
-      const userTag = await UserTagDal.getDataByUserAndTagId(lessonId, userId);
-      if (!userTag) {
-        await UserTagDal.create({
-          user_id: userId,
-          tag_id: lessonId,
-          parent_id: lesson.parent_id,
-          status: 'in-progress',
-          total_questions: length,
-          tag_type: 'lesson',
-          user_answer_count: 0,
-        });
-      }
+
+      // const userTag = await UserTagDal.getDataByUserAndTagId(lessonId, userId);
+      // console.log(userTag)
+      // if (!userTag) {
+      //   await UserTagDal.create({
+      //     user_id: userId,
+      //     tag_id: lessonId,
+      //     parent_id: lesson.parent_id,
+      //     status: 'in-progress',
+      //     total_questions: length,
+      //     tag_type: 'lesson',
+      //     user_answer_count: 0,
+      //   });
+      // }
     }
     const result = [...newQuestions, ...spacedRepititionQuestions];
     const questions = {};
