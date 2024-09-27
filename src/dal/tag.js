@@ -469,21 +469,6 @@ class TagDal {
     return result.rows[0];
   }
 
-  static async getTagByNameParentIdAndType(params) {
-    const { title, parentId, type } = params;
-    if (!parentId) {
-      const query = `SELECT * FROM "tag" WHERE "title" = $1 AND "type" = $2 AND parent_id IS NULL`;
-      const result = await pool.query(query, [title, type]);
-      if (result.rows.length === 0) return null;
-      return result.rows[0];
-    } else {
-      const query = `SELECT * FROM "tag" WHERE "title" = $1 AND "type" = $2 AND parent_id = $3`;
-      const result = await pool.query(query, [title, type, parentId]);
-      if (result.rows.length === 0) return null;
-      return result.rows[0];
-    }
-  }
-
   static async getDropdownTitles(params) {
     const { page, limit, type } = params;
     const offset = (page - 1) * limit;
@@ -1094,13 +1079,6 @@ class TagDal {
     await client.query(query, values);
   }
 
-  static async getDirectChildren(params) {
-    const { id } = params;
-    const query = `SELECT count(*) AS dependents FROM tag WHERE parent_id = $1`;
-    const result = await pool.query(query, [id]);
-    const dependents = result.rows[0].dependents;
-    return dependents;
-  }
   static async updateDirectChildren(client, tagId, directChildCount) {
     const query =
       'UPDATE tag SET direct_children = direct_children + $1 WHERE id = $2';

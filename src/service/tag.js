@@ -29,34 +29,6 @@ class TagService {
     );
   }
 
-  static async insertUserTag(params) {
-    const { title, type, userId, parentId } = params;
-    const tag = await TagDal.getTagByNameParentIdAndType({
-      title,
-      parentId,
-      type,
-    });
-    const userTag = await UserTagDal.getDataByUserAndTagId({
-      tagId: tag.id,
-      userId,
-    });
-    if (!userTag) {
-      const directChildren = await TagDal.getDirectChildren({ id: tag.id });
-      await UserTagDal.create({
-        user_id: userId,
-        tag_id: tag.id,
-        parent_id: tag.parent_id || null,
-        status: 'in-progress',
-        total_questions: tag.total_no_of_questions,
-        tag_type: tag.type,
-        user_answer_count: 0,
-        direct_dependents: directChildren,
-        completed_direct_dependents: 0,
-      });
-    }
-    return tag;
-  }
-
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
     const lesson = await TagDal.getTagAndTagTagRel(lessonId);
@@ -83,6 +55,18 @@ class TagService {
           value: length * 20,
         },
       ]);
+      const userTag = await UserTagDal.getDataByUserAndTagId(lessonId, userId);
+      if (!userTag) {
+        await UserTagDal.create({
+          user_id: userId,
+          tag_id: lessonId,
+          parent_id: lesson.parent_id,
+          status: 'in-progress',
+          total_questions: length,
+          tag_type: 'lesson',
+          user_answer_count: 0,
+        });
+      }
     }
     const result = [...newQuestions, ...spacedRepititionQuestions];
     const questions = {};
@@ -1171,12 +1155,10 @@ class TagService {
     } else {
       domains = await TagDal.getDomainByIdForMapscreen(domainId);
     }
-    if(domains.length > 0) {
-      data = this.mapScreenAndCalculation({
-        domains,
-        userId
-      }) 
-    }
+    data = this.mapScreenAndCalculation({
+      domains,
+      userId
+    }) 
     return data
   }
 

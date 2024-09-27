@@ -22,66 +22,62 @@ class UserResponseService {
       * save domain,category,topic,level in user tag if not exist
       */
       const lesson = await TagDal.getByIndex('id', params[0].parentId)
-      if(!lesson) {
-        throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS)
-      } else {
-        const answerCount = this.calculateAnswerCount(params);
-        const level = await TagDal.getTagParentById(lesson.id)
-        // handle lesson ansestors
-        const userTagParents = await UserTagDal.getParentDataInHierarchy(level.parent_id)
-        if(!userTagParents) {
-          const parentsTags = await TagDal.getParentDataInHierarchy(lesson.id)
-          parents = await Promise.all(parentsTags.map(async parent =>  {
-            return await UserTagDal.create({
-              user_id: user.id,
-              tag_id: parent.id,
-              status: CONSTANTS.INPROGRESS,
-              tag_type: parent.type,
-              user_answer_count : answerCount,
-              total_questions: parent.total_no_of_questions,
-              direct_dependents: parent.direct_children,
-              completed_direct_dependents: parent.type === CONSTANTS.LESSON ? answerCount : 0
-            })
-          }))
-        } else {
-          parents = userTagParents
-          //create lesson
-          await UserTagDal.create({
+      const answerCount = this.calculateAnswerCount(params);
+      const level = await TagDal.getTagParentById(lesson.id)
+      // handle lesson ansestors
+      const userTagParents = await UserTagDal.getParentDataInHierarchy(level.parent_id)
+      if(!userTagParents) {
+        const parentsTags = await TagDal.getParentDataInHierarchy(lesson.id)
+        parents = await Promise.all(parentsTags.map(async parent =>  {
+          return await UserTagDal.create({
             user_id: user.id,
-            tag_id: lesson.id,
-            status: CONSTANTS.COMPLETED,
-            tag_type: lesson.type,
+            tag_id: parent.id,
+            status: CONSTANTS.INPROGRESS,
+            tag_type: parent.type,
             user_answer_count : answerCount,
-            total_questions: lesson.total_no_of_questions,
-            direct_dependents: lesson.direct_children,
-            completed_direct_dependents: lesson.direct_children
+            total_questions: parent.total_no_of_questions,
+            direct_dependents: parent.direct_children,
+            completed_direct_dependents: parent.type === CONSTANTS.LESSON ? answerCount : 0
           })
-          await Promise.all(userTagParents.map(async userTag => {
-            const count = userTag.user_answer_count + answerCount
-            await UserTagDal.updateById(userTag.id, [
-              {column: 'user_answer_count', value: count}
-            ])
-          })) 
-        }
-        const userId = user.id;
-        await this.handleUserTags(parents)
-        const xpAchieved = await UserResponseService.processQuestions(
-          params,
-          userId,
-        );
-        const newStreakCounter =
-          await UserResponseService.calculateStreakCounter(user);
-          await UserDal.updateById(user.id, [
-            {
-              column: 'xp_achieved',
-              value: user.xp_achieved + xpAchieved,
-            },
-          ]);
+        }))
+      } else {
+        parents = userTagParents
+        //create lesson
+        await UserTagDal.create({
+          user_id: user.id,
+          tag_id: lesson.id,
+          status: CONSTANTS.COMPLETED,
+          tag_type: lesson.type,
+          user_answer_count : answerCount,
+          total_questions: lesson.total_no_of_questions,
+          direct_dependents: lesson.direct_children,
+          completed_direct_dependents: lesson.direct_children
+        })
+        await Promise.all(userTagParents.map(async userTag => {
+          const count = userTag.user_answer_count + answerCount
+          await UserTagDal.updateById(userTag.id, [
+            {column: 'user_answer_count', value: count}
+          ])
+        })) 
+      }
+      const userId = user.id;
+      await this.handleUserTags(parents)
+      const xpAchieved = await UserResponseService.processQuestions(
+        params,
+        userId,
+      );
+      const newStreakCounter =
+        await UserResponseService.calculateStreakCounter(user);
+        await UserDal.updateById(user.id, [
+          {
+            column: 'xp_achieved',
+            value: user.xp_achieved + xpAchieved,
+          },
+        ]);
       return { 
         streak: newStreakCounter,
         xpAchieved 
         };
-      }
     } catch (error) {
       console.log(error)
       throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
