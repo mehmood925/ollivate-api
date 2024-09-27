@@ -177,18 +177,10 @@ module.exports = {
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
-
-    ALTER TABLE "tag"
-      ALTER COLUMN "question_code" TYPE VARCHAR(100) USING "question_code"::VARCHAR;
-    
-    ALTER TABLE "question_metadata"
-      ALTER COLUMN "question_code" TYPE VARCHAR(100) USING "question_code"::VARCHAR;
-    
     
     CREATE INDEX IF NOT EXISTS user_email ON "user"("email");
     CREATE INDEX IF NOT EXISTS user_token_user_id ON user_token("user_id");
     CREATE INDEX IF NOT EXISTS tag_title ON tag("title");
-    CREATE INDEX IF NOT EXISTS tag_search_index ON tag("tag_search_index");
     CREATE INDEX IF NOT EXISTS tag_type ON tag("type");
     CREATE INDEX IF NOT EXISTS question_type ON question_metadata("question_type");
     CREATE INDEX IF NOT EXISTS response_status ON user_questions_backlog("response_status");
