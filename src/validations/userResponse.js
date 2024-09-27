@@ -19,7 +19,11 @@ const questionSchema = Joi.object({
   isLevelCompleted: Joi.boolean().required(),
 });
 
-module.exports.saveUserResponse = Joi.array()
+module.exports.saveUserResponse = Joi.object({
+  questions: Joi.array()
   .items(questionSchema)
   .min(1)
-  .required();
+  .required(),
+  levelId: Joi.number().integer().required(),
+  lessonId: Joi.number().integer().required()
+})
