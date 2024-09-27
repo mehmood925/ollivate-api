@@ -1171,10 +1171,12 @@ class TagService {
     } else {
       domains = await TagDal.getDomainByIdForMapscreen(domainId);
     }
-    data = this.mapScreenAndCalculation({
-      domains,
-      userId
-    }) 
+    if(domains.length > 0) {
+      data = this.mapScreenAndCalculation({
+        domains,
+        userId
+      }) 
+    }
     return data
   }
 
