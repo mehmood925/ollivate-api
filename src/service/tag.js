@@ -1152,21 +1152,22 @@ class TagService {
     let domains = [];
     if (!domainId) {
       domains = await TagDal.getDomains();
-    } else {
+    } 
+    else {
       const response = await TagDal.verifyTagExistance([
         {id: domainId, type: 'domain'}
       ])
       if(!response) {
         throw new CustomError(ERROR_CODES.INVALID_DATA)
-      } else {
-        domains = await TagDal.getDomainByIdForMapscreen(domainId);
-        if(domains.length > 0) {
-          data = this.mapScreenAndCalculation({
-            domains,
-            userId
-          }) 
-        }
-      }
+      } 
+      domains = await TagDal.getDomainByIdForMapscreen(domainId);
+
+    }
+      if(domains.length > 0) {
+        data = this.mapScreenAndCalculation({
+          domains,
+          userId
+      }) 
     }
     
     return data
