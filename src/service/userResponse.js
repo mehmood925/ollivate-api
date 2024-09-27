@@ -25,6 +25,13 @@ class UserResponseService {
       const levelId = params.levelId
       const questions = params.questions
       const lessonId  = params.lessonId
+      const response = await TagDal.verifyTagExistance([
+        {id: params.levelId, type: 'level'},
+        {id: params.lessonId, type: 'lesson'}
+      ])
+      if(!response) {
+        throw new CustomError(ERROR_CODES.INVALID_DATA)
+      }
       const lesson = await TagDal.getByIndex('id', lessonId)
       if(!lesson) {
         throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS)
@@ -92,8 +99,8 @@ class UserResponseService {
         xpAchieved,
       };
     } catch (error) {
-      logger.error(error);
-      throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
+      console.log(error)
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
   }
 

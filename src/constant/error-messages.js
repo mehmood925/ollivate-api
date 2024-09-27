@@ -139,4 +139,7 @@ module.exports = {
   COULD_NOT_SAVE_DATA_IN_DB: {
     message: 'System could not save the data in database',
   },
+  INVALID_DATA: {
+    message: 'Invalid data'
+  }
 };
