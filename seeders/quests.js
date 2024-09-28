@@ -25,12 +25,12 @@ async function createRecord(client, params) {
 const seedQuests = async (params) => {
   const { client } = params;
   for (let record of quests) {
-    const questTypeExists = await fetchRecord(client, {
+    const questExists = await fetchRecord(client, {
       table: 'quest',
       column: 'title',
       value: record.title,
     });
-    if (!questTypeExists) {
+    if (!questExists) {
       const reward_id = await fetchRecord(client, {
         table: 'reward',
         column: 'title',
