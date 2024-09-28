@@ -29,6 +29,7 @@ const seedQuestions = async () => {
     await seedRewards({ client });
     await seedQuestTypes({ client });
     await seedQuests({ client });
+    client.end()
   } catch (e) {
     logger.error(e);
     throw new CustomError(ERROR_CODES.ERROR_SEEDING_DATA);

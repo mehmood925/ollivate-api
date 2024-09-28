@@ -36,7 +36,7 @@ class UserTagDal {
         INNER JOIN "tag_tag_rel" ttr ON ut.tag_id = ttr.tag_id
         WHERE ut.tag_id = $1 
       ) RETURNING * ;
-      `
+      `;
     const result = await pool.query(query, [childId]);
     if (result.rows.length === 0) return null;
     return result.rows;
@@ -65,7 +65,6 @@ class UserTagDal {
   }
 
   static async updateByTagId(tag_id, array) {
-  
     let columns = '';
     array.forEach((element) => {
       if (typeof element.value !== 'string')
@@ -75,7 +74,7 @@ class UserTagDal {
     columns += `"updated_at" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS',
     )} '`;
-    const query = `UPDATE user_tag SET ${columns} WHERE 'tag_id' = $1 `
+    const query = `UPDATE user_tag SET ${columns} WHERE 'tag_id' = $1 `;
     const result = await pool.query(query, [tag_id]);
     return result;
   }
@@ -363,7 +362,7 @@ class UserTagDal {
         from tag t inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
         left join user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
         where t.id = $1 
-    ` 
+    `;
     const result = await pool.query(query, [tagId, userId]);
     return result.rows[0];
   }
@@ -400,7 +399,7 @@ class UserTagDal {
     FROM ancestors ut
     ORDER BY ut.tag_id;
   
-    `
+    `;
     const result = await pool.query(query, [id]);
     if (result.rows.length === 0) return null;
     return result.rows;
@@ -416,10 +415,23 @@ class UserTagDal {
           tag_tag_rel ttr ON ut.tag_id = ttr.tag_id
       WHERE 
           ut.tag_id = $1 
-    `
+    `;
     const result = await pool.query(query, [id]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+  }
+
+  static async findCurrentDayProgress(params) {
+    const { userId } = params;
+    let currentTime = new Date(Date.now());
+    currentTime.setHours(0, 0, 0, 0);
+    //const query = `SELECT SUM(user_answer_count) AS questionCount FROM user_tag WHERE user_id = ${userId} AND tag_type = 'lesson' AND created_at >= '${currentTime}';`;
+    const query = `SELECT * FROM user_tag WHERE user_id = ${userId} AND tag_type = 'lesson' AND created_at >= '${currentTime}';`;
+    console.log({ query });
+    const result = await pool.query(query);
+    console.log({ result });
+    if (result.rows.length === 0) return null;
+    return result.rows[0].questionCount;
   }
 }
 
