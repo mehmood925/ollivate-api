@@ -17,18 +17,6 @@ const { UserTagDal } = require('../dal/userTag');
 const { param } = require('../routes/tag');
 const { logger } = require('../utils/logger');
 class TagService {
-  static async listDomains(loggedUser) {
-    return TagDal.getAllByIndex('type', CONSTANTS.DOMAIN, loggedUser.role);
-  }
-
-  static async listDataByParentAndType(params) {
-    return TagDal.getDataByParentAndType(
-      params.parentId,
-      params.type,
-      params.user.role,
-    );
-  }
-
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
     const response = await TagDal.verifyTagExistance([

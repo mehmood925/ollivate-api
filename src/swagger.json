@@ -589,336 +589,6 @@
         }
       }
     },
-    "/api/v1/tag/listDomains": {
-      "get": {
-        "operationId": "list-domains",
-        "tags": ["Tag"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "schema": {
-              "type": "object",
-              "properties": {
-                "code": {
-                  "type": "integer"
-                },
-                "message": {
-                  "type": "string"
-                },
-                "result": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer"
-                      },
-                      "title": {
-                        "type": "string"
-                      },
-                      "tag_search_index": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "string"
-                      },
-                      "parent_id": {
-                        "type": ["integer", "null"]
-                      },
-                      "total_no_of_questions": {
-                        "type": "integer"
-                      },
-                      "format": {
-                        "type": ["string", "null"]
-                      },
-                      "status": {
-                        "type": "string"
-                      },
-                      "icon": {
-                        "type": ["string", "null"]
-                      },
-                      "created_by": {
-                        "type": ["integer", "null"]
-                      },
-                      "updated_by": {
-                        "type": ["integer", "null"]
-                      },
-                      "created_at": {
-                        "type": "string",
-                        "format": "date-time"
-                      },
-                      "updated_at": {
-                        "type": "string",
-                        "format": "date-time"
-                      },
-                      "question_version": {
-                        "type": ["string", "null"]
-                      },
-                      "question_code": {
-                        "type": ["integer", "null"]
-                      },
-                      "lesson_version": {
-                        "type": ["string", "null"]
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/tag/listDataByParentAndType": {
-      "get": {
-        "operationId": "list-categories-topics-by-parent-and-type",
-        "tags": ["Tag"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          },
-          {
-            "name": "parentId",
-            "in": "query",
-            "description": "parent id of entity",
-            "required": true
-          },
-          {
-            "name": "type",
-            "in": "query",
-            "description": "Type of entity need to be fetched",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "schema": {
-              "type": "object",
-              "properties": {
-                "code": {
-                  "type": "integer"
-                },
-                "message": {
-                  "type": "string"
-                },
-                "result": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer"
-                      },
-                      "title": {
-                        "type": "string"
-                      },
-                      "tag_search_index": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "string"
-                      },
-                      "parent_id": {
-                        "type": ["integer"]
-                      },
-                      "total_no_of_questions": {
-                        "type": "integer"
-                      },
-                      "format": {
-                        "type": ["string", "null"]
-                      },
-                      "status": {
-                        "type": "string"
-                      },
-                      "icon": {
-                        "type": ["string", "null"]
-                      },
-                      "created_by": {
-                        "type": ["integer", "null"]
-                      },
-                      "updated_by": {
-                        "type": ["integer", "null"]
-                      },
-                      "created_at": {
-                        "type": "string",
-                        "format": "date-time"
-                      },
-                      "updated_at": {
-                        "type": "string",
-                        "format": "date-time"
-                      },
-                      "question_version": {
-                        "type": ["string", "null"]
-                      },
-                      "question_code": {
-                        "type": ["integer", "null"]
-                      },
-                      "lesson_version": {
-                        "type": ["string", "null"]
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/tag/listLevelsAndLessons": {
-      "get": {
-        "operationId": "list-levels-and-lessons",
-        "tags": ["Tag"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          },
-          {
-            "name": "topicId",
-            "in": "query",
-            "description": "topic id",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "schema": {
-              "type": "object",
-              "properties": {
-                "code": {
-                  "type": "integer"
-                },
-                "message": {
-                  "type": "string"
-                },
-                "result": {
-                  "type": "object",
-                  "properties": {
-                    "levelsWithLessons": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "tag_id": {
-                            "type": "integer"
-                          },
-                          "tag_title": {
-                            "type": "string"
-                          },
-                          "tag_type": {
-                            "type": "string"
-                          },
-                          "parent_id": {
-                            "type": "integer"
-                          },
-                          "total_questions": {
-                            "type": "integer"
-                          },
-                          "tag_search_index": {
-                            "type": "string"
-                          },
-                          "status": {
-                            "type": "string"
-                          },
-                          "user_tag_status": {
-                            "type": "string"
-                          },
-                          "lessons": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "tag_id": {
-                                  "type": "integer"
-                                },
-                                "tag_title": {
-                                  "type": "string"
-                                },
-                                "tag_type": {
-                                  "type": "string"
-                                },
-                                "parent_id": {
-                                  "type": "integer"
-                                },
-                                "total_questions": {
-                                  "type": "integer"
-                                },
-                                "tag_search_index": {
-                                  "type": "string"
-                                },
-                                "status": {
-                                  "type": "string"
-                                },
-                                "lesson_version": {
-                                  "type": "string"
-                                },
-                                "lesson_xp": {
-                                  "type": "integer"
-                                },
-                                "user_tag_status": {
-                                  "type": "string"
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "dashboardStats": {
-                      "type": "object",
-                      "properties": {
-                        "topicTitle": {
-                          "type": "string"
-                        },
-                        "categoryTitle": {
-                          "type": "string"
-                        },
-                        "domainTitle": {
-                          "type": "string"
-                        },
-                        "completionPercentage": {
-                          "type": "number"
-                        }
-                      }
-                    },
-                    "userStats": {
-                      "type": "object",
-                      "properties": {
-                        "streakDays": {
-                          "type": "integer"
-                        },
-                        "xpAchieved": {
-                          "type": "integer"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/tag/listQuestionsByLesson": {
       "get": {
         "operationId": "list-questions-of-lesson",
@@ -1001,73 +671,6 @@
         }
       }
     },
-    "/api/v1/userTag/saveUserTag": {
-      "post": {
-        "operationId": "save-user-tag",
-        "tags": ["User Tag"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          },
-          {
-            "name": "payload",
-            "in": "body",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "tagId": {
-                  "example": 1,
-                  "required": true
-                },
-                "tagType": {
-                  "example": "domain"
-                },
-                "parentId": {
-                  "example": null
-                },
-                "totalQuestions": {
-                  "example": 75,
-                  "required": true
-                },
-                "status": {
-                  "example": "in-progress",
-                  "required": true
-                },
-                "userAnswerCount": {
-                  "example": 0
-                },
-                "onboardingStatus": {
-                  "example": "in-progress"
-                },
-                "onboardingStage": {
-                  "example": 2
-                }
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "schema": {
-              "type": "object",
-              "properties": {
-                "code": {
-                  "type": "integer"
-                },
-                "message": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/userResponse/saveUserResponse": {
       "post": {
         "operationId": "save-user-response",
@@ -1085,38 +688,49 @@
             "name": "payload",
             "in": "body",
             "schema": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "questionId": { "type": "integer", "required": true },
-                  "parentId": { "type": "integer", "required": true },
-                  "questionType": { "type": "string", "required": true },
-                  "questionVersion": { "type": "string", "required": true },
-                  "xpLinked": { "type": "integer", "required": true },
-                  "hintChecked": { "type": "boolean", "required": true },
-                  "reportCount": { "type": "integer", "required": true },
-                  "timeSpent": { "type": "integer", "required": true },
-                  "levelId": { "type": "integer", "required": true },
-                  "isLevelCompleted": { "type": "boolean" },
-                  "options": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "optionIds": {
-                          "type": "array",
-                          "items": {
-                            "type": "integer"
-                          }
-                        },
-                        "isCorrect": {
-                          "type": "boolean"
+              "type": "object",
+              "properties":{
+                "questions": {
+                  "type":  "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "questionId": { "type": "integer", "required": true },
+                      "parentId": { "type": "integer", "required": true },
+                      "questionType": { "type": "string", "required": true },
+                      "questionVersion": { "type": "string", "required": true },
+                      "xpLinked": { "type": "integer", "required": true },
+                      "hintChecked": { "type": "boolean", "required": true },
+                      "reportCount": { "type": "integer", "required": true },
+                      "timeSpent": { "type": "integer", "required": true },
+                      "levelId": { "type": "integer", "required": true },
+                      "isLevelCompleted": { "type": "boolean" },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "optionIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer"
+                              }
+                            },
+                            "isCorrect": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["optionIds", "isCorrect"]
                         }
-                      },
-                      "required": ["optionIds", "isCorrect"]
+                      }
                     }
                   }
+                },
+                "levelId": {
+                  "type":"integer"
+                },
+                "lessonId":{
+                  "type":"integer"
                 }
               }
             }

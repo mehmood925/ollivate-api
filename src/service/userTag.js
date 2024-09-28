@@ -6,31 +6,6 @@ const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 
 class UserTagService {
-  static async saveUserTag(params) {
-    const userTag = await UserTagDal.getDataByUserAndTagId({
-      tagId: params.data.tagId,
-      userId: params.user.id,
-    });
-    if (userTag) {
-      throw new CustomError(ERROR_CODES.USER_TAG_ALREADY_EXISTS);
-    }
-
-    const tagData = await TagDal.getByIndex('id', params.data.tagId)
-    await UserTagDal.create({
-      user_id: params.user.id,
-      tag_id: params.data.tagId,
-      status: params.data.status,
-      total_questions: params.data.totalQuestions,
-      tag_type: params.data.tagType,
-      user_answer_count: params?.data.userAnswerCount || 0,
-      direct_dependents: tagData?.direct_children,
-      completed_direct_dependents: params.data.tagType === CONSTANTS?.LESSON ? params.data.totalQuestions : 0
-    });
-    if(params?.data.status === CONSTANTS.COMPLETED) {
-      await UserTagDal.updateCompleteDirectDes(params?.data?.tagId)
-    }
-    // await UserTagService.handleUserOnbaordingStatus(params);
-  }
 
   static async handleUserOnbaordingStatus(params) {
     if (
@@ -70,59 +45,6 @@ class UserTagService {
     );
 
     return userCatalog;
-  }
-
-  static async saveTopicStatus(params) {
-    const { data, userId } = params;
-    const updatedTopic = await UserTagDal.updateTagStatus(
-      data.topicId,
-      userId,
-      'topic',
-      CONSTANTS.COMPLETED,
-    );
-    if(updatedTopic) {
-      const topics = await UserTagDal.getDataByParentId(
-        userId,
-        updatedTopic.parent_id,
-        'topic',
-      );
-      await UserTagService.handleCategoryUpdation(topics, updatedTopic, userId);
-      return true;
-    }
-    return false
-    return updatedTopic
-  }
-
-  static async handleCategoryUpdation(topics, updatedTopic, userId) {
-    if (UserTagService.areAllEntitiesCompleted(topics)) {
-      const updatedCategory = await UserTagDal.updateTagStatus(
-        updatedTopic.parent_id,
-        userId,
-        'category',
-        CONSTANTS.COMPLETED,
-      );
-      const categories = await UserTagDal.getDataByParentId(
-        userId,
-        updatedCategory.parent_id,
-        'category',
-      );
-      await UserTagService.handleDomainUpdation(
-        categories,
-        updatedCategory,
-        userId,
-      );
-    }
-  }
-
-  static async handleDomainUpdation(categories, updatedCategory, userId) {
-    if (UserTagService.areAllEntitiesCompleted(categories)) {
-      await UserTagDal.updateTagStatus(
-        updatedCategory.parent_id,
-        userId,
-        'domain',
-        CONSTANTS.COMPLETED,
-      );
-    }
   }
 
   static areAllEntitiesCompleted(entities) {

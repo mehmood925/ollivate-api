@@ -33,24 +33,6 @@ class TagDal {
     return result.rows[0];
   }
 
-  static async getDataByParentAndType(parentId, type, role) {
-    let query = `
-        SELECT *
-        FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id
-        WHERE ttr.parent_id IS NOT NULL
-        AND ttr.parent_id = $1
-        AND t.type = $2
-      `;
-    if (role === CONSTANTS.USER) {
-      query += `
-          AND t.status = 'active'
-        `;
-    }
-    const result = await pool.query(query, [parentId, type]);
-    if (result.rows.length === 0) return [];
-    return result.rows;
-  }
-
   static async listQuestionsByLesson(lessonId) {
     const query = `
     SELECT 
