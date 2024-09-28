@@ -157,6 +157,21 @@ class TagDal {
     return levelCount;
   }
 
+  static async getTagCount(tagId) {
+    const query = `
+    SELECT
+      CAST(COUNT(*) AS INTEGER) AS tag_count 
+    FROM
+      tag t inner join tag_tag_rel ttr on 
+      (t.id = ttr.tag_id)
+    WHERE
+      ttr.parent_id = $1;
+  `;
+    const result = await pool.query(query, [tagId]);
+    const tagCount = result.rows[0].tag_count;
+    return tagCount;
+  }
+
   static async getQuestionByQuestionId(question) {
     const query = `
     SELECT 
@@ -1271,7 +1286,7 @@ class TagDal {
       t.direct_children, 0 as progress from tag t 
       inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
       left join user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
-      where ttr.parent_id = $1
+      where ttr.parent_id = $1 order by t.title
     `;
     const result = await pool.query(query, [parentId, userId]);
     if (result.rows.length === 0) return null;
@@ -1308,15 +1323,41 @@ class TagDal {
     return result.rows;
   }
 
-  static async getTagParentById(childId) {
-    const query = `
-      select t.*, ttr.parent_id from tag t 
-      inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
-      where t.id = $1
-    `
-    const result = await pool.query(query, [childId]);
-    if (result.rows.length === 0) return null;
-    return result.rows[0];
+  static async verifyTagExistance(tags) {
+    try {
+      // Build the SQL query dynamically using a loop
+      let values = [];
+      let queryParts = [];
+      let index = 1;
+
+      for (const tag of tags) {
+          // Correct format for the VALUES clause
+          queryParts.push(`($${index}::int, $${index + 1})`);
+          values.push(tag.id, tag.type);
+          index += 2;
+      }
+
+      // Complete the SQL query
+      const query = `
+          WITH provided_tags (id, type) AS (
+              VALUES ${queryParts.join(", ")}
+          )
+          SELECT 
+              CASE 
+                  WHEN COUNT(t.id) = (SELECT COUNT(*) FROM provided_tags) THEN true
+                  ELSE false
+              END AS all_tags_exist
+          FROM provided_tags p
+          LEFT JOIN tag t ON p.id = t.id AND p.type = t.type;
+      `;
+
+      // Execute the query and return the result
+      const result = await pool.query(query, values);
+      return result.rows[0].all_tags_exist;
+    } catch (error) {
+      console.log('error in verify tag existance ')
+      console.log(error)
+    }
   }
 
 }  
