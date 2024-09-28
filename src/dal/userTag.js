@@ -369,41 +369,46 @@ class UserTagDal {
   }
 
   static async getParentDataInHierarchy(id) {
-    const query = `
-    WITH RECURSIVE ancestors AS (
-      -- Base case: select the initial rows
-      SELECT 
-          ut.*, 
-          ttr.parent_id 
-      FROM 
-          user_tag ut
-      INNER JOIN 
-          tag_tag_rel ttr ON ut.tag_id = ttr.tag_id
-      WHERE 
-          ut.tag_id = $1
-    
-      UNION ALL 
-    
-      -- Recursive case: select ancestors based on previous result
-      SELECT 
-          ut.*, 
-          ttr.parent_id 
-      FROM 
-          user_tag ut 
-      INNER JOIN 
-          tag_tag_rel ttr ON ut.tag_id = ttr.tag_id 
-      INNER JOIN 
-          ancestors a ON a.parent_id = ut.tag_id
-    )
-    -- Final result: return all ancestors
-    SELECT *
-    FROM ancestors ut
-    ORDER BY ut.tag_id;
-  
-    `
-    const result = await pool.query(query, [id]);
-    if (result.rows.length === 0) return null;
-    return result.rows;
+    try {
+      const query = `
+        WITH RECURSIVE ancestors AS (
+          -- Base case: select the initial rows
+          SELECT 
+              ut.*, 
+              ttr.parent_id 
+          FROM 
+              user_tag ut
+          INNER JOIN 
+              tag_tag_rel ttr ON ut.tag_id = ttr.tag_id
+          WHERE 
+              ut.tag_id = $1
+        
+          UNION ALL 
+        
+          -- Recursive case: select ancestors based on previous result
+          SELECT 
+              ut.*, 
+              ttr.parent_id 
+          FROM 
+              user_tag ut 
+          INNER JOIN 
+              tag_tag_rel ttr ON ut.tag_id = ttr.tag_id 
+          INNER JOIN 
+              ancestors a ON a.parent_id = ut.tag_id
+        )
+        -- Final result: return all ancestors
+        SELECT *
+        FROM ancestors ut
+        ORDER BY ut.tag_id;
+      
+        `
+        const result = await pool.query(query, [id]);
+        if (result.rows.length === 0) return null;
+        return result.rows;
+    } catch (error) {
+      console.log('getParentDataInHierarchy ')
+      console.log(error)
+    }
   }
 
   static async allQuestionsAnswered(id) {

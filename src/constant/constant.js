@@ -51,6 +51,6 @@ module.exports = {
     INPROGRESS: 'in-progress',
     STATUS: 'status',
     COMPLETED_DIRECT_DEPENDENTS: 'completed_direct_dependents',
-    START: 'start'
+    START: 'start',
   },
 };

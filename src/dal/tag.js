@@ -1324,35 +1324,40 @@ class TagDal {
   }
 
   static async verifyTagExistance(tags) {
-    // Build the SQL query dynamically using a loop
-    let values = [];
-    let queryParts = [];
-    let index = 1;
+    try {
+      // Build the SQL query dynamically using a loop
+      let values = [];
+      let queryParts = [];
+      let index = 1;
 
-    for (const tag of tags) {
-        // Correct format for the VALUES clause
-        queryParts.push(`($${index}::int, $${index + 1})`);
-        values.push(tag.id, tag.type);
-        index += 2;
+      for (const tag of tags) {
+          // Correct format for the VALUES clause
+          queryParts.push(`($${index}::int, $${index + 1})`);
+          values.push(tag.id, tag.type);
+          index += 2;
+      }
+
+      // Complete the SQL query
+      const query = `
+          WITH provided_tags (id, type) AS (
+              VALUES ${queryParts.join(", ")}
+          )
+          SELECT 
+              CASE 
+                  WHEN COUNT(t.id) = (SELECT COUNT(*) FROM provided_tags) THEN true
+                  ELSE false
+              END AS all_tags_exist
+          FROM provided_tags p
+          LEFT JOIN tag t ON p.id = t.id AND p.type = t.type;
+      `;
+
+      // Execute the query and return the result
+      const result = await pool.query(query, values);
+      return result.rows[0].all_tags_exist;
+    } catch (error) {
+      console.log('error in verify tag existance ')
+      console.log(error)
     }
-
-    // Complete the SQL query
-    const query = `
-        WITH provided_tags (id, type) AS (
-            VALUES ${queryParts.join(", ")}
-        )
-        SELECT 
-            CASE 
-                WHEN COUNT(t.id) = (SELECT COUNT(*) FROM provided_tags) THEN true
-                ELSE false
-            END AS all_tags_exist
-        FROM provided_tags p
-        LEFT JOIN tag t ON p.id = t.id AND p.type = t.type;
-    `;
-
-    // Execute the query and return the result
-    const result = await pool.query(query, values);
-    return result.rows[0].all_tags_exist;
   }
 
 }  

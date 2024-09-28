@@ -1208,8 +1208,13 @@ class TagService {
 
   static async calculateProgressRecursive(tag, userId) {
     if (tag?.type === CONSTANTS.LESSON) {
-      tag[CONSTANTS.PROGRESS] =
+      if(tag?.status === CONSTANTS.COMPLETED && 
+        tag?.total_no_of_questions === 0) {
+        tag[CONSTANTS.PROGRESS] = 100
+      } else {
+        tag[CONSTANTS.PROGRESS] =
         (tag?.user_answer_count / tag?.total_no_of_questions) * 100;
+      }
       return tag;
     } else {
       const children = await TagDal.getDirectDescendents(tag.id, userId);

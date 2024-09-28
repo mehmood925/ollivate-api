@@ -79,8 +79,7 @@ class UserResponseService {
           questions,
           userId,
         );
-        const newStreakCounter =
-        await UserResponseService.calculateStreakCounter(user);
+        const newStreakCounter = await UserResponseService.calculateStreakCounter(user);
         await UserDal.updateById(user.id, [
           {
             column: 'xp_achieved',
@@ -94,7 +93,6 @@ class UserResponseService {
       }      
       
     } catch (error) {
-      console.log(error)
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
   }
@@ -130,180 +128,190 @@ class UserResponseService {
   }
 
   static processQuestions = async (questions, userId) => {
-    let xpAchieved = 0;
-    const processOption = async (question, option, counts) => {
-      const promises = [];
-      if (!option.isCorrect) {
-        counts.wrongCount += 1;
-        counts.questionStatus = CONSTANTS.INCORRECT;
-      } else {
-        counts.rightCount += 1;
-      }
-      option.optionIds.forEach(async (id) => {
-        promises.push(
-          await UserResponseDal.create({
-            question_id: question.questionId,
-            question_type: question.questionType,
-            option_id: id,
-            user_id: userId,
-          }),
-        );
-        promises.push(
-          await QuestionOptionDal.updateOptionSelectionCounter(
-            question.questionId,
-            question.questionType,
-            id,
+    try {
+      let xpAchieved = 0;
+      const processOption = async (question, option, counts) => {
+        const promises = [];
+        if (!option.isCorrect) {
+          counts.wrongCount += 1;
+          counts.questionStatus = CONSTANTS.INCORRECT;
+        } else {
+          counts.rightCount += 1;
+        }
+        option.optionIds.forEach(async (id) => {
+          promises.push(
+            await UserResponseDal.create({
+              question_id: question.questionId,
+              question_type: question.questionType,
+              option_id: id,
+              user_id: userId,
+            }),
+          );
+          promises.push(
+            await QuestionOptionDal.updateOptionSelectionCounter(
+              question.questionId,
+              question.questionType,
+              id,
+            ),
+          );
+        });
+        await Promise.all(promises);
+      };
+  
+      const processQuestion = async (question) => {
+        let state;
+        let lastState;
+        let nextScheduleTimeEpoc;
+        const counts = {
+          rightCount: 0,
+          wrongCount: 0,
+          questionStatus: CONSTANTS.CORRECT,
+        };
+  
+        await Promise.all(
+          question.options.map((option) =>
+            processOption(question, option, counts),
           ),
         );
-      });
-      await Promise.all(promises);
-    };
-
-    const processQuestion = async (question) => {
-      let state;
-      let lastState;
-      let nextScheduleTimeEpoc;
-      const counts = {
-        rightCount: 0,
-        wrongCount: 0,
-        questionStatus: CONSTANTS.CORRECT,
-      };
-
-      await Promise.all(
-        question.options.map((option) =>
-          processOption(question, option, counts),
-        ),
-      );
-
-      await UserQuestionTimelineDal.create({
-        question_id: question.questionId,
-        user_id: userId,
-        //parent_id: question.parentId,
-        total_time_spent: question.timeSpent,
-        status: counts.questionStatus,
-      });
-      let responseStatus;
-      let hintCount = 0;
-      if (question.hintChecked) {
-        responseStatus = CONSTANTS.INCORRECT;
-        counts.wrongCount += 1;
-        counts.rightCount -= 1;
-        hintCount += 1;
-      } else {
-        responseStatus = CONSTANTS.CORRECT;
-        if (
-          counts.wrongCount === 0 &&
-          question.questionVersion === CONSTANTS.NEW
-        ) {
-          xpAchieved += question.xpLinked;
+  
+        await UserQuestionTimelineDal.create({
+          question_id: question.questionId,
+          user_id: userId,
+          //parent_id: question.parentId,
+          total_time_spent: question.timeSpent,
+          status: counts.questionStatus,
+        });
+        let responseStatus;
+        let hintCount = 0;
+        if (question.hintChecked) {
+          responseStatus = CONSTANTS.INCORRECT;
+          counts.wrongCount += 1;
+          counts.rightCount -= 1;
+          hintCount += 1;
+        } else {
+          responseStatus = CONSTANTS.CORRECT;
+          if (
+            counts.wrongCount === 0 &&
+            question.questionVersion === CONSTANTS.NEW
+          ) {
+            xpAchieved += question.xpLinked;
+          }
         }
-      }
-
-      const existingBacklogEntry =
-        await UserQuestionBacklogDal.findByQuestionIdAndUserId(
-          question.questionId,
-          userId,
-        );
-
-      if (existingBacklogEntry) {
-        ({ state, nextScheduleTimeEpoc, responseStatus, lastState } =
-          UserResponseService.handleStateForExistingBacklogEntry(
+  
+        const existingBacklogEntry =
+          await UserQuestionBacklogDal.findByQuestionIdAndUserId(
+            question.questionId,
+            userId,
+          );
+  
+        if (existingBacklogEntry) {
+          ({ state, nextScheduleTimeEpoc, responseStatus, lastState } =
+            UserResponseService.handleStateForExistingBacklogEntry(
+              counts,
+              state,
+              nextScheduleTimeEpoc,
+              existingBacklogEntry.last_state,
+              responseStatus,
+            ));
+  
+          await UserResponseService.handleExistingBacklogEntry(
+            existingBacklogEntry,
+            responseStatus,
+            counts,
+            question,
+            state,
+            nextScheduleTimeEpoc,
+            lastState,
+          );
+        } else {
+          const {
+            state: newState,
+            nextScheduleTimeEpoc: newNextScheduleTimeEpoc,
+            responseStatus: newResponseStatus,
+          } = UserResponseService.handleStateForNewBacklogEntry(
             counts,
             state,
             nextScheduleTimeEpoc,
-            existingBacklogEntry.last_state,
             responseStatus,
-          ));
-
-        await UserResponseService.handleExistingBacklogEntry(
-          existingBacklogEntry,
-          responseStatus,
-          counts,
-          question,
-          state,
-          nextScheduleTimeEpoc,
-          lastState,
+          );
+          await UserResponseService.handleNewBacklogEntry(
+            question,
+            userId,
+            newResponseStatus,
+            counts,
+            newState,
+            newNextScheduleTimeEpoc,
+          );
+        }
+        await TagDal.updateStats(
+          question.questionId,
+          question.questionType,
+          counts.wrongCount,
+          counts.rightCount,
+          counts.wrongCount + counts.rightCount,
+          question.reportCount,
+          question.timeSpent,
+          hintCount,
         );
-      } else {
-        const {
-          state: newState,
-          nextScheduleTimeEpoc: newNextScheduleTimeEpoc,
-          responseStatus: newResponseStatus,
-        } = UserResponseService.handleStateForNewBacklogEntry(
-          counts,
-          state,
-          nextScheduleTimeEpoc,
-          responseStatus,
-        );
-        await UserResponseService.handleNewBacklogEntry(
-          question,
-          userId,
-          newResponseStatus,
-          counts,
-          newState,
-          newNextScheduleTimeEpoc,
-        );
-      }
-      await TagDal.updateStats(
-        question.questionId,
-        question.questionType,
-        counts.wrongCount,
-        counts.rightCount,
-        counts.wrongCount + counts.rightCount,
-        question.reportCount,
-        question.timeSpent,
-        hintCount,
-      );
-    };
-
-    await Promise.all(questions.map(processQuestion));
-    return xpAchieved;
+      };
+  
+      await Promise.all(questions.map(processQuestion));
+      return xpAchieved;
+    } catch (error) {
+      console.log('line process questions ')
+      console.log(error)
+    }
   };
 
   static async calculateStreakCounter(user) {
-    const now = Date.now(); // current time in milliseconds
-    const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
-    const sixHours = 6 * 60 * 60 * 1000; // 6 hours in milliseconds
+    try {
+      const now = Date.now(); // current time in milliseconds
+      const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+      const sixHours = 6 * 60 * 60 * 1000; // 6 hours in milliseconds
 
-    /* eslint-disable camelcase */
-    const { streak_days, last_lesson_completed_at } = user;
-    let newStreakCounter = streak_days || 0;
+      /* eslint-disable camelcase */
+      const { streak_days, last_lesson_completed_at } = user;
+      let newStreakCounter = streak_days || 0;
 
-    // Determine if the lesson is attempted within the last 6 hours before the streak breaks
-    const isWithinSixHoursBeforeBreak =
-      last_lesson_completed_at &&
-      now - last_lesson_completed_at >= twentyFourHours - sixHours &&
-      now - last_lesson_completed_at < twentyFourHours;
+      // Determine if the lesson is attempted within the last 6 hours before the streak breaks
+      const isWithinSixHoursBeforeBreak =
+        last_lesson_completed_at &&
+        now - last_lesson_completed_at >= twentyFourHours - sixHours &&
+        now - last_lesson_completed_at < twentyFourHours;
 
-    // Determine if the lesson is attempted exactly after 24 hours
-    const isTwentyFourHours =
-      last_lesson_completed_at &&
-      now - last_lesson_completed_at === twentyFourHours;
+      // Determine if the lesson is attempted exactly after 24 hours
+      const isTwentyFourHours =
+        last_lesson_completed_at &&
+        now - last_lesson_completed_at === twentyFourHours;
 
-    if (
-      !last_lesson_completed_at ||
-      isTwentyFourHours ||
-      isWithinSixHoursBeforeBreak
-    ) {
-      // Increment streak counter and update last lesson completion time
-      newStreakCounter += 1;
-      await UserDal.updateById(user.id, [
-        {
-          column: 'streak_days',
-          value: newStreakCounter,
-        },
-        {
-          column: 'last_lesson_completed_at',
-          value: now,
-        },
-        {
-          column: 'is_streak_notification_sent',
-          value: false,
-        },
-      ]);
+      if (
+        !last_lesson_completed_at ||
+        isTwentyFourHours ||
+        isWithinSixHoursBeforeBreak
+      ) {
+        // Increment streak counter and update last lesson completion time
+        newStreakCounter += 1;
+        await UserDal.updateById(user.id, [
+          {
+            column: 'streak_days',
+            value: newStreakCounter,
+          },
+          {
+            column: 'last_lesson_completed_at',
+            value: now,
+          },
+          {
+            column: 'is_streak_notification_sent',
+            value: false,
+          },
+        ]);
+      }
+      /* eslint-enable camelcase */
+      return newStreakCounter;
+    } catch (error) {
+      console.log('error in calculateStreakCounter ')
+      console.log(error)
     }
-    /* eslint-enable camelcase */
-    return newStreakCounter;
   }
 
   static calculateAnswerCount(params) {
