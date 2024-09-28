@@ -72,7 +72,7 @@ class UserQuestDal {
   static async getActiveQuestByQuestId(params) {
     const { userId, questId } = params;
     const currentTime = Date.now();
-    const query = `SELECT * FROM "user_quest" WHERE user_id = ${userId} AND quest_id = ${questId} AND expires_on_epoch > ${currentTime} AND is_complete = false;`;
+    const query = `SELECT * FROM "user_quest" WHERE user_id = ${userId} AND quest_id = ${questId} AND expires_on > ${currentTime} AND is_complete = false;`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows[0];

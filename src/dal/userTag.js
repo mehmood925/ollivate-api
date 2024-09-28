@@ -400,13 +400,13 @@ class UserTagDal {
         FROM ancestors ut
         ORDER BY ut.tag_id;
       
-        `
-        const result = await pool.query(query, [id]);
-        if (result.rows.length === 0) return null;
-        return result.rows;
+        `;
+      const result = await pool.query(query, [id]);
+      if (result.rows.length === 0) return null;
+      return result.rows;
     } catch (error) {
-      console.log('getParentDataInHierarchy ')
-      console.log(error)
+      console.log('getParentDataInHierarchy ');
+      console.log(error);
     }
   }
 
@@ -433,10 +433,21 @@ class UserTagDal {
       inner join tag_tag_rel ttr on (ut.tag_id = ttr.tag_id) 
       where ut.status = '${CONSTANTS.COMPLETED}' 
       and ttr.parent_id = $1
-    `
+    `;
     const result = await pool.query(query, [tagId]);
     if (result.rows.length === 0) return null;
-    return result.rows[0].user_tag_count ;
+    return result.rows[0].user_tag_count;
+  }
+
+  static async findCurrentDayProgress(params) {
+    const { userId } = params;
+    let currentTime = new Date(Date.now());
+    currentTime.setHours(0, 0, 0, 0);
+    const formattedDate = currentTime.toISOString().slice(0, 19).replace('T', ' ');
+    const query = `SELECT SUM(user_answer_count) AS count FROM user_tag WHERE user_id = ${userId} AND tag_type = 'lesson' AND created_at >= '${formattedDate}';`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].count;
   }
 }
 

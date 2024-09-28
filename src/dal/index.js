@@ -19,6 +19,8 @@ const { QuestTypeDal } = require('./questType');
 const { UserQuestDal } = require('./userQuest');
 const { RewardDal } = require('./reward');
 const { RewardLogDal } = require('./rewardLog');
+const { QuestStageDal } = require('./questStage');
+const { StageValueDal } = require('./stageValue');
 const { TransactionDal } = require('./transaction');
 
 // need to fix imports. will be done later.
@@ -43,4 +45,6 @@ module.exports = {
   RewardDal,
   RewardLogDal,
   TransactionDal,
+  QuestStageDal,
+  StageValueDal,
 };

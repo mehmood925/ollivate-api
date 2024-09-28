@@ -7,6 +7,7 @@ class TransactionDal {
   static async assignRewardsAndUpdateQuestProgress(params) {
     const {
       rewardTitle,
+      rewardId,
       userId,
       rewardCount,
       questProgress,
@@ -17,16 +18,21 @@ class TransactionDal {
     try {
       await client.query('BEGIN');
 
+      const reward = {
+        reward_id: rewardId,
+        user_id: userId,
+        count: rewardCount,
+      };
       const updateUserQuestQuery = `UPDATE "user_quest"
-      SET progress = ${questProgress}, status = ${isComplete}
+      SET progress = ${questProgress}, is_complete = ${isComplete}
       WHERE id = ${userQuestId};`;
 
-      const keys = Object.keys(params).map((key) => `"${key}"`);
-      const values = Object.values(params);
-      const placeholders = tagKeys.map((_, index) => `$${index + 1}`);
+      const keys = Object.keys(reward).map((key) => `"${key}"`);
+      const values = Object.values(reward);
+      const placeholders = keys.map((_, index) => `$${index + 1}`);
 
       const rewardLogQuery =
-        'INSERT INTO "reward" (' +
+        'INSERT INTO "reward_log" (' +
         keys.join(', ') +
         ') VALUES (' +
         placeholders.join(', ') +
@@ -35,21 +41,17 @@ class TransactionDal {
       const assignRewardsQuery = `UPDATE "user"
         SET xp_achieved = xp_achieved + ${rewardCount}
         WHERE id = ${userId};`;
-      console.log({ updateUserQuestQuery });
-      console.log({ assignRewardsQuery });
-      console.log({ rewardLogQuery });
-      console.log({ values });
 
       await client.query(updateUserQuestQuery);
       await client.query(assignRewardsQuery);
       await client.query(rewardLogQuery, values);
 
       await client.query('COMMIT');
-      return tag;
+      return true;
     } catch (error) {
       await client.query('ROLLBACK');
-      logger.info(`Rewards failed for user `, userId);
-      logger.error(error);
+      logger.info(`Rewards failed for user userId`);
+      logger.error(error.message);
       throw new CustomError(ERROR_CODES.COULD_NOT_SAVE_DATA_IN_DB);
     } finally {
       client.release();
