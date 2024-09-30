@@ -45,7 +45,7 @@ class TagDal {
   }
 
   static async getTagAndTagTagRel(id) {
-    const query = `SELECT t.*, ttr.tag_search_index FROM "tag" t
+    const query = `SELECT t.*, ttr.tag_search_index, ttr.parent_id FROM "tag" t
     INNER JOIN tag_tag_rel ttr on (t.id = ttr.tag_id) 
     WHERE t.id = $1`;
     const result = await pool.query(query, [id]);
@@ -1339,9 +1339,9 @@ class TagDal {
           values.push(tag.id, tag.type);
           index += 2;
       }
-
-      // Complete the SQL query
-      const query = `
+      if(queryParts.length > 0) {
+         // Complete the SQL query
+          const query = `
           WITH provided_tags (id, type) AS (
               VALUES ${queryParts.join(", ")}
           )
@@ -1357,6 +1357,9 @@ class TagDal {
       // Execute the query and return the result
       const result = await pool.query(query, values);
       return result.rows[0].all_tags_exist;
+    }
+    return true
+     
     } catch (error) {
       console.log('error in verify tag existance ')
       console.log(error)
