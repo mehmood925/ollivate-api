@@ -2268,7 +2268,7 @@
       }
     },
 
-    "/api/v1/tag/listDomains": {
+    "/api/v1/tag/admin/listDomains": {
       "get": {
         "operationId": "list-domains",
         "tags": ["Tag"],
@@ -2357,7 +2357,7 @@
         }
       }
     },
-    "/api/v1/tag/listDataByParentAndType": {
+    "/api/v1/tag/admin/listDataByParentAndType": {
       "get": {
         "operationId": "list-categories-topics-by-parent-and-type",
         "tags": ["Tag"],

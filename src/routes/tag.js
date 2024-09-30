@@ -29,14 +29,14 @@ tagRouter.post(
 );
 
 tagRouter.get(
-  '/listDomains',
-  authMiddleware([CONSTANTS.USER]),
+  '/admin/listDomains',
+  authMiddleware([CONSTANTS.ADMIN]),
   TagController.listDomains,
 );
 
 tagRouter.get(
-  '/listDataByParentAndType',
-  authMiddleware([CONSTANTS.USER]),
+  '/admin/listDataByParentAndType',
+  authMiddleware([CONSTANTS.ADMIN]),
   TagController.listDataByParentAndType,
 );
 
