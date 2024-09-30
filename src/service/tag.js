@@ -1203,30 +1203,33 @@ class TagService {
   }
 
   static async listMapscreenHierarchy(params) {
-    const { userId, domainId } = params;
-    let data = [];
-    let domains = [];
-    if (!domainId) {
-      domains = await TagDal.getDomains();
-    } 
-    else {
-      const response = await TagDal.verifyTagExistance([
-        {id: domainId, type: 'domain'}
-      ])
-      if(!response) {
-        throw new CustomError(ERROR_CODES.INVALID_DATA)
+    try {
+      const { userId, domainId } = params;
+      let data = [];
+      let domains = [];
+      if (!domainId) {
+        domains = await TagDal.getDomains();
       } 
-      domains = await TagDal.getDomainByIdForMapscreen(domainId);
-
+      else {
+        const response = await TagDal.verifyTagExistance([
+          {id: domainId, type: 'domain'}
+        ])
+        if(!response) {
+          throw new CustomError(ERROR_CODES.INVALID_DATA)
+        } 
+        domains = await TagDal.getDomainByIdForMapscreen(domainId);
+      }
+        if(domains.length > 0) {
+          data = this.mapScreenAndCalculation({
+            domains,
+            userId
+        }) 
+      }
+      
+      return data
+    } catch (error) {
+      logger.error(error)
     }
-      if(domains.length > 0) {
-        data = this.mapScreenAndCalculation({
-          domains,
-          userId
-      }) 
-    }
-    
-    return data
   }
 
   static async mapScreenAndCalculation(params) {
@@ -1265,23 +1268,26 @@ class TagService {
       }
       return tag;
     } else {
-      const children = await TagDal.getDirectDescendents(tag.id, userId);
+
       let tagProgressSum = 0;
       let finalProgress = 0;
+      let childrenWithProgress = []
 
-      // Recursively calculate children's progress
-      const childrenWithProgress = await Promise.all(
+      const children = await TagDal.getDirectDescendents(tag.id, userId);
+      if(children !== null) {
+        // Recursively calculate children's progress
+       childrenWithProgress = await Promise.all(
         children.map((child) => {
           return this.calculateProgressRecursive(child, userId);
-        }),
-      );
-      if (childrenWithProgress.length > 0) {
-        childrenWithProgress.forEach((child) => {
-          tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
-        });
-        finalProgress = Math.ceil(tagProgressSum / childrenWithProgress.length);
+        }));
+        if (childrenWithProgress && childrenWithProgress.length > 0) {
+          childrenWithProgress.forEach((child) => {
+            tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
+          });
+          finalProgress = Math.ceil(tagProgressSum / childrenWithProgress.length);
+        }
       }
-
+    
       tag[CONSTANTS.PROGRESS] = finalProgress;
 
       switch (tag?.type) {
