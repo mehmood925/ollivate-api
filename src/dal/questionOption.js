@@ -132,23 +132,25 @@ class QuestionOptionDal {
           values.push(option.id, option.question_id);
           index += 2;
       }
-
-      // Complete the SQL query
-      const query = `
-          WITH provided_options (id, question_id) AS (
-              VALUES ${queryParts.join(", ")}
-          )
-          SELECT 
-              CASE 
-                  WHEN COUNT(qp.id) = (SELECT COUNT(*) FROM provided_options) THEN true
-                  ELSE false
-              END AS all_options_exist
-          FROM provided_options p
-          LEFT JOIN question_option qp ON p.id = qp.id AND p.question_id = qp.question_id;
-      `;
-      // Execute the query and return the result
-      const result = await pool.query(query, values);
-      return result.rows[0].all_options_exist;
+      if(queryParts.length > 0) {
+        // Complete the SQL query
+            const query = `
+            WITH provided_options (id, question_id) AS (
+                VALUES ${queryParts.join(", ")}
+            )
+            SELECT 
+                CASE 
+                    WHEN COUNT(qp.id) = (SELECT COUNT(*) FROM provided_options) THEN true
+                    ELSE false
+                END AS all_options_exist
+            FROM provided_options p
+            LEFT JOIN question_option qp ON p.id = qp.id AND p.question_id = qp.question_id;
+        `;
+        // Execute the query and return the result
+        const result = await pool.query(query, values);
+        return result.rows[0].all_options_exist;
+      }
+      return true
     } catch (error) {
       console.log('error in verify tag existance ')
       console.log(error)
