@@ -129,19 +129,19 @@ class DashboardQuestionStatisticsDal {
     let orderByClause;
     switch (sortBy) {
       case 'maximum_correct_answers':
-        orderByClause = 'correct_attempts DESC';
+        orderByClause = 'correct_attempts_percentage DESC';
         break;
       case 'maximum_incorrect_answers':
-        orderByClause = 'incorrect_attempts DESC';
+        orderByClause = 'incorrect_attempts_percentage DESC';
         break;
       case 'minimum_correct_answers':
-        orderByClause = 'correct_attempts ASC';
+        orderByClause = 'correct_attempts_percentage ASC';
         break;
       case 'minimum_incorrect_answers':
-        orderByClause = 'incorrect_attempts ASC';
+        orderByClause = 'incorrect_attempts_percentage ASC';
         break;
       default:
-        orderByClause = 'correct_attempts DESC';
+        orderByClause = 'correct_attempts_percentage DESC';
     }
     return orderByClause;
   }
