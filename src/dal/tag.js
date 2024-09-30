@@ -17,6 +17,26 @@ class TagDal {
     return result.rows;
   }
 
+  static async getDataByParentAndType(parentId, type, role) {
+    let query = `
+        SELECT *
+        FROM tag t 
+        inner join tag_tag_rel ttr 
+        on t.id = ttr.tag_id 
+        WHERE ttr.parent_id IS NOT NULL
+        AND ttr.parent_id = $1
+        AND t.type = $2
+      `;
+    if (role === CONSTANTS.USER) {
+      query += `
+          AND t.status = 'active'
+        `;
+    }
+    const result = await pool.query(query, [parentId, type]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
   static async getByIndex(index, value) {
     const query = `SELECT * FROM "tag" WHERE "${index}" = $1`;
     const result = await pool.query(query, [value]);
@@ -31,24 +51,6 @@ class TagDal {
     const result = await pool.query(query, [id]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
-  }
-
-  static async getDataByParentAndType(parentId, type, role) {
-    let query = `
-        SELECT *
-        FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id
-        WHERE ttr.parent_id IS NOT NULL
-        AND ttr.parent_id = $1
-        AND t.type = $2
-      `;
-    if (role === CONSTANTS.USER) {
-      query += `
-          AND t.status = 'active'
-        `;
-    }
-    const result = await pool.query(query, [parentId, type]);
-    if (result.rows.length === 0) return [];
-    return result.rows;
   }
 
   static async listQuestionsByLesson(lessonId) {
@@ -372,7 +374,7 @@ class TagDal {
     let whereClauses = this.consoleTagQueryFilteration(params);
 
     if (fromDate && toDate)
-      whereClauses.push(`t.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+      whereClauses.push(`t.created_at::date BETWEEN '${fromDate}' AND '${toDate}'`);
     else if (fromDate) whereClauses.push(`t.created_at >= '${fromDate}'`);
     else if (toDate) whereClauses.push(`t.created_at <= '${toDate}'`);
 
@@ -423,12 +425,12 @@ class TagDal {
     const { fromDate, toDate } = params.filters;
     const offset = (page - 1) * limit;
     let baseQuery = `SELECT t.id, t.title, t.type, t.status, t.icon, t.created_by,
-       t.created_at, ttr.tag_search_index, ttr.tag_search_index_id, 
+       t.created_at, ttr.tag_search_index, 
        ttr.parent_id FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id`;
     let whereClauses = this.consoleTagQueryFilteration(params);
 
     if (fromDate && toDate)
-      whereClauses.push(`t.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+      whereClauses.push(`t.created_at::date BETWEEN '${fromDate}' AND '${toDate}'`);
     else if (fromDate) whereClauses.push(`t.created_at >= '${fromDate}'`);
     else if (toDate) whereClauses.push(`t.created_at <= '${toDate}'`);
 
@@ -1127,18 +1129,16 @@ class TagDal {
       const tagResponse = await client.query(tagQuery, tagValues);
       const tag = tagResponse.rows[0];
 
-      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, tag_search_index_id, type) 
-         VALUES ($1, $2, $3, $4, $5) RETURNING id`;
-
+      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
+         VALUES ($1, $2, $3, $4) RETURNING id`;
+      
       const tagTagRelValues = [
         tag.id,
         null,
         params.title,
-        tag.id,
         CONSTANTS.DOMAIN,
       ];
       await client.query(tagTagRelQuery, tagTagRelValues);
-
       await client.query('COMMIT');
       return tag;
     } catch (error) {
@@ -1168,17 +1168,15 @@ class TagDal {
       const tagResponse = await client.query(tagQuery, tagValues);
       const tag = tagResponse.rows[0];
 
-      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, tag_search_index_id, type) 
-      VALUES ($1, $2, $3, $4, $5) RETURNING id`;
+      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
+      VALUES ($1, $2, $3, $4) RETURNING id`;
 
       const tagSearchIndex = `${params.domain.title}-${params.category.title}`;
-      const tagSearchIndexId = `${params.domain.id}-${tag.id}`;
 
       const tagTagRelValues = [
         tag.id,
         params.domain.id,
         tagSearchIndex,
-        tagSearchIndexId,
         CONSTANTS.CATEGORY,
       ];
 

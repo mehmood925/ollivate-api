@@ -141,5 +141,8 @@ module.exports = {
   },
   INVALID_DATA: {
     message: 'Invalid data'
+  },
+  EMAIL_NOT_FOUND: {
+    message: 'Email not found'
   }
 };

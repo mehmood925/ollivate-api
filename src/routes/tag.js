@@ -10,18 +10,6 @@ const { uploads } = require('../utils/s3BucketConfig');
 const tagRouter = express.Router();
 
 tagRouter.get(
-  '/listDomains',
-  authMiddleware([CONSTANTS.USER]),
-  TagController.listDomains,
-);
-
-tagRouter.get(
-  '/listDataByParentAndType',
-  authMiddleware([CONSTANTS.USER]),
-  TagController.listDataByParentAndType,
-);
-
-tagRouter.get(
   '/listQuestionsByLesson',
   authMiddleware([CONSTANTS.USER]),
   TagController.listQuestionsByLesson,
@@ -39,6 +27,19 @@ tagRouter.post(
   uploads.single('file'),
   TagController.createDomain,
 );
+
+tagRouter.get(
+  '/listDomains',
+  authMiddleware([CONSTANTS.USER]),
+  TagController.listDomains,
+);
+
+tagRouter.get(
+  '/listDataByParentAndType',
+  authMiddleware([CONSTANTS.USER]),
+  TagController.listDataByParentAndType,
+);
+
 
 tagRouter.post(
   '/admin/listConsoleDomains',
@@ -146,18 +147,6 @@ tagRouter.post(
   authMiddleware([CONSTANTS.ADMIN]),
   uploads.single('file'),
   TagController.updateQuestionIcon,
-);
-
-tagRouter.get(
-  '/admin/listDomains',
-  authMiddleware([CONSTANTS.ADMIN]),
-  TagController.listDomains,
-);
-
-tagRouter.get(
-  '/admin/listDataByParentAndType',
-  authMiddleware([CONSTANTS.ADMIN]),
-  TagController.listDataByParentAndType,
 );
 
 tagRouter.post(

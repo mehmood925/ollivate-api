@@ -13,6 +13,7 @@ const { generateRandomCode } = require('../utils/randomNumberGeneration');
 const { generateTokens } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
 const { UserTagDal } = require('../dal/userTag');
+const { logger } = require('../utils/logger');
 
 const complexityOptions = {
   min: 8,
@@ -175,13 +176,13 @@ class UserService {
     if (!profile.email_verified) {
       throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     }
-    if (!profile.is_active) {
-      throw new CustomError(ERROR_CODES.ACCOUNT_DEACTIVATED);
-    }
-    const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
-    if (isBlocked) {
-      throw new CustomError(ERROR_CODES.BLOCK_USER);
-    }
+    // if (!profile.is_active) {
+    //   throw new CustomError(ERROR_CODES.ACCOUNT_DEACTIVATED);
+    // }
+    // const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
+    // if (isBlocked) {
+    //   throw new CustomError(ERROR_CODES.BLOCK_USER);
+    // }
   }
 
   static async verifyEmail(params) {
@@ -334,10 +335,10 @@ class UserService {
   static async forgetPassword(params) {
     const profile = await UserDal.getByIndex('email', params.email);
     if (!profile) {
-      return true;
+      throw new CustomError(ERROR_CODES.EMAIL_NOT_FOUND);
     }
     if (!profile.email_verified) {
-      return true;
+      throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     }
     const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
     if (isBlocked) {
@@ -567,6 +568,8 @@ class UserService {
     if (!user) {
       throw new CustomError(ERROR_CODES.USER_NOT_FOUND);
     }
+    
+
     const userUpdates = [];
     UserService.handleUserUpdation(params, userUpdates);
     if (userUpdates.length > 0) {

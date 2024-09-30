@@ -3,6 +3,21 @@ const { TagService } = require('../service/tag');
 const { responseHandler } = require('../utils/response');
 
 class TagController {
+  static async listQuestionsByLesson(req, res, next) {
+    try {
+      const result = await TagService.listQuestionsByLesson({
+        lessonId: req.query.lessonId,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   static async listDomains(req, res, next) {
     try {
       const result = await TagService.listDomains(req.headers.loggedUser);
@@ -21,21 +36,6 @@ class TagController {
         parentId: req.query.parentId,
         type: req.query.type,
         user: req.headers.loggedUser,
-      });
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
-  static async listQuestionsByLesson(req, res, next) {
-    try {
-      const result = await TagService.listQuestionsByLesson({
-        lessonId: req.query.lessonId,
-        userId: req.headers.loggedUser.id,
       });
       return responseHandler({
         response: res,
@@ -141,6 +141,7 @@ class TagController {
   static async updateCategory(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
+
       const result = await TagService.updateCategory(req.body);
       return responseHandler({
         response: res,
@@ -265,6 +266,7 @@ class TagController {
         result,
       });
     } catch (error) {
+      console.log(error)
       return next(error);
     }
   }
