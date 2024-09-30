@@ -45,7 +45,7 @@ class TagDal {
   }
 
   static async getTagAndTagTagRel(id) {
-    const query = `SELECT t.*, ttr.tag_search_index FROM "tag" t
+    const query = `SELECT t.*, ttr.tag_search_index, ttr.parent_id FROM "tag" t
     INNER JOIN tag_tag_rel ttr on (t.id = ttr.tag_id) 
     WHERE t.id = $1`;
     const result = await pool.query(query, [id]);
