@@ -28,6 +28,7 @@ const runMigrations = async () => {
     await client.query('COMMIT');
     logger.info(`Migrations ran successfully.`);
   } catch (err) {
+    console.log(err)
     logger.error(err.message);
     await client.query('ROLLBACK');
   } finally {

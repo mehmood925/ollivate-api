@@ -1,6 +1,6 @@
 module.exports = {
   up: `
-    ALTER TABLE IF EXISTS reward_log
+    ALTER TABLE IF EXISTS reward_log 
     ADD COLUMN IF NOT EXISTS reward_id INTEGER NOT NULL REFERENCES "reward"(id);
     `,
   down: `
