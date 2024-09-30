@@ -43,7 +43,7 @@ module.exports = {
     DROP COLUMN IF EXISTS quest_level;
 
     ALTER TABLE IF EXISTS user_quest
-    ADD COLUMN stage_id INTEGER NOT NULL REFERENCES "quest_stage"(id);
+    ADD COLUMN IF NOT EXISTS stage_id INTEGER NOT NULL REFERENCES "quest_stage"(id);
 
     DO $$
     BEGIN
