@@ -1,7 +1,7 @@
 module.exports = {
   up: `
     DO $$
-      BEGIN
+    BEGIN
       IF EXISTS (
         SELECT 1
         FROM information_schema.columns 
@@ -10,7 +10,7 @@ module.exports = {
       )
       THEN
         ALTER TABLE "quest"
-        DROP COLUMN IF EXISTS stages;
+        DROP COLUMN stages;
       END IF;
     END $$;
 
@@ -36,15 +36,17 @@ module.exports = {
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
     
-    CREATE INDEX IF NOT EXISTS quest_stage_quest_id ON "quest_stage"("quest_id");
-    CREATE INDEX IF NOT EXISTS quest_stage_title ON "quest_stage"("title");
+    CREATE INDEX IF NOT EXISTS stage_value_stage_id ON "stage_value"("stage_id");
+
+    -- Separate ALTER TABLE statements
+    ALTER TABLE IF EXISTS user_quest
+    DROP COLUMN IF EXISTS quest_level;
 
     ALTER TABLE IF EXISTS user_quest
-    DROP COLUMN IF EXISTS quest_level,
-    ADD COLUMN IF NOT EXISTS stage_id INTEGER NOT NULL REFERENCES "quest_stage"(id);
-    
+    ADD COLUMN stage_id INTEGER NOT NULL REFERENCES "quest_stage"(id);
+
     DO $$
-      BEGIN
+    BEGIN
       IF EXISTS (
         SELECT 1
         FROM information_schema.columns 
@@ -56,10 +58,9 @@ module.exports = {
         RENAME COLUMN assigned_on_epoch TO assigned_on;
       END IF;
     END $$;
-    
 
-        DO $$
-      BEGIN
+    DO $$
+    BEGIN
       IF EXISTS (
         SELECT 1
         FROM information_schema.columns 
@@ -72,13 +73,26 @@ module.exports = {
       END IF;
     END $$;
 
-    ALTER TABLE IF EXISTS reward_log
-    ADD COLUMN IF NOT EXISTS reward_id INTEGER NOT NULL REFERENCES "reward"(id);
-    `,
+    -- Handle reward_log column addition
+    DO $$
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.columns 
+        WHERE table_name = 'reward_log'
+        AND column_name = 'reward_id'
+      )
+      THEN
+        ALTER TABLE reward_log 
+        ADD COLUMN reward_id INTEGER NOT NULL REFERENCES "reward"(id);
+      END IF;
+    END $$;
+  `,
   down: `
+    -- Separate ALTER TABLE statements
     ALTER TABLE IF EXISTS reward_log
-    DROP COLUMN IF EXISTS reward_id,
-    
+    DROP COLUMN IF EXISTS reward_id;
+
     ALTER TABLE IF EXISTS user_quest
     RENAME COLUMN assigned_on TO assigned_on_epoch;
 
@@ -86,14 +100,16 @@ module.exports = {
     RENAME COLUMN expires_on TO expires_on_epoch;
 
     ALTER TABLE IF EXISTS user_quest
-    DROP COLUMN IF EXISTS stage_id,
-    ADD COLUMN IF NOT EXISTS quest_level INTEGER;
-    
+    DROP COLUMN IF EXISTS stage_id;
+
+    ALTER TABLE IF EXISTS user_quest
+    ADD COLUMN quest_level INTEGER;
+
     DROP TABLE IF EXISTS "stage_value";
 
     DROP TABLE IF EXISTS "quest_stage";
 
     ALTER TABLE IF EXISTS quest
-    ADD COLUMN IF NOT EXISTS stages JSONB;
-    `,
+    ADD COLUMN stages JSONB;
+  `,
 };
