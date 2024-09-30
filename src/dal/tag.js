@@ -416,6 +416,13 @@ class TagDal {
       const domainIdList = params.filters.domainId.join(', ');
       whereClauses.push(`ttr.parent_id IN (${domainIdList})`);
     }
+    if (
+      Array.isArray(params.filters.categoryId) &&
+      params.filters.categoryId.length > 0
+    ) {
+      const categoryIdList = params.filters.categoryId.join(', ');
+      whereClauses.push(`ttr.parent_id IN (${categoryIdList})`);
+    }
 
     return whereClauses;
   }
@@ -1210,17 +1217,15 @@ class TagDal {
       const tagResponse = await client.query(tagQuery, tagValues);
       const tag = tagResponse.rows[0];
 
-      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, tag_search_index_id, type) 
-      VALUES ($1, $2, $3, $4, $5) RETURNING id`;
+      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
+      VALUES ($1, $2, $3, $4) RETURNING id`;
 
       const tagSearchIndex = `${params.domain.title}-${params.category.title}-${params.topic.title}`;
-      const tagSearchIndexId = `${params.domain.id}-${params.category.tag_id}-${tag.id}`;
 
       const tagTagRelValues = [
         tag.id,
         params.category.tag_id,
         tagSearchIndex,
-        tagSearchIndexId,
         CONSTANTS.TOPIC,
       ];
 
