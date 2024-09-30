@@ -5,13 +5,28 @@ const validationMiddleware = require('../middleware/validation');
 const tagValidations = require('../validations/tag');
 const { authMiddleware } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
-const {
-  fileExtensionValidation,
-} = require('../middleware/fileExtensionValidation');
 const { uploads } = require('../utils/s3BucketConfig');
 
 const tagRouter = express.Router();
-const upload = multer({ dest: 'uploads/' });
+
+tagRouter.get(
+  '/listQuestionsByLesson',
+  authMiddleware([CONSTANTS.USER]),
+  TagController.listQuestionsByLesson,
+);
+
+tagRouter.get(
+  '/userStats',
+  authMiddleware([CONSTANTS.USER]),
+  TagController.userStats,
+);
+
+tagRouter.post(
+  '/admin/createDomain',
+  authMiddleware([CONSTANTS.ADMIN]),
+  uploads.single('file'),
+  TagController.createDomain,
+);
 
 tagRouter.get(
   '/listDomains',
@@ -25,47 +40,12 @@ tagRouter.get(
   TagController.listDataByParentAndType,
 );
 
-tagRouter.get(
-  '/listQuestionsByLesson',
-  authMiddleware([CONSTANTS.USER]),
-  TagController.listQuestionsByLesson,
-);
-
-tagRouter.get(
-  '/listLevelsAndLessons',
-  authMiddleware([CONSTANTS.USER]),
-  TagController.listLevelsAndLessons,
-);
-
-tagRouter.post(
-  '/uploadMetaData',
-  upload.fields([
-    { name: 'lookupFile', maxCount: 1 },
-    { name: 'questionsFile', maxCount: 1 },
-  ]),
-  authMiddleware([CONSTANTS.ADMIN]),
-  fileExtensionValidation,
-  TagController.uploadFiles,
-);
-
-tagRouter.post(
-  '/admin/createDomain',
-  authMiddleware([CONSTANTS.ADMIN]),
-  uploads.single('file'),
-  TagController.createDomain,
-);
 
 tagRouter.post(
   '/admin/listConsoleDomains',
   authMiddleware([CONSTANTS.ADMIN]),
   validationMiddleware(tagValidations.listConsoleDomains),
   TagController.listConsoleDomains,
-);
-
-tagRouter.get(
-  '/admin/getDomainById',
-  authMiddleware([CONSTANTS.ADMIN]),
-  TagController.getDomainById,
 );
 
 tagRouter.post(
@@ -93,12 +73,6 @@ tagRouter.get(
   '/admin/getFilterDropdownData',
   authMiddleware([CONSTANTS.ADMIN]),
   TagController.getFilterDropdownData,
-);
-
-tagRouter.get(
-  '/admin/getCategoryById',
-  authMiddleware([CONSTANTS.ADMIN]),
-  TagController.getCategoryById,
 );
 
 tagRouter.post(
@@ -175,18 +149,6 @@ tagRouter.post(
   TagController.updateQuestionIcon,
 );
 
-tagRouter.get(
-  '/admin/listDomains',
-  authMiddleware([CONSTANTS.ADMIN]),
-  TagController.listDomains,
-);
-
-tagRouter.get(
-  '/admin/listDataByParentAndType',
-  authMiddleware([CONSTANTS.ADMIN]),
-  TagController.listDataByParentAndType,
-);
-
 tagRouter.post(
   '/admin/updateQuestion',
   authMiddleware([CONSTANTS.ADMIN]),
@@ -194,4 +156,15 @@ tagRouter.post(
   TagController.updateQuestion,
 );
 
+tagRouter.get(
+  '/listMapscreenHierarchy',
+  authMiddleware([CONSTANTS.USER]),
+  TagController.listMapscreenHierarchy,
+);
+
+tagRouter.get(
+  '/listMapscreenHierarchyByDomain',
+  authMiddleware([CONSTANTS.USER]),
+  TagController.listMapscreenHierarchy,
+);
 module.exports = tagRouter;

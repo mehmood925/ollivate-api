@@ -1,7 +1,7 @@
 const nodemailer = require('nodemailer');
 require('dotenv').config();
 
-class emailService {
+class EmailService {
   static async sendEmail(params) {
     try {
       const transporter = nodemailer.createTransport({
@@ -28,8 +28,10 @@ class emailService {
       await transporter.sendMail(mailOptions);
       return 'ok';
     } catch (error) {
+      console.log('error in forgot password')
+      console.log(error)
       return error;
     }
   }
 }
-module.exports = { emailService };
+module.exports = { EmailService };

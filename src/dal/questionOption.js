@@ -2,16 +2,19 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
+const { CONSTANTS } = require('../constant/constant');
 
 class QuestionOptionDal {
   static async create(params) {
-    let keys = Object.keys(params);
-    keys = keys.map((key) => `"${key}"`);
+    const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
-    const query = `INSERT INTO "question_option" (${keys.join(', ')})
-        VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
-        RETURNING *;
-      `;
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "question_option" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
     const response = await pool.query(query, values);
     return response.rows[0];
   }
@@ -83,6 +86,22 @@ class QuestionOptionDal {
     return result.rows;
   }
 
+  static async getCorrectOptions(id) {
+    const answersQuery = `
+    SELECT 
+        qo.id AS answer_id,
+        qo.id AS answer_option_id,
+        qo.question_type AS answer_question_type
+    FROM 
+        question_option qo
+    WHERE 
+        qo.question_id = $1 and qo.option_status = '${CONSTANTS.CORRECT}';
+    `;
+    const result = await pool.query(answersQuery, [id]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
   static async updateOptionSelectionCounter(
     questionId,
     questionType,
@@ -99,6 +118,41 @@ class QuestionOptionDal {
       optionId,
     ]);
     return result.rows[0];
+  }
+  static async verifyOptionExistance(options) {
+    try {
+      // Build the SQL query dynamically using a loop
+      let values = [];
+      let queryParts = [];
+      let index = 1;
+
+      for (const option of options) {
+          // Correct format for the VALUES clause
+          queryParts.push(`($${index}::int, $${index + 1}::int)`);
+          values.push(option.id, option.question_id);
+          index += 2;
+      }
+
+      // Complete the SQL query
+      const query = `
+          WITH provided_options (id, question_id) AS (
+              VALUES ${queryParts.join(", ")}
+          )
+          SELECT 
+              CASE 
+                  WHEN COUNT(qp.id) = (SELECT COUNT(*) FROM provided_options) THEN true
+                  ELSE false
+              END AS all_options_exist
+          FROM provided_options p
+          LEFT JOIN question_option qp ON p.id = qp.id AND p.question_id = qp.question_id;
+      `;
+      // Execute the query and return the result
+      const result = await pool.query(query, values);
+      return result.rows[0].all_options_exist;
+    } catch (error) {
+      console.log('error in verify tag existance ')
+      console.log(error)
+    }
   }
 }
 

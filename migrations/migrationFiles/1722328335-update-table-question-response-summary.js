@@ -6,7 +6,7 @@ module.exports = {
     ADD COLUMN IF NOT EXISTS time_spent INTEGER;
     `,
   down: `
-    ALTER TABLE question_response_summary
+    ALTER TABLE IF EXISTS question_response_summary
     DROP COLUMN IF EXISTS report_count,
     DROP COLUMN IF EXISTS hint_count,
     DROP COLUMN IF EXISTS time_spent;

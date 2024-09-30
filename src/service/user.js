@@ -4,7 +4,7 @@ const jwt = require('jsonwebtoken');
 const passCom = require('joi-password-complexity');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
-const { emailService } = require('../utils/email');
+const { EmailService } = require('../utils/email');
 const { UserDal, UserTokensDal } = require('../dal/index');
 const RedisCache = require('../utils/cache');
 const CONST_VARS = require('../constant/constant');
@@ -13,6 +13,7 @@ const { generateRandomCode } = require('../utils/randomNumberGeneration');
 const { generateTokens } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
 const { UserTagDal } = require('../dal/userTag');
+const { logger } = require('../utils/logger');
 
 const complexityOptions = {
   min: 8,
@@ -175,13 +176,13 @@ class UserService {
     if (!profile.email_verified) {
       throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     }
-    if (!profile.is_active) {
-      throw new CustomError(ERROR_CODES.ACCOUNT_DEACTIVATED);
-    }
-    const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
-    if (isBlocked) {
-      throw new CustomError(ERROR_CODES.BLOCK_USER);
-    }
+    // if (!profile.is_active) {
+    //   throw new CustomError(ERROR_CODES.ACCOUNT_DEACTIVATED);
+    // }
+    // const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
+    // if (isBlocked) {
+    //   throw new CustomError(ERROR_CODES.BLOCK_USER);
+    // }
   }
 
   static async verifyEmail(params) {
@@ -334,10 +335,10 @@ class UserService {
   static async forgetPassword(params) {
     const profile = await UserDal.getByIndex('email', params.email);
     if (!profile) {
-      return true;
+      throw new CustomError(ERROR_CODES.EMAIL_NOT_FOUND);
     }
     if (!profile.email_verified) {
-      return true;
+      throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     }
     const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
     if (isBlocked) {
@@ -377,11 +378,8 @@ class UserService {
         value: codeExpiryTime,
       },
     ]);
-    RedisCache.set(
-      CONSTANTS.FORGET_PASSWORD_CODE_TRIES,
-      profile.id,
-      (counter += 1),
-    );
+    counter = counter + 1;
+    RedisCache.set(CONSTANTS.FORGET_PASSWORD_CODE_TRIES, profile.id, counter);
     UserService.sendForgetPasswordCode({
       email: params.email,
       verificationCode: code,
@@ -530,7 +528,7 @@ class UserService {
   }
 
   static sendEmailVerificationCode(params) {
-    emailService.sendEmail({
+    EmailService.sendEmail({
       email: params.email,
       subject: CONST_VARS.CONSTANTS.EMAIL_VERIFICATION_SUBJECT,
       html: EmailTemplate.verificationEmailTemplate(params.verificationCode),
@@ -538,16 +536,11 @@ class UserService {
   }
 
   static sendForgetPasswordCode(params) {
-    emailService.sendEmail({
+    EmailService.sendEmail({
       email: params.email,
       subject: CONST_VARS.CONSTANTS.FORGET_PASSWORD_SUBJECT,
       html: EmailTemplate.forgetPasswordEmailTemplate(params.verificationCode),
     });
-  }
-
-  static async redis() {
-    const response = await RedisCache.ping();
-    return response;
   }
 
   static async listFilterDropDownData() {
@@ -575,6 +568,8 @@ class UserService {
     if (!user) {
       throw new CustomError(ERROR_CODES.USER_NOT_FOUND);
     }
+    
+
     const userUpdates = [];
     UserService.handleUserUpdation(params, userUpdates);
     if (userUpdates.length > 0) {

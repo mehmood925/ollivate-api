@@ -2,16 +2,19 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
+const { CONSTANTS } = require('../constant/constant');
 
 class UserTagDal {
   static async create(params) {
-    let keys = Object.keys(params);
-    keys = keys.map((key) => `"${key}"`);
+    const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
-    const query = `INSERT INTO "user_tag" (${keys.join(', ')})
-        VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
-        RETURNING *;
-      `;
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "user_tag" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
     const response = await pool.query(query, values);
     return response.rows[0];
   }
@@ -45,6 +48,21 @@ class UserTagDal {
     return result;
   }
 
+  static async updateByTagId(tag_id, array) {
+    let columns = '';
+    array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value},`;
+      else columns += `"${element.column}" = '${element.value}',`;
+    });
+    columns += `"updated_at" = '${DateTime.now().toFormat(
+      'yyyy-MM-dd HH:mm:ss.SSS',
+    )} '`;
+    const query = `UPDATE user_tag SET ${columns} WHERE 'tag_id' = $1 `;
+    const result = await pool.query(query, [tag_id]);
+    return result;
+  }
+
   static async deleteById(id) {
     const result = await pool.query(
       'DELETE FROM "user_tag" WHERE id = $1 RETURNING *',
@@ -65,21 +83,6 @@ class UserTagDal {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
     return true;
-  }
-
-  static async updateTagStatus(tagId, userId, tagType, status) {
-    const query = `
-    UPDATE "user_tag"
-    SET status = $4
-    WHERE tag_id = $1
-      AND user_id = $2
-      AND tag_type = $3
-    RETURNING *;
-  `;
-
-    const values = [tagId, userId, tagType, status];
-    const result = await pool.query(query, values);
-    return result.rows[0];
   }
 
   static async listUserTopics(userId, tagType) {
@@ -125,11 +128,12 @@ class UserTagDal {
 
   static async getDataByParentId(userId, parentId, tagType) {
     const query = `
-      SELECT *
-      FROM "user_tag"
-      WHERE parent_id = $1
-        AND user_id = $2
-        AND tag_type = $3;
+      SELECT ut.*, ttr.parent_id 
+      FROM "user_tag" ut inner join "tag_tag_rel" ttr 
+      on (ut.tag_id = ttr.tag_id)
+      WHERE ttr.parent_id = $1
+        AND ut.user_id = $2
+        AND ut.tag_type = $3;
     `;
     const values = [parentId, userId, tagType];
     const result = await pool.query(query, values);
@@ -139,34 +143,35 @@ class UserTagDal {
   static async updateAnswerCount(count, tagId, userId) {
     const query = `
     WITH RECURSIVE hierarchy AS (
+      -- Base case
       SELECT 
-        ut.id, 
-        ut.tag_id, 
-        ut.parent_id, 
-        ut.tag_type 
-      FROM 
-        user_tag ut 
+          ut.id, 
+          ut.tag_id, 
+          ut.tag_type,
+          ttr.parent_id 
+      FROM "user_tag" ut 
+      INNER JOIN "tag_tag_rel" ttr ON ut.tag_id = ttr.tag_id 
       WHERE 
-        ut.tag_id = $2 
-        AND ut.user_id = $3
+          ut.tag_id = $2 
+          AND ut.user_id = $3 
+  
       UNION ALL
+  
+      -- Recursive case
       SELECT 
-        ut.id, 
-        ut.tag_id, 
-        ut.parent_id, 
-        ut.tag_type 
-      FROM 
-        user_tag ut 
-      INNER JOIN 
-        hierarchy h 
-      ON 
-        ut.tag_id = h.parent_id
-    )
-    UPDATE user_tag ut
-    SET user_answer_count = user_answer_count + $1
-    FROM hierarchy h
-    WHERE ut.id = h.id
-    RETURNING ut.*;
+          ut.id, 
+          ut.tag_id, 
+          ut.tag_type,
+          ttr.parent_id
+      FROM "user_tag" ut 
+      INNER JOIN "tag_tag_rel" ttr ON ut.tag_id = ttr.tag_id 
+      INNER JOIN hierarchy h ON h.parent_id = ut.tag_id
+  )
+  UPDATE "user_tag" ut
+  SET user_answer_count = user_answer_count + $1
+  FROM hierarchy h
+  WHERE ut.id = h.id
+  RETURNING ut.*;
   `;
 
     const values = [count, tagId, userId];
@@ -267,17 +272,133 @@ class UserTagDal {
     return result.rows;
   }
 
-  static async getDataByUserAndTagId(tagId, userId) {
+  static async getDataByUserAndTagId(params) {
+    const { tagId, userId } = params;
     const query = `
-      SELECT *
-      FROM "user_tag"
-      WHERE tag_id = $1
-      AND user_id = $2;
+      SELECT ut.*, ttr.parent_id, ttr.tag_search_index 
+      FROM "user_tag" ut
+      INNER JOIN "tag_tag_rel" ttr 
+      ON (ut.tag_id = ttr.tag_id)
+      WHERE ut.tag_id = $1
+      AND ut.user_id = $2;
     `;
     const values = [tagId, userId];
     const result = await pool.query(query, values);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+  }
+
+  static async getUserTagsByUserId(userId) {
+    const query = `
+    SELECT 
+      ut.id, ut.user_id, ut.tag_id, ttr.parent_id, 
+      ut.tag_type, ut.user_answer_count
+    FROM 
+      user_tag ut inner join tag_tag_rel ttr 
+      on (ut.id = ttr.tag_id)
+    WHERE 
+      ut.user_id = ${userId};
+  `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  static async getTagUserTag(tagId, userId) {
+    const query = `
+      SELECT 
+        t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions,
+        t.abbreviation, t.icon, 
+        COALESCE(ut.user_answer_count, 0) as user_answer_count, 
+        t.direct_children, t.status, 0 as progress 
+        from tag t inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
+        left join user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
+        where t.id = $1 
+    `;
+    const result = await pool.query(query, [tagId, userId]);
+    return result.rows[0];
+  }
+
+  static async getParentDataInHierarchy(id) {
+    try {
+      const query = `
+        WITH RECURSIVE ancestors AS (
+          -- Base case: select the initial rows
+          SELECT 
+              ut.*, 
+              ttr.parent_id 
+          FROM 
+              user_tag ut
+          INNER JOIN 
+              tag_tag_rel ttr ON ut.tag_id = ttr.tag_id
+          WHERE 
+              ut.tag_id = $1
+        
+          UNION ALL 
+        
+          -- Recursive case: select ancestors based on previous result
+          SELECT 
+              ut.*, 
+              ttr.parent_id 
+          FROM 
+              user_tag ut 
+          INNER JOIN 
+              tag_tag_rel ttr ON ut.tag_id = ttr.tag_id 
+          INNER JOIN 
+              ancestors a ON a.parent_id = ut.tag_id
+        )
+        -- Final result: return all ancestors
+        SELECT *
+        FROM ancestors ut
+        ORDER BY ut.tag_id;
+      
+        `;
+      const result = await pool.query(query, [id]);
+      if (result.rows.length === 0) return null;
+      return result.rows;
+    } catch (error) {
+      console.log('getParentDataInHierarchy ');
+      console.log(error);
+    }
+  }
+
+  static async allQuestionsAnswered(id) {
+    const query = `
+    SELECT 
+          BOOL_OR(ut.total_questions = ut.user_answer_count) AS all_questions_answered
+      FROM 
+          user_tag ut
+      INNER JOIN 
+          tag_tag_rel ttr ON ut.tag_id = ttr.tag_id
+      WHERE 
+          ut.tag_id = $1 
+    `;
+    const result = await pool.query(query, [id]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+  static async getCompletedUserTags(tagId) {
+    const query = ` 
+      select 
+      CAST(COUNT(*) AS INTEGER) AS user_tag_count 
+      from user_tag ut 
+      inner join tag_tag_rel ttr on (ut.tag_id = ttr.tag_id) 
+      where ut.status = '${CONSTANTS.COMPLETED}' 
+      and ttr.parent_id = $1
+    `;
+    const result = await pool.query(query, [tagId]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].user_tag_count;
+  }
+
+  static async findCurrentDayProgress(params) {
+    const { userId } = params;
+    let currentTime = new Date(Date.now());
+    currentTime.setHours(0, 0, 0, 0);
+    const formattedDate = currentTime.toISOString().slice(0, 19).replace('T', ' ');
+    const query = `SELECT SUM(user_answer_count) AS count FROM user_tag WHERE user_id = ${userId} AND tag_type = 'lesson' AND created_at >= '${formattedDate}';`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].count;
   }
 }
 

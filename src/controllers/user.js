@@ -1,6 +1,5 @@
 const { UserService } = require('../service/user');
 const { responseHandler } = require('../utils/response');
-
 class UserController {
   static async register(req, res, next) {
     try {
@@ -159,18 +158,6 @@ class UserController {
   static async refreshToken(req, res, next) {
     try {
       const result = await UserService.refreshToken(req.body);
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
-  static async redis(req, res, next) {
-    try {
-      const result = await UserService.redis();
       return responseHandler({
         response: res,
         result,
