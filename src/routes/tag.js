@@ -28,6 +28,19 @@ tagRouter.post(
   TagController.createDomain,
 );
 
+tagRouter.get(
+  '/listDomains',
+  authMiddleware([CONSTANTS.USER]),
+  TagController.listDomains,
+);
+
+tagRouter.get(
+  '/listDataByParentAndType',
+  authMiddleware([CONSTANTS.USER]),
+  TagController.listDataByParentAndType,
+);
+
+
 tagRouter.post(
   '/admin/listConsoleDomains',
   authMiddleware([CONSTANTS.ADMIN]),

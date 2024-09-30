@@ -68,7 +68,9 @@ module.exports = {
       "tag_id" INTEGER NOT NULL REFERENCES "tag"(id),
       "parent_id" INTEGER REFERENCES "tag"(id),
       "tag_search_index" VARCHAR(255),
-      "type" VARCHAR(255)
+      "type" VARCHAR(255),
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
     
     CREATE INDEX IF NOT EXISTS tag_tag_rel_tag_id ON "tag_tag_rel" ("tag_id");
@@ -110,7 +112,9 @@ module.exports = {
     DROP COLUMN IF EXISTS direct_dependents,
     DROP COLUMN IF EXISTS completed_direct_dependents,
     DROP COLUMN IF EXISTS parent_id,
-    DROP COLUMN IF EXISTS type;
+    DROP COLUMN IF EXISTS type,
+    DROP COLUMN IF EXISTS created_at,
+    DROP COLUMN IF EXISTS updated_at;
 
     ALTER TABLE IF EXISTS TAG
     DROP COLUMN IF EXISTS tag_search_index;

@@ -28,6 +28,8 @@ class EmailService {
       await transporter.sendMail(mailOptions);
       return 'ok';
     } catch (error) {
+      console.log('error in forgot password')
+      console.log(error)
       return error;
     }
   }

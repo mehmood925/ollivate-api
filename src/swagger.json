@@ -671,6 +671,124 @@
         }
       }
     },
+    "/api/v1/tag/listMapscreenHierarchy": {
+      "get": {
+        "operationId": "list-map-screen",
+        "tags": ["Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "domainId",
+            "in": "query",
+            "description": "domain id",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "example": {
+                    "items": [
+                      {
+                        "id": 0,
+                        "title": "abc",
+                        "type": "domain",
+                        "parent_id": null,
+                        "total_no_of_questions": 67,
+                        "abbreviation": null,
+                        "icon": "https://abc.svg",
+                        "user_answer_count": 0,
+                        "direct_children": 10,
+                        "status": "start",
+                        "progress": 0,
+                        "categories": [
+                          {
+                            "id": 1,
+                            "title": "cde",
+                            "type": "category",
+                            "parent_id": 2,
+                            "total_no_of_questions": 15,
+                            "abbreviation": "cde",
+                            "icon": "https://cde.svg",
+                            "user_answer_count": 0,
+                            "status": "start",
+                            "direct_children": 1,
+                            "progress": 0,
+                            "topics": [
+                              {
+                                "id": 1,
+                                "title": "cde",
+                                "type": "topic",
+                                "parent_id": 2,
+                                "total_no_of_questions": 15,
+                                "abbreviation": "cde",
+                                "icon": "https://cde.svg",
+                                "user_answer_count": 0,
+                                "status": "start",
+                                "direct_children": 1,
+                                "progress": 0,
+                                "level": [
+                                  {
+                                    "id": 1,
+                                    "title": "cde",
+                                    "type": "level",
+                                    "parent_id": 2,
+                                    "total_no_of_questions": 15,
+                                    "abbreviation": "cde",
+                                    "icon": "https://cde.svg",
+                                    "user_answer_count": 0,
+                                    "status": "start",
+                                    "direct_children": 1,
+                                    "progress": 0,
+                                    "lesson": [
+                                      {
+                                        "id": 1,
+                                        "title": "cde",
+                                        "type": "lesson",
+                                        "parent_id": 2,
+                                        "total_no_of_questions": 15,
+                                        "abbreviation": "cde",
+                                        "icon": "https://cde.svg",
+                                        "user_answer_count": 0,
+                                        "status": "start",
+                                        "direct_children": 1,
+                                        "progress": 0
+                                      }
+                                    ]
+                                  }
+                                ] 
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
     "/api/v1/userResponse/saveUserResponse": {
       "post": {
         "operationId": "save-user-response",
@@ -1197,7 +1315,7 @@
                 "filters": {
                   "example": {
                     "name": ["domain"],
-                    "status": "active",
+                    "status": ["active"],
                     "createdBy": [1, 2],
                     "fromDate": "2024-05-10",
                     "toDate": "2024-05-12"
@@ -1464,7 +1582,7 @@
                 "filters": {
                   "example": {
                     "name": ["category"],
-                    "status": "active",
+                    "status": ["active"],
                     "createdBy": [1, 2],
                     "domainId": null,
                     "fromDate": "2024-05-10",
@@ -1683,9 +1801,9 @@
                 "filters": {
                   "example": {
                     "name": ["category"],
-                    "status": "active",
+                    "status": ["active"],
                     "createdBy": [1, 2],
-                    "categoryId": null,
+                    "categoryId": [1],
                     "fromDate": "2024-05-10",
                     "toDate": "2024-05-12"
                   },
@@ -1876,7 +1994,7 @@
                       "What effect does propofol have on postoperative nausea and vomiting (PONV)?"
                     ],
                     "status": ["active"],
-                    "createdBy": [1, 2],
+                    "type": ["M.C.Q"],
                     "topicId": null,
                     "fromDate": "2024-05-10",
                     "toDate": "2024-05-12"
@@ -2149,10 +2267,100 @@
         }
       }
     },
-    "/api/v1/tag/admin/uploadQuestionIcon": {
-      "post": {
-        "operationId": "upload-question-icon",
-        "tags": ["Web Console - Question Management"],
+
+    "/api/v1/tag/listDomains": {
+      "get": {
+        "operationId": "list-domains",
+        "tags": ["Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "tag_search_index": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "parent_id": {
+                        "type": ["integer", "null"]
+                      },
+                      "total_no_of_questions": {
+                        "type": "integer"
+                      },
+                      "format": {
+                        "type": ["string", "null"]
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": ["string", "null"]
+                      },
+                      "created_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "updated_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "question_version": {
+                        "type": ["string", "null"]
+                      },
+                      "question_code": {
+                        "type": ["integer", "null"]
+                      },
+                      "lesson_version": {
+                        "type": ["string", "null"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/listDataByParentAndType": {
+      "get": {
+        "operationId": "list-categories-topics-by-parent-and-type",
+        "tags": ["Tag"],
         "parameters": [
           {
             "name": "Authorization",
@@ -2163,10 +2371,15 @@
             "required": true
           },
           {
-            "name": "file",
-            "in": "formData",
-            "description": "File upload",
-            "type": "file",
+            "name": "parentId",
+            "in": "query",
+            "description": "parent id of entity",
+            "required": true
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Type of entity need to be fetched",
             "required": true
           }
         ],
@@ -2174,11 +2387,70 @@
           "200": {
             "schema": {
               "type": "object",
-              "example": {
-                "code": 200,
-                "message": "success",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
                 "result": {
-                  "url": "url string"
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "tag_search_index": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "parent_id": {
+                        "type": ["integer"]
+                      },
+                      "total_no_of_questions": {
+                        "type": "integer"
+                      },
+                      "format": {
+                        "type": ["string", "null"]
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": ["string", "null"]
+                      },
+                      "created_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "updated_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "question_version": {
+                        "type": ["string", "null"]
+                      },
+                      "question_code": {
+                        "type": ["integer", "null"]
+                      },
+                      "lesson_version": {
+                        "type": ["string", "null"]
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -2186,50 +2458,7 @@
         }
       }
     },
-    "/api/v1/tag/admin/updateQuestionIcon": {
-      "post": {
-        "operationId": "update-question-icon",
-        "tags": ["Web Console - Question Management"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          },
-          {
-            "name": "file",
-            "in": "formData",
-            "description": "File upload",
-            "type": "file"
-          },
-          {
-            "name": "url",
-            "in": "query"
-          },
-          {
-            "name": "questionId",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "schema": {
-              "type": "object",
-              "example": {
-                "code": 200,
-                "message": "success",
-                "result": {
-                  "url": "url string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
+
     "/api/v1/tag/admin/updateQuestion": {
       "post": {
         "operationId": "update-question",
@@ -2326,6 +2555,18 @@
                       "title": "new other op"
                     }
                   ]
+                },
+                "deletedCorrectOptions": {
+                  "type":"array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "deletedOtherOptions":{
+                  "type":"array",
+                  "items": {
+                    "type": "integer"
+                  }
                 },
                 "status": {
                   "type": "string",

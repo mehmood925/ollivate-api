@@ -18,6 +18,34 @@ class TagController {
     }
   }
 
+  static async listDomains(req, res, next) {
+    try {
+      const result = await TagService.listDomains(req.headers.loggedUser);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async listDataByParentAndType(req, res, next) {
+    try {
+      const result = await TagService.listDataByParentAndType({
+        parentId: req.query.parentId,
+        type: req.query.type,
+        user: req.headers.loggedUser,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   static async userStats(req, res, next) {
     try {
       const result = await TagService.userStats({
@@ -113,6 +141,7 @@ class TagController {
   static async updateCategory(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
+
       const result = await TagService.updateCategory(req.body);
       return responseHandler({
         response: res,
@@ -237,6 +266,7 @@ class TagController {
         result,
       });
     } catch (error) {
+      console.log(error)
       return next(error);
     }
   }

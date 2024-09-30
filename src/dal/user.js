@@ -236,5 +236,6 @@ class UserDal {
     const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
     return { paginatedQuery, countQuery };
   }
+
 }
 module.exports = { UserDal };
