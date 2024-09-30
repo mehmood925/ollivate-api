@@ -6,7 +6,7 @@ const { logger } = require('../utils/logger');
 
 class DashboardCron {
   static async updateDashboardData() {
-    cron.schedule('0 0 * * *', async () => {
+    cron.schedule('*/30 * * * *', async () => {
       try {
         logger.info('CRON JOB STARTED AT ', new Date());
         const result = await DashboardService.questionStatisticsCron();

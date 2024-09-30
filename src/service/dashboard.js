@@ -93,6 +93,8 @@ class DashboardService {
     response.sort((a, b) => a.id - b.id);
     await Promise.all(
       response.map(async (question) => {
+        const category = await TagDal.getCategoryByName(question.category_title);
+        question.category_id = category.id;
         const qtn = await DashboardQuestionStatisticsDal.getByIndex(
           'question_id',
           question.id,
