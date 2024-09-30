@@ -805,30 +805,38 @@ class TagService {
   static async handleTag(params, lessonId, loggedUser) {
     const tag = await TagDal.create({
       title: params.title,
-      // tag_search_index: params.title,
       type: CONSTANTS.QUESTION,
-      // parent_id: lessonId,
       format: params.format,
       status: CONSTANTS.ACTIVE,
       icon: params?.url,
       version: CONSTANTS.NEW,
       created_by: loggedUser.id,
-      // question_topic_id: params.topicId,
       total_no_of_questions: 0,
       linked_xp: 20,
       images_url: params.url || null,
       hint: params.hint,
       rationale: params.rational,
     });
+    const tag_search_index =
+      await this.createTagSearchIndexFromLessonId(lessonId);
     await TagDal.createTagTagRel({
       tag_id: tag.id,
       parent_id: lessonId,
-      tag_search_index: params.title,
+      tag_search_index: `${tag_search_index}-${params.title}`,
       type: CONSTANTS.QUESTION,
     });
     return tag;
   }
 
+  static async createTagSearchIndexFromLessonId(lessonId) {
+    const lesson = await TagDal.getTagAndTagTagRel(lessonId);
+    const level = await TagDal.getTagAndTagTagRel(lesson.parent_id);
+    const topic = await TagDal.getTagAndTagTagRel(level.parent_id);
+    const category = await TagDal.getTagAndTagTagRel(topic.parent_id);
+    const domain = await TagDal.getTagAndTagTagRel(category.parent_id);
+    return `${domain.title}-${category.title}-${topic.title}-${level.title}-${lesson.title}`;
+  }
+  
   static async handleOptionResponseSummary(optionsData, question) {
     const optionSummaryPromises = optionsData.map((option) =>
       OptionResponseSummaryDal.create({
@@ -959,9 +967,7 @@ class TagService {
   static async createRevisedLesson(levelId) {
     const lessonTag = await TagDal.create({
       title: CONSTANTS.REVISED_LESSON,
-      //tag_search_index: CONSTANTS.REVISED_LESSON,
       type: CONSTANTS.LESSON,
-      //parent_id: levelId,
       status: CONSTANTS.ACTIVE,
       total_no_of_questions: 0,
       icon: null,
@@ -970,6 +976,7 @@ class TagService {
       linked_xp: 0,
       format: null,
     });
+    
     await TagDal.createTagTagRel({
       tag_id: lessonTag.id,
       parent_id: levelId,
