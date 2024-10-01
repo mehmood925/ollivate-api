@@ -68,6 +68,20 @@ class UserResponseDal {
     }
     return true;
   }
+
+  static async findUserResponse(params) {
+    const { userId, startLimit } = params;
+    startLimit.setUTCHours(0, 0, 0, 0);
+    const formattedDate = startLimit
+      .toISOString()
+      .slice(0, 19)
+      .replace('T', ' ');
+
+    const query = `SELECT * FROM user_response WHERE user_id = ${userId} AND created_at >= '${formattedDate}' ORDER BY created_at;`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
 }
 
 module.exports = { UserResponseDal };

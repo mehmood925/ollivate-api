@@ -393,8 +393,11 @@ class UserTagDal {
   static async findCurrentDayProgress(params) {
     const { userId } = params;
     let currentTime = new Date(Date.now());
-    currentTime.setHours(0, 0, 0, 0);
-    const formattedDate = currentTime.toISOString().slice(0, 19).replace('T', ' ');
+    currentTime.setUTCHours(0, 0, 0, 0);
+    const formattedDate = currentTime
+      .toISOString()
+      .slice(0, 19)
+      .replace('T', ' ');
     const query = `SELECT SUM(user_answer_count) AS count FROM user_tag WHERE user_id = ${userId} AND tag_type = 'lesson' AND created_at >= '${formattedDate}';`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
