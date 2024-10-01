@@ -2,14 +2,10 @@ const { UserResponseDal } = require('../dal/userResponse');
 const { UserQuestionBacklogDal } = require('../dal/userQuestionBacklog');
 const { UserQuestionTimelineDal } = require('../dal/userQuestionTimeline');
 const { UserDal } = require('../dal');
-const { OptionResponseSummaryDal } = require('../dal/optionResponseSummary');
 const { CONSTANTS } = require('../constant/constant');
 const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
 const { EpocCalculation } = require('../utils/epocCalculation');
-const {
-  QuestionResponseSummaryDal,
-} = require('../dal/questionResponseSummary');
 const { UserTagDal } = require('../dal/userTag');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { TagDal } = require('../dal/tag');
@@ -36,6 +32,13 @@ class UserResponseService {
       if(!lesson) {
         throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS)
       } else {
+        const responseValidity = questions.map((question) => {
+          return question.options[0].isCorrect;
+        });
+        let flawless = true;
+        if (responseValidity.includes(false)) {
+          flawless = false;
+        }
         const answerCount = this.calculateAnswerCount(questions);
         // handle lesson ansestors
         const userTagParents = await UserTagDal.getParentDataInHierarchy(levelId)
@@ -50,7 +53,8 @@ class UserResponseService {
               user_answer_count: answerCount,
               total_questions: parent.total_no_of_questions,
               direct_dependents: parent.direct_children,
-              completed_direct_dependents: parent.type === CONSTANTS.LESSON ? answerCount : 0
+              completed_direct_dependents: parent.type === CONSTANTS.LESSON ? answerCount : 0,
+              flawless: parent.type === CONSTANTS.LESSON ? flawless : null,
             })
           }))
         } else {
@@ -64,7 +68,8 @@ class UserResponseService {
             user_answer_count : answerCount,
             total_questions: lesson.total_no_of_questions,
             direct_dependents: lesson.direct_children,
-            completed_direct_dependents: lesson.direct_children
+            completed_direct_dependents: lesson.direct_children,
+            flawless,
           })
           await Promise.all(userTagParents.map(async userTag => {
             const count = userTag.user_answer_count + answerCount
@@ -258,8 +263,8 @@ class UserResponseService {
       await Promise.all(questions.map(processQuestion));
       return xpAchieved;
     } catch (error) {
-      console.log('line process questions ')
-      console.log(error)
+      logger.error('line process questions ')
+      console.error(error.message)
     }
   };
 
@@ -309,8 +314,8 @@ class UserResponseService {
       /* eslint-enable camelcase */
       return newStreakCounter;
     } catch (error) {
-      console.log('error in calculateStreakCounter ')
-      console.log(error)
+      logger.error('error in calculateStreakCounter ')
+      logger.error(error)
     }
   }
 
