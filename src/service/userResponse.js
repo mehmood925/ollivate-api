@@ -10,6 +10,7 @@ const { UserTagDal } = require('../dal/userTag');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { TagDal } = require('../dal/tag');
 const { logger } = require('../utils/logger');
+const { processDailyQuests } = require('../utils/questAlgorithm');
 
 class UserResponseService {
   static async saveUserResponse(params, user) {
@@ -91,6 +92,9 @@ class UserResponseService {
             value: user.xp_achieved + xpAchieved,
           },
         ]);
+        processDailyQuests({
+          userId
+        })
         return {
           streak: newStreakCounter,
           xpAchieved,
