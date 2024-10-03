@@ -88,4 +88,10 @@ adminRouter.post(
   UserController.updateUser,
 );
 
+adminRouter.get(
+  '/activeQuests',
+  authMiddleware([CONSTANTS.USER]),
+  UserController.activeQuests,
+);
+
 module.exports = adminRouter;

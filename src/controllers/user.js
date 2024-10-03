@@ -206,6 +206,20 @@ class UserController {
       return next(error);
     }
   }
+
+  static async activeQuests(req, res, next) {
+    try {
+      const result = await UserService.activeQuests({
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserController };
