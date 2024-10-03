@@ -11,7 +11,6 @@ class TransactionDal {
       userId,
       rewardCount,
       questProgress,
-      isQuestCompleted,
       userQuestId,
     } = params;
     const client = await pool.connect();
@@ -24,7 +23,7 @@ class TransactionDal {
         count: rewardCount,
       };
       const updateUserQuestQuery = `UPDATE "user_quest"
-      SET progress = ${questProgress}, is_complete = ${isQuestCompleted}
+      SET progress = ${questProgress}, is_complete = true
       WHERE id = ${userQuestId};`;
 
       const keys = Object.keys(reward).map((key) => `"${key}"`);
