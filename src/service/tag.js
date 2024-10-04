@@ -537,7 +537,7 @@ class TagService {
         throw new CustomError(ERROR_CODES.INVALID_DATA)
       }
     } catch (error) {
-      logger.error(error)
+      logger.error(error.message)
     }
   }
 
@@ -1253,7 +1253,7 @@ class TagService {
       
       return data
     } catch (error) {
-      logger.error(error)
+      logger.error(error.message)
     }
   }
 
@@ -1278,7 +1278,7 @@ class TagService {
       );
       return finalResult;
     } catch (error) {
-      logger.error(error);
+      logger.error(error.message);
     }
   }
 

@@ -80,7 +80,7 @@ const uploadSvgToS3 = async (params) => {
     const data = await s3.upload(param).promise();
     return data.Location;
   } catch (err) {
-    logger.error('Error uploading file:', err);
+    logger.error(err.message);
     throw err;
   }
 };

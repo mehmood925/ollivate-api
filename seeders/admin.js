@@ -36,7 +36,7 @@ const seedAdmin = async (params) => {
       }),
     );
   } catch (error) {
-    logger.error(error);
+    logger.error(error.message);
   }
 };
 
