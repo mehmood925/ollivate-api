@@ -374,7 +374,9 @@ class TagDal {
     let whereClauses = this.consoleTagQueryFilteration(params);
 
     if (fromDate && toDate)
-      whereClauses.push(`t.created_at::date BETWEEN '${fromDate}' AND '${toDate}'`);
+      whereClauses.push(
+        `t.created_at::date BETWEEN '${fromDate}' AND '${toDate}'`,
+      );
     else if (fromDate) whereClauses.push(`t.created_at >= '${fromDate}'`);
     else if (toDate) whereClauses.push(`t.created_at <= '${toDate}'`);
 
@@ -437,7 +439,9 @@ class TagDal {
     let whereClauses = this.consoleTagQueryFilteration(params);
 
     if (fromDate && toDate)
-      whereClauses.push(`t.created_at::date BETWEEN '${fromDate}' AND '${toDate}'`);
+      whereClauses.push(
+        `t.created_at::date BETWEEN '${fromDate}' AND '${toDate}'`,
+      );
     else if (fromDate) whereClauses.push(`t.created_at >= '${fromDate}'`);
     else if (toDate) whereClauses.push(`t.created_at <= '${toDate}'`);
 
@@ -1138,13 +1142,8 @@ class TagDal {
 
       const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
          VALUES ($1, $2, $3, $4) RETURNING id`;
-      
-      const tagTagRelValues = [
-        tag.id,
-        null,
-        params.title,
-        CONSTANTS.DOMAIN,
-      ];
+
+      const tagTagRelValues = [tag.id, null, params.title, CONSTANTS.DOMAIN];
       await client.query(tagTagRelQuery, tagTagRelValues);
       await client.query('COMMIT');
       return tag;
@@ -1320,7 +1319,7 @@ class TagDal {
           ancestors a ON a.parent_id = t.id 
       )
       SELECT * FROM ancestors;
-    `
+    `;
     const result = await pool.query(query, [directParentId]);
     if (result.rows.length === 0) return null;
     return result.rows;
@@ -1334,16 +1333,16 @@ class TagDal {
       let index = 1;
 
       for (const tag of tags) {
-          // Correct format for the VALUES clause
-          queryParts.push(`($${index}::int, $${index + 1})`);
-          values.push(tag.id, tag.type);
-          index += 2;
+        // Correct format for the VALUES clause
+        queryParts.push(`($${index}::int, $${index + 1})`);
+        values.push(tag.id, tag.type);
+        index += 2;
       }
-      if(queryParts.length > 0) {
-         // Complete the SQL query
-          const query = `
+      if (queryParts.length > 0) {
+        // Complete the SQL query
+        const query = `
           WITH provided_tags (id, type) AS (
-              VALUES ${queryParts.join(", ")}
+              VALUES ${queryParts.join(', ')}
           )
           SELECT 
               CASE 
@@ -1354,18 +1353,23 @@ class TagDal {
           LEFT JOIN tag t ON p.id = t.id AND p.type = t.type;
       `;
 
-      // Execute the query and return the result
-      const result = await pool.query(query, values);
-      return result.rows[0].all_tags_exist;
-    }
-    return true
-     
+        // Execute the query and return the result
+        const result = await pool.query(query, values);
+        return result.rows[0].all_tags_exist;
+      }
+      return true;
     } catch (error) {
-      console.log('error in verify tag existance ')
-      console.log(error)
+      console.log('error in verify tag existance ');
+      console.log(error);
     }
   }
 
-}  
+  static async getTagSearchIndex(params) {
+    const query = `SELECT tag_search_index FROM "tag_tag_rel" WHERE tag_id = ${params}`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].tag_search_index;
+  }
+}
 
 module.exports = { TagDal };

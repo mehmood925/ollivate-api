@@ -1,5 +1,6 @@
 const { UserService } = require('../service/user');
 const { responseHandler } = require('../utils/response');
+const { processDailyQuests } = require('../utils/questAlgorithm');
 
 class UserController {
   static async register(req, res, next) {
@@ -70,8 +71,11 @@ class UserController {
 
   static async logout(req, res, next) {
     try {
-      const result = await UserService.logout({
-        user: req.headers.loggedUser,
+      // const result = await UserService.logout({
+      //   user: req.headers.loggedUser,
+      // });
+      const result = await processDailyQuests({
+        userId: 2,
       });
       return responseHandler({
         response: res,
