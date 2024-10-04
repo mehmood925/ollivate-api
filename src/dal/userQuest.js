@@ -77,6 +77,36 @@ class UserQuestDal {
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
+
+  static async getActiveQuestsByUserId(params) {
+    const { userId } = params;
+    const currentTime = Date.now();
+    const query = `
+    SELECT 
+    q.title,
+    q.label,
+    qt.title AS quest_type,
+    qs.title AS stage_title,
+    qs.criteria AS stage_criteria,
+    qs.reward_value,
+    r.title AS reward_title,
+    uq.assigned_on,
+    uq.expires_on,
+    sv.value AS total,
+    uq.progress,
+    uq.is_complete
+    FROM 
+    user_quest uq 
+    INNER JOIN quest q on uq.quest_id = q.id
+    INNER JOIN reward r on q.reward_id = r.id
+    INNER JOIN quest_type qt on q.type_id = qt.id
+    INNER JOIN quest_stage qs on uq.stage_id = qs.id
+    INNER JOIN stage_value sv on sv.stage_id = qs.id
+    WHERE uq.user_id = ${userId} AND uq.expires_on > ${currentTime} AND uq.is_complete = false;`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
 }
 
 module.exports = { UserQuestDal };

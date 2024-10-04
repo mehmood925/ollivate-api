@@ -391,7 +391,7 @@ class UserTagDal {
   }
 
   static async findCurrentDayProgress(params) {
-    const { userId } = params;
+    const { userId, startLimit } = params;
     startLimit.setUTCHours(0, 0, 0, 0);
     const formattedDate = startLimit
       .toISOString()
@@ -416,6 +416,20 @@ class UserTagDal {
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows.length;
+  }
+
+  static async findUserCompletedLessonsData(params) {
+    const { userId, startLimit } = params;
+    startLimit.setUTCHours(0, 0, 0, 0);
+    const formattedDate = startLimit
+      .toISOString()
+      .slice(0, 19)
+      .replace('T', ' ');
+      
+    const query = `SELECT tag_id FROM user_tag WHERE user_id = ${userId} AND tag_type = 'lesson' AND created_at >= '${formattedDate}';`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows;
   }
 }
 

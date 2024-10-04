@@ -1,3 +1,7 @@
+const path = require('path');
+const { uploadToS3 } = require('../src/utils/s3BucketConfig');
+const fs = require('fs');
+
 const { quests } = require('../src/data/text/quests');
 
 async function fetchRecord(client, params) {
@@ -24,6 +28,10 @@ async function createRecord(client, params) {
 
 const seedQuests = async (params) => {
   const { client } = params;
+  const folderPath = path.join(__dirname, '../src/data/questIcons');
+  const fileNames = fs.readdirSync(folderPath); // Read all files in the folder
+  const svgFiles = fileNames.filter((file) => path.extname(file) === '.svg'); // Filter SVG files
+
   for (let record of quests) {
     const questExists = await fetchRecord(client, {
       table: 'quest',
@@ -44,6 +52,11 @@ const seedQuests = async (params) => {
       record.reward_id = reward_id.id;
       record.type_id = type_id.id;
       record.is_active = true;
+
+      const file = svgFiles.find((icon) => icon === `${record.title}.svg`);
+      const filePath = path.join(folderPath, file);
+      const url = await uploadToS3(filePath, file);
+      record.icon = url;
       await createRecord(client, { table: 'quest', record });
     }
   }

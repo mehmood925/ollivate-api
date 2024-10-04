@@ -88,4 +88,17 @@ adminRouter.post(
   UserController.updateUser,
 );
 
+adminRouter.get(
+  '/activeQuests',
+  authMiddleware([CONSTANTS.USER]),
+  UserController.activeQuests,
+);
+
+adminRouter.post(
+  '/assignRewards',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(userValidations.assignRewards),
+  UserController.assignRewards,
+);
+
 module.exports = adminRouter;
