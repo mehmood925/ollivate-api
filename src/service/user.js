@@ -5,7 +5,13 @@ const passCom = require('joi-password-complexity');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { EmailService } = require('../utils/email');
-const { UserDal, UserTokensDal, UserQuestDal } = require('../dal/index');
+const {
+  UserDal,
+  UserTokensDal,
+  UserQuestDal,
+  RewardDal,
+  TransactionDal,
+} = require('../dal/index');
 const RedisCache = require('../utils/cache');
 const CONST_VARS = require('../constant/constant');
 const EmailTemplate = require('../utils/emailTemplate');
@@ -624,6 +630,19 @@ class UserService {
       quest.expires_on = new Date(quest.expires_on * 1);
     });
     return activeQuests;
+  }
+
+  static async assignRewards(params) {
+    const reward = await RewardDal.getRewardsToAssign(params);
+    if (!reward) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    await TransactionDal.assignRewards({
+      rewardId: reward.reward_id,
+      userId: params.userId,
+      rewardValue: reward.reward_value,
+    });
+    return true;
   }
 }
 module.exports = { UserService };

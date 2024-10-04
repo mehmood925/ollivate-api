@@ -68,6 +68,21 @@ class RewardDal {
     }
     return true;
   }
+
+  static async getRewardsToAssign(params) {
+    const { stageId, questId } = params;
+    const query = `SELECT 
+    q.reward_id,
+    r.title AS reward_title,
+    qs.reward_value
+    FROM quest q 
+    INNER JOIN quest_stage qs on qs.quest_id = q.id AND qs.id = ${stageId}
+    INNER JOIN reward r on q.reward_id = r.id
+    WHERE q.id = ${questId}`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { RewardDal };

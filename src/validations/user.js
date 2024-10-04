@@ -212,3 +212,8 @@ module.exports.updateUser = Joi.object({
     .allow(null)
     .required(),
 });
+
+module.exports.assignRewards = Joi.object({
+  questId: Joi.number().min(1).max(10000).required(),
+  stageId: Joi.number().min(1).max(10000).required(),
+});

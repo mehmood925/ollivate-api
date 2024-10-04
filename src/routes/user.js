@@ -94,4 +94,11 @@ adminRouter.get(
   UserController.activeQuests,
 );
 
+adminRouter.post(
+  '/assignRewards',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(userValidations.assignRewards),
+  UserController.assignRewards,
+);
+
 module.exports = adminRouter;
