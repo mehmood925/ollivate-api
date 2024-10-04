@@ -13,7 +13,6 @@ const {
 const { logger } = require('./logger');
 
 async function processDailyQuests(params) {
-  const userId = 2;
   try {
     await dailyExplorer({ userId: params.userId });
     await streakMaster({ userId: params.userId });

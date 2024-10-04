@@ -391,7 +391,7 @@ class UserTagDal {
   }
 
   static async findCurrentDayProgress(params) {
-    const { userId } = params;
+    const { userId, startLimit } = params;
     startLimit.setUTCHours(0, 0, 0, 0);
     const formattedDate = startLimit
       .toISOString()
