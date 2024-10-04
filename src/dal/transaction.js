@@ -7,7 +7,7 @@ class TransactionDal {
   static async assignRewards(params) {
     const client = await pool.connect();
     try {
-      const { rewardId, userId, rewardValue } = params;
+      const { rewardId, userId, rewardValue, stageId, questId } = params;
 
       await client.query('BEGIN');
 
@@ -30,9 +30,14 @@ class TransactionDal {
       const assignRewardsQuery = `UPDATE "user"
         SET xp_achieved = xp_achieved + ${rewardValue}
         WHERE id = ${userId};`;
-     
+
+      const updateUserQuestQuery = `UPDATE "user_quest"
+        SET reward_claimed = true
+        WHERE quest_id = ${questId} AND stage_id = ${stageId};`;
+
       await client.query(assignRewardsQuery);
       await client.query(rewardLogQuery, values);
+      await client.query(updateUserQuestQuery);
 
       await client.query('COMMIT');
       return true;
