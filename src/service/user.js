@@ -622,7 +622,6 @@ class UserService {
     activeQuests.map((quest) => {
       quest.assigned_on = new Date(quest.assigned_on * 1);
       quest.expires_on = new Date(quest.expires_on * 1);
-      quest.icon = 'https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/icons/topic.svg'; // temporary
     });
     return activeQuests;
   }
