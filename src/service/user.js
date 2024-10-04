@@ -623,7 +623,7 @@ class UserService {
   static async activeQuests(params) {
     const activeQuests = await UserQuestDal.getActiveQuestsByUserId(params);
     if (!activeQuests) {
-      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    return [];
     }
     activeQuests.map((quest) => {
       quest.assigned_on = new Date(quest.assigned_on * 1);
