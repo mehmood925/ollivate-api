@@ -83,8 +83,12 @@ class UserQuestDal {
     const currentTime = Date.now();
     const query = `
     SELECT 
+    uq.id AS quest_id,
+    uq.stage_id AS stage_id,
+    uq.reward_claimed,
     q.title,
     q.label,
+    q.icon,
     qt.title AS quest_type,
     qs.title AS stage_title,
     qs.criteria AS stage_criteria,
@@ -102,10 +106,19 @@ class UserQuestDal {
     INNER JOIN quest_type qt on q.type_id = qt.id
     INNER JOIN quest_stage qs on uq.stage_id = qs.id
     INNER JOIN stage_value sv on sv.stage_id = qs.id
-    WHERE uq.user_id = ${userId} AND uq.expires_on > ${currentTime} AND uq.is_complete = false;`;
+    WHERE uq.user_id = ${userId} AND uq.expires_on > ${currentTime};`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows;
+  }
+
+  static async getActiveQuestByQuestIdAndStageId(params) {
+    const { stageId, userId, questId } = params;
+    const currentTime = Date.now();
+    const query = `SELECT * FROM "user_quest" WHERE user_id = ${userId} AND quest_id = ${questId} AND expires_on > ${currentTime} AND is_complete = true AND stage_id = ${stageId};`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
   }
 }
 

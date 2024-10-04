@@ -623,7 +623,7 @@ class UserService {
   static async activeQuests(params) {
     const activeQuests = await UserQuestDal.getActiveQuestsByUserId(params);
     if (!activeQuests) {
-    return [];
+      return [];
     }
     activeQuests.map((quest) => {
       quest.assigned_on = new Date(quest.assigned_on * 1);
@@ -637,10 +637,19 @@ class UserService {
     if (!reward) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
+    const userQuest = await UserQuestDal.getActiveQuestByQuestIdAndStageId(params);
+    if (!userQuest) {
+      throw new CustomError(ERROR_CODES.NOT_ELIGIBLE);
+    }
+    if (userQuest.reward_claimed) 
+      throw new CustomError(ERROR_CODES.REWARD_ALREADY_CLAIMED);
+    
     await TransactionDal.assignRewards({
       rewardId: reward.reward_id,
       userId: params.userId,
       rewardValue: reward.reward_value,
+      stageId: params.stageId,
+      questId: params.questId,
     });
     return true;
   }
