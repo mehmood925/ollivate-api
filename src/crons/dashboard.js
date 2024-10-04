@@ -10,10 +10,10 @@ class DashboardCron {
       try {
         logger.info('CRON JOB STARTED AT ', new Date());
         const result = await DashboardService.questionStatisticsCron();
-        logger.info({ updated_records: result.length });
+        logger.info(`updated_records length ${result.length}`);
         logger.info('CRON JOB COMPLETED AT ', new Date());
       } catch (error) {
-        logger.error('CRON JOB ERROR ', error);
+        logger.error(error.message);
         throw new CustomError(ERROR_CODES.DASHBOARD_CRON_ERROR);
       }
     });

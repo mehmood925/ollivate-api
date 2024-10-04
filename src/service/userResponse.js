@@ -267,7 +267,7 @@ class UserResponseService {
       await Promise.all(questions.map(processQuestion));
       return xpAchieved;
     } catch (error) {
-      logger.error('line process questions ')
+      logger.error('line process questions')
       console.error(error.message)
     }
   };
@@ -318,8 +318,8 @@ class UserResponseService {
       /* eslint-enable camelcase */
       return newStreakCounter;
     } catch (error) {
-      logger.error('error in calculateStreakCounter ')
-      logger.error(error)
+      logger.error('error in calculateStreakCounter')
+      logger.error(error.message)
     }
   }
 

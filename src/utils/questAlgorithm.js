@@ -157,8 +157,8 @@ async function focusedLearner(params) {
 }
 
 async function masterOfDiversity(params) {
+  const { userId } = params;
   try {
-    const { userId } = params;
     let response = await fetchQuestData({
       userId,
       questTitle: 'Master of Diversity',
@@ -167,6 +167,7 @@ async function masterOfDiversity(params) {
     const { userActiveQuest, actionValue } = response;
     const requiredLessonCount = actionValue[0].value;
     const requiredTopicCount = actionValue[1].value;
+
     let startLimit = new Date(userActiveQuest.assigned_on * 1);
     let userProgress = await UserTagDal.findUserCompletedLessonsData({
       userId,
@@ -174,12 +175,14 @@ async function masterOfDiversity(params) {
     });
     if (!userProgress) return false;
 
-    if (userProgress.length < requiredLessonCount) return false;
+    const userCompletedTopics = await getTopicCountFromLessons(userProgress);
 
-    const userTopicCount = await getTopicCountFromLessons(userProgress);
-    let questProgress = (userProgress.length / requiredLessonCount) * 100;
-    if (userTopicCount < requiredTopicCount && questProgress >= 100);
-    questProgress = 75;
+    const questProgress = calculateProgress(
+      requiredTopicCount,
+      requiredLessonCount,
+      userCompletedTopics,
+    );
+
     if (questProgress === userActiveQuest.progress) return false;
     updateQuestStatus({
       questProgress,
@@ -187,7 +190,7 @@ async function masterOfDiversity(params) {
     });
     return true;
   } catch (error) {
-    logger.error(`Flawless Victory Quest Error against user ${userId}`);
+    logger.error(`Master of Diversity Quest Error against user ${userId}`);
     logger.error(error.message);
   }
 }
@@ -280,18 +283,38 @@ async function updateQuestStatus(params) {
 
 async function getTopicCountFromLessons(params) {
   try {
-    let topics = [];
+    let topics = {};
     await Promise.all(
       params.map(async (lesson) => {
         const tagSearchIndex = await TagDal.getTagSearchIndex(lesson.tag_id);
-        if (!topics.includes(tagSearchIndex.split('-')[2]))
-          topics.push(tagSearchIndex.split('-')[2]);
+        const topicName = [tagSearchIndex.split('-')[2]];
+        if (!topics[topicName]) topics[topicName] = 1;
+        else topics[topicName] = topics[topicName] + 1;
       }),
     );
-    return topics.length;
+    return topics;
   } catch (error) {
     logger.error(error.message);
   }
+}
+
+function calculateProgress(
+  totalRequiredTopicValue,
+  totalRequiredLessonValue,
+  lessonsByTopic,
+) {
+  const lessonsArray = Object.values(lessonsByTopic).sort((a, b) => b - a);
+
+  let totalLessons = 0;
+
+  for (let i = 0; i < totalRequiredTopicValue && i < lessonsArray.length; i++) {
+    totalLessons += Math.min(lessonsArray[i], totalRequiredLessonValue);
+  }
+
+  const maxPossibleLessons = totalRequiredLessonValue * totalRequiredTopicValue;
+  const progress = (totalLessons / maxPossibleLessons) * 100;
+
+  return Math.min(progress, 100);
 }
 
 module.exports = { processDailyQuests };
