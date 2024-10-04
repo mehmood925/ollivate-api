@@ -177,8 +177,9 @@ async function masterOfDiversity(params) {
     if (userProgress.length < requiredLessonCount) return false;
 
     const userTopicCount = await getTopicCountFromLessons(userProgress);
-    if (userTopicCount < requiredTopicCount) return false;
     let questProgress = (userProgress.length / requiredLessonCount) * 100;
+    if (userTopicCount < requiredTopicCount && questProgress >= 100);
+    questProgress = 75;
     if (questProgress === userActiveQuest.progress) return false;
     updateQuestStatus({
       questProgress,
