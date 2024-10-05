@@ -29,7 +29,8 @@ module.exports = {
         "updated_by" INTEGER,
         "is_streak_notification_sent" BOOLEAN,
         "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-        "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+        "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+        "timezone" VARCHAR(255)
     );
     
     CREATE TABLE IF NOT EXISTS "user_token" (

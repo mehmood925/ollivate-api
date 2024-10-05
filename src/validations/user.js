@@ -48,6 +48,7 @@ module.exports.register = Joi.object({
     .min(3)
     .max(80)
     .required(),
+  timezone: Joi.string().required()
 });
 
 module.exports.login = Joi.object({

@@ -75,6 +75,7 @@ class UserService {
       updated_by: null,
       last_lesson_completed_at: null,
       is_streak_notification_sent: false,
+      timezone: params.timezone
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
