@@ -11,6 +11,7 @@ const {
   UserQuestDal,
   RewardDal,
   TransactionDal,
+  StageValueDal,
 } = require('../dal/index');
 const RedisCache = require('../utils/cache');
 const CONST_VARS = require('../constant/constant');
@@ -628,17 +629,108 @@ class UserService {
     if (!activeQuests) {
       return [];
     }
-    activeQuests.map((quest) => {
-      quest.assigned_on = moment
-        .tz(quest.assigned_on * 1, 'UTC')
-        .tz(params.user.timezone)
-        .format('YYYY-MM-DD HH:mm:ss');
-      quest.expires_on = moment
-        .tz(quest.expires_on * 1, 'UTC')
-        .tz(params.user.timezone)
-        .format('YYYY-MM-DD HH:mm:ss');
-    });
-    return activeQuests;
+    let response = [];
+    const currentTime = new Date(Date.now()).getTime();
+    await Promise.all(
+      activeQuests.map(async (quest) => {
+        if (quest.expires_on > currentTime) {
+          quest.assigned_on = this.convertTimeToLocal({
+            time: quest.assigned_on,
+            timezone: params.user.timezone,
+          });
+          quest.expires_on = this.convertTimeToLocal({
+            time: quest.expires_on,
+            timezone: params.user.timezone,
+          });
+          response.push(quest);
+        } else if (quest.next_expired_on) {
+          if (
+            quest.next_expired_on > currentTime &&
+            quest.next_expired_on !== quest.expires_on
+          ) {
+            let updatedQuest = {
+              id: quest.id,
+              user_id: quest.user_id,
+              quest_id: quest.next_quest_id,
+              stage_id: quest.next_stage_id,
+              assigned_on: quest.next_assigned_on,
+              expires_on: quest.next_expired_on,
+              progress: 0,
+              is_complete: false,
+              reward_claimed: false,
+              next_quest_id: quest.next_quest_id,
+              next_stage_id: quest.next_stage_id,
+              next_assigned_on: quest.next_assigned_on,
+              next_expired_on: quest.next_expired_on,
+            };
+            await TransactionDal.resetUserQuest({
+              quest: {
+                user_id: quest.user_id,
+                quest_id: quest.quest_id,
+                stage_id: quest.stage_id,
+                assigned_on: quest.assigned_on,
+                expired_on: quest.expires_on,
+                progress: quest.progress,
+                completed: quest.is_complete,
+              },
+              updatedQuest,
+            });
+            updatedQuest.assigned_on = this.convertTimeToLocal({
+              time: updatedQuest.assigned_on,
+              timezone: params.user.timezone,
+            });
+            updatedQuest.expires_on = this.convertTimeToLocal({
+              time: updatedQuest.expires_on,
+              timezone: params.user.timezone,
+            });
+            response.push({
+              id: updatedQuest.id,
+              user_id: updatedQuest.user_id,
+              quest_id: updatedQuest.quest_id,
+              stage_id: updatedQuest.stage_id,
+              reward_claimed: updatedQuest.reward_claimed,
+              assigned_on: updatedQuest.assigned_on,
+              expires_on: updatedQuest.expires_on,
+              progress: updatedQuest.progress,
+              is_complete: updatedQuest.is_complete,
+              next_quest_id: updatedQuest.next_quest_id,
+              next_stage_id: updatedQuest.next_stage_id,
+              next_assigned_on: updatedQuest.next_assigned_on,
+              next_expired_on: updatedQuest.next_expired_on,
+              title: quest.title,
+              label: quest.label,
+              icon: quest.icon,
+              quest_type: quest.quest_type,
+              stage_title: quest.stage_title,
+              stage_criteria: quest.stage_criteria,
+              reward_value: quest.reward_value,
+              reward_title: quest.reward_title,
+            });
+          } else return;
+        } else return;
+      }),
+    );
+    await Promise.all(
+      response.map(async (userQuest) => {
+        let stageValues = await StageValueDal.getAllByIndex(
+          'stage_id',
+          userQuest.stage_id,
+        );
+        userQuest.total = stageValues.reduce(
+          (product, obj) => product * obj.value,
+          1,
+        );
+        return userQuest;
+      }),
+    );
+    return response;
+  }
+
+  static convertTimeToLocal(params) {
+    return moment
+      .tz(params.time * 1, 'UTC')
+      .tz(params.timezone)
+      .format('YYYY-MM-DD HH:mm:ss');
   }
 
   static async assignRewards(params) {

@@ -40,6 +40,9 @@ class UserResponseService {
         if (responseValidity.includes(false)) {
           flawless = false;
         }
+        if (questions.length === 0) {
+          flawless = false;
+        }
         const answerCount = this.calculateAnswerCount(questions);
         // handle lesson ansestors
         const userTagParents = await UserTagDal.getParentDataInHierarchy(levelId)

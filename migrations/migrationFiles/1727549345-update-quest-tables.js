@@ -20,7 +20,7 @@ module.exports = {
       "title" VARCHAR(255) NOT NULL,
       "criteria" VARCHAR(255) NOT NULL,
       "reward_value" INTEGER,
-      "duration" INTEGER DEFAULT NULL,
+      "duration" INTEGER DEFAULT 1,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
