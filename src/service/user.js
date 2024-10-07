@@ -20,7 +20,7 @@ const { generateTokens } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
 const { UserTagDal } = require('../dal/userTag');
 const { logger } = require('../utils/logger');
-
+const moment = require('moment-timezone');
 const complexityOptions = {
   min: 8,
   max: 26,
@@ -75,7 +75,7 @@ class UserService {
       updated_by: null,
       last_lesson_completed_at: null,
       is_streak_notification_sent: false,
-      timezone: params.timezone
+      timezone: params.timezone,
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
@@ -622,13 +622,21 @@ class UserService {
   }
 
   static async activeQuests(params) {
-    const activeQuests = await UserQuestDal.getActiveQuestsByUserId(params);
+    const activeQuests = await UserQuestDal.getActiveQuestsByUserId({
+      userId: params.user.id,
+    });
     if (!activeQuests) {
       return [];
     }
     activeQuests.map((quest) => {
-      quest.assigned_on = new Date(quest.assigned_on * 1);
-      quest.expires_on = new Date(quest.expires_on * 1);
+      quest.assigned_on = moment
+        .tz(quest.assigned_on * 1, 'UTC')
+        .tz(params.user.timezone)
+        .format('YYYY-MM-DD HH:mm:ss');
+      quest.expires_on = moment
+        .tz(quest.expires_on * 1, 'UTC')
+        .tz(params.user.timezone)
+        .format('YYYY-MM-DD HH:mm:ss');
     });
     return activeQuests;
   }
@@ -638,13 +646,14 @@ class UserService {
     if (!reward) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
-    const userQuest = await UserQuestDal.getActiveQuestByQuestIdAndStageId(params);
+    const userQuest =
+      await UserQuestDal.getActiveQuestByQuestIdAndStageId(params);
     if (!userQuest) {
       throw new CustomError(ERROR_CODES.NOT_ELIGIBLE);
     }
-    if (userQuest.reward_claimed) 
+    if (userQuest.reward_claimed)
       throw new CustomError(ERROR_CODES.REWARD_ALREADY_CLAIMED);
-    
+
     await TransactionDal.assignRewards({
       rewardId: reward.reward_id,
       userId: params.userId,

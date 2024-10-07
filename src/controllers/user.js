@@ -210,7 +210,7 @@ class UserController {
   static async activeQuests(req, res, next) {
     try {
       const result = await UserService.activeQuests({
-        userId: req.headers.loggedUser.id,
+        user: req.headers.loggedUser,
       });
       return responseHandler({
         response: res,
