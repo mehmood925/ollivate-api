@@ -1,5 +1,5 @@
 FROM node:16 as build
-WORKDIR /app
+WORKDIR /
 ENV PATH /app/node_modules/.bin:$PATH
 COPY ./package*.json ./
 RUN npm install
