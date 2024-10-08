@@ -46,7 +46,7 @@ pipelines:
                   export ADMIN_NAME=$ADMIN_NAME
                   export ADMIN_PASSWORD=$ADMIN_PASSWORD
                   export ADMIN_EMAIL=$ADMIN_EMAIL
-                  cd /home/ubuntu && ./ollivate-dev-be.sh
+                  cd /home/ubuntu && ./ollivate-api-docker.sh
                   
     main:
       - step:
