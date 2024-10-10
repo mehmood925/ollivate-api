@@ -14,7 +14,7 @@ const domainsFilePath = path.join(
 const questionsFilePath = path.join(
   __dirname,
   '../',
-  'src/data/text/combined_output_with_hints_and_questions_v5v6.json',
+  'src/data/text/combined_output_with_hints_and_questions v5v6.json',
 );
 
 const prepareLookupTopics = (params) => {
