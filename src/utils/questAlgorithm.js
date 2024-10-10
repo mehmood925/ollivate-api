@@ -1,115 +1,52 @@
-const { CONSTANTS } = require('../constant/constant');
 const {
   UserTagDal,
   UserQuestDal,
-  RewardDal,
   QuestDal,
-  TransactionDal,
+  TagDal,
   QuestStageDal,
   StageValueDal,
   UserResponseDal,
+  UserQuestionTimelineDal,
 } = require('../dal');
 const { logger } = require('./logger');
 
-async function dailyExplorer(params) {
-  const userId = 2;
+async function processDailyQuests(params) {
   try {
-    /* get the quest_id from database based on title 'Daily Explorer' */
-    const quest = await QuestDal.getByIndex('title', 'Daily Explorer');
-    const questId = quest.id;
+    await dailyExplorer({ userId: params.userId });
+    await streakMaster({ userId: params.userId });
+    await flawlessVitory({ userId: params.userId });
+    await focusedLearner({ userId: params.userId });
+    await masterOfDiversity({ userId: params.userId });
+  } catch (error) {
+    logger.error(`Daily Quest Process Error against user ${userId}`);
+    logger.error(error.message);
+  }
+}
 
-    /* check if this quest is assigned against userId, questId */
-    const userActiveQuest = await UserQuestDal.getActiveQuestByQuestId({
+async function dailyExplorer(params) {
+  try {
+    const { userId } = params;
+    let response = await fetchQuestData({
       userId,
-      questId,
+      questTitle: 'Daily Explorer',
     });
-    if (!userActiveQuest)
-      return {
-        userActiveQuest: false,
-        userQuestionCount: false,
-        questProgress: null,
-        questProgressIncreased: false,
-        questCompleted: false,
-      };
+    if (!response) return false;
+    const { userActiveQuest, actionValue } = response;
 
-    /* The code will reach here only if there is active Daily Explorer quest against this user.
-    Extract the stage from quest against assigned stage. */
-    const stage = await QuestStageDal.getByIndex(
-      'id',
-      userActiveQuest.stage_id,
-    );
-
-    let stageValue = await StageValueDal.getAllByIndex('stage_id', stage.id);
-    stageValue = stageValue[0];
-
-    /* Fetch user progress for today from user_tag table. */
-    const userQuestionCount = await UserTagDal.findCurrentDayProgress({
+    let startLimit = new Date(Date.now());
+    const userProgress = await UserTagDal.findCurrentDayProgress({
       userId,
+      startLimit,
     });
-    if (!userQuestionCount)
-      return {
-        userActiveQuest: true,
-        userQuestionCount: false,
-        questProgress: null,
-        questProgressIncreased: false,
-        questCompleted: false,
-      };
+    if (!userProgress) return false;
 
-    let isQuestCompleted = false;
-    /* update the quest progress and status */
-    let questProgress = (userQuestionCount / stageValue.value) * 100;
-
-    /* Case where there has been no progress in quest. This can happen when previous progress is equal to current progress */
-    if (questProgress === userActiveQuest.progress)
-      return {
-        userActiveQuest: true,
-        userQuestionCount: true,
-        questProgress,
-        questProgressIncreased: false,
-        questCompleted: false,
-      };
-
-    /* Case where there has been some progress in quest but quest is not completed yet. Only quest progress will be updated in this case */
-    if (questProgress > userActiveQuest.progress && questProgress < 100) {
-      await UserQuestDal.updateById(userActiveQuest.id, [
-        {
-          column: 'progress',
-          value: questProgress,
-        },
-      ]);
-      return {
-        userActiveQuest: true,
-        userQuestionCount: true,
-        questProgress,
-        questProgressIncreased: true,
-        questCompleted: false,
-      };
-    }
-
-    /* Case where progress is 100 and quest is completed. This will assign rewards to user, add record in reward logs, and update the progress and status of user quest */
-    if (questProgress >= 100) {
-      questProgress = 100;
-      isQuestCompleted = true;
-
-      /* assign rewards to user */
-      const reward = await RewardDal.getByIndex('id', quest.reward_id);
-      await TransactionDal.assignRewardsAndUpdateQuestProgress({
-        rewardTitle: reward.title,
-        rewardId: reward.id,
-        userId,
-        rewardCount: stage.reward_value,
-        userQuestId: userActiveQuest.id,
-        questProgress,
-        isQuestCompleted,
-      });
-    }
-    return {
-      userActiveQuest: true,
-      userQuestionCount: true,
+    let questProgress = (userProgress / actionValue) * 100;
+    if (questProgress === userActiveQuest.progress) return false;
+    updateQuestStatus({
       questProgress,
-      questProgressIncreased: true,
-      questCompleted: true,
-    };
+      userActiveQuestId: userActiveQuest.id,
+    });
+    return true;
   } catch (error) {
     logger.error(`Daily Explorer Quest Error against user ${userId}`);
     logger.error(error.message);
@@ -117,191 +54,267 @@ async function dailyExplorer(params) {
 }
 
 async function streakMaster(params) {
-  const userId = 2;
   try {
-    /* get the quest_id from database based on title 'StreakMaster' */
-    const quest = await QuestDal.getByIndex('title', 'Streak Master');
-    const questId = quest.id;
-
-    /* check if this quest is assigned against userId, questId */
-    let userActiveQuest = await UserQuestDal.getActiveQuestByQuestId({
+    const { userId } = params;
+    let response = await fetchQuestData({
       userId,
-      questId,
+      questTitle: 'Streak Master',
     });
-    if (!userActiveQuest)
-      return {
-        userActiveQuest: false,
-        userProgress: false,
-        streak: false,
-        questProgress: null,
-        questProgressIncreased: false,
-        questCompleted: false,
-      };
+    if (!response) return false;
+    const { userActiveQuest, actionValue } = response;
 
-    /* The code will reach here only if there is active Streak Master quest against this user.
-    Extract the stage from quest against assigned stage. */
-    const stage = await QuestStageDal.getByIndex(
-      'id',
-      userActiveQuest.stage_id,
-    );
-
-    /* Extract the streak that is to be achieved */
-    let stageValue = await StageValueDal.getAllByIndex('stage_id', stage.id);
-    stageValue = stageValue[0];
-    const streakValue = stageValue.value;
-
-    /* Fetch user progress from the time the streak quest is assigned to user. */
     let startLimit = new Date(userActiveQuest.assigned_on * 1);
-    let userResponses = await UserResponseDal.findUserResponse({
+    let userProgress = await UserResponseDal.findUserResponse({
       userId,
       startLimit,
     });
-    if (!userResponses) {
-      return {
-        userActiveQuest: true,
-        userProgress: false,
-        streak: false,
-        questProgress: null,
-        questProgressIncreased: false,
-        questCompleted: false,
-      };
-    }
+    if (!userProgress) return false;
 
     /* Process user response to check the streak whether it is continuous or broken, and what is achieved */
-    const userResponseTimes = userResponses.map((response) => {
+    const userResponseTimes = userProgress.map((response) => {
       response.created_at = new Date(response.created_at).getTime();
       return response.created_at;
     });
     userResponseTimes.sort((a, b) => a - b);
-    const { hasMissingDays, streak } = checkDates(userResponseTimes);
 
-    let isQuestCompleted = false;
+    const streak = checkDates(userResponseTimes);
+    if (!streak) return false;
 
-    if (hasMissingDays) {
-      return {
-        userActiveQuest: true,
-        userProgress: true,
-        streak: false,
-        questProgress: null,
-        questProgressIncreased: false,
-        questCompleted: false,
-      };
-    }
+    let questProgress = (100 / actionValue) * streak;
 
-    if (streak === null) {
-      return {
-        userActiveQuest: true,
-        userProgress: true,
-        streak: false,
-        questProgress: null,
-        questProgressIncreased: false,
-        questCompleted: false,
-      };
-    }
-
-    let questProgress = (100 / streakValue) * streak;
-
-    /* Case where there has been no progress in quest. This can happen when previous progress is equal to current progress */
-    if (Math.floor(questProgress) === Math.floor(userActiveQuest.progress)) {
-      return {
-        userActiveQuest: true,
-        userProgress: true,
-        streak: true,
-        questProgress,
-        questProgressIncreased: false,
-        questCompleted: false,
-      };
-    }
-
-    /* Case where there has been some progress in quest but quest is not completed yet. Only quest progress will be updated in this case */
-    if (questProgress > userActiveQuest.progress && questProgress < 100) {
-      await UserQuestDal.updateById(userActiveQuest.id, [
-        {
-          column: 'progress',
-          value: questProgress,
-        },
-      ]);
-      return {
-        userActiveQuest: true,
-        userProgress: true,
-        streak: true,
-        questProgress,
-        questProgressIncreased: true,
-        questCompleted: false,
-      };
-    }
-
-    /* Case where progress is 100 and quest is completed. This will assign rewards to user, add record in reward logs, and update the progress and status of user quest */
-    if (questProgress >= 100) {
-      questProgress = 100;
-      isQuestCompleted = true;
-
-      /* assign rewards to user */
-      const reward = await RewardDal.getByIndex('id', quest.reward_id);
-      await TransactionDal.assignRewardsAndUpdateQuestProgress({
-        rewardTitle: reward.title,
-        rewardId: reward.id,
-        userId,
-        rewardCount: stage.reward_value,
-        userQuestId: userActiveQuest.id,
-        questProgress,
-        isQuestCompleted,
-      });
-    }
-    return {
-      userActiveQuest: true,
-      userProgress: true,
-      streak: true,
+    if (Math.floor(questProgress) === Math.floor(userActiveQuest.progress))
+      return false;
+    updateQuestStatus({
       questProgress,
-      questProgressIncreased: true,
-      questCompleted: true,
-    };
+      userActiveQuestId: userActiveQuest.id,
+    });
+    return true;
   } catch (error) {
     logger.error(`Streak Master Quest Error against user ${userId}`);
     logger.error(error.message);
   }
+}
 
-  function checkDates(timestamps) {
-    if (!timestamps || timestamps.length === 0) {
-      return {
-        hasMissingDays: false,
-        streak: null,
-      };
-    }
-
-    /* Convert each timestamp into a date while ignoring the time */
-    const dates = timestamps.map((ts) => {
-      let date = new Date(ts);
-      return new Date(
-        date.getUTCFullYear(),
-        date.getUTCMonth(),
-        date.getUTCDate(),
-      );
+async function flawlessVitory(params) {
+  try {
+    const { userId } = params;
+    let response = await fetchQuestData({
+      userId,
+      questTitle: 'Flawless Victory',
     });
+    if (!response) return false;
+    const { userActiveQuest, actionValue } = response;
 
-    dates.sort((a, b) => a - b);
-    const earliest = dates[0];
-    const latest = dates[dates.length - 1];
+    let startLimit = new Date(userActiveQuest.assigned_on * 1);
+    let userProgress = await UserTagDal.findFlawlessResponse({
+      userId,
+      startLimit,
+    });
+    if (!userProgress) return false;
 
-    const streak = Math.ceil((latest - earliest) / (1000 * 60 * 60 * 24)) + 1;
+    let questProgress = (userProgress / actionValue) * 100;
 
-    /* Check if there are missing days between the earliest and latest dates */
-    let hasMissingDays = false;
-    let currentDate = new Date(earliest);
-
-    while (currentDate < latest) {
-      currentDate.setDate(currentDate.getDate() + 1);
-      if (!dates.some((date) => date.getTime() === currentDate.getTime())) {
-        hasMissingDays = true;
-        break;
-      }
-    }
-
-    return {
-      hasMissingDays,
-      streak,
-    };
+    if (questProgress === userActiveQuest.progress) return false;
+    updateQuestStatus({
+      questProgress,
+      userActiveQuestId: userActiveQuest.id,
+    });
+    return true;
+  } catch (error) {
+    logger.error(`Flawless Victory Quest Error against user ${userId}`);
+    logger.error(error.message);
   }
 }
 
-module.exports = { dailyExplorer, streakMaster };
+async function focusedLearner(params) {
+  try {
+    const { userId } = params;
+    let response = await fetchQuestData({
+      userId,
+      questTitle: 'Focused Learner',
+    });
+    if (!response) return false;
+    const { userActiveQuest, actionValue } = response;
+
+    let startLimit = new Date(userActiveQuest.assigned_on * 1);
+    let userSpentTime = await UserQuestionTimelineDal.getUserSpentTime({
+      userId,
+      startLimit,
+    });
+    if (!userSpentTime || userSpentTime === 0) return false;
+    userSpentTime = userSpentTime / 1000 / 60;
+    let questProgress = (userSpentTime / actionValue) * 100;
+    if (questProgress === userActiveQuest.progress) return false;
+    updateQuestStatus({
+      questProgress,
+      userActiveQuestId: userActiveQuest.id,
+    });
+    return true;
+  } catch (error) {
+    logger.error(`Flawless Victory Quest Error against user ${userId}`);
+    logger.error(error.message);
+  }
+}
+
+async function masterOfDiversity(params) {
+  const { userId } = params;
+  try {
+    let response = await fetchQuestData({
+      userId,
+      questTitle: 'Master of Diversity',
+    });
+    if (!response) return false;
+    const { userActiveQuest, actionValue } = response;
+    const requiredLessonCount = actionValue[0].value;
+    const requiredTopicCount = actionValue[1].value;
+
+    let startLimit = new Date(userActiveQuest.assigned_on * 1);
+    let userProgress = await UserTagDal.findUserCompletedLessonsData({
+      userId,
+      startLimit,
+    });
+    if (!userProgress) return false;
+
+    const userCompletedTopics = await getTopicCountFromLessons(userProgress);
+
+    const questProgress = calculateProgress(
+      requiredTopicCount,
+      requiredLessonCount,
+      userCompletedTopics,
+    );
+
+    if (questProgress === userActiveQuest.progress) return false;
+    updateQuestStatus({
+      questProgress,
+      userActiveQuestId: userActiveQuest.id,
+    });
+    return true;
+  } catch (error) {
+    logger.error(`Master of Diversity Quest Error against user ${userId}`);
+    logger.error(error.message);
+  }
+}
+
+function checkDates(timestamps) {
+  if (!timestamps || timestamps.length === 0) return false;
+
+  /* Convert each timestamp into a date while ignoring the time */
+  const dates = timestamps.map((ts) => {
+    let date = new Date(ts);
+    return new Date(
+      date.getUTCFullYear(),
+      date.getUTCMonth(),
+      date.getUTCDate(),
+    );
+  });
+
+  dates.sort((a, b) => a - b);
+  const earliest = dates[0];
+  const latest = dates[dates.length - 1];
+
+  let hasMissingDays = false;
+  let currentDate = new Date(earliest);
+
+  while (currentDate < latest) {
+    currentDate.setDate(currentDate.getDate() + 1);
+    if (!dates.some((date) => date.getTime() === currentDate.getTime())) {
+      hasMissingDays = true;
+      break;
+    }
+  }
+  if (hasMissingDays) return false;
+  const streak = Math.ceil((latest - earliest) / (1000 * 60 * 60 * 24)) + 1;
+  return streak;
+}
+
+async function fetchQuestData(params) {
+  const { userId, questTitle } = params;
+  try {
+    const quest = await QuestDal.getByIndex('title', `${questTitle}`);
+    const questId = quest.id;
+
+    const userActiveQuest = await UserQuestDal.getActiveQuestByQuestId({
+      userId,
+      questId,
+    });
+    if (!userActiveQuest) return false;
+
+    const stage = await QuestStageDal.getByIndex(
+      'id',
+      userActiveQuest.stage_id,
+    );
+    if (!stage) return false;
+
+    let actionValue = await StageValueDal.getAllByIndex('stage_id', stage.id);
+    if (!actionValue) return false;
+    if (actionValue.length === 1) actionValue = actionValue[0].value;
+    return {
+      userActiveQuest: {
+        id: userActiveQuest.id,
+        progress: userActiveQuest.progress,
+        assigned_on: userActiveQuest.assigned_on,
+      },
+      actionValue,
+    };
+  } catch (error) {
+    logger.error(`Flawless Victory Quest Error against user ${userId}`);
+    logger.error(error.message);
+  }
+}
+
+async function updateQuestStatus(params) {
+  let { questProgress, userActiveQuestId } = params;
+  let isQuestCompleted = false;
+  if (questProgress >= 100) {
+    questProgress = 100;
+    isQuestCompleted = true;
+  }
+  await UserQuestDal.updateById(userActiveQuestId, [
+    {
+      column: 'progress',
+      value: questProgress,
+    },
+    {
+      column: 'is_complete',
+      value: isQuestCompleted,
+    },
+  ]);
+}
+
+async function getTopicCountFromLessons(params) {
+  try {
+    let topics = {};
+    await Promise.all(
+      params.map(async (lesson) => {
+        const tagSearchIndex = await TagDal.getTagSearchIndex(lesson.tag_id);
+        const topicName = [tagSearchIndex.split('-')[2]];
+        if (!topics[topicName]) topics[topicName] = 1;
+        else topics[topicName] = topics[topicName] + 1;
+      }),
+    );
+    return topics;
+  } catch (error) {
+    logger.error(error.message);
+  }
+}
+
+function calculateProgress(
+  totalRequiredTopicValue,
+  totalRequiredLessonValue,
+  lessonsByTopic,
+) {
+  const lessonsArray = Object.values(lessonsByTopic).sort((a, b) => b - a);
+
+  let totalLessons = 0;
+
+  for (let i = 0; i < totalRequiredTopicValue && i < lessonsArray.length; i++) {
+    totalLessons += Math.min(lessonsArray[i], totalRequiredLessonValue);
+  }
+
+  const maxPossibleLessons = totalRequiredLessonValue * totalRequiredTopicValue;
+  const progress = (totalLessons / maxPossibleLessons) * 100;
+
+  return Math.min(progress, 100);
+}
+
+module.exports = { processDailyQuests };

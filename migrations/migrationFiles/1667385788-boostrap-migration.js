@@ -1,80 +1,85 @@
 module.exports = {
   up: `
+    DO $$
+      BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'correct_incorrect_status_enum') THEN
+        CREATE TYPE "correct_incorrect_status_enum" AS ENUM('correct', 'incorrect');
+      END IF;
+      IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'active_inactive_status_enum') THEN
+        CREATE TYPE "active_inactive_status_enum" AS ENUM('active', 'inactive');
+      END IF;
+      IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'completed_inprogress_status') THEN
+        CREATE TYPE "completed_inprogress_status" AS ENUM('start', 'completed', 'in-progress');
+      END IF;
+    END $$;
+
     CREATE TABLE IF NOT EXISTS "user" (
-        "id" SERIAL PRIMARY KEY,
-        "first_name" VARCHAR(255) NOT NULL,
-        "last_name" VARCHAR(255) NOT NULL,
-        "display_name" VARCHAR(255) NOT NULL,
-        "email" VARCHAR(255) NOT NULL,
-        "password" VARCHAR(255) NOT NULL,
-        "xp_achieved" INTEGER NOT NULL,
-        "position" VARCHAR(255) NOT NULL,
-        "last_active_time" BIGINT NOT NULL,
-        "streak_days" INTEGER NOT NULL,
-        "email_verification_otp" VARCHAR(255),
-        "email_verification_otp_expiry" BIGINT,
-        "email_verified" BOOLEAN NOT NULL,
-        "forget_password_otp" VARCHAR(255),
-        "forget_password_otp_expiry" BIGINT,
-        "forget_password_otp_verified" BOOLEAN NOT NULL,
-        "reset_password_expiry" BIGINT,
-        "onboarding_status" VARCHAR(255) NOT NULL,
-        "onboarding_stage" INTEGER,
-        "terms_and_conditions_accepted" BOOLEAN NOT NULL,
-        "email_notifications" BOOLEAN NOT NULL,
-        "is_active" BOOLEAN NOT NULL,
-        "role" VARCHAR(255) NOT NULL,
-        "last_lesson_completed_at" BIGINT,
-        "created_by" INTEGER,
-        "updated_by" INTEGER,
-        "is_streak_notification_sent" BOOLEAN,
-        "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-        "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+      "id" SERIAL PRIMARY KEY,
+      "first_name" VARCHAR(255) NOT NULL,
+      "last_name" VARCHAR(255) NOT NULL,
+      "display_name" VARCHAR(255) NOT NULL,
+      "email" VARCHAR(255) NOT NULL,
+      "password" VARCHAR(255) NOT NULL,
+      "xp_achieved" INTEGER NOT NULL,
+      "position" VARCHAR(255) NOT NULL,
+      "last_active_time" BIGINT NOT NULL,
+      "streak_days" INTEGER NOT NULL,
+      "email_verification_otp" VARCHAR(255),
+      "email_verification_otp_expiry" BIGINT,
+      "email_verified" BOOLEAN NOT NULL,
+      "forget_password_otp" VARCHAR(255),
+      "forget_password_otp_expiry" BIGINT,
+      "forget_password_otp_verified" BOOLEAN NOT NULL,
+      "reset_password_expiry" BIGINT,
+      "onboarding_status" VARCHAR(255) NOT NULL,
+      "onboarding_stage" INTEGER,
+      "terms_and_conditions_accepted" BOOLEAN NOT NULL,
+      "email_notifications" BOOLEAN NOT NULL,
+      "is_active" BOOLEAN NOT NULL,
+      "role" VARCHAR(255) NOT NULL,
+      "last_lesson_completed_at" BIGINT,
+      "is_streak_notification_sent" BOOLEAN,
+      "timezone" VARCHAR(255),
+      "created_by" INTEGER,
+      "updated_by" INTEGER,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
     
     CREATE TABLE IF NOT EXISTS "user_token" (
-        "id" SERIAL PRIMARY KEY,
-        "user_id" INTEGER NOT NULL REFERENCES "user"(id),
-        "token" VARCHAR(255) NOT NULL,
-        "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-        "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+      "id" SERIAL PRIMARY KEY,
+      "user_id" INTEGER NOT NULL REFERENCES "user"(id),
+      "token" VARCHAR(255) NOT NULL,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS "tag" (
       "id" SERIAL PRIMARY KEY,
       "title" VARCHAR(500) NOT NULL,
-      "tag_search_index" VARCHAR(500) NOT NULL,
       "type" VARCHAR(50) NOT NULL,
-      "parent_id" INTEGER REFERENCES tag(id),
       "total_no_of_questions" INTEGER,
       "format" VARCHAR(15),
-      "status" VARCHAR(255) NOT NULL,
+      "status" active_inactive_status_enum,
       "icon" VARCHAR(500),
+      "version" VARCHAR(7),
+      "code" VARCHAR(255),
+      "linked_xp" INTEGER DEFAULT 0,
+      "images_url" TEXT,
+      "hint" TEXT,
+      "rationale" TEXT,
+      "abbreviation" VARCHAR(255),
+      "total_attempts" INTEGER DEFAULT 0,
+      "correct_attempts" INTEGER DEFAULT 0,
+      "incorrect_attempts" INTEGER DEFAULT 0,
+      "direct_children" INTEGER DEFAULT 0,
+      "hint_count" INTEGER DEFAULT 0,
+      "report_count" INTEGER DEFAULT 0,
+      "time_spent" BIGINT DEFAULT 0,
       "created_by" INTEGER,
       "updated_by" INTEGER,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-      "question_version" VARCHAR(7),
-      "question_code" INTEGER,
-      "lesson_version" VARCHAR(7),
-      "lesson_xp" INTEGER,
-      "question_topic_id" INTEGER REFERENCES tag(id)
-    );
-
-    CREATE TABLE IF NOT EXISTS "question_metadata" (
-      "id" SERIAL PRIMARY KEY,
-      "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
-      "question_type" VARCHAR(25) NOT NULL,
-      "statement" VARCHAR(500) NOT NULL,
-      "xp_linked" INTEGER NOT NULL,
-      "image_url" VARCHAR(255),
-      "status" VARCHAR(8) NOT NULL,
-      "hint" VARCHAR(2500),
-      "rational" VARCHAR(2500),
-      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-      "question_version" VARCHAR(7),
-      "question_code" INTEGER
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS "question_option" (
@@ -82,15 +87,8 @@ module.exports = {
       "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
       "question_type" VARCHAR(25) NOT NULL,
       "option" VARCHAR(500) NOT NULL,
-      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS "question_answer" (
-      "id" SERIAL PRIMARY KEY,
-      "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
-      "question_type" VARCHAR(25) NOT NULL,
-      "option_id" INTEGER NOT NULL REFERENCES "question_option"(id),
+      "option_selected_count" INTEGER,
+      "option_status" correct_incorrect_status_enum,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
@@ -109,9 +107,8 @@ module.exports = {
       "id" SERIAL PRIMARY KEY,
       "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
       "question_type" VARCHAR(25) NOT NULL,
-      "tag_search_index" VARCHAR(500),
       "user_id" INTEGER NOT NULL REFERENCES "user"(id),
-      "response_status" VARCHAR(25),
+      "response_status" correct_incorrect_status_enum,
       "view_count" INTEGER,
       "wrong_count" INTEGER,
       "report_count" INTEGER,
@@ -127,31 +124,9 @@ module.exports = {
     CREATE TABLE IF NOT EXISTS "user_question_timeline" (
       "id" SERIAL PRIMARY KEY,
       "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
-      "parent_id" INTEGER NOT NULL REFERENCES "tag"(id),
       "user_id" INTEGER NOT NULL REFERENCES "user"(id),
-      "status" VARCHAR(255) NOT NULL,
+      "status" correct_incorrect_status_enum,
       "total_time_spent" BIGINT,
-      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS "option_response_summary" (
-      "id" SERIAL PRIMARY KEY,
-      "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
-      "question_type" VARCHAR(25) NOT NULL,
-      "option_id" INTEGER NOT NULL REFERENCES "question_option"(id),
-      "option_selected_count" INTEGER,
-      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
-    );
-
-    CREATE TABLE IF NOT EXISTS "question_response_summary" (
-      "id" SERIAL PRIMARY KEY,
-      "question_id" INTEGER NOT NULL REFERENCES "tag"(id),
-      "question_type" VARCHAR(25) NOT NULL,
-      "total_attempts" INTEGER,
-      "correct_attempts" INTEGER,
-      "incorrect_attempts" INTEGER,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
@@ -160,11 +135,13 @@ module.exports = {
       "id" SERIAL PRIMARY KEY,
       "user_id" INTEGER NOT NULL REFERENCES "user"(id),
       "tag_id" INTEGER NOT NULL REFERENCES "tag"(id),
-      "parent_id" INTEGER REFERENCES "tag"(id),
-      "status" VARCHAR(255) NOT NULL,
+      "status" completed_inprogress_status,
       "tag_type" VARCHAR(255) NOT NULL,
       "user_answer_count" INTEGER,
       "total_questions" INTEGER,
+      "flawless" BOOLEAN,
+      "direct_dependents" INTEGER default 0,
+      "completed_direct_dependents" INTEGER default 0,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
@@ -173,32 +150,190 @@ module.exports = {
       "id" SERIAL PRIMARY KEY,
       "creation_time" BIGINT,
       "total_tag_count" INTEGER,
-      "status" VARCHAR(255) NOT NULL,
+      "status" completed_inprogress_status,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS "dashboard_question_statistics" (
+      "id" SERIAL PRIMARY KEY,
+      "question_id" INTEGER,
+      "title" TEXT,
+      "category_id" INTEGER,
+      "category_title" VARCHAR(255),
+      "option_1_title" VARCHAR(255),
+      "option_1_percentage" DOUBLE PRECISION,
+      "option_2_title" VARCHAR(255),
+      "option_2_percentage" DOUBLE PRECISION,
+      "option_3_title" VARCHAR(255),
+      "option_3_percentage" DOUBLE PRECISION,
+      "option_4_title" VARCHAR(255),
+      "option_4_percentage" DOUBLE PRECISION,
+      "report_count" INTEGER,
+      "avg_time_spent" INTEGER,
+      "correct_attempts_percentage" DOUBLE PRECISION,
+      "hint_percentage" DOUBLE PRECISION,
+      "incorrect_attempts_percentage" DOUBLE PRECISION,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS "reward" (
+      "id" SERIAL PRIMARY KEY,
+      "title" VARCHAR(255),
+      "is_consumable" BOOLEAN,
+      "is_active" BOOLEAN,
+      "created_by" INTEGER,
+      "updated_by" INTEGER,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS "quest_type" (
+      "id" SERIAL PRIMARY KEY,
+      "title" VARCHAR(255),
+      "days" INTEGER,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS "quest" (
+      "id" SERIAL PRIMARY KEY,
+      "title" VARCHAR(255),
+      "label" VARCHAR(255),
+      "reward_id"  INTEGER REFERENCES "reward"(id),
+      "type_id"  INTEGER REFERENCES "quest_type"(id),
+      "is_active" BOOLEAN,
+      "icon" TEXT,
+      "created_by" INTEGER,
+      "updated_by" INTEGER,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS "reward_log" (
+      "id" SERIAL PRIMARY KEY,
+      "user_id"  INTEGER REFERENCES "user"(id),
+      "reward_id"  INTEGER NOT NULL REFERENCES "reward"(id),
+      "count" INTEGER,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+     CREATE TABLE IF NOT EXISTS "icons" (
+      "id" SERIAL PRIMARY KEY,
+      "tag_search_index" VARCHAR(255),
+      "url" TEXT,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS "tag_tag_rel" (
+      "id" SERIAL PRIMARY KEY,
+      "tag_id" INTEGER NOT NULL REFERENCES "tag"(id),
+      "parent_id" INTEGER REFERENCES "tag"(id),
+      "tag_search_index" VARCHAR(255),
+      "type" VARCHAR(255),
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
     );
     
+    CREATE TABLE IF NOT EXISTS "quest_stage" (
+      "id" SERIAL PRIMARY KEY,
+      "quest_id" INTEGER NOT NULL REFERENCES "quest"(id),
+      "title" VARCHAR(255) NOT NULL,
+      "criteria" VARCHAR(255) NOT NULL,
+      "reward_value" INTEGER,
+      "duration" INTEGER DEFAULT 1,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+    
+    CREATE TABLE IF NOT EXISTS "stage_value" (
+      "id" SERIAL PRIMARY KEY,
+      "stage_id" INTEGER NOT NULL REFERENCES "quest_stage"(id),
+      "action_item" VARCHAR(255) NOT NULL,
+      "value" INTEGER,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS "user_quest" (
+      "id" SERIAL PRIMARY KEY,
+      "user_id"  INTEGER REFERENCES "user"(id),
+      "quest_id"  INTEGER REFERENCES "quest"(id),
+      "stage_id" INTEGER NOT NULL REFERENCES "quest_stage"(id),
+      "assigned_on" BIGINT,
+      "expires_on" BIGINT,
+      "next_quest_id" INTEGER DEFAULT NULL,
+      "next_stage_id" INTEGER DEFAULT NULL,
+      "next_assigned_on" BIGINT DEFAULT NULL,
+      "next_expired_on" BIGINT DEFAULT NULL,
+      "progress" DOUBLE PRECISION,
+      "is_complete" BOOLEAN,
+      "reward_claimed" BOOLEAN DEFAULT false,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    );
+    
+    CREATE TABLE IF NOT EXISTS user_quest_history (
+      "id" SERIAL PRIMARY KEY,
+      "user_id" INTEGER NOT NULL REFERENCES "user"(id),
+      "quest_id" INTEGER NOT NULL REFERENCES "quest"(id),
+      "stage_id" INTEGER NOT NULL REFERENCES "quest_stage"(id),
+      "assigned_on" BIGINT NOT NULL,
+      "expired_on" BIGINT NOT NULL,
+      "progress" INTEGER NOT NULL DEFAULT 0,
+      "completed" BOOLEAN NOT NULL DEFAULT FALSE,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_user_id ON user_quest_history (user_id);
+    CREATE INDEX IF NOT EXISTS idx_created_at ON user_quest_history (created_at);
+    CREATE INDEX IF NOT EXISTS quest_stage_quest_id ON "quest_stage"("quest_id");
+    CREATE INDEX IF NOT EXISTS quest_stage_title ON "quest_stage"("title");
+    CREATE INDEX IF NOT EXISTS stage_value_stage_id ON "stage_value"("stage_id");
+    CREATE INDEX IF NOT EXISTS tag_tag_rel_tag_id ON "tag_tag_rel" ("tag_id");
+    CREATE INDEX IF NOT EXISTS tag_tag_rel_parent_id ON "tag_tag_rel" ("parent_id");
+    CREATE INDEX IF NOT EXISTS tag_tag_rel_tag_search_index ON "tag_tag_rel" ("tag_search_index");
+    CREATE INDEX IF NOT EXISTS icons_tag_search_index ON "icons"("tag_search_index");
+    CREATE INDEX IF NOT EXISTS reward_log_user_id ON "reward_log"("user_id");
+    CREATE INDEX IF NOT EXISTS user_quest_user_id ON "user_quest"("user_id");
+    CREATE INDEX IF NOT EXISTS user_quest_quest_id ON "user_quest"("quest_id");
+    CREATE INDEX IF NOT EXISTS reward_title ON "reward"("title");
+    CREATE INDEX IF NOT EXISTS dqs_question_id ON "dashboard_question_statistics"("question_id");
+    CREATE INDEX IF NOT EXISTS dqs_avg_time_spent ON "dashboard_question_statistics"("avg_time_spent");
     CREATE INDEX IF NOT EXISTS user_email ON "user"("email");
     CREATE INDEX IF NOT EXISTS user_token_user_id ON user_token("user_id");
-    CREATE INDEX IF NOT EXISTS tag_title ON tag("title");
-    CREATE INDEX IF NOT EXISTS tag_type ON tag("type");
-    CREATE INDEX IF NOT EXISTS question_type ON question_metadata("question_type");
-    CREATE INDEX IF NOT EXISTS response_status ON user_questions_backlog("response_status");
-    CREATE INDEX IF NOT EXISTS creation_time ON upload_history("creation_time");
-    `,
+    CREATE INDEX IF NOT EXISTS tag_title ON "tag"("title");
+    CREATE INDEX IF NOT EXISTS tag_type ON "tag"("type");
+    CREATE INDEX IF NOT EXISTS response_status ON "user_questions_backlog"("response_status");
+    CREATE INDEX IF NOT EXISTS creation_time ON "upload_history"("creation_time");
+  `,
   down: `
+    DROP TABLE IF EXISTS "user_quest_history";
+    DROP TABLE IF EXISTS "user_quest";
+    DROP TABLE IF EXISTS "stage_value";
+    DROP TABLE IF EXISTS "quest_stage";
+    DROP TABLE IF EXISTS "tag_tag_rel";
+    DROP TABLE IF EXISTS "icons";
+    DROP TABLE IF EXISTS "reward_log";
+    DROP TABLE IF EXISTS "quest";
+    DROP TABLE IF EXISTS "quest_type";
+    DROP TABLE IF EXISTS "reward";
+    DROP TABLE IF EXISTS "dashboard_question_statistics";
     DROP TABLE IF EXISTS "upload_history";
     DROP TABLE IF EXISTS "user_tag";
-    DROP TABLE IF EXISTS "question_response_summary";
-    DROP TABLE IF EXISTS "option_response_summary";
     DROP TABLE IF EXISTS "user_question_timeline";
     DROP TABLE IF EXISTS "user_questions_backlog";
     DROP TABLE IF EXISTS "user_response";
-    DROP TABLE IF EXISTS "question_answer";
     DROP TABLE IF EXISTS "question_option";
-    DROP TABLE IF EXISTS "question_metadata";
     DROP TABLE IF EXISTS "tag";
     DROP TABLE IF EXISTS "user_token";
     DROP TABLE IF EXISTS "user";
-    `,
+    DROP TYPE IF EXISTS "completed_inprogress_status";
+    DROP TYPE IF EXISTS "active_inactive_status_enum";
+    DROP TYPE IF EXISTS "correct_incorrect_status_enum";
+  `,
 };

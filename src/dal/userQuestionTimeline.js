@@ -89,6 +89,21 @@ class UserQuestionTimelineDal {
     const result = await pool.query(query);
     return result.rows;
   }
+
+  static async getUserSpentTime(params) {
+    const { userId, startLimit } = params;
+    startLimit.setUTCHours(0, 0, 0, 0);
+    const formattedDate = startLimit
+      .toISOString()
+      .slice(0, 19)
+      .replace('T', ' ');
+
+    const query = `SELECT SUM(total_time_spent) AS time FROM user_question_timeline WHERE user_id = ${userId} AND created_at >= '${formattedDate}';`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    if (result.rows[0].time === 0) return null;
+    return result.rows[0].time;
+  }
 }
 
 module.exports = { UserQuestionTimelineDal };

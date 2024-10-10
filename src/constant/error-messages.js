@@ -144,5 +144,11 @@ module.exports = {
   },
   EMAIL_NOT_FOUND: {
     message: 'Email not found'
-  }
+  },
+  NOT_ELIGIBLE: {
+    message: 'You are currently not eligible for this reward.',
+  },
+  REWARD_ALREADY_CLAIMED: {
+    message: 'You already have claimed this reward.',
+  },
 };

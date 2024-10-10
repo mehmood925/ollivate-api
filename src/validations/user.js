@@ -48,6 +48,7 @@ module.exports.register = Joi.object({
     .min(3)
     .max(80)
     .required(),
+  timezone: Joi.string().required()
 });
 
 module.exports.login = Joi.object({
@@ -211,4 +212,9 @@ module.exports.updateUser = Joi.object({
     .max(80)
     .allow(null)
     .required(),
+});
+
+module.exports.assignRewards = Joi.object({
+  questId: Joi.number().min(1).max(10000).required(),
+  stageId: Joi.number().min(1).max(10000).required(),
 });
