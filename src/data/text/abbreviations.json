@@ -45,7 +45,7 @@
         "Steroids": "Steroids",
         "Tocolytics & Uterotonics": "Uterine",
         "Intravenous dyes": "IV Dye",
-        "Applied chemistry, biochemistry, physics, and mathematics": "Chem & Math",
+        "Applied Chemistry, Biochemistry, Physics, and Mathematics": "Chem & Math",
         "Chemistry and biochemistry": "Chem",
         "Physics": "Physics",
         "Nonpharmacology related mathematics": "Math",
@@ -94,7 +94,7 @@
         "Anesthesia for Certain Procedures": "Procedures",
         "Airway equipment": "Airway equipment",
         "Management of patients with cardiac devices": "Cardiac Devices",
-        "Minimally Invasive Cardiac Procedures": "Interventional Cardiology"
+        "Minimally Invasive Cardiac": "Interventional Cardiology"
 
     }
 
