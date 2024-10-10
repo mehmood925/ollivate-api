@@ -1,4 +1,4 @@
-const fs = require('fs');
+
 const path = require('path');
 const { CONSTANTS } = require('../src/constant/constant');
 const { seedQuestionData } = require('./questionData');
