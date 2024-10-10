@@ -6,16 +6,15 @@ const { TagDal } = require('../src/dal/tag');
 const { uploadSvgToS3 } = require('../src/utils/s3BucketConfig');
 const { readJSONFile } = require('../src/utils/common');
 
-
 const domainsFilePath = path.join(
   __dirname,
   '../',
-  'src/data/text/domain_category_topic v5v6.json',
+  'src/data/text/domain_category_topic v5.json',
 );
 const questionsFilePath = path.join(
   __dirname,
   '../',
-  'src/data/text/combined_output_with_hints_and_questions  v5.json',
+  'src/data/text/combined_output_with_hints_and_questions  v5v6.json',
 );
 
 const prepareLookupTopics = (params) => {
@@ -33,7 +32,7 @@ const prepareLookupTopics = (params) => {
             category: categoryTitle,
             topic: topicTitle,
             };
-        }
+        } 
     });
     return lookupTopics;
 };
