@@ -7,6 +7,9 @@ const swaggerUi = require('swagger-ui-express');
 const swaggerDocument = require('./swagger.json');
 const { setRouter } = require('./routes/api');
 const { globalErrorHandler } = require('./utils/response');
+const { DashboardCron } = require('./crons/dashboard');
+const { logger } = require('./utils/logger');
+
 // require('../src/utils/cache');
 // EXPRESS APP
 const app = express();
@@ -40,13 +43,16 @@ setRouter(app);
 // GLOBAL ERROR LANDLER AS MIDDLEWARE
 app.use((err, req, res, next) => globalErrorHandler(err, req, res, next));
 
+// CRON JOBS
+DashboardCron.updateDashboardData();
+
 // EXPRESS APP SERVER
 app.server.listen(process.env.PORT || 3000, () => {
   /* eslint-disable no-console */
-  console.log(
+  logger.info(
     `Started server on => http://localhost:${app.server.address().port}`,
   );
-  console.log(
+  logger.info(
     `Docs available on => http://localhost:${
       app.server.address().port
     }/api-docs`,

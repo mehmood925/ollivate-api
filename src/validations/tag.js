@@ -257,4 +257,12 @@ module.exports.updateQuestion = Joi.object({
   format: Joi.string().valid('M.C.Q').required(),
   updatedTopicId: Joi.number().min(1).max(100000).required().allow(null),
   lessonId: Joi.number().min(1).max(100000).required().allow(null),
+  deletedCorrectOptions: Joi.array()
+    .items(Joi.number().min(1).max(1000000))
+    .required()
+    .allow(null),
+  deletedOtherOptions: Joi.array()
+    .items(Joi.number().min(1).max(1000000))
+    .required()
+    .allow(null),
 });

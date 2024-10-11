@@ -1,9 +1,23 @@
 const { CONSTANTS } = require('../constant/constant');
 const { TagService } = require('../service/tag');
-const { uploadData } = require('../utils/uploads/uploadFileAndInsertData');
 const { responseHandler } = require('../utils/response');
 
 class TagController {
+  static async listQuestionsByLesson(req, res, next) {
+    try {
+      const result = await TagService.listQuestionsByLesson({
+        lessonId: req.query.lessonId,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   static async listDomains(req, res, next) {
     try {
       const result = await TagService.listDomains(req.headers.loggedUser);
@@ -32,46 +46,14 @@ class TagController {
     }
   }
 
-  static async listQuestionsByLesson(req, res, next) {
+  static async userStats(req, res, next) {
     try {
-      const result = await TagService.listQuestionsByLesson({
-        lessonId: req.query.lessonId,
-        userId: req.headers.loggedUser.id,
-      });
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
-  static async listLevelsAndLessons(req, res, next) {
-    try {
-      const result = await TagService.listLevelsAndLessons({
-        topicId: req.query.topicId,
+      const result = await TagService.userStats({
         user: req.headers.loggedUser,
       });
       return responseHandler({
         response: res,
         result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
-  static async uploadFiles(req, res, next) {
-    try {
-      const createdAt = new Date();
-      const lookupFilePath = req.files.lookupFile[0].path;
-      const questionsFilePath = req.files.questionsFile[0].path;
-      uploadData(lookupFilePath, questionsFilePath, createdAt);
-      return responseHandler({
-        response: res,
-        message: CONSTANTS.UPLOAD_RESPONSE,
-        result: { creationTime: createdAt },
       });
     } catch (error) {
       return next(error);
@@ -94,19 +76,6 @@ class TagController {
     try {
       req.body.loggedUser = req.headers.loggedUser;
       const result = await TagService.listConsoleDomains(req.body);
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
-  static async getDomainById(req, res, next) {
-    try {
-      req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getDomainById({ id: req.query.id });
       return responseHandler({
         response: res,
         result,
@@ -169,22 +138,10 @@ class TagController {
     }
   }
 
-  static async getCategoryById(req, res, next) {
-    try {
-      req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getCategoryById({ id: req.query.id });
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
   static async updateCategory(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
+
       const result = await TagService.updateCategory(req.body);
       return responseHandler({
         response: res,
@@ -309,6 +266,7 @@ class TagController {
         result,
       });
     } catch (error) {
+      console.log(error)
       return next(error);
     }
   }
@@ -331,6 +289,21 @@ class TagController {
         req.body,
         req.headers.loggedUser,
       );
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async listMapscreenHierarchy(req, res, next) {
+    try {
+      const result = await TagService.listMapscreenHierarchy({
+        userId: req.headers.loggedUser.id,
+        domainId: req.query.domainId
+      });
       return responseHandler({
         response: res,
         result,

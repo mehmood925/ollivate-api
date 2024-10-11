@@ -5,6 +5,9 @@ const { UserDal } = require('../dal/user');
 const { UserQuestionTimelineDal } = require('../dal/userQuestionTimeline');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
+const {
+  DashboardQuestionStatisticsDal,
+} = require('../dal/dashboardQuestionStatistics');
 
 class DashboardService {
   static async userCount() {
@@ -59,101 +62,71 @@ class DashboardService {
   static async questionStatistics(params) {
     const { page, limit, filters } = params;
     const { name, categoryId, sortBy, sortByTime } = filters;
-    if (categoryId)
-      await Promise.all(
-        categoryId.map(async (id) => {
-          const category = await TagDal.getCategoryById(id);
-          if (!category) throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
-        }),
+    const totalCount =
+      await DashboardQuestionStatisticsDal.countQuestionStatisticsQueryWithCategory(
+        {
+          name,
+          categoryId,
+        },
       );
-    let response;
-    let totalCount;
-    if (!categoryId) {
-      totalCount = await TagDal.countQuestionStatisticsQueryWithoutCategory({
-        name,
-      });
-      response = await TagDal.generateQuestionStatisticsQueryWithoutCategory({
-        page,
-        limit,
-        name,
-        sortBy,
-        sortByTime,
-      });
-    } else {
-      totalCount = await TagDal.countQuestionStatisticsQueryWithCategory({
-        name,
-        categoryId,
-      });
-      response = await TagDal.generateQuestionStatisticsQueryWithCategory({
-        page,
-        limit,
-        name,
-        categoryId,
-        sortBy,
-        sortByTime,
-      });
-    }
-    response.map((question) => {
-      if (question.total_attempts > 0) {
-        question.correct_attempts_percentage = (
-          (question.correct_attempts / question.total_attempts) *
-          100
-        ).toFixed(2);
-        question.incorrect_attempts_percentage = (
-          (question.incorrect_attempts / question.total_attempts) *
-          100
-        ).toFixed(2);
-        question.option_1_percentage = (
-          (question.option_1_count / question.total_attempts) *
-          100
-        ).toFixed(2);
-        question.option_2_percentage = (
-          (question.option_2_count / question.total_attempts) *
-          100
-        ).toFixed(2);
-        question.option_3_percentage = (
-          (question.option_3_count / question.total_attempts) *
-          100
-        ).toFixed(2);
-        question.option_4_percentage = (
-          (question.option_4_count / question.total_attempts) *
-          100
-        ).toFixed(2);
-        question.hint_percantage = (
-          (question.hint_count / question.total_attempts) *
-          100
-        ).toFixed(2);
-        question.avg_time_spent = Math.ceil(
-          question.total_time_spent / question.total_attempts,
-        );
-      } else {
-        question.correct_attempts_percentage = 0;
-        question.incorrect_attempts_percentage = 0;
-        question.option_1_percentage = 0;
-        question.option_2_percentage = 0;
-        question.option_3_percentage = 0;
-        question.option_4_percentage = 0;
-        question.hint_percantage = 0;
-        question.avg_time_spent = 0;
-      }
-      question.report_count *= 1;
-      delete question.parent_id;
-      delete question.total_attempts;
-      delete question.correct_attempts;
-      delete question.incorrect_attempts;
-      delete question.option_1_count;
-      delete question.option_2_count;
-      delete question.option_3_count;
-      delete question.option_4_count;
-      delete question.hint_count;
-      delete question.total_time_spent;
-      return true;
-    });
+    const response =
+      await DashboardQuestionStatisticsDal.generateQuestionStatisticsQueryWithCategory(
+        {
+          page,
+          limit,
+          name,
+          categoryId,
+          sortBy,
+          sortByTime,
+        },
+      );
+
     return {
       row_count: response.length,
       total_row_count: totalCount,
       rows: response,
     };
+  }
+
+  static async questionStatisticsCron() {
+    const response = await TagDal.prepareQuestionStatisticsDashboardData();
+    response.sort((a, b) => a.id - b.id);
+    await Promise.all(
+      response.map(async (question) => {
+        const category = await TagDal.getCategoryByName(question.category_title);
+        question.category_id = category.id;
+        const qtn = await DashboardQuestionStatisticsDal.getByIndex(
+          'question_id',
+          question.id,
+        );
+        if (!qtn) {
+          question.question_id = question.id;
+          delete question.id;
+          await DashboardQuestionStatisticsDal.create(question);
+        } else {
+          delete question.id;
+          const columns = Object.keys(question);
+          let values = Object.values(question);
+          values = values.map((index) => this.sanitizeInput(index));
+          await DashboardQuestionStatisticsDal.updateById(
+            qtn.id,
+            columns,
+            values,
+          );
+        }
+      }),
+    );
+    return { length: response.length, response };
+  }
+
+  static sanitizeInput(input) {
+    const specialCharactersPattern = /[^a-zA-Z0-9 _\-.,=+`]/;
+    if (specialCharactersPattern.test(input)) {
+      const allowedCharactersPattern = /[^a-zA-Z0-9 _\-.,`]/g;
+      const cleanedString = input.replace(allowedCharactersPattern, '');
+      return cleanedString;
+    }
+    return input;
   }
 
   static getLastTwelveMonths() {
@@ -225,10 +198,9 @@ class DashboardService {
     return result;
   }
 
-  static async dropdownCategories(params) {
-    const categories = await TagDal.getCategoriesForDropdown(params);
+  static async dropdownCategories() {
+    const categories = await TagDal.getCategoriesForDropdown();
     return categories;
-    
   }
 }
 module.exports = { DashboardService };

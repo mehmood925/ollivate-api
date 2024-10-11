@@ -5,13 +5,15 @@ const pool = require('../utils/database');
 
 class UserResponseDal {
   static async create(params) {
-    let keys = Object.keys(params);
-    keys = keys.map((key) => `"${key}"`);
+    const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
-    const query = `INSERT INTO "user_response" (${keys.join(', ')})
-        VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
-        RETURNING *;
-      `;
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "user_response" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
     const response = await pool.query(query, values);
     return response.rows[0];
   }
@@ -65,6 +67,20 @@ class UserResponseDal {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
     return true;
+  }
+
+  static async findUserResponse(params) {
+    const { userId, startLimit } = params;
+    startLimit.setUTCHours(0, 0, 0, 0);
+    const formattedDate = startLimit
+      .toISOString()
+      .slice(0, 19)
+      .replace('T', ' ');
+
+    const query = `SELECT * FROM user_response WHERE user_id = ${userId} AND created_at >= '${formattedDate}' ORDER BY created_at;`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows;
   }
 }
 

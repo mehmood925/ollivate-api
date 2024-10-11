@@ -9,7 +9,6 @@ const responseHandler = (data) => {
   });
 };
 
-// eslint-disable-next-line no-unused-vars
 const globalErrorHandler = (err, request, response, next) => {
   if (!(err instanceof CustomError)) {
     if (err instanceof Error) {
@@ -19,8 +18,9 @@ const globalErrorHandler = (err, request, response, next) => {
     }
   }
 
-  if (request?.body?.user) delete request?.body?.user;
-  // console.error('error', `URL: ${request.url}`, { error: originalError.stack });
+  if (request?.body?.user) {
+    request.body.user = null;
+  }
   return responseHandler({
     response,
     message: err.message,

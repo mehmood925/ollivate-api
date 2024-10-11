@@ -168,18 +168,6 @@ class UserController {
     }
   }
 
-  static async redis(req, res, next) {
-    try {
-      const result = await UserService.redis();
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
   static async listFilterDropDownData(req, res, next) {
     try {
       const result = await UserService.listFilterDropDownData();
@@ -210,6 +198,33 @@ class UserController {
         req.body,
         req.headers.loggedUser,
       );
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async activeQuests(req, res, next) {
+    try {
+      const result = await UserService.activeQuests({
+        user: req.headers.loggedUser,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async assignRewards(req, res, next) {
+    try {
+      req.body.userId = req.headers.loggedUser.id;
+      const result = await UserService.assignRewards(req.body);
       return responseHandler({
         response: res,
         result,

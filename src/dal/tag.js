@@ -1,6 +1,8 @@
 const { DateTime } = require('luxon');
 const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
+const CustomError = require('../utils/error');
+const ERROR_CODES = require('../constant/error-messages');
 
 class TagDal {
   static async getAllByIndex(index, value, role) {
@@ -15,24 +17,19 @@ class TagDal {
     return result.rows;
   }
 
-  static async getByIndex(index, value) {
-    const query = `SELECT * FROM "tag" WHERE "${index}" = $1`;
-    const result = await pool.query(query, [value]);
-    if (result.rows.length === 0) return null;
-    return result.rows[0];
-  }
-
   static async getDataByParentAndType(parentId, type, role) {
     let query = `
         SELECT *
-        FROM tag
-        WHERE parent_id IS NOT NULL
-        AND parent_id = $1
-        AND type = $2
+        FROM tag t 
+        inner join tag_tag_rel ttr 
+        on t.id = ttr.tag_id 
+        WHERE ttr.parent_id IS NOT NULL
+        AND ttr.parent_id = $1
+        AND t.type = $2
       `;
     if (role === CONSTANTS.USER) {
       query += `
-          AND status = 'active'
+          AND t.status = 'active'
         `;
     }
     const result = await pool.query(query, [parentId, type]);
@@ -40,34 +37,56 @@ class TagDal {
     return result.rows;
   }
 
+  static async getByIndex(index, value) {
+    const query = `SELECT * FROM "tag" WHERE "${index}" = $1`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getTagAndTagTagRel(id) {
+    const query = `SELECT t.*, ttr.tag_search_index, ttr.parent_id FROM "tag" t
+    INNER JOIN tag_tag_rel ttr on (t.id = ttr.tag_id) 
+    WHERE t.id = $1`;
+    const result = await pool.query(query, [id]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
   static async listQuestionsByLesson(lessonId) {
     const query = `
     SELECT 
       q.id AS question_id,
       q.title AS question_title,
-      q.question_version AS question_version,
-      qm.id AS metadata_id,
-      qm.question_type,
-      qm.statement,
-      qm.xp_linked,
-      qm.image_url,
-      qm.status AS metadata_status,
-      qm.hint,
-      qm.rational,
+      q.version AS question_version,
+      q.format as question_type,
+      q.title as statement,
+      q.linked_xp as xp_linked,
+      q.images_url as image_url,
+      q.status as metadata_status,
+      q.hint,
+      q.rationale as rational,
       qo.id AS option_id,
       qo.option AS option_text,
-      qa.id AS answer_id,
-      qa.option_id AS answer_option_id, 
-      qo.option AS answer_option_text
+
+      -- Conditional return for answer_option_text and answer_option_id
+      CASE
+          WHEN qo.option_status = 'correct' THEN qo.option
+          ELSE NULL
+      END AS answer_option_text,
+      
+      CASE
+          WHEN qo.option_status = 'correct' THEN qo.id
+          ELSE NULL
+      END AS answer_option_id
     FROM 
-      tag q
-      JOIN question_metadata qm ON q.id = qm.question_id
-      LEFT JOIN question_option qo ON q.id = qo.question_id
-      LEFT JOIN question_answer qa ON q.id = qa.question_id AND qo.id = qa.option_id
+      tag q 
+      INNER JOIN tag_tag_rel ttr on q.id = ttr.tag_id 
+      INNER JOIN question_option qo ON q.id = qo.question_id
     WHERE 
-      q.parent_id = $1 AND q.status = 'active'
+      ttr.parent_id = $1 AND q.status = 'active'
     ORDER BY 
-      q.id, qo.id, qa.id;
+      q.id, qo.id
     `;
     const result = await pool.query(query, [lessonId]);
     if (result.rows.length === 0) return [];
@@ -140,6 +159,21 @@ class TagDal {
     return levelCount;
   }
 
+  static async getTagCount(tagId) {
+    const query = `
+    SELECT
+      CAST(COUNT(*) AS INTEGER) AS tag_count 
+    FROM
+      tag t inner join tag_tag_rel ttr on 
+      (t.id = ttr.tag_id)
+    WHERE
+      ttr.parent_id = $1;
+  `;
+    const result = await pool.query(query, [tagId]);
+    const tagCount = result.rows[0].tag_count;
+    return tagCount;
+  }
+
   static async getQuestionByQuestionId(question) {
     const query = `
     SELECT 
@@ -185,6 +219,34 @@ class TagDal {
       'yyyy-MM-dd HH:mm:ss.SSS',
     )}'`;
     const query = `UPDATE "tag" SET ${columns} WHERE id = ${id}`;
+    const result = await pool.query(query);
+    return result;
+  }
+
+  static async updateTagRelById(id, array) {
+    let columns = '';
+    array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value},`;
+      else columns += `"${element.column}" = '${element.value}',`;
+    });
+    columns = columns.slice(0, -1);
+    const query = `UPDATE "tag_tag_rel" SET ${columns} WHERE id = ${id}`;
+    const result = await pool.query(query);
+    return result;
+  }
+
+  static async updateTagTagRelByTagId(tagId, array) {
+    let columns = '';
+    array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value},`;
+      else columns += `"${element.column}" = '${element.value}',`;
+    });
+    columns += `"updated_at" = '${DateTime.now().toFormat(
+      'yyyy-MM-dd HH:mm:ss.SSS',
+    )}'`;
+    const query = `UPDATE "tag_tag_rel" SET ${columns} WHERE tag_id = ${tagId}`;
     const result = await pool.query(query);
     return result;
   }
@@ -236,44 +298,59 @@ class TagDal {
   }
 
   static async create(params) {
-    let keys = Object.keys(params);
-    keys = keys.map((key) => `"${key}"`);
+    const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
-    const query = `INSERT INTO "tag" (${keys.join(', ')})
-    VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
-    RETURNING *;
-  `;
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "tag" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
     const response = await pool.query(query, values);
     return response.rows[0];
   }
 
-  static generateListConsoleTagsQuery(params) {
-    const { page, limit, type } = params;
-    const { name, status, createdBy, fromDate, toDate } = params.filters;
-    const offset = (page - 1) * limit;
-    let baseQuery = 'SELECT * FROM tag';
-    const whereClauses = [];
+  static async createTagTagRel(params) {
+    const keys = Object.keys(params).map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "tag_tag_rel" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
+    const response = await pool.query(query, values);
+    return response.rows[0];
+  }
 
+  static consoleDomainsQueryFilteration(params) {
+    const { type } = params;
+    const { name, status, createdBy } = params.filters;
+    let whereClauses = [];
     if (Array.isArray(name) && name.length > 0) {
       const nameList = name.map((n) => `'${n}'`).join(', ');
-      whereClauses.push(`title IN (${nameList})`);
+      whereClauses.push(`t.title IN (${nameList})`);
     }
     if (Array.isArray(createdBy) && createdBy.length > 0) {
       const createdByList = createdBy.join(', ');
-      whereClauses.push(`created_by IN (${createdByList})`);
+      whereClauses.push(`t.created_by IN (${createdByList})`);
     }
     if (Array.isArray(status) && status.length > 0) {
       const statusList = status.map((n) => `'${n}'`).join(', ');
-      whereClauses.push(`status IN (${statusList})`);
+      whereClauses.push(`t.status IN (${statusList})`);
     }
-    if (type) whereClauses.push(`type = '${type}'`);
+    if (type) {
+      whereClauses.push(`t.type = '${type}'`);
+    }
     if (type === CONSTANTS.CATEGORY) {
       if (
         Array.isArray(params.filters.domainId) &&
         params.filters.domainId.length > 0
       ) {
         const domainIdList = params.filters.domainId.join(', ');
-        whereClauses.push(`parent_id IN (${domainIdList})`);
+        whereClauses.push(`ttr.parent_id IN (${domainIdList})`);
       }
     }
     if (type === CONSTANTS.TOPIC) {
@@ -282,19 +359,97 @@ class TagDal {
         params.filters.categoryId.length > 0
       ) {
         const categoryIdList = params.filters.categoryId.join(', ');
-        whereClauses.push(`parent_id IN (${categoryIdList})`);
+        whereClauses.push(`ttr.parent_id IN (${categoryIdList})`);
       }
     }
-    if (fromDate && toDate)
-      whereClauses.push(`created_at BETWEEN '${fromDate}' AND '${toDate}'`);
-    else if (fromDate) whereClauses.push(`created_at >= '${fromDate}'`);
-    else if (toDate) whereClauses.push(`created_at <= '${toDate}'`);
+    return whereClauses;
+  }
 
-    let countQuery = 'SELECT COUNT(*) AS total_row_count FROM tag';
+  static generateListConsoleDomainsQuery(params) {
+    const { page, limit } = params;
+    const { fromDate, toDate } = params.filters;
+    const offset = (page - 1) * limit;
+    let baseQuery = `SELECT t.id, t.title, t.status, t.icon, ttr.parent_id, t.created_by, t.created_at FROM tag t 
+    inner join tag_tag_rel ttr on (t.id = ttr.tag_id) `;
+    let whereClauses = this.consoleTagQueryFilteration(params);
+
+    if (fromDate && toDate)
+      whereClauses.push(
+        `t.created_at::date BETWEEN '${fromDate}' AND '${toDate}'`,
+      );
+    else if (fromDate) whereClauses.push(`t.created_at >= '${fromDate}'`);
+    else if (toDate) whereClauses.push(`t.created_at <= '${toDate}'`);
+
     if (whereClauses.length > 0) {
-      baseQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
-      countQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
+      baseQuery += ' WHERE ' + whereClauses.join(' AND ');
     }
+    let countQuery = `SELECT COUNT(*) AS total_row_count FROM (${baseQuery}) AS subquery `;
+
+    const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
+    return {
+      paginatedQuery,
+      countQuery,
+    };
+  }
+
+  static consoleTagQueryFilteration(params) {
+    const { type } = params;
+    const { name, status, createdBy } = params.filters;
+    let whereClauses = [];
+    if (Array.isArray(name) && name.length > 0) {
+      const nameList = name.map((n) => `'${n}'`).join(', ');
+      whereClauses.push(`t.title IN (${nameList})`);
+    }
+    if (Array.isArray(createdBy) && createdBy.length > 0) {
+      const createdByList = createdBy.join(', ');
+      whereClauses.push(`t.created_by IN (${createdByList})`);
+    }
+    if (Array.isArray(status) && status.length > 0) {
+      const statusList = status.map((n) => `'${n}'`).join(', ');
+      whereClauses.push(`t.status IN (${statusList})`);
+    }
+    if (type) {
+      whereClauses.push(`t.type = '${type}'`);
+    }
+    if (
+      Array.isArray(params.filters.domainId) &&
+      params.filters.domainId.length > 0
+    ) {
+      const domainIdList = params.filters.domainId.join(', ');
+      whereClauses.push(`ttr.parent_id IN (${domainIdList})`);
+    }
+    if (
+      Array.isArray(params.filters.categoryId) &&
+      params.filters.categoryId.length > 0
+    ) {
+      const categoryIdList = params.filters.categoryId.join(', ');
+      whereClauses.push(`ttr.parent_id IN (${categoryIdList})`);
+    }
+
+    return whereClauses;
+  }
+
+  static generateListConsoleTagsQuery(params) {
+    const { page, limit } = params;
+    const { fromDate, toDate } = params.filters;
+    const offset = (page - 1) * limit;
+    let baseQuery = `SELECT t.id, t.title, t.type, t.status, t.icon, t.created_by,
+       t.created_at, ttr.tag_search_index, 
+       ttr.parent_id FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id`;
+    let whereClauses = this.consoleTagQueryFilteration(params);
+
+    if (fromDate && toDate)
+      whereClauses.push(
+        `t.created_at::date BETWEEN '${fromDate}' AND '${toDate}'`,
+      );
+    else if (fromDate) whereClauses.push(`t.created_at >= '${fromDate}'`);
+    else if (toDate) whereClauses.push(`t.created_at <= '${toDate}'`);
+
+    if (whereClauses.length > 0) {
+      baseQuery += ' WHERE ' + whereClauses.join(' AND ');
+    }
+    let countQuery = `SELECT COUNT(*) AS total_row_count 
+    FROM (${baseQuery}) AS subquery `;
 
     const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
     return { paginatedQuery, countQuery };
@@ -362,14 +517,15 @@ class TagDal {
   }
 
   static async getCategoryById(value) {
-    const query = `SELECT * FROM "tag" WHERE "id" = $1 AND "type" = 'category'`;
+    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.id = $1 AND t.type = 'category'`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
 
   static async getTopicByName(name) {
-    const query = `SELECT * FROM "tag" WHERE "title" = $1 AND "type" = 'topic'`;
+    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'topic'`;
+
     const result = await pool.query(query, [name]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -383,7 +539,8 @@ class TagDal {
   }
 
   static async getTopicById(value) {
-    const query = `SELECT * FROM "tag" WHERE "id" = $1 AND "type" = 'topic'`;
+    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.id = $1 AND t.type = 'topic'`;
+
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -394,27 +551,25 @@ class TagDal {
     const { name, status, fromDate, toDate, topicId, type } = filters;
     const offset = (page - 1) * limit;
     let baseQuery = `
-      SELECT 
-          q.id AS question_id,
-          q.title AS question_title,
-          q.format,
-          q.created_by,
-          q.created_at,
-          q.status,
-          t.id AS topic_id,
-          t.title AS topic_title,
-          u.first_name AS first_name,
-          u.last_name AS last_name,
-          u.email AS created_by_email,
-          u.id AS user_id
-      FROM 
-          tag q
-      INNER JOIN 
-          tag t ON q.question_topic_id = t.id
-      LEFT JOIN 
-          "user" u ON q.created_by = u.id    
+    select 
+      q.id AS question_id, 
+      q.title AS question_title, 
+      q.format, 
+      q.created_by, 
+      q.created_at, 
+      q.status, 
+      t.id AS topic_id, 
+      t.title AS topic_title  
+      from tag q 
+      inner join  
+      tag_tag_rel ttr on (q.id = ttr.tag_id) 
+      inner join 
+      tag t ON split_part(ttr.tag_search_index, '-', 3)  = t.title 
+      AND t.type = 'topic'
+      AND q.type = 'question' 
+      left join "user" u on (q.created_by = u.id) 
     `;
-    const whereClauses = ["q.type = 'question'"];
+    const whereClauses = [];
 
     if (Array.isArray(name) && name.length > 0) {
       const nameConditions = name.map((n) => `q.title ILIKE '%${n}%'`);
@@ -430,7 +585,7 @@ class TagDal {
     }
     if (topicId && Array.isArray(topicId) && topicId.length > 0) {
       const topicIdList = topicId.join(', ');
-      whereClauses.push(`q.question_topic_id IN (${topicIdList})`);
+      whereClauses.push(`t.id IN (${topicIdList})`);
     }
     if (fromDate && toDate) {
       whereClauses.push(
@@ -442,31 +597,34 @@ class TagDal {
       whereClauses.push(`DATE(q.created_at) <= DATE('${toDate}')`);
     }
 
-    let countQuery =
-      'SELECT COUNT(*) AS total_row_count FROM tag q INNER JOIN tag t ON q.question_topic_id = t.id';
     if (whereClauses.length > 0) {
       baseQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
-      countQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
     }
 
+    let countQuery = `SELECT COUNT(*) AS total_row_count 
+    FROM (${baseQuery}) AS subquery `;
+
     const paginatedQuery = `${baseQuery} ORDER BY q.id LIMIT ${limit} OFFSET ${offset};`;
-    return { paginatedQuery, countQuery };
+    return {
+      paginatedQuery,
+      countQuery,
+    };
   }
 
-  static async getQuestionById(value) {
+  static async getQuestionById(qId, topicId) {
     const query = `
     SELECT 
-        q.id AS question_id,
-        q.title AS question_title,
-        q.parent_id AS lesson_id,
-        q.format,
-        q.status,
-        q.icon,
-        qm.question_type,
-        qm.hint,
-        qm.rational,
-        qm.question_version,
-        qm.question_code,
+        t.id AS question_id,
+        t.title AS question_title,
+        ttr.parent_id AS lesson_id,
+        t.format,
+        t.status,
+        t.icon,
+        t.type,
+        t.hint,
+        t.rationale as rational,
+        t.version,
+        t.code,
         topic.id AS topic_id,
         topic.title AS topic_name,
         category.id AS category_id,
@@ -474,20 +632,24 @@ class TagDal {
         domain.id AS domain_id,
         domain.title AS domain_name
     FROM 
-        tag q
-    LEFT JOIN 
-        question_metadata qm ON q.id = qm.question_id
-    LEFT JOIN 
-        tag topic ON q.question_topic_id = topic.id
-    LEFT JOIN 
-        tag category ON topic.parent_id = category.id
-    LEFT JOIN 
-        tag domain ON category.parent_id = domain.id
+      tag t
+    INNER JOIN 
+      tag_tag_rel ttr on (t.id = ttr.tag_id)
+    INNER JOIN 
+      tag topic ON topic.id = $2
+    INNER JOIN 
+      tag_tag_rel topic_ttr on (topic.id = topic_ttr.tag_id)
+    INNER JOIN 
+        tag category ON topic_ttr.parent_id = category.id
+    INNER JOIN 
+      tag_tag_rel category_ttr on (category.id = category_ttr.tag_id)
+    INNER JOIN 
+        tag domain ON category_ttr.parent_id = domain.id
     WHERE 
-        q.id = $1 AND q.type = 'question';
+        t.id = $1 AND t.type = 'question';
   `;
 
-    const result = await pool.query(query, [value]);
+    const result = await pool.query(query, [qId, topicId]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
@@ -502,15 +664,17 @@ class TagDal {
   static async getLastLevelByTopicId(topicId) {
     const query = ` 
       SELECT 
-        id AS id,
-        title AS title
+        t.id AS id,
+        t.title AS title 
       FROM 
-        tag
+        tag t 
+      INNER JOIN tag_tag_rel ttr 
+      on (t.id = ttr.tag_id)
       WHERE 
-        type = 'level' AND
-        parent_id = $1
+        t.type = 'level' AND
+        ttr.parent_id = $1
       ORDER BY 
-        title DESC
+        t.title DESC
       LIMIT 1;
     `;
 
@@ -521,13 +685,15 @@ class TagDal {
 
   static async getLessonByLevelId(levelId) {
     const query = ` 
-    SELECT * FROM tag
+    SELECT * FROM tag t 
+    inner join tag_tag_rel ttr 
+    on (t.id = ttr.tag_id)
     WHERE 
-      type = 'lesson' AND
-      parent_id = $1 AND
-      lesson_version = 'new'
+      t.type = 'lesson' AND
+      ttr.parent_id = $1 AND
+      t.version = 'new'
     ORDER BY 
-        title DESC`;
+        t.title DESC`;
     const result = await pool.query(query, [levelId]);
     if (result.rows.length === 0) return [];
     return result.rows;
@@ -538,21 +704,26 @@ class TagDal {
     WITH RECURSIVE hierarchy AS (
       SELECT 
         t.id, 
-        t.parent_id
+        ttr.parent_id
       FROM 
-        tag t
+        tag t 
+        inner join tag_tag_rel ttr on (t.id = ttr.tag_id)
       WHERE 
         t.id = $1
       UNION ALL
+
       SELECT 
         t.id, 
-        t.parent_id
+        ttr.parent_id
       FROM 
         tag t
+      inner join tag_tag_rel ttr on (t.id = ttr.tag_id)
+
       INNER JOIN 
         hierarchy h 
       ON 
         t.id = h.parent_id
+      
     )
     UPDATE tag t
     SET total_no_of_questions = total_no_of_questions + 1
@@ -568,7 +739,7 @@ class TagDal {
   static async updateLessonXP(tagId) {
     const query = `
     UPDATE tag
-    SET lesson_xp = lesson_xp + 20
+    SET linked_xp = linked_xp + 20
     WHERE id = $1 AND type = 'lesson';
     `;
     const result = await pool.query(query, [tagId]);
@@ -580,17 +751,23 @@ class TagDal {
     WITH RECURSIVE hierarchy AS (
       SELECT 
         t.id, 
-        t.parent_id
+        ttr.parent_id
       FROM 
         tag t
+      INNER JOIN tag_tag_rel ttr 
+        ON (t.id = ttr.tag_id)
       WHERE 
         t.id = $1
+
       UNION ALL
+
       SELECT 
         t.id, 
-        t.parent_id
+        ttr.parent_id
       FROM 
         tag t
+      INNER JOIN tag_tag_rel ttr 
+        ON (t.id = ttr.tag_id)
       INNER JOIN 
         hierarchy h 
       ON 
@@ -610,7 +787,7 @@ class TagDal {
   static async decreaseLessonXP(tagId) {
     const query = `
     UPDATE tag
-    SET lesson_xp = lesson_xp - 20
+    SET linked_xp = linked_xp - 20
     WHERE id = $1 AND type = 'lesson';
     `;
     const result = await pool.query(query, [tagId]);
@@ -644,246 +821,554 @@ class TagDal {
     return result.rows[0];
   }
 
-  static async countQuestionStatisticsQueryWithCategory(params) {
-    const { name, categoryId } = params;
-    const sqlInClause = `(${categoryId.join(', ')})`;
+  static async prepareQuestionStatisticsDashboardData() {
     let query = `
-    SELECT COUNT(*) AS total_count
-    FROM tag AS q
-    JOIN tag AS l ON q.parent_id = l.id
-    JOIN tag AS lv ON l.parent_id = lv.id
-    JOIN tag AS t ON lv.parent_id = t.id
-    JOIN tag AS c ON t.parent_id = c.id
-    WHERE q.type = 'question'
-      AND (c.id IN ${sqlInClause})
-    `;
-    if (name) query += ` AND q.title  LIKE '%${name}%';`;
-    else query += `;`;
-    const result = await pool.query(query);
-    if (result.rows.length === 0) return null;
-    return result.rows[0].total_count * 1;
-  }
-
-  static async countQuestionStatisticsQueryWithoutCategory(params) {
-    const { name } = params;
-    let query = `
-    SELECT COUNT(*) AS total_count
-    FROM tag
-    WHERE type = 'question'
-    `;
-    if (name) query += ` AND title  LIKE '%${name}%'`;
-    const result = await pool.query(query);
-    if (result.rows.length === 0) return null;
-    return result.rows[0].total_count * 1;
-  }
-
-  static async generateQuestionStatisticsQueryWithCategory(params) {
-    const { page, limit, name, categoryId, sortBy, sortByTime } = params;
-    const offset = (page - 1) * limit;
-    const sqlInClause = `(${categoryId.join(', ')})`;
-
-    let orderByClause;
-    switch (sortBy) {
-      case 'maximum_correct_answers':
-        orderByClause = 'qrs.correct_attempts DESC';
-        break;
-      case 'maximum_incorrect_answers':
-        orderByClause = 'qrs.incorrect_attempts DESC';
-        break;
-      case 'minimum_correct_answers':
-        orderByClause = 'qrs.correct_attempts ASC';
-        break;
-      case 'minimum_incorrect_answers':
-        orderByClause = 'qrs.incorrect_attempts ASC';
-        break;
-      default:
-        orderByClause = 'qrs.correct_attempts DESC';
-    }
-
-    let timeOrderByClause;
-    if (sortByTime === 'maximum') timeOrderByClause = 'qrs.time_spent DESC';
-    else timeOrderByClause = 'qrs.time_spent ASC';
-
-    let query = `
-      WITH RECURSIVE CategoryHierarchy AS (
       SELECT 
         t.id,
         t.title,
-        t.parent_id,
-        t.type,
-        CAST(t.id AS VARCHAR) AS path,
-        t.title AS category_title
-      FROM tag t
-      WHERE t.type = 'category' AND (t.id IN ${sqlInClause})
-
-      UNION ALL
-
-      SELECT 
-        t.id,
-        t.title,
-        t.parent_id,
-        t.type,
-        CONCAT(ch.path, '>', t.id) AS path,
-        ch.category_title
-      FROM tag t
-      INNER JOIN CategoryHierarchy ch ON t.parent_id = ch.id
-      )
-
-      SELECT 
-        t.id,
-        t.title,
-        t.parent_id,
-        ch.category_title,
-        qrs.total_attempts,
-        qrs.correct_attempts,
-        qrs.incorrect_attempts,
+        SPLIT_PART(ttr.tag_search_index, '-', 2) AS category_title,
+        
+        COALESCE((t.correct_attempts * 100 / NULLIF(t.total_attempts, 0)), 0) AS correct_attempts_percentage,
+        COALESCE((t.incorrect_attempts * 100 / NULLIF(t.total_attempts, 0)), 0) AS incorrect_attempts_percentage,
+        t.report_count,
+        COALESCE((t.time_spent / NULLIF(t.total_attempts, 0))::integer, 0) AS avg_time_spent,
+        COALESCE((t.hint_count * 100 / NULLIF(t.total_attempts, 0)), 0) AS hint_percentage,
+        
         qo1.option AS option_1_title,
-        COALESCE(qo1.option_selected_count, 0) AS option_1_count,
+        COALESCE((qo1.option_selected_count * 100 / NULLIF(t.total_attempts, 0)), 0) AS option_1_percentage,
         qo2.option AS option_2_title,
-        COALESCE(qo2.option_selected_count, 0) AS option_2_count,
+        COALESCE((qo2.option_selected_count * 100 / NULLIF(t.total_attempts, 0)), 0) AS option_2_percentage,
         qo3.option AS option_3_title,
-        COALESCE(qo3.option_selected_count, 0) AS option_3_count,
+        COALESCE((qo3.option_selected_count * 100 / NULLIF(t.total_attempts, 0)), 0) AS option_3_percentage,
         qo4.option AS option_4_title,
-        COALESCE(qo4.option_selected_count, 0) AS option_4_count,
-        COALESCE(uqb.report_count, 0) AS report_count,
-        COALESCE(qrs.hint_count, 0) AS hint_count,
-        COALESCE(qrs.time_spent, 0) AS total_time_spent
-      FROM question_response_summary qrs
-      INNER JOIN tag t ON qrs.question_id = t.id
-      LEFT JOIN question_option qo1 ON qrs.question_id = qo1.question_id AND qo1.id = (
-      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 0
-      )
-      LEFT JOIN question_option qo2 ON qrs.question_id = qo2.question_id AND qo2.id = (
-      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 1)
-      LEFT JOIN question_option qo3 ON qrs.question_id = qo3.question_id AND qo3.id = (
-      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 2)
-      LEFT JOIN question_option qo4 ON qrs.question_id = qo4.question_id AND qo4.id = (
-      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 3)
-      LEFT JOIN (
-      SELECT
-        question_id,
-        SUM(report_count) AS report_count
-      FROM user_questions_backlog
-      GROUP BY question_id
-      ) uqb ON qrs.question_id = uqb.question_id
-      LEFT JOIN (
-      SELECT
-        question_id,
-        SUM(total_time_spent) AS total_time_spent,
-        COUNT(*) AS total_entries
-      FROM user_question_timeline
-      GROUP BY question_id
-      ) uqt ON qrs.question_id = uqt.question_id
-      LEFT JOIN CategoryHierarchy ch ON t.id = ch.id
-      WHERE ch.path IS NOT NULL
+        COALESCE((qo4.option_selected_count * 100 / NULLIF(t.total_attempts, 0)), 0) AS option_4_percentage
+
+        FROM tag t
+        
+        INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id
+        
+        LEFT JOIN question_option qo1 ON t.id = qo1.question_id AND qo1.id = (
+          SELECT qo.id FROM question_option qo WHERE qo.question_id = t.id ORDER BY qo.id LIMIT 1 OFFSET 0)
+        LEFT JOIN question_option qo2 ON t.id = qo2.question_id AND qo2.id = (
+          SELECT qo.id FROM question_option qo WHERE qo.question_id = t.id ORDER BY qo.id LIMIT 1 OFFSET 1)
+        LEFT JOIN question_option qo3 ON t.id = qo3.question_id AND qo3.id = (
+          SELECT qo.id FROM question_option qo WHERE qo.question_id = t.id ORDER BY qo.id LIMIT 1 OFFSET 2)
+        LEFT JOIN question_option qo4 ON t.id = qo4.question_id AND qo4.id = (
+          SELECT qo.id FROM question_option qo WHERE qo.question_id = t.id ORDER BY qo.id LIMIT 1 OFFSET 3)
+
+        WHERE t.type = 'question'
       `;
-    if (name) query += ` AND t.title LIKE '%${name}%'`;
-    if (timeOrderByClause)
-      query += `ORDER BY ${orderByClause}, ${timeOrderByClause} LIMIT ${limit} OFFSET ${offset};`;
-    else query += `ORDER BY ${orderByClause} LIMIT ${limit} OFFSET ${offset};`;
-    const result = await pool.query(query);
-    return result.rows;
-  }
-
-  static async generateQuestionStatisticsQueryWithoutCategory(params) {
-    const { page, limit, name, sortBy, sortByTime } = params;
-    const offset = (page - 1) * limit;
-    let orderByClause;
-    switch (sortBy) {
-      case 'maximum_correct_answers':
-        orderByClause = 'qrs.correct_attempts DESC';
-        break;
-      case 'maximum_incorrect_answers':
-        orderByClause = 'qrs.incorrect_attempts DESC';
-        break;
-      case 'minimum_correct_answers':
-        orderByClause = 'qrs.correct_attempts ASC';
-        break;
-      case 'minimum_incorrect_answers':
-        orderByClause = 'qrs.incorrect_attempts ASC';
-        break;
-      default:
-        orderByClause = 'qrs.correct_attempts DESC';
-    }
-
-    let timeOrderByClause;
-    if (sortByTime === 'maximum') timeOrderByClause = 'qrs.time_spent DESC';
-    else timeOrderByClause = 'qrs.time_spent ASC';
-
-    let query = `
-      WITH RECURSIVE CategoryHierarchy AS (
-      SELECT 
-        t.id,
-        t.title,
-        t.parent_id,
-        t.type,
-        CAST(t.id AS VARCHAR) AS path,
-        t.title AS category_title
-      FROM tag t
-      WHERE t.type = 'category'
-
-      UNION ALL
-
-      SELECT 
-        t.id,
-        t.title,
-        t.parent_id,
-        t.type,
-        CONCAT(ch.path, '>', t.id) AS path,
-        ch.category_title
-      FROM tag t
-      INNER JOIN CategoryHierarchy ch ON t.parent_id = ch.id
-      )
-
-      SELECT 
-        t.id,
-        t.title,
-        t.parent_id,
-        ch.category_title,
-        qrs.total_attempts,
-        qrs.correct_attempts,
-        qrs.incorrect_attempts,
-        qo1.option AS option_1_title,
-        COALESCE(qo1.option_selected_count, 0) AS option_1_count,
-        qo2.option AS option_2_title,
-        COALESCE(qo2.option_selected_count, 0) AS option_2_count,
-        qo3.option AS option_3_title,
-        COALESCE(qo3.option_selected_count, 0) AS option_3_count,
-        qo4.option AS option_4_title,
-        COALESCE(qo4.option_selected_count, 0) AS option_4_count,
-        COALESCE(qrs.report_count, 0) AS report_count,
-        COALESCE(qrs.hint_count, 0) AS hint_count,
-        COALESCE(qrs.time_spent, 0) AS total_time_spent
-      FROM tag t
-      INNER JOIN question_response_summary qrs ON t.id = qrs.question_id
-      LEFT JOIN question_option qo1 ON qrs.question_id = qo1.question_id AND qo1.id = (
-      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 0)
-      LEFT JOIN question_option qo2 ON qrs.question_id = qo2.question_id AND qo2.id = (
-      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 1)
-      LEFT JOIN question_option qo3 ON qrs.question_id = qo3.question_id AND qo3.id = (
-       SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 2)
-      LEFT JOIN question_option qo4 ON qrs.question_id = qo4.question_id AND qo4.id = (
-      SELECT qo.id FROM question_option qo WHERE qo.question_id = qrs.question_id ORDER BY qo.id LIMIT 1 OFFSET 3)
-      LEFT JOIN CategoryHierarchy ch ON t.id = ch.id
-      WHERE t.type = 'question'
-      `;
-    if (name) query += ` AND t.title LIKE '%${name}%'`;
-    if (timeOrderByClause)
-      query += `ORDER BY ${orderByClause}, ${timeOrderByClause} LIMIT ${limit} OFFSET ${offset};`;
-    else query += `ORDER BY ${orderByClause} LIMIT ${limit} OFFSET ${offset};`;
 
     const result = await pool.query(query);
     return result.rows;
   }
 
-  static async getCategoriesForDropdown(params) {
-    const { page, limit } = params;
-    const offset = (page - 1) * limit;
-    // const query = `SELECT id, title FROM "tag" WHERE "type" = 'category' LIMIT ${limit} OFFSET ${offset}`;
+  static async getCategoriesForDropdown() {
     const query = `SELECT id, title FROM "tag" WHERE "type" = 'category'`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return [];
     return result.rows;
+  }
+
+  static async getDomains() {
+    const query = `
+      SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, 
+      t.abbreviation, t.icon, 0 AS progress  
+      FROM "tag" t 
+      inner join "tag_tag_rel" ttr 
+      on (t.id = ttr.tag_id) 
+      WHERE t.type = 'domain'
+      AND t.status = 'active' 
+      ORDER BY 
+      t.id ASC;
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  static async getDomainByIdForMapscreen(domainId) {
+    const query = `
+      SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, 
+      t.abbreviation, t.icon, 0 AS progress 
+      FROM "tag" t inner join "tag_tag_rel" ttr 
+      on (t.id = ttr.tag_id) 
+      WHERE t.type = 'domain'
+      AND t.status = 'active'
+      AND t.id = ${domainId} 
+      ORDER BY 
+      t.id ASC;
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  static async getTagByParentId(id) {
+    const query = `
+      SELECT id, title, type, parent_id, total_no_of_questions, abbreviation, icon, 0 AS progress
+      FROM "tag"
+      WHERE parent_id = ${id}
+      AND status = 'active'
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  static async fetchByNameAndType(params) {
+    const { client, title, type } = params;
+    const query = `SELECT id, title FROM "tag" WHERE title = '${title}' AND type = '${type}'`;
+    const response = await client.query(query);
+    return response.rows[0];
+  }
+
+  static async fetchByTypeAndPath(params) {
+    const { client, tag_search_index, type } = params;
+    const query = `SELECT tag.id, total_no_of_questions, tag.direct_children FROM "tag_tag_rel"  inner join "tag" on (tag_tag_rel.tag_id = tag.id) WHERE tag_tag_rel.tag_search_index = '${tag_search_index}' AND tag_tag_rel.type = '${type}'`;
+    const response = await client.query(query);
+    return response.rows[0];
+  }
+
+  static async fetchByQuestionCode(params) {
+    const { client, code } = params;
+    const query = `SELECT id, title FROM "tag" WHERE question_code = '${code}'`;
+    const response = await client.query(query);
+    return response.rows[0];
+  }
+
+  static async insertDomain(params) {
+    const {
+      title,
+      // tag_search_index,
+      type,
+      questionCount,
+      icon,
+      status,
+      createdAt,
+      updatedAt,
+      linkedXp,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, icon, type, total_no_of_questions, status, created_at, updated_at, linked_xp) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+      [
+        title,
+        icon,
+        type,
+        questionCount,
+        status,
+        createdAt,
+        updatedAt,
+        linkedXp,
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async insertTagTagRel(params) {
+    const { tagId, parentId, tagSearchIndex, tagSearchIndexId, type } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
+         VALUES ($1, $2, $3, $4) RETURNING id`,
+      [tagId, parentId, tagSearchIndex, type],
+    );
+    return res.rows[0].id;
+  }
+
+  static async insertLevel(params) {
+    const {
+      title,
+      // tag_search_index,
+      type,
+      // parentId,
+      questionCount,
+      status,
+      createdAt,
+      updatedAt,
+      linkedXp,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, type, total_no_of_questions, status, created_at, updated_at, linked_xp) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      [
+        title,
+        //tag_search_index,
+        type,
+        //parentId,
+        questionCount,
+        status,
+        createdAt,
+        updatedAt,
+        linkedXp,
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async insertCategoryOrTopic(params) {
+    const {
+      title,
+      // tag_search_index,
+      type,
+      icon,
+      // parentId,
+      questionCount,
+      status,
+      createdAt,
+      updatedAt,
+      linkedXp,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, icon, type, total_no_of_questions, status, created_at, updated_at, linked_xp) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
+      [
+        title,
+        // tag_search_index,
+        icon,
+        type,
+        // parentId,
+        questionCount,
+        status,
+        createdAt,
+        updatedAt,
+        linkedXp,
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async insertLesson(params) {
+    const {
+      title,
+      // tag_search_index,
+      type,
+      // parentId,
+      questionCount,
+      version,
+      status,
+      createdAt,
+      updatedAt,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, type, total_no_of_questions,version, status, created_at, updated_at) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      [title, type, questionCount, version, status, createdAt, updatedAt],
+    );
+    return res.rows[0].id;
+  }
+
+  static async insertQuestion(params) {
+    const {
+      title,
+      // tag_search_index,
+      type,
+      // parentId,
+      questionCount,
+      status,
+      format,
+      version,
+      // questionTopicId,
+      code,
+      createdAt,
+      updatedAt,
+      linked_xp,
+      hint,
+      rationale,
+    } = params;
+    const res = await params.client.query(
+      `INSERT INTO "tag" (title, type, total_no_of_questions, status, format, version, code, created_at, updated_at, linked_xp, hint, rationale) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+      [
+        title,
+        type,
+        questionCount,
+        status,
+        format,
+        version,
+        code,
+        createdAt,
+        updatedAt,
+        linked_xp,
+        hint,
+        rationale,
+      ],
+    );
+    return res.rows[0].id;
+  }
+
+  static async updateTagQuestionCount(params) {
+    const { client, tagId, questionCount } = params;
+    const query = 'UPDATE tag SET total_no_of_questions = $1 WHERE id = $2';
+    const values = [questionCount, tagId];
+    await client.query(query, values);
+  }
+
+  static async updateXP(client, tagId, totalXP) {
+    const query = 'UPDATE tag SET linked_xp = linked_xp + $1 WHERE id = $2';
+    const values = [totalXP, tagId];
+    await client.query(query, values);
+  }
+
+  static async updateDirectChildren(client, tagId, directChildCount) {
+    const query =
+      'UPDATE tag SET direct_children = direct_children + $1 WHERE id = $2';
+    const values = [directChildCount, tagId];
+    await client.query(query, values);
+  }
+
+  static async fetchRelByPathAndType(params) {
+    const { path, type } = params;
+    const query = `SELECT * FROM "tag_tag_rel" WHERE tag_search_index = '${path}' AND type = '${type}'`;
+    const response = await pool.query(query);
+    return response.rows[0];
+  }
+
+  static async createDomain(params) {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      const tagKeys = Object.keys(params).map((key) => `"${key}"`);
+      const tagValues = Object.values(params);
+      const tagPlaceholders = tagKeys.map((_, index) => `$${index + 1}`);
+
+      const tagQuery =
+        'INSERT INTO "tag" (' +
+        tagKeys.join(', ') +
+        ') VALUES (' +
+        tagPlaceholders.join(', ') +
+        ') RETURNING *;';
+
+      const tagResponse = await client.query(tagQuery, tagValues);
+      const tag = tagResponse.rows[0];
+
+      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
+         VALUES ($1, $2, $3, $4) RETURNING id`;
+
+      const tagTagRelValues = [tag.id, null, params.title, CONSTANTS.DOMAIN];
+      await client.query(tagTagRelQuery, tagTagRelValues);
+      await client.query('COMMIT');
+      return tag;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw new CustomError(ERROR_CODES.COULD_NOT_SAVE_DATA_IN_DB);
+    } finally {
+      client.release();
+    }
+  }
+
+  static async createCategory(params) {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      const tagKeys = Object.keys(params.category).map((key) => `"${key}"`);
+      const tagValues = Object.values(params.category);
+      const tagPlaceholders = tagKeys.map((_, index) => `$${index + 1}`);
+
+      const tagQuery =
+        'INSERT INTO "tag" (' +
+        tagKeys.join(', ') +
+        ') VALUES (' +
+        tagPlaceholders.join(', ') +
+        ') RETURNING *;';
+
+      const tagResponse = await client.query(tagQuery, tagValues);
+      const tag = tagResponse.rows[0];
+
+      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
+      VALUES ($1, $2, $3, $4) RETURNING id`;
+
+      const tagSearchIndex = `${params.domain.title}-${params.category.title}`;
+
+      const tagTagRelValues = [
+        tag.id,
+        params.domain.id,
+        tagSearchIndex,
+        CONSTANTS.CATEGORY,
+      ];
+
+      await client.query(tagTagRelQuery, tagTagRelValues);
+      await client.query('COMMIT');
+      return tag;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw new CustomError(ERROR_CODES.COULD_NOT_SAVE_DATA_IN_DB);
+    } finally {
+      client.release();
+    }
+  }
+
+  static async createTopic(params) {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      const tagKeys = Object.keys(params.topic).map((key) => `"${key}"`);
+      const tagValues = Object.values(params.topic);
+      const tagPlaceholders = tagKeys.map((_, index) => `$${index + 1}`);
+
+      const tagQuery =
+        'INSERT INTO "tag" (' +
+        tagKeys.join(', ') +
+        ') VALUES (' +
+        tagPlaceholders.join(', ') +
+        ') RETURNING *;';
+
+      const tagResponse = await client.query(tagQuery, tagValues);
+      const tag = tagResponse.rows[0];
+
+      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
+      VALUES ($1, $2, $3, $4) RETURNING id`;
+
+      const tagSearchIndex = `${params.domain.title}-${params.category.title}-${params.topic.title}`;
+
+      const tagTagRelValues = [
+        tag.id,
+        params.category.tag_id,
+        tagSearchIndex,
+        CONSTANTS.TOPIC,
+      ];
+
+      await client.query(tagTagRelQuery, tagTagRelValues);
+      await client.query('COMMIT');
+      return tag;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw new CustomError(ERROR_CODES.COULD_NOT_SAVE_DATA_IN_DB);
+    } finally {
+      client.release();
+    }
+  }
+
+  static async updateStats(
+    questionId,
+    questionType,
+    wrongCount,
+    rightCount,
+    totalAttempts,
+    reportCount,
+    totalTimeSpent,
+    hintCount,
+  ) {
+    const query = `UPDATE tag SET
+      incorrect_attempts = incorrect_attempts + $3, 
+      correct_attempts = correct_attempts + $4, 
+      total_attempts = total_attempts + $5, 
+      report_count = report_count + $6, 
+      time_spent = time_spent + $7, 
+      hint_count = hint_count + $8 
+      WHERE id = $1 
+      AND format = $2
+    `;
+    const result = await pool.query(query, [
+      questionId,
+      questionType,
+      wrongCount,
+      rightCount,
+      totalAttempts,
+      reportCount,
+      totalTimeSpent,
+      hintCount,
+    ]);
+    return result.rows[0];
+  }
+
+  static async getParentId(params) {
+    const query = `SELECT id, parent_id FROM "tag_tag_rel" WHERE tag_id = $1`;
+    const result = await pool.query(query, [params.id]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getDirectDescendents(parentId, userId) {
+    const query = `
+      SELECT t.id, t.title, t.type, ttr.parent_id, 
+      t.total_no_of_questions, t.abbreviation, t.icon, 
+      COALESCE(ut.user_answer_count, 0) as user_answer_count, 
+      COALESCE(ut.status, 'start') as status,
+      t.direct_children, 0 as progress from tag t 
+      inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
+      left join user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
+      where ttr.parent_id = $1 order by t.title
+    `;
+    const result = await pool.query(query, [parentId, userId]);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
+
+  static async getParentDataInHierarchy(directParentId) {
+    const query = `
+    WITH RECURSIVE ancestors AS (
+      SELECT 
+          t.*, ttr.parent_id 
+      FROM 
+          tag t 
+      INNER JOIN 
+          tag_tag_rel ttr ON t.id = ttr.tag_id 
+      WHERE 
+          t.id = $1 
+  
+      UNION ALL 
+  
+      SELECT 
+          t.*,  ttr.parent_id 
+      FROM 
+          tag t 
+      INNER JOIN 
+          tag_tag_rel ttr ON t.id = ttr.tag_id 
+      INNER JOIN 
+          ancestors a ON a.parent_id = t.id 
+      )
+      SELECT * FROM ancestors;
+    `;
+    const result = await pool.query(query, [directParentId]);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
+
+  static async verifyTagExistance(tags) {
+    try {
+      // Build the SQL query dynamically using a loop
+      let values = [];
+      let queryParts = [];
+      let index = 1;
+
+      for (const tag of tags) {
+        // Correct format for the VALUES clause
+        queryParts.push(`($${index}::int, $${index + 1})`);
+        values.push(tag.id, tag.type);
+        index += 2;
+      }
+      if (queryParts.length > 0) {
+        // Complete the SQL query
+        const query = `
+          WITH provided_tags (id, type) AS (
+              VALUES ${queryParts.join(', ')}
+          )
+          SELECT 
+              CASE 
+                  WHEN COUNT(t.id) = (SELECT COUNT(*) FROM provided_tags) THEN true
+                  ELSE false
+              END AS all_tags_exist
+          FROM provided_tags p
+          LEFT JOIN tag t ON p.id = t.id AND p.type = t.type;
+      `;
+
+        // Execute the query and return the result
+        const result = await pool.query(query, values);
+        return result.rows[0].all_tags_exist;
+      }
+      return true;
+    } catch (error) {
+      console.log('error in verify tag existance ');
+      console.log(error);
+    }
+  }
+
+  static async getTagSearchIndex(params) {
+    const query = `SELECT tag_search_index FROM "tag_tag_rel" WHERE tag_id = ${params}`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].tag_search_index;
   }
 }
 
