@@ -222,7 +222,7 @@ module.exports = {
 
      CREATE TABLE IF NOT EXISTS "icons" (
       "id" SERIAL PRIMARY KEY,
-      "tag_search_index" VARCHAR(255),
+      "tag_search_index" TEXT,
       "url" TEXT,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
@@ -232,7 +232,7 @@ module.exports = {
       "id" SERIAL PRIMARY KEY,
       "tag_id" INTEGER NOT NULL REFERENCES "tag"(id),
       "parent_id" INTEGER REFERENCES "tag"(id),
-      "tag_search_index" VARCHAR(255),
+      "tag_search_index" TEXT,
       "type" VARCHAR(255),
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
