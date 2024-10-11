@@ -43,9 +43,6 @@ pipelines:
                 export AWS_REGION=$AWS_REGION
                 export AWS_S3_BUCKET_NAME=$AWS_S3_BUCKET_NAME
                 export REGISTRATION_CODE=$REGISTRATION_CODE
-                export ADMIN_NAME=$ADMIN_NAME
-                export ADMIN_PASSWORD=$ADMIN_PASSWORD
-                export ADMIN_EMAIL=$ADMIN_EMAIL
                 cd /home/ubuntu && ./ollivate-dev-be.sh 
     main:
       - step:
