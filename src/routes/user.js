@@ -55,22 +55,25 @@ adminRouter.post(
   validationMiddleware(userValidations.resetPassword),
   UserController.resetPassword,
 );
-adminRouter.get('/redis', UserController.redis);
+
 adminRouter.post(
   '/admin/login',
   validationMiddleware(userValidations.login),
   UserController.adminLogin,
 );
+
 adminRouter.post(
   '/admin/logout',
   authMiddleware([CONSTANTS.ADMIN]),
   UserController.logout,
 );
+
 adminRouter.get(
   '/admin/listFilterDropDownData',
   authMiddleware([CONSTANTS.ADMIN]),
   UserController.listFilterDropDownData,
 );
+
 adminRouter.post(
   '/admin/listConsoleUsers',
   authMiddleware([CONSTANTS.ADMIN]),
@@ -83,6 +86,19 @@ adminRouter.post(
   authMiddleware([CONSTANTS.ADMIN]),
   validationMiddleware(userValidations.updateUser),
   UserController.updateUser,
+);
+
+adminRouter.get(
+  '/activeQuests',
+  authMiddleware([CONSTANTS.USER]),
+  UserController.activeQuests,
+);
+
+adminRouter.post(
+  '/assignRewards',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(userValidations.assignRewards),
+  UserController.assignRewards,
 );
 
 module.exports = adminRouter;

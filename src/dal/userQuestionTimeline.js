@@ -2,13 +2,15 @@ const pool = require('../utils/database');
 
 class UserQuestionTimelineDal {
   static async create(params) {
-    let keys = Object.keys(params);
-    keys = keys.map((key) => `"${key}"`);
+    const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
-    const query = `INSERT INTO "user_question_timeline" (${keys.join(', ')})
-        VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
-        RETURNING *;
-      `;
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "user_question_timeline" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
     const response = await pool.query(query, values);
     return response.rows[0];
   }
@@ -86,6 +88,21 @@ class UserQuestionTimelineDal {
     `;
     const result = await pool.query(query);
     return result.rows;
+  }
+
+  static async getUserSpentTime(params) {
+    const { userId, startLimit } = params;
+    startLimit.setUTCHours(0, 0, 0, 0);
+    const formattedDate = startLimit
+      .toISOString()
+      .slice(0, 19)
+      .replace('T', ' ');
+
+    const query = `SELECT SUM(total_time_spent) AS time FROM user_question_timeline WHERE user_id = ${userId} AND created_at >= '${formattedDate}';`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    if (result.rows[0].time === 0) return null;
+    return result.rows[0].time;
   }
 }
 

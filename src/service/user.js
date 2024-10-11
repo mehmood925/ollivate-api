@@ -4,8 +4,15 @@ const jwt = require('jsonwebtoken');
 const passCom = require('joi-password-complexity');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
-const { emailService } = require('../utils/email');
-const { UserDal, UserTokensDal } = require('../dal/index');
+const { EmailService } = require('../utils/email');
+const {
+  UserDal,
+  UserTokensDal,
+  UserQuestDal,
+  RewardDal,
+  TransactionDal,
+  StageValueDal,
+} = require('../dal/index');
 const RedisCache = require('../utils/cache');
 const CONST_VARS = require('../constant/constant');
 const EmailTemplate = require('../utils/emailTemplate');
@@ -13,7 +20,8 @@ const { generateRandomCode } = require('../utils/randomNumberGeneration');
 const { generateTokens } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
 const { UserTagDal } = require('../dal/userTag');
-
+const { logger } = require('../utils/logger');
+const moment = require('moment-timezone');
 const complexityOptions = {
   min: 8,
   max: 26,
@@ -68,6 +76,7 @@ class UserService {
       updated_by: null,
       last_lesson_completed_at: null,
       is_streak_notification_sent: false,
+      timezone: params.timezone,
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
@@ -175,13 +184,13 @@ class UserService {
     if (!profile.email_verified) {
       throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     }
-    if (!profile.is_active) {
-      throw new CustomError(ERROR_CODES.ACCOUNT_DEACTIVATED);
-    }
-    const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
-    if (isBlocked) {
-      throw new CustomError(ERROR_CODES.BLOCK_USER);
-    }
+    // if (!profile.is_active) {
+    //   throw new CustomError(ERROR_CODES.ACCOUNT_DEACTIVATED);
+    // }
+    // const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
+    // if (isBlocked) {
+    //   throw new CustomError(ERROR_CODES.BLOCK_USER);
+    // }
   }
 
   static async verifyEmail(params) {
@@ -334,10 +343,10 @@ class UserService {
   static async forgetPassword(params) {
     const profile = await UserDal.getByIndex('email', params.email);
     if (!profile) {
-      return true;
+      throw new CustomError(ERROR_CODES.EMAIL_NOT_FOUND);
     }
     if (!profile.email_verified) {
-      return true;
+      throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     }
     const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
     if (isBlocked) {
@@ -377,11 +386,8 @@ class UserService {
         value: codeExpiryTime,
       },
     ]);
-    RedisCache.set(
-      CONSTANTS.FORGET_PASSWORD_CODE_TRIES,
-      profile.id,
-      (counter += 1),
-    );
+    counter = counter + 1;
+    RedisCache.set(CONSTANTS.FORGET_PASSWORD_CODE_TRIES, profile.id, counter);
     UserService.sendForgetPasswordCode({
       email: params.email,
       verificationCode: code,
@@ -530,7 +536,7 @@ class UserService {
   }
 
   static sendEmailVerificationCode(params) {
-    emailService.sendEmail({
+    EmailService.sendEmail({
       email: params.email,
       subject: CONST_VARS.CONSTANTS.EMAIL_VERIFICATION_SUBJECT,
       html: EmailTemplate.verificationEmailTemplate(params.verificationCode),
@@ -538,16 +544,11 @@ class UserService {
   }
 
   static sendForgetPasswordCode(params) {
-    emailService.sendEmail({
+    EmailService.sendEmail({
       email: params.email,
       subject: CONST_VARS.CONSTANTS.FORGET_PASSWORD_SUBJECT,
       html: EmailTemplate.forgetPasswordEmailTemplate(params.verificationCode),
     });
-  }
-
-  static async redis() {
-    const response = await RedisCache.ping();
-    return response;
   }
 
   static async listFilterDropDownData() {
@@ -575,6 +576,7 @@ class UserService {
     if (!user) {
       throw new CustomError(ERROR_CODES.USER_NOT_FOUND);
     }
+
     const userUpdates = [];
     UserService.handleUserUpdation(params, userUpdates);
     if (userUpdates.length > 0) {
@@ -618,6 +620,140 @@ class UserService {
         value: params.lastName,
       });
     }
+  }
+
+  static async activeQuests(params) {
+    const activeQuests = await UserQuestDal.getActiveQuestsByUserId({
+      userId: params.user.id,
+    });
+    if (!activeQuests) {
+      return [];
+    }
+    let response = [];
+    const currentTime = new Date(Date.now()).getTime();
+    await Promise.all(
+      activeQuests.map(async (quest) => {
+        if (quest.expires_on > currentTime) {
+          quest.assigned_on = this.convertTimeToLocal({
+            time: quest.assigned_on,
+            timezone: params.user.timezone,
+          });
+          quest.expires_on = this.convertTimeToLocal({
+            time: quest.expires_on,
+            timezone: params.user.timezone,
+          });
+          response.push(quest);
+        } else if (quest.next_expired_on) {
+          if (
+            quest.next_expired_on > currentTime &&
+            quest.next_expired_on !== quest.expires_on
+          ) {
+            let updatedQuest = {
+              id: quest.id,
+              user_id: quest.user_id,
+              quest_id: quest.next_quest_id,
+              stage_id: quest.next_stage_id,
+              assigned_on: quest.next_assigned_on,
+              expires_on: quest.next_expired_on,
+              progress: 0,
+              is_complete: false,
+              reward_claimed: false,
+              next_quest_id: quest.next_quest_id,
+              next_stage_id: quest.next_stage_id,
+              next_assigned_on: quest.next_assigned_on,
+              next_expired_on: quest.next_expired_on,
+            };
+            await TransactionDal.resetUserQuest({
+              quest: {
+                user_id: quest.user_id,
+                quest_id: quest.quest_id,
+                stage_id: quest.stage_id,
+                assigned_on: quest.assigned_on,
+                expired_on: quest.expires_on,
+                progress: quest.progress,
+                completed: quest.is_complete,
+              },
+              updatedQuest,
+            });
+            updatedQuest.assigned_on = this.convertTimeToLocal({
+              time: updatedQuest.assigned_on,
+              timezone: params.user.timezone,
+            });
+            updatedQuest.expires_on = this.convertTimeToLocal({
+              time: updatedQuest.expires_on,
+              timezone: params.user.timezone,
+            });
+            response.push({
+              id: updatedQuest.id,
+              user_id: updatedQuest.user_id,
+              quest_id: updatedQuest.quest_id,
+              stage_id: updatedQuest.stage_id,
+              reward_claimed: updatedQuest.reward_claimed,
+              assigned_on: updatedQuest.assigned_on,
+              expires_on: updatedQuest.expires_on,
+              progress: updatedQuest.progress,
+              is_complete: updatedQuest.is_complete,
+              next_quest_id: updatedQuest.next_quest_id,
+              next_stage_id: updatedQuest.next_stage_id,
+              next_assigned_on: updatedQuest.next_assigned_on,
+              next_expired_on: updatedQuest.next_expired_on,
+              title: quest.title,
+              label: quest.label,
+              icon: quest.icon,
+              quest_type: quest.quest_type,
+              stage_title: quest.stage_title,
+              stage_criteria: quest.stage_criteria,
+              reward_value: quest.reward_value,
+              reward_title: quest.reward_title,
+            });
+          } else return;
+        } else return;
+      }),
+    );
+    await Promise.all(
+      response.map(async (userQuest) => {
+        let stageValues = await StageValueDal.getAllByIndex(
+          'stage_id',
+          userQuest.stage_id,
+        );
+        userQuest.total = stageValues.reduce(
+          (product, obj) => product * obj.value,
+          1,
+        );
+        return userQuest;
+      }),
+    );
+    return response;
+  }
+
+  static convertTimeToLocal(params) {
+    return moment
+      .tz(params.time * 1, 'UTC')
+      .tz(params.timezone)
+      .format('YYYY-MM-DD HH:mm:ss');
+  }
+
+  static async assignRewards(params) {
+    const reward = await RewardDal.getRewardsToAssign(params);
+    if (!reward) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    const userQuest =
+      await UserQuestDal.getActiveQuestByQuestIdAndStageId(params);
+    if (!userQuest) {
+      throw new CustomError(ERROR_CODES.NOT_ELIGIBLE);
+    }
+    if (userQuest.reward_claimed)
+      throw new CustomError(ERROR_CODES.REWARD_ALREADY_CLAIMED);
+
+    await TransactionDal.assignRewards({
+      rewardId: reward.reward_id,
+      userId: params.userId,
+      rewardValue: reward.reward_value,
+      stageId: params.stageId,
+      questId: params.questId,
+    });
+    return true;
   }
 }
 module.exports = { UserService };

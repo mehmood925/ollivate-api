@@ -2,6 +2,7 @@ require('dotenv').config();
 const { Client } = require('pg');
 const fs = require('fs');
 const path = require('path');
+const { logger } = require('../src/utils/logger');
 
 const client = new Client({
   host: process.env.DB_HOST,
@@ -22,19 +23,15 @@ const runMigrations = async () => {
       .readdirSync(migrationDir)
       .filter((file) => file.endsWith('.js'));
     migrationFiles = migrationFiles.reverse();
-    const promises = migrationFiles.map(async (file) => {
-      // eslint-disable-next-line import/no-dynamic-require
+    for (let file of migrationFiles) {
       const migration = require(path.join(migrationDir, file));
-      return client.query(migration.down);
-    });
-    
-    await Promise.all(promises);
-
+      await client.query(migration.down);
+    }
+    logger.info(`Migrations reverted successfully.`);
     await client.query('COMMIT');
-    // console.log('Migrations reversed successfully');
   } catch (err) {
+    logger.error(err.message);
     await client.query('ROLLBACK');
-    // console.error('Migration failed:', err);
   } finally {
     await client.end();
   }

@@ -1,13 +1,15 @@
+require('dotenv').config();
+
 const getAdminUsers = () => [
   {
     role: 'admin',
     email_verified: true,
     terms_and_conditions_accepted: true,
-    first_name: 'Marium',
-    last_name: 'Shahid',
-    email: 'marium.shahid@tkxel.com',
-    password: 'Passwordis000$',
-    display_name: 'Marium Shahid',
+    first_name: process.env.ADMIN_NAME.split(' ')[0],
+    last_name: process.env.ADMIN_NAME.split(' ')[1],
+    email: process.env.ADMIN_EMAIL,
+    password: process.env.ADMIN_PASSWORD,
+    display_name: process.env.ADMIN_NAME,
     is_active: true,
     created_by: null,
     updated_by: null,

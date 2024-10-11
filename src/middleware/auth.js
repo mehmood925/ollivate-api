@@ -38,10 +38,12 @@ const authMiddleware = (roles) => async (req, res, next) => {
       verifiedToken.id,
     );
     if (!userTokens.some((item) => item.token === token))
-      throw new CustomError(ERROR_CODES.AUTH_TOKEN_INVALID);
+      return res
+        .status(401)
+        .send({ code: 401, message: 'Authorization header is invalid' });
 
     const user = await UserDal.getByIndex('id', verifiedToken.id);
-    if (!user || !user.is_active || !roles.includes(user.role))
+    if (!user?.is_active || !roles.includes(user.role))
       throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
     if (!user.email_verified) throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     delete user.password;

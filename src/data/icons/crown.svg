@@ -1,0 +1,23 @@
+<svg width="56" height="46" viewBox="0 0 56 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_i_6612_37224)">
+<rect width="56" height="46" rx="23" fill="#D0D5DD"/>
+<g clip-path="url(#clip0_6612_37224)">
+<path d="M35.6828 26.5732H20.3228C19.5289 26.5732 18.8828 27.2193 18.8828 28.0132C18.8828 28.8072 19.5289 29.4532 20.3228 29.4532H35.6828C36.4767 29.4532 37.1228 28.8072 37.1228 28.0132C37.1228 27.2193 36.4767 26.5732 35.6828 26.5732Z" fill="white"/>
+<path d="M38.082 12.1739C37.0231 12.1739 36.162 13.0351 36.162 14.0939C36.162 14.8053 36.5556 15.4206 37.1325 15.7528C36.0218 18.3832 34.289 19.997 32.6694 19.851C30.8685 19.7042 29.3997 17.5749 28.5894 14.0123C29.6281 13.7493 30.4019 12.8133 30.4019 11.6939C30.4019 10.3701 29.3257 9.29395 28.0019 9.29395C26.6781 9.29395 25.6019 10.3701 25.6019 11.6939C25.6019 12.8133 26.3757 13.7493 27.4144 14.0123C26.6041 17.5749 25.1353 19.7042 23.3344 19.851C21.7216 19.997 19.9811 18.3832 18.8714 15.7528C19.4483 15.4206 19.8419 14.8053 19.8419 14.0939C19.8419 13.0351 18.9808 12.1739 17.9219 12.1739C16.8631 12.1739 16.002 13.0351 16.002 14.0939C16.002 15.0789 16.7507 15.8834 17.7069 15.9928L19.5559 25.6139H36.448L38.297 15.9928C39.2532 15.8834 40.002 15.0789 40.002 14.0939C40.002 13.0351 39.1408 12.1739 38.082 12.1739Z" fill="white"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_i_6612_37224" x="0" y="0" width="56" height="46" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="-5.92388"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0901961 0 0 0 0 0.152941 0 0 0 0 0.0901961 0 0 0 0.2 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_6612_37224"/>
+</filter>
+<clipPath id="clip0_6612_37224">
+<rect width="24" height="24" fill="white" transform="translate(16 7.37207)"/>
+</clipPath>
+</defs>
+</svg>

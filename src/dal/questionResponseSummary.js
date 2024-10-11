@@ -5,13 +5,15 @@ const pool = require('../utils/database');
 
 class QuestionResponseSummaryDal {
   static async create(params) {
-    let keys = Object.keys(params);
-    keys = keys.map((key) => `"${key}"`);
+    const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
-    const query = `INSERT INTO "question_response_summary" (${keys.join(', ')})
-        VALUES (${keys.map((_, index) => `$${index + 1}`).join(', ')})
-        RETURNING *;
-      `;
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "question_response_summary" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
     const response = await pool.query(query, values);
     return response.rows[0];
   }
@@ -77,28 +79,28 @@ class QuestionResponseSummaryDal {
     totalTimeSpent,
     hintCount,
   ) {
-    const query = `UPDATE question_response_summary
-    SET
-      incorrect_attempts = incorrect_attempts + $3,
-      correct_attempts = correct_attempts + $4,
-      total_attempts = total_attempts + $5,
-      report_count = report_count + $6,
-      time_spent = time_spent + $7,
-      hint_count = hint_count + $8
-    WHERE question_id = $1
-      AND question_type = $2
-    `;
-    const result = await pool.query(query, [
-      questionId,
-      questionType,
-      wrongCount,
-      rightCount,
-      totalAttempts,
-      reportCount,
-      totalTimeSpent,
-      hintCount,
-    ]);
-    return result.rows[0];
+    // const query = `UPDATE question_response_summary
+    // SET
+    //   incorrect_attempts = incorrect_attempts + $3,
+    //   correct_attempts = correct_attempts + $4,
+    //   total_attempts = total_attempts + $5,
+    //   report_count = report_count + $6,
+    //   time_spent = time_spent + $7,
+    //   hint_count = hint_count + $8
+    // WHERE question_id = $1
+    //   AND question_type = $2
+    // `;
+    // const result = await pool.query(query, [
+    //   questionId,
+    //   questionType,
+    //   wrongCount,
+    //   rightCount,
+    //   totalAttempts,
+    //   reportCount,
+    //   totalTimeSpent,
+    //   hintCount,
+    // ]);
+    // return result.rows[0];
   }
 }
 

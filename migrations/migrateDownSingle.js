@@ -1,12 +1,12 @@
 require('dotenv').config();
 const { Client } = require('pg');
 const path = require('path');
+const { logger } = require('../src/utils/logger');
 
 const args = process.argv.slice(2);
 const migrationFile = args[0];
 
 if (!migrationFile) {
-  // console.error('Please provide a migration file name.');
   process.exit(1);
 }
 
@@ -24,16 +24,15 @@ const runMigration = async () => {
 
   try {
     await client.query('BEGIN');
-     // eslint-disable-next-line import/no-dynamic-require
     const migration = require(
       path.join(__dirname, 'migrationFiles', migrationFile),
     );
     await client.query(migration.down);
     await client.query('COMMIT');
-    // console.log('Migration reversed successfully on file ', migrationFile);
+    logger.info(`Migrations reverted successfully.`);
   } catch (err) {
+    logger.error(err.message);
     await client.query('ROLLBACK');
-    // console.error('Migration failed:', err);
   } finally {
     await client.end();
   }

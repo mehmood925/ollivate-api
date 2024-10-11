@@ -16,9 +16,7 @@ describe('controller/user', () => {
         result,
       };
       const next = jest.fn();
-
       jest.spyOn(UserService, 'register').mockResolvedValueOnce(result);
-
       await UserController.register(req, res, next);
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.result).toEqual(result);
@@ -34,10 +32,24 @@ describe('controller/user', () => {
         result,
       };
       const next = jest.fn();
-
       jest.spyOn(UserService, 'login').mockResolvedValueOnce(result);
-
       await UserController.login(req, res, next);
+      expect(res.status).toHaveBeenCalledWith(200);
+      expect(res.result).toEqual(result);
+    });
+  });
+
+  describe('adminLogin()', () => {
+    it('should successfully login admin user', async () => {
+      const result = {};
+      const req = {};
+      const res = {
+        status: jest.fn().mockReturnThis(),
+        result,
+      };
+      const next = jest.fn();
+      jest.spyOn(UserService, 'adminLogin').mockResolvedValueOnce(result);
+      await UserController.adminLogin(req, res, next);
       expect(res.status).toHaveBeenCalledWith(200);
       expect(res.result).toEqual(result);
     });
@@ -52,9 +64,7 @@ describe('controller/user', () => {
         result,
       };
       const next = jest.fn();
-
       jest.spyOn(UserService, 'verifyEmail').mockResolvedValueOnce(result);
-
       await UserController.verifyEmail(req, res, next);
       expect(res.result).toEqual(result);
     });
@@ -69,9 +79,7 @@ describe('controller/user', () => {
         result,
       };
       const next = jest.fn();
-
       jest.spyOn(UserService, 'resendCode').mockResolvedValueOnce(result);
-
       await UserController.resendCode(req, res, next);
       expect(res.result).toEqual(result);
     });
@@ -86,9 +94,7 @@ describe('controller/user', () => {
         result,
       };
       const next = jest.fn();
-
       jest.spyOn(UserService, 'logout').mockResolvedValueOnce(result);
-
       await UserController.logout(req, res, next);
       expect(res.result).toEqual(result);
     });
@@ -103,9 +109,7 @@ describe('controller/user', () => {
         result,
       };
       const next = jest.fn();
-
       jest.spyOn(UserService, 'getProfile').mockResolvedValueOnce(result);
-
       await UserController.getProfile(req, res, next);
       expect(res.result).toEqual(result);
     });
@@ -120,9 +124,7 @@ describe('controller/user', () => {
         result,
       };
       const next = jest.fn();
-
       jest.spyOn(UserService, 'updateProfile').mockResolvedValueOnce(result);
-
       await UserController.updateProfile(req, res, next);
       expect(res.result).toEqual(result);
     });
@@ -137,9 +139,7 @@ describe('controller/user', () => {
         result,
       };
       const next = jest.fn();
-
       jest.spyOn(UserService, 'updatePassword').mockResolvedValueOnce(result);
-
       await UserController.updatePassword(req, res, next);
       expect(res.result).toEqual(result);
     });
@@ -154,9 +154,7 @@ describe('controller/user', () => {
         result,
       };
       const next = jest.fn();
-
       jest.spyOn(UserService, 'forgetPassword').mockResolvedValueOnce(result);
-
       await UserController.forgetPassword(req, res, next);
       expect(res.result).toEqual(result);
     });
@@ -171,11 +169,9 @@ describe('controller/user', () => {
         result,
       };
       const next = jest.fn();
-
       jest
         .spyOn(UserService, 'verifyForgetPasswordCode')
         .mockResolvedValueOnce(result);
-
       await UserController.verifyForgetPasswordCode(req, res, next);
       expect(res.result).toEqual(result);
     });
@@ -190,9 +186,7 @@ describe('controller/user', () => {
         result,
       };
       const next = jest.fn();
-
       jest.spyOn(UserService, 'resetPassword').mockResolvedValueOnce(result);
-
       await UserController.resetPassword(req, res, next);
       expect(res.result).toEqual(result);
     });
@@ -215,8 +209,8 @@ describe('controller/user', () => {
     });
   });
 
-  describe('redis()', () => {
-    it('should successfully connect redis', async () => {
+  describe('listFilterDropDownData()', () => {
+    it('should successfully listFilterDropDownData', async () => {
       const result = {};
       const req = {};
       const res = {
@@ -224,10 +218,40 @@ describe('controller/user', () => {
         result,
       };
       const next = jest.fn();
+      jest
+        .spyOn(UserService, 'listFilterDropDownData')
+        .mockResolvedValueOnce(result);
+      await UserController.listFilterDropDownData(req, res, next);
+      expect(res.result).toEqual(result);
+    });
+  });
 
-      jest.spyOn(UserService, 'redis').mockResolvedValueOnce(result);
+  describe('listConsoleUsers()', () => {
+    it('should successfully listConsoleUsers', async () => {
+      const result = {};
+      const req = {};
+      const res = {
+        status: jest.fn().mockReturnThis(),
+        result,
+      };
+      const next = jest.fn();
+      jest.spyOn(UserService, 'listConsoleUsers').mockResolvedValueOnce(result);
+      await UserController.listConsoleUsers(req, res, next);
+      expect(res.result).toEqual(result);
+    });
+  });
 
-      await UserController.redis(req, res, next);
+  describe('updateUser()', () => {
+    it('should successfully updateUser', async () => {
+      const result = {};
+      const req = {};
+      const res = {
+        status: jest.fn().mockReturnThis(),
+        result,
+      };
+      const next = jest.fn();
+      jest.spyOn(UserService, 'updateUser').mockResolvedValueOnce(result);
+      await UserController.updateUser(req, res, next);
       expect(res.result).toEqual(result);
     });
   });

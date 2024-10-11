@@ -89,11 +89,43 @@ describe('route/user', () => {
     expect(result.route.methods).toEqual({ post: true });
   });
 
-  it('should have expected /redis route', async () => {
-    const path = '/redis';
+  it('should have expected /admin/login route', async () => {
+    const path = '/admin/login';
+    const result = router.stack.find((s) => s.route.path === path);
+    expect(result).not.toBeUndefined();
+    expect(result.route.path).toEqual(path);
+    expect(result.route.methods).toEqual({ post: true });
+  });
+
+  it('should have expected /admin/logout route', async () => {
+    const path = '/admin/logout';
+    const result = router.stack.find((s) => s.route.path === path);
+    expect(result).not.toBeUndefined();
+    expect(result.route.path).toEqual(path);
+    expect(result.route.methods).toEqual({ post: true });
+  });
+
+  it('should have expected /admin/listFilterDropDownData route', async () => {
+    const path = '/admin/listFilterDropDownData';
     const result = router.stack.find((s) => s.route.path === path);
     expect(result).not.toBeUndefined();
     expect(result.route.path).toEqual(path);
     expect(result.route.methods).toEqual({ get: true });
+  });
+
+  it('should have expected /admin/listConsoleUsers route', async () => {
+    const path = '/admin/listConsoleUsers';
+    const result = router.stack.find((s) => s.route.path === path);
+    expect(result).not.toBeUndefined();
+    expect(result.route.path).toEqual(path);
+    expect(result.route.methods).toEqual({ post: true });
+  });
+
+  it('should have expected /admin/updateUser route', async () => {
+    const path = '/admin/updateUser';
+    const result = router.stack.find((s) => s.route.path === path);
+    expect(result).not.toBeUndefined();
+    expect(result.route.path).toEqual(path);
+    expect(result.route.methods).toEqual({ post: true });
   });
 });

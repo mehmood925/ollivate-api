@@ -133,4 +133,22 @@ module.exports = {
   INVALID_REGISTRATION_CODE: {
     message: 'Incorrect regiatration code. Please try again.',
   },
+  RECORD_ALREADY_EXISTS_IN_REL: {
+    message: 'Please use a different name as this one is already taken',
+  },
+  COULD_NOT_SAVE_DATA_IN_DB: {
+    message: 'System could not save the data in database',
+  },
+  INVALID_DATA: {
+    message: 'Invalid data'
+  },
+  EMAIL_NOT_FOUND: {
+    message: 'Email not found'
+  },
+  NOT_ELIGIBLE: {
+    message: 'You are currently not eligible for this reward.',
+  },
+  REWARD_ALREADY_CLAIMED: {
+    message: 'You already have claimed this reward.',
+  },
 };
