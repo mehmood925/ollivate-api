@@ -3,16 +3,19 @@ const { Pool } = require('pg');
 const ERROR_CODES = require('../src/constant/error-messages');
 const CustomError = require('../src/utils/error');
 const { seedAdmin } = require('./admin');
-const { seedTag } = require('./tag');
-const {
-  seedQuestionsMetaDataAndAnswerAndOption,
-} = require('./questionMetadataAndOptionAndAnswer');
-const {
-  seedOptionAndQuestionResponseSummary,
-} = require('./optionAndQuestionResponseSummary');
+const { seedTag } = require('./updatedTagSeeder');
+const { seedIcons } = require('./seedIcons');
+const { seedAbbreviations } = require('./tagAbbreviation');
+const { seedRewards } = require('./rewards');
+const { seedQuestTypes } = require('./questTypes');
+const { seedQuests } = require('./quests');
+const { seedQuestStages } = require('./questStages');
+const { seedStageValues } = require('./stageValues');
 
-try {
-  (async () => {
+const { logger } = require('../src/utils/logger');
+
+const seedQuestions = async () => {
+  try {
     const client = new Pool({
       dialect: 'postgres',
       host: process.env.DB_HOST,
@@ -23,11 +26,21 @@ try {
       ssl:false
     });
     const createdAt = new Date();
-    await seedAdmin(client);
-    await seedTag(client, createdAt);
-    await seedQuestionsMetaDataAndAnswerAndOption(client, createdAt);
-    await seedOptionAndQuestionResponseSummary(client, createdAt);
-  })();
-} catch (e) {
-  throw new CustomError(ERROR_CODES.ERROR_SEEDING_DATA);
-}
+    await seedAdmin({ client });
+    await seedIcons({ client, createdAt });
+    await seedTag({ client, createdAt });
+    await seedAbbreviations({ client, createdAt });
+    await seedRewards({ client });
+    await seedQuestTypes({ client });
+    await seedQuests({ client });
+    await seedQuestStages({ client });
+    await seedStageValues({ client });
+
+    client.end();
+  } catch (e) {
+    logger.error(e.message);
+    throw new CustomError(ERROR_CODES.ERROR_SEEDING_DATA);
+  }
+};
+
+seedQuestions();
