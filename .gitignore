@@ -27,3 +27,6 @@ deployment_instructions.txt
 
 yarn.lock
 package-lock.json
+.env
+dev.env
+uat.env
