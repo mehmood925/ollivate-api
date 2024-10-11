@@ -13,7 +13,7 @@ pipelines:
       - step:
           name: build
           script:
-            - echo "ENV=development" >> .env
+            - echo "ENV=production" >> .env
             - echo "DB_HOST=$DB_HOST_UAT" >> .env
             - echo "DB_NAME=$DB_NAME_UAT" >> .env
             - echo "DB_USER=$DB_USER_UAT" >> .env
@@ -29,6 +29,14 @@ pipelines:
             - echo "RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN" >> .env
             - echo "JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET" >> .env
             - echo "JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION" >> .env
+            - echo "AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID" >> .env
+            - echo "AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY" >> .env
+            - echo "AWS_REGION=$AWS_REGION" >> .env
+            - echo "AWS_S3_BUCKET_NAME=$AWS_S3_BUCKET_NAME" >> .env
+            - echo "REGISTRATION_CODE=$REGISTRATION_CODE" >> .env
+            - echo "ADMIN_NAME=$ADMIN_NAME" >> .env
+            - echo "ADMIN_PASSWORD=$ADMIN_PASSWORD" >> .env
+            - echo "ADMIN_EMAIL=$ADMIN_EMAIL" >> .env
             - echo "REDIS_HOST=$REDIS_HOST_UAT" >> .env
             - echo "REDIS_PORT=$REDIS_PORT" >> .env
             - echo "REGISTRATION_CODE=$REGISTRATION_CODE" >> .env
