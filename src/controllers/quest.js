@@ -3,7 +3,7 @@ const moment = require('moment-timezone');
 
 class QuestController {
 
-    static async assignQuestAtRegisteration (userId) {
+    static async assignQuestAtRegisteration (userId, timezone) {
         const questAndstages = await QuestService.fetchQuestAndStages()
         let requiredRandSelIds = 3
         let randomSelIdsCount = 0
@@ -16,7 +16,7 @@ class QuestController {
                 const questHashObj = questHash[selectedId]
                 let questId = questHashObj.questId
                 let stageId = questHashObj.stages[0].stage_id
-                const {assignTimeUTC, expireTimeUTC} = QuestController.calculateNextAssignExpireTime('Asia/Karachi', 1)
+                const {assignTimeUTC, expireTimeUTC} = QuestController.calculateNextAssignExpireTime(timezone, 1)
                 const obj = {
                     quest_id: questId,
                     user_id: userId,
