@@ -68,6 +68,37 @@ class QuestDal {
     }
     return true;
   }
+
+  static async fetchDailyQuestAndStages() {
+    try {
+      const query = `select 
+      q.id as quest_id, 
+      q.title as quest_title, 
+      qs.id as stage_id, 
+      qs.duration, 
+      qs.title as stage_title,
+      qs.reward_value as stage_reward 
+      from quest q inner join quest_stage qs 
+      on (q.id = qs.quest_id) order by q.id, qs.reward_value 
+    `
+    const result = await pool.query(query);
+    return result.rows;
+    } catch (error) {
+        throw new Error(error?.message || 'Error in fetch daily quest and stages') 
+    }
+  }
+
+  static async fetchQuestIds() {
+    try {
+      const query = `SELECT id
+      FROM quest`;
+      const result = await poolClient.query(query);
+      return result.rows;
+    } catch (error) {
+      throw new Error(error?.message || 'Error in fetchQuestIds') 
+    }
+  }
 }
+
 
 module.exports = { QuestDal };

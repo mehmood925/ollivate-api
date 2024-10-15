@@ -104,7 +104,7 @@ class UserService {
       refreshToken,
       CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
     );
-    return { accessToken, refreshToken, verificationExpiry };
+    return { accessToken, refreshToken, verificationExpiry, userId:user.id };
   }
 
   static async login(params) {
