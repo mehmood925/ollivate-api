@@ -151,4 +151,7 @@ module.exports = {
   REWARD_ALREADY_CLAIMED: {
     message: 'You already have claimed this reward.',
   },
+  PHONE_ALREADY_EXISTS: {
+    message: 'This phone number is already associated with an account!',
+  },
 };

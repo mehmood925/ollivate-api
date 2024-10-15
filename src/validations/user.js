@@ -39,6 +39,12 @@ module.exports.register = Joi.object({
     .min(8)
     .max(16)
     .required(),
+  phone: Joi.string()
+    .pattern(/^\+\d{12}$/)
+    .messages({
+      'string.pattern.base':
+        'Phone number must start with a + and be exactly 13 characters long, including 12 digits.',
+    }).required(),
   terms_and_conditions_accepted: Joi.boolean().required(),
   registration_code: safeString
     .string()
@@ -48,7 +54,7 @@ module.exports.register = Joi.object({
     .min(3)
     .max(80)
     .required(),
-  timezone: Joi.string().required()
+  timezone: Joi.string().required(),
 });
 
 module.exports.login = Joi.object({
