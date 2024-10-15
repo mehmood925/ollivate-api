@@ -70,6 +70,7 @@ class UserService {
       forget_password_otp_expiry: null,
       forget_password_otp_verified: false,
       email_notifications: true,
+      sms_notifications: true,
       reset_password_expiry: null,
       onboarding_status: 'in-progress',
       onboarding_stage: 0,
