@@ -27,6 +27,10 @@ module.exports = {
       "email_verification_otp" VARCHAR(255),
       "email_verification_otp_expiry" BIGINT,
       "email_verified" BOOLEAN NOT NULL,
+      "phone" VARCHAR(255) DEFAULT NULL,
+      "phone_verification_otp" VARCHAR(255),
+      "phone_verification_otp_expiry" BIGINT,
+      "phone_verified" BOOLEAN DEFAULT FALSE,
       "forget_password_otp" VARCHAR(255),
       "forget_password_otp_expiry" BIGINT,
       "forget_password_otp_verified" BOOLEAN NOT NULL,
@@ -35,7 +39,10 @@ module.exports = {
       "onboarding_stage" INTEGER,
       "terms_and_conditions_accepted" BOOLEAN NOT NULL,
       "email_notifications" BOOLEAN NOT NULL,
-      "is_active" BOOLEAN NOT NULL,
+      "sms_notifications" BOOLEAN DEFAULT FALSE,
+      "push_notifications" BOOLEAN DEFAULT FALSE,
+      "in_app_notifications" BOOLEAN DEFAULT FALSE,
+      "is_active" BOOLEAN DEFAULT FALSE,
       "role" VARCHAR(255) NOT NULL,
       "last_lesson_completed_at" BIGINT,
       "is_streak_notification_sent" BOOLEAN,
@@ -271,6 +278,8 @@ module.exports = {
       "next_expired_on" BIGINT DEFAULT NULL,
       "progress" DOUBLE PRECISION,
       "is_complete" BOOLEAN,
+      "sms_sent" BOOLEAN DEFAULT FALSE,
+      "email_sent" BOOLEAN DEFAULT FALSE,
       "reward_claimed" BOOLEAN DEFAULT false,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
@@ -285,6 +294,27 @@ module.exports = {
       "expired_on" BIGINT NOT NULL,
       "progress" INTEGER NOT NULL DEFAULT 0,
       "completed" BOOLEAN NOT NULL DEFAULT FALSE,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS notifications (
+      "id" SERIAL PRIMARY KEY,
+      "type" VARCHAR(255) NOT NULL,
+      "title" VARCHAR(255) NOT NULL,
+      "is_active" BOOLEAN DEFAULT TRUE,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS notifications_data (
+      "id" SERIAL PRIMARY KEY,
+      "notification_id" INTEGER NOT NULL REFERENCES "notifications"(id),
+      "notification_type" VARCHAR(255) NOT NULL,
+      "subject" VARCHAR(255) NOT NULL,
+      "template" TEXT NOT NULL,
+      "url" TEXT,
+      "is_active" BOOLEAN DEFAULT TRUE,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
@@ -304,14 +334,20 @@ module.exports = {
     CREATE INDEX IF NOT EXISTS reward_title ON "reward"("title");
     CREATE INDEX IF NOT EXISTS dqs_question_id ON "dashboard_question_statistics"("question_id");
     CREATE INDEX IF NOT EXISTS dqs_avg_time_spent ON "dashboard_question_statistics"("avg_time_spent");
+    CREATE INDEX IF NOT EXISTS user_phone ON "user"("phone");
     CREATE INDEX IF NOT EXISTS user_email ON "user"("email");
     CREATE INDEX IF NOT EXISTS user_token_user_id ON user_token("user_id");
     CREATE INDEX IF NOT EXISTS tag_title ON "tag"("title");
     CREATE INDEX IF NOT EXISTS tag_type ON "tag"("type");
     CREATE INDEX IF NOT EXISTS response_status ON "user_questions_backlog"("response_status");
     CREATE INDEX IF NOT EXISTS creation_time ON "upload_history"("creation_time");
+    CREATE INDEX IF NOT EXISTS notifications_is_active ON notifications (is_active);
+    CREATE INDEX IF NOT EXISTS notifications_data_notification_id ON notifications_data (notification_id);
+    
   `,
   down: `
+    DROP TABLE IF EXISTS "notifications_data";
+    DROP TABLE IF EXISTS "notifications";
     DROP TABLE IF EXISTS "user_quest_history";
     DROP TABLE IF EXISTS "user_quest";
     DROP TABLE IF EXISTS "stage_value";

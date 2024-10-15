@@ -49,6 +49,11 @@ class UserResponseService {
         if(!userTagParents) {
           const tags = await TagDal.getParentDataInHierarchy(lessonId)
           parents = await Promise.all(tags.map(async parent =>  {
+            const existingTag = await UserTagDal.getByUserIdAndTagId({
+              user_id: user.id,
+              tag_id: parent.id,
+            });
+            if(existingTag) return existingTag
             return await UserTagDal.create({
               user_id: user.id,
               tag_id: parent.id,
@@ -64,6 +69,11 @@ class UserResponseService {
         } else {
           parents = userTagParents
           //create lesson
+          const existingTag = await UserTagDal.getByUserIdAndTagId({
+            user_id: user.id,
+            tag_id: lesson.id,
+          });
+          if(!existingTag) {
           await UserTagDal.create({
             user_id: user.id,
             tag_id: lesson.id,
@@ -75,6 +85,7 @@ class UserResponseService {
             completed_direct_dependents: lesson.direct_children,
             flawless,
           })
+          }
           await Promise.all(userTagParents.map(async userTag => {
             const count = userTag.user_answer_count + answerCount
             await UserTagDal.updateById(userTag.id, [

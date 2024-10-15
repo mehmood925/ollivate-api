@@ -173,35 +173,41 @@ class TagDal {
     const tagCount = result.rows[0].tag_count;
     return tagCount;
   }
-
+  
   static async getQuestionByQuestionId(question) {
     const query = `
     SELECT 
       q.id AS question_id,
       q.title AS question_title,
-      q.question_version AS question_version,
-      qm.id AS metadata_id,
-      qm.question_type,
-      qm.statement,
-      qm.xp_linked,
-      qm.image_url,
-      qm.status AS metadata_status,
-      qm.hint,
-      qm.rational,
+      q.version AS question_version,
+      q.format AS question_type,
+      q.title AS statement,
+      q.linked_xp AS xp_linked,
+      q.images_url AS image_url,
+      q.status AS metadata_status,
+      q.hint,
+      q.rationale AS rational,
       qo.id AS option_id,
       qo.option AS option_text,
-      qa.id AS answer_id,
-      qa.option_id AS answer_option_id, 
-      qo.option AS answer_option_text
+      
+      CASE
+          WHEN qo.option_status = 'correct' THEN qo.option
+          ELSE NULL
+      END AS answer_option_text,
+      
+      CASE
+          WHEN qo.option_status = 'correct' THEN qo.id
+          ELSE NULL
+      END AS answer_option_id
+
     FROM 
-      tag q
-      JOIN question_metadata qm ON q.id = qm.question_id
-      LEFT JOIN question_option qo ON q.id = qo.question_id
-      LEFT JOIN question_answer qa ON q.id = qa.question_id AND qo.id = qa.option_id
+      tag q 
+      INNER JOIN tag_tag_rel ttr on q.id = ttr.tag_id 
+      INNER JOIN question_option qo ON q.id = qo.question_id
     WHERE 
       q.id = $1 AND q.format = $2
     ORDER BY 
-      q.id, qo.id, qa.id;
+      q.id, qo.id;
     `;
     const result = await pool.query(query, [question.id, question.type]);
     if (result.rows.length === 0) return [];

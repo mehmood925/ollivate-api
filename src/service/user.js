@@ -40,6 +40,10 @@ class UserService {
     if (existingProfile) {
       throw new CustomError(ERROR_CODES.USER_ALREADY_EXISTS);
     }
+    const existingPhone = await UserDal.getByIndex('phone', params.phone);
+    if (existingPhone) {
+      throw new CustomError(ERROR_CODES.PHONE_ALREADY_EXISTS);
+    }
     const pass = passCom(complexityOptions).validate(params.password); // password validation
     if (pass.error) {
       throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
@@ -74,6 +78,7 @@ class UserService {
       role: CONSTANTS.USER,
       created_by: null,
       updated_by: null,
+      phone: params.phone,
       last_lesson_completed_at: null,
       is_streak_notification_sent: false,
       timezone: params.timezone,
