@@ -6,8 +6,8 @@ class UserController {
   static async register(req, res, next) {
     try {
       const result = await UserService.register(req.body);
-      const {accessToken, refreshToken, verificationExpiry, userId} = result
-      await QuestController.assignQuestAtRegisteration(userId)
+      const {accessToken, refreshToken, verificationExpiry, userId, timezone} = result
+      await QuestController.assignQuestAtRegisteration(userId, timezone)
       return responseHandler({
         response: res,
         result: {
