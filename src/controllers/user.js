@@ -1,13 +1,20 @@
 const { UserService } = require('../service/user');
 const { responseHandler } = require('../utils/response');
+const { QuestController } = require('./quest');
 
 class UserController {
   static async register(req, res, next) {
     try {
       const result = await UserService.register(req.body);
+      const {accessToken, refreshToken, verificationExpiry, userId} = result
+      await QuestController.assignQuestAtRegisteration(userId)
       return responseHandler({
         response: res,
-        result,
+        result: {
+          accessToken, 
+          refreshToken, 
+          verificationExpiry
+        },
       });
     } catch (error) {
       return next(error);
