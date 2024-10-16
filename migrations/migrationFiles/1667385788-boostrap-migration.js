@@ -344,6 +344,8 @@ module.exports = {
     CREATE INDEX IF NOT EXISTS creation_time ON "upload_history"("creation_time");
     CREATE INDEX IF NOT EXISTS notifications_is_active ON notifications (is_active);
     CREATE INDEX IF NOT EXISTS notifications_data_notification_id ON notifications_data (notification_id);
+    CREATE INDEX IF NOT EXISTS user_question_timeline_user_id ON user_question_timeline (user_id);
+    CREATE INDEX IF NOT EXISTS user_question_timeline_question_id ON user_question_timeline (question_id);
     
   `,
   down: `
