@@ -318,7 +318,7 @@ class UserTagDal {
     return result.rows[0];
   }
 
-  static async getParentDataInHierarchy(id) {
+  static async getParentDataInHierarchy(id, userId) {
     try {
       const query = `
         WITH RECURSIVE ancestors AS (
@@ -331,8 +331,8 @@ class UserTagDal {
           INNER JOIN 
               tag_tag_rel ttr ON ut.tag_id = ttr.tag_id
           WHERE 
-              ut.tag_id = $1
-        
+              ut.tag_id = $1 and 
+              ut.user_id = $2
           UNION ALL 
         
           -- Recursive case: select ancestors based on previous result
@@ -344,7 +344,8 @@ class UserTagDal {
           INNER JOIN 
               tag_tag_rel ttr ON ut.tag_id = ttr.tag_id 
           INNER JOIN 
-              ancestors a ON a.parent_id = ut.tag_id
+              ancestors a ON a.parent_id = ut.tag_id 
+              and a.user_id = $2
         )
         -- Final result: return all ancestors
         SELECT *
@@ -352,7 +353,7 @@ class UserTagDal {
         ORDER BY ut.tag_id;
       
         `;
-      const result = await pool.query(query, [id]);
+      const result = await pool.query(query, [id, userId]);
       if (result.rows.length === 0) return null;
       return result.rows;
     } catch (error) {
