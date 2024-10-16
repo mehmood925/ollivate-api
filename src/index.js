@@ -8,6 +8,7 @@ const swaggerDocument = require('./swagger.json');
 const { setRouter } = require('./routes/api');
 const { globalErrorHandler } = require('./utils/response');
 const { DashboardCron } = require('./crons/dashboard');
+const { InactivityNotifications } = require('./crons/inactivityNotifications');
 const { logger } = require('./utils/logger');
 
 // require('../src/utils/cache');
@@ -45,6 +46,7 @@ app.use((err, req, res, next) => globalErrorHandler(err, req, res, next));
 
 // CRON JOBS
 DashboardCron.updateDashboardData();
+InactivityNotifications.processInactivityNotifications();
 
 // EXPRESS APP SERVER
 app.server.listen(process.env.PORT || 3000, () => {
