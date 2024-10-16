@@ -130,6 +130,9 @@ module.exports = {
   DASHBOARD_CRON_ERROR: {
     message: 'Dashboard Cron Job Error',
   },
+  INACTIVITY_NOTIFICATION_CRON_ERROR: {
+    message: 'Inavtivity Notification Cron Job Error',
+  },
   INVALID_REGISTRATION_CODE: {
     message: 'Incorrect regiatration code. Please try again.',
   },

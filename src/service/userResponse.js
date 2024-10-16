@@ -11,7 +11,7 @@ const { QuestionOptionDal } = require('../dal/questionOption');
 const { TagDal } = require('../dal/tag');
 const { logger } = require('../utils/logger');
 const { processDailyQuests } = require('../utils/questAlgorithm');
-
+const RedisCache = require('../utils/cache');
 class UserResponseService {
   static async saveUserResponse(params, user) {
     try {
@@ -106,6 +106,12 @@ class UserResponseService {
             value: user.xp_achieved + xpAchieved,
           },
         ]);
+        const _trackingObj = {
+          timestamp: new Date(Date.now()).getTime(),
+          phone: user.phone,
+          email: user.email,
+        };
+        RedisCache.set(CONSTANTS.USER_RESPONSE_TIMESTAMPS, user.id, _trackingObj);
         processDailyQuests({
           userId
         })
