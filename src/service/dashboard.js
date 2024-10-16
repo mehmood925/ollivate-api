@@ -39,7 +39,7 @@ class DashboardService {
         monthlyRanges.map(async (range) => {
           const data =
             await UserQuestionTimelineDal.generateReportQueryWithDomainId({
-              domainId,
+              domain: domain.title,
               range,
             });
           return { month: range.month, ...this.processStatusData(data) };

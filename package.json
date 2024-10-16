@@ -41,6 +41,7 @@
     "path": "^0.12.7",
     "pg": "^8.12.0",
     "swagger-ui-express": "^5.0.0",
+    "twilio": "^5.3.3",
     "winston": "^3.14.2"
   },
   "devDependencies": {

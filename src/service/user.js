@@ -70,6 +70,7 @@ class UserService {
       forget_password_otp_expiry: null,
       forget_password_otp_verified: false,
       email_notifications: true,
+      sms_notifications: true,
       reset_password_expiry: null,
       onboarding_status: 'in-progress',
       onboarding_stage: 0,
@@ -104,7 +105,7 @@ class UserService {
       refreshToken,
       CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
     );
-    return { accessToken, refreshToken, verificationExpiry };
+    return { accessToken, refreshToken, verificationExpiry, userId:user.id, timezone: user.timezone };
   }
 
   static async login(params) {

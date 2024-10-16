@@ -40,11 +40,12 @@ module.exports.register = Joi.object({
     .max(16)
     .required(),
   phone: Joi.string()
-    .pattern(/^\+\d{12}$/)
+    .pattern(/^\+([1-9]{1}[0-9]{0,2})\d{6,14}$/)
     .messages({
       'string.pattern.base':
-        'Phone number must start with a + and be exactly 13 characters long, including 12 digits.',
-    }).required(),
+        'Phone number must be in international format, starting with + and followed by the country code and subscriber number.',
+    })
+    .required(),
   terms_and_conditions_accepted: Joi.boolean().required(),
   registration_code: safeString
     .string()

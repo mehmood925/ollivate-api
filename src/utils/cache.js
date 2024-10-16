@@ -118,6 +118,33 @@ class RedisCache {
     }
   }
 
+  static async getListWithModuleStart(moduleName, key = '') {
+    try {
+      if (key) {
+        return await client.get(moduleName + key);
+      }
+
+      const pattern = `${moduleName}*`;
+      const keys = [];
+      let cursor = '0';
+
+      do {
+        const reply = await client.scan(cursor, 'MATCH', pattern, 'COUNT', 100);
+        cursor = reply[0];
+        keys.push(...reply[1]);
+      } while (cursor !== '0');
+
+      if (keys.length > 0) {
+        const values = await client.mget(keys); 
+        return values;
+      } else {
+        return [];
+      }
+    } catch (error) {
+      return false;
+    }
+  }
+
   static async flushAll() {
     try {
       return JSON.parse(await client.flushdb());

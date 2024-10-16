@@ -11,6 +11,8 @@ const { seedQuestTypes } = require('./questTypes');
 const { seedQuests } = require('./quests');
 const { seedQuestStages } = require('./questStages');
 const { seedStageValues } = require('./stageValues');
+const { seedNotifications } = require('./notifications');
+const { seedNotificationsData } = require('./notificationsData');
 
 const { logger } = require('../src/utils/logger');
 
@@ -35,7 +37,8 @@ const seedQuestions = async () => {
     await seedQuests({ client });
     await seedQuestStages({ client });
     await seedStageValues({ client });
-
+    await seedNotifications({ client });
+    await seedNotificationsData({ client });
     client.end();
   } catch (e) {
     logger.error(e.message);
