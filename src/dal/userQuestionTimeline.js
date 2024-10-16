@@ -31,46 +31,18 @@ class UserQuestionTimelineDal {
 
   static async generateReportQueryWithDomainId(params) {
     const { startDate, endDate } = params.range;
-    const { domainId } = params;
+    const { domain } = params;
     const query = `
-    WITH RECURSIVE hierarchy AS (
       SELECT 
-        id,
-        title,
-        type,
-        parent_id
-      FROM 
-        tag
+        uqt.question_id AS id,
+        uqt.status
+        FROM
+        user_question_timeline uqt
+      INNER JOIN tag t on uqt.question_id = t.id
+      INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id
       WHERE 
-        id = ${domainId}
-
-      UNION ALL
-
-      SELECT 
-        t.id,
-        t.title,
-        t.type,
-        t.parent_id
-      FROM 
-        tag t
-      INNER JOIN 
-        hierarchy h ON t.parent_id = h.id
-    )
-    SELECT 
-      question_id AS id, status
-    FROM 
-      user_question_timeline u
-    INNER JOIN 
-      hierarchy h ON u.question_id = h.id
-    WHERE 
-      h.type = 'question'
-      AND h.id IN (
-        SELECT 
-          id 
-        FROM 
-          hierarchy
-      )
-      AND u.created_at BETWEEN '${startDate}' AND '${endDate}'
+      split_part(ttr.tag_search_index, '-', 1) = '${domain}'
+      AND uqt.created_at BETWEEN '${startDate}' AND '${endDate}'
     `;
     const result = await pool.query(query);
     return result.rows;
