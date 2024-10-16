@@ -164,6 +164,7 @@ pipelines:
             - echo "ADMIN_EMAIL=$ADMIN_EMAIL" >> .env
             - echo "REDIS_HOST=$REDIS_HOST_UAT" >> .env
             - echo "REDIS_PORT=$REDIS_PORT" >> .env
+            - echo "TWILIO_PHONE_NUMBER=$TWILIO_PHONE_NUMBER" >> .env
             - cat .env
             - npm install
             - apt-get update && apt-get install -y zip
