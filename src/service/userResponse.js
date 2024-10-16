@@ -45,7 +45,7 @@ class UserResponseService {
         }
         const answerCount = this.calculateAnswerCount(questions);
         // handle lesson ansestors
-        const userTagParents = await UserTagDal.getParentDataInHierarchy(levelId)
+        const userTagParents = await UserTagDal.getParentDataInHierarchy(levelId, user.id)
         if(!userTagParents) {
           const tags = await TagDal.getParentDataInHierarchy(lessonId)
           parents = await Promise.all(tags.map(async parent =>  {
@@ -127,7 +127,7 @@ class UserResponseService {
   }
 
   static async handleUserTags (parents) {
-    parents.filter(parent => parent.tag_type !== CONSTANTS.LESSON)
+    // const filteredParents = parents.filter(parent => parent.tag_type !== CONSTANTS.LESSON)
     //update direct_dependents and status in hierarchy
     await Promise.all(parents.map(async parent => {
       const childrenCount  = await UserTagDal.allQuestionsAnswered(parent.tag_id)
