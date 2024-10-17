@@ -94,7 +94,7 @@ class UserResponseService {
           })) 
         }
         const userId = user.id;
-        await this.handleUserTags(parents)
+        await this.handleUserTags(parents, userId)
         const xpAchieved = await UserResponseService.processQuestions(
           questions,
           userId,
@@ -126,17 +126,17 @@ class UserResponseService {
     }
   }
 
-  static async handleUserTags (parents) {
+  static async handleUserTags (parents, userId) {
     // const filteredParents = parents.filter(parent => parent.tag_type !== CONSTANTS.LESSON)
     //update direct_dependents and status in hierarchy
     await Promise.all(parents.map(async parent => {
-      const childrenCount  = await UserTagDal.allQuestionsAnswered(parent.tag_id)
+      const childrenCount  = await UserTagDal.allQuestionsAnswered(parent.tag_id, userId)
       if(childrenCount?.all_questions_answered) {
         let completed_depen_count = parent.direct_dependents
           const tagCount = await TagDal.getTagCount(parent.tag_id)
           if(parent.tag_type !== CONSTANTS.LESSON) {
             /** as question are not placed in user tags */
-            const userChildTagCount = await UserTagDal.getCompletedUserTags(parent.tag_id)
+            const userChildTagCount = await UserTagDal.getCompletedUserTags(parent.tag_id, userId)
             if(tagCount > userChildTagCount) {
               completed_depen_count = userChildTagCount
             }

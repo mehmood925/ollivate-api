@@ -349,7 +349,7 @@ class UserTagDal {
         )
         -- Final result: return all ancestors
         SELECT *
-        FROM ancestors ut
+        FROM ancestors ut WHERE ut.user_id = $2
         ORDER BY ut.tag_id;
       
         `;
@@ -362,7 +362,7 @@ class UserTagDal {
     }
   }
 
-  static async allQuestionsAnswered(id) {
+  static async allQuestionsAnswered(id, userId) {
     const query = `
     SELECT 
           BOOL_OR(ut.total_questions = ut.user_answer_count) AS all_questions_answered
@@ -371,22 +371,22 @@ class UserTagDal {
       INNER JOIN 
           tag_tag_rel ttr ON ut.tag_id = ttr.tag_id
       WHERE 
-          ut.tag_id = $1 
+          ut.tag_id = $1 AND ut.user_id = $2
     `;
-    const result = await pool.query(query, [id]);
+    const result = await pool.query(query, [id, userId]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
-  static async getCompletedUserTags(tagId) {
+  static async getCompletedUserTags(tagId, userId) {
     const query = ` 
       select 
       CAST(COUNT(*) AS INTEGER) AS user_tag_count 
       from user_tag ut 
       inner join tag_tag_rel ttr on (ut.tag_id = ttr.tag_id) 
-      where ut.status = '${CONSTANTS.COMPLETED}' 
+      where ut.status = '${CONSTANTS.COMPLETED}' AND ut.user_id = $2 
       and ttr.parent_id = $1
     `;
-    const result = await pool.query(query, [tagId]);
+    const result = await pool.query(query, [tagId, userId]);
     if (result.rows.length === 0) return null;
     return result.rows[0].user_tag_count;
   }
