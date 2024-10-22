@@ -79,6 +79,7 @@ class UserController {
     try {
       const result = await UserService.logout({
         user: req.headers.loggedUser,
+        token: req.headers.token
       });
       return responseHandler({
         response: res,

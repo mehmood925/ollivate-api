@@ -48,6 +48,7 @@ const authMiddleware = (roles) => async (req, res, next) => {
     if (!user.email_verified) throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     delete user.password;
     req.headers.loggedUser = user;
+    req.headers.token = token;
     return next();
   } catch (error) {
     if (error?.expiredAt)
