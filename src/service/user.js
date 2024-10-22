@@ -277,7 +277,9 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
-    await UserTokensDal.deleteByIndex('user_id', profile.id);
+    const _token = await UserTokensDal.getByIndex('token', params.token);
+    if (!_token) return true;
+    await UserTokensDal.deleteByIndex('id', _token.id);
     return true;
   }
 
