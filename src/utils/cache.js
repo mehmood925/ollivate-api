@@ -21,7 +21,7 @@ if (process.env.ENV === 'development') {
 const client = cacheClient.createClient(clientOptions);
 
 client.on('error', (err) => {
-  logger.error(err);
+  logger.error(err.message);
 });
 
 client.on('ready', () => {
