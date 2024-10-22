@@ -334,6 +334,13 @@ class UserResponseService {
             value: false,
           },
         ]);
+      } else {
+        await UserDal.updateById(user.id, [
+          {
+            column: 'last_lesson_completed_at',
+            value: now,
+          }
+        ]);
       }
       /* eslint-enable camelcase */
       return newStreakCounter;
