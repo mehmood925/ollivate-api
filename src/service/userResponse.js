@@ -294,12 +294,7 @@ class UserResponseService {
 
   static async calculateStreakCounter(user) {
     try {
-      const now = Date.now(); // current time in milliseconds
-      // const twentyFourHours = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
-      // const sixHours = 6 * 60 * 60 * 1000; // 6 hours in milliseconds
-
-      /* eslint-disable camelcase */
-      const user = await UserDal.getByIndex('id', user.id)
+      const now = Date.now();
       const { streak_days } = user;
 
       let newStreakCounter = streak_days || 0;
@@ -309,6 +304,7 @@ class UserResponseService {
           column: 'streak_days',
           value: 1
         })
+        newStreakCounter+=1
         cols.push({
           column: 'streak_updated_at',
           value: now
@@ -323,41 +319,6 @@ class UserResponseService {
         value: now
       })
       await UserDal.updateById(user.id, cols);
-
-      // // Determine if the lesson is attempted within the last 6 hours before the streak breaks
-      // const isWithinSixHoursBeforeBreak =
-      //   last_lesson_completed_at &&
-      //   now - last_lesson_completed_at >= twentyFourHours - sixHours &&
-      //   now - last_lesson_completed_at < twentyFourHours;
-
-      // // Determine if the lesson is attempted exactly after 24 hours
-      // const isTwentyFourHours =
-      //   last_lesson_completed_at &&
-      //   now - last_lesson_completed_at === twentyFourHours;
-
-      // if (
-      //   !last_lesson_completed_at ||
-      //   isTwentyFourHours ||
-      //   isWithinSixHoursBeforeBreak
-      // ) {
-      //   // Increment streak counter and update last lesson completion time
-      //   newStreakCounter += 1;
-      //   await UserDal.updateById(user.id, [
-      //     {
-      //       column: 'streak_days',
-      //       value: newStreakCounter,
-      //     },
-      //     {
-      //       column: 'last_lesson_completed_at',
-      //       value: now,
-      //     },
-      //     {
-      //       column: 'is_streak_notification_sent',
-      //       value: false,
-      //     },
-      //   ]);
-      // } 
-      /* eslint-enable camelcase */
       return newStreakCounter;
     } catch (error) {
       logger.error('error in calculateStreakCounter')
