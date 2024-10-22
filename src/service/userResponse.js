@@ -334,7 +334,7 @@ class UserResponseService {
             value: false,
           },
         ]);
-      }
+      } 
       /* eslint-enable camelcase */
       return newStreakCounter;
     } catch (error) {
