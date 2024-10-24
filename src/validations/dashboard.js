@@ -13,6 +13,9 @@ module.exports.questionStatistics = Joi.object({
       .max(2000)
       .allow(null)
       .required(),
+    flagged: Joi.boolean()
+      .allow(null)
+      .required(),
     categoryId: Joi.array()
       .items(Joi.number().integer().max(10000000).required())
       .allow(null)

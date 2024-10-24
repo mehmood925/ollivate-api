@@ -185,13 +185,11 @@ class UserDal {
 
   if (fromDate) {
     fromDate = new Date(fromDate);
-    fromDate.setUTCHours(0, 0, 0, 0);
     fromDate = fromDate.toISOString().slice(0, 19).replace('T', ' ');
   }
 
   if (toDate) {
     toDate = new Date(toDate);
-    toDate.setUTCHours(23, 59, 59, 999);
     toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
   }
 
@@ -229,6 +227,7 @@ class UserDal {
     const roleList = role.map((r) => `'${r}'`).join(', ');
     whereClauses.push(`u.role IN (${roleList})`);
   }
+  
   if (fromDate && toDate) {
     whereClauses.push(`u.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
   } else if (fromDate) {

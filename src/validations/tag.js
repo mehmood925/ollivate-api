@@ -170,6 +170,9 @@ module.exports.listConsoleQuestions = Joi.object({
       .items(Joi.string().valid('M.C.Q').required())
       .allow(null)
       .required(),
+    flagged: Joi.boolean()
+      .allow(null)
+      .required(),
     topicId: Joi.array()
       .items(Joi.number().integer().max(100000).required())
       .allow(null)
