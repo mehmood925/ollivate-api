@@ -60,32 +60,12 @@ class DashboardService {
   }
 
   static async questionStatistics(params) {
-    const { page, limit, filters } = params;
-    const { name, categoryId, sortBy, sortByTime } = filters;
-    const totalCount =
-      await DashboardQuestionStatisticsDal.countQuestionStatisticsQueryWithCategory(
-        {
-          name,
-          categoryId,
-        },
-      );
-    const response =
+    const query =
       await DashboardQuestionStatisticsDal.generateQuestionStatisticsQueryWithCategory(
-        {
-          page,
-          limit,
-          name,
-          categoryId,
-          sortBy,
-          sortByTime,
-        },
+        params,
       );
-
-    return {
-      row_count: response.length,
-      total_row_count: totalCount,
-      rows: response,
-    };
+    const result = await DashboardQuestionStatisticsDal.fetchByQuery(query);
+    return result;
   }
 
   static async questionStatisticsCron() {
@@ -93,7 +73,9 @@ class DashboardService {
     response.sort((a, b) => a.id - b.id);
     await Promise.all(
       response.map(async (question) => {
-        const category = await TagDal.getCategoryByName(question.category_title);
+        const category = await TagDal.getCategoryByName(
+          question.category_title,
+        );
         question.category_id = category.id;
         const qtn = await DashboardQuestionStatisticsDal.getByIndex(
           'question_id',
