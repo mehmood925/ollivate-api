@@ -159,7 +159,7 @@ class TagDal {
     return levelCount;
   }
 
-  static async getTagCount(tagId) {
+  static async getChildTagCount(tagId) {
     const query = `
     SELECT
       CAST(COUNT(*) AS INTEGER) AS tag_count 
