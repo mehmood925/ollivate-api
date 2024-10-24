@@ -51,18 +51,6 @@ class TagService {
         tagSearchIndex,
         spacedRepititionLimit,
       });
-    if (lesson.version === 'revised') {
-      await TagDal.updateById(lessonId, [
-        {
-          column: 'total_no_of_questions',
-          value: length,
-        },
-        {
-          column: 'linked_xp',
-          value: length * 20,
-        },
-      ]);
-    }
     const result = [...newQuestions, ...spacedRepititionQuestions];
     const questions = {};
 
@@ -1282,7 +1270,14 @@ class TagService {
     }
   }
 
-  static async calculateProgressRecursive(tag, userId) {
+  static async calculateProgressRecursive(tag, userId, visitedTags = new Set()) {
+    // Check if the tag has already been visited to prevent circular references
+    if (visitedTags.has(tag.id)) {
+      return tag; // Return the tag as-is without further processing
+    }
+    // Mark the tag as visited
+    visitedTags.add(tag.id);
+
     if (tag?.type === CONSTANTS.LESSON) {
       if(tag?.status === CONSTANTS.COMPLETED && 
         tag?.total_no_of_questions === 0) {
@@ -1303,7 +1298,7 @@ class TagService {
         // Recursively calculate children's progress
        childrenWithProgress = await Promise.all(
         children.map((child) => {
-          return this.calculateProgressRecursive(child, userId);
+          return this.calculateProgressRecursive(child, userId, visitedTags);
         }));
         if (childrenWithProgress && childrenWithProgress.length > 0) {
           childrenWithProgress.forEach((child) => {

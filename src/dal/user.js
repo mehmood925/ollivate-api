@@ -179,63 +179,75 @@ class UserDal {
     };
   }
 
-  static generateUserListingQuery(params) {
-    const { page, limit } = params;
-    const { name, isActive, role, fromDate, toDate } = params.filters;
-    const offset = (page - 1) * limit;
-    let baseQuery = `
-      SELECT
-        u.id,
-        CONCAT(u.first_name, ' ', u.last_name) AS name,
-        u.email,
-        u.role,
-        u.created_at,
-        u.is_active,
-        u.display_name,
-        u.created_by,
-        u.xp_achieved,
-        CONCAT(creator.first_name, ' ', creator.last_name) AS created_by_name
-      FROM "user" u
-      LEFT JOIN "user" creator ON u.created_by = creator.id
-    `;
-    const whereClauses = [];
+ static generateUserListingQuery(params) {
+  const { page, limit } = params;
+  let { name, isActive, role, fromDate, toDate } = params.filters;
 
-    if (Array.isArray(name) && name.length > 0) {
-      const nameConditions = name.map(
-        (n) => `(u.first_name || ' ' || u.last_name) ILIKE '%${n}%'`,
-      );
-      whereClauses.push(`(${nameConditions.join(' OR ')})`);
-    }
-    if (Array.isArray(isActive) && isActive.length > 0) {
-      const isActiveList = isActive
-        .map((s) => (s ? 'true' : 'false'))
-        .join(', ');
-      whereClauses.push(`u.is_active IN (${isActiveList})`);
-    }
-    if (Array.isArray(role) && role.length > 0) {
-      const roleList = role.map((r) => `'${r}'`).join(', ');
-      whereClauses.push(`u.role IN (${roleList})`);
-    }
-    if (fromDate && toDate) {
-      whereClauses.push(
-        `DATE(u.created_at) BETWEEN DATE('${fromDate}') AND DATE('${toDate}')`,
-      );
-    } else if (fromDate) {
-      whereClauses.push(`DATE(u.created_at) >= DATE('${fromDate}')`);
-    } else if (toDate) {
-      whereClauses.push(`DATE(u.created_at) <= DATE('${toDate}')`);
-    }
-
-    let countQuery = 'SELECT COUNT(*) AS total_row_count FROM "user" u';
-    if (whereClauses.length > 0) {
-      const whereClause = ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
-      baseQuery += whereClause;
-      countQuery += whereClause;
-    }
-
-    const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
-    return { paginatedQuery, countQuery };
+  if (fromDate) {
+    fromDate = new Date(fromDate);
+    fromDate.setUTCHours(0, 0, 0, 0);
+    fromDate = fromDate.toISOString().slice(0, 19).replace('T', ' ');
   }
+
+  if (toDate) {
+    toDate = new Date(toDate);
+    toDate.setUTCHours(23, 59, 59, 999);
+    toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
+  }
+
+  const offset = (page - 1) * limit;
+  let baseQuery = `
+    SELECT
+      u.id,
+      CONCAT(u.first_name, ' ', u.last_name) AS name,
+      u.email,
+      u.role,
+      u.created_at,
+      u.is_active,
+      u.display_name,
+      u.created_by,
+      u.xp_achieved,
+      CONCAT(creator.first_name, ' ', creator.last_name) AS created_by_name
+    FROM "user" u
+    LEFT JOIN "user" creator ON u.created_by = creator.id
+  `;
+  const whereClauses = [];
+
+  if (Array.isArray(name) && name.length > 0) {
+    const nameConditions = name.map(
+      (n) => `(u.first_name || ' ' || u.last_name) ILIKE '%${n}%'`,
+    );
+    whereClauses.push(`(${nameConditions.join(' OR ')})`);
+  }
+  if (Array.isArray(isActive) && isActive.length > 0) {
+    const isActiveList = isActive
+      .map((s) => (s ? 'true' : 'false'))
+      .join(', ');
+    whereClauses.push(`u.is_active IN (${isActiveList})`);
+  }
+  if (Array.isArray(role) && role.length > 0) {
+    const roleList = role.map((r) => `'${r}'`).join(', ');
+    whereClauses.push(`u.role IN (${roleList})`);
+  }
+  if (fromDate && toDate) {
+    whereClauses.push(`u.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+  } else if (fromDate) {
+    whereClauses.push(`u.created_at >= '${fromDate}'`);
+  } else if (toDate) {
+    whereClauses.push(`u.created_at <= '${toDate}'`);
+  }
+
+  let countQuery = 'SELECT COUNT(*) AS total_row_count FROM "user" u';
+  if (whereClauses.length > 0) {
+    const whereClause = ' WHERE ' + whereClauses.join(' AND ');
+    baseQuery += whereClause;
+    countQuery += whereClause;
+  }
+
+  const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
+  return { paginatedQuery, countQuery };
+}
+
 
 }
 module.exports = { UserDal };
