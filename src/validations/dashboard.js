@@ -8,9 +8,9 @@ module.exports.questionStatistics = Joi.object({
     name: safeString
       .string()
       .htmlStrip()
-      .withoutEquals()
+      // .withoutEquals()
       .trim()
-      .max(2000)
+      .max(100000)
       .allow(null)
       .required(),
     flagged: Joi.boolean()

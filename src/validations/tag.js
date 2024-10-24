@@ -10,7 +10,7 @@ module.exports.listConsoleDomains = Joi.object({
         safeString
           .string()
           .htmlStrip()
-          .withoutEquals()
+          // .withoutEquals()
           .trim()
           .max(80)
           .required(),
@@ -39,7 +39,7 @@ module.exports.listConsoleCategories = Joi.object({
         safeString
           .string()
           .htmlStrip()
-          .withoutEquals()
+          // .withoutEquals()
           .trim()
           .max(80)
           .required(),
@@ -67,7 +67,7 @@ module.exports.createCategory = Joi.object({
   name: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
     .max(80)
     .required(),
@@ -79,7 +79,7 @@ module.exports.updateCategory = Joi.object({
   name: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .max(80)
     .trim()
     .allow(null)
@@ -92,7 +92,7 @@ module.exports.createTopic = Joi.object({
   name: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
     .max(80)
     .required(),
@@ -108,7 +108,7 @@ module.exports.listConsoleTopics = Joi.object({
         safeString
           .string()
           .htmlStrip()
-          .withoutEquals()
+          // .withoutEquals()
           .trim()
           .max(80)
           .required(),
@@ -137,7 +137,7 @@ module.exports.updateTopic = Joi.object({
   name: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .max(80)
     .trim()
     .allow(null)
@@ -155,9 +155,9 @@ module.exports.listConsoleQuestions = Joi.object({
         safeString
           .string()
           .htmlStrip()
-          .withoutEquals()
+          // .withoutEquals()
           .trim()
-          .max(2500)
+          .max(100000)
           .required(),
       )
       .allow(null)
@@ -186,9 +186,9 @@ module.exports.createQuestion = Joi.object({
   title: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
-    .max(5000)
+    .max(100000)
     .required(),
   topicId: Joi.number().min(1).max(100000).required(),
   categoryId: Joi.number().min(1).max(100000).required(),
@@ -196,16 +196,16 @@ module.exports.createQuestion = Joi.object({
   hint: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
-    .max(5000)
+    .max(100000)
     .required(),
   rational: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
-    .max(5000)
+    .max(100000)
     .required(),
   url: safeString.string().htmlStrip().allow(null).required(),
   correctOptions: Joi.array().items(Joi.string()).min(1).required(),
@@ -217,32 +217,32 @@ module.exports.updateQuestion = Joi.object({
   hint: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
-    .max(5000)
+    .max(100000)
     .required()
     .allow(null),
   rational: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
-    .max(5000)
+    .max(100000)
     .required()
     .allow(null),
   title: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
-    .max(5000)
+    .max(100000)
     .required()
     .allow(null),
   correctOptions: Joi.array()
     .items(
       Joi.object({
-        id: Joi.number().min(1).max(100000).allow(null),
-        title: safeString.string().htmlStrip().withoutEquals().required(),
+        id: Joi.number().min(1).max(1000000).allow(null),
+        title: safeString.string().htmlStrip().max(100000).required(),
       }),
     )
     .required()
@@ -251,7 +251,7 @@ module.exports.updateQuestion = Joi.object({
     .items(
       Joi.object({
         id: Joi.number().min(1).max(100000).allow(null),
-        title: safeString.string().htmlStrip().withoutEquals().required(),
+        title: safeString.string().htmlStrip().max(100000).required(),
       }),
     )
     .required()
