@@ -8,6 +8,6 @@ module.exports.refreshToken = Joi.object({
     .withoutEquals()
     .trim()
     .min(3)
-    .max(1000)
+    .max(100000)
     .required(),
 });

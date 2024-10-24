@@ -14,7 +14,6 @@ const {
 } = require('../dal/questionResponseSummary');
 const { OptionResponseSummaryDal } = require('../dal/optionResponseSummary');
 const { UserTagDal } = require('../dal/userTag');
-const { param } = require('../routes/tag');
 const { logger } = require('../utils/logger');
 class TagService {
 

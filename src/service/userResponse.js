@@ -127,32 +127,30 @@ class UserResponseService {
   }
 
   static async handleUserTags (parents, userId) {
-    // const filteredParents = parents.filter(parent => parent.tag_type !== CONSTANTS.LESSON)
-    //update direct_dependents and status in hierarchy
     await Promise.all(parents.map(async parent => {
-      const childrenCount  = await UserTagDal.allQuestionsAnswered(parent.tag_id, userId)
-      if(childrenCount?.all_questions_answered) {
-        let completed_depen_count = parent.direct_dependents
-          const tagCount = await TagDal.getTagCount(parent.tag_id)
+      let completed_depen_count = 0
+      let completed = false
+          // const childTagCount = await TagDal.getChildTagCount(parent.tag_id)
           if(parent.tag_type !== CONSTANTS.LESSON) {
             /** as question are not placed in user tags */
-            const userChildTagCount = await UserTagDal.getCompletedUserTags(parent.tag_id, userId)
-            if(tagCount > userChildTagCount) {
-              completed_depen_count = userChildTagCount
+            const completedChildTagCount = await UserTagDal.getCompletedUserTags(parent.tag_id, userId)
+            if(parent.direct_dependents > completedChildTagCount) {
+              completed_depen_count = completedChildTagCount
+            } else {
+              completed = true
+              completed_depen_count = parent.direct_dependents
             }
+            await UserTagDal.updateById(parent.id, [
+              {
+                column: CONSTANTS.STATUS,
+                value: completed ? CONSTANTS.COMPLETED : CONSTANTS.INPROGRESS
+              },
+              {
+                column: CONSTANTS.COMPLETED_DIRECT_DEPENDENTS,
+                value: completed_depen_count
+              }
+            ])
           }
-        await UserTagDal.updateById(parent.id, [
-            {
-              column: CONSTANTS.STATUS,
-              value: (completed_depen_count == parent.direct_dependents ) ? CONSTANTS.COMPLETED :
-              CONSTANTS.INPROGRESS
-            },
-            {
-              column: CONSTANTS.COMPLETED_DIRECT_DEPENDENTS,
-              value: completed_depen_count
-            }
-        ])
-      }
     }))
   }
 

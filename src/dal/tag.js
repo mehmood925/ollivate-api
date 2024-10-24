@@ -159,7 +159,7 @@ class TagDal {
     return levelCount;
   }
 
-  static async getTagCount(tagId) {
+  static async getChildTagCount(tagId) {
     const query = `
     SELECT
       CAST(COUNT(*) AS INTEGER) AS tag_count 
@@ -373,18 +373,29 @@ class TagDal {
 
   static generateListConsoleDomainsQuery(params) {
     const { page, limit } = params;
-    const { fromDate, toDate } = params.filters;
+    let { fromDate, toDate } = params.filters;
     const offset = (page - 1) * limit;
     let baseQuery = `SELECT t.id, t.title, t.status, t.icon, ttr.parent_id, t.created_by, t.created_at FROM tag t 
     inner join tag_tag_rel ttr on (t.id = ttr.tag_id) `;
     let whereClauses = this.consoleTagQueryFilteration(params);
 
-    if (fromDate && toDate)
-      whereClauses.push(
-        `t.created_at::date BETWEEN '${fromDate}' AND '${toDate}'`,
-      );
-    else if (fromDate) whereClauses.push(`t.created_at >= '${fromDate}'`);
-    else if (toDate) whereClauses.push(`t.created_at <= '${toDate}'`);
+    if (fromDate) {
+      fromDate = new Date(fromDate);
+      fromDate = fromDate.toISOString().slice(0, 19).replace('T', ' ');
+    }
+
+    if (toDate) {
+      toDate = new Date(toDate);
+      toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
+    }
+    
+    if (fromDate && toDate) {
+      whereClauses.push(`t.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+    } else if (fromDate) {
+      whereClauses.push(`t.created_at >= '${fromDate}'`);
+    } else if (toDate) {
+      whereClauses.push(`t.created_at <= '${toDate}'`);
+    }
 
     if (whereClauses.length > 0) {
       baseQuery += ' WHERE ' + whereClauses.join(' AND ');
@@ -437,19 +448,30 @@ class TagDal {
 
   static generateListConsoleTagsQuery(params) {
     const { page, limit } = params;
-    const { fromDate, toDate } = params.filters;
+    let { fromDate, toDate } = params.filters;
     const offset = (page - 1) * limit;
     let baseQuery = `SELECT t.id, t.title, t.type, t.status, t.icon, t.created_by,
        t.created_at, ttr.tag_search_index, 
        ttr.parent_id FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id`;
     let whereClauses = this.consoleTagQueryFilteration(params);
 
-    if (fromDate && toDate)
-      whereClauses.push(
-        `t.created_at::date BETWEEN '${fromDate}' AND '${toDate}'`,
-      );
-    else if (fromDate) whereClauses.push(`t.created_at >= '${fromDate}'`);
-    else if (toDate) whereClauses.push(`t.created_at <= '${toDate}'`);
+    if (fromDate) {
+      fromDate = new Date(fromDate);
+      fromDate = fromDate.toISOString().slice(0, 19).replace('T', ' ');
+    }
+
+    if (toDate) {
+      toDate = new Date(toDate);
+      toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
+    }
+    
+    if (fromDate && toDate) {
+      whereClauses.push(`t.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+    } else if (fromDate) {
+      whereClauses.push(`t.created_at >= '${fromDate}'`);
+    } else if (toDate) {
+      whereClauses.push(`t.created_at <= '${toDate}'`);
+    }
 
     if (whereClauses.length > 0) {
       baseQuery += ' WHERE ' + whereClauses.join(' AND ');
@@ -554,7 +576,7 @@ class TagDal {
 
   static generateListQuestionsQuery(params) {
     const { page, limit, filters } = params;
-    const { name, status, fromDate, toDate, topicId, type } = filters;
+    let { name, status, fromDate, toDate, topicId, type, flagged } = filters;
     const offset = (page - 1) * limit;
     let baseQuery = `
     select 
@@ -564,6 +586,7 @@ class TagDal {
       q.created_by, 
       q.created_at, 
       q.status, 
+      q.report_count, 
       t.id AS topic_id, 
       t.title AS topic_title  
       from tag q 
@@ -585,6 +608,12 @@ class TagDal {
       const statusList = status.map((n) => `'${n}'`).join(', ');
       whereClauses.push(`q.status IN (${statusList})`);
     }
+    if (flagged === true) {
+      whereClauses.push(`q.report_count > 0`);
+    }
+    else if (flagged === false) {
+      whereClauses.push(`q.report_count = 0`);
+    }
     if (Array.isArray(type) && type.length > 0) {
       const typeList = type.map((n) => `'${n}'`).join(', ');
       whereClauses.push(`q.format IN (${typeList})`);
@@ -593,20 +622,29 @@ class TagDal {
       const topicIdList = topicId.join(', ');
       whereClauses.push(`t.id IN (${topicIdList})`);
     }
+    
+    if (fromDate) {
+      fromDate = new Date(fromDate);
+      fromDate = fromDate.toISOString().slice(0, 19).replace('T', ' ');
+    }
+
+    if (toDate) {
+      toDate = new Date(toDate);
+      toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
+    }
+    
     if (fromDate && toDate) {
-      whereClauses.push(
-        `DATE(q.created_at) BETWEEN DATE('${fromDate}') AND DATE('${toDate}')`,
-      );
+      whereClauses.push(`q.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
     } else if (fromDate) {
-      whereClauses.push(`DATE(q.created_at) >= DATE('${fromDate}')`);
+      whereClauses.push(`q.created_at >= '${fromDate}'`);
     } else if (toDate) {
-      whereClauses.push(`DATE(q.created_at) <= DATE('${toDate}')`);
+      whereClauses.push(`q.created_at <= '${toDate}'`);
     }
 
     if (whereClauses.length > 0) {
-      baseQuery += ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
+      baseQuery += ' WHERE ' + whereClauses.join(' AND ');
     }
-
+    
     let countQuery = `SELECT COUNT(*) AS total_row_count 
     FROM (${baseQuery}) AS subquery `;
 
