@@ -35,42 +35,24 @@ class DashboardQuestionStatisticsDal {
     return result;
   }
 
-  static async countQuestionStatisticsQueryWithCategory(params) {
-    const { name, categoryId } = params;
-    let query = `SELECT count(*) FROM "dashboard_question_statistics"`;
-    if (name || categoryId) {
-      query += `
-      WHERE
-      `;
-      if (name && !categoryId)
-        query += `
-      title ILIKE '%${name}%'
-      `;
-      if (categoryId && !name) {
-        const sqlInClause = `(${categoryId.join(', ')})`;
-        query += `
-        (category_id IN ${sqlInClause})
-        `;
-      }
-      if (categoryId && name) {
-        const sqlInClause = `(${categoryId.join(', ')})`;
-        query += `
-        title ILIKE '%${name}%' AND (category_id IN ${sqlInClause})
-        `;
-      }
-    }
-    const result = await pool.query(query);
-
-    if (result.rows.length === 0) return null;
-    return result.rows[0].count * 1;
+  static async fetchByQuery(query) {
+    const { paginatedQuery, countQuery } = query;
+    const result = await pool.query(paginatedQuery);
+    const count = await pool.query(countQuery);
+    return {
+      row_count: result.rowCount,
+      total_row_count: count.rows[0].total_row_count * 1,
+      rows: result.rows,
+    };
   }
 
   static async generateQuestionStatisticsQueryWithCategory(params) {
-    const { page, limit, name, categoryId, sortBy, sortByTime } = params;
+    const { page, limit, filters } = params;
+    const { name, categoryId, sortBy, sortByTime, flagged } = filters;
     const offset = (page - 1) * limit;
     const orderByClause = this.setOrderByClause(sortBy);
     const timeOrderByClause = this.setTimeOrderByClause(sortByTime);
-    let query = `
+    let baseQuery = `
     SELECT 
       question_id AS id,
       title,
@@ -91,38 +73,52 @@ class DashboardQuestionStatisticsDal {
       hint_percentage
       FROM "dashboard_question_statistics"
     `;
-    if (name || categoryId) {
-      query += `
-      WHERE
-      `;
-      if (name && !categoryId)
-        query += `
-      title ILIKE '%${name}%'
-      `;
-      if (categoryId && !name) {
-        const sqlInClause = `(${categoryId.join(', ')})`;
-        query += `
-        (category_id IN ${sqlInClause})
-        `;
-      }
-      if (categoryId && name) {
-        const sqlInClause = `(${categoryId.join(', ')})`;
-        query += `
-        title ILIKE '%${name}%' AND (category_id IN ${sqlInClause})
-        `;
-      }
-    }
-    if (timeOrderByClause)
-      query += `
-    ORDER BY ${orderByClause}, ${timeOrderByClause} LIMIT ${limit} OFFSET ${offset};
-    `;
-    else
-      query += `
-    ORDER BY ${orderByClause} LIMIT ${limit} OFFSET ${offset};
-    `;
 
-    const result = await pool.query(query);
-    return result.rows;
+    const whereClauses = [];
+
+    if (name) {
+      whereClauses.push(`
+      title ILIKE '%${name}%'
+      `);
+    }
+
+    if (Array.isArray(categoryId) && categoryId.length > 0) {
+      const sqlInClause = `(${categoryId.join(', ')})`;
+      whereClauses.push(`
+        (category_id IN ${sqlInClause})
+        `);
+    }
+    
+    if (flagged === true) {
+      whereClauses.push(`report_count > 0`);
+    }
+    else if (flagged === false) {
+      whereClauses.push(`report_count = 0`);
+    }
+
+    if (whereClauses.length > 0) {
+      baseQuery += ' WHERE ' + whereClauses.join(' AND ');
+    }
+
+    let countQuery = `SELECT COUNT(*) AS total_row_count 
+    FROM (${baseQuery}) AS subquery `;
+
+    if (timeOrderByClause) {
+      baseQuery += `
+      ORDER BY ${orderByClause}, ${timeOrderByClause}
+      `;
+    }
+    else {
+      baseQuery += `
+      ORDER BY ${orderByClause}
+      `;  
+    }
+
+    const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
+    return {
+      paginatedQuery,
+      countQuery,
+    };
   }
 
   static setOrderByClause(sortBy) {
