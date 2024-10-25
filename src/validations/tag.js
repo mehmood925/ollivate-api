@@ -256,7 +256,7 @@ module.exports.updateQuestion = Joi.object({
     )
     .required()
     .allow(null),
-  flagged: Joi.boolean().valid(false).allow(null).required(),
+  flagged: Joi.number().integer().min(0).max(1000000).required(),
   status: Joi.string().valid('active', 'inactive').required().allow(null),
   format: Joi.string().valid('M.C.Q').required(),
   updatedTopicId: Joi.number().min(1).max(100000).required().allow(null),

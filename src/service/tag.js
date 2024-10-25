@@ -1167,12 +1167,10 @@ class TagService {
         value: params.hint,
       });
     }
-    if (params.flagged === false) {
-      tagUpdates.push({
-        column: 'report_count',
-        value: 0,
-      });
-    }
+    tagUpdates.push({
+      column: 'report_count',
+      value: params.flagged,
+    });
     if (params.rational !== undefined && params.rational !== null) {
       tagUpdates.push({
         column: 'rationale',
