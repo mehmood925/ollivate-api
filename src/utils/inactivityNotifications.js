@@ -108,7 +108,7 @@ async function sendNotifications(params) {
         Promise.all(
           users.map(async (userObj) => {
             const user = await UserDal.getByIndex('email', userObj.email);
-            if (user.email_notifications) {
+            if (user && user?.email_notifications) {
               const template = emailRanges[index].template.replace(
                 'studentName',
                 user.display_name,
@@ -131,7 +131,7 @@ async function sendNotifications(params) {
                 );
               }
             }
-            if (user.sms_notifications) {
+            if (user && user?.sms_notifications) {
               const template = smsRanges[index].template.replace(
                 'studentName',
                 user.display_name,

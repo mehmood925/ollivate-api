@@ -156,12 +156,12 @@ module.exports.resetPassword = Joi.object({
 
 module.exports.listAllAdmins = Joi.object({
   page: Joi.number().min(1).max(10000).required(),
-  limit: Joi.number().min(1).max(10000).required(),
+  limit: Joi.number().min(1).max(100).required(),
 });
 
 module.exports.listConsoleUsers = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
-  limit: Joi.number().min(1).max(1000).required(),
+  limit: Joi.number().min(1).max(100).required(),
   filters: Joi.object({
     name: Joi.array()
       .items(
