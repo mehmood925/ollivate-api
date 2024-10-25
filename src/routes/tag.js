@@ -150,6 +150,13 @@ tagRouter.post(
 );
 
 tagRouter.post(
+  '/admin/listFlaggedQuestions',
+  authMiddleware([CONSTANTS.ADMIN]),
+  validationMiddleware(tagValidations.listFlaggedQuestions),
+  TagController.listFlaggedQuestions,
+);
+
+tagRouter.post(
   '/admin/updateQuestion',
   authMiddleware([CONSTANTS.ADMIN]),
   validationMiddleware(tagValidations.updateQuestion),

@@ -283,6 +283,21 @@ class TagController {
     }
   }
 
+  static async listFlaggedQuestions(req, res, next) {
+    try {
+      const result = await TagService.listFlaggedQuestions(
+        req.body,
+        req.headers.loggedUser,
+      );
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   static async updateQuestion(req, res, next) {
     try {
       const result = await TagService.updateQuestion(
