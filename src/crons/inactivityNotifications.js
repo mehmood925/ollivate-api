@@ -8,9 +8,8 @@ class InactivityNotifications {
   static processInactivityNotifications() {
     cron.schedule('0 * * * *', async () => {
       try {
-        logger.info('INAVTIVITY NOTIFICATIONS CRON JOB STARTED AT ', new Date());
+        logger.info('INAVTIVITY NOTIFICATIONS CRON JOB EXECUTED');
         inactivityNotifications();
-        logger.info('INAVTIVITY NOTIFICATIONS CRON JOB COMPLETED');
       } catch (error) {
         logger.error(error.message);
         throw new CustomError(ERROR_CODES.INACTIVITY_NOTIFICATION_CRON_ERROR);
