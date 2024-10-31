@@ -256,6 +256,7 @@ module.exports.updateQuestion = Joi.object({
     )
     .required()
     .allow(null),
+  flagged: Joi.number().integer().min(0).max(1000000).required(),
   status: Joi.string().valid('active', 'inactive').required().allow(null),
   format: Joi.string().valid('M.C.Q').required(),
   updatedTopicId: Joi.number().min(1).max(100000).required().allow(null),
@@ -268,4 +269,9 @@ module.exports.updateQuestion = Joi.object({
     .items(Joi.number().min(1).max(1000000))
     .required()
     .allow(null),
+});
+
+module.exports.listFlaggedQuestions = Joi.object({
+  page: Joi.number().min(1).max(1000).required(),
+  limit: Joi.number().min(1).max(30).required(),
 });
