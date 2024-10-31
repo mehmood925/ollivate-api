@@ -10,6 +10,7 @@ async function inactivityNotifications() {
     const list = await RedisCache.getListWithModuleStart(
       CONSTANTS.USER_RESPONSE_TIMESTAMPS,
     );
+    if (!list) return null;
     const data = list.map((item) => JSON.parse(item));
     const currentTime = new Date(Date.now()).getTime();
     const oneHour = 3600000;
