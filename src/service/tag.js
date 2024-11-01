@@ -798,20 +798,20 @@ class TagService {
     });
   }
 
-  static handleQuestionMetaData(question, params) {
-    QuestionMetaDataDal.create({
-      question_id: question.id,
-      question_type: question.format,
-      statement: question.title,
-      xp_linked: 20,
-      image_url: question.icon || null,
-      status: CONSTANTS.ACTIVE,
-      hint: params.hint,
-      rational: params.rational,
-      question_version: CONSTANTS.NEW,
-      question_code: null,
-    });
-  }
+  // static handleQuestionMetaData(question, params) {
+  //   QuestionMetaDataDal.create({
+  //     question_id: question.id,
+  //     question_type: question.format,
+  //     statement: question.title,
+  //     xp_linked: 20,
+  //     image_url: question.icon || null,
+  //     status: CONSTANTS.ACTIVE,
+  //     hint: params.hint,
+  //     rational: params.rational,
+  //     question_version: CONSTANTS.NEW,
+  //     code: null,
+  //   });
+  // }
 
   static async handleTag(params, lessonId, loggedUser) {
     const tag = await TagDal.create({
@@ -982,7 +982,7 @@ class TagService {
       status: CONSTANTS.ACTIVE,
       total_no_of_questions: 0,
       icon: null,
-      question_code: null,
+      code: null,
       version: CONSTANTS.REVISED,
       linked_xp: 0,
       format: null,
