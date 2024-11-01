@@ -351,7 +351,7 @@ class UserResponseService {
       });
 
       await UserDal.updateById(user.id, cols);
-      return user.streak;
+      return user.streak_days;
     } catch (error) {
       logger.error('error in calculateStreakCounter');
       logger.error(error.message);
