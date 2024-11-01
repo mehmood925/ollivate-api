@@ -1,3 +1,4 @@
+const moment = require('moment-timezone');
 const { UserResponseDal } = require('../dal/userResponse');
 const { UserQuestionBacklogDal } = require('../dal/userQuestionBacklog');
 const { UserQuestionTimelineDal } = require('../dal/userQuestionTimeline');
@@ -13,145 +14,162 @@ const { logger } = require('../utils/logger');
 const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
 class UserResponseService {
-  static async saveUserResponse(params, user) {
+  static async saveUserResponse(params) {
     try {
-      let parents = []
-      /* 
-      * save domain,category,topic,level in user tag if not exist
-      */
-      const levelId = params.levelId
-      const questions = params.questions
-      const lessonId  = params.lessonId
+      const { user } = params;
+      let parents = [];
+      /*
+       * save domain,category,topic,level in user tag if not exist
+       */
+      const levelId = params.levelId;
+      const questions = params.questions;
+      const lessonId = params.lessonId;
       const response = await TagDal.verifyTagExistance([
-        {id: params.levelId, type: 'level'},
-        {id: params.lessonId, type: 'lesson'}
-      ])
-      if(!response) {
-        throw new CustomError(ERROR_CODES.INVALID_DATA)
+        { id: params.levelId, type: 'level' },
+        { id: params.lessonId, type: 'lesson' },
+      ]);
+      if (!response) {
+        throw new CustomError(ERROR_CODES.INVALID_DATA);
       }
-      const lesson = await TagDal.getByIndex('id', lessonId)
-      if(!lesson) {
-        throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS)
-      } else {
-        const responseValidity = questions.map((question) => {
-          return question.options[0].isCorrect;
-        });
-        let flawless = true;
-        if (responseValidity.includes(false)) {
-          flawless = false;
-        }
-        if (questions.length === 0) {
-          flawless = false;
-        }
-        const answerCount = this.calculateAnswerCount(questions);
-        // handle lesson ansestors
-        const userTagParents = await UserTagDal.getParentDataInHierarchy(levelId, user.id)
-        if(!userTagParents) {
-          const tags = await TagDal.getParentDataInHierarchy(lessonId)
-          parents = await Promise.all(tags.map(async parent =>  {
+      const lesson = await TagDal.getByIndex('id', lessonId);
+      if (!lesson) {
+        throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
+      }
+      const responseValidity = questions.map((question) => {
+        return question.options[0].isCorrect;
+      });
+      let flawless = true;
+      if (responseValidity.includes(false)) {
+        flawless = false;
+      }
+      if (questions.length === 0) {
+        flawless = false;
+      }
+      const answerCount = this.calculateAnswerCount(questions);
+      // handle lesson ansestors
+      const userTagParents = await UserTagDal.getParentDataInHierarchy(
+        levelId,
+        user.id,
+      );
+      if (!userTagParents) {
+        const tags = await TagDal.getParentDataInHierarchy(lessonId);
+        parents = await Promise.all(
+          tags.map(async (parent) => {
             const existingTag = await UserTagDal.getByUserIdAndTagId({
               user_id: user.id,
               tag_id: parent.id,
             });
-            if(existingTag) return existingTag
+            if (existingTag) return existingTag;
             return await UserTagDal.create({
               user_id: user.id,
               tag_id: parent.id,
-              status: parent.type === CONSTANTS.LESSON ? CONSTANTS.COMPLETED :CONSTANTS.INPROGRESS,
+              status:
+                parent.type === CONSTANTS.LESSON
+                  ? CONSTANTS.COMPLETED
+                  : CONSTANTS.INPROGRESS,
               tag_type: parent.type,
               user_answer_count: answerCount,
               total_questions: parent.total_no_of_questions,
               direct_dependents: parent.direct_children,
-              completed_direct_dependents: parent.type === CONSTANTS.LESSON ? answerCount : 0,
+              completed_direct_dependents:
+                parent.type === CONSTANTS.LESSON ? answerCount : 0,
               flawless: parent.type === CONSTANTS.LESSON ? flawless : null,
-            })
-          }))
-        } else {
-          parents = userTagParents
-          //create lesson
-          const existingTag = await UserTagDal.getByUserIdAndTagId({
-            user_id: user.id,
-            tag_id: lesson.id,
-          });
-          if(!existingTag) {
+            });
+          }),
+        );
+      } else {
+        parents = userTagParents;
+        //create lesson
+        const existingTag = await UserTagDal.getByUserIdAndTagId({
+          user_id: user.id,
+          tag_id: lesson.id,
+        });
+        if (!existingTag) {
           await UserTagDal.create({
             user_id: user.id,
             tag_id: lesson.id,
             status: CONSTANTS.COMPLETED,
             tag_type: lesson.type,
-            user_answer_count : answerCount,
+            user_answer_count: answerCount,
             total_questions: lesson.total_no_of_questions,
             direct_dependents: lesson.direct_children,
             completed_direct_dependents: lesson.direct_children,
             flawless,
-          })
-          }
-          await Promise.all(userTagParents.map(async userTag => {
-            const count = userTag.user_answer_count + answerCount
-            await UserTagDal.updateById(userTag.id, [
-              {column: 'user_answer_count', value: count}
-            ])
-          })) 
+          });
         }
-        const userId = user.id;
-        await this.handleUserTags(parents, userId)
-        const xpAchieved = await UserResponseService.processQuestions(
-          questions,
-          userId,
+        await Promise.all(
+          userTagParents.map(async (userTag) => {
+            const count = userTag.user_answer_count + answerCount;
+            await UserTagDal.updateById(userTag.id, [
+              { column: 'user_answer_count', value: count },
+            ]);
+          }),
         );
-        const newStreakCounter = await UserResponseService.calculateStreakCounter(user);
-        await UserDal.updateById(user.id, [
-          {
-            column: 'xp_achieved',
-            value: user.xp_achieved + xpAchieved,
-          },
-        ]);
-        const _trackingObj = {
-          timestamp: new Date(Date.now()).getTime(),
-          phone: user.phone,
-          email: user.email,
-        };
-        RedisCache.set(CONSTANTS.USER_RESPONSE_TIMESTAMPS, user.id, _trackingObj);
-        processDailyQuests({
-          userId
-        })
-        return {
-          streak: newStreakCounter,
-          xpAchieved,
-        };
-      }      
-      
+      }
+      const userId = user.id;
+      await this.handleUserTags(parents, userId);
+      const xpAchieved = await UserResponseService.processQuestions(
+        questions,
+        userId,
+      );
+      const newStreakCounter = await UserResponseService.calculateStreakCounter(
+        { userId: user.id },
+      );
+      await UserDal.updateById(user.id, [
+        {
+          column: 'xp_achieved',
+          value: user.xp_achieved + xpAchieved,
+        },
+      ]);
+      const _trackingObj = {
+        timestamp: new Date(Date.now()).getTime(),
+        phone: user.phone,
+        email: user.email,
+      };
+      RedisCache.set(CONSTANTS.USER_RESPONSE_TIMESTAMPS, user.id, _trackingObj);
+      processDailyQuests({
+        userId,
+      });
+      return {
+        streak: newStreakCounter,
+        xpAchieved,
+      };
     } catch (error) {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
   }
 
-  static async handleUserTags (parents, userId) {
-    await Promise.all(parents.map(async parent => {
-      let completed_depen_count = 0
-      let completed = false
-          // const childTagCount = await TagDal.getChildTagCount(parent.tag_id)
-          if(parent.tag_type !== CONSTANTS.LESSON) {
-            /** as question are not placed in user tags */
-            const completedChildTagCount = await UserTagDal.getCompletedUserTags(parent.tag_id, userId)
-            if(parent.direct_dependents > completedChildTagCount) {
-              completed_depen_count = completedChildTagCount
-            } else {
-              completed = true
-              completed_depen_count = parent.direct_dependents
-            }
-            await UserTagDal.updateById(parent.id, [
-              {
-                column: CONSTANTS.STATUS,
-                value: completed ? CONSTANTS.COMPLETED : CONSTANTS.INPROGRESS
-              },
-              {
-                column: CONSTANTS.COMPLETED_DIRECT_DEPENDENTS,
-                value: completed_depen_count
-              }
-            ])
+  static async handleUserTags(parents, userId) {
+    await Promise.all(
+      parents.map(async (parent) => {
+        let completed_depen_count = 0;
+        let completed = false;
+        // const childTagCount = await TagDal.getChildTagCount(parent.tag_id)
+        if (parent.tag_type !== CONSTANTS.LESSON) {
+          /** as question are not placed in user tags */
+          const completedChildTagCount = await UserTagDal.getCompletedUserTags(
+            parent.tag_id,
+            userId,
+          );
+          if (parent.direct_dependents > completedChildTagCount) {
+            completed_depen_count = completedChildTagCount;
+          } else {
+            completed = true;
+            completed_depen_count = parent.direct_dependents;
           }
-    }))
+          await UserTagDal.updateById(parent.id, [
+            {
+              column: CONSTANTS.STATUS,
+              value: completed ? CONSTANTS.COMPLETED : CONSTANTS.INPROGRESS,
+            },
+            {
+              column: CONSTANTS.COMPLETED_DIRECT_DEPENDENTS,
+              value: completed_depen_count,
+            },
+          ]);
+        }
+      }),
+    );
   }
 
   static processQuestions = async (questions, userId) => {
@@ -184,7 +202,7 @@ class UserResponseService {
         });
         await Promise.all(promises);
       };
-  
+
       const processQuestion = async (question) => {
         let state;
         let lastState;
@@ -194,13 +212,13 @@ class UserResponseService {
           wrongCount: 0,
           questionStatus: CONSTANTS.CORRECT,
         };
-  
+
         await Promise.all(
           question.options.map((option) =>
             processOption(question, option, counts),
           ),
         );
-  
+
         await UserQuestionTimelineDal.create({
           question_id: question.questionId,
           user_id: userId,
@@ -224,13 +242,13 @@ class UserResponseService {
             xpAchieved += question.xpLinked;
           }
         }
-  
+
         const existingBacklogEntry =
           await UserQuestionBacklogDal.findByQuestionIdAndUserId(
             question.questionId,
             userId,
           );
-  
+
         if (existingBacklogEntry) {
           ({ state, nextScheduleTimeEpoc, responseStatus, lastState } =
             UserResponseService.handleStateForExistingBacklogEntry(
@@ -240,7 +258,7 @@ class UserResponseService {
               existingBacklogEntry.last_state,
               responseStatus,
             ));
-  
+
           await UserResponseService.handleExistingBacklogEntry(
             existingBacklogEntry,
             responseStatus,
@@ -281,46 +299,62 @@ class UserResponseService {
           hintCount,
         );
       };
-  
+
       await Promise.all(questions.map(processQuestion));
       return xpAchieved;
     } catch (error) {
-      logger.error('line process questions')
-      console.error(error.message)
+      logger.error('line process questions');
+      console.error(error.message);
     }
   };
 
-  static async calculateStreakCounter(user) {
+  static async calculateStreakCounter(params) {
     try {
+      /* 
+        Convert current_time and user last_lesson_completed_at to user's local time
+        update the streak if date of both local times are not same
+      */
+      let user = await UserDal.getByIndex('id', params.userId);
+      const userTimezone = user.timezone;
+      
+      const lastLessonDate =
+        user.last_lesson_completed_at * 1
+          ? moment(user.last_lesson_completed_at * 1)
+              .tz(userTimezone)
+              .format('YYYY-MM-DD')
+          : null;
+      
+      const currentLocalDate = moment().tz(userTimezone).format('YYYY-MM-DD');
+      
+      const cols = [];
       const now = Date.now();
-      const { streak_days } = user;
-
-      let newStreakCounter = streak_days || 0;
-      const cols = []
-      if(streak_days === 0) {
+      
+      if (lastLessonDate !== currentLocalDate) {
+        user.streak_days += 1;
         cols.push({
           column: 'streak_days',
-          value: 1
-        })
-        newStreakCounter+=1
+          value: user.streak_days,
+        });
         cols.push({
           column: 'streak_updated_at',
-          value: now
-        })
-        cols.push({
-          column: 'is_streak_notification_sent',
-          value: false
-        })
+          value: now,
+        });
       }
+     
       cols.push({
         column: 'last_lesson_completed_at',
-        value: now
-      })
+        value: now,
+      });
+      cols.push({
+        column: 'is_streak_notification_sent',
+        value: false,
+      });
+
       await UserDal.updateById(user.id, cols);
-      return newStreakCounter;
+      return user.streak_days;
     } catch (error) {
-      logger.error('error in calculateStreakCounter')
-      logger.error(error.message)
+      logger.error('error in calculateStreakCounter');
+      logger.error(error.message);
     }
   }
 
@@ -481,3 +515,4 @@ class UserResponseService {
 }
 
 module.exports = { UserResponseService };
+

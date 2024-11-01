@@ -73,28 +73,32 @@ class DashboardService {
     response.sort((a, b) => a.id - b.id);
     await Promise.all(
       response.map(async (question) => {
-        const category = await TagDal.getCategoryByName(
-          question.category_title,
-        );
-        question.category_id = category.id;
-        const qtn = await DashboardQuestionStatisticsDal.getByIndex(
-          'question_id',
-          question.id,
-        );
-        if (!qtn) {
-          question.question_id = question.id;
-          delete question.id;
-          await DashboardQuestionStatisticsDal.create(question);
-        } else {
-          delete question.id;
-          const columns = Object.keys(question);
-          let values = Object.values(question);
-          values = values.map((index) => this.sanitizeInput(index));
-          await DashboardQuestionStatisticsDal.updateById(
-            qtn.id,
-            columns,
-            values,
+        try {
+          const category = await TagDal.getCategoryByName(
+            question.category_title,
           );
+          question.category_id = category.id;
+          const qtn = await DashboardQuestionStatisticsDal.getByIndex(
+            'question_id',
+            question.id,
+          );
+          if (!qtn) {
+            question.question_id = question.id;
+            delete question.id;
+            await DashboardQuestionStatisticsDal.create(question);
+          } else {
+            delete question.id;
+            const columns = Object.keys(question);
+            let values = Object.values(question);
+            values = values.map((index) => this.sanitizeInput(index));
+            await DashboardQuestionStatisticsDal.updateById(
+              qtn.id,
+              columns,
+              values,
+            );
+          }
+        } catch (error) {
+          console.log(error.message);
         }
       }),
     );

@@ -8,10 +8,10 @@ class DashboardCron {
   static async updateDashboardData() {
     cron.schedule('*/30 * * * *', async () => {
       try {
-        logger.info('CRON JOB STARTED AT ', new Date());
+        logger.info('CRON JOB STARTED');
         const result = await DashboardService.questionStatisticsCron();
         logger.info(`updated_records length ${result.length}`);
-        logger.info('CRON JOB COMPLETED AT ', new Date());
+        logger.info('CRON JOB COMPLETED');
       } catch (error) {
         logger.error(error.message);
         throw new CustomError(ERROR_CODES.DASHBOARD_CRON_ERROR);

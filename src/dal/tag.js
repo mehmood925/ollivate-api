@@ -173,7 +173,7 @@ class TagDal {
     const tagCount = result.rows[0].tag_count;
     return tagCount;
   }
-  
+
   static async getQuestionByQuestionId(question) {
     const query = `
     SELECT 
@@ -388,7 +388,7 @@ class TagDal {
       toDate = new Date(toDate);
       toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
     }
-    
+
     if (fromDate && toDate) {
       whereClauses.push(`t.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
     } else if (fromDate) {
@@ -464,7 +464,7 @@ class TagDal {
       toDate = new Date(toDate);
       toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
     }
-    
+
     if (fromDate && toDate) {
       whereClauses.push(`t.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
     } else if (fromDate) {
@@ -574,6 +574,40 @@ class TagDal {
     return result.rows[0];
   }
 
+  static generateListFlaggedQuestionsQuery(params) {
+    const { page, limit } = params;
+    const offset = (page - 1) * limit;
+    let baseQuery = `
+    select 
+      q.id AS question_id, 
+      q.title AS question_title, 
+      q.format, 
+      q.created_by, 
+      q.created_at, 
+      q.status, 
+      q.report_count, 
+      t.id AS topic_id, 
+      t.title AS topic_title  
+      from tag q 
+      inner join  
+      tag_tag_rel ttr on (q.id = ttr.tag_id) 
+      inner join 
+      tag t ON split_part(ttr.tag_search_index, '-', 3)  = t.title 
+      AND t.type = 'topic'
+      AND q.type = 'question' 
+      left join "user" u on (q.created_by = u.id) 
+      WHERE q.report_count > 0`;
+
+    let countQuery = `SELECT COUNT(*) AS total_row_count 
+    FROM (${baseQuery}) AS subquery `;
+
+    const paginatedQuery = `${baseQuery} ORDER BY q.id LIMIT ${limit} OFFSET ${offset};`;
+    return {
+      paginatedQuery,
+      countQuery,
+    };
+  }
+
   static generateListQuestionsQuery(params) {
     const { page, limit, filters } = params;
     let { name, status, fromDate, toDate, topicId, type, flagged } = filters;
@@ -610,8 +644,7 @@ class TagDal {
     }
     if (flagged === true) {
       whereClauses.push(`q.report_count > 0`);
-    }
-    else if (flagged === false) {
+    } else if (flagged === false) {
       whereClauses.push(`q.report_count = 0`);
     }
     if (Array.isArray(type) && type.length > 0) {
@@ -632,7 +665,7 @@ class TagDal {
       toDate = new Date(toDate);
       toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
     }
-    
+
     if (fromDate && toDate) {
       whereClauses.push(`q.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
     } else if (fromDate) {
@@ -644,7 +677,7 @@ class TagDal {
     if (whereClauses.length > 0) {
       baseQuery += ' WHERE ' + whereClauses.join(' AND ');
     }
-    
+
     let countQuery = `SELECT COUNT(*) AS total_row_count 
     FROM (${baseQuery}) AS subquery `;
 
