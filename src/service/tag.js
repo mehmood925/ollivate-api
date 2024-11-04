@@ -1087,9 +1087,23 @@ class TagService {
       if (existance && optionExist) {
         await TagService.validateQuestionExistance(params);
         const tagUpdates = [];
+        if(params?.updatedTopicId) {
+          const topic = await TagDal.getByIndex("id", params.updatedTopicId)
+          const question = await TagDal.getTagAndTagTagRel(params.questionId)
+          const tagSearchIndex = question?.tag_search_index.split('-')
+          const updatedTagSearchIndex = `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${topic.title}-${tagSearchIndex[3]}-${tagSearchIndex[4]}-${tagSearchIndex[5]}`
+          params['tagSearchIndex'] = updatedTagSearchIndex
+          params['tagTagId'] = question?.tag_tag_id
+        }
         await TagService.updateQuestionTag(params, loggedUser, tagUpdates);
         if (tagUpdates.length > 0) {
           await TagDal.updateById(params.questionId, tagUpdates);
+          const result = await TagDal.updateTagRelById(params?.tagTagId, [
+            {
+              column: 'tag_search_index',
+              value: params?.tagSearchIndex
+            }
+          ])
         }
         await TagService.updateOtherOptions(params);
 
