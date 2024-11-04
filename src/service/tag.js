@@ -1064,12 +1064,12 @@ class TagService {
           type: 'lesson',
         },
       ]);
-      if (params.updatedTopicId) {
-        existance.push({
-          id: params.updatedTopicId,
-          type: 'topic',
-        });
-      }
+      // if (params.updatedTopicId) {
+      //   existance.push({
+      //     id: params.updatedTopicId,
+      //     type: 'topic',
+      //   });
+      // }
 
       let options = [];
       if (params?.deletedCorrectOptions) {
