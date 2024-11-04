@@ -225,6 +225,8 @@ class UserResponseService {
           //parent_id: question.parentId,
           total_time_spent: question.timeSpent,
           status: counts.questionStatus,
+          flagged: question.reportCount > 0 ? true : false,
+          flag_reason: question.reportCount > 0 ? question.reason : null,
         });
         let responseStatus;
         let hintCount = 0;
