@@ -666,7 +666,6 @@ class TagService {
 
   static async listConsoleQuestions(params) {
     const query = TagDal.generateListQuestionsQuery(params);
-    console.log(query)
     const result = await TagDal.fetchByQuery(query);
     return result;
   }
@@ -1071,7 +1070,6 @@ class TagService {
       //     type: 'topic',
       //   });
       // }
-      console.log('line 1073')
 
       let options = [];
       if (params?.deletedCorrectOptions) {
@@ -1116,7 +1114,6 @@ class TagService {
         await TagService.deleteOtherOptions(params);
 
         await TagService.deleteCorrectOptions(params);
-        console.log('line 1104')
 
         return true;
       } else {
