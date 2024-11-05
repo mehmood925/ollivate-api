@@ -1100,14 +1100,16 @@ class TagService {
         await TagService.deleteOtherOptions(params);
 
         await TagService.deleteCorrectOptions(params);
-
+        if (params.flagged === 0) {
+          await TagDal.resetReasonById(params.questionId)
+        }
         return true;
       } else {
         throw new CustomError(ERROR_CODES.INVALID_DATA);
       }
     } catch (error) {
       console.log(' ******** error ********* ');
-      console.log(error);
+      console.log(error.message);
     }
   }
 

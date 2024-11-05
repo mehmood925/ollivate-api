@@ -229,6 +229,26 @@ class TagDal {
     return result;
   }
 
+  static async addReasonById(id, obj) {
+    const query = `
+        UPDATE "tag" 
+        SET flag_reason = flag_reason || $1::jsonb[]
+        WHERE id = $2;
+    `;
+    const result = await pool.query(query, [[obj], id]);
+    return result;
+  }
+
+  static async resetReasonById(id) {
+    const query = `
+    UPDATE "tag" 
+      SET flag_reason = '{}'::jsonb[] 
+    WHERE id = $1;
+  `;
+    const result = await pool.query(query, [id]);
+    return result;
+  }
+
   static async updateTagRelById(id, array) {
     let columns = '';
     array.forEach((element) => {
@@ -622,6 +642,7 @@ class TagDal {
       q.created_at,
       q.status,
       q.report_count,
+      q.flag_reason,
       ttr.tag_id,
       ttr.parent_id
     FROM 
@@ -640,6 +661,7 @@ class TagDal {
       th.created_at,
       th.status,
       th.report_count,
+      th.flag_reason,
       ttr.tag_id,
       ttr.parent_id
     FROM 
@@ -656,21 +678,10 @@ class TagDal {
       th.created_at, 
       th.status, 
       th.report_count,
+      th.flag_reason,
       t.id AS topic_id, 
-      t.title AS topic_title,
-      ${flagged !== false ? `
-        COALESCE(
-            (
-                SELECT json_agg(json_build_object(
-                    'user_id', uqt.user_id,
-                    'reason', uqt.flag_reason,
-                    'display_name', u.display_name
-                ))
-                FROM user_question_timeline uqt
-                INNER JOIN "user" u ON uqt.user_id = u.id
-                WHERE uqt.question_id = th.question_id AND uqt.flagged = true
-            ), '[]'::json
-        )` : `'[]'::json`} AS flagged_details
+      t.title AS topic_title
+
     FROM 
       tag_hierarchy th
     INNER JOIN 
@@ -681,7 +692,9 @@ class TagDal {
     const whereClauses = [];
 
     if (Array.isArray(name) && name.length > 0) {
-      const nameConditions = name.map((n) => `th.question_title ILIKE '%${n}%'`);
+      const nameConditions = name.map(
+        (n) => `th.question_title ILIKE '%${n}%'`,
+      );
       whereClauses.push(`(${nameConditions.join(' OR ')})`);
     }
     if (Array.isArray(status) && status.length > 0) {
@@ -701,7 +714,7 @@ class TagDal {
       const topicIdList = topicId.join(', ');
       whereClauses.push(`t.id IN (${topicIdList})`);
     }
-    
+
     if (fromDate) {
       fromDate = new Date(fromDate);
       fromDate = fromDate.toISOString().slice(0, 19).replace('T', ' ');

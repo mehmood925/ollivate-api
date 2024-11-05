@@ -111,6 +111,7 @@ class UserResponseService {
       const xpAchieved = await UserResponseService.processQuestions(
         questions,
         userId,
+        user,
       );
       const newStreakCounter = await UserResponseService.calculateStreakCounter(
         { userId: user.id },
@@ -172,7 +173,7 @@ class UserResponseService {
     );
   }
 
-  static processQuestions = async (questions, userId) => {
+  static processQuestions = async (questions, userId, user) => {
     try {
       let xpAchieved = 0;
       const processOption = async (question, option, counts) => {
@@ -225,9 +226,14 @@ class UserResponseService {
           //parent_id: question.parentId,
           total_time_spent: question.timeSpent,
           status: counts.questionStatus,
-          flagged: question.reportCount > 0 ? true : false,
-          flag_reason: question.reportCount > 0 ? question.reason : null,
         });
+        if (question.reportCount > 0) {
+          await TagDal.addReasonById(question.questionId, {
+            user_id: userId,
+            username: user.display_name,
+            reason: question.reason,
+          });
+        }
         let responseStatus;
         let hintCount = 0;
         if (question.hintChecked) {
@@ -318,19 +324,19 @@ class UserResponseService {
       */
       let user = await UserDal.getByIndex('id', params.userId);
       const userTimezone = user.timezone;
-      
+
       const lastLessonDate =
         user.last_lesson_completed_at * 1
           ? moment(user.last_lesson_completed_at * 1)
               .tz(userTimezone)
               .format('YYYY-MM-DD')
           : null;
-      
+
       const currentLocalDate = moment().tz(userTimezone).format('YYYY-MM-DD');
-      
+
       const cols = [];
       const now = Date.now();
-      
+
       if (lastLessonDate !== currentLocalDate) {
         user.streak_days += 1;
         cols.push({
@@ -342,7 +348,7 @@ class UserResponseService {
           value: now,
         });
       }
-     
+
       cols.push({
         column: 'last_lesson_completed_at',
         value: now,
@@ -517,4 +523,3 @@ class UserResponseService {
 }
 
 module.exports = { UserResponseService };
-
