@@ -1238,9 +1238,7 @@ class TagService {
               option_selected_count: 0,
             }),
       );
-      const result  = await Promise.all(correctOptionsPromises);
-      console.log('****** line 1242 ********')
-      console.log(result)
+      await Promise.all(correctOptionsPromises);
     }
   }
 
