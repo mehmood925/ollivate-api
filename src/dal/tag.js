@@ -693,7 +693,7 @@ class TagDal {
 
     if (Array.isArray(name) && name.length > 0) {
       const nameConditions = name.map(
-        (n) => `th.question_title ILIKE '%${n}%'`,
+        (n) => `th.question_title ILIKE '%${n.replace(/'/g, "''")}%'`,
       );
       whereClauses.push(`(${nameConditions.join(' OR ')})`);
     }
