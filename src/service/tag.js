@@ -1098,12 +1098,14 @@ class TagService {
         await TagService.updateQuestionTag(params, loggedUser, tagUpdates);
         if (tagUpdates.length > 0) {
           await TagDal.updateById(params.questionId, tagUpdates);
-          const result = await TagDal.updateTagRelById(params?.tagTagId, [
-            {
-              column: 'tag_search_index',
-              value: params?.tagSearchIndex
-            }
-          ])
+          if(params?.tagTagId) {
+            await TagDal.updateTagRelById(params?.tagTagId, [
+              {
+                column: 'tag_search_index',
+                value: params?.tagSearchIndex
+              }
+            ])
+          } 
         }
         await TagService.updateOtherOptions(params);
 
@@ -1114,14 +1116,16 @@ class TagService {
         await TagService.deleteOtherOptions(params);
 
         await TagService.deleteCorrectOptions(params);
-
+        if (params.flagged === 0) {
+          await TagDal.resetReasonById(params.questionId)
+        }
         return true;
       } else {
         throw new CustomError(ERROR_CODES.INVALID_DATA);
       }
     } catch (error) {
       console.log(' ******** error ********* ');
-      console.log(error);
+      console.log(error.message);
     }
   }
 
@@ -1178,7 +1182,7 @@ class TagService {
     if (params.hint !== undefined && params.hint !== null) {
       tagUpdates.push({
         column: 'hint',
-        value: params.hint,
+        value: params.hint.replace(/'/g, "''"),
       });
     }
     tagUpdates.push({
@@ -1188,13 +1192,13 @@ class TagService {
     if (params.rational !== undefined && params.rational !== null) {
       tagUpdates.push({
         column: 'rationale',
-        value: params.rational,
+        value: params.rational.replace(/'/g, "''"),
       });
     }
     if (params.title !== undefined && params.title !== null) {
       tagUpdates.push({
         column: 'title',
-        value: params.title,
+        value: params.title.replace(/'/g, "''"),
       });
     }
     if (params.status !== undefined && params.status !== null) {

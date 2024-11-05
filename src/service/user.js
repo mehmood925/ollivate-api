@@ -650,6 +650,7 @@ class UserService {
             time: quest.expires_on,
             timezone: params.user.timezone,
           });
+          quest.timezone = params.user.timezone
           response.push(quest);
         } 
         // else if (quest.next_expired_on) {
