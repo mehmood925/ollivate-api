@@ -613,43 +613,89 @@ class TagDal {
     let { name, status, fromDate, toDate, topicId, type, flagged } = filters;
     const offset = (page - 1) * limit;
     let baseQuery = `
-    select 
-      q.id AS question_id, 
-      q.title AS question_title, 
-      q.format, 
-      q.created_by, 
-      q.created_at, 
-      q.status, 
-      q.report_count, 
+    WITH RECURSIVE tag_hierarchy AS (
+    SELECT 
+      q.id AS question_id,
+      q.title AS question_title,
+      q.format,
+      q.created_by,
+      q.created_at,
+      q.status,
+      q.report_count,
+      ttr.tag_id,
+      ttr.parent_id
+    FROM 
+      tag q
+    INNER JOIN 
+      tag_tag_rel ttr ON q.id = ttr.tag_id
+    WHERE 
+      q.type = 'question'
+
+    UNION ALL
+    SELECT 
+      th.question_id,
+      th.question_title,
+      th.format,
+      th.created_by,
+      th.created_at,
+      th.status,
+      th.report_count,
+      ttr.tag_id,
+      ttr.parent_id
+    FROM 
+      tag_hierarchy th
+    INNER JOIN 
+      tag_tag_rel ttr ON th.parent_id = ttr.tag_id
+    )
+
+    SELECT 
+      th.question_id, 
+      th.question_title, 
+      th.format, 
+      th.created_by, 
+      th.created_at, 
+      th.status, 
+      th.report_count,
       t.id AS topic_id, 
-      t.title AS topic_title  
-      from tag q 
-      inner join  
-      tag_tag_rel ttr on (q.id = ttr.tag_id) 
-      inner join 
-      tag t ON split_part(ttr.tag_search_index, '-', 3)  = t.title 
-      AND t.type = 'topic'
-      AND q.type = 'question' 
-      left join "user" u on (q.created_by = u.id) 
+      t.title AS topic_title,
+      ${flagged !== false ? `
+        COALESCE(
+            (
+                SELECT json_agg(json_build_object(
+                    'user_id', uqt.user_id,
+                    'reason', uqt.flag_reason,
+                    'display_name', u.display_name
+                ))
+                FROM user_question_timeline uqt
+                INNER JOIN "user" u ON uqt.user_id = u.id
+                WHERE uqt.question_id = th.question_id AND uqt.flagged = true
+            ), '[]'::json
+        )` : `'[]'::json`} AS flagged_details
+    FROM 
+      tag_hierarchy th
+    INNER JOIN 
+      tag t ON th.parent_id = t.id AND t.type = 'topic'
+    LEFT JOIN 
+      "user" u ON th.created_by = u.id
     `;
     const whereClauses = [];
 
     if (Array.isArray(name) && name.length > 0) {
-      const nameConditions = name.map((n) => `q.title ILIKE '%${n}%'`);
+      const nameConditions = name.map((n) => `th.question_title ILIKE '%${n}%'`);
       whereClauses.push(`(${nameConditions.join(' OR ')})`);
     }
     if (Array.isArray(status) && status.length > 0) {
       const statusList = status.map((n) => `'${n}'`).join(', ');
-      whereClauses.push(`q.status IN (${statusList})`);
+      whereClauses.push(`th.status IN (${statusList})`);
     }
     if (flagged === true) {
-      whereClauses.push(`q.report_count > 0`);
+      whereClauses.push(`th.report_count > 0`);
     } else if (flagged === false) {
-      whereClauses.push(`q.report_count = 0`);
+      whereClauses.push(`th.report_count = 0`);
     }
     if (Array.isArray(type) && type.length > 0) {
       const typeList = type.map((n) => `'${n}'`).join(', ');
-      whereClauses.push(`q.format IN (${typeList})`);
+      whereClauses.push(`th.format IN (${typeList})`);
     }
     if (topicId && Array.isArray(topicId) && topicId.length > 0) {
       const topicIdList = topicId.join(', ');
@@ -667,11 +713,11 @@ class TagDal {
     }
 
     if (fromDate && toDate) {
-      whereClauses.push(`q.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+      whereClauses.push(`th.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
     } else if (fromDate) {
-      whereClauses.push(`q.created_at >= '${fromDate}'`);
+      whereClauses.push(`th.created_at >= '${fromDate}'`);
     } else if (toDate) {
-      whereClauses.push(`q.created_at <= '${toDate}'`);
+      whereClauses.push(`th.created_at <= '${toDate}'`);
     }
 
     if (whereClauses.length > 0) {
@@ -681,7 +727,10 @@ class TagDal {
     let countQuery = `SELECT COUNT(*) AS total_row_count 
     FROM (${baseQuery}) AS subquery `;
 
-    const paginatedQuery = `${baseQuery} ORDER BY q.id LIMIT ${limit} OFFSET ${offset};`;
+    const paginatedQuery = `${baseQuery} 
+    ORDER BY 
+      th.question_id
+    LIMIT ${limit} OFFSET ${offset};`;
     return {
       paginatedQuery,
       countQuery,
