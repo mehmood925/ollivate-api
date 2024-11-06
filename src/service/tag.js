@@ -1086,7 +1086,7 @@ class TagService {
 
       const optionExist = await QuestionOptionDal.verifyOptionExistance(obj);
       if (existance && optionExist) {
-        await TagService.validateQuestionExistance(params);
+        // await TagService.validateQuestionExistance(params);
         const tagUpdates = [];
         if(params?.updatedTopicId) {
           const topic = await TagDal.getByIndex("id", params.updatedTopicId)
