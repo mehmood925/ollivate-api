@@ -210,6 +210,7 @@ module.exports.createQuestion = Joi.object({
   url: safeString.string().htmlStrip().allow(null).required(),
   correctOptions: Joi.array().items(Joi.string()).min(1).required(),
   otherOptions: Joi.array().items(Joi.string()).min(1).required(),
+  reference: safeString.string().htmlStrip().allow(null).required()
 });
 
 module.exports.updateQuestion = Joi.object({
@@ -269,6 +270,7 @@ module.exports.updateQuestion = Joi.object({
     .items(Joi.number().min(1).max(1000000))
     .required()
     .allow(null),
+  reference: safeString.string().htmlStrip().allow(null).required()
 });
 
 module.exports.listFlaggedQuestions = Joi.object({

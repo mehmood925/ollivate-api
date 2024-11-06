@@ -827,6 +827,7 @@ class TagService {
       images_url: params.url || null,
       hint: params.hint,
       rationale: params.rational,
+      reference: params?.reference
     });
     const tag_search_index =
       await this.createTagSearchIndexFromLessonId(lessonId);
@@ -1205,6 +1206,13 @@ class TagService {
       tagUpdates.push({
         column: 'status',
         value: params.status,
+      });
+    }
+
+    if (params.reference !== undefined && params.reference !== null) {
+      tagUpdates.push({
+        column: 'reference',
+        value: params.reference,
       });
     }
 
