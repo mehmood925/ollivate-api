@@ -760,6 +760,8 @@ class TagDal {
         t.status,
         t.icon,
         t.type,
+        t.flag_reason as reason, 
+        t.report_count,
         t.hint,
         t.rationale as rational,
         t.reference, 
