@@ -10,7 +10,7 @@ const safeString = Joi.extend((joi) => ({
   rules: {
     htmlStrip: {
       validate(value, helpers) {
-        const clean = value.replace(/(<([^>]+)>)/gi, '');
+        const clean = value.replace(/(<([^>]+)>|[\[\]\(\)])/gi, '');
         if (clean === value) {
           return clean;
         }
