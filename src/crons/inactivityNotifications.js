@@ -6,7 +6,7 @@ const { logger } = require('../utils/logger');
 
 class InactivityNotifications {
   static processInactivityNotifications() {
-    cron.schedule('0 * * * *', async () => {
+    cron.schedule('*/1 * * * *', async () => {
       try {
         logger.info('INAVTIVITY NOTIFICATIONS CRON JOB EXECUTED');
         inactivityNotifications();
