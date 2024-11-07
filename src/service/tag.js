@@ -1210,7 +1210,7 @@ class TagService {
       });
     }
 
-    if (params.reference !== undefined && params.reference !== null) {
+    if (params.reference !== undefined) {
       tagUpdates.push({
         column: 'reference',
         value: params.reference,
