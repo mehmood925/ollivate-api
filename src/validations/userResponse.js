@@ -13,7 +13,7 @@ const questionSchema = Joi.object({
   xpLinked: Joi.number().integer().min(0).required(),
   hintChecked: Joi.boolean().required(),
   reportCount: Joi.number().integer().min(0).required(),
-  reason: Joi.string().max(255).allow(null),
+  reason: Joi.string().max(255).allow(null).required(),
   timeSpent: Joi.number().integer().min(0).required(),
   options: Joi.array().items(optionSchema).min(1).required(),
   levelId: Joi.number().integer().required(),
