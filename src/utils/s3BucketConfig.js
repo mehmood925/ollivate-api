@@ -3,7 +3,7 @@ const path = require('path');
 const multer = require('multer');
 const AWS = require('aws-sdk');
 const fs = require('fs');
-const { logger } = require('./logger');
+const { logger } = require('../utils/logger');
 
 const s3 = new AWS.S3({
   accessKeyId: process.env.AWS_ACCESS_KEY_ID,

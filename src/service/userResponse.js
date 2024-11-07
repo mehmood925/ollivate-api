@@ -116,7 +116,6 @@ class UserResponseService {
       const newStreakCounter = await UserResponseService.calculateStreakCounter(
         { userId: user.id },
       );
-      console.log({newStreakCounter})
       await UserDal.updateById(user.id, [
         {
           column: 'xp_achieved',
@@ -137,7 +136,6 @@ class UserResponseService {
         xpAchieved,
       };
     } catch (error) {
-      console.log({er: error.message})
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
   }

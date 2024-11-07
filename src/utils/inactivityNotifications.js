@@ -1,7 +1,7 @@
 const { NotificationsDal, UserDal } = require('../dal');
 const { sendTwilioSms } = require('./sms');
 const { EmailService } = require('./email');
-require('./logger');
+const { logger } = require('./logger');
 const RedisCache = require('../utils/cache');
 const { CONSTANTS } = require('../constant/constant');
 
@@ -79,19 +79,19 @@ async function inactivityNotifications() {
     );
 
     range1.forEach((obj) => {
-      console.log({ _24_48_user_email: obj.email });
+      logger.info(`_24_48_user_email: ${obj.email}`);
     });
     range2.forEach((obj) => {
-      console.log({ _48_72_user_email: obj.email });
+      logger.info(`_48_72_user_email: ${obj.email}`);
     });
     range3.forEach((obj) => {
-      console.log({ _72_96_user_email: obj.email });
+      logger.info(`_72_96_user_email: ${obj.email}`);
     });
     range4.forEach((obj) => {
-      console.log({ _96_120_user_email: obj.email });
+      logger.info(`_96_120_user_email: ${obj.email}`);
     });
     range5.forEach((obj) => {
-      console.log({ _120_144_user_email: obj.email });
+      logger.info(`_120_144_user_email: ${obj.email}`);
     });
 
     await sendNotifications({
@@ -108,23 +108,23 @@ async function inactivityNotifications() {
 
     return emailNotifications;
   } catch (error) {
-    console.log(error.message);
+    logger.error(error.message);
   }
 }
 
 async function sendNotifications(params) {
   try {
-    console.log('===== INSIDE SEND NOTIFICATION FUNCTION ======');
+    logger.info('===== INSIDE SEND NOTIFICATION FUNCTION ======');
     const { emailRanges, smsRanges, userRanges } = params;
     for (let i = 0; i < userRanges.length; i++) {
       let index = i;
       let users = userRanges[index];
-      console.log(`===== PROCESSING RANGE ${i + 1} ======`);
+      logger.info(`===== PROCESSING RANGE ${i + 1} ======`);
       for (let userObj of users) {
         const user = await UserDal.getByIndex('email', userObj.email);
-        console.log(`      USER EMAIL ${user?.email}`);
-        console.log(`      USER PHONE ${user?.phone}`);
-        console.log(`      USER EMAIL PREF ${user?.email_notifications}`);
+        logger.info(`      USER EMAIL ${user?.email}`);
+        logger.info(`      USER PHONE ${user?.phone}`);
+        logger.info(`      USER EMAIL PREF ${user?.email_notifications}`);
         if (user) {
           if (user.email_notifications) {
             const template = emailRanges[index].template.replace(
@@ -135,7 +135,7 @@ async function sendNotifications(params) {
               CONSTANTS.INACTIVITY_EMAIL_SENT,
               user.email,
             );
-            console.log(
+            logger.info(
               `      SYSTEM ALREADY SEND THIS EMAIL NOTIFICAITON TO THIS USER ${isEmailSent}`,
             );
             if (!isEmailSent) {
@@ -144,7 +144,7 @@ async function sendNotifications(params) {
                 subject: emailRanges[index].subject,
                 body: template,
               });
-              console.log(
+              logger.info(
                 `      SENDING INACTIVITY EMAIL NOTIFICAITON TO USER ${user.email}`,
               );
               RedisCache.setWithExpiry(
@@ -155,7 +155,7 @@ async function sendNotifications(params) {
               );
             }
           }
-          console.log(`      USER SMS PREF ${user?.sms_notifications}`);
+          logger.info(`      USER SMS PREF ${user?.sms_notifications}`);
           if (user.sms_notifications) {
             const template = smsRanges[index].template.replace(
               'studentName',
@@ -165,11 +165,11 @@ async function sendNotifications(params) {
               CONSTANTS.INACTIVITY_SMS_SENT,
               userObj.phone,
             );
-            console.log(
+            logger.info(
               `      SYSTEM ALREADY SEND THIS SMS NOTIFICAITON TO THIS USER ${isSmsSent}`,
             );
             if (!isSmsSent) {
-              console.log(
+              logger.info(
                 `      SENDING INACTIVITY SMS NOTIFICAITON TO USER ${user.phone}`,
               );
               await sendTwilioSms(user.phone, template);
@@ -182,7 +182,7 @@ async function sendNotifications(params) {
             }
           }
         } else {
-          console.log(
+          logger.info(
             `      USER NOT FOUND IN DATABASE WITH EMAIL ${userObj.email}`,
           );
         }
@@ -190,10 +190,10 @@ async function sendNotifications(params) {
     }
     return true;
   } catch (error) {
-    console.log(
+    logger.error(
       '-=-=-=-=-=-=-=- ERROR WHILE PROCESSING INACTIVITY NOTIFICATIONS =-=-=-=-=-=-=-=-=-',
     );
-    console.log(error.message);
+    logger.error(error.message);
   }
 }
 
