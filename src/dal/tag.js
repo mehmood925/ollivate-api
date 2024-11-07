@@ -61,6 +61,7 @@ class TagDal {
       q.version AS question_version,
       q.format as question_type,
       q.title as statement,
+      q.reference,
       q.linked_xp as xp_linked,
       q.images_url as image_url,
       q.status as metadata_status,
@@ -179,6 +180,7 @@ class TagDal {
     SELECT 
       q.id AS question_id,
       q.title AS question_title,
+      q.reference,
       q.version AS question_version,
       q.format AS question_type,
       q.title AS statement,
