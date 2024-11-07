@@ -13,14 +13,6 @@ async function inactivityNotifications() {
     if (!list) return null;
     const data = list.map((item) => JSON.parse(item));
     const currentTime = new Date(Date.now()).getTime();
-    const oneHour = 3600000;
-    const ranges = [
-      { start: currentTime - oneHour * 48, end: currentTime - oneHour * 24 },
-      { start: currentTime - oneHour * 72, end: currentTime - oneHour * 48 },
-      { start: currentTime - oneHour * 96, end: currentTime - oneHour * 72 },
-      { start: currentTime - oneHour * 120, end: currentTime - oneHour * 96 },
-      { start: currentTime - oneHour * 144, end: currentTime - oneHour * 120 },
-    ];
 
     const range1 = [];
     const range2 = [];
@@ -32,15 +24,18 @@ async function inactivityNotifications() {
     data.forEach((item) => {
       const timestamp = item.timestamp;
 
-      if (timestamp >= ranges[0].start && timestamp <= ranges[0].end) {
+      let differenceInHours =
+        Math.abs(currentTime - timestamp) / (1000 * 60 * 60);
+
+      if (differenceInHours >= 24 && differenceInHours < 48) {
         range1.push(item);
-      } else if (timestamp >= ranges[1].start && timestamp <= ranges[1].end) {
+      } else if (differenceInHours >= 48 && differenceInHours < 72) {
         range2.push(item);
-      } else if (timestamp >= ranges[2].start && timestamp <= ranges[2].end) {
+      } else if (differenceInHours >= 72 && differenceInHours < 96) {
         range3.push(item);
-      } else if (timestamp >= ranges[3].start && timestamp <= ranges[3].end) {
+      } else if (differenceInHours >= 96 && differenceInHours < 120) {
         range4.push(item);
-      } else if (timestamp >= ranges[4].start && timestamp <= ranges[4].end) {
+      } else if (differenceInHours >= 120 && differenceInHours < 144) {
         range5.push(item);
       }
     });
@@ -82,7 +77,23 @@ async function inactivityNotifications() {
     const [range5Sms] = smsNotifications.filter(
       (notification) => notification.title === '120 Hours Inactivity',
     );
-   
+
+    range1.forEach((obj) => {
+      logger.info(`_24_48_user_email: ${obj.email}`);
+    });
+    range2.forEach((obj) => {
+      logger.info(`_48_72_user_email: ${obj.email}`);
+    });
+    range3.forEach((obj) => {
+      logger.info(`_72_96_user_email: ${obj.email}`);
+    });
+    range4.forEach((obj) => {
+      logger.info(`_96_120_user_email: ${obj.email}`);
+    });
+    range5.forEach((obj) => {
+      logger.info(`_120_144_user_email: ${obj.email}`);
+    });
+
     await sendNotifications({
       emailRanges: [
         range1Emails,
@@ -103,61 +114,85 @@ async function inactivityNotifications() {
 
 async function sendNotifications(params) {
   try {
+    logger.info('===== INSIDE SEND NOTIFICATION FUNCTION ======');
     const { emailRanges, smsRanges, userRanges } = params;
-    Promise.all(
-      userRanges.map(async (users, index) => {
-        Promise.all(
-          users.map(async (userObj) => {
-            const user = await UserDal.getByIndex('email', userObj.email);
-            if (user && user?.email_notifications) {
-              const template = emailRanges[index].template.replace(
-                'studentName',
-                user.display_name,
+    for (let i = 0; i < userRanges.length; i++) {
+      let index = i;
+      let users = userRanges[index];
+      logger.info(`===== PROCESSING RANGE ${i + 1} ======`);
+      for (let userObj of users) {
+        const user = await UserDal.getByIndex('email', userObj.email);
+        logger.info(`      USER EMAIL ${user?.email}`);
+        logger.info(`      USER PHONE ${user?.phone}`);
+        logger.info(`      USER EMAIL PREF ${user?.email_notifications}`);
+        if (user) {
+          if (user.email_notifications) {
+            const template = emailRanges[index].template.replace(
+              'studentName',
+              user.display_name,
+            );
+            const isEmailSent = await RedisCache.get(
+              CONSTANTS.INACTIVITY_EMAIL_SENT,
+              user.email,
+            );
+            logger.info(
+              `      SYSTEM ALREADY SEND THIS EMAIL NOTIFICAITON TO THIS USER ${isEmailSent}`,
+            );
+            if (!isEmailSent) {
+              EmailService.sendEmail({
+                email: user.email,
+                subject: emailRanges[index].subject,
+                body: template,
+              });
+              logger.info(
+                `      SENDING INACTIVITY EMAIL NOTIFICAITON TO USER ${user.email}`,
               );
-              const isEmailSent = await RedisCache.get(
+              RedisCache.setWithExpiry(
                 CONSTANTS.INACTIVITY_EMAIL_SENT,
-                userObj.email,
+                user.email,
+                1,
+                CONSTANTS.INACTIVITY_NOTIFICATIONS_24H,
               );
-              if (!isEmailSent) {
-                EmailService.sendEmail({
-                  email: userObj.email,
-                  subject: emailRanges[index].subject,
-                  body: template,
-                });
-                RedisCache.setWithExpiry(
-                  CONSTANTS.INACTIVITY_EMAIL_SENT,
-                  userObj.email,
-                  1,
-                  CONSTANTS.INACTIVITY_NOTIFICATIONS_24H,
-                );
-              }
             }
-            if (user && user?.sms_notifications) {
-              const template = smsRanges[index].template.replace(
-                'studentName',
-                user.display_name,
+          }
+          logger.info(`      USER SMS PREF ${user?.sms_notifications}`);
+          if (user.sms_notifications) {
+            const template = smsRanges[index].template.replace(
+              'studentName',
+              user.display_name,
+            );
+            const isSmsSent = await RedisCache.get(
+              CONSTANTS.INACTIVITY_SMS_SENT,
+              userObj.phone,
+            );
+            logger.info(
+              `      SYSTEM ALREADY SEND THIS SMS NOTIFICAITON TO THIS USER ${isSmsSent}`,
+            );
+            if (!isSmsSent) {
+              logger.info(
+                `      SENDING INACTIVITY SMS NOTIFICAITON TO USER ${user.phone}`,
               );
-              const isSmsSent = await RedisCache.get(
+              await sendTwilioSms(user.phone, template);
+              RedisCache.setWithExpiry(
                 CONSTANTS.INACTIVITY_SMS_SENT,
-                userObj.phone,
+                user.phone,
+                1,
+                CONSTANTS.INACTIVITY_NOTIFICATIONS_24H,
               );
-              if (!isSmsSent) {
-                await sendTwilioSms(userObj.phone, template);
-                RedisCache.setWithExpiry(
-                  CONSTANTS.INACTIVITY_SMS_SENT,
-                  userObj.phone,
-                  1,
-                  CONSTANTS.INACTIVITY_NOTIFICATIONS_24H,
-                );
-              }
             }
-          }),
-        );
-      }),
-    );
-
+          }
+        } else {
+          logger.info(
+            `      USER NOT FOUND IN DATABASE WITH EMAIL ${userObj.email}`,
+          );
+        }
+      }
+    }
     return true;
   } catch (error) {
+    logger.error(
+      '-=-=-=-=-=-=-=- ERROR WHILE PROCESSING INACTIVITY NOTIFICATIONS =-=-=-=-=-=-=-=-=-',
+    );
     logger.error(error.message);
   }
 }
