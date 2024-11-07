@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
 require('dotenv').config();
+require('./logger');
 
 class EmailService {
   static async sendEmail(params) {

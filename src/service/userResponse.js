@@ -10,7 +10,7 @@ const { EpocCalculation } = require('../utils/epocCalculation');
 const { UserTagDal } = require('../dal/userTag');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { TagDal } = require('../dal/tag');
-const { logger } = require('../utils/logger');
+require('../utils/logger');
 const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
 class UserResponseService {
@@ -311,8 +311,8 @@ class UserResponseService {
       await Promise.all(questions.map(processQuestion));
       return xpAchieved;
     } catch (error) {
-      logger.error('line process questions');
-      console.error(error.message);
+      console.log('line process questions');
+      console.log(error.message);
     }
   };
 
@@ -361,8 +361,8 @@ class UserResponseService {
       await UserDal.updateById(user.id, cols);
       return user.streak_days;
     } catch (error) {
-      logger.error('error in calculateStreakCounter');
-      logger.error(error.message);
+      console.log('error in calculateStreakCounter');
+      console.log(error.message);
     }
   }
 

@@ -1,7 +1,7 @@
 const { NotificationsDal, UserDal } = require('../dal');
 const { sendTwilioSms } = require('./sms');
 const { EmailService } = require('./email');
-const { logger } = require('./logger');
+require('./logger');
 const RedisCache = require('../utils/cache');
 const { CONSTANTS } = require('../constant/constant');
 
@@ -108,7 +108,7 @@ async function inactivityNotifications() {
 
     return emailNotifications;
   } catch (error) {
-    logger.error(error.message);
+    console.log(error.message);
   }
 }
 

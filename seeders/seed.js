@@ -14,7 +14,7 @@ const { seedStageValues } = require('./stageValues');
 const { seedNotifications } = require('./notifications');
 const { seedNotificationsData } = require('./notificationsData');
 
-const { logger } = require('../src/utils/logger');
+require('../src/utils/logger');
 
 const seedQuestions = async () => {
   try {
@@ -40,7 +40,7 @@ const seedQuestions = async () => {
     await seedNotificationsData({ client });
     client.end();
   } catch (e) {
-    logger.error(e.message);
+    console.log(e.message);
     throw new CustomError(ERROR_CODES.ERROR_SEEDING_DATA);
   }
 };

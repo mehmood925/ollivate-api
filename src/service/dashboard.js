@@ -8,6 +8,7 @@ const CustomError = require('../utils/error');
 const {
   DashboardQuestionStatisticsDal,
 } = require('../dal/dashboardQuestionStatistics');
+require('../utils/logger');
 
 class DashboardService {
   static async userCount() {

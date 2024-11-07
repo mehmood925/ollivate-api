@@ -3,6 +3,7 @@ const { getAdminUsers } = require('../src/data/text/adminUser');
 const path = require('path');
 const { uploadToS3 } = require('../src/utils/s3BucketConfig');
 const fs = require('fs');
+require('../src/utils/logger');
 
 const seedIcons = async (params) => {
   try {
@@ -21,7 +22,7 @@ const seedIcons = async (params) => {
           const query = `INSERT INTO "icons" ("tag_search_index", "url") VALUES ('${file}', '${url}') RETURNING *;`;
           await client.query(query);
         } catch (error) {
-          console.error(`Error uploading ${file}:`, error);
+          console.log(`Error uploading ${file}:`, error);
         }
       }
     }

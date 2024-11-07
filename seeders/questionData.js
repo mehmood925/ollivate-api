@@ -1,3 +1,4 @@
+require('../src/utils/logger');
 async function insertQuestionOption(params) {
   const {
     client,
@@ -7,6 +8,7 @@ async function insertQuestionOption(params) {
     wrong_answers,
     createdAt,
   } = params;
+
 
   const queryText = () => {
     return `INSERT INTO question_option (question_id, question_type, option, created_at, option_selected_count, option_status)
@@ -150,7 +152,7 @@ const seedQuestionData = async (params) => {
     //   },
     // });
   } catch (err) {
-    console.error('Error inserting data:', err);
+    console.log('Error inserting data:', err);
   }
 };
 

@@ -20,7 +20,7 @@ const { generateRandomCode } = require('../utils/randomNumberGeneration');
 const { generateTokens } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
 const { UserTagDal } = require('../dal/userTag');
-const { logger } = require('../utils/logger');
+require('../utils/logger');
 const moment = require('moment-timezone');
 const complexityOptions = {
   min: 8,

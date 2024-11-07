@@ -3,6 +3,7 @@ const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
+require('../utils/logger');
 
 class UserTagDal {
   static async create(params) {

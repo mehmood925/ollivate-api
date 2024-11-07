@@ -2,7 +2,7 @@ require('dotenv').config();
 const { Client } = require('pg');
 const fs = require('fs');
 const path = require('path');
-const { logger } = require('../src/utils/logger');
+require('../src/utils/logger');
 
 const client = new Client({
   host: process.env.DB_HOST,
@@ -26,10 +26,9 @@ const runMigrations = async () => {
       await client.query(migration.up);
     }
     await client.query('COMMIT');
-    logger.info(`Migrations ran successfully.`);
+    console.log(`Migrations ran successfully.`);
   } catch (err) {
-    console.log(err)
-    logger.error(err.message);
+    console.log(err.message);
     await client.query('ROLLBACK');
   } finally {
     await client.end();

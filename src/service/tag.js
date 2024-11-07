@@ -14,7 +14,7 @@ const {
 } = require('../dal/questionResponseSummary');
 const { OptionResponseSummaryDal } = require('../dal/optionResponseSummary');
 const { UserTagDal } = require('../dal/userTag');
-const { logger } = require('../utils/logger');
+require('../utils/logger');
 class TagService {
   static async listDomains(loggedUser) {
     return TagDal.getAllByIndex('type', CONSTANTS.DOMAIN, loggedUser.role);
@@ -530,7 +530,7 @@ class TagService {
         throw new CustomError(ERROR_CODES.INVALID_DATA);
       }
     } catch (error) {
-      logger.error(error.message);
+      console.log(error.message);
     }
   }
 
@@ -1297,7 +1297,7 @@ class TagService {
 
       return data;
     } catch (error) {
-      logger.error(error.message);
+      console.log(error.message);
     }
   }
 
@@ -1322,7 +1322,7 @@ class TagService {
       );
       return finalResult;
     } catch (error) {
-      logger.error(error.message);
+      console.log(error.message);
     }
   }
 

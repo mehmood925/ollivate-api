@@ -2,7 +2,7 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
-const { logger } = require('../utils/logger');
+require('../utils/logger');
 class TransactionDal {
   static async assignRewards(params) {
     const client = await pool.connect();
@@ -43,8 +43,8 @@ class TransactionDal {
       return true;
     } catch (error) {
       await client.query('ROLLBACK');
-      logger.info(`Rewards failed for user userId`);
-      logger.error(error.message);
+      console.log(`Rewards failed for user userId`);
+      console.log(error.message);
       throw new CustomError(ERROR_CODES.COULD_NOT_SAVE_DATA_IN_DB);
     } finally {
       client.release();
@@ -91,8 +91,8 @@ class TransactionDal {
       return true;
     } catch (error) {
       await client.query('ROLLBACK');
-      logger.info(`Rewards failed for user userId`);
-      logger.error(error.message);
+      console.log(`Rewards failed for user userId`);
+      console.log(error.message);
       throw new CustomError(ERROR_CODES.COULD_NOT_SAVE_DATA_IN_DB);
     } finally {
       client.release();

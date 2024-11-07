@@ -266,7 +266,6 @@ class TagController {
         result,
       });
     } catch (error) {
-      console.log(error)
       return next(error);
     }
   }

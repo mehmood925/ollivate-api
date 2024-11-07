@@ -5,6 +5,7 @@ const { seedQuestionData } = require('./questionData');
 const { TagDal } = require('../src/dal/tag');
 const { uploadSvgToS3 } = require('../src/utils/s3BucketConfig');
 const { readJSONFile } = require('../src/utils/common');
+require('../src/utils/logger');
 
 const domainsFilePath = path.join(
   __dirname,
