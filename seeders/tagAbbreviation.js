@@ -5,7 +5,6 @@ const abbreviationFilePath = path.join(
     '../',
     'src/data/text/abbreviations.json'
 )
-require('../src/utils/logger');
 
 const seedAbbreviations = async (obj) => {
     try {
@@ -26,7 +25,7 @@ const getTagsWithTitles = async (client, titles) => {
         const result = await client.query(query, [titles])
         return result.rows
     } catch (error) {
-        console.log('Error fetching tags:', error);
+        console.error('Error fetching tags:', error);
     }
 }
 

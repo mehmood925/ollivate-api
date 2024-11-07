@@ -10,7 +10,7 @@ const { EpocCalculation } = require('../utils/epocCalculation');
 const { UserTagDal } = require('../dal/userTag');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { TagDal } = require('../dal/tag');
-require('../utils/logger');
+const { logger } = require('../utils/logger');
 const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
 class UserResponseService {
@@ -116,6 +116,7 @@ class UserResponseService {
       const newStreakCounter = await UserResponseService.calculateStreakCounter(
         { userId: user.id },
       );
+      console.log({newStreakCounter})
       await UserDal.updateById(user.id, [
         {
           column: 'xp_achieved',
@@ -136,6 +137,7 @@ class UserResponseService {
         xpAchieved,
       };
     } catch (error) {
+      console.log({er: error.message})
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
   }
@@ -311,8 +313,8 @@ class UserResponseService {
       await Promise.all(questions.map(processQuestion));
       return xpAchieved;
     } catch (error) {
-      console.log('line process questions');
-      console.log(error.message);
+      logger.error('line process questions');
+      console.error(error.message);
     }
   };
 
@@ -361,8 +363,8 @@ class UserResponseService {
       await UserDal.updateById(user.id, cols);
       return user.streak_days;
     } catch (error) {
-      console.log('error in calculateStreakCounter');
-      console.log(error.message);
+      logger.error('error in calculateStreakCounter');
+      logger.error(error.message);
     }
   }
 

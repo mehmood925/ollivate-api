@@ -3,7 +3,6 @@ const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
 const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
-require('../utils/logger');
 
 class TagDal {
   static async getAllByIndex(index, value, role) {

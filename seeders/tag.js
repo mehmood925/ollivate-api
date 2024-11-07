@@ -4,7 +4,6 @@ const { CONSTANTS } = require('../src/constant/constant');
 const { seedQuestionData } = require('./questionData');
 const { TagDal } = require('../src/dal/tag');
 const { uploadSvgToS3 } = require('../src/utils/s3BucketConfig');
-require('../src/utils/logger');
 
 const domainsFilePath = path.join(
   __dirname,

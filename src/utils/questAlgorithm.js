@@ -8,7 +8,7 @@ const {
   UserResponseDal,
   UserQuestionTimelineDal,
 } = require('../dal');
-require('./logger');
+const { logger } = require('./logger');
 
 async function processDailyQuests(params) {
   try {
@@ -18,8 +18,8 @@ async function processDailyQuests(params) {
     await focusedLearner({ userId: params.userId });
     await masterOfDiversity({ userId: params.userId });
   } catch (error) {
-    console.log(`Daily Quest Process Error against user ${userId}`);
-    console.log(error.message);
+    logger.error(`Daily Quest Process Error against user ${userId}`);
+    logger.error(error.message);
   }
 }
 
@@ -48,8 +48,8 @@ async function dailyExplorer(params) {
     });
     return true;
   } catch (error) {
-    console.log(`Daily Explorer Quest Error against user ${userId}`);
-    console.log(error.message);
+    logger.error(`Daily Explorer Quest Error against user ${userId}`);
+    logger.error(error.message);
   }
 }
 
@@ -90,8 +90,8 @@ async function streakMaster(params) {
     });
     return true;
   } catch (error) {
-    console.log(`Streak Master Quest Error against user ${userId}`);
-    console.log(error.message);
+    logger.error(`Streak Master Quest Error against user ${userId}`);
+    logger.error(error.message);
   }
 }
 
@@ -121,8 +121,8 @@ async function flawlessVitory(params) {
     });
     return true;
   } catch (error) {
-    console.log(`Flawless Victory Quest Error against user ${userId}`);
-    console.log(error.message);
+    logger.error(`Flawless Victory Quest Error against user ${userId}`);
+    logger.error(error.message);
   }
 }
 
@@ -151,8 +151,8 @@ async function focusedLearner(params) {
     });
     return true;
   } catch (error) {
-    console.log(`Flawless Victory Quest Error against user ${userId}`);
-    console.log(error.message);
+    logger.error(`Flawless Victory Quest Error against user ${userId}`);
+    logger.error(error.message);
   }
 }
 
@@ -190,8 +190,8 @@ async function masterOfDiversity(params) {
     });
     return true;
   } catch (error) {
-    console.log(`Master of Diversity Quest Error against user ${userId}`);
-    console.log(error.message);
+    logger.error(`Master of Diversity Quest Error against user ${userId}`);
+    logger.error(error.message);
   }
 }
 
@@ -257,8 +257,8 @@ async function fetchQuestData(params) {
       actionValue,
     };
   } catch (error) {
-    console.log(`Flawless Victory Quest Error against user ${userId}`);
-    console.log(error.message);
+    logger.error(`Flawless Victory Quest Error against user ${userId}`);
+    logger.error(error.message);
   }
 }
 
@@ -294,7 +294,7 @@ async function getTopicCountFromLessons(params) {
     );
     return topics;
   } catch (error) {
-    console.log(error.message);
+    logger.error(error.message);
   }
 }
 

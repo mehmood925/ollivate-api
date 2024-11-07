@@ -1,6 +1,6 @@
 const bcrypt = require('bcrypt');
 const { getAdminUsers } = require('../src/data/text/adminUser');
-require('../src/utils/logger');
+const { logger } = require('../src/utils/logger');
 
 async function fetchUser(client, params) {
   const query = `SELECT id, email FROM "user" WHERE email = '${params.email}'`;
@@ -36,7 +36,7 @@ const seedAdmin = async (params) => {
       }),
     );
   } catch (error) {
-    console.log(error.message);
+    logger.error(error.message);
   }
 };
 

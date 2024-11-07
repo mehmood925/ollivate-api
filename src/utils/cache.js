@@ -1,14 +1,14 @@
 require('dotenv').config();
 const cacheClient = require('async-redis');
-require('./logger');
+const { logger } = require('./logger');
 
 const redisHost = process.env.REDIS_HOST;
 const redisPassword = process.env.REDIS_PASSWORD;
 const redisPort = process.env.REDIS_PORT;
 
-console.log(`> Redis Host: ${redisHost}`);
+logger.info(`> Redis Host: ${redisHost}`);
 
-console.log('* Using only host and port to connect to redis...');
+logger.info('* Using only host and port to connect to redis...');
 const clientOptions = {
   host: redisHost,
   port: redisPort,
@@ -21,11 +21,11 @@ if (process.env.ENV === 'development') {
 const client = cacheClient.createClient(clientOptions);
 
 client.on('error', (err) => {
-  console.log(err.message);
+  logger.error(err);
 });
 
 client.on('ready', () => {
-  console.log('Redis connection successful');
+  logger.info('Redis connection successful');
 });
 
 class RedisCache {

@@ -9,7 +9,7 @@ const { setRouter } = require('./routes/api');
 const { globalErrorHandler } = require('./utils/response');
 const { DashboardCron } = require('./crons/dashboard');
 const { InactivityNotifications } = require('./crons/inactivityNotifications');
-require('./utils/logger');
+const { logger } = require('./utils/logger');
 
 // require('../src/utils/cache');
 // EXPRESS APP
@@ -51,10 +51,10 @@ InactivityNotifications.processInactivityNotifications();
 // EXPRESS APP SERVER
 app.server.listen(process.env.PORT || 3000, () => {
   /* eslint-disable no-console */
-  console.log(
+  logger.info(
     `Started server on => http://localhost:${app.server.address().port}`,
   );
-  console.log(
+  logger.info(
     `Docs available on => http://localhost:${
       app.server.address().port
     }/api-docs`,

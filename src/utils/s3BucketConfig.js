@@ -3,7 +3,7 @@ const path = require('path');
 const multer = require('multer');
 const AWS = require('aws-sdk');
 const fs = require('fs');
-require('./logger');
+const { logger } = require('./logger');
 
 const s3 = new AWS.S3({
   accessKeyId: process.env.AWS_ACCESS_KEY_ID,
@@ -80,7 +80,7 @@ const uploadSvgToS3 = async (params) => {
     const data = await s3.upload(param).promise();
     return data.Location;
   } catch (err) {
-    console.log(err.message);
+    logger.error(err.message);
     throw err;
   }
 };

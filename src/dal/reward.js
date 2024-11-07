@@ -2,7 +2,7 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
-require('../utils/logger');
+const { logger } = require('../utils/logger');
 class RewardDal {
   static async create(params) {
     const keys = Object.keys(params).map((key) => `"${key}"`);

@@ -3,7 +3,6 @@ const AWS = require('aws-sdk');
 const secretsManager = new AWS.SecretsManager();
 const awsSMSidKey = 'TwilioAccountSID';
 const awsSMAuthTokenKey = 'TwilioAuthToken';
-require('./logger');
 
 const twilio = require('twilio');
 
