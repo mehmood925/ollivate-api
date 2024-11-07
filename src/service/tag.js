@@ -57,6 +57,7 @@ class TagService {
         questions[row.question_id] = {
           questionId: row.question_id,
           questionTitle: row.question_title,
+          reference: row.reference,
           //metadataId: row.metadata_id,
           questionType: row.question_type,
           statement: row.statement,
