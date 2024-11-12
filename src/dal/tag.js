@@ -211,7 +211,7 @@ class TagDal {
     ORDER BY 
       q.id, qo.id;
     `;
-    const result = await pool.query(query, [question.id, question.type]);
+    const result = await pool.query(query, [question.question_id, question.question_type]);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
