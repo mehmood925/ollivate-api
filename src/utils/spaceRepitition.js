@@ -3,45 +3,63 @@ const { TagDal } = require('../dal/tag');
 const pool = require('./database');
 
 async function fetchUserQuestions(params) {
-  const { userId, currentTime, tagSearchIndex } = params;
-  const query = `SELECT * FROM "user_questions_backlog" uqb
-    INNER JOIN "tag_tag_rel" ttr on (uqb.question_id = ttr.tag_id) 
-    WHERE uqb."user_id" = $1 AND 
-    uqb."next_schedule_time_epoc" < $2 AND 
-    ttr."tag_search_index" ILIKE '%' || $3 || '%'`;
-  const result = await pool.query(query, [userId, currentTime, tagSearchIndex]);
+  const { userId, currentTime, spacedRepititionLimit } = params;
+  const query = `SELECT 
+      uqb.* , 
+      (
+          (3 * uqb."wrong_count") + 
+          (2 * FLOOR(($2 - uqb."next_schedule_time_epoc") / 86400000)) + 
+          (1 * FLOOR(($2 - uqb."last_time_asked_epoc") / 86400000)) - 
+          (0.5 * uqb."view_count")
+      ) AS score
+    FROM 
+      "user_questions_backlog" uqb
+    WHERE 
+      uqb."user_id" = $1 
+      AND uqb."next_schedule_time_epoc" < $2
+    ORDER BY 
+      score DESC
+    LIMIT $3;`
+
+  // const query = `SELECT * FROM "user_questions_backlog" uqb
+  //   INNER JOIN "tag_tag_rel" ttr on (uqb.question_id = ttr.tag_id) 
+  //   WHERE uqb."user_id" = $1 AND 
+  //   uqb."next_schedule_time_epoc" < $2`;
+  //  AND 
+    // ttr."tag_search_index" ILIKE '%' || $3 || '%'`;
+  const result = await pool.query(query, [userId, currentTime, spacedRepititionLimit]);
   if (result.rows.length === 0) return [];
   return result.rows;
 }
 
 const calculateScore = (question, currentTime) => {
   const daysSince = (time) =>
-    Math.floor((currentTime - time) / 86400000000 / 10);
+    Math.floor((currentTime - time) / 86400000);
   return (
-    question.wrong_count * 2 +
-    daysSince(question.next_schedule_time_epoc) +
+    question.wrong_count * 3 +
+    daysSince(question.next_schedule_time_epoc) * 2 +
     daysSince(question.last_time_asked_epoc) -
     Math.floor(question.view_count / 2)
   );
 };
 
 async function getSpacedRepetitionQuestions(params) {
-  const { userId, tagSearchIndex, spacedRepititionLimit } = params;
+  const { userId, spacedRepititionLimit } = params;
   const currentTime = Date.now();
   const userQuestionsBacklog = await fetchUserQuestions({
     userId,
     currentTime,
-    tagSearchIndex,
+    spacedRepititionLimit,
   });
 
   const questionRecords = userQuestionsBacklog
-    .map((question) => ({
-      ...question,
-      score: calculateScore(question, currentTime),
-    }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, spacedRepititionLimit)
-    .map((obj) => ({ id: obj.question_id, type: obj.question_type }));
+    // .map((question) => ({
+    //   ...question,
+    //   score: calculateScore(question, currentTime),
+    // }))
+    // .sort((a, b) => b.score - a.score)
+    // .slice(0, spacedRepititionLimit)
+    // .map((obj) => ({ id: obj.question_id, type: obj.question_type }));
 
   let questions = await Promise.all(
     questionRecords.map(async (question) => {
