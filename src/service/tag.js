@@ -1,7 +1,7 @@
 const { TagDal } = require('../dal/tag');
 const { CONSTANTS } = require('../constant/constant');
 const { getSpacedRepetitionQuestions } = require('../utils/spaceRepitition');
-const { shuffleList } = require('../utils/shuffle');
+const { shuffleList, shuffleLevel, shuffleAndReturnList } = require('../utils/shuffle');
 const { uploadFileToS3, deleteFromS3 } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
@@ -39,8 +39,7 @@ class TagService {
     const lesson = await TagDal.getTagAndTagTagRel(lessonId);
     const tags = lesson.tag_search_index.split('-');
     const tagSearchIndex = `${tags[0]}-${tags[1]}-${tags[2]}`;
-    let spacedRepititionLimit = 0;
-    if (lesson.title !== 'Lesson 1') spacedRepititionLimit = 2;
+    let spacedRepititionLimit = 2;
     if (lesson.version === 'revised') spacedRepititionLimit = 10;
     const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
     const { spacedRepititionQuestions, length } =
@@ -49,6 +48,7 @@ class TagService {
         tagSearchIndex,
         spacedRepititionLimit,
       });
+      
     const result = [...newQuestions, ...spacedRepititionQuestions];
     const questions = {};
 
@@ -89,17 +89,7 @@ class TagService {
       }
     });
 
-    const sortedQuestions = Object.values(questions).sort((a, b) => {
-      if (a.questionVersion === 'new' && b.questionVersion !== 'new') {
-        return -1;
-      }
-      if (a.questionVersion !== 'new' && b.questionVersion === 'new') {
-        return 1;
-      }
-      return 0;
-    });
-
-    return sortedQuestions;
+    return shuffleAndReturnList(Object.values(questions));
   }
 
   static async userStats(params) {
@@ -1376,7 +1366,7 @@ class TagService {
 
       switch (tag?.type) {
         case CONSTANTS.LEVEL:
-          tag[CONSTANTS.LESSONS] = childrenWithProgress;
+          tag[CONSTANTS.LESSONS] = shuffleLevel(childrenWithProgress);
           break;
         case CONSTANTS.TOPIC:
           tag[CONSTANTS.LEVELS] = childrenWithProgress;
