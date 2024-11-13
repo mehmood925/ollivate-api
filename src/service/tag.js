@@ -1284,7 +1284,6 @@ class TagService {
           userId,
         });
       }
-
       return data;
     } catch (error) {
       logger.error(error.message);
@@ -1301,6 +1300,7 @@ class TagService {
             domainData,
             userId,
           );
+          result.sort_order = domain.sort_order;
           result[CONSTANTS.STATUS] =
             result?.progress === 0
               ? CONSTANTS.START
