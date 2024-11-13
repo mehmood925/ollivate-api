@@ -1016,7 +1016,7 @@ class TagDal {
 
   static async getDomains() {
     const query = `
-      SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, 
+      SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, t.sort_order,
       t.abbreviation, t.icon, 0 AS progress  
       FROM "tag" t 
       inner join "tag_tag_rel" ttr 
@@ -1032,7 +1032,7 @@ class TagDal {
 
   static async getDomainByIdForMapscreen(domainId) {
     const query = `
-      SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, 
+      SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, t.sort_order, 
       t.abbreviation, t.icon, 0 AS progress 
       FROM "tag" t inner join "tag_tag_rel" ttr 
       on (t.id = ttr.tag_id) 
