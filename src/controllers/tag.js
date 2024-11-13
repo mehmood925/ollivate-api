@@ -315,10 +315,11 @@ class TagController {
 
   static async listMapscreenHierarchy(req, res, next) {
     try {
-      const result = await TagService.listMapscreenHierarchy({
+      let result = await TagService.listMapscreenHierarchy({
         userId: req.headers.loggedUser.id,
         domainId: req.query.domainId
       });
+      result = result.sort((a, b) => a.sort_order - b.sort_order);
       return responseHandler({
         response: res,
         result,
