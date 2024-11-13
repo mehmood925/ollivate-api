@@ -1,3 +1,4 @@
+require('dotenv').config();
 const bcrypt = require('bcrypt');
 const { getAdminUsers } = require('../src/data/text/adminUser');
 const { logger } = require('../src/utils/logger');
@@ -25,17 +26,16 @@ async function createUser(client, params) {
 const seedAdmin = async (params) => {
   try {
     const { client } = params;
-    const adminUsers = getAdminUsers();
-    await Promise.all(
-      adminUsers.map(async (adminUser) => {
-        adminUser.password = await bcrypt.hash(adminUser.password, 10);
-        const exists = await fetchUser(client, adminUser);
-        if (!exists) {
-          await createUser(client, adminUser);
-        }
-      }),
-    );
+    const records = getAdminUsers();
+    for (let record of records) {
+      record.password = await bcrypt.hash(process.env.ADMIN_PASSWORD, 10);
+      const exists = await fetchUser(client, record);
+      if (!exists) {
+        await createUser(client, record);
+      }
+    }
   } catch (error) {
+    logger.info('====> ERROR ADMIN SEEDER');
     logger.error(error.message);
   }
 };
