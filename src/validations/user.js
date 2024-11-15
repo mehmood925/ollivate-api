@@ -46,7 +46,7 @@ module.exports.register = Joi.object({
         'Phone number must be in international format, starting with + and followed by the country code and subscriber number.',
     })
     .required(),
-  terms_and_conditions_accepted: Joi.boolean().required(),
+  terms_and_conditions_accepted: Joi.boolean().valid(true).required(),
   registration_code: safeString
     .string()
     .htmlStrip()
@@ -169,6 +169,7 @@ module.exports.listConsoleUsers = Joi.object({
           .string()
           .htmlStrip()
           .withoutEquals()
+          .withoutBraces()
           .trim()
           .max(80)
           .required(),

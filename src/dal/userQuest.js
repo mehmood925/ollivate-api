@@ -111,6 +111,7 @@ class UserQuestDal {
     INNER JOIN quest_type qt on q.type_id = qt.id
     INNER JOIN quest_stage qs on uq.stage_id = qs.id
     WHERE uq.user_id = ${userId} AND uq.assigned_on < ${currentTime};`;
+
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows;

@@ -15,129 +15,142 @@ const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
 class UserResponseService {
   static async saveUserResponse(params) {
-    try {
-      const { user } = params;
-      let parents = [];
-      /*
-       * save domain,category,topic,level in user tag if not exist
-       */
-      const levelId = params.levelId;
-      const questions = params.questions;
-      const lessonId = params.lessonId;
-      const response = await TagDal.verifyTagExistance([
-        { id: params.levelId, type: 'level' },
-        { id: params.lessonId, type: 'lesson' },
-      ]);
-      if (!response) {
-        throw new CustomError(ERROR_CODES.INVALID_DATA);
-      }
-      const lesson = await TagDal.getByIndex('id', lessonId);
-      if (!lesson) {
-        throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
-      }
-      const responseValidity = questions.map((question) => {
-        return question.options[0].isCorrect;
-      });
-      let flawless = true;
-      if (responseValidity.includes(false)) {
-        flawless = false;
-      }
-      if (questions.length === 0) {
-        flawless = false;
-      }
-      const answerCount = this.calculateAnswerCount(questions);
-      // handle lesson ansestors
-      const userTagParents = await UserTagDal.getParentDataInHierarchy(
-        levelId,
-        user.id,
-      );
-      if (!userTagParents) {
-        const tags = await TagDal.getParentDataInHierarchy(lessonId);
-        parents = await Promise.all(
-          tags.map(async (parent) => {
-            const existingTag = await UserTagDal.getByUserIdAndTagId({
-              user_id: user.id,
-              tag_id: parent.id,
-            });
-            if (existingTag) return existingTag;
-            return await UserTagDal.create({
-              user_id: user.id,
-              tag_id: parent.id,
-              status:
-                parent.type === CONSTANTS.LESSON
-                  ? CONSTANTS.COMPLETED
-                  : CONSTANTS.INPROGRESS,
-              tag_type: parent.type,
-              user_answer_count: answerCount,
-              total_questions: parent.total_no_of_questions,
-              direct_dependents: parent.direct_children,
-              completed_direct_dependents:
-                parent.type === CONSTANTS.LESSON ? answerCount : 0,
-              flawless: parent.type === CONSTANTS.LESSON ? flawless : null,
-            });
-          }),
-        );
-      } else {
-        parents = userTagParents;
-        //create lesson
-        const existingTag = await UserTagDal.getByUserIdAndTagId({
-          user_id: user.id,
-          tag_id: lesson.id,
-        });
-        if (!existingTag) {
-          await UserTagDal.create({
-            user_id: user.id,
-            tag_id: lesson.id,
-            status: CONSTANTS.COMPLETED,
-            tag_type: lesson.type,
-            user_answer_count: answerCount,
-            total_questions: lesson.total_no_of_questions,
-            direct_dependents: lesson.direct_children,
-            completed_direct_dependents: lesson.direct_children,
-            flawless,
-          });
-        }
-        await Promise.all(
-          userTagParents.map(async (userTag) => {
-            const count = userTag.user_answer_count + answerCount;
-            await UserTagDal.updateById(userTag.id, [
-              { column: 'user_answer_count', value: count },
-            ]);
-          }),
-        );
-      }
-      const userId = user.id;
-      await this.handleUserTags(parents, userId);
-      const xpAchieved = await UserResponseService.processQuestions(
-        questions,
-        userId,
-        user,
-      );
-      const newStreakCounter = await UserResponseService.calculateStreakCounter(
-        { userId: user.id },
-      );
-      await UserDal.updateById(user.id, [
-        {
-          column: 'xp_achieved',
-          value: user.xp_achieved + xpAchieved,
-        },
-      ]);
-      const _trackingObj = {
-        timestamp: new Date(Date.now()).getTime(),
-        phone: user.phone,
-        email: user.email,
-      };
-      RedisCache.set(CONSTANTS.USER_RESPONSE_TIMESTAMPS, user.id, _trackingObj);
-      processDailyQuests({
-        userId,
-      });
-      return {
-        streak: newStreakCounter,
-        xpAchieved,
-      };
-    } catch (error) {
+    const { user } = params;
+    const duplicateCheck = await RedisCache.get(
+      CONSTANTS.SAVE_USER_RESPONSE,
+      user.id,
+    );
+    if (duplicateCheck != null) {
+      throw new CustomError(ERROR_CODES.BRUTE_FORCE_PREVENTION);
+    }
+    RedisCache.setWithExpiry(CONSTANTS.SAVE_USER_RESPONSE, user.id, true, 10);
+    let parents = [];
+    /*
+     * save domain,category,topic,level in user tag if not exist
+     */
+    const levelId = params.levelId;
+    const questions = params.questions;
+    const lessonId = params.lessonId;
+    const response = await TagDal.verifyTagExistance([
+      { id: params.levelId, type: 'level' },
+      { id: params.lessonId, type: 'lesson' },
+    ]);
+    if (!response) {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
+    const lesson = await TagDal.getByIndex('id', lessonId);
+    if (!lesson) {
+      throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
+    }
+    const responseValidity = questions.map((question) => {
+      return question.options[0].isCorrect;
+    });
+    let flawless = true;
+    if (responseValidity.includes(false)) {
+      flawless = false;
+    }
+    if (questions.length === 0) {
+      flawless = false;
+    }
+    const answerCount = this.calculateAnswerCount(questions);
+    // handle lesson ansestors
+    const userTagParents = await UserTagDal.getParentDataInHierarchy(
+      levelId,
+      user.id,
+    );
+    if (!userTagParents) {
+      const tags = await TagDal.getParentDataInHierarchy(lessonId);
+      parents = await Promise.all(
+        tags.map(async (parent) => {
+          const existingTag = await UserTagDal.getByUserIdAndTagId({
+            user_id: user.id,
+            tag_id: parent.id,
+          });
+          if (existingTag) {
+            if (existingTag.tag_type === CONSTANTS.LESSON) {
+              throw new CustomError(ERROR_CODES.LESSON_ALREADY_SUBMITTED);
+            }
+            return existingTag;
+          }
+          return await UserTagDal.create({
+            user_id: user.id,
+            tag_id: parent.id,
+            status:
+              parent.type === CONSTANTS.LESSON
+                ? CONSTANTS.COMPLETED
+                : CONSTANTS.INPROGRESS,
+            tag_type: parent.type,
+            user_answer_count: answerCount,
+            total_questions: parent.total_no_of_questions,
+            direct_dependents: parent.direct_children,
+            completed_direct_dependents:
+              parent.type === CONSTANTS.LESSON ? answerCount : 0,
+            flawless: parent.type === CONSTANTS.LESSON ? flawless : null,
+          });
+        }),
+      );
+    } else {
+      parents = userTagParents;
+      //create lesson
+      const existingTag = await UserTagDal.getByUserIdAndTagId({
+        user_id: user.id,
+        tag_id: lesson.id,
+      });
+      if (!existingTag) {
+        await UserTagDal.create({
+          user_id: user.id,
+          tag_id: lesson.id,
+          status: CONSTANTS.COMPLETED,
+          tag_type: lesson.type,
+          user_answer_count: answerCount,
+          total_questions: lesson.total_no_of_questions,
+          direct_dependents: lesson.direct_children,
+          completed_direct_dependents: lesson.direct_children,
+          flawless,
+        });
+      } else {
+        if (existingTag.tag_type === CONSTANTS.LESSON) {
+          throw new CustomError(ERROR_CODES.LESSON_ALREADY_SUBMITTED);
+        }
+      }
+      await Promise.all(
+        userTagParents.map(async (userTag) => {
+          const count = userTag.user_answer_count + answerCount;
+          await UserTagDal.updateById(userTag.id, [
+            { column: 'user_answer_count', value: count },
+          ]);
+        }),
+      );
+    }
+    const userId = user.id;
+    await this.handleUserTags(parents, userId);
+    const xpAchieved = await UserResponseService.processQuestions(
+      questions,
+      userId,
+      user,
+    );
+    const newStreakCounter = await UserResponseService.calculateStreakCounter({
+      userId: user.id,
+    });
+    await UserDal.updateById(user.id, [
+      {
+        column: 'xp_achieved',
+        value: user.xp_achieved + xpAchieved,
+      },
+    ]);
+    const _trackingObj = {
+      timestamp: new Date(Date.now()).getTime(),
+      phone: user.phone,
+      email: user.email,
+    };
+    RedisCache.set(CONSTANTS.USER_RESPONSE_TIMESTAMPS, user.id, _trackingObj);
+    processDailyQuests({
+      userId,
+    });
+    return {
+      streak: newStreakCounter,
+      xpAchieved,
+    };
   }
 
   static async handleUserTags(parents, userId) {
@@ -244,8 +257,8 @@ class UserResponseService {
         } else {
           responseStatus = CONSTANTS.CORRECT;
           if (
-            counts.wrongCount === 0 &&
-            question.questionVersion === CONSTANTS.NEW
+            counts.wrongCount === 0 // &&
+            //question.questionVersion === CONSTANTS.NEW
           ) {
             xpAchieved += question.xpLinked;
           }
