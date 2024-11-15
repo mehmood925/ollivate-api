@@ -169,6 +169,7 @@ module.exports.listConsoleUsers = Joi.object({
           .string()
           .htmlStrip()
           .withoutEquals()
+          .withoutBraces()
           .trim()
           .max(80)
           .required(),
