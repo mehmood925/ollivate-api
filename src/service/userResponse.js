@@ -244,8 +244,8 @@ class UserResponseService {
         } else {
           responseStatus = CONSTANTS.CORRECT;
           if (
-            counts.wrongCount === 0 &&
-            question.questionVersion === CONSTANTS.NEW
+            counts.wrongCount === 0 // &&
+            //question.questionVersion === CONSTANTS.NEW
           ) {
             xpAchieved += question.xpLinked;
           }
