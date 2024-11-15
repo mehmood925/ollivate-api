@@ -200,6 +200,11 @@ class UserService {
   }
 
   static async verifyEmail(params) {
+    const duplicateCheck = await RedisCache.get(CONSTANTS.VERIFY_EMAIL_CODE_TRIES, params.email);
+    if (duplicateCheck != null) {
+      throw new CustomError(ERROR_CODES.BRUTE_FORCE_PREVENTION);
+    }
+    RedisCache.setWithExpiry(CONSTANTS.VERIFY_EMAIL_CODE_TRIES, params.email, true, 10);
     const user = await UserDal.getByIndex('email', params.email);
     if (!user) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);

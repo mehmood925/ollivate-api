@@ -42,6 +42,9 @@ module.exports = {
   RECORD_NOT_FOUND: {
     message: 'Record not found.',
   },
+  BRUTE_FORCE_PREVENTION: {
+    message: 'Please wait for 10 seconds and then try again.',
+  },
   AUTH_CODE_INVALID: {
     message: 'Incorrect code. Please try again.',
   },
