@@ -6,6 +6,7 @@ const safeString = Joi.extend((joi) => ({
   messages: {
     'string.htmlStrip': '{{#label}} not contain any html tags',
     'string.withoutEquals': '{{#label}} should not contain "="',
+    'string.withoutBraces': '{{#label}} should not contain braces or curly brackets',
   },
   rules: {
     htmlStrip: {
@@ -23,6 +24,14 @@ const safeString = Joi.extend((joi) => ({
           return value;
         }
         return helpers.error('string.withoutEquals');
+      },
+    },
+    withoutBraces: {
+      validate(value, helpers) {
+        if (!value.includes('(') && !value.includes(')') && !value.includes('{') && !value.includes('}')) {
+          return value;
+        }
+        return helpers.error('string.withoutBraces');
       },
     },
   },
