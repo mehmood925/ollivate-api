@@ -160,4 +160,7 @@ module.exports = {
   PHONE_ALREADY_EXISTS: {
     message: 'This phone number is already associated with an account!',
   },
+  LESSON_ALREADY_SUBMITTED: {
+    message: 'You already have submitted this lesson.',
+  },
 };
