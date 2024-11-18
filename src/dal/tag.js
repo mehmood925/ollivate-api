@@ -231,6 +231,12 @@ class TagDal {
     return result;
   }
 
+  static async updateJSONById(id, array) {
+    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(${array[0].column}, '{${array[0].nested}}', '"${array[0].value}"') WHERE id = ${id}`;
+    const result = await pool.query(query);
+    return result;
+  }
+
   static async addReasonById(id, obj) {
     const query = `
         UPDATE "tag" 
@@ -761,6 +767,8 @@ class TagDal {
         t.format,
         t.status,
         t.icon,
+        t.images_url->>'hintUrl' AS hint_url,
+        t.images_url->>'rationaleUrl' AS rationale_url,
         t.type,
         t.flag_reason as reason, 
         t.report_count,

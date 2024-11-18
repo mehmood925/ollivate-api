@@ -15,7 +15,7 @@ const uploads = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 1 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    const filetypes = /jpeg|jpg|png/;
+    const filetypes = /jpeg|jpg|png|svg/;
     const mimetype = filetypes.test(file.mimetype);
     const extname = filetypes.test(
       path.extname(file.originalname).toLowerCase(),
@@ -23,9 +23,20 @@ const uploads = multer({
     if (mimetype && extname) {
       return cb(null, true);
     }
-    return cb(new Error('Only .jpeg, .jpg, and .png files are allowed!'));
+    return cb(new Error('Only .jpeg, .jpg, .png, and .svg files are allowed!'));
   },
 });
+
+const validateFile = (buffer) => {
+  if (
+    buffer.toString('hex', 0, 4) === '89504e47' ||
+    buffer.toString('hex', 0, 2) === 'ffd8' ||
+    buffer.toString('utf8', 0, 5) === '<?xml' ||
+    buffer.toString('utf8', 0, 4) === '<svg'
+  )
+    return true;
+  else return false;
+};
 
 const uploadFileToS3 = (file) => {
   const params = {
@@ -106,4 +117,5 @@ module.exports = {
   deleteFromS3,
   uploadSvgToS3,
   uploadToS3,
+  validateFile,
 };
