@@ -1044,80 +1044,68 @@ class TagService {
   }
 
   static async updateQuestion(params, loggedUser) {
-    try {
-      const existance = await TagDal.verifyTagExistance([
-        {
-          id: params.questionId,
-          type: 'question',
-        },
+    const existance = await TagDal.verifyTagExistance([
+      {
+        id: params.questionId,
+        type: 'question',
+      },
 
-        {
-          id: params.lessonId,
-          type: 'lesson',
-        },
-      ]);
-      // if (params.updatedTopicId) {
-      //   existance.push({
-      //     id: params.updatedTopicId,
-      //     type: 'topic',
-      //   });
-      // }
+      {
+        id: params.lessonId,
+        type: 'lesson',
+      },
+    ]);
+    let options = [];
+    if (params?.deletedCorrectOptions) {
+      options.push(...params?.deletedCorrectOptions);
+    }
+    if (params?.deletedOtherOptions) {
+      options.push(...params?.deletedOtherOptions);
+    }
 
-      let options = [];
-      if (params?.deletedCorrectOptions) {
-        options.push(...params?.deletedCorrectOptions);
+    const obj = options.map((option) => {
+      return { id: option, question_id: params.questionId };
+    });
+
+    const optionExist = await QuestionOptionDal.verifyOptionExistance(obj);
+    if (existance && optionExist) {
+      // await TagService.validateQuestionExistance(params);
+      const tagUpdates = [];
+      if(params?.updatedTopicId) {
+        const topic = await TagDal.getByIndex("id", params.updatedTopicId)
+        const question = await TagDal.getTagAndTagTagRel(params.questionId)
+        const tagSearchIndex = question?.tag_search_index.split('-')
+        const updatedTagSearchIndex = `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${topic.title}-${tagSearchIndex[3]}-${tagSearchIndex[4]}-${tagSearchIndex[5]}`
+        params['tagSearchIndex'] = updatedTagSearchIndex
+        params['tagTagId'] = question?.tag_tag_id
       }
-      if (params?.deletedOtherOptions) {
-        options.push(...params?.deletedOtherOptions);
+      await TagService.updateQuestionTag(params, loggedUser, tagUpdates);
+      if (tagUpdates.length > 0) {
+        await TagDal.updateById(params.questionId, tagUpdates);
+        if(params?.tagTagId) {
+          await TagDal.updateTagRelById(params?.tagTagId, [
+            {
+              column: 'tag_search_index',
+              value: params?.tagSearchIndex
+            }
+          ])
+        } 
       }
+      await TagService.updateOtherOptions(params);
 
-      const obj = options.map((option) => {
-        return { id: option, question_id: params.questionId };
-      });
+      await TagService.updateCorrectOptions(params);
 
-      const optionExist = await QuestionOptionDal.verifyOptionExistance(obj);
-      if (existance && optionExist) {
-        // await TagService.validateQuestionExistance(params);
-        const tagUpdates = [];
-        if(params?.updatedTopicId) {
-          const topic = await TagDal.getByIndex("id", params.updatedTopicId)
-          const question = await TagDal.getTagAndTagTagRel(params.questionId)
-          const tagSearchIndex = question?.tag_search_index.split('-')
-          const updatedTagSearchIndex = `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${topic.title}-${tagSearchIndex[3]}-${tagSearchIndex[4]}-${tagSearchIndex[5]}`
-          params['tagSearchIndex'] = updatedTagSearchIndex
-          params['tagTagId'] = question?.tag_tag_id
-        }
-        await TagService.updateQuestionTag(params, loggedUser, tagUpdates);
-        if (tagUpdates.length > 0) {
-          await TagDal.updateById(params.questionId, tagUpdates);
-          if(params?.tagTagId) {
-            await TagDal.updateTagRelById(params?.tagTagId, [
-              {
-                column: 'tag_search_index',
-                value: params?.tagSearchIndex
-              }
-            ])
-          } 
-        }
-        await TagService.updateOtherOptions(params);
+      await TagService.updateQuestionTopic(params);
 
-        await TagService.updateCorrectOptions(params);
+      await TagService.deleteOtherOptions(params);
 
-        await TagService.updateQuestionTopic(params);
-
-        await TagService.deleteOtherOptions(params);
-
-        await TagService.deleteCorrectOptions(params);
-        if (params.flagged === 0) {
-          await TagDal.resetReasonById(params.questionId)
-        }
-        return true;
-      } else {
-        throw new CustomError(ERROR_CODES.INVALID_DATA);
+      await TagService.deleteCorrectOptions(params);
+      if (params.flagged === 0) {
+        await TagDal.resetReasonById(params.questionId)
       }
-    } catch (error) {
-      console.log(' ******** error ********* ');
-      console.log(error.message);
+      return true;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
   }
 
