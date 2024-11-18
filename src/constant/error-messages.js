@@ -166,4 +166,7 @@ module.exports = {
   INVALID_FILE_TYPE: {
     message: 'Only .jpeg, .jpg, and .png files are allowed!',
   },
+  INVALID_URL_TYPE: {
+    message: 'Invalid url type',
+  },
 };

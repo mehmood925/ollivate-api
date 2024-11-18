@@ -824,7 +824,10 @@ class TagService {
       created_by: loggedUser.id,
       total_no_of_questions: 0,
       linked_xp: 20,
-      images_url: params.url || null,
+      images_url: {
+        hintUrl: params.hintUrl,
+        rationaleUrl: params.rationaleUrl,
+      },
       hint: params.hint,
       rationale: params.rational,
       reference: params?.reference
@@ -1020,25 +1023,53 @@ class TagService {
     if (!req.file) {
       throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
     }
-    const url = await uploadFileToS3(req.file);
-    return url;
+    if (
+      req.file.buffer.toString('hex', 0, 4) === '89504e47' ||
+      req.file.buffer.toString('hex', 0, 2) === 'ffd8'
+    ) {
+      const url = await uploadFileToS3(req.file);
+      return url;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+    }
   }
 
   static async updateQuestionIcon(req) {
-    const { questionId, url } = req.query;
+    const { type, questionId, url } = req.query;
+
+    if (!['icon', 'hintUrl', 'rationaleUrl'].includes(type))
+      throw new CustomError(ERROR_CODES.INVALID_URL_TYPE);
+
     let updatedUrl = '';
     if (url) {
       await deleteFromS3(url);
     }
     if (req.file) {
-      updatedUrl = await uploadFileToS3(req.file);
+      if (
+        req.file.buffer.toString('hex', 0, 4) === '89504e47' ||
+        req.file.buffer.toString('hex', 0, 2) === 'ffd8'
+      ) {
+        updatedUrl = await uploadFileToS3(req.file);
+      } else {
+        throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+      }
     }
-    await TagDal.updateById(questionId, [
-      {
-        column: 'icon',
-        value: updatedUrl,
-      },
-    ]);
+    if (type === 'question') {
+      await TagDal.updateById(questionId, [
+        {
+          column: type,
+          value: updatedUrl,
+        },
+      ]);
+    } else {
+      await TagDal.updateJSONById(questionId, [
+        {
+          column: 'images_url',
+          nested: type,
+          value: updatedUrl,
+        },
+      ]);
+    }
     return updatedUrl;
   }
 
