@@ -184,7 +184,16 @@ class TagService {
       created_by: loggedUser.id,
       updated_by: loggedUser.id,
     };
-    if (req.file) domainObj.icon = await uploadFileToS3(req.file);
+    if (req.file) {
+      if (
+        req.file.buffer.toString('hex', 0, 4) === '89504e47' ||
+        req.file.buffer.toString('hex', 0, 2) === 'ffd8'
+      ) {
+        domainObj.icon = await uploadFileToS3(req.file);
+      } else {
+        throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+      }
+    }
     const domain = await TagDal.createDomain(domainObj);
     return domain;
   }
