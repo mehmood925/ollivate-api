@@ -1,5 +1,5 @@
 const { NotificationsDal, UserDal } = require('../dal');
-const { sendTwilioSms } = require('./sms');
+const { sendTwilioSms, sendSnsSms } = require('./sms');
 const { EmailService } = require('./email');
 const { logger } = require('./logger');
 const RedisCache = require('../utils/cache');
@@ -156,31 +156,32 @@ async function sendNotifications(params) {
             }
           }
           logger.info(`      USER SMS PREF ${user?.sms_notifications}`);
-          // if (user.sms_notifications) {
-          //   const template = smsRanges[index].template.replace(
-          //     'studentName',
-          //     user.display_name,
-          //   );
-          //   const isSmsSent = await RedisCache.get(
-          //     CONSTANTS.INACTIVITY_SMS_SENT,
-          //     userObj.phone,
-          //   );
-          //   logger.info(
-          //     `      SYSTEM ALREADY SEND THIS SMS NOTIFICAITON TO THIS USER ${isSmsSent}`,
-          //   );
-          //   if (!isSmsSent) {
-          //     logger.info(
-          //       `      SENDING INACTIVITY SMS NOTIFICAITON TO USER ${user.phone}`,
-          //     );
-          //     await sendTwilioSms(user.phone, template);
-          //     RedisCache.setWithExpiry(
-          //       CONSTANTS.INACTIVITY_SMS_SENT,
-          //       user.phone,
-          //       1,
-          //       CONSTANTS.INACTIVITY_NOTIFICATIONS_24H,
-          //     );
-          //   }
-          // }
+          if (user.sms_notifications) {
+            const template = smsRanges[index].template.replace(
+              'studentName',
+              user.display_name,
+            );
+            const isSmsSent = await RedisCache.get(
+              CONSTANTS.INACTIVITY_SMS_SENT,
+              userObj.phone,
+            );
+            logger.info(
+              `      SYSTEM ALREADY SEND THIS SMS NOTIFICAITON TO THIS USER ${isSmsSent}`,
+            );
+            if (!isSmsSent) {
+              logger.info(
+                `      SENDING INACTIVITY SMS NOTIFICAITON TO USER ${user.phone}`,
+              );
+              //await sendTwilioSms(user.phone, template);
+              await sendSnsSms(user.phone, template);
+              RedisCache.setWithExpiry(
+                CONSTANTS.INACTIVITY_SMS_SENT,
+                user.phone,
+                1,
+                CONSTANTS.INACTIVITY_NOTIFICATIONS_24H,
+              );
+            }
+          }
         } else {
           logger.info(
             `      USER NOT FOUND IN DATABASE WITH EMAIL ${userObj.email}`,
