@@ -813,7 +813,7 @@ class TagService {
       type: CONSTANTS.QUESTION,
       format: params.format,
       status: CONSTANTS.ACTIVE,
-      icon: params?.url,
+      icon: params?.icon,
       version: CONSTANTS.NEW,
       created_by: loggedUser.id,
       total_no_of_questions: 0,
