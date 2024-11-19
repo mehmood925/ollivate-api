@@ -1113,7 +1113,7 @@ class TagService {
         params['tagSearchIndex'] = updatedTagSearchIndex;
         params['tagTagId'] = question?.tag_tag_id;
       }
-      await TagService.updateQuestionTag(params, loggedUser, tagUpdates);
+      TagService.updateQuestionTag(params, loggedUser, tagUpdates);
       if (tagUpdates.length > 0) {
         await TagDal.updateById(params.questionId, tagUpdates);
         if (params?.tagTagId) {
@@ -1222,7 +1222,7 @@ class TagService {
       });
     }
 
-    if (params.reference !== undefined) {
+    if (params.reference !== undefined && params.reference !== null) {
       tagUpdates.push({
         column: 'reference',
         value: params.reference,
