@@ -613,6 +613,9 @@ class TagDal {
       q.created_by, 
       q.created_at, 
       q.status, 
+      q.icon,
+      q.images_url->>'hintUrl' AS hint_url,
+      q.images_url->>'rationaleUrl' AS rationale_url,
       q.report_count, 
       t.id AS topic_id, 
       t.title AS topic_title  
@@ -645,6 +648,9 @@ class TagDal {
     SELECT 
       q.id AS question_id,
       q.title AS question_title,
+      q.icon,
+      q.images_url->>'hintUrl' AS hint_url,
+      q.images_url->>'rationaleUrl' AS rationale_url,
       q.format,
       q.created_by,
       q.created_at,
@@ -664,6 +670,9 @@ class TagDal {
     SELECT 
       th.question_id,
       th.question_title,
+      th.icon,
+      th.hint_url,
+      th.rationale_url,
       th.format,
       th.created_by,
       th.created_at,
@@ -681,6 +690,9 @@ class TagDal {
     SELECT 
       th.question_id, 
       th.question_title, 
+      th.icon,
+      th.hint_url,
+      th.rationale_url,
       th.format, 
       th.created_by, 
       th.created_at, 
