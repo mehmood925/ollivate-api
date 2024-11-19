@@ -1191,7 +1191,7 @@ class TagService {
     if (params.reference !== undefined) {
       tagUpdates.push({
         column: 'reference',
-        value: params.reference,
+        value: params.reference.replace(/'/g, "''"),
       });
     }
 
