@@ -207,7 +207,7 @@ module.exports.createQuestion = Joi.object({
     .trim()
     .max(100000)
     .required(),
-  url: safeString.string().htmlStrip().allow(null).required(),
+  icon: safeString.string().htmlStrip().allow(null).required(),
   correctOptions: Joi.array().items(Joi.string()).min(1).required(),
   otherOptions: Joi.array().items(Joi.string()).min(1).required(),
   reference: safeString.string().htmlStrip().allow(null).required(),
