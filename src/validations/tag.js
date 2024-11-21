@@ -272,7 +272,7 @@ module.exports.updateQuestion = Joi.object({
     .items(Joi.number().min(1).max(1000000))
     .required()
     .allow(null),
-  reference: safeString.string().htmlStrip().allow(null).required()
+  reference: safeString.string().htmlStrip().allow(null, '').required()
 });
 
 module.exports.listFlaggedQuestions = Joi.object({
