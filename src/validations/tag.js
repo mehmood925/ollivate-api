@@ -210,7 +210,7 @@ module.exports.createQuestion = Joi.object({
   url: safeString.string().htmlStrip().allow(null).required(),
   correctOptions: Joi.array().items(Joi.string()).min(1).required(),
   otherOptions: Joi.array().items(Joi.string()).min(1).required(),
-  reference: safeString.string().htmlStrip().allow(null).required()
+  reference: safeString.string().htmlStrip().allow(null, '').required()
 });
 
 module.exports.updateQuestion = Joi.object({
