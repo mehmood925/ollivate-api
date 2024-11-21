@@ -73,6 +73,7 @@ class TagService {
           questionVersion: row.question_version,
           options: [],
           answers: [],
+          questionImage: row.icon
         };
       }
 
