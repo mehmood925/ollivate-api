@@ -38,7 +38,7 @@ class TagDal {
   }
 
   static async getByIndex(index, value) {
-    const query = `SELECT * FROM "tag" WHERE "${index}" = $1`;
+    const query = `SELECT t.*, ttr.tag_search_index FROM tag t inner join tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.${index} = $1 `;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -581,10 +581,14 @@ class TagDal {
     return result.rows[0];
   }
 
-  static async getTopicByName(name) {
-    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'topic'`;
-
-    const result = await pool.query(query, [name]);
+  static async getTopicByName(name, tagSearchIndex) {
+    let query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'topic' `;
+    let params = [name]
+    if(tagSearchIndex) {
+      params.push(tagSearchIndex)
+      query = query + ` AND ttr.tag_search_index = $2`
+    }
+    const result = await pool.query(query, params);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }

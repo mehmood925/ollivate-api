@@ -696,7 +696,7 @@ class TagService {
       const tagSearchIndex =
         questionWithSearchIndex.tag_search_index.split('-');
       const topicTitle = tagSearchIndex[2];
-      const topic = await TagDal.getTopicByName(topicTitle);
+      const topic = await TagDal.getTopicByName(topicTitle, `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}`);
       const questionDetails = await TagDal.getQuestionById(params.id, topic.id);
       if (questionDetails) {
         if (questionDetails.icon) {
@@ -1108,11 +1108,14 @@ class TagService {
       const tagUpdates = [];
       if (params?.updatedTopicId) {
         const topic = await TagDal.getByIndex('id', params.updatedTopicId);
+        const topicSearchIndex = topic.tag_search_index.split('-')
         const question = await TagDal.getTagAndTagTagRel(params.questionId);
         const tagSearchIndex = question?.tag_search_index.split('-');
-        const updatedTagSearchIndex = `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${topic.title}-${tagSearchIndex[3]}-${tagSearchIndex[4]}-${tagSearchIndex[5]}`;
-        params['tagSearchIndex'] = updatedTagSearchIndex;
-        params['tagTagId'] = question?.tag_tag_id;
+        const updatedTagSearchIndex = `${topicSearchIndex[0]}-${topicSearchIndex[1]}-${topic.title}-${tagSearchIndex[3]}-${tagSearchIndex[4]}-${tagSearchIndex[5]}`
+        await TagDal.updateTagRelById(question?.tag_tag_id, [{
+          column: 'tag_search_index',
+          value: updatedTagSearchIndex
+        }])
       }
       TagService.updateQuestionTag(params, loggedUser, tagUpdates);
       if (tagUpdates.length > 0) {
@@ -1127,13 +1130,9 @@ class TagService {
         }
       }
       await TagService.updateOtherOptions(params);
-
       await TagService.updateCorrectOptions(params);
-
       await TagService.updateQuestionTopic(params);
-
       await TagService.deleteOtherOptions(params);
-
       await TagService.deleteCorrectOptions(params);
       if (params.flagged === 0) {
         await TagDal.resetReasonById(params.questionId);
