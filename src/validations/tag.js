@@ -207,10 +207,12 @@ module.exports.createQuestion = Joi.object({
     .trim()
     .max(100000)
     .required(),
-  url: safeString.string().htmlStrip().allow(null).required(),
+  icon: safeString.string().htmlStrip().allow(null).required(),
   correctOptions: Joi.array().items(Joi.string()).min(1).required(),
   otherOptions: Joi.array().items(Joi.string()).min(1).required(),
-  reference: safeString.string().htmlStrip().allow(null, '').required()
+  reference: safeString.string().htmlStrip().allow(null, '').required(),
+  hintUrl: safeString.string().htmlStrip().allow(null).required(),
+  rationaleUrl: safeString.string().htmlStrip().allow(null).required(),
 });
 
 module.exports.updateQuestion = Joi.object({
