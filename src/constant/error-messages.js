@@ -163,4 +163,10 @@ module.exports = {
   LESSON_ALREADY_SUBMITTED: {
     message: 'You already have submitted this lesson.',
   },
+  INVALID_FILE_TYPE: {
+    message: 'Only .jpeg, .jpg, .png, and .svg files are allowed!',
+  },
+  INVALID_URL_TYPE: {
+    message: 'Invalid url type',
+  },
 };

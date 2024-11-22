@@ -62,6 +62,7 @@ class TagDal {
       q.format as question_type,
       q.title as statement,
       q.reference,
+      q.icon,
       q.linked_xp as xp_linked,
       q.images_url as image_url,
       q.status as metadata_status,
@@ -181,6 +182,7 @@ class TagDal {
       q.id AS question_id,
       q.title AS question_title,
       q.reference,
+      q.icon,
       q.version AS question_version,
       q.format AS question_type,
       q.title AS statement,
@@ -227,6 +229,12 @@ class TagDal {
       'yyyy-MM-dd HH:mm:ss.SSS',
     )}'`;
     const query = `UPDATE "tag" SET ${columns} WHERE id = ${id}`;
+    const result = await pool.query(query);
+    return result;
+  }
+
+  static async updateJSONById(id, array) {
+    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(${array[0].column}, '{${array[0].nested}}', '"${array[0].value}"') WHERE id = ${id}`;
     const result = await pool.query(query);
     return result;
   }
@@ -611,6 +619,9 @@ class TagDal {
       q.created_by, 
       q.created_at, 
       q.status, 
+      q.icon,
+      q.images_url->>'hintUrl' AS hint_url,
+      q.images_url->>'rationaleUrl' AS rationale_url,
       q.report_count, 
       t.id AS topic_id, 
       t.title AS topic_title  
@@ -643,6 +654,9 @@ class TagDal {
     SELECT 
       q.id AS question_id,
       q.title AS question_title,
+      q.icon,
+      q.images_url->>'hintUrl' AS hint_url,
+      q.images_url->>'rationaleUrl' AS rationale_url,
       q.format,
       q.created_by,
       q.created_at,
@@ -662,6 +676,9 @@ class TagDal {
     SELECT 
       th.question_id,
       th.question_title,
+      th.icon,
+      th.hint_url,
+      th.rationale_url,
       th.format,
       th.created_by,
       th.created_at,
@@ -679,6 +696,9 @@ class TagDal {
     SELECT 
       th.question_id, 
       th.question_title, 
+      th.icon,
+      th.hint_url,
+      th.rationale_url,
       th.format, 
       th.created_by, 
       th.created_at, 
@@ -765,6 +785,8 @@ class TagDal {
         t.format,
         t.status,
         t.icon,
+        t.images_url->>'hintUrl' AS hint_url,
+        t.images_url->>'rationaleUrl' AS rationale_url,
         t.type,
         t.flag_reason as reason, 
         t.report_count,
