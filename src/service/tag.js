@@ -1,14 +1,18 @@
 const { TagDal } = require('../dal/tag');
 const { CONSTANTS } = require('../constant/constant');
 const { getSpacedRepetitionQuestions } = require('../utils/spaceRepitition');
-const { shuffleList, shuffleLevel, shuffleAndReturnList } = require('../utils/shuffle');
+const {
+  shuffleList,
+  shuffleLevel,
+  shuffleAndReturnList,
+} = require('../utils/shuffle');
 const { uploadFileToS3, deleteFromS3 } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { UserDal } = require('../dal');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { QuestionAnswerDal } = require('../dal/questionAnswer');
-const { QuestionMetaDataDal } = require('../dal/questionMetaData');
+const { validateFile } = require('../utils/s3BucketConfig');
 const {
   QuestionResponseSummaryDal,
 } = require('../dal/questionResponseSummary');
@@ -48,7 +52,7 @@ class TagService {
         tagSearchIndex,
         spacedRepititionLimit,
       });
-      
+
     const result = [...newQuestions, ...spacedRepititionQuestions];
     const questions = {};
 
@@ -69,6 +73,7 @@ class TagService {
           questionVersion: row.question_version,
           options: [],
           answers: [],
+          questionImage: row.icon
         };
       }
 
@@ -184,7 +189,13 @@ class TagService {
       created_by: loggedUser.id,
       updated_by: loggedUser.id,
     };
-    if (req.file) domainObj.icon = await uploadFileToS3(req.file);
+    if (req.file) {
+      if (validateFile(req.file.buffer)) {
+        domainObj.icon = await uploadFileToS3(req.file);
+      } else {
+        throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+      }
+    }
     const domain = await TagDal.createDomain(domainObj);
     return domain;
   }
@@ -217,42 +228,39 @@ class TagService {
   }
 
   static async updateDomain(req) {
-    try {
-      const { loggedUser } = req.headers;
-      const { id, name, status } = req.query;
-      const domain = await TagDal.getDomainById(id);
-      if (domain.title !== name) {
-        const existingDomain = await TagDal.getDomainByName(name);
-        if (existingDomain)
-          throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
-      }
-      let url = domain.icon;
-      if (req.file) {
+    const { loggedUser } = req.headers;
+    const { id, name, status } = req.query;
+    const domain = await TagDal.getDomainById(id);
+    if (domain.title !== name) {
+      const existingDomain = await TagDal.getDomainByName(name);
+      if (existingDomain) throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
+    }
+    let url = domain.icon;
+    if (req.file) {
+      if (validateFile(req.file.buffer)) {
         if (url) await deleteFromS3(url);
         url = await uploadFileToS3(req.file);
-      }
-      await TagDal.updateById(id, [
-        {
-          column: 'title',
-          value: name,
-        },
-        {
-          column: 'status',
-          value: status,
-        },
-        {
-          column: 'icon',
-          value: url,
-        },
-        {
-          column: 'updated_by',
-          value: loggedUser.id,
-        },
-      ]);
-      return true;
-    } catch (error) {
-      console.log(error);
+      } else throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
     }
+    await TagDal.updateById(id, [
+      {
+        column: 'title',
+        value: name,
+      },
+      {
+        column: 'status',
+        value: status,
+      },
+      {
+        column: 'icon',
+        value: url,
+      },
+      {
+        column: 'updated_by',
+        value: loggedUser.id,
+      },
+    ]);
+    return true;
   }
 
   static async createCategory(params) {
@@ -502,25 +510,21 @@ class TagService {
   }
 
   static async getTopicById(params) {
-    try {
-      const existance = await TagDal.verifyTagExistance([
-        { id: params.id, type: 'topic' },
-      ]);
-      if (existance) {
-        let result = await TagDal.getTopicById(params.id);
-        const tags = result.tag_search_index.split('-');
-        const domain = await TagDal.getDomainByName(tags[0]);
-        const category = await TagDal.getCategoryById(result?.parent_id);
-        result.domain_title = domain.title;
-        result.domain_id = domain.id;
-        result.category_title = category.title;
-        result.category_id = category.tag_id;
-        return result;
-      } else {
-        throw new CustomError(ERROR_CODES.INVALID_DATA);
-      }
-    } catch (error) {
-      logger.error(error.message);
+    const existance = await TagDal.verifyTagExistance([
+      { id: params.id, type: 'topic' },
+    ]);
+    if (existance) {
+      let result = await TagDal.getTopicById(params.id);
+      const tags = result.tag_search_index.split('-');
+      const domain = await TagDal.getDomainByName(tags[0]);
+      const category = await TagDal.getCategoryById(result?.parent_id);
+      result.domain_title = domain.title;
+      result.domain_id = domain.id;
+      result.category_title = category.title;
+      result.category_id = category.tag_id;
+      return result;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
   }
 
@@ -810,15 +814,18 @@ class TagService {
       type: CONSTANTS.QUESTION,
       format: params.format,
       status: CONSTANTS.ACTIVE,
-      icon: params?.url,
+      icon: params?.icon,
       version: CONSTANTS.NEW,
       created_by: loggedUser.id,
       total_no_of_questions: 0,
       linked_xp: 20,
-      images_url: params.url || null,
+      images_url: {
+        hintUrl: params.hintUrl,
+        rationaleUrl: params.rationaleUrl,
+      },
       hint: params.hint,
       rationale: params.rational,
-      reference: params?.reference
+      reference: params?.reference,
     });
     const tag_search_index =
       await this.createTagSearchIndexFromLessonId(lessonId);
@@ -1011,36 +1018,54 @@ class TagService {
     if (!req.file) {
       throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
     }
-    const url = await uploadFileToS3(req.file);
-    return url;
+    if (validateFile(req.file.buffer)) {
+      const url = await uploadFileToS3(req.file);
+      return url;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+    }
   }
 
   static async updateQuestionIcon(req) {
-    const { questionId, url } = req.query;
+    const { type, questionId, url } = req.query;
+    console.log({type})
+    if (!['icon', 'hintUrl', 'rationaleUrl'].includes(type))
+      throw new CustomError(ERROR_CODES.INVALID_URL_TYPE);
+
     let updatedUrl = '';
     if (url) {
       await deleteFromS3(url);
     }
     if (req.file) {
-      updatedUrl = await uploadFileToS3(req.file);
+      if (validateFile(req.file.buffer)) {
+        updatedUrl = await uploadFileToS3(req.file);
+      } else {
+        throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+      }
     }
-    await TagDal.updateById(questionId, [
-      {
-        column: 'icon',
-        value: updatedUrl,
-      },
-    ]);
+    if (type === 'icon') {
+      await TagDal.updateById(questionId, [
+        {
+          column: type,
+          value: updatedUrl,
+        },
+      ]);
+    } else {
+      await TagDal.updateJSONById(questionId, [
+        {
+          column: 'images_url',
+          nested: type,
+          value: updatedUrl,
+        },
+      ]);
+    }
     return updatedUrl;
   }
 
   static async listFlaggedQuestions(params) {
-    try {
-      const query = TagDal.generateListFlaggedQuestionsQuery(params);
-      const result = await TagDal.fetchByQuery(query);
-      return result;
-    } catch (error) {
-      console.log(error);
-    }
+    const query = TagDal.generateListFlaggedQuestionsQuery(params);
+    const result = await TagDal.fetchByQuery(query);
+    return result;
   }
 
   static async updateQuestion(params, loggedUser) {
@@ -1055,6 +1080,16 @@ class TagService {
         type: 'lesson',
       },
     ]);
+    const _exists = await TagDal.getByIndex('title', params.title);
+    if (_exists)
+      throw new CustomError(ERROR_CODES.RECORD_ALREADY_EXISTS_IN_REL);
+    // if (params.updatedTopicId) {
+    //   existance.push({
+    //     id: params.updatedTopicId,
+    //     type: 'topic',
+    //   });
+    // }
+
     let options = [];
     if (params?.deletedCorrectOptions) {
       options.push(...params?.deletedCorrectOptions);
@@ -1071,29 +1106,28 @@ class TagService {
     if (existance && optionExist) {
       // await TagService.validateQuestionExistance(params);
       const tagUpdates = [];
-      if(params?.updatedTopicId) {
-        const topic = await TagDal.getByIndex("id", params.updatedTopicId)
+      if (params?.updatedTopicId) {
+        const topic = await TagDal.getByIndex('id', params.updatedTopicId);
         const topicSearchIndex = topic.tag_search_index.split('-')
-        const question = await TagDal.getTagAndTagTagRel(params.questionId)
-        const tagSearchIndex = question?.tag_search_index.split('-')
+        const question = await TagDal.getTagAndTagTagRel(params.questionId);
+        const tagSearchIndex = question?.tag_search_index.split('-');
         const updatedTagSearchIndex = `${topicSearchIndex[0]}-${topicSearchIndex[1]}-${topic.title}-${tagSearchIndex[3]}-${tagSearchIndex[4]}-${tagSearchIndex[5]}`
         await TagDal.updateTagRelById(question?.tag_tag_id, [{
           column: 'tag_search_index',
           value: updatedTagSearchIndex
         }])
-
       }
-      await TagService.updateQuestionTag(params, loggedUser, tagUpdates);
+      TagService.updateQuestionTag(params, loggedUser, tagUpdates);
       if (tagUpdates.length > 0) {
         await TagDal.updateById(params.questionId, tagUpdates);
-        if(params?.tagTagId) {
+        if (params?.tagTagId) {
           await TagDal.updateTagRelById(params?.tagTagId, [
             {
               column: 'tag_search_index',
-              value: params?.tagSearchIndex
-            }
-          ])
-        } 
+              value: params?.tagSearchIndex,
+            },
+          ]);
+        }
       }
       await TagService.updateOtherOptions(params);
       await TagService.updateCorrectOptions(params);
@@ -1101,7 +1135,7 @@ class TagService {
       await TagService.deleteOtherOptions(params);
       await TagService.deleteCorrectOptions(params);
       if (params.flagged === 0) {
-        await TagDal.resetReasonById(params.questionId)
+        await TagDal.resetReasonById(params.questionId);
       }
       return true;
     } else {
@@ -1191,7 +1225,7 @@ class TagService {
     if (params.reference !== undefined && params.reference !== null) {
       tagUpdates.push({
         column: 'reference',
-        value: params.reference.replace(/'/g, "''"),
+        value: params.reference,
       });
     }
 
@@ -1209,7 +1243,7 @@ class TagService {
           ? QuestionOptionDal.updateById(option.id, [
               {
                 column: 'option',
-                value: option.title.replace(/'/g, "''"),
+                value: option.title,
               },
               {
                 column: 'option_status',
@@ -1218,7 +1252,7 @@ class TagService {
             ])
           : QuestionOptionDal.create({
               question_id: params.questionId,
-              option: option.title.replace(/'/g, "''"),
+              option: option.title,
               question_type: params.format,
               option_selected_count: 0,
               option_status: CONSTANTS.CORRECT,
@@ -1234,12 +1268,12 @@ class TagService {
       const otherOptionsPromises = params.otherOptions.map((option) =>
         option.id !== null && option.id !== undefined
           ? QuestionOptionDal.updateById(option.id, [
-              { column: 'option', value: option.title.replace(/'/g, "''") },
+              { column: 'option', value: option.title },
               { column: 'option_status', value: CONSTANTS.INCORRECT },
             ])
           : QuestionOptionDal.create({
               question_id: params.questionId,
-              option: option.title.replace(/'/g, "''"),
+              option: option.title,
               question_type: params.format,
               option_selected_count: 0,
               option_status: CONSTANTS.INCORRECT,
@@ -1251,57 +1285,49 @@ class TagService {
   }
 
   static async listMapscreenHierarchy(params) {
-    try {
-      const { userId, domainId } = params;
-      let data = [];
-      let domains = [];
-      if (!domainId) {
-        domains = await TagDal.getDomains();
-      } else {
-        const response = await TagDal.verifyTagExistance([
-          { id: domainId, type: 'domain' },
-        ]);
-        if (!response) {
-          throw new CustomError(ERROR_CODES.INVALID_DATA);
-        }
-        domains = await TagDal.getDomainByIdForMapscreen(domainId);
+    const { userId, domainId } = params;
+    let data = [];
+    let domains = [];
+    if (!domainId) {
+      domains = await TagDal.getDomains();
+    } else {
+      const response = await TagDal.verifyTagExistance([
+        { id: domainId, type: 'domain' },
+      ]);
+      if (!response) {
+        throw new CustomError(ERROR_CODES.INVALID_DATA);
       }
-      if (domains.length > 0) {
-        data = this.mapScreenAndCalculation({
-          domains,
-          userId,
-        });
-      }
-      return data;
-    } catch (error) {
-      logger.error(error.message);
+      domains = await TagDal.getDomainByIdForMapscreen(domainId);
     }
+    if (domains.length > 0) {
+      data = this.mapScreenAndCalculation({
+        domains,
+        userId,
+      });
+    }
+    return data;
   }
 
   static async mapScreenAndCalculation(params) {
-    try {
-      const { domains, userId } = params;
-      const finalResult = await Promise.all(
-        domains.map(async (domain) => {
-          const domainData = await UserTagDal.getTagUserTag(domain.id, userId);
-          const result = await this.calculateProgressRecursive(
-            domainData,
-            userId,
-          );
-          result.sort_order = domain.sort_order;
-          result[CONSTANTS.STATUS] =
-            result?.progress === 0
-              ? CONSTANTS.START
-              : result?.progress > 0 && result?.progress < 100
-                ? CONSTANTS.INPROGRESS
-                : CONSTANTS.COMPLETED;
-          return result;
-        }),
-      );
-      return finalResult;
-    } catch (error) {
-      logger.error(error.message);
-    }
+    const { domains, userId } = params;
+    const finalResult = await Promise.all(
+      domains.map(async (domain) => {
+        const domainData = await UserTagDal.getTagUserTag(domain.id, userId);
+        const result = await this.calculateProgressRecursive(
+          domainData,
+          userId,
+        );
+        result.sort_order = domain.sort_order;
+        result[CONSTANTS.STATUS] =
+          result?.progress === 0
+            ? CONSTANTS.START
+            : result?.progress > 0 && result?.progress < 100
+              ? CONSTANTS.INPROGRESS
+              : CONSTANTS.COMPLETED;
+        return result;
+      }),
+    );
+    return finalResult;
   }
 
   static async calculateProgressRecursive(

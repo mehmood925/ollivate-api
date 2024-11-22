@@ -1,20 +1,27 @@
 require('dotenv').config();
-const AWS = require('aws-sdk');
-const secretsManager = new AWS.SecretsManager();
 const awsSMSidKey = 'TwilioAccountSID';
 const awsSMAuthTokenKey = 'TwilioAuthToken';
-
 const twilio = require('twilio');
+const {
+  SecretsManagerClient,
+  GetSecretValueCommand,
+} = require('@aws-sdk/client-secrets-manager');
+const { SNSClient, PublishCommand } = require('@aws-sdk/client-sns');
+const { logger } = require('./logger');
 
-async function getSecretValue() {
+const secretsManager = new SecretsManagerClient({
+  region: process.env.AWS_REGION,
+});
+
+async function getSecretValue(secretName) {
   try {
-    const data = await secretsManager
-      .getSecretValue({ SecretId: secretName })
-      .promise();
+    const command = new GetSecretValueCommand({ SecretId: secretName });
+    const data = await secretsManager.send(command);
+
     if ('SecretString' in data) {
       return JSON.parse(data.SecretString);
     } else {
-      let buff = Buffer.from(data.SecretBinary, 'base64');
+      const buff = Buffer.from(data.SecretBinary, 'base64');
       return buff.toString('ascii');
     }
   } catch (err) {
@@ -23,15 +30,13 @@ async function getSecretValue() {
   }
 }
 
-const secretName = 'TwilioCredentials';
-
-AWS.config.update({
-  accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+const snsClient = new SNSClient({
   region: process.env.AWS_REGION,
+  credentials: {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  },
 });
-
-const sns = new AWS.SNS();
 
 const sendSnsSms = async (phoneNumber, message) => {
   try {
@@ -39,10 +44,15 @@ const sendSnsSms = async (phoneNumber, message) => {
       Message: message,
       PhoneNumber: phoneNumber,
     };
-    const data = await sns.publish(params).promise();
+
+    const command = new PublishCommand(params);
+    const data = await snsClient.send(command);
+
+    logger.info(`Message sent successfully to ${phoneNumber}`);
     return data;
   } catch (error) {
-    console.error(`Error sending message to ${phoneNumber}: ${error}`);
+    logger.info(`Error sending message to ${phoneNumber}:`);
+    logger.info(error.message);
     throw error;
   }
 };

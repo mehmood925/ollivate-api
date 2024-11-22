@@ -1,5 +1,5 @@
 const { NotificationsDal, UserDal } = require('../dal');
-const { sendTwilioSms } = require('./sms');
+const { sendSnsSms } = require('./sms');
 const { EmailService } = require('./email');
 const { logger } = require('./logger');
 const RedisCache = require('../utils/cache');
@@ -172,7 +172,7 @@ async function sendNotifications(params) {
           //     logger.info(
           //       `      SENDING INACTIVITY SMS NOTIFICAITON TO USER ${user.phone}`,
           //     );
-          //     await sendTwilioSms(user.phone, template);
+          //     await sendSnsSms(user.phone, template);
           //     RedisCache.setWithExpiry(
           //       CONSTANTS.INACTIVITY_SMS_SENT,
           //       user.phone,
