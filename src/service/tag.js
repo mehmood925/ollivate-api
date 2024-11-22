@@ -73,6 +73,7 @@ class TagService {
           questionVersion: row.question_version,
           options: [],
           answers: [],
+          questionImage: row.icon
         };
       }
 
@@ -695,7 +696,7 @@ class TagService {
       const tagSearchIndex =
         questionWithSearchIndex.tag_search_index.split('-');
       const topicTitle = tagSearchIndex[2];
-      const topic = await TagDal.getTopicByName(topicTitle);
+      const topic = await TagDal.getTopicByName(topicTitle, `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}`);
       const questionDetails = await TagDal.getQuestionById(params.id, topic.id);
       if (questionDetails) {
         if (questionDetails.icon) {
@@ -813,7 +814,7 @@ class TagService {
       type: CONSTANTS.QUESTION,
       format: params.format,
       status: CONSTANTS.ACTIVE,
-      icon: params?.url,
+      icon: params?.icon,
       version: CONSTANTS.NEW,
       created_by: loggedUser.id,
       total_no_of_questions: 0,
@@ -1107,13 +1108,16 @@ class TagService {
       const tagUpdates = [];
       if (params?.updatedTopicId) {
         const topic = await TagDal.getByIndex('id', params.updatedTopicId);
+        const topicSearchIndex = topic.tag_search_index.split('-')
         const question = await TagDal.getTagAndTagTagRel(params.questionId);
         const tagSearchIndex = question?.tag_search_index.split('-');
-        const updatedTagSearchIndex = `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${topic.title}-${tagSearchIndex[3]}-${tagSearchIndex[4]}-${tagSearchIndex[5]}`;
-        params['tagSearchIndex'] = updatedTagSearchIndex;
-        params['tagTagId'] = question?.tag_tag_id;
+        const updatedTagSearchIndex = `${topicSearchIndex[0]}-${topicSearchIndex[1]}-${topic.title}-${tagSearchIndex[3]}-${tagSearchIndex[4]}-${tagSearchIndex[5]}`
+        await TagDal.updateTagRelById(question?.tag_tag_id, [{
+          column: 'tag_search_index',
+          value: updatedTagSearchIndex
+        }])
       }
-      await TagService.updateQuestionTag(params, loggedUser, tagUpdates);
+      TagService.updateQuestionTag(params, loggedUser, tagUpdates);
       if (tagUpdates.length > 0) {
         await TagDal.updateById(params.questionId, tagUpdates);
         if (params?.tagTagId) {
@@ -1126,13 +1130,9 @@ class TagService {
         }
       }
       await TagService.updateOtherOptions(params);
-
       await TagService.updateCorrectOptions(params);
-
       await TagService.updateQuestionTopic(params);
-
       await TagService.deleteOtherOptions(params);
-
       await TagService.deleteCorrectOptions(params);
       if (params.flagged === 0) {
         await TagDal.resetReasonById(params.questionId);
@@ -1222,7 +1222,7 @@ class TagService {
       });
     }
 
-    if (params.reference !== undefined) {
+    if (params.reference !== undefined && params.reference !== null) {
       tagUpdates.push({
         column: 'reference',
         value: params.reference,
