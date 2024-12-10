@@ -58,18 +58,27 @@ class UserResponseService {
       levelId,
       user.id,
     );
+
     if (!userTagParents) {
       const tags = await TagDal.getParentDataInHierarchy(lessonId);
+
       parents = await Promise.all(
         tags.map(async (parent) => {
           const existingTag = await UserTagDal.getByUserIdAndTagId({
             user_id: user.id,
             tag_id: parent.id,
           });
+
           if (existingTag) {
             if (existingTag.tag_type === CONSTANTS.LESSON) {
               throw new CustomError(ERROR_CODES.LESSON_ALREADY_SUBMITTED);
             }
+
+            const count = existingTag.user_answer_count + answerCount;
+            await UserTagDal.updateById(existingTag.id, [
+              { column: 'user_answer_count', value: count },
+            ]);
+
             return existingTag;
           }
           return await UserTagDal.create({
@@ -91,6 +100,7 @@ class UserResponseService {
       );
     } else {
       parents = userTagParents;
+
       //create lesson
       const existingTag = await UserTagDal.getByUserIdAndTagId({
         user_id: user.id,
@@ -113,9 +123,11 @@ class UserResponseService {
           throw new CustomError(ERROR_CODES.LESSON_ALREADY_SUBMITTED);
         }
       }
+
       await Promise.all(
         userTagParents.map(async (userTag) => {
           const count = userTag.user_answer_count + answerCount;
+          
           await UserTagDal.updateById(userTag.id, [
             { column: 'user_answer_count', value: count },
           ]);
@@ -171,7 +183,7 @@ class UserResponseService {
             completed = true;
             completed_depen_count = parent.direct_dependents;
           }
-          await UserTagDal.updateById(parent.id, [
+          const result = await UserTagDal.updateById(parent.id, [
             {
               column: CONSTANTS.STATUS,
               value: completed ? CONSTANTS.COMPLETED : CONSTANTS.INPROGRESS,
