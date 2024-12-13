@@ -28,7 +28,8 @@ async function createRecord(client, params) {
 }
 
 // Insert subscription records if they don't exist
-async function seedSubscriptions(client) {
+async function seedSubscriptions(params) {
+  const { client } = params;
   for (const subscription of subscriptions) {
     const subscriptionExists = await fetchRecord(client, {
       table: 'subscriptions',
@@ -45,12 +46,13 @@ async function seedSubscriptions(client) {
 }
 
 // Seed plan records, ensuring subscription exists
-const seedPlans = async (client) => {
+const seedPlans = async (params) => {
+  const { client } = params;
   for (const plan of plans) {
     const subscription = await fetchRecord(client, {
       table: 'subscriptions',
-      column: 'name',
-      value: plan.subscriptionName,
+      column: 'id',
+      value: plan.subscription_id,
     });
 
     if (!subscription) {
