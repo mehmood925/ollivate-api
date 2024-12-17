@@ -1,5 +1,6 @@
 const { CONSTANTS } = require('../constant/constant');
 const { TagService } = require('../service/tag');
+const { UserNotesService } = require('../service/userNotes');
 const { responseHandler } = require('../utils/response');
 
 class TagController {
@@ -320,6 +321,25 @@ class TagController {
         domainId: req.query.domainId
       });
       result = result.sort((a, b) => a.sort_order - b.sort_order);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async handleTagAction(req, res, next) {
+    try {
+      const params = req.params;
+      const loggedUserId = req.headers.loggedUser.id;
+      let result = null;
+      const payload = { user_id: loggedUserId, ...req.body };
+
+      if(params.userAction === 'userNotes') result = await UserNotesService.saveUserNotes({ ...payload, tag_id: params.tagId })
+      // if(params.userAction === 'userStarred') await UserNotesDal.create({ user_id: loggedUserId, ...req.body })
+      
       return responseHandler({
         response: res,
         result,
