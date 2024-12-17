@@ -1,6 +1,7 @@
 const { CONSTANTS } = require('../constant/constant');
 const { TagService } = require('../service/tag');
 const { UserNotesService } = require('../service/userNotes');
+const { UserStarredService } = require('../service/userStarred');
 const { responseHandler } = require('../utils/response');
 
 class TagController {
@@ -332,13 +333,13 @@ class TagController {
 
   static async handleTagAction(req, res, next) {
     try {
-      const params = req.params;
+      const { params, body } = req;
       const loggedUserId = req.headers.loggedUser.id;
       let result = null;
-      const payload = { user_id: loggedUserId, ...req.body };
+      const payload = { user_id: loggedUserId, tag_id: params.tagId };
 
-      if(params.userAction === 'userNotes') result = await UserNotesService.saveUserNotes({ ...payload, tag_id: params.tagId })
-      // if(params.userAction === 'userStarred') await UserNotesDal.create({ user_id: loggedUserId, ...req.body })
+      if(params.userAction === 'userNotes') result = await UserNotesService.saveUserNotes({ ...body, ...payload })
+      if(params.userAction === 'userStarred') result = await UserStarredService.saveUserStarred(payload)
       
       return responseHandler({
         response: res,
