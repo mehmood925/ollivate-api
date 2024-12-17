@@ -178,7 +178,7 @@ tagRouter.get(
 tagRouter.post(
   '/:tagId/:userAction',
   authMiddleware([CONSTANTS.USER]),
-  validationMiddleware(tagValidations.handleTagAction),
-  TagController.handleTagAction,
+  validationMiddleware(tagValidations.saveUserTagAction),
+  TagController.saveUserTagAction,
 );
 module.exports = tagRouter;

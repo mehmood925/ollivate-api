@@ -280,6 +280,6 @@ module.exports.listFlaggedQuestions = Joi.object({
   limit: Joi.number().min(1).max(30).required(),
 });
 
-module.exports.handleTagAction = Joi.object({
+module.exports.saveUserTagAction = Joi.object({
   content: Joi.string()
 });

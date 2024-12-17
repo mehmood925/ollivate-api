@@ -331,7 +331,7 @@ class TagController {
     }
   }
 
-  static async handleTagAction(req, res, next) {
+  static async saveUserTagAction(req, res, next) {
     try {
       const { params, body } = req;
       const loggedUserId = req.headers.loggedUser.id;
