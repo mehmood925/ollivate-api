@@ -1225,7 +1225,7 @@ class TagService {
     if (params.reference !== undefined && params.reference !== null) {
       tagUpdates.push({
         column: 'reference',
-        value: params.reference,
+        value: params.reference.replace(/'/g, "''"),
       });
     }
 
@@ -1243,7 +1243,7 @@ class TagService {
           ? QuestionOptionDal.updateById(option.id, [
               {
                 column: 'option',
-                value: option.title,
+                value: option.title.replace(/'/g, "''"),
               },
               {
                 column: 'option_status',
@@ -1252,7 +1252,7 @@ class TagService {
             ])
           : QuestionOptionDal.create({
               question_id: params.questionId,
-              option: option.title,
+              option: option.title.replace(/'/g, "''"),
               question_type: params.format,
               option_selected_count: 0,
               option_status: CONSTANTS.CORRECT,
@@ -1268,12 +1268,12 @@ class TagService {
       const otherOptionsPromises = params.otherOptions.map((option) =>
         option.id !== null && option.id !== undefined
           ? QuestionOptionDal.updateById(option.id, [
-              { column: 'option', value: option.title },
+              { column: 'option', value: option.title.replace(/'/g, "''") },
               { column: 'option_status', value: CONSTANTS.INCORRECT },
             ])
           : QuestionOptionDal.create({
               question_id: params.questionId,
-              option: option.title,
+              option: option.title.replace(/'/g, "''"),
               question_type: params.format,
               option_selected_count: 0,
               option_status: CONSTANTS.INCORRECT,
