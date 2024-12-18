@@ -51,6 +51,20 @@ class UserNotesController {
       return next(error);
     }
   }
+
+  static async deleteUserNotes(req, res, next) {
+    try {
+      const { params }  = req;
+
+      await UserNotesService.deleteUserNotes(params);
+      return responseHandler({
+        response: res,
+        result: null
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserNotesController };

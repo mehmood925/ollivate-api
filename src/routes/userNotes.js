@@ -20,6 +20,12 @@ userNotesRouter.patch(
     UserNotesController.updateUserNotes,
 );
 
+userNotesRouter.delete(
+    '/:id',
+    authMiddleware([CONSTANTS.USER]),
+    UserNotesController.deleteUserNotes,
+);
+
 userNotesRouter.get(
     '/',
     authMiddleware([CONSTANTS.USER]),

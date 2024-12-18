@@ -26,6 +26,10 @@ class UserNotesService {
     const { index, value, skip, limit } = params;
     return UserNotesDal.getAllByIndex(index, value, { skip, limit });
   }
+
+  static deleteUserNotes(params){
+    return UserNotesDal.deleteById(params.id);
+  }
 }
 
 module.exports = { UserNotesService };
