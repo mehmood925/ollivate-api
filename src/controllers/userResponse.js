@@ -1,5 +1,6 @@
 const { UserResponseService } = require('../service/userResponse');
 const { responseHandler } = require('../utils/response');
+const { logger } = require('../utils/logger');
 
 class UserResponseController {
   static async saveUserResponse(req, res, next) {
@@ -11,6 +12,7 @@ class UserResponseController {
         result,
       });
     } catch (error) {
+      logger.info(error.message);
       return next(error);
     }
   }

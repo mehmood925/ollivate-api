@@ -213,7 +213,10 @@ class TagDal {
     ORDER BY 
       q.id, qo.id;
     `;
-    const result = await pool.query(query, [question.question_id, question.question_type]);
+    const result = await pool.query(query, [
+      question.question_id,
+      question.question_type,
+    ]);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
@@ -583,10 +586,10 @@ class TagDal {
 
   static async getTopicByName(name, tagSearchIndex) {
     let query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'topic' `;
-    let params = [name]
-    if(tagSearchIndex) {
-      params.push(tagSearchIndex)
-      query = query + ` AND ttr.tag_search_index = $2`
+    let params = [name];
+    if (tagSearchIndex) {
+      params.push(tagSearchIndex);
+      query = query + ` AND ttr.tag_search_index = $2`;
     }
     const result = await pool.query(query, params);
     if (result.rows.length === 0) return null;
@@ -1409,23 +1412,21 @@ class TagDal {
     }
   }
 
-  static async updateStats(
+  static async updateStats({
     questionId,
     questionType,
     wrongCount,
     rightCount,
     totalAttempts,
-    reportCount,
     totalTimeSpent,
     hintCount,
-  ) {
+  }) {
     const query = `UPDATE tag SET
       incorrect_attempts = incorrect_attempts + $3, 
       correct_attempts = correct_attempts + $4, 
       total_attempts = total_attempts + $5, 
-      report_count = report_count + $6, 
-      time_spent = time_spent + $7, 
-      hint_count = hint_count + $8 
+      time_spent = time_spent + $6, 
+      hint_count = hint_count + $7 
       WHERE id = $1 
       AND format = $2
     `;
@@ -1435,7 +1436,6 @@ class TagDal {
       wrongCount,
       rightCount,
       totalAttempts,
-      reportCount,
       totalTimeSpent,
       hintCount,
     ]);
