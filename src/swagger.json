@@ -2777,7 +2777,7 @@
         }
       }
     },
-    "/api/v1/tag/{tagId}/userNotes": {
+    "/api/v1/userNote": {
       "post": {
         "tags": ["User Notes"],
         "parameters": [
@@ -2790,12 +2790,6 @@
             "required": true
           },
           {
-            "name": "tagId",
-            "in": "path",
-            "required": true,
-            "type": "integer"
-          },
-          {
             "name": "payload",
             "in": "body",
             "schema":{
@@ -2805,10 +2799,14 @@
                   "type": "string",
                   "required": true,
                   "example": "This is user note"
+                },
+                "tag_id":{
+                  "type": "integer",
+                  "required": true,
+                  "example": 1
                 }
               }
             }
-            
           }
         ],
         "responses": {
@@ -2832,7 +2830,7 @@
         }
       }
     },
-    "/api/v1/tag/{tagId}/userStarred": {
+    "/api/v1/userStarred": {
       "post": {
         "tags": ["User Starred Questions"],
         "parameters": [
@@ -2845,10 +2843,18 @@
             "required": true
           },
           {
-            "name": "tagId",
-            "in": "path",
-            "required": true,
-            "type": "integer"
+            "name": "payload",
+            "in": "body",
+            "schema":{
+              "type": "object",
+              "example":{
+                "tag_id":{
+                  "type": "integer",
+                  "required": true,
+                  "example": 1
+                }
+              }
+            }
           }
         ],
         "responses": {

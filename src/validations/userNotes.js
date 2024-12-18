@@ -1,0 +1,7 @@
+const Joi = require('joi');
+const { safeString } = require('./customValidation');
+
+module.exports.saveUserNotes = Joi.object({
+    content: safeString.string().htmlStrip().max(1000).required(),
+    tag_id: Joi.number().strict().min(1).required()
+});

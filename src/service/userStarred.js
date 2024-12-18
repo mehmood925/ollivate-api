@@ -2,7 +2,7 @@ const { UserStarredDal } = require("../dal/userStarred");
 
 class UserStarredService {
 
-  static async saveUserStarred(params) {
+  static async starQuestion(params) {
     return UserStarredDal.create(params);
   }
 }

@@ -174,11 +174,4 @@ tagRouter.get(
   authMiddleware([CONSTANTS.USER]),
   TagController.listMapscreenHierarchy,
 );
-
-tagRouter.post(
-  '/:tagId/:userAction',
-  authMiddleware([CONSTANTS.USER]),
-  validationMiddleware(tagValidations.saveUserTagAction),
-  TagController.saveUserTagAction,
-);
 module.exports = tagRouter;
