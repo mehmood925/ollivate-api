@@ -169,4 +169,8 @@ module.exports = {
   INVALID_URL_TYPE: {
     message: 'Invalid url type',
   },
+  NOTES_NOT_FOUND: {
+    code: 404,
+    message: 'Notes not found!',
+  }
 };

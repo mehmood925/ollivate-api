@@ -2822,6 +2822,59 @@
         }
       }
     },
+    "/api/v1/userNote/{userNoteId}": {
+      "patch": {
+        "tags": ["User Notes"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "userNoteId",
+            "in": "path",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema":{
+              "type": "object",
+              "example":{
+                "content": "This is my updated note"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+           "schema":{
+            "type": "object",
+            "example":{
+              "code": 200,
+              "message": "success",
+              "result": null
+            }
+           }
+          },
+          "404":{
+            "schema":{
+              "type": "object",
+              "example":{
+                "code": 404,
+                "message": "Notes not found!",
+                "result": null
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/userStarred": {
       "post": {
         "tags": ["User Starred Questions"],

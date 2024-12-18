@@ -5,3 +5,7 @@ module.exports.saveUserNotes = Joi.object({
     content: safeString.string().htmlStrip().max(1000).required(),
     tag_id: Joi.number().strict().min(1).required()
 });
+
+module.exports.updateUserNotes = Joi.object({
+    content: safeString.string().htmlStrip().max(1000).required()
+});

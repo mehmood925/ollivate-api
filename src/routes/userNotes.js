@@ -12,4 +12,11 @@ userNotesRouter.post(
   validationMiddleware(userNotesValidations.saveUserNotes),
   UserNotesController.saveUserNotes,
 );
+
+userNotesRouter.patch(
+    '/:id',
+    authMiddleware([CONSTANTS.USER]),
+    validationMiddleware(userNotesValidations.updateUserNotes),
+    UserNotesController.updateUserNotes,
+);
 module.exports = userNotesRouter;
