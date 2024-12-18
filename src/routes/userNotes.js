@@ -19,4 +19,11 @@ userNotesRouter.patch(
     validationMiddleware(userNotesValidations.updateUserNotes),
     UserNotesController.updateUserNotes,
 );
+
+userNotesRouter.get(
+    '/',
+    authMiddleware([CONSTANTS.USER]),
+    validationMiddleware(userNotesValidations.getAllUserNotes, true),
+    UserNotesController.getAllUserNotes,
+);
 module.exports = userNotesRouter;

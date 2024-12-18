@@ -21,6 +21,11 @@ class UserNotesService {
     const { index, value } = params;
     return UserNotesDal.getByIndex(index, value);
   }
+
+  static getAllUserNotes(params){
+    const { index, value, skip, limit } = params;
+    return UserNotesDal.getAllByIndex(index, value, { skip, limit });
+  }
 }
 
 module.exports = { UserNotesService };
