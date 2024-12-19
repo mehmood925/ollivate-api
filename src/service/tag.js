@@ -19,6 +19,8 @@ const {
 const { OptionResponseSummaryDal } = require('../dal/optionResponseSummary');
 const { UserTagDal } = require('../dal/userTag');
 const { logger } = require('../utils/logger');
+const { UserStarredDal } = require('../dal/userStarred');
+const { UserNotesDal } = require('../dal/userNotes');
 class TagService {
   static async listDomains(loggedUser) {
     return TagDal.getAllByIndex('type', CONSTANTS.DOMAIN, loggedUser.role);
@@ -54,47 +56,59 @@ class TagService {
       });
 
     const result = [...newQuestions, ...spacedRepititionQuestions];
-    const questions = {};
+    let questions = [];
+    questions = await Promise.all(
+      result.map(async (question) => {
+        let isAttempted = false;
+        let isAttemptedCorrect = false;
+        let isStarred = false;
+        let notes = [];
+        const userTagQuestion = await UserTagDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.question_id,
+        });
+        if (question.question_version === CONSTANTS.NEW) {
+          if (userTagQuestion) {
+            isAttempted = true;
+            if (userTagQuestion.flawless) {
+              isAttemptedCorrect = true;
+            }
+          }
+        }
 
-    result.forEach((row) => {
-      if (!questions[row.question_id]) {
-        questions[row.question_id] = {
-          questionId: row.question_id,
-          questionTitle: row.question_title,
-          reference: row.reference,
-          //metadataId: row.metadata_id,
-          questionType: row.question_type,
-          statement: row.statement,
-          xpLinked: row.xp_linked,
-          imageUrl: row.image_url,
-          metadataStatus: row.metadata_status,
-          hint: row.hint,
-          rational: row.rational,
-          questionVersion: row.question_version,
-          options: [],
-          answers: [],
-          questionImage: row.icon
+        const starredData = await UserStarredDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.question_id,
+        });
+        if (starredData) isStarred = true;
+
+        const questionNotes = await UserNotesDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.question_id,
+        });
+        if (questionNotes) notes = questionNotes;
+
+        return {
+          questionId: question.question_id,
+          questionTitle: question.question_title,
+          reference: question.reference,
+          questionType: question.question_type,
+          statement: question.statement,
+          imageUrl: question.image_url,
+          metadataStatus: question.metadata_status,
+          hint: question.hint,
+          rational: question.rational,
+          options: question.options,
+          questionImage: question.icon,
+          questionVersion: question.question_version,
+          isStarred,
+          notes,
+          isAttempted,
+          isAttemptedCorrect,
         };
-      }
-
-      if (row.option_id) {
-        questions[row.question_id].options.push({
-          optionId: row.option_id,
-          optionText: row.option_text,
-        });
-        shuffleList(questions[row.question_id].options);
-      }
-
-      if (row.answer_option_text) {
-        questions[row.question_id].answers.push({
-          answerId: row.answer_option_id,
-          answerOptionId: row.answer_option_id,
-          answerText: row.answer_option_text,
-        });
-      }
-    });
-
-    return shuffleAndReturnList(Object.values(questions));
+      }),
+    );
+    return shuffleAndReturnList(questions);
   }
 
   static async userStats(params) {
@@ -696,7 +710,10 @@ class TagService {
       const tagSearchIndex =
         questionWithSearchIndex.tag_search_index.split('-');
       const topicTitle = tagSearchIndex[2];
-      const topic = await TagDal.getTopicByName(topicTitle, `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}`);
+      const topic = await TagDal.getTopicByName(
+        topicTitle,
+        `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}`,
+      );
       const questionDetails = await TagDal.getQuestionById(params.id, topic.id);
       if (questionDetails) {
         if (questionDetails.icon) {
@@ -1028,7 +1045,6 @@ class TagService {
 
   static async updateQuestionIcon(req) {
     const { type, questionId, url } = req.query;
-    console.log({type})
     if (!['icon', 'hintUrl', 'rationaleUrl'].includes(type))
       throw new CustomError(ERROR_CODES.INVALID_URL_TYPE);
 
@@ -1108,14 +1124,16 @@ class TagService {
       const tagUpdates = [];
       if (params?.updatedTopicId) {
         const topic = await TagDal.getByIndex('id', params.updatedTopicId);
-        const topicSearchIndex = topic.tag_search_index.split('-')
+        const topicSearchIndex = topic.tag_search_index.split('-');
         const question = await TagDal.getTagAndTagTagRel(params.questionId);
         const tagSearchIndex = question?.tag_search_index.split('-');
-        const updatedTagSearchIndex = `${topicSearchIndex[0]}-${topicSearchIndex[1]}-${topic.title}-${tagSearchIndex[3]}-${tagSearchIndex[4]}-${tagSearchIndex[5]}`
-        await TagDal.updateTagRelById(question?.tag_tag_id, [{
-          column: 'tag_search_index',
-          value: updatedTagSearchIndex
-        }])
+        const updatedTagSearchIndex = `${topicSearchIndex[0]}-${topicSearchIndex[1]}-${topic.title}-${tagSearchIndex[3]}-${tagSearchIndex[4]}-${tagSearchIndex[5]}`;
+        await TagDal.updateTagRelById(question?.tag_tag_id, [
+          {
+            column: 'tag_search_index',
+            value: updatedTagSearchIndex,
+          },
+        ]);
       }
       TagService.updateQuestionTag(params, loggedUser, tagUpdates);
       if (tagUpdates.length > 0) {
