@@ -25,8 +25,12 @@ class UserNotesDal {
     return result.rows[0];
   }
 
-  static async getAllByIndex(index, value, pagination) {
-  
+  static async getAllByIndex(index, value, pagination, search) {
+    let whereClause = `${index}=$1`
+    const qParams = [value];
+
+    if(search)whereClause += ` AND t.title ILIKE '%${search}%'`
+    
     const query = `
       SELECT 
         un.id,
@@ -43,11 +47,11 @@ class UserNotesDal {
           on un.user_id = u.id
         inner join "tag" AS t
           on un.tag_id = t.id
-      WHERE "${index}" = $1
+      WHERE ${whereClause}
       ORDER BY created_at DESC
       OFFSET ${pagination.skip} LIMIT ${pagination.limit}
     `;
-    const result = await pool.query(query, [value]);
+    const result = await pool.query(query, qParams);
     if (result.rows.length === 0) return [];
     return result.rows;
   }

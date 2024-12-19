@@ -5,31 +5,31 @@ const { CONSTANTS } = require('../constant/constant');
 const userNotesValidations = require('../validations/userNotes');
 const { UserNotesController } = require('../controllers/userNotes');
 
-const userNotesRouter = express.Router();
-userNotesRouter.post(
+const router = express.Router();
+router.post(
   '/',
   authMiddleware([CONSTANTS.USER]),
   validationMiddleware(userNotesValidations.saveUserNotes),
   UserNotesController.saveUserNotes,
 );
 
-userNotesRouter.patch(
+router.patch(
     '/:id',
     authMiddleware([CONSTANTS.USER]),
     validationMiddleware(userNotesValidations.updateUserNotes),
     UserNotesController.updateUserNotes,
 );
 
-userNotesRouter.delete(
+router.delete(
     '/:id',
     authMiddleware([CONSTANTS.USER]),
     UserNotesController.deleteUserNotes,
 );
 
-userNotesRouter.get(
+router.get(
     '/',
     authMiddleware([CONSTANTS.USER]),
     validationMiddleware(userNotesValidations.getAllUserNotes, true),
     UserNotesController.getAllUserNotes,
 );
-module.exports = userNotesRouter;
+module.exports = router;
