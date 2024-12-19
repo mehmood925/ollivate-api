@@ -93,16 +93,6 @@ class UserNotesDal {
     return true;
   }
 
-  static async incrementNotesCountById(id) {
-    const query = `
-        UPDATE "tag" 
-        SET total_notes = total_notes + 1
-        WHERE id = $1;
-    `;
-    const result = await pool.query(query, [id]);
-    return result;
-  }
-  
   static async getByUserIdAndTagId(params) {
     const query = `SELECT id, content AS note FROM "user_notes" WHERE user_id = $1 AND tag_id = $2`;
     const result = await pool.query(query, [params.user_id, params.tag_id]);
