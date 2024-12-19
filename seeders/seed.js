@@ -45,6 +45,7 @@ const seedQuestions = async () => {
     await seedPlans({client});
     client.end();
   } catch (e) {
+    logger.error(e);
     logger.error(e.message);
     throw new CustomError(ERROR_CODES.ERROR_SEEDING_DATA);
   }

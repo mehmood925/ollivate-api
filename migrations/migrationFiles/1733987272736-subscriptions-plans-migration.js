@@ -9,7 +9,7 @@ module.exports = {
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   );
   
-  CREATE TABLE "plans" (
+  CREATE TABLE IF NOT EXISTS "plans" (
       "id" SERIAL PRIMARY KEY, 
       "subscription_id" INTEGER NOT NULL REFERENCES "subscriptions"("id"),
       "name" VARCHAR(255) NOT NULL,
