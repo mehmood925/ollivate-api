@@ -68,6 +68,24 @@ class UserStarredDal {
     }
     return true;
   }
+
+  static async deleteByFilter(filter) {
+    const qParams = [];
+    let whereClause = '1=1';
+    Object.entries(filter).forEach(([key, val], indx) => {
+      whereClause += ` AND ${key} = $${indx + 1}`
+      qParams.push(val);
+    })
+    
+    const result = await pool.query(
+      `DELETE FROM "user_starred" WHERE ${whereClause} RETURNING *`,
+      qParams,
+    );
+    if (result.rows.length === 0) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    return true;
+  }
 }
 
 module.exports = { UserStarredDal };
