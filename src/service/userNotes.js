@@ -3,7 +3,9 @@ const { UserNotesDal } = require('../dal/userNotes');
 class UserNotesService {
 
   static async saveUserNotes(params) {
-    return UserNotesDal.create(params);
+    const userNote = await UserNotesDal.create(params);
+    UserNotesDal.incrementNotesCountById(params.tag_id);
+    return userNote;
   }
 
   static async updateUserNotes(params) {
