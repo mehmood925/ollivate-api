@@ -12,4 +12,11 @@ router.post(
   validationMiddleware(userStarredValidations.starQuestion),
   UserStarredController.starQuestion,
 );
+
+router.get(
+  '/',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(userStarredValidations.getAllUserStarred, true),
+  UserStarredController.getAllUserStarred,
+);
 module.exports = router;

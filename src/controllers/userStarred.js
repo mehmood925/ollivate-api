@@ -20,6 +20,22 @@ class UserStarredController {
       return next(error);
     }
   }
+
+  static async getAllUserStarred(req, res, next) {
+    try {
+      const { headers, query }  = req;
+      const { page, limit, search } = query;
+      const skip = (page -1) * limit;
+      const loggedUser = headers.loggedUser;
+      const result = await UserStarredService.getAllUserStarred({ index: 'user_id', value: loggedUser.id, skip, limit, search });
+      return responseHandler({
+        response: res,
+        result
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserStarredController };
