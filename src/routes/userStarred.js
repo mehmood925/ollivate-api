@@ -19,4 +19,10 @@ router.get(
   validationMiddleware(userStarredValidations.getAllUserStarred, true),
   UserStarredController.getAllUserStarred,
 );
+
+router.delete(
+  '/:id',
+  authMiddleware([CONSTANTS.USER]),
+  UserStarredController.deleteUserStarred,
+);
 module.exports = router;

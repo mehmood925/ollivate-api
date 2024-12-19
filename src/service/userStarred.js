@@ -15,9 +15,9 @@ class UserStarredService {
     return UserStarredDal.getAllByIndex(index, value, { skip, limit }, search);
   }
 
-  // static deleteUserNotes(params){
-  //   return UserNotesDal.deleteById(params.id);
-  // }
+  static deleteUserStarred(params){
+    return UserStarredDal.deleteById(params.id);
+  }
 }
 
 module.exports = { UserStarredService };

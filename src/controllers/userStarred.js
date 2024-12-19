@@ -36,6 +36,20 @@ class UserStarredController {
       return next(error);
     }
   }
+
+  static async deleteUserStarred(req, res, next) {
+    try {
+      const { params }  = req;
+  
+      const result = await UserStarredService.deleteUserStarred(params);
+      return responseHandler({
+        response: res,
+        result
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserStarredController };
