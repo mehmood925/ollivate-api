@@ -242,27 +242,22 @@ class UserResponseService {
   };
 
   static validateQuestion = async (question) => {
-    try {
-      const options = await QuestionOptionDal.getAllByIndex(
-        'question_id',
-        question.questionId,
-      );
-      const correntOptions = options
-        .filter((opt) => opt.option_status === 'correct')
-        .map((option) => option.id);
-      let isCorrect = this.isAnswerCorrect(
-        correntOptions,
-        question.selectedOptions,
-      );
-      if (question.hintChecked) isCorrect = false;
-      return {
-        isCorrect,
-        hintChecked: question.hintChecked,
-      };
-    } catch (error) {
-      logger.error('line process questions');
-      console.error(error.message);
-    }
+    const options = await QuestionOptionDal.getAllByIndex(
+      'question_id',
+      question.questionId,
+    );
+    const correntOptions = options
+      .filter((opt) => opt.option_status === 'correct')
+      .map((option) => option.id);
+    let isCorrect = this.isAnswerCorrect(
+      correntOptions,
+      question.selectedOptions,
+    );
+    if (question.hintChecked) isCorrect = false;
+    return {
+      isCorrect,
+      hintChecked: question.hintChecked,
+    };
   };
 
   static isAnswerCorrect(correctOptions, selectedOptions) {
@@ -273,17 +268,12 @@ class UserResponseService {
   }
 
   static calculateXp = async (user, question, isCorrect) => {
-    try {
-      const questionData = await TagDal.getByIndex('id', question.questionId);
-      const xp = questionData.linked_xp;
-      if (isCorrect) {
-        return xp;
-      }
-      return 0;
-    } catch (error) {
-      logger.error('line process questions');
-      console.error(error.message);
+    const questionData = await TagDal.getByIndex('id', question.questionId);
+    const xp = questionData.linked_xp;
+    if (isCorrect) {
+      return xp;
     }
+    return 0;
   };
 
   static processUserTags = async (params) => {
@@ -301,273 +291,277 @@ class UserResponseService {
       `API >> Save User Response >> userId: ${userId}, existingUserTagsRecordsLength: ${existingUserTagsRecords?.length}`,
     );
     if (existingUserTagsRecords) {
-      throw new CustomError(ERROR_CODES.QUESTION_ALREADY_SUBMITTED);
-    }
+      /* 
+      This is the case when a question is being answered not for the first time
+      Only question flawless column will be updated in userTag table.
+      */
 
-    /* 
+      const questionUserTag = existingUserTagsRecords.find(
+        (tag) => tag.tag_type === CONSTANTS.QUESTION,
+      );
+      await UserTagDal.updateById(questionUserTag.id, [
+        { column: 'flawless', value: isCorrect ? true : false },
+      ]);
+      return {
+        isLessonCompleted: false,
+        isLessonFlawless: false,
+      };
+    } else {
+      /* 
     These tags will be fetched from tag table based on questionId and will have hierarchy towards domain 
     to be saved in userTags table. 
     */
-    const preparedUserTags = await TagDal.getParentDataInHierarchy(questionId);
+      const preparedUserTags =
+        await TagDal.getParentDataInHierarchy(questionId);
 
-    for (let tag of preparedUserTags) {
-      /* this will be processed from quesiton towards domain */
-      const existingUserTag = await UserTagDal.getByUserIdAndTagId({
-        user_id: userId,
-        tag_id: tag.id,
-      });
-      logger.info(
-        `API >> Save User Response >> userId: ${userId}, existingUserTagId: ${existingUserTag?.id}`,
-      );
-      console.log({ existingUserTag });
-      /* This check will ensure the tags do not get repeated for a user in userTags */
-      if (existingUserTag) {
-        /*
+      for (let tag of preparedUserTags) {
+        /* this will be processed from quesiton towards domain */
+        const existingUserTag = await UserTagDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: tag.id,
+        });
+        logger.info(
+          `API >> Save User Response >> userId: ${userId}, existingUserTagId: ${existingUserTag?.id}`,
+        );
+        /* This check will ensure the tags do not get repeated for a user in userTags */
+        if (existingUserTag) {
+          /*
           if userTag exists, increment its answer count. 
           also check if answer count exceeds total question count, throw error
           */
-        let completedUserTagDependentCount = 0;
-        const count = existingUserTag.user_answer_count + 1;
-        let isUserTagcompleted = false;
-        completedUserTagDependentCount = await UserTagDal.getCompletedUserTags(
-          existingUserTag.tag_id,
-          userId,
-        );
-        console.log({ completedUserTagDependentCount });
+          let completedUserTagDependentCount = 0;
+          const count = existingUserTag.user_answer_count + 1;
+          let isUserTagcompleted = false;
+          completedUserTagDependentCount =
+            await UserTagDal.getCompletedUserTags(
+              existingUserTag.tag_id,
+              userId,
+            );
 
-        if (tag.direct_children === completedUserTagDependentCount) {
-          isUserTagcompleted = true;
-        }
-        console.log({ isUserTagcompleted });
-        logger.info(
-          `API >> Save User Response >> userId: ${userId}, updating userTag lesson record with tag_id: ${tag.id}, tag_type: ${tag.type}, isUserTagcompleted: ${isUserTagcompleted}, completedUserTagDependentCount: ${completedUserTagDependentCount}, tag's total dependents: ${tag.direct_children} `,
-        );
-
-        /* the completed direct children cannot be greater than original data record */
-        if (completedUserTagDependentCount > tag.direct_children) {
-          logger.info(
-            `API >> Save User Response >> userId: ${userId}, error because completed dependents are greater than original dependents: completedUserTagDependentCount = ${completedUserTagDependentCount} and original dependents = ${tag.direct_children}`,
-          );
-          throw new CustomError(ERROR_CODES.DEPENDENT_EXCEEDED);
-        }
-        if (count > tag.total_no_of_questions) {
-          logger.info(
-            `API >> Save User Response >> userId: ${userId}, error because completed answer count are greater than original dependents: answer_count = ${count} and original count = ${tag.total_no_of_questions}`,
-          );
-          throw new CustomError(ERROR_CODES.ANSWER_COUNT_EXCEEDED);
-        }
-        if (tag.type === CONSTANTS.LESSON) {
-          if (count === tag.total_no_of_questions) {
-            isLessonCompleted = true;
-            const wrongQuestionCount =
-              await UserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
-            if (wrongQuestionCount === 0) isLessonFlawless = true;
+          if (tag.direct_children === completedUserTagDependentCount) {
+            isUserTagcompleted = true;
           }
-        }
+          logger.info(
+            `API >> Save User Response >> userId: ${userId}, updating userTag lesson record with tag_id: ${tag.id}, tag_type: ${tag.type}, isUserTagcompleted: ${isUserTagcompleted}, completedUserTagDependentCount: ${completedUserTagDependentCount}, tag's total dependents: ${tag.direct_children} `,
+          );
 
-        logger.info(
-          `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${count}, completed_direct_dependents: ${existingUserTag.completed_direct_dependents} `,
-        );
+          /* the completed direct children cannot be greater than original data record */
+          if (completedUserTagDependentCount > tag.direct_children) {
+            logger.info(
+              `API >> Save User Response >> userId: ${userId}, error because completed dependents are greater than original dependents: completedUserTagDependentCount = ${completedUserTagDependentCount} and original dependents = ${tag.direct_children}`,
+            );
+            throw new CustomError(ERROR_CODES.DEPENDENT_EXCEEDED);
+          }
+          if (count > tag.total_no_of_questions) {
+            logger.info(
+              `API >> Save User Response >> userId: ${userId}, error because completed answer count are greater than original dependents: answer_count = ${count} and original count = ${tag.total_no_of_questions}`,
+            );
+            throw new CustomError(ERROR_CODES.ANSWER_COUNT_EXCEEDED);
+          }
+          if (tag.type === CONSTANTS.LESSON) {
+            if (count === tag.total_no_of_questions) {
+              isLessonCompleted = true;
+              const wrongQuestionCount =
+                await UserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
+              if (wrongQuestionCount === 0) isLessonFlawless = true;
+            }
+          }
 
-        await UserTagDal.updateById(existingUserTag.id, [
-          {
-            column: CONSTANTS.STATUS,
-            value: isUserTagcompleted
-              ? CONSTANTS.COMPLETED
-              : CONSTANTS.INPROGRESS,
-          },
-          {
-            column: CONSTANTS.COMPLETED_DIRECT_DEPENDENTS,
-            value: completedUserTagDependentCount,
-          },
-          { column: 'user_answer_count', value: count },
-          { column: 'flawless', value: isLessonFlawless ? true : false },
-        ]);
-      } else {
-        /* 
+          logger.info(
+            `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${count}, completed_direct_dependents: ${existingUserTag.completed_direct_dependents} `,
+          );
+
+          await UserTagDal.updateById(existingUserTag.id, [
+            {
+              column: CONSTANTS.STATUS,
+              value: isUserTagcompleted
+                ? CONSTANTS.COMPLETED
+                : CONSTANTS.INPROGRESS,
+            },
+            {
+              column: CONSTANTS.COMPLETED_DIRECT_DEPENDENTS,
+              value: completedUserTagDependentCount,
+            },
+            { column: 'user_answer_count', value: count },
+            { column: 'flawless', value: isLessonFlawless ? true : false },
+          ]);
+        } else {
+          /* 
           This case will become active whenever a new topic, category or level, lesson or question will be submitted.
           This will insert a new record in system
           */
-        await UserTagDal.create({
-          user_id: userId,
-          tag_id: tag.id,
-          status:
-            tag.type === CONSTANTS.QUESTION
-              ? CONSTANTS.COMPLETED
-              : CONSTANTS.INPROGRESS,
-          tag_type: tag.type,
-          total_questions: 0,
-          user_answer_count: 1,
-          direct_dependents: 0,
-          completed_direct_dependents:
-            tag.type === CONSTANTS.QUESTION || tag.type === CONSTANTS.LESSON
-              ? 1
-              : 0,
-          flawless:
-            tag.type === CONSTANTS.QUESTION
-              ? isCorrect
-                ? true
-                : false
-              : false,
-        });
+          await UserTagDal.create({
+            user_id: userId,
+            tag_id: tag.id,
+            status:
+              tag.type === CONSTANTS.QUESTION
+                ? CONSTANTS.COMPLETED
+                : CONSTANTS.INPROGRESS,
+            tag_type: tag.type,
+            total_questions: 0,
+            user_answer_count: 1,
+            direct_dependents: 0,
+            completed_direct_dependents:
+              tag.type === CONSTANTS.QUESTION || tag.type === CONSTANTS.LESSON
+                ? 1
+                : 0,
+            flawless:
+              tag.type === CONSTANTS.QUESTION
+                ? isCorrect
+                  ? true
+                  : false
+                : false,
+          });
+        }
       }
+      return {
+        isLessonCompleted,
+        isLessonFlawless,
+      };
     }
-    return {
-      isLessonCompleted,
-      isLessonFlawless,
-    };
   };
 
   static async processStreak(params) {
-    try {
-      /* 
+    /* 
         Convert current_time and user last_lesson_completed_at to user's local time
         update the streak if date of both local times are not same
       */
-      let user = await UserDal.getByIndex('id', params.userId);
-      const userTimezone = user.timezone;
+    let user = await UserDal.getByIndex('id', params.userId);
+    const userTimezone = user.timezone;
 
-      const lastLessonDate =
-        user.last_lesson_completed_at * 1
-          ? moment(user.last_lesson_completed_at * 1)
-              .tz(userTimezone)
-              .format('YYYY-MM-DD')
-          : null;
+    const lastLessonDate =
+      user.last_lesson_completed_at * 1
+        ? moment(user.last_lesson_completed_at * 1)
+            .tz(userTimezone)
+            .format('YYYY-MM-DD')
+        : null;
 
-      const currentLocalDate = moment().tz(userTimezone).format('YYYY-MM-DD');
-      logger.info(
-        `API >> Save User Response >> userId: ${params.userId}, lastLessonDate: ${lastLessonDate}`,
-      );
+    const currentLocalDate = moment().tz(userTimezone).format('YYYY-MM-DD');
+    logger.info(
+      `API >> Save User Response >> userId: ${params.userId}, lastLessonDate: ${lastLessonDate}`,
+    );
+    logger.info(
+      `API >> Save User Response >> userId: ${params.userId}, currentLocalDate: ${currentLocalDate}`,
+    );
+    const cols = [];
+    const now = Date.now();
+
+    if (lastLessonDate !== currentLocalDate) {
       logger.info(
         `API >> Save User Response >> userId: ${params.userId}, currentLocalDate: ${currentLocalDate}`,
       );
-      const cols = [];
-      const now = Date.now();
-
-      if (lastLessonDate !== currentLocalDate) {
-        logger.info(
-          `API >> Save User Response >> userId: ${params.userId}, currentLocalDate: ${currentLocalDate}`,
-        );
-        user.streak_days += 1;
-        cols.push({
-          column: 'streak_days',
-          value: user.streak_days,
-        });
-        cols.push({
-          column: 'streak_updated_at',
-          value: now,
-        });
-      }
-
+      user.streak_days += 1;
       cols.push({
-        column: 'last_lesson_completed_at',
+        column: 'streak_days',
+        value: user.streak_days,
+      });
+      cols.push({
+        column: 'streak_updated_at',
         value: now,
       });
-      cols.push({
-        column: 'is_streak_notification_sent',
-        value: false,
-      });
-
-      await UserDal.updateById(user.id, cols);
-      return user.streak_days;
-    } catch (error) {
-      logger.error('error in calculateStreakCounter');
-      logger.error(error.message);
     }
+
+    cols.push({
+      column: 'last_lesson_completed_at',
+      value: now,
+    });
+    cols.push({
+      column: 'is_streak_notification_sent',
+      value: false,
+    });
+
+    await UserDal.updateById(user.id, cols);
+    return user.streak_days;
   }
 
   static inserRecords = async (params) => {
-    try {
-      const { question, isCorrect, hintChecked, xp, userId, format, user } =
-        params;
-      let responseStatus = CONSTANTS.INCORRECT;
-      if (isCorrect) responseStatus = CONSTANTS.CORRECT;
-      if (hintChecked) responseStatus = CONSTANTS.INCORRECT;
-      /* 
+    const { question, isCorrect, hintChecked, xp, userId, format, user } =
+      params;
+    let responseStatus = CONSTANTS.INCORRECT;
+    if (isCorrect) responseStatus = CONSTANTS.CORRECT;
+    if (hintChecked) responseStatus = CONSTANTS.INCORRECT;
+    /* 
         This Function inserts creates/updates records for the following tables
         1. USR_RESPONSE
         2. QUESTION_OPTION
         3. USER_QUESTION_TIMELINE
         4. USER_QUESTION_BACKLOG
       */
-      let state;
-      let nextScheduleTimeEpoc;
+    let state;
+    let nextScheduleTimeEpoc;
 
-      /* Insert Record USER_QUESTION_TIMELINE */
-      await UserQuestionTimelineDal.create({
-        question_id: question.questionId,
-        user_id: userId,
-        total_time_spent: question.timeSpent,
-        status: responseStatus,
-      });
+    /* Insert Record USER_QUESTION_TIMELINE */
+    await UserQuestionTimelineDal.create({
+      question_id: question.questionId,
+      user_id: userId,
+      total_time_spent: question.timeSpent,
+      status: responseStatus,
+    });
 
-      /* Process Options */
-      await Promise.all(
-        question.selectedOptions.map(async (optionId) => {
-          await this.processOption({ userId, format, optionId, question });
-        }),
+    /* Process Options */
+    await Promise.all(
+      question.selectedOptions.map(async (optionId) => {
+        await this.processOption({ userId, format, optionId, question });
+      }),
+    );
+
+    /* Insert OR Update Record USER QUESTION BACKLOG */
+    const existingBacklogEntry =
+      await UserQuestionBacklogDal.findByQuestionIdAndUserId(
+        question.questionId,
+        userId,
       );
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, existingBacklogEntryId: ${existingBacklogEntry?.id}`,
+    );
 
-      /* Insert OR Update Record USER QUESTION BACKLOG */
-      const existingBacklogEntry =
-        await UserQuestionBacklogDal.findByQuestionIdAndUserId(
-          question.questionId,
-          userId,
-        );
+    if (existingBacklogEntry) {
       logger.info(
-        `API >> Save User Response >> userId: ${userId}, existingBacklogEntryId: ${existingBacklogEntry?.id}`,
+        `API >> Save User Response >> userId: ${userId}, updating the backlogEntry: ${existingBacklogEntry?.id}`,
       );
-
-      if (existingBacklogEntry) {
-        logger.info(
-          `API >> Save User Response >> userId: ${userId}, updating the backlogEntry: ${existingBacklogEntry?.id}`,
-        );
-        await UserResponseService.updateBacklogRecord({
-          state,
-          nextScheduleTimeEpoc,
-          lastState: existingBacklogEntry.last_state,
-          responseStatus,
-          existingBacklogEntry,
-          question,
-          isCorrect,
-        });
-      } else {
-        logger.info(
-          `API >> Save User Response >> userId: ${userId}, inserting the backlog entry`,
-        );
-        await UserResponseService.insertBacklogRecord({
-          isCorrect,
-          state,
-          nextScheduleTimeEpoc,
-          responseStatus,
-          question,
-          format,
-          userId,
-        });
-      }
-      await TagDal.updateStats({
-        questionId: question.questionId,
-        questionType: format,
-        wrongCount: isCorrect ? 0 : 1,
-        rightCount: isCorrect ? 1 : 0,
-        totalAttempts: 1,
-        totalTimeSpent: question.timeSpent,
-        hintCount: isCorrect ? 1 : 0,
+      await UserResponseService.updateBacklogRecord({
+        state,
+        nextScheduleTimeEpoc,
+        lastState: existingBacklogEntry.last_state,
+        responseStatus,
+        existingBacklogEntry,
+        question,
+        isCorrect,
       });
-
-      /* Assign reward to user if answer is correct */
-      if (isCorrect)
-        await UserDal.updateById(user.id, [
-          {
-            column: 'xp_achieved',
-            value: user.xp_achieved + xp,
-          },
-        ]);
-
-      return xp;
-    } catch (error) {
-      console.error(error.message);
+    } else {
+      logger.info(
+        `API >> Save User Response >> userId: ${userId}, inserting the backlog entry`,
+      );
+      await UserResponseService.insertBacklogRecord({
+        isCorrect,
+        state,
+        nextScheduleTimeEpoc,
+        responseStatus,
+        question,
+        format,
+        userId,
+      });
     }
+    await TagDal.updateStats({
+      questionId: question.questionId,
+      questionType: format,
+      wrongCount: isCorrect ? 0 : 1,
+      rightCount: isCorrect ? 1 : 0,
+      totalAttempts: 1,
+      totalTimeSpent: question.timeSpent,
+      hintCount: isCorrect ? 1 : 0,
+    });
+
+    /* Assign reward to user if answer is correct */
+    if (isCorrect)
+      await UserDal.updateById(user.id, [
+        {
+          column: 'xp_achieved',
+          value: user.xp_achieved + xp,
+        },
+      ]);
+
+    return xp;
   };
 
   static processOption = async (params) => {
@@ -583,7 +577,7 @@ class UserResponseService {
     });
     await QuestionOptionDal.updateOptionSelectionCounter(
       question.questionId,
-      question.format,
+      format,
       optionId,
     );
   };

@@ -54,47 +54,42 @@ class TagService {
       });
 
     const result = [...newQuestions, ...spacedRepititionQuestions];
-    const questions = {};
-
-    result.forEach((row) => {
-      if (!questions[row.question_id]) {
-        questions[row.question_id] = {
-          questionId: row.question_id,
-          questionTitle: row.question_title,
-          reference: row.reference,
-          //metadataId: row.metadata_id,
-          questionType: row.question_type,
-          statement: row.statement,
-          xpLinked: row.xp_linked,
-          imageUrl: row.image_url,
-          metadataStatus: row.metadata_status,
-          hint: row.hint,
-          rational: row.rational,
-          questionVersion: row.question_version,
-          options: [],
-          answers: [],
-          questionImage: row.icon
+    let questions = [];
+    questions = await Promise.all(
+      result.map(async (question) => {
+        let isAttempted = false;
+        let isAttemptedCorrect = false;
+        const userTagQuestion = await UserTagDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.question_id,
+        });
+        if (question.question_version === CONSTANTS.NEW) {
+          if (userTagQuestion) {
+            isAttempted = true;
+            if (userTagQuestion.flawless) {
+              isAttemptedCorrect = true;
+            }
+          }
+        }
+        return {
+          questionId: question.question_id,
+          questionTitle: question.question_title,
+          reference: question.reference,
+          questionType: question.question_type,
+          statement: question.statement,
+          imageUrl: question.image_url,
+          metadataStatus: question.metadata_status,
+          hint: question.hint,
+          rational: question.rational,
+          options: question.options,
+          questionImage: question.icon,
+          questionVersion: question.question_version,
+          isAttempted,
+          isAttemptedCorrect,
         };
-      }
-
-      if (row.option_id) {
-        questions[row.question_id].options.push({
-          optionId: row.option_id,
-          optionText: row.option_text,
-        });
-        shuffleList(questions[row.question_id].options);
-      }
-
-      if (row.answer_option_text) {
-        questions[row.question_id].answers.push({
-          answerId: row.answer_option_id,
-          answerOptionId: row.answer_option_id,
-          answerText: row.answer_option_text,
-        });
-      }
-    });
-
-    return shuffleAndReturnList(Object.values(questions));
+      }),
+    );
+    return shuffleAndReturnList(questions);
   }
 
   static async userStats(params) {

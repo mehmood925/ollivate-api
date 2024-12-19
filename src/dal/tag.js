@@ -56,39 +56,33 @@ class TagDal {
   static async listQuestionsByLesson(lessonId) {
     const query = `
     SELECT 
-      q.id AS question_id,
-      q.title AS question_title,
-      q.version AS question_version,
-      q.format as question_type,
-      q.title as statement,
-      q.reference,
-      q.icon,
-      q.linked_xp as xp_linked,
-      q.images_url as image_url,
-      q.status as metadata_status,
-      q.hint,
-      q.rationale as rational,
-      qo.id AS option_id,
-      qo.option AS option_text,
-
-      -- Conditional return for answer_option_text and answer_option_id
-      CASE
-          WHEN qo.option_status = 'correct' THEN qo.option
-          ELSE NULL
-      END AS answer_option_text,
-      
-      CASE
-          WHEN qo.option_status = 'correct' THEN qo.id
-          ELSE NULL
-      END AS answer_option_id
+    q.id AS question_id,
+    q.title AS question_title,
+    q.reference,
+    q.format as question_type,
+    q.title as statement,
+    q.images_url as image_url,
+    q.status as metadata_status,
+    q.hint,
+    q.rationale as rational,
+    q.version AS question_version,
+    q.icon,
+    json_agg(
+        jsonb_build_object(
+            'optionId', qo.id,
+            'optionText', qo.option
+        )
+    ) AS options
     FROM 
       tag q 
       INNER JOIN tag_tag_rel ttr on q.id = ttr.tag_id 
       INNER JOIN question_option qo ON q.id = qo.question_id
     WHERE 
-      ttr.parent_id = $1 AND q.status = 'active'
+        ttr.parent_id = $1 AND q.status = 'active'
+    GROUP BY 
+        q.id
     ORDER BY 
-      q.id, qo.id
+        q.id;
     `;
     const result = await pool.query(query, [lessonId]);
     if (result.rows.length === 0) return [];
