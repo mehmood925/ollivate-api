@@ -68,6 +68,31 @@ class UserStarredDal {
     }
     return true;
   }
+
+  static async deleteByFilter(filter) {
+    const qParams = [];
+    let whereClause = '1=1';
+    Object.entries(filter).forEach(([key, val], indx) => {
+      whereClause += ` AND ${key} = $${indx + 1}`
+      qParams.push(val);
+    })
+    
+    const result = await pool.query(
+      `DELETE FROM "user_starred" WHERE ${whereClause} RETURNING *`,
+      qParams,
+    );
+    if (result.rows.length === 0) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    return true;
+  }
+
+  static async getByUserIdAndTagId(params) {
+    const query = `SELECT * FROM "user_starred" WHERE user_id = $1 AND tag_id = $2`;
+    const result = await pool.query(query, [params.user_id, params.tag_id]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { UserStarredDal };

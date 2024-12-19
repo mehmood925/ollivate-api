@@ -184,4 +184,8 @@ module.exports = {
   ANSWER_COUNT_EXCEEDED: {
     message: 'Tag answer count exceeded from original value'
   },
+  NOTES_NOT_FOUND: {
+    code: 404,
+    message: 'Notes not found!',
+  }
 };

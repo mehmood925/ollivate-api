@@ -1,5 +1,7 @@
 
+const errorMessages = require('../constant/error-messages');
 const { UserNotesService } = require('../service/userNotes');
+const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 
 class UserNotesController {
@@ -10,6 +12,54 @@ class UserNotesController {
       return responseHandler({
         response: res,
         result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async updateUserNotes(req, res, next) {
+    try {
+      const { params, body }  = req;
+      body.id = params.id;
+
+      const userNote = await UserNotesService.getNotesByIndex({ index: 'id', value: params.id });
+      if(!userNote) throw new CustomError(errorMessages.NOTES_NOT_FOUND)
+    
+      await UserNotesService.updateUserNotes(body);
+      return responseHandler({
+        response: res,
+        result: null
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async getAllUserNotes(req, res, next) {
+    try {
+      const { headers, query }  = req;
+      const { page, limit } = query;
+      const skip = (page -1) * limit;
+      const loggedUser = headers.loggedUser;
+      const result = await UserNotesService.getAllUserNotes({ index: 'user_id', value: loggedUser.id, skip, limit });
+      return responseHandler({
+        response: res,
+        result
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async deleteUserNotes(req, res, next) {
+    try {
+      const { params }  = req;
+
+      await UserNotesService.deleteUserNotes(params);
+      return responseHandler({
+        response: res,
+        result: null
       });
     } catch (error) {
       return next(error);
