@@ -124,7 +124,6 @@ class UserStarredDal {
       OFFSET ${pagination.skip} LIMIT ${pagination.limit}
     `;
     const result = await pool.query(query, qParams);
-    if (result.rows.length === 0) return [];
     return result.rows;
   }
 }
