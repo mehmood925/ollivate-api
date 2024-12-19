@@ -92,6 +92,16 @@ class UserNotesDal {
     }
     return true;
   }
+
+  static async incrementNotesCountById(id) {
+    const query = `
+        UPDATE "tag" 
+        SET total_notes = total_notes + 1
+        WHERE id = $1;
+    `;
+    const result = await pool.query(query, [id]);
+    return result;
+  }
 }
 
 module.exports = { UserNotesDal };
