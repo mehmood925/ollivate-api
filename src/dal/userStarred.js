@@ -93,6 +93,39 @@ class UserStarredDal {
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
+
+  static async getAllByIndex(index, value, pagination, search) {
+    let whereClause = `${index}=$1`
+    const qParams = [value];
+
+    if(search)whereClause += ` AND t.title ILIKE '%${search}%'`
+    
+    const query = `
+      SELECT 
+        us.id,
+        u.first_name, 
+        u.last_name , 
+        u.display_name,
+        u.email, 
+        t.title AS tag_title,
+        us.created_at, 
+        us.updated_at,
+        qo.option AS answer
+      FROM "user_starred" AS us
+        INNER join "user" AS u
+          ON us.user_id = u.id
+        INNER JOIN "tag" AS t
+          ON us.tag_id = t.id
+        LEFT JOIN "question_option" as qo
+          ON us.tag_id = qo.question_id
+          AND qo.option_status = 'correct'
+      WHERE ${whereClause}
+      ORDER BY created_at DESC
+      OFFSET ${pagination.skip} LIMIT ${pagination.limit}
+    `;
+    const result = await pool.query(query, qParams);
+    return result.rows;
+  }
 }
 
 module.exports = { UserStarredDal };

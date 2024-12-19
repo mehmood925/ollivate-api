@@ -12,4 +12,17 @@ router.post(
   validationMiddleware(userStarredValidations.starQuestion),
   UserStarredController.starQuestion,
 );
+
+router.get(
+  '/',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(userStarredValidations.getAllUserStarred, true),
+  UserStarredController.getAllUserStarred,
+);
+
+router.delete(
+  '/:id',
+  authMiddleware([CONSTANTS.USER]),
+  UserStarredController.deleteUserStarred,
+);
 module.exports = router;
