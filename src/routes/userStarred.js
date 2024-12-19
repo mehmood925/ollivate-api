@@ -5,11 +5,11 @@ const { CONSTANTS } = require('../constant/constant');
 const userStarredValidations = require('../validations/userStarred');
 const { UserStarredController } = require('../controllers/userStarred');
 
-const userStarredRouter = express.Router();
-userStarredRouter.post(
+const router = express.Router();
+router.post(
   '/',
   authMiddleware([CONSTANTS.USER]),
   validationMiddleware(userStarredValidations.starQuestion),
   UserStarredController.starQuestion,
 );
-module.exports = userStarredRouter;
+module.exports = router;

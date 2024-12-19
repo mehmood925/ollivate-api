@@ -391,6 +391,20 @@ class UserTagDal {
     return result.rows[0].user_tag_count;
   }
 
+  static async getFlawlessQuestionsForLesson(lessonId, userId) {
+    const query = ` 
+      select 
+      CAST(COUNT(*) AS INTEGER) AS user_tag_count 
+      from user_tag ut 
+      inner join tag_tag_rel ttr on (ut.tag_id = ttr.tag_id) 
+      where ut.flawless = false AND ut.user_id = $2 
+      and ttr.parent_id = $1
+    `;
+    const result = await pool.query(query, [lessonId, userId]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].user_tag_count;
+  }
+
   static async findCurrentDayProgress(params) {
     const { userId, startLimit } = params;
     startLimit.setUTCHours(0, 0, 0, 0);

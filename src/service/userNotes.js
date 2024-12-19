@@ -5,6 +5,31 @@ class UserNotesService {
   static async saveUserNotes(params) {
     return UserNotesDal.create(params);
   }
+
+  static async updateUserNotes(params) {
+    const { id, ...data } = params;
+ 
+    return UserNotesDal.updateById(id,
+      Object.entries(data).map(([key, value]) => ({
+        column: key,
+        value: value,
+      }))
+    );
+  }
+
+  static getNotesByIndex(params){
+    const { index, value } = params;
+    return UserNotesDal.getByIndex(index, value);
+  }
+
+  static getAllUserNotes(params){
+    const { index, value, skip, limit, search } = params;
+    return UserNotesDal.getAllByIndex(index, value, { skip, limit }, search);
+  }
+
+  static deleteUserNotes(params){
+    return UserNotesDal.deleteById(params.id);
+  }
 }
 
 module.exports = { UserNotesService };

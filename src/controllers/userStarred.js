@@ -5,8 +5,13 @@ const { responseHandler } = require('../utils/response');
 class UserStarredController {
   static async starQuestion(req, res, next) {
     try {
-      const loggedUser = req.headers.loggedUser;
-      const result = await UserStarredService.starQuestion({ ...req.body, user_id: loggedUser.id });
+      const { headers, body } = req;
+      const loggedUser = headers.loggedUser;
+      let result = null;
+
+      if(body.isStarred) result = await UserStarredService.starQuestion({ tag_id: body.tag_id, user_id: loggedUser.id });
+      if(!body.isStarred) result = await UserStarredService.unStarQuestion({ tag_id: body.tag_id, user_id: loggedUser.id });
+
       return responseHandler({
         response: res,
         result,

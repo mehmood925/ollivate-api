@@ -25,9 +25,33 @@ class UserNotesDal {
     return result.rows[0];
   }
 
-  static async getAllByIndex(index, value) {
-    const query = `SELECT * FROM "user_notes" WHERE "${index}" = $1`;
-    const result = await pool.query(query, [value]);
+  static async getAllByIndex(index, value, pagination, search) {
+    let whereClause = `${index}=$1`
+    const qParams = [value];
+
+    if(search)whereClause += ` AND t.title ILIKE '%${search}%'`
+    
+    const query = `
+      SELECT 
+        un.id,
+        u.first_name, 
+        u.last_name , 
+        u.display_name,
+        u.email, 
+        t.title AS tag_title,
+        un.content AS content,
+        un.created_at, 
+        un.updated_at
+      FROM "user_notes" AS un
+        INNER join "user" AS u
+          on un.user_id = u.id
+        inner join "tag" AS t
+          on un.tag_id = t.id
+      WHERE ${whereClause}
+      ORDER BY created_at DESC
+      OFFSET ${pagination.skip} LIMIT ${pagination.limit}
+    `;
+    const result = await pool.query(query, qParams);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
@@ -67,6 +91,13 @@ class UserNotesDal {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
     return true;
+  }
+
+  static async getByUserIdAndTagId(params) {
+    const query = `SELECT content AS note FROM "user_notes" WHERE user_id = $1 AND tag_id = $2`;
+    const result = await pool.query(query, [params.user_id, params.tag_id]);
+    if (result.rows.length === 0) return null;
+    return result.rows;
   }
 }
 

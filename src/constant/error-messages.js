@@ -169,4 +169,23 @@ module.exports = {
   INVALID_URL_TYPE: {
     message: 'Invalid url type',
   },
+  QUESTION_ALREADY_SUBMITTED: {
+    message: 'You already have submitted this question.',
+  },
+  QUESTIONID_MUST_BE_NULL: {
+    message: 'Question Id must be null for resived lesson without questions',
+  },
+  INVALID_QUESTION: {
+    message: 'Invalid question'
+  },
+  DEPENDENT_EXCEEDED: {
+    message: 'Tag dependents exceeded from original value'
+  },
+  ANSWER_COUNT_EXCEEDED: {
+    message: 'Tag answer count exceeded from original value'
+  },
+  NOTES_NOT_FOUND: {
+    code: 404,
+    message: 'Notes not found!',
+  }
 };
