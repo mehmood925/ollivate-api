@@ -1,10 +1,11 @@
+const { TagDal } = require('../dal');
 const { UserNotesDal } = require('../dal/userNotes');
 
 class UserNotesService {
 
   static async saveUserNotes(params) {
     const userNote = await UserNotesDal.create(params);
-    UserNotesDal.incrementNotesCountById(params.tag_id);
+    TagDal.incrementNotesCountById(params.tag_id);
     return userNote;
   }
 
