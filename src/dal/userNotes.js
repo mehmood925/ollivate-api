@@ -99,6 +99,22 @@ class UserNotesDal {
     if (result.rows.length === 0) return null;
     return result.rows;
   }
+
+  static async getAllByFilter(filter) {
+    const qParams = [];
+    let whereClause = '1=1';
+    Object.entries(filter).forEach(([key, val], indx) => {
+      whereClause += ` AND ${key} = $${indx + 1}`;
+      qParams.push(val);
+    });
+
+    const query = `SELECT * FROM "user_notes" WHERE ${whereClause}`;
+    const result = await pool.query(query, qParams);
+  
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
 }
 
 module.exports = { UserNotesDal };

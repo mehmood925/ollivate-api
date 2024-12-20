@@ -1544,6 +1544,18 @@ class TagDal {
     const result = await pool.query(query, [id]);
     return result;
   }
+
+  static async isTagQuestion(id) {
+    const query = `
+      SELECT * FROM tag
+        WHERE 
+          id = $1
+          AND type = $2
+    `;
+
+    const result = await pool.query(query, [id, "question"]);
+    return result.rows.length;
+  }
 }
 
 module.exports = { TagDal };
