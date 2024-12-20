@@ -7,8 +7,15 @@ const { responseHandler } = require('../utils/response');
 class UserNotesController {
   static async saveUserNotes(req, res, next) {
     try {
-      const loggedUser = req.headers.loggedUser;
-      const result = await UserNotesService.saveUserNotes({ ...req.body, user_id: loggedUser.id });
+      const { headers, body } = req;
+      const loggedUser = headers.loggedUser;
+
+      const isTagQuestion = await UserNotesService.isTagQuestion(body)
+      if(!isTagQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
+      const noteAlreadyExists = await UserNotesService.noteAlreadyExist({ tag_id: body.tag_id, user_id: loggedUser.id });
+      if(noteAlreadyExists) throw new CustomError(errorMessages.NOTE_ALREADY_EXISTS)
+
+      const result = await UserNotesService.saveUserNotes({ ...body, user_id: loggedUser.id });
       return responseHandler({
         response: res,
         result,

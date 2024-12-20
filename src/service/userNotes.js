@@ -33,6 +33,14 @@ class UserNotesService {
   static deleteUserNotes(params){
     return UserNotesDal.deleteById(params.id);
   }
+
+  static isTagQuestion(params){
+    return TagDal.isTagQuestion(params.tag_id);
+  }
+
+  static noteAlreadyExist(params){
+    return UserNotesDal.getAllByFilter(params)
+  }
 }
 
 module.exports = { UserNotesService };
