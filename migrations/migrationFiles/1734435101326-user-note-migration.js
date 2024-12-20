@@ -1,6 +1,6 @@
 module.exports = {
     up: `
-      CREATE TABLE IF NOT EXISTS "user_notes" (
+      CREATE TABLE IF NOT EXISTS "user_note" (
           "id" SERIAL PRIMARY KEY,
           "user_id" INT NOT NULL,
           "tag_id" INT NOT NULL,
@@ -11,11 +11,11 @@ module.exports = {
           CONSTRAINT "fk_tag" FOREIGN KEY ("tag_id") REFERENCES "tag" ("id") ON DELETE CASCADE
       );
   
-      CREATE INDEX IF NOT EXISTS user_notes_user_id ON "user_notes" ("user_id");
-      CREATE INDEX IF NOT EXISTS user_notes_tag_id ON "user_notes" ("tag_id");
+      CREATE INDEX IF NOT EXISTS user_notes_user_id ON "user_note" ("user_id");
+      CREATE INDEX IF NOT EXISTS user_notes_tag_id ON "user_note" ("tag_id");
     `,
     down: `
-      DROP TABLE IF EXISTS "user_notes";
+      DROP TABLE IF EXISTS "user_note";
     `,
   };
   
