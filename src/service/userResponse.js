@@ -174,11 +174,11 @@ class UserResponseService {
   };
 
   static processMCQ = async (params) => {
-    let { user, question, lessonId, levelId, lesson, format } = params;
+    let { user, question, format } = params;
     const userId = user.id;
 
     /* Answer validation */
-    const { isCorrect, hintChecked } =
+    const { isCorrect, hintChecked, correctAnswers } =
       await UserResponseService.validateQuestion(question, user);
     logger.info(
       `API >> Save User Response >> userId: ${userId}, isCorrect: ${isCorrect}`,
@@ -234,6 +234,7 @@ class UserResponseService {
 
     return {
       isCorrect,
+      correctAnswers,
       isLessonCompleted,
       isLessonFlawless,
       streak,
@@ -246,17 +247,21 @@ class UserResponseService {
       'question_id',
       question.questionId,
     );
-    const correntOptions = options
+    const correctOptions = options
       .filter((opt) => opt.option_status === 'correct')
       .map((option) => option.id);
     let isCorrect = this.isAnswerCorrect(
-      correntOptions,
+      correctOptions,
       question.selectedOptions,
     );
     if (question.hintChecked) isCorrect = false;
+    const correctAnswers = options
+    .filter((opt) => opt.option_status === 'correct')
+    .map((option) => ({ id: option.id, title: option.option }));
     return {
       isCorrect,
       hintChecked: question.hintChecked,
+      correctAnswers,
     };
   };
 
