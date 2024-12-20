@@ -9,7 +9,7 @@ const {
 const { uploadFileToS3, deleteFromS3 } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
-const { UserDal } = require('../dal');
+const { UserDal, UserQuestionBacklogDal } = require('../dal');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { QuestionAnswerDal } = require('../dal/questionAnswer');
 const { validateFile } = require('../utils/s3BucketConfig');
@@ -1412,6 +1412,24 @@ class TagService {
       }
       return tag;
     }
+  }
+
+  static isTagQuestion(params){
+    return TagDal.isTagQuestion(params.id);
+  }
+
+  static async reportQuestion(params) {
+    const { reason, user, id } = params;
+    const userBacklogQuestion = await UserQuestionBacklogDal.findByQuestionIdAndUserId(id, user.id);
+    if(userBacklogQuestion) await UserQuestionBacklogDal.updateById(userBacklogQuestion.id, [{ column: 'report_count', value: userBacklogQuestion.report_count + 1 }]);
+
+    await TagDal.addReasonAndIncrementReportCountById(id, {
+      user_id: user.id,
+      username: user.display_name,
+      reason,
+    });
+
+    return true;
   }
 }
 

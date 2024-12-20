@@ -1,5 +1,7 @@
 const { CONSTANTS } = require('../constant/constant');
+const errorMessages = require('../constant/error-messages');
 const { TagService } = require('../service/tag');
+const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 
 class TagController {
@@ -320,6 +322,25 @@ class TagController {
         domainId: req.query.domainId
       });
       result = result.sort((a, b) => a.sort_order - b.sort_order);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async reportQuestion(req, res, next) {
+    try {
+      const { body, headers, params } = req;
+      body.user = headers.loggedUser;
+      body.id = params.id;
+
+      const isTagQuestion = await TagService.isTagQuestion(body)
+      if(!isTagQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
+      let result = await TagService.reportQuestion(body);
+     
       return responseHandler({
         response: res,
         result,
