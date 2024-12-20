@@ -279,3 +279,7 @@ module.exports.listFlaggedQuestions = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
   limit: Joi.number().min(1).max(30).required(),
 });
+
+module.exports.reportQuestion = Joi.object({
+  reason: safeString.string().min(1).max(1000).required()
+})

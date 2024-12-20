@@ -33,6 +33,7 @@ class UserQuestionBacklogDal {
   }
 
   static async updateById(id, array) {
+    console.log(id, array)
     let columns = '';
     array.forEach((element) => {
       if (typeof element.value !== 'string')

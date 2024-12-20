@@ -1550,6 +1550,16 @@ class TagDal {
     const result = await pool.query(query, [id, "question"]);
     return result.rows.length;
   }
+
+  static async addReasonAndIncrementReportCountById(id, obj) {
+    const query = `
+        UPDATE "tag" 
+        SET flag_reason = flag_reason || $1::jsonb[], report_count = report_count + 1
+        WHERE id = $2;
+    `;
+    const result = await pool.query(query, [[obj], id]);
+    return result;
+  }
 }
 
 module.exports = { TagDal };
