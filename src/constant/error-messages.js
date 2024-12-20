@@ -187,5 +187,11 @@ module.exports = {
   NOTES_NOT_FOUND: {
     code: 404,
     message: 'Notes not found!',
+  },
+  WRONG_QUESTION_ID: {
+    message: 'Wrong question id provided!',
+  },
+  NOTE_ALREADY_EXISTS: {
+    message: 'A note already exist against this question!',
   }
 };

@@ -94,11 +94,27 @@ class UserNotesDal {
   }
 
   static async getByUserIdAndTagId(params) {
-    const query = `SELECT content AS note FROM "user_notes" WHERE user_id = $1 AND tag_id = $2`;
+    const query = `SELECT id, content AS note FROM "user_notes" WHERE user_id = $1 AND tag_id = $2`;
     const result = await pool.query(query, [params.user_id, params.tag_id]);
     if (result.rows.length === 0) return null;
-    return result.rows;
+    return result.rows[0];
   }
+
+  static async getAllByFilter(filter) {
+    const qParams = [];
+    let whereClause = '1=1';
+    Object.entries(filter).forEach(([key, val], indx) => {
+      whereClause += ` AND ${key} = $${indx + 1}`;
+      qParams.push(val);
+    });
+
+    const query = `SELECT * FROM "user_notes" WHERE ${whereClause}`;
+    const result = await pool.query(query, qParams);
+  
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
 }
 
 module.exports = { UserNotesDal };
