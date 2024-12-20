@@ -9,7 +9,7 @@ class UserNotesDal {
     const values = Object.values(params);
     const placeholders = keys.map((_, index) => `$${index + 1}`);
     const query =
-      'INSERT INTO "user_notes" (' +
+      'INSERT INTO "user_note" (' +
       keys.join(', ') +
       ') VALUES (' +
       placeholders.join(', ') +
@@ -19,7 +19,7 @@ class UserNotesDal {
   }
 
   static async getByIndex(index, value) {
-    const query = `SELECT * FROM "user_notes" WHERE "${index}" = $1`;
+    const query = `SELECT * FROM "user_note" WHERE "${index}" = $1`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -42,7 +42,7 @@ class UserNotesDal {
         un.content AS content,
         un.created_at, 
         un.updated_at
-      FROM "user_notes" AS un
+      FROM "user_note" AS un
         INNER join "user" AS u
           on un.user_id = u.id
         inner join "tag" AS t
@@ -66,14 +66,14 @@ class UserNotesDal {
     columns += `"updated_at" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS',
     )}'`;
-    const query = `UPDATE "user_notes" SET ${columns} WHERE id = ${id}`;
+    const query = `UPDATE "user_note" SET ${columns} WHERE id = ${id}`;
     const result = await pool.query(query);
     return result;
   }
 
   static async deleteById(id) {
     const result = await pool.query(
-      'DELETE FROM "user_notes" WHERE id = $1 RETURNING *',
+      'DELETE FROM "user_note" WHERE id = $1 RETURNING *',
       [id],
     );
     if (result.rows.length === 0) {
@@ -84,7 +84,7 @@ class UserNotesDal {
 
   static async deleteByIndex(index, value) {
     const result = await pool.query(
-      `DELETE FROM "user_notes" WHERE "${index}" = $1 RETURNING *`,
+      `DELETE FROM "user_note" WHERE "${index}" = $1 RETURNING *`,
       [value],
     );
     if (result.rows.length === 0) {
@@ -94,7 +94,7 @@ class UserNotesDal {
   }
 
   static async getByUserIdAndTagId(params) {
-    const query = `SELECT id, content AS note FROM "user_notes" WHERE user_id = $1 AND tag_id = $2`;
+    const query = `SELECT id, content AS note FROM "user_note" WHERE user_id = $1 AND tag_id = $2`;
     const result = await pool.query(query, [params.user_id, params.tag_id]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -108,7 +108,7 @@ class UserNotesDal {
       qParams.push(val);
     });
 
-    const query = `SELECT * FROM "user_notes" WHERE ${whereClause}`;
+    const query = `SELECT * FROM "user_note" WHERE ${whereClause}`;
     const result = await pool.query(query, qParams);
   
     if (result.rows.length === 0) return null;

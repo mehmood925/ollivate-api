@@ -1,6 +1,6 @@
 module.exports = {
   up: `
-     CREATE TABLE IF NOT EXISTS "gateways" (
+     CREATE TABLE IF NOT EXISTS "gateway" (
         "id" SERIAL PRIMARY KEY,
         "title" VARCHAR(255) NOT NULL, -- Example: Stripe, PayPal, etc.
         "metadata" JSONB DEFAULT '{}'::jsonb, -- JSONB to store products, prices, and additional information
@@ -8,8 +8,8 @@ module.exports = {
         "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
 
-     -- Create the subscriptions table
-      CREATE TABLE IF NOT EXISTS "subscriptions" (
+     -- Create the subscription table
+      CREATE TABLE IF NOT EXISTS "subscription" (
           "id" SERIAL PRIMARY KEY,
           "sub_title" VARCHAR(255) NOT NULL,
           "plan_title" VARCHAR(255) NOT NULL,
@@ -27,20 +27,20 @@ module.exports = {
           "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
 
-    -- gateways table Indexing
-    CREATE INDEX IF NOT EXISTS gatewaystitle ON "gateways" ("title");
-    CREATE INDEX IF NOT EXISTS gatewayscreated_at ON "gateways" ("created_at");
-    CREATE INDEX IF NOT EXISTS gatewaysupdated_at ON "gateways" ("updated_at");
+    -- gateway table Indexing
+    CREATE INDEX IF NOT EXISTS gatewaystitle ON "gateway" ("title");
+    CREATE INDEX IF NOT EXISTS gatewayscreated_at ON "gateway" ("created_at");
+    CREATE INDEX IF NOT EXISTS gatewaysupdated_at ON "gateway" ("updated_at");
 
-    -- Subscriptions table Indexing
-    CREATE INDEX IF NOT EXISTS subscriptions_sub_title ON "subscriptions" ("sub_title"); -- Correct column name
-    CREATE INDEX IF NOT EXISTS subscriptions_plan_title ON "subscriptions" ("plan_title");
-    CREATE INDEX IF NOT EXISTS subscriptions_created_at ON "subscriptions" ("created_at");
-    CREATE INDEX IF NOT EXISTS subscriptions_features ON "subscriptions" USING GIN (features);
+    -- Subscription table Indexing
+    CREATE INDEX IF NOT EXISTS subscriptions_sub_title ON "subscription" ("sub_title"); -- Correct column name
+    CREATE INDEX IF NOT EXISTS subscriptions_plan_title ON "subscription" ("plan_title");
+    CREATE INDEX IF NOT EXISTS subscriptions_created_at ON "subscription" ("created_at");
+    CREATE INDEX IF NOT EXISTS subscriptions_features ON "subscription" USING GIN (features);
     `,
 
   down: `
-      DROP TABLE IF EXISTS "gateways";
-      DROP TABLE IF EXISTS "subscriptions";
+      DROP TABLE IF EXISTS "subscription";
+      DROP TABLE IF EXISTS "gateway";
     `,
 };

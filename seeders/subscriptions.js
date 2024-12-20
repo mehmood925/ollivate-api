@@ -73,7 +73,7 @@ function getSubscriptionFeatures(recurring) {
   // Helper function to check if a subscription exists
   async function checkSubscriptionExists(client, product_id) {
     return fetchRecord(client, {
-      table: "Subscriptions",
+      table: "Subscription",
       column: "stripe_product_id",
       value: product_id,
     });
@@ -101,7 +101,7 @@ async function seedSubscriptionsFromGateways({ client }) {
     try {
       // Fetch the "Stripe" gateway record
       const gatewayRecord = await fetchRecord(client, {
-        table: "Gateways",
+        table: "Gateway",
         column: "title",
         value: "Stripe",
       });
@@ -119,7 +119,7 @@ async function seedSubscriptionsFromGateways({ client }) {
         for (const price of product.prices) {
           // Check if the subscription already exists
           const subscriptionExists = await fetchRecord(client, {
-            table: "subscriptions",
+            table: "subscription",
             column: "stripe_product_id",
             value: product.productId,
           });
@@ -141,7 +141,7 @@ async function seedSubscriptionsFromGateways({ client }) {
   
             const subscriptionRecord = buildSubscriptionRecord(product, price, features)
             // Insert the subscription record into the database
-            await createRecord(client, { table: "subscriptions", record: subscriptionRecord });
+            await createRecord(client, { table: "subscription", record: subscriptionRecord });
             console.log(`Inserted subscription for product: ${product.product_name}`);
           } else {
             console.log(`Subscription already exists for product: ${product.productName}`);

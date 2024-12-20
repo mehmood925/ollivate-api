@@ -31,7 +31,6 @@ async function seedGateways({ client }) {
   try {
     // Fetch active products from Stripe
     const products = await stripe.products.list({ active: true });
-
     // Fetch prices for all products in parallel
     const productsWithPrices = await Promise.all(
       products.data.map(async (product) => {
@@ -68,7 +67,7 @@ async function seedGateways({ client }) {
 
     // Check if the gateway already exists in the database
     const gatewayExists = await fetchRecord(client, {
-      table: "gateways",
+      table: "gateway",
       column: "title",
       value: metadata.title,
     });
@@ -80,7 +79,7 @@ async function seedGateways({ client }) {
         metadata: JSON.stringify(metadata),
       };
 
-      await createRecord(client, { table: "Gateways", record });
+      await createRecord(client, { table: "Gateway", record });
       console.log(`Inserted gateway: ${metadata.title}`);
     } else {
       console.log(`Gateway already exists: ${metadata.title}`);
