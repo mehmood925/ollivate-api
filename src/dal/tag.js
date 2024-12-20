@@ -173,39 +173,33 @@ class TagDal {
   static async getQuestionByQuestionId(question) {
     const query = `
     SELECT 
-      q.id AS question_id,
-      q.title AS question_title,
-      q.reference,
-      q.icon,
-      q.version AS question_version,
-      q.format AS question_type,
-      q.title AS statement,
-      q.linked_xp AS xp_linked,
-      q.images_url AS image_url,
-      q.status AS metadata_status,
-      q.hint,
-      q.rationale AS rational,
-      qo.id AS option_id,
-      qo.option AS option_text,
-      
-      CASE
-          WHEN qo.option_status = 'correct' THEN qo.option
-          ELSE NULL
-      END AS answer_option_text,
-      
-      CASE
-          WHEN qo.option_status = 'correct' THEN qo.id
-          ELSE NULL
-      END AS answer_option_id
-
+    q.id AS question_id,
+    q.title AS question_title,
+    q.reference,
+    q.format as question_type,
+    q.title as statement,
+    q.images_url as image_url,
+    q.status as metadata_status,
+    q.hint,
+    q.rationale as rational,
+    q.version AS question_version,
+    q.icon,
+    json_agg(
+        jsonb_build_object(
+            'optionId', qo.id,
+            'optionText', qo.option
+        )
+    ) AS options
     FROM 
       tag q 
       INNER JOIN tag_tag_rel ttr on q.id = ttr.tag_id 
       INNER JOIN question_option qo ON q.id = qo.question_id
     WHERE 
-      q.id = $1 AND q.format = $2
+        q.id = $1 AND q.format = $2 AND q.status = 'active'
+    GROUP BY 
+        q.id
     ORDER BY 
-      q.id, qo.id;
+        q.id;
     `;
     const result = await pool.query(query, [
       question.question_id,
