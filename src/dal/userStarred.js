@@ -108,6 +108,8 @@ class UserStarredDal {
         u.display_name,
         u.email, 
         t.title AS tag_title,
+        t.hint,
+        t.rationale,
         us.created_at, 
         us.updated_at,
         qo.option AS answer
