@@ -661,7 +661,7 @@ const seedTag = async (params) => {
         }
 
         // update domain direct children
-        await seedDomainDirectChildren(domainCategoryHash, client)
+        // await seedDomainDirectChildren(domainCategoryHash, client)
 
     } catch (error) {
         console.log('error inside line 149')
