@@ -415,7 +415,7 @@ const processQuestions = async (params) => {
     tagId: params.lessonId,
   });
    await TagDal.updateXP(params.client, params.lessonId, params.lessonXp);
-   await TagDal.updateDirectChildren(params.client, params.lessonId, params.lessonQuestionCount)
+   // await TagDal.updateDirectChildren(params.client, params.lessonId, params.lessonQuestionCount)
    params.value.questions = params.questions;
   return params; 
 };
@@ -527,7 +527,7 @@ const processHierarchy = async (params) => {
       // update level xp
       await TagDal.updateXP(params.client, params.levelId, params.levelXp);
       //update level direct_children (lessons)
-      await TagDal.updateDirectChildren(params.client, params.levelId, params.lessonCountForDes)
+      // await TagDal.updateDirectChildren(params.client, params.levelId, params.lessonCountForDes)
 
     } catch (error) {
       console.log('error inside process hierarchy')
@@ -556,8 +556,8 @@ const processTags = async (params) => {
      await TagDal.updateXP(params.client, params.domainId, params.topicXp);
 
       //update direct_children ()
-      await TagDal.updateDirectChildren(params.client, params.topicId, levelCount) // need to change this as it will give error as its not idempotent
-      await TagDal.updateDirectChildren(params.client, params.categoryId, levelCount > 0 ? 1 : 0)
+      // await TagDal.updateDirectChildren(params.client, params.topicId, levelCount) // need to change this as it will give error as its not idempotent
+      // await TagDal.updateDirectChildren(params.client, params.categoryId, levelCount > 0 ? 1 : 0)
      //reset xp
      params.topicXp = 0
 
@@ -578,24 +578,24 @@ const domainCategoriesCountHash = (lookupTopic) => {
   return domainHash
 }
 
-const seedDomainDirectChildren = async (domainHash, client) => {
-  const domains = Object.keys(domainHash)
-  return Promise.all(
-    domains.map(async (domain) => {
-      {
-        const categoriesCount = Object.keys(domainHash[domain]).length
-          const domainRes = await TagDal.fetchByTypeAndPath({
-            client: client,
-            tag_search_index: `${domain}`,
-            type: 'domain',
-          });
-          if(domainRes?.direct_children === 0) {
-            await TagDal.updateDirectChildren(client, domainRes.id, categoriesCount)
-          }
-      }
-    })
-  )
-}
+// const seedDomainDirectChildren = async (domainHash, client) => {
+//   const domains = Object.keys(domainHash)
+//   return Promise.all(
+//     domains.map(async (domain) => {
+//       {
+//         const categoriesCount = Object.keys(domainHash[domain]).length
+//           const domainRes = await TagDal.fetchByTypeAndPath({
+//             client: client,
+//             tag_search_index: `${domain}`,
+//             type: 'domain',
+//           });
+//           if(domainRes?.direct_children === 0) {
+//             await TagDal.updateDirectChildren(client, domainRes.id, categoriesCount)
+//           }
+//       }
+//     })
+//   )
+// }
 
 
 const seedTag = async (params) => {

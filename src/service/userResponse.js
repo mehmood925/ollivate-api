@@ -310,7 +310,7 @@ class UserResponseService {
         }
 
         logger.info(
-          `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${answerCount}, completed_direct_dependents: ${existingUserTag.completed_direct_dependents} `,
+          `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${answerCount}`,
         );
 
         if (isLessonFlawless) {

@@ -169,11 +169,11 @@ class TagService {
     return levelsWithSortedLessons;
   }
 
-  static async getLessonsByLevels(levels, params) {
-    const levelIds = levels.map((level) => level.tag_id);
-    const lessons = await TagDal.getLessonsByLevel(levelIds, params.user.id);
-    return lessons;
-  }
+  // static async getLessonsByLevels(levels, params) {
+  //   const levelIds = levels.map((level) => level.tag_id);
+  //   const lessons = await TagDal.getLessonsByLevel(levelIds, params.user.id);
+  //   return lessons;
+  // }
 
   static async createDomain(req) {
     const { name } = req.query;
@@ -199,7 +199,6 @@ class TagService {
       status: CONSTANTS.ACTIVE,
       icon: null,
       linked_xp: 0,
-      direct_children: 0,
       created_by: loggedUser.id,
       updated_by: loggedUser.id,
     };
@@ -295,7 +294,6 @@ class TagService {
         status: CONSTANTS.ACTIVE,
         icon: null,
         abbreviation: name,
-        direct_children: 0,
         linked_xp: 0,
         created_by: loggedUser.id,
         updated_by: loggedUser.id,
@@ -397,20 +395,12 @@ class TagService {
             value:
               toDomain.total_no_of_questions + category.total_no_of_questions,
           },
-          {
-            column: 'direct_children',
-            value: toDomain.direct_children + 1,
-          },
         ]);
         await TagDal.updateById(fromDomain.id, [
           {
             column: 'total_no_of_questions',
             value:
               fromDomain.total_no_of_questions - category.total_no_of_questions,
-          },
-          {
-            column: 'direct_children',
-            value: toDomain.direct_children - 1,
           },
         ]);
       }
@@ -475,7 +465,6 @@ class TagService {
           icon: null,
           abbreviation: name,
           linked_xp: 0,
-          direct_children: 0,
           created_by: loggedUser.id,
           updated_by: loggedUser.id,
         },
@@ -561,10 +550,6 @@ class TagService {
         value:
           toCategory.total_no_of_questions + params.topic.total_no_of_questions,
       },
-      {
-        column: 'direct_children',
-        value: toCategory.direct_children + 1,
-      },
     ]);
 
     await TagDal.updateById(fromCategory.tag_id, [
@@ -573,10 +558,6 @@ class TagService {
         value:
           fromCategory.total_no_of_questions -
           params.topic.total_no_of_questions,
-      },
-      {
-        column: 'direct_children',
-        value: fromCategory.direct_children - 1,
       },
     ]);
 
@@ -1361,15 +1342,21 @@ class TagService {
     visitedTags.add(tag.id);
 
     if (tag?.type === CONSTANTS.LESSON) {
-      if (
-        tag?.status === CONSTANTS.COMPLETED &&
-        tag?.total_no_of_questions === 0
-      ) {
-        tag[CONSTANTS.PROGRESS] = 100;
-      } else {
-        tag[CONSTANTS.PROGRESS] =
-          (tag?.user_answer_count / tag?.total_no_of_questions) * 100;
-      }
+      // if (
+      //   tag?.status === CONSTANTS.COMPLETED &&
+      //   tag?.total_no_of_questions === 0
+      // ) {
+      //   tag[CONSTANTS.PROGRESS] = 100;
+      // } else {
+      tag[CONSTANTS.PROGRESS] =
+        (tag?.user_answer_count / tag?.total_no_of_questions) * 100;
+      tag[CONSTANTS.STATUS] =
+        tag[CONSTANTS.PROGRESS] === 100
+          ? CONSTANTS.COMPLETED
+          : tag[CONSTANTS.PROGRESS] > 0
+            ? CONSTANTS.INPROGRESS
+            : CONSTANTS.START;
+      //}
       return tag;
     } else {
       let tagProgressSum = 0;
@@ -1395,6 +1382,12 @@ class TagService {
       }
 
       tag[CONSTANTS.PROGRESS] = finalProgress;
+      tag[CONSTANTS.STATUS] =
+        finalProgress === 100
+          ? CONSTANTS.COMPLETED
+          : finalProgress > 0
+            ? CONSTANTS.INPROGRESS
+            : CONSTANTS.START;
 
       switch (tag?.type) {
         case CONSTANTS.LEVEL:
@@ -1414,14 +1407,18 @@ class TagService {
     }
   }
 
-  static isTagQuestion(params){
+  static isTagQuestion(params) {
     return TagDal.isTagQuestion(params.id);
   }
 
   static async reportQuestion(params) {
     const { reason, user, id } = params;
-    const userBacklogQuestion = await UserQuestionBacklogDal.findByQuestionIdAndUserId(id, user.id);
-    if(userBacklogQuestion) await UserQuestionBacklogDal.updateById(userBacklogQuestion.id, [{ column: 'report_count', value: userBacklogQuestion.report_count + 1 }]);
+    const userBacklogQuestion =
+      await UserQuestionBacklogDal.findByQuestionIdAndUserId(id, user.id);
+    if (userBacklogQuestion)
+      await UserQuestionBacklogDal.updateById(userBacklogQuestion.id, [
+        { column: 'report_count', value: userBacklogQuestion.report_count + 1 },
+      ]);
 
     await TagDal.addReasonAndIncrementReportCountById(id, {
       user_id: user.id,
