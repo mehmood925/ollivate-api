@@ -89,57 +89,57 @@ class TagDal {
     return result.rows;
   }
 
-  static async getLevelsWithStatus(topicId, userId) {
-    const query = `
-      SELECT
-        t.id AS tag_id,
-        t.title AS tag_title,
-        t.type AS tag_type,
-        t.parent_id AS parent_id,
-        t.total_no_of_questions AS total_questions,
-        t.tag_search_index AS tag_search_index,
-        t.status AS status,
-        COALESCE(ut.status, 'start') AS user_tag_status
-      FROM
-        tag t
-      LEFT JOIN
-        user_tag ut ON t.id = ut.tag_id AND ut.tag_type = 'level' AND ut.parent_id = $1 AND ut.user_id = $2
-      INNER JOIN
-        tag parent ON t.parent_id = parent.id AND parent.status = 'active'
-      WHERE
-        t.parent_id = $1
-        AND t.total_no_of_questions > 0
-    `;
+  // static async getLevelsWithStatus(topicId, userId) {
+  //   const query = `
+  //     SELECT
+  //       t.id AS tag_id,
+  //       t.title AS tag_title,
+  //       t.type AS tag_type,
+  //       t.parent_id AS parent_id,
+  //       t.total_no_of_questions AS total_questions,
+  //       t.tag_search_index AS tag_search_index,
+  //       t.status AS status,
+  //       'start' AS user_tag_status
+  //     FROM
+  //       tag t
+  //     LEFT JOIN
+  //       user_tag ut ON t.id = ut.tag_id AND ut.tag_type = 'level' AND ut.parent_id = $1 AND ut.user_id = $2
+  //     INNER JOIN
+  //       tag parent ON t.parent_id = parent.id AND parent.status = 'active'
+  //     WHERE
+  //       t.parent_id = $1
+  //       AND t.total_no_of_questions > 0
+  //   `;
 
-    const result = await pool.query(query, [topicId, userId]);
-    if (result.rows.length === 0) return [];
-    return result.rows;
-  }
+  //   const result = await pool.query(query, [topicId, userId]);
+  //   if (result.rows.length === 0) return [];
+  //   return result.rows;
+  // }
 
-  static async getLessonsByLevel(levelIds, userId) {
-    const query = `
-    SELECT
-      t.id AS tag_id,
-      t.title AS tag_title,
-      t.type AS tag_type,
-      t.parent_id AS parent_id,
-      t.total_no_of_questions AS total_questions,
-      t.tag_search_index AS tag_search_index,
-      t.status AS status,
-      t.lesson_version AS lesson_version,
-      t.lesson_xp as lesson_xp,
-      COALESCE(ut.status, 'start') AS user_tag_status
-    FROM
-      tag t
-    LEFT JOIN
-      user_tag ut ON t.id = ut.tag_id AND ut.tag_type = 'lesson' AND ut.user_id = $2
-    WHERE
-      t.parent_id = ANY($1::int[])
-  `;
-    const result = await pool.query(query, [levelIds, userId]);
-    if (result.rows.length === 0) return [];
-    return result.rows;
-  }
+  // static async getLessonsByLevel(levelIds, userId) {
+  //   const query = `
+  //   SELECT
+  //     t.id AS tag_id,
+  //     t.title AS tag_title,
+  //     t.type AS tag_type,
+  //     t.parent_id AS parent_id,
+  //     t.total_no_of_questions AS total_questions,
+  //     t.tag_search_index AS tag_search_index,
+  //     t.status AS status,
+  //     t.lesson_version AS lesson_version,
+  //     t.lesson_xp as lesson_xp,
+  //     COALESCE(ut.status, 'start') AS user_tag_status
+  //   FROM
+  //     tag t
+  //   LEFT JOIN
+  //     user_tag ut ON t.id = ut.tag_id AND ut.tag_type = 'lesson' AND ut.user_id = $2
+  //   WHERE
+  //     t.parent_id = ANY($1::int[])
+  // `;
+  //   const result = await pool.query(query, [levelIds, userId]);
+  //   if (result.rows.length === 0) return [];
+  //   return result.rows;
+  // }
 
   static async getLevelCount(topicId) {
     const query = `
@@ -1083,7 +1083,7 @@ class TagDal {
 
   static async fetchByTypeAndPath(params) {
     const { client, tag_search_index, type } = params;
-    const query = `SELECT tag.id, total_no_of_questions, tag.direct_children FROM "tag_tag_rel"  inner join "tag" on (tag_tag_rel.tag_id = tag.id) WHERE tag_tag_rel.tag_search_index = '${tag_search_index}' AND tag_tag_rel.type = '${type}'`;
+    const query = `SELECT tag.id, total_no_of_questions FROM "tag_tag_rel"  inner join "tag" on (tag_tag_rel.tag_id = tag.id) WHERE tag_tag_rel.tag_search_index = '${tag_search_index}' AND tag_tag_rel.type = '${type}'`;
     const response = await client.query(query);
     return response.rows[0];
   }
@@ -1268,12 +1268,12 @@ class TagDal {
     await client.query(query, values);
   }
 
-  static async updateDirectChildren(client, tagId, directChildCount) {
-    const query =
-      'UPDATE tag SET direct_children = direct_children + $1 WHERE id = $2';
-    const values = [directChildCount, tagId];
-    await client.query(query, values);
-  }
+  // static async updateDirectChildren(client, tagId, directChildCount) {
+  //   const query =
+  //     'UPDATE tag SET direct_children = direct_children + $1 WHERE id = $2';
+  //   const values = [directChildCount, tagId];
+  //   await client.query(query, values);
+  // }
 
   static async fetchRelByPathAndType(params) {
     const { path, type } = params;
@@ -1441,9 +1441,8 @@ class TagDal {
     const query = `
       SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id, 
       t.total_no_of_questions, t.abbreviation, t.icon, t.reference,  
-      COALESCE(ut.user_answer_count, 0) as user_answer_count, 
-      COALESCE(ut.status, 'start') as status,
-      t.direct_children, 0 as progress from tag t 
+      COALESCE(ut.user_answer_count, 0) as user_answer_count,
+      0 as progress from tag t 
       inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
       left join user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
       where ttr.parent_id = $1 order by t.title
