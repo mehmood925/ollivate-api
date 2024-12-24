@@ -28,6 +28,41 @@ class SubscriptionDal {
       throw error;
     }
   }
+  static async getSubscriptionByStripeIds({ product_id, price_id }) {
+    const query = `
+      SELECT 
+        id, 
+        sub_title, 
+        plan_title, 
+        price, 
+        currency, 
+        stripe_product_id, 
+        stripe_price_id, 
+        features, 
+        is_active, 
+        created_at, 
+        updated_at
+      FROM 
+        public.subscription
+      WHERE 
+        stripe_product_id = $1 
+        AND stripe_price_id = $2;
+    `;
+  
+    const values = [product_id, price_id];
+  
+    try {
+      const result = await pool.query(query, values);
+      if (result.rows.length === 0) return null;
+      return result.rows[0]; // Return the first match
+    } catch (error) {
+      console.error("Error fetching subscription by stripe IDs:", error);
+      throw error;
+    }
+  }
+  
 }
+
+
 
 module.exports = { SubscriptionDal };

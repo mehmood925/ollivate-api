@@ -10,6 +10,7 @@ const dashboardRouter = require('./dashboard');
 const userNotesRouter = require('./userNotes');
 const userStarredRouter = require('./userStarred');
 const subscriptions = require('./subscriptions');
+const paymentsRouter = require('./paymentCreation');
 
 const router = express.Router();
 const setRouter = (app) => {
@@ -25,6 +26,7 @@ const setRouter = (app) => {
   router.use('/userNote', userNotesRouter);
   router.use('/userStarred', userStarredRouter);
   router.use('/subscrtiptions', subscriptions);
+  router.use('/payment', paymentsRouter);
   app.use('/', (req, res) => res.send('OK'));
 };
 
