@@ -27,7 +27,7 @@ class UserResponseService {
     const lesson = await this.validateInput(lessonId, levelId);
 
     /* Process Revised Lesson with zero questions */
-    if (lesson.type === CONSTANTS.REVISED) {
+    if (lesson.version === CONSTANTS.REVISED) {
       logger.info(
         `API >> Save User Response >> userId: ${params.user.id}, processing revised lesson with zero questions`,
       );
@@ -104,13 +104,19 @@ class UserResponseService {
       logger.info(
         `API >> Save User Response >> userId: ${userId}, saving revised lesson with 0 questions lessonId: ${lessonId}`,
       );
-      await UserTagDal.create({
+
+      const _existingRevisedLesson = await UserTagDal.getByUserIdAndTagId({
         user_id: userId,
         tag_id: lessonId,
-        tag_type: CONSTANTS.LESSON,
-        user_answer_count: 0,
-        flawless: false,
       });
+      if (!_existingRevisedLesson)
+        await UserTagDal.create({
+          user_id: userId,
+          tag_id: lessonId,
+          tag_type: CONSTANTS.LESSON,
+          user_answer_count: 0,
+          flawless: false,
+        });
 
       return {
         isCorrect: true,

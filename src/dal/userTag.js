@@ -364,15 +364,15 @@ class UserTagDal {
 
   // static async allQuestionsAnswered(id, userId) {
   //   const query = `
-  //   SELECT 
+  //   SELECT
   //         BOOL_OR(t.total_no_of_questions = ut.user_answer_count) AS all_questions_answered
-  //     FROM 
+  //     FROM
   //         user_tag ut
-  //     INNER JOIN 
+  //     INNER JOIN
   //         tag_tag_rel ttr ON ut.tag_id = ttr.tag_id
-  //     INNER JOIN 
+  //     INNER JOIN
   //         tag t ON ut.tag_id = t.id
-  //     WHERE 
+  //     WHERE
   //         ut.tag_id = $1 AND ut.user_id = $2
   //   `;
   //   const result = await pool.query(query, [id, userId]);
@@ -401,7 +401,7 @@ class UserTagDal {
       .toISOString()
       .slice(0, 19)
       .replace('T', ' ');
-      
+
     const query = `SELECT SUM(user_answer_count) AS count FROM user_tag WHERE user_id = ${userId} AND tag_type = 'lesson' AND created_at >= '${formattedDate}';`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
@@ -429,7 +429,7 @@ class UserTagDal {
       .toISOString()
       .slice(0, 19)
       .replace('T', ' ');
-      
+
     const query = `SELECT tag_id FROM user_tag WHERE user_id = ${userId} AND tag_type = 'lesson' AND created_at >= '${formattedDate}';`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
@@ -441,6 +441,51 @@ class UserTagDal {
     const result = await pool.query(query, [params.user_id, params.tag_id]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+  }
+
+  static async getCorrectUserAnswerByLessonId(params) {
+    const query = `
+    WITH RECURSIVE hierarchy AS (
+      SELECT 
+        t.id AS tag_id,
+        t.type AS tag_type,
+        t.title,
+        ttr.parent_id
+      FROM 
+        tag t
+      LEFT JOIN 
+        tag_tag_rel ttr ON t.id = ttr.tag_id
+      WHERE 
+        t.id = $2 -- Starting point: the lesson ID
+    
+    UNION ALL
+
+      SELECT 
+        t.id AS tag_id,
+        t.type AS tag_type,
+        t.title,
+        ttr.parent_id
+      FROM 
+        tag t
+      INNER JOIN 
+        tag_tag_rel ttr ON t.id = ttr.tag_id
+      INNER JOIN 
+        hierarchy h ON ttr.parent_id = h.tag_id
+    )
+    SELECT 
+      count(ut.*)  AS correct_answer_count
+    FROM 
+      user_tag ut
+    INNER JOIN 
+      hierarchy h ON ut.tag_id = h.tag_id
+    WHERE 
+      ut.user_id = $1 AND ut.flawless = true
+    AND 
+      ut.tag_type = 'question';
+    `;
+    const result = await pool.query(query, [params.user_id, params.tag_id]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].correct_answer_count * 1;
   }
 }
 
