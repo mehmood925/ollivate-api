@@ -11,25 +11,25 @@ const { PermissionController } = require('../controllers/permission')
 const router = express.Router()
 
 router.post('/add-permission', 
-    // authMiddleware([CONSTANTS.ADMIN]),
+    authMiddleware([CONSTANTS.ADMIN]),
     validationMiddleware(addPermission),
     PermissionController.addPermission
 )
 
 router.get('/list-permission',
-// authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
+authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
 validationMiddleware(getPermission, true),
 PermissionController.getPermission 
 )
 
 router.get('/:id', 
-// authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
+authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
 validationMiddleware(getPermissionById, true),
 PermissionController.getPermissionById
 )
 
 router.patch('/:id', 
-// authMiddleware([CONSTANTS.ADMIN]),
+authMiddleware([CONSTANTS.ADMIN]),
 validationMiddleware(updatePermission),
 PermissionController.updatePermission
 )

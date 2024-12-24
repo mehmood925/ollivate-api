@@ -8,13 +8,11 @@ class PermissionDal {
         params['created_by'] = userId
         const keys = Object.keys(params).map((key) => `"${key}"`)
         const values = Object.values(params)
-        console.log(values)
         const placeholders = keys.map((_, index) => `$${index+1}`)
         const query = 'INSERT INTO "permission" ( ' +
         keys.join(',') +
         ') VALUES ( ' + placeholders.join(',') + 
         ' ) RETURNING * ' ;
-        console.log(query)
         const response = await pool.query(query, values);
         return response.rows[0];
     }
@@ -67,12 +65,8 @@ class PermissionDal {
             }
             subquery += `, "updated_at" = '${DateTime.now().toFormat('yyyy-MM-dd HH:mm:ss.SSS')}',`
             subquery += `"updated_by" = ${userId}`
-            console.log(subquery)
             const query = `UPDATE Permission SET ${subquery}  WHERE id = ${id} RETURNING *`
-            console.log(query)
-            console.log('line 69')
-            const response = await pool.query(query)   
-            console.log(response)     
+            const response = await pool.query(query)     
             return response.rows
         } catch (error) {
             console.log(error)
