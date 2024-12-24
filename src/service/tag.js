@@ -1391,7 +1391,7 @@ class TagService {
 
       switch (tag?.type) {
         case CONSTANTS.LEVEL:
-          tag[CONSTANTS.LESSONS] = shuffleLevel(childrenWithProgress);
+          tag[CONSTANTS.LESSONS] = childrenWithProgress;
           break;
         case CONSTANTS.TOPIC:
           tag[CONSTANTS.LEVELS] = childrenWithProgress;
