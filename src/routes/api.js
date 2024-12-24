@@ -9,7 +9,10 @@ const uploadHistoryRouter = require('./uploadHistory');
 const dashboardRouter = require('./dashboard');
 const userNotesRouter = require('./userNotes');
 const userStarredRouter = require('./userStarred');
-const subscriptions = require('./subscriptions');
+const subscriptionRouter = require('./subscriptions');
+const permissionRouter = require('./permission');
+const { responseHandler } = require('../utils/response');
+const errorMessages = require('../constant/error-messages');
 
 const router = express.Router();
 const setRouter = (app) => {
@@ -24,8 +27,13 @@ const setRouter = (app) => {
   router.use('/dashboard', dashboardRouter);
   router.use('/userNote', userNotesRouter);
   router.use('/userStarred', userStarredRouter);
-  router.use('/subscrtiptions', subscriptions);
-  app.use('/', (req, res) => res.send('OK'));
+  router.use('/subscrtiptions', subscriptionRouter);
+  router.use('/permission', permissionRouter)
+  app.use('/', (req, res) => responseHandler(
+    {code: 400, 
+      message: errorMessages.ROUTE_NOT_FOUND,
+      response: res
+    }));
 };
 
 module.exports = { setRouter };

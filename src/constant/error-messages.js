@@ -193,5 +193,15 @@ module.exports = {
   },
   NOTE_ALREADY_EXISTS: {
     message: 'A note already exist against this question!',
-  }
+  },
+  PERMISSION_NOT_FOUND: {
+    message: 'Permission not found'
+  },
+  PERMISSION_NO_COLUMN_TOUPDATE: {
+    message: 'No valid column to update'
+  },
+  PERMISSION_INVALID_INPUT: {
+    message: 'Input is not valid'
+  },
+  ROUTE_NOT_FOUND: 'Route not found'
 };
