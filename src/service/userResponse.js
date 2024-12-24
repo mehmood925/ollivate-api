@@ -27,15 +27,16 @@ class UserResponseService {
     const lesson = await this.validateInput(lessonId, levelId);
 
     /* Process Revised Lesson with zero questions */
-    if (lesson.total_no_of_questions === 0) {
+    if (lesson.type === CONSTANTS.REVISED) {
       logger.info(
         `API >> Save User Response >> userId: ${params.user.id}, processing revised lesson with zero questions`,
       );
-      return await this.processRevisedLesson({
+      const response = await this.processEmptyRevisedLesson({
         lessonId,
         userId: user.id,
         questionId: question.questionId,
       });
+      if (response) return response;
     }
 
     /** Get Question From Tags */
@@ -53,9 +54,6 @@ class UserResponseService {
         return await this.processMCQ({
           user,
           question,
-          lessonId,
-          levelId,
-          lesson,
           format,
         });
       case 'FITB':
@@ -97,88 +95,39 @@ class UserResponseService {
     return lesson;
   };
 
-  static processRevisedLesson = async (params) => {
+  static processEmptyRevisedLesson = async (params) => {
     const { lessonId, userId, questionId } = params;
-    if (questionId) {
-      throw new CustomError(ERROR_CODES.QUESTIONID_MUST_BE_NULL);
-    }
-    /* questionId and every other field must be null in this case */
     const streak = await this.processStreak({ userId });
-    const preparedUserTags = await TagDal.getParentDataInHierarchy(lessonId);
 
-    for (let tag of preparedUserTags) {
-      /* this will be processed from quesiton towards domain */
-      const existingUserTag = await UserTagDal.getByUserIdAndTagId({
-        user_id: userId,
-        tag_id: tag.id,
-      });
+    if (!questionId) {
+      /* Case where revised lesson is empty. Only revised lesson will be inserted in this block */
       logger.info(
-        `API >> Save User Response >> userId: ${userId}, existingUserTagId: ${existingUserTag?.id}`,
+        `API >> Save User Response >> userId: ${userId}, saving revised lesson with 0 questions lessonId: ${lessonId}`,
       );
+      await UserTagDal.create({
+        user_id: userId,
+        tag_id: lessonId,
+        tag_type: CONSTANTS.LESSON,
+        user_answer_count: 0,
+        flawless: false,
+      });
 
-      /* This check will ensure the tags do not get repeated for a user in userTags */
-      if (existingUserTag) {
-        /*
-            if userTag exists, increment its answer count. 
-            also check if answer count exceeds total question count, throw error
-            */
-        let completedUserTagDependentCount = 0;
-        let isUserTagcompleted = false;
-        completedUserTagDependentCount = await UserTagDal.getCompletedUserTags(
-          existingUserTag.tag_id,
-          userId,
-        );
-
-        if (tag.direct_children === completedUserTagDependentCount) {
-          isUserTagcompleted = true;
-        }
-        logger.info(
-          `API >> Save User Response >> userId: ${userId}, revised lesson scenario > updating userTag lesson record with tag_id: ${existingUserTag.tag_id}, tag_type: ${existingUserTag.tag_type}, isUserTagcompleted: ${isUserTagcompleted}, completedUserTagDependentCount: ${completedUserTagDependentCount}, tag's total dependents: ${tag.direct_children} `,
-        );
-
-        await UserTagDal.updateById(existingUserTag.id, [
-          {
-            column: CONSTANTS.STATUS,
-            value: isUserTagcompleted
-              ? CONSTANTS.COMPLETED
-              : CONSTANTS.INPROGRESS,
-          },
-          {
-            column: CONSTANTS.COMPLETED_DIRECT_DEPENDENTS,
-            value: completedUserTagDependentCount,
-          },
-        ]);
-      } else {
-        /** only revised lesson will be inserted in this block */
-        await UserTagDal.create({
-          user_id: userId,
-          tag_id: tag.id,
-          status: CONSTANTS.COMPLETED,
-          tag_type: tag.type,
-          total_questions: 0,
-          user_answer_count: 0,
-          direct_dependents: 0,
-          completed_direct_dependents: 0,
-          flawless: false,
-        });
-      }
-    }
-
-    return {
-      isCorrect: true,
-      isLessonCompleted: true,
-      isLessonFlawless: true,
-      streak: streak,
-      xpAchieved: 0,
-    };
+      return {
+        isCorrect: true,
+        isLessonCompleted: true,
+        isLessonFlawless: true,
+        streak: streak,
+        xpAchieved: 0,
+      };
+    } else return null;
   };
 
   static processMCQ = async (params) => {
-    let { user, question, lessonId, levelId, lesson, format } = params;
+    let { user, question, format } = params;
     const userId = user.id;
 
     /* Answer validation */
-    const { isCorrect, hintChecked } =
+    const { isCorrect, hintChecked, correctAnswers } =
       await UserResponseService.validateQuestion(question, user);
     logger.info(
       `API >> Save User Response >> userId: ${userId}, isCorrect: ${isCorrect}`,
@@ -234,6 +183,7 @@ class UserResponseService {
 
     return {
       isCorrect,
+      correctAnswers,
       isLessonCompleted,
       isLessonFlawless,
       streak,
@@ -246,17 +196,21 @@ class UserResponseService {
       'question_id',
       question.questionId,
     );
-    const correntOptions = options
+    const correctOptions = options
       .filter((opt) => opt.option_status === 'correct')
       .map((option) => option.id);
     let isCorrect = this.isAnswerCorrect(
-      correntOptions,
+      correctOptions,
       question.selectedOptions,
     );
     if (question.hintChecked) isCorrect = false;
+    const correctAnswers = options
+      .filter((opt) => opt.option_status === 'correct')
+      .map((option) => ({ id: option.id, title: option.option }));
     return {
       isCorrect,
       hintChecked: question.hintChecked,
+      correctAnswers,
     };
   };
 
@@ -282,143 +236,98 @@ class UserResponseService {
     let isLessonCompleted = false;
     let isLessonFlawless = false;
 
-    /* This query returns domain, category, topic, level, lesson and question if question exists in userTag table */
-    const existingUserTagsRecords = await UserTagDal.getParentDataInHierarchy(
-      questionId,
-      userId,
-    );
-    logger.info(
-      `API >> Save User Response >> userId: ${userId}, existingUserTagsRecordsLength: ${existingUserTagsRecords?.length}`,
-    );
-    if (existingUserTagsRecords) {
-      /* 
-      This is the case when a question is being answered not for the first time
-      Only question flawless column will be updated in userTag table.
-      */
-
-      const questionUserTag = existingUserTagsRecords.find(
-        (tag) => tag.tag_type === CONSTANTS.QUESTION,
+    /* Revised question check. If this is a revised question, only flawless will be updated. */
+    const isRevisedQuestion = await UserTagDal.getByUserIdAndTagId({
+      user_id: userId,
+      tag_id: questionId,
+    });
+    if (isRevisedQuestion) {
+      logger.info(
+        `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, revised: true`,
       );
-      await UserTagDal.updateById(questionUserTag.id, [
+      await UserTagDal.updateById(isRevisedQuestion.id, [
         { column: 'flawless', value: isCorrect ? true : false },
       ]);
-      return {
-        isLessonCompleted: false,
-        isLessonFlawless: false,
-      };
-    } else {
-      /* 
-    These tags will be fetched from tag table based on questionId and will have hierarchy towards domain 
-    to be saved in userTags table. 
-    */
-      const preparedUserTags =
-        await TagDal.getParentDataInHierarchy(questionId);
-
-      for (let tag of preparedUserTags) {
-        /* this will be processed from quesiton towards domain */
-        const existingUserTag = await UserTagDal.getByUserIdAndTagId({
-          user_id: userId,
-          tag_id: tag.id,
-        });
-        logger.info(
-          `API >> Save User Response >> userId: ${userId}, existingUserTagId: ${existingUserTag?.id}`,
-        );
-        /* This check will ensure the tags do not get repeated for a user in userTags */
-        if (existingUserTag) {
-          /*
-          if userTag exists, increment its answer count. 
-          also check if answer count exceeds total question count, throw error
-          */
-          let completedUserTagDependentCount = 0;
-          const count = existingUserTag.user_answer_count + 1;
-          let isUserTagcompleted = false;
-          completedUserTagDependentCount =
-            await UserTagDal.getCompletedUserTags(
-              existingUserTag.tag_id,
-              userId,
-            );
-
-          if (tag.direct_children === completedUserTagDependentCount) {
-            isUserTagcompleted = true;
-          }
-          logger.info(
-            `API >> Save User Response >> userId: ${userId}, updating userTag lesson record with tag_id: ${tag.id}, tag_type: ${tag.type}, isUserTagcompleted: ${isUserTagcompleted}, completedUserTagDependentCount: ${completedUserTagDependentCount}, tag's total dependents: ${tag.direct_children} `,
-          );
-
-          /* the completed direct children cannot be greater than original data record */
-          if (completedUserTagDependentCount > tag.direct_children) {
-            logger.info(
-              `API >> Save User Response >> userId: ${userId}, error because completed dependents are greater than original dependents: completedUserTagDependentCount = ${completedUserTagDependentCount} and original dependents = ${tag.direct_children}`,
-            );
-            throw new CustomError(ERROR_CODES.DEPENDENT_EXCEEDED);
-          }
-          if (count > tag.total_no_of_questions) {
-            logger.info(
-              `API >> Save User Response >> userId: ${userId}, error because completed answer count are greater than original dependents: answer_count = ${count} and original count = ${tag.total_no_of_questions}`,
-            );
-            throw new CustomError(ERROR_CODES.ANSWER_COUNT_EXCEEDED);
-          }
-          if (tag.type === CONSTANTS.LESSON) {
-            if (count === tag.total_no_of_questions) {
-              isLessonCompleted = true;
-              const wrongQuestionCount =
-                await UserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
-              if (wrongQuestionCount === 0) isLessonFlawless = true;
-            }
-          }
-
-          logger.info(
-            `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${count}, completed_direct_dependents: ${existingUserTag.completed_direct_dependents} `,
-          );
-
-          await UserTagDal.updateById(existingUserTag.id, [
-            {
-              column: CONSTANTS.STATUS,
-              value: isUserTagcompleted
-                ? CONSTANTS.COMPLETED
-                : CONSTANTS.INPROGRESS,
-            },
-            {
-              column: CONSTANTS.COMPLETED_DIRECT_DEPENDENTS,
-              value: completedUserTagDependentCount,
-            },
-            { column: 'user_answer_count', value: count },
-            { column: 'flawless', value: isLessonFlawless ? true : false },
-          ]);
-        } else {
-          /* 
-          This case will become active whenever a new topic, category or level, lesson or question will be submitted.
-          This will insert a new record in system
-          */
-          await UserTagDal.create({
-            user_id: userId,
-            tag_id: tag.id,
-            status:
-              tag.type === CONSTANTS.QUESTION
-                ? CONSTANTS.COMPLETED
-                : CONSTANTS.INPROGRESS,
-            tag_type: tag.type,
-            total_questions: 0,
-            user_answer_count: 1,
-            direct_dependents: 0,
-            completed_direct_dependents:
-              tag.type === CONSTANTS.QUESTION || tag.type === CONSTANTS.LESSON
-                ? 1
-                : 0,
-            flawless:
-              tag.type === CONSTANTS.QUESTION
-                ? isCorrect
-                  ? true
-                  : false
-                : false,
-          });
-        }
-      }
       return {
         isLessonCompleted,
         isLessonFlawless,
       };
     }
+
+    /* 
+    These tags will be fetched from tag table based on questionId and will have hierarchy towards domain 
+    to be saved in userTags table. If they do not exist in userTag, data will be inserted, otherwise answercount will be incremented.
+    */
+    const preparedUserTags = await TagDal.getParentDataInHierarchy(questionId);
+    for (let tag of preparedUserTags) {
+      /* this will be processed from quesiton towards domain */
+      const existingUserTag = await UserTagDal.getByUserIdAndTagId({
+        user_id: userId,
+        tag_id: tag.id,
+      });
+      logger.info(
+        `API >> Save User Response >> userId: ${userId}, existingUserTagId: ${existingUserTag?.id}, existingUserTagType: ${existingUserTag?.tag_type}`,
+      );
+      /* This check will ensure the tags do not get repeated for a user in userTags */
+      if (!existingUserTag) {
+        /* 
+          This case will become active whenever a new question will be submitted.
+          This will insert a new record in system
+          */
+        await UserTagDal.create({
+          user_id: userId,
+          tag_id: tag.id,
+          tag_type: tag.type,
+          user_answer_count: 1,
+          flawless:
+            tag.type === CONSTANTS.QUESTION
+              ? isCorrect
+                ? true
+                : false
+              : false,
+        });
+      } else {
+        /*
+          if userTag exists, increment its answer count. 
+          */
+        const answerCount = existingUserTag.user_answer_count + 1;
+
+        if (answerCount > tag.total_no_of_questions) {
+          logger.info(
+            `API >> Save User Response >> userId: ${userId}, error because completed answer count are greater than original dependents: answer_count = ${answerCount} and original count = ${tag.total_no_of_questions}`,
+          );
+          throw new CustomError(ERROR_CODES.ANSWER_COUNT_EXCEEDED);
+        }
+
+        /* Calculate if lesson is completed and if lesson is flawless or not. */
+        if (tag.type === CONSTANTS.LESSON) {
+          if (answerCount === tag.total_no_of_questions) {
+            isLessonCompleted = true;
+            const wrongQuestionCount =
+              await UserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
+            if (wrongQuestionCount === 0) isLessonFlawless = true;
+          }
+        }
+
+        logger.info(
+          `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${answerCount}`,
+        );
+
+        if (isLessonFlawless) {
+          await UserTagDal.updateById(existingUserTag.id, [
+            { column: 'flawless', value: true },
+          ]);
+        }
+
+        await UserTagDal.updateById(existingUserTag.id, [
+          { column: 'user_answer_count', value: answerCount },
+        ]);
+      }
+    }
+    return {
+      isLessonCompleted,
+      isLessonFlawless,
+    };
   };
 
   static async processStreak(params) {

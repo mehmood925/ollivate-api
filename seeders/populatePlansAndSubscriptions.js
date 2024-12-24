@@ -32,13 +32,13 @@ async function seedSubscriptions(params) {
   const { client } = params;
   for (const subscription of subscriptions) {
     const subscriptionExists = await fetchRecord(client, {
-      table: 'subscriptions',
+      table: 'subscription',
       column: 'name',
       value: subscription.name,
     });
 
     if (!subscriptionExists) {
-      await createRecord(client, { table: 'subscriptions', record: subscription });
+      await createRecord(client, { table: 'subscription', record: subscription });
     } else {
       console.log(`Subscription already exists: ${subscription.name}`);
     }

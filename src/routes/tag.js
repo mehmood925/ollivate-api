@@ -174,4 +174,11 @@ tagRouter.get(
   authMiddleware([CONSTANTS.USER]),
   TagController.listMapscreenHierarchy,
 );
+
+tagRouter.patch(
+  '/:id/report',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(tagValidations.reportQuestion),
+  TagController.reportQuestion,
+);
 module.exports = tagRouter;

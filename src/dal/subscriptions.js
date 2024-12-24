@@ -16,7 +16,7 @@ class SubscriptionDal {
         created_at, 
         updated_at
       FROM 
-        public.subscriptions;
+        public.subscription;
     `;
 
     try {
