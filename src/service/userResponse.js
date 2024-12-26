@@ -267,9 +267,9 @@ class UserResponseService {
       logger.info(
         `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, isAttemptedBefore: true`,
       );
-      await UserTagDal.updateById(isAttemptedBefore.id, [
-        { column: 'flawless', value: isCorrect ? true : false },
-      ]);
+      // await UserTagDal.updateById(isAttemptedBefore.id, [
+      //   { column: 'flawless', value: isCorrect ? true : false },
+      // ]);
     } else {
       /* 
     These tags will be fetched from tag table based on questionId and will have hierarchy towards domain 
