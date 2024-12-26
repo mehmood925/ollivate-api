@@ -21,6 +21,8 @@ const { UserTagDal } = require('../dal/userTag');
 const { logger } = require('../utils/logger');
 const { UserStarredDal } = require('../dal/userStarred');
 const { UserNotesDal } = require('../dal/userNotes');
+const RedisCache = require('../utils/cache');
+
 class TagService {
   static async listDomains(loggedUser) {
     return TagDal.getAllByIndex('type', CONSTANTS.DOMAIN, loggedUser.role);
@@ -1424,6 +1426,114 @@ class TagService {
     });
 
     return true;
+  }
+
+  static async listReviewQuestionsByLevel(params) {
+    const { levelId, userId } = params;
+    const level = await TagDal.getByIndex('id', levelId);
+    if (!level || level?.type !== CONSTANTS.LEVEL) {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
+    let reviewQuestions = await RedisCache.get(
+      CONSTANTS.REVIEW_QUESTIONS,
+      `${userId}:${levelId}`,
+    );
+    if (!reviewQuestions) {
+      let limit = 20;
+      const result = await this.getReviewQuestionsByLesson({
+        userId,
+        limit,
+        levelId,
+      });
+
+      let questions = [];
+      questions = await Promise.all(
+        result.map(async (question) => {
+          let isAttempted = false;
+          let isAttemptedCorrect = false;
+          let isStarred = false;
+          let notes = [];
+
+          const starredData = await UserStarredDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.question_id,
+          });
+          if (starredData) isStarred = true;
+
+          const questionNotes = await UserNotesDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.question_id,
+          });
+          if (questionNotes) notes = questionNotes;
+
+          return {
+            questionId: question.question_id,
+            questionTitle: question.question_title,
+            reference: question.reference,
+            questionType: question.question_type,
+            statement: question.statement,
+            imageUrl: question.image_url,
+            metadataStatus: question.metadata_status,
+            hint: question.hint,
+            rational: question.rational,
+            options: question.options,
+            questionImage: question.icon,
+            questionVersion: question.question_version,
+            isStarred,
+            notes,
+            isAttempted,
+            isAttemptedCorrect,
+          };
+        }),
+      );
+      const returnObject = {
+        totalQuestions: questions.length,
+        answeredQuestions: 0,
+        questions,
+      };
+      RedisCache.set(
+        CONSTANTS.REVIEW_QUESTIONS,
+        `${userId}:${levelId}`,
+        returnObject,
+      );
+      return returnObject;
+    }
+    const questions = JSON.parse(reviewQuestions);
+    return questions;
+  }
+
+  static async getReviewQuestionsByLesson(params) {
+    const { userId, limit, levelId } = params;
+    const currentTime = Date.now();
+    const userQuestionsBacklog =
+      await UserQuestionBacklogDal.fetchUserQuestions({
+        userId,
+        currentTime,
+        limit,
+      });
+    console.log({ userQuestionsBacklog });
+
+    const questionRecords = userQuestionsBacklog;
+    // .map((question) => ({
+    //   ...question,
+    //   score: calculateScore(question, currentTime),
+    // }))
+    // .sort((a, b) => b.score - a.score)
+    // .slice(0, spacedRepititionLimit)
+    // .map((obj) => ({ id: obj.question_id, type: obj.question_type }));
+
+    let questions = await Promise.all(
+      questionRecords.map(async (question) => {
+        const response = await TagDal.getQuestionByQuestionId(question);
+        return response;
+      }),
+    );
+    questions = questions.filter((subArray) => subArray.length > 0);
+    const reviewQuestions = questions.flat().map((question) => ({
+      ...question,
+      question_version: CONSTANTS.REVISED,
+    }));
+    return reviewQuestions;
   }
 }
 

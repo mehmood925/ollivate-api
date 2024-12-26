@@ -181,4 +181,11 @@ tagRouter.patch(
   validationMiddleware(tagValidations.reportQuestion),
   TagController.reportQuestion,
 );
+
+tagRouter.get(
+  '/listReviewQuestionsByLevel',
+  authMiddleware([CONSTANTS.USER]),
+  TagController.listReviewQuestionsByLevel,
+);
+
 module.exports = tagRouter;
