@@ -443,7 +443,7 @@ class UserTagDal {
     return result.rows[0];
   }
 
-  static async getCorrectUserAnswerByLessonId(params) {
+  static async getUserAnswerByLessonId(params) {
     const query = `
     WITH RECURSIVE hierarchy AS (
       SELECT 
@@ -479,7 +479,7 @@ class UserTagDal {
     INNER JOIN 
       hierarchy h ON ut.tag_id = h.tag_id
     WHERE 
-      ut.user_id = $1 AND ut.flawless = true
+      ut.user_id = $1 --AND ut.flawless = true
     AND 
       ut.tag_type = 'question';
     `;

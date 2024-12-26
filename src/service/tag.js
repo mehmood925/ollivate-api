@@ -1342,7 +1342,7 @@ class TagService {
     visitedTags.add(tag.id);
 
     if (tag?.type === CONSTANTS.LESSON) {
-      const correctAnswerCount = await UserTagDal.getCorrectUserAnswerByLessonId({
+      const correctAnswerCount = await UserTagDal.getUserAnswerByLessonId({
         user_id: userId,
         tag_id: tag.id,
       });
