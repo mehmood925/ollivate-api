@@ -239,7 +239,11 @@ class UserResponseService {
     if (isCorrect) {
       const questionData = await TagDal.getByIndex('id', question.questionId);
       let xp = 0;
-      if (question.questionVersion === CONSTANTS.NEW) {
+      const isNew = await TagDal.getByTagIdAndParentId({
+        tagId: question.questionId,
+        parentId: question.lessonId,
+      });
+      if (isNew) {
         if (isAttemptedBefore) {
           xp = 0; /* This is the case when a question is being answered not for the first time but question is not revised. */
         } else {
@@ -306,12 +310,12 @@ class UserResponseService {
           */
           const answerCount = existingUserTag.user_answer_count + 1;
 
-          if (answerCount > tag.total_no_of_questions) {
-            logger.info(
-              `API >> Save User Response >> userId: ${userId}, error because completed answer count are greater than original dependents: answer_count = ${answerCount} and original count = ${tag.total_no_of_questions}`,
-            );
-            throw new CustomError(ERROR_CODES.ANSWER_COUNT_EXCEEDED);
-          }
+          // if (answerCount > tag.total_no_of_questions) {
+          //   logger.info(
+          //     `API >> Save User Response >> userId: ${userId}, error because completed answer count are greater than original dependents: answer_count = ${answerCount} and original count = ${tag.total_no_of_questions}`,
+          //   );
+          //   throw new CustomError(ERROR_CODES.ANSWER_COUNT_EXCEEDED);
+          // }
 
           /* Calculate if lesson is completed and if lesson is flawless or not. */
           if (tag.type === CONSTANTS.LESSON) {
