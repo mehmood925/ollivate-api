@@ -1348,8 +1348,14 @@ class TagService {
         user_id: userId,
         tag_id: tag.id,
       });
-      tag[CONSTANTS.PROGRESS] =
-        (correctAnswerCount / tag?.total_no_of_questions) * 100;
+      if (tag.title === 'Revised Lesson') {
+        tag[CONSTANTS.PROGRESS] = tag.is_lesson_complete
+          ? 100
+          : (tag.user_answer_count / 10) * 100;
+      } else {
+        tag[CONSTANTS.PROGRESS] =
+          (correctAnswerCount / tag?.total_no_of_questions) * 100;
+      }
       tag[CONSTANTS.STATUS] =
         tag[CONSTANTS.PROGRESS] === 100
           ? CONSTANTS.COMPLETED
@@ -1445,7 +1451,9 @@ class TagService {
         limit,
         levelId,
       });
-
+      if (result.length === 0) {
+        throw new CustomError(ERROR_CODES.NO_REVIEW_QUESTION);
+      }
       let questions = [];
       questions = await Promise.all(
         result.map(async (question) => {
@@ -1489,6 +1497,7 @@ class TagService {
       const returnObject = {
         totalQuestions: questions.length,
         answeredQuestions: 0,
+        progress: 0,
         questions,
       };
       RedisCache.set(
@@ -1511,7 +1520,6 @@ class TagService {
         currentTime,
         limit,
       });
-    console.log({ userQuestionsBacklog });
 
     const questionRecords = userQuestionsBacklog;
     // .map((question) => ({

@@ -28,12 +28,14 @@ const setRouter = (app) => {
   router.use('/userNote', userNotesRouter);
   router.use('/userStarred', userStarredRouter);
   router.use('/subscrtiptions', subscriptionRouter);
-  router.use('/permission', permissionRouter)
-  app.use('/', (req, res) => responseHandler(
-    {code: 400, 
-      message: errorMessages.ROUTE_NOT_FOUND,
-      response: res
-    }));
+  router.use('/permission', permissionRouter);
+  app.use('/', (req, res) =>
+    responseHandler({
+      code: 400,
+      message: errorMessages.ROUTE_NOT_FOUND.message,
+      response: res,
+    }),
+  );
 };
 
 module.exports = { setRouter };

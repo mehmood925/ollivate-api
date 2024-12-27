@@ -26,17 +26,20 @@ class UserResponseService {
     const levelId = question.levelId;
     const lesson = await this.validateInput(lessonId, levelId);
 
-    /* Process Revised Lesson with zero questions */
-    if (lesson.version === CONSTANTS.REVISED) {
+    /* Process Revised Lesson */
+    if (
+      lesson.version === CONSTANTS.REVISED ||
+      lesson.title === 'Revised Lesson'
+    ) {
       logger.info(
-        `API >> Save User Response >> userId: ${params.user.id}, processing revised lesson with zero questions`,
+        `API >> Save User Response >> userId: ${user.id}, processing revised lesson`,
       );
-      const response = await this.processEmptyRevisedLesson({
+      const response = await this.processRevisedLesson({
         lessonId,
-        userId: user.id,
-        questionId: question.questionId,
+        user,
+        question,
       });
-      if (response) return response;
+      return response;
     }
 
     /** Get Question From Tags */
@@ -95,38 +98,150 @@ class UserResponseService {
     return lesson;
   };
 
-  static processEmptyRevisedLesson = async (params) => {
-    const { lessonId, userId, questionId } = params;
-    const streak = await this.processStreak({ userId });
-
-    if (!questionId) {
-      /* Case where revised lesson is empty. Only revised lesson will be inserted in this block */
-      logger.info(
-        `API >> Save User Response >> userId: ${userId}, saving revised lesson with 0 questions lessonId: ${lessonId}`,
-      );
-
+  /*  SAVE USER RESPONSE REVISED LESSON   */
+  static processRevisedLesson = async (params) => {
+    const { lessonId, user, question } = params;
+    let streak;
+    const userId = user.id;
+    if (!question.questionId) {
+      /* Revised Lesson is empty. 
+      Check if lesson already exists in user_tag table. if exists, throw error, Lesson already submitted.
+      else, Create Record in user_tag table with is_lessom_complete: true.
+      */
       const _existingRevisedLesson = await UserTagDal.getByUserIdAndTagId({
         user_id: userId,
         tag_id: lessonId,
       });
-      if (!_existingRevisedLesson)
+      if (
+        _existingRevisedLesson ||
+        _existingRevisedLesson?.is_lesson_complete
+      ) {
+        throw new CustomError(ERROR_CODES.LESSON_ALREADY_COMPLETED);
+      } else {
+        streak = await this.processStreak({ userId });
+        logger.info(
+          `API >> Save User Response >> userId: ${userId}, saving revised lesson with 0 questions lessonId: ${lessonId}`,
+        );
         await UserTagDal.create({
           user_id: userId,
           tag_id: lessonId,
           tag_type: CONSTANTS.LESSON,
           user_answer_count: 0,
+          is_lesson_complete: true,
           flawless: false,
         });
+      }
 
       return {
         isCorrect: true,
         correctAnswers: [],
         streak: streak,
         xpAchieved: 0,
+        isRevisedLessonCompleted: true,
       };
-    } else return null;
+    } else {
+      /* Revised Lesson is not empty. 
+      Check if lesson already exists in user_tag table. 
+        if exists, check if completed, 
+          if completed, throw error Lesson already submitted,
+        else update the lesson user_answer_count and isLessonCompleted based on count (increment answer_count of only lesson).
+      else, Create Record in user_tag table with is_lessom_complete: false and user_answer_count to 1.
+      */
+
+      // process options and backlog queries.
+      /** Get Question From Tags */
+      const questionData = await TagDal.getByIndex('id', question.questionId);
+      if (!question || questionData.type !== CONSTANTS.QUESTION)
+        throw new CustomError(ERROR_CODES.INVALID_QUESTION);
+      const format = questionData.format;
+
+      /** Process Question based on question format */
+      switch (format) {
+        case CONSTANTS.MCQ:
+          return await this.processRevisedMCQ({
+            user,
+            question,
+            format,
+            lessonId
+          });
+        case 'FITB':
+        case 'BOOLEAN':
+        case 'MATCH':
+          return null;
+        default:
+          return null;
+      }
+    }
   };
 
+  /*  SAVE USER RESPONSE REVISED LESSON   */
+  static processRevisedMCQ = async (params) => {
+    let { user, question, format, lessonId } = params;
+    const userId = user.id;
+    /* Answer validation */
+    const { isCorrect, hintChecked, correctAnswers } =
+      await UserResponseService.validateQuestion(question, user);
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, isCorrect: ${isCorrect}`,
+    );
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, hintChecked: ${hintChecked}`,
+    );
+
+    /* Question reward calculation */
+    let xp = await this.calculateXp(question, isCorrect);
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, xpAchieved: ${xp}`,
+    );
+
+    /* User Tags records processing */
+    const isRevisedLessonCompleted = await this.processRevisedUserTags({
+      userId,
+      lessonId,
+    });
+
+    /* Streak Calculation */
+    const streak = await UserResponseService.processStreak({
+      userId,
+    });
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, currentStreak: ${streak}`,
+    );
+
+    /* Database records preparation */
+    await this.inserRecords({
+      question,
+      isCorrect,
+      hintChecked,
+      xp,
+      userId,
+      format,
+      user,
+    });
+
+    /* Record Insertion in Cache required for Quest internal working and inactivity notifications */
+    const _cacheRecord = {
+      timestamp: new Date(Date.now()).getTime(),
+      phone: user.phone,
+      email: user.email,
+    };
+    RedisCache.set(CONSTANTS.USER_RESPONSE_TIMESTAMPS, user.id, _cacheRecord);
+
+    /* Daily quests module function call */
+    processDailyQuests({
+      userId,
+    });
+
+    return {
+      isCorrect,
+      correctAnswers,
+      streak,
+      xpAchieved: xp,
+      isRevisedLessonCompleted,
+    };
+  };
+
+  /*  SAVE USER RESPONSE    */
   static processMCQ = async (params) => {
     let { user, question, format } = params;
     const userId = user.id;
@@ -141,6 +256,7 @@ class UserResponseService {
       `API >> Save User Response >> userId: ${userId}, hintChecked: ${hintChecked}`,
     );
 
+    /* Question reward calculation */
     /* xp assignment */
     const isAttemptedBefore = await UserTagDal.getByUserIdAndTagId({
       user_id: userId,
@@ -162,7 +278,6 @@ class UserResponseService {
       questionId: question.questionId,
       userId,
       isCorrect,
-      isAttemptedBefore
     });
 
     /* Streak Calculation */
@@ -205,6 +320,7 @@ class UserResponseService {
     };
   };
 
+  /*  SAVE USER RESPONSE    */
   static validateQuestion = async (question) => {
     const options = await QuestionOptionDal.getAllByIndex(
       'question_id',
@@ -228,6 +344,7 @@ class UserResponseService {
     };
   };
 
+  /*  SAVE USER RESPONSE    */
   static isAnswerCorrect(correctOptions, selectedOptions) {
     return (
       selectedOptions.length === correctOptions.length &&
@@ -235,6 +352,7 @@ class UserResponseService {
     );
   }
 
+  /*  SAVE USER RESPONSE    */
   static calculateXp = async (question, isCorrect, isAttemptedBefore) => {
     if (isCorrect) {
       const questionData = await TagDal.getByIndex('id', question.questionId);
@@ -258,92 +376,129 @@ class UserResponseService {
     return 0;
   };
 
+  /*  SAVE USER RESPONSE REVISED LESSON   */
+  static processRevisedUserTags = async (params) => {
+    const { userId, lessonId } = params;
+    let isLessonCompleted = false;
+
+    const _existingRevisedLesson = await UserTagDal.getByUserIdAndTagId({
+      user_id: userId,
+      tag_id: lessonId,
+    });
+    if (_existingRevisedLesson) {
+      if (
+        _existingRevisedLesson?.is_lesson_complete ||
+        _existingRevisedLesson?.user_answer_count > 9
+      ) {
+        throw new CustomError(ERROR_CODES.LESSON_ALREADY_COMPLETED);
+      } else {
+        logger.info(
+          `API >> Save User Response >> userId: ${userId}, updating revised lesson with question count lessonId: ${lessonId}`,
+        );
+        const answerCount = _existingRevisedLesson.user_answer_count + 1;
+        if (answerCount > 9) {
+          isLessonCompleted = true;
+        }
+        await UserTagDal.updateById(_existingRevisedLesson.id, [
+          { column: 'user_answer_count', value: answerCount },
+          { column: 'is_lesson_complete', value: isLessonCompleted },
+        ]);
+        return isLessonCompleted;
+      }
+    } else {
+      logger.info(
+        `API >> Save User Response >> userId: ${userId}, saving revised lesson with 1 questions lessonId: ${lessonId}`,
+      );
+      await UserTagDal.create({
+        user_id: userId,
+        tag_id: lessonId,
+        tag_type: CONSTANTS.LESSON,
+        user_answer_count: 1,
+        is_lesson_complete: false,
+        flawless: false,
+      });
+      return isLessonCompleted;
+    }
+  };
+
+  /*  SAVE USER RESPONSE    */
   static processUserTags = async (params) => {
-    const { questionId, userId, isCorrect, isAttemptedBefore } = params;
+    const { questionId, userId, isCorrect } = params;
 
     let isLessonFlawless = false;
 
-    if (isAttemptedBefore) {
-      logger.info(
-        `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, isAttemptedBefore: true`,
-      );
-      // await UserTagDal.updateById(isAttemptedBefore.id, [
-      //   { column: 'flawless', value: isCorrect ? true : false },
-      // ]);
-    } else {
-      /* 
+    /* 
     These tags will be fetched from tag table based on questionId and will have hierarchy towards domain 
     to be saved in userTags table. If they do not exist in userTag, data will be inserted, otherwise answercount will be incremented.
     */
-      const preparedUserTags =
-        await TagDal.getParentDataInHierarchy(questionId);
-      for (let tag of preparedUserTags) {
-        /* this will be processed from quesiton towards domain */
-        const existingUserTag = await UserTagDal.getByUserIdAndTagId({
-          user_id: userId,
-          tag_id: tag.id,
-        });
-        logger.info(
-          `API >> Save User Response >> userId: ${userId}, existingUserTagId: ${existingUserTag?.id}, existingUserTagType: ${existingUserTag?.tag_type}`,
-        );
-        /* This check will ensure the tags do not get repeated for a user in userTags */
-        if (!existingUserTag) {
-          /* 
+    const preparedUserTags = await TagDal.getParentDataInHierarchy(questionId);
+    for (let tag of preparedUserTags) {
+      /* this will be processed from quesiton towards domain */
+      const existingUserTag = await UserTagDal.getByUserIdAndTagId({
+        user_id: userId,
+        tag_id: tag.id,
+      });
+      logger.info(
+        `API >> Save User Response >> userId: ${userId}, existingUserTagId: ${existingUserTag?.id}, existingUserTagType: ${existingUserTag?.tag_type}`,
+      );
+      /* This check will ensure the tags do not get repeated for a user in userTags */
+      if (!existingUserTag) {
+        /* 
           This case will become active whenever a new question will be submitted.
           This will insert a new record in system
           */
-          await UserTagDal.create({
-            user_id: userId,
-            tag_id: tag.id,
-            tag_type: tag.type,
-            user_answer_count: 1,
-            flawless:
-              tag.type === CONSTANTS.QUESTION
-                ? isCorrect
-                  ? true
-                  : false
-                : false,
-          });
-        } else {
-          /*
+        await UserTagDal.create({
+          user_id: userId,
+          tag_id: tag.id,
+          tag_type: tag.type,
+          user_answer_count: 1,
+          flawless:
+            tag.type === CONSTANTS.QUESTION
+              ? isCorrect
+                ? true
+                : false
+              : false,
+        });
+      } else {
+        /*
           if userTag exists, increment its answer count. 
           */
-          const answerCount = existingUserTag.user_answer_count + 1;
+        const answerCount = existingUserTag.user_answer_count + 1;
 
-          // if (answerCount > tag.total_no_of_questions) {
-          //   logger.info(
-          //     `API >> Save User Response >> userId: ${userId}, error because completed answer count are greater than original dependents: answer_count = ${answerCount} and original count = ${tag.total_no_of_questions}`,
-          //   );
-          //   throw new CustomError(ERROR_CODES.ANSWER_COUNT_EXCEEDED);
-          // }
+        // if (answerCount > tag.total_no_of_questions) {
+        //   logger.info(
+        //     `API >> Save User Response >> userId: ${userId}, error because completed answer count are greater than original dependents: answer_count = ${answerCount} and original count = ${tag.total_no_of_questions}`,
+        //   );
+        //   throw new CustomError(ERROR_CODES.ANSWER_COUNT_EXCEEDED);
+        // }
 
-          /* Calculate if lesson is completed and if lesson is flawless or not. */
-          if (tag.type === CONSTANTS.LESSON) {
-            if (answerCount >= tag.total_no_of_questions) {
-              const wrongQuestionCount =
-                await UserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
-              if (wrongQuestionCount === 0) isLessonFlawless = true;
-            }
+        /* Calculate if lesson is completed and if lesson is flawless or not. */
+        if (tag.type === CONSTANTS.LESSON) {
+          if (answerCount >= tag.total_no_of_questions) {
+            const wrongQuestionCount =
+              await UserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
+            if (wrongQuestionCount === 0) isLessonFlawless = true;
           }
+        }
 
-          logger.info(
-            `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${answerCount}`,
-          );
+        logger.info(
+          `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${answerCount}`,
+        );
 
-          if (isLessonFlawless) {
-            await UserTagDal.updateById(existingUserTag.id, [
-              { column: 'flawless', value: true },
-            ]);
-          }
-
+        if (isLessonFlawless) {
           await UserTagDal.updateById(existingUserTag.id, [
-            { column: 'user_answer_count', value: answerCount },
+            { column: 'flawless', value: true },
           ]);
         }
+
+        await UserTagDal.updateById(existingUserTag.id, [
+          { column: 'user_answer_count', value: answerCount },
+        ]);
       }
     }
   };
 
+  /*  SAVE USER RESPONSE    */
   static async processStreak(params) {
     /* 
         Convert current_time and user last_lesson_completed_at to user's local time
@@ -397,6 +552,7 @@ class UserResponseService {
     return user.streak_days;
   }
 
+  /*  SAVE USER RESPONSE    */
   static inserRecords = async (params) => {
     const { question, isCorrect, hintChecked, xp, userId, format, user } =
       params;
@@ -487,6 +643,7 @@ class UserResponseService {
     return xp;
   };
 
+  /*  SAVE USER RESPONSE    */
   static processOption = async (params) => {
     const { userId, format, optionId, question } = params;
     /* Insert Record QUESTION_OPTION */
@@ -505,6 +662,7 @@ class UserResponseService {
     );
   };
 
+  /*  SAVE USER RESPONSE    */
   static async updateBacklogRecord(params) {
     let {
       state,
@@ -561,6 +719,7 @@ class UserResponseService {
     ]);
   }
 
+  /*  SAVE USER RESPONSE    */
   static handleStates(lastState, state, nextScheduleTimeEpoc) {
     switch (lastState) {
       case CONSTANTS.NEW:
@@ -595,6 +754,7 @@ class UserResponseService {
     return { lastState, state, nextScheduleTimeEpoc };
   }
 
+  /*  SAVE USER RESPONSE    */
   static async insertBacklogRecord(params) {
     let {
       isCorrect,
@@ -628,6 +788,175 @@ class UserResponseService {
       last_state: state,
     });
   }
+
+  /*  REVIEW QUESTION    */
+  static async saveReviewQuestionResponse(params) {
+    logger.info(
+      `API >> Save Review Question Response >> userId: ${params.user.id}, questionId: ${params.question.questionId}`,
+    );
+    const { user, question } = params;
+    await this.bruteForceCheck(user.id);
+
+    /* Review Question validation */
+    const levelId = question.levelId;
+    const reviewQuestionsCacheRecord = await this.checkReviewQuestion({
+      userId: user.id,
+      levelId,
+      questionId: question.questionId,
+    });
+
+    /** Get Question From Tags */
+    const questionData = await TagDal.getByIndex('id', question.questionId);
+    if (!question || questionData.type !== CONSTANTS.QUESTION)
+      throw new CustomError(ERROR_CODES.INVALID_QUESTION);
+    const format = questionData.format;
+    logger.info(
+      `API >> Save Review Question Response >> userId: ${params.user.id}, question format: ${format}`,
+    );
+
+    /** Process Question based on question format */
+    switch (format) {
+      case CONSTANTS.MCQ:
+        return await this.processReviewMCQQuestion({
+          user,
+          question,
+          format,
+          reviewQuestionsCacheRecord,
+          levelId,
+        });
+      case 'FITB':
+      case 'BOOLEAN':
+      case 'MATCH':
+        return null;
+      default:
+        return null;
+    }
+  }
+
+  /*  REVIEW QUESTION    */
+  static async checkReviewQuestion(params) {
+    let { userId, levelId, questionId } = params;
+    let reviewQuestions = await RedisCache.get(
+      CONSTANTS.REVIEW_QUESTIONS,
+      `${userId}:${levelId}`,
+    );
+    if (!reviewQuestions) {
+      throw new CustomError(ERROR_CODES.REVIEW_QUESTION_NOT_FOUND);
+    }
+    const cacheObj = JSON.parse(reviewQuestions);
+    const exists = cacheObj.questions.some(
+      (obj) => obj.questionId === questionId,
+    );
+    if (!exists) {
+      throw new CustomError(ERROR_CODES.REVIEW_QUESTION_NOT_FOUND);
+    }
+    return cacheObj;
+  }
+
+  /*  REVIEW QUESTION    */
+  static processReviewMCQQuestion = async (params) => {
+    let { user, question, format, reviewQuestionsCacheRecord, levelId } =
+      params;
+    const userId = user.id;
+
+    /* Answer validation */
+    const { isCorrect, hintChecked, correctAnswers } =
+      await UserResponseService.validateQuestion(question, user);
+    logger.info(
+      `API >> Save Review Question Response >> userId: ${userId}, isCorrect: ${isCorrect}`,
+    );
+    logger.info(
+      `API >> Save Review Question Response >> userId: ${userId}, hintChecked: ${hintChecked}`,
+    );
+
+    /* Question reward calculation */
+    let xp = await this.calculateReviewXp(question, isCorrect);
+    logger.info(
+      `API >> Save Review Question Response >> userId: ${userId}, xpAchieved: ${xp}`,
+    );
+
+    logger.info(
+      `API >> Save Review Question Response >> userId: ${userId}, xpAchieved: ${xp}`,
+    );
+
+    /* Streak Calculation */
+    const streak = await UserResponseService.processStreak({
+      userId,
+    });
+    logger.info(
+      `API >> Save Review Question Response >> userId: ${userId}, currentStreak: ${streak}`,
+    );
+
+    /* Database records preparation */
+    await this.inserRecords({
+      question,
+      isCorrect,
+      hintChecked,
+      xp,
+      userId,
+      format,
+      user,
+    });
+
+    /* Record Insertion in Cache required for Quest internal working and inactivity notifications */
+    const _cacheRecord = {
+      timestamp: new Date(Date.now()).getTime(),
+      phone: user.phone,
+      email: user.email,
+    };
+    RedisCache.set(CONSTANTS.USER_RESPONSE_TIMESTAMPS, user.id, _cacheRecord);
+
+    /* Daily quests module function call */
+    processDailyQuests({
+      userId,
+    });
+
+    const isReviewLevelComplete = await this.updateReviewQuestionsInCache({
+      questionId: question.questionId,
+      userId,
+      levelId,
+      reviewQuestionsCacheRecord,
+    });
+
+    return {
+      isCorrect,
+      correctAnswers,
+      isReviewLevelComplete,
+      streak,
+      xpAchieved: xp,
+    };
+  };
+
+  /*  REVIEW QUESTION    */
+  static calculateReviewXp = async (question, isCorrect) => {
+    if (isCorrect) {
+      const questionData = await TagDal.getByIndex('id', question.questionId);
+      xp = questionData.linked_xp;
+      return xp;
+    } else {
+      return 0;
+    }
+  };
+
+  /*  REVIEW QUESTION    */
+  static updateReviewQuestionsInCache = async (params) => {
+    let { questionId, userId, levelId, reviewQuestionsCacheRecord } = params;
+    reviewQuestionsCacheRecord.questions =
+      reviewQuestionsCacheRecord.questions.filter(
+        (obj) => obj.questionId !== questionId,
+      );
+    reviewQuestionsCacheRecord.answeredQuestions += 1;
+    reviewQuestionsCacheRecord.progress =
+      (reviewQuestionsCacheRecord.answeredQuestions /
+        reviewQuestionsCacheRecord.totalQuestions) *
+      100;
+    RedisCache.set(
+      CONSTANTS.REVIEW_QUESTIONS,
+      `${userId}:${levelId}`,
+      reviewQuestionsCacheRecord,
+    );
+    return false;
+  };
 }
 
 module.exports = { UserResponseService };

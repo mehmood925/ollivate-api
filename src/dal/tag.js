@@ -1439,7 +1439,7 @@ class TagDal {
 
   static async getDirectDescendents(parentId, userId) {
     const query = `
-      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id, 
+      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id, ut.is_lesson_complete,
       t.total_no_of_questions, t.abbreviation, t.icon, t.reference,  
       COALESCE(ut.user_answer_count, 0) as user_answer_count,
       0 as progress from tag t 
