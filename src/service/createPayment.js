@@ -325,54 +325,6 @@ class StripeService {
     }
   }
 
-  // static async handleUpdateSubscription({upgrade_downgrade_subscription_id}, user){
-  //   try{
-  //     const getsPlanToUpgradedSubscription = await SubscriptionDal.getSubscriptionById(upgrade_downgrade_subscription_id);
-  //     const userAlreadyBookedSubscription = await UserSubscriptionDal.getUserSubscriptionByUserId(user.id);
-  //     if(userAlreadyBookedSubscription){
-  //       const stripeSubscription = await stripe.subscriptions.retrieve(userAlreadyBookedSubscription.stripe_subscription_id);
-  //       if(stripeSubscription.customer === userAlreadyBookedSubscription.stripe_customer_id){
-  //         console.log("USER SUBSCRIPTION:::", userAlreadyBookedSubscription);
-  //         console.log("STRIPE SUBSCRIPTION:::", stripeSubscription);
-  //         if(stripeSubscription.status === userAlreadyBookedSubscription.status){
-  //           try{
-  //             await stripe.subscriptions.update(stripeSubscription.id, {
-  //               cancel_at_period_end: true,
-  //             });
-  //           }
-  //           catch(error){
-  //             console.error("'Error in cancel subscription at period end'", error);
-  //             throw new Error("'Error in cancel subscription at period end'");
-  //           }
-
-  //           await this.createSubscriptionSchedule(stripeSubscription, getsPlanToUpgradedSubscription.stripe_price_id);
-  //         }
-  //         else {
-  //           console.error("'Error stripe subscription status doesn't matches with the DB status'", error);
-  //           throw new Error("'Error stripe subscription status doesn't matches with the DB status'");
-  //         }
-
-  //       }
-  //       else {
-  //         console.error('Error not able to gets the customer', error);
-  //         throw new Error('Failed to rretrieve the customer');
-  //       }
-
-  //       return
-  //     }
-
-  //     else {
-  //       console.error('Error in upgrading subscription:', error);
-  //       throw new Error('Failed to upgrade subscription in the database.');
-  //     }
-
-  //   }
-  //   catch(error){
-  //     console.error('Error in upgrading subscription:', error);
-  //     throw new Error('Failed to upgrade subscription in the database.');
-  //   }
-  // }
-
 
   static async handleUpdateSubscription({ upgrade_downgrade_subscription_id }, user) {
     try {
