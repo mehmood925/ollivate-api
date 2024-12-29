@@ -57,10 +57,29 @@ class UserSubscriptionDal {
       const result = await pool.query(query, values);
       return result.rows[0];
     } catch (error) {
+      console.error("Error fetching user subscription by paymentIntent:", error);
+      throw error;
+    }
+  }
+
+  static async getUserSubscriptionByUserId(user_id) {
+    const query = `
+      SELECT *
+      FROM public.user_subscription
+      WHERE user_id = $1;
+    `;
+
+    const values = [user_id];
+
+    try {
+      const result = await pool.query(query, values);
+      return result.rows[0];
+    } catch (error) {
       console.error("Error fetching user subscription:", error);
       throw error;
     }
   }
+
 
   static async updateSubscriptionStatusToActive(subscription_id) {
     const query = `

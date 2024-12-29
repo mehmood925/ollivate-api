@@ -46,37 +46,15 @@ module.exports = {
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
 
-
-    -- Create the PaymentMethods table
-    CREATE TABLE IF NOT EXISTS "payment_method" (
-        "id" SERIAL PRIMARY KEY,
-        "title" VARCHAR(255) NOT NULL,
-        "method_type" VARCHAR(50),
-        "stripe_payment_intent_id" VARCHAR(255),
-        "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-
-     -- Create the payment_card_method table
-     CREATE TABLE IF NOT EXISTS "payment_card_method" (
-        "id" SERIAL PRIMARY KEY,
-        "payment_method_id" INTEGER NOT NULL REFERENCES "payment_method"("id"), 
-        "card_type" VARCHAR(50) NOT NULL,
-        "card" VARCHAR(50) NOT NULL,
-        "stripe_payment_intent_id" VARCHAR(255),
-        "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    );
-
      -- Create the UserPaymentMethod table
     CREATE TABLE IF NOT EXISTS "user_payment_method" (
     "id" SERIAL PRIMARY KEY,
     "user_id" INTEGER NOT NULL REFERENCES "user"("id"),
-    "payment_method_id" INTEGER NOT NULL REFERENCES "payment_method"("id"),
-    "payment_card_method_id" INTEGER NOT NULL REFERENCES "payment_card_method"("id"),
+    "stripe_payment_method_id" VARCHAR(255),
     "metadata" JSONB, 
     "status" VARCHAR(50),
     "stripe_payment_intent_id" VARCHAR(255),
+    "type" VARCHAR(10) NOT NULL DEFAULT 'card' CHECK ("type" IN ('card', 'wallet', 'bank')),
     "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -92,8 +70,9 @@ module.exports = {
       "status" VARCHAR(50) NOT NULL DEFAULT 'inactive',
       "failed_reason" VARCHAR(50),
       "user_payment_method_id" INTEGER NOT NULL REFERENCES "user_payment_method"(id),
-      "payment_method_id" INTEGER NOT NULL REFERENCES "payment_method"("id"),
+      "stripe_payment_method_id" VARCHAR(255),
       "stripe_payment_invoice" VARCHAR(255),
+      
       "stripe_payment_intent_id" VARCHAR(255),
       "stripe_payment_customer_id" VARCHAR(255),
       "stripe_payment_subscription_id" VARCHAR(255),
@@ -145,22 +124,11 @@ module.exports = {
     CREATE INDEX IF NOT EXISTS user_subscription_subscription_date ON "user_subscription" ("subscription_date");
     CREATE INDEX IF NOT EXISTS user_subscription_auto_renewal_date ON "user_subscription" ("auto_renewal_date");
 
-     -- PaymentMethods table Indexing
-    CREATE INDEX IF NOT EXISTS payment_methods_title ON "payment_method" ("title");
-    CREATE INDEX IF NOT EXISTS payment_methods_methodType ON "payment_method" ("method_type");
-    CREATE INDEX IF NOT EXISTS payment_methods_created_at ON "payment_method" ("created_at");
 
-
-    -- PaymentCardMethod table Indexing
-    CREATE INDEX IF NOT EXISTS payment_card_method_payment_method_Id ON "payment_card_method" ("payment_method_id");
-    CREATE INDEX IF NOT EXISTS payment_card_method_card_type ON "payment_card_method" ("card_type");
-    CREATE INDEX IF NOT EXISTS payment_card_method_card ON "payment_card_method" ("card");
-    CREATE INDEX IF NOT EXISTS payment_card_method_created_at ON "payment_card_method" ("created_at");
+  
 
     -- UserPaymentMethod table Indexing
     CREATE INDEX IF NOT EXISTS user_payment_method_user_id ON "user_payment_method" ("user_id");
-    CREATE INDEX IF NOT EXISTS user_payment_method_id ON "user_payment_method" ("payment_method_id");
-    CREATE INDEX IF NOT EXISTS user_payment_method_payment_card_method_id ON "user_payment_method" ("payment_card_method_id");
      CREATE INDEX IF NOT EXISTS user_payment_method_stripe_payment_intent_id ON "user_payment_method" ("stripe_payment_intent_id");
     CREATE INDEX IF NOT EXISTS user_payment_method_status ON "user_payment_method" ("status");
     CREATE INDEX IF NOT EXISTS user_payment_method_created_at ON "user_payment_method" ("created_at");
@@ -171,7 +139,6 @@ module.exports = {
     CREATE INDEX IF NOT EXISTS user_payment_status ON "user_payment" ("status");
     CREATE INDEX IF NOT EXISTS user_payment_failed_reason ON "user_payment" ("failed_reason");
     CREATE INDEX IF NOT EXISTS user_payment_user_payment_method_id ON "user_payment" ("user_payment_method_id");
-    CREATE INDEX IF NOT EXISTS user_payment_payment_method_id ON "user_payment" ("payment_method_id");
     CREATE INDEX IF NOT EXISTS user_payment_stripe_payment_intent_id ON "user_payment" ("stripe_payment_intent_id");
     CREATE INDEX IF NOT EXISTS user_payment_stripe_payment_customer_id ON "user_payment" ("stripe_payment_customer_id");
     CREATE INDEX IF NOT EXISTS user_payment_stripe_payment_subscription_id ON "user_payment" ("stripe_payment_subscription_id");
@@ -195,8 +162,6 @@ module.exports = {
     DROP TABLE IF EXISTS "user_subscription_history";
     DROP TABLE IF EXISTS "user_payment";
     DROP TABLE IF EXISTS "user_payment_method";
-    DROP TABLE IF EXISTS "payment_card_method";
-    DROP TABLE IF EXISTS "payment_method";
     DROP TABLE IF EXISTS "user_subscription";
     DROP TABLE IF EXISTS "subscription";
     DROP TABLE IF EXISTS "gateway";

@@ -1,9 +1,9 @@
-const { StripeService }  = require('./payment'); 
+const { StripeService }  = require('./createPayment'); 
 class PaymentCreationService {
     
     static async createPayment(data, user) {
         try {
-        const retrieveClientSecretAndData = await StripeService.handleSubscription(data, user)
+        const retrieveClientSecretAndData = await StripeService.createPayment(data, user)
           return retrieveClientSecretAndData;
         } catch (error) {
           console.error("Error:", error);
@@ -20,6 +20,18 @@ class PaymentCreationService {
           throw new Error(error.message);
         }
     }
+
+    static async updatePayment(data, user){
+      try {
+        const upgradePayment = await StripeService.handleUpdateSubscription(data, user)
+        return upgradePayment;
+        } catch (error) {
+          console.error("Error:", error);
+          throw new Error(error.message);
+        }
+    }
+
+    
       
 }
 module.exports = { PaymentCreationService };

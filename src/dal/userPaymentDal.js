@@ -2,69 +2,16 @@ const pool = require('../utils/database');
 
 class PaymentDal {
 
-  static async createPaymentMethod(data) {
-    const query = `
-      INSERT INTO public.payment_method (
-        title,
-        method_type,
-        stripe_payment_intent_id
-      )
-      VALUES ($1, $2, $3)
-      RETURNING *;
-    `;
-
-    const values = [
-      data.title,
-      data.method_type || null,
-      data.stripe_payment_intent_id || null,
-    ];
-
-    try {
-      const result = await pool.query(query, values);
-      return result.rows[0];
-    } catch (error) {
-      console.error('Error inserting into payment_method:', error);
-      throw error;
-    }
-  }
-
-  static async createPaymentCardMethod(data) {
-    const query = `
-      INSERT INTO public.payment_card_method (
-        payment_method_id,
-        card_type,
-        card,
-        stripe_payment_intent_id
-      )
-      VALUES ($1, $2, $3, $4)
-      RETURNING *;
-    `;
-
-    const values = [
-      data.payment_method_id,
-      data.card_type,
-      data.card,
-      data.stripe_payment_intent_id || null,
-    ];
-
-    try {
-      const result = await pool.query(query, values);
-      return result.rows[0];
-    } catch (error) {
-      console.error('Error inserting into payment_card_method:', error);
-      throw error;
-    }
-  }
 
   static async createUserPaymentMethod(data) {
     const query = `
       INSERT INTO public.user_payment_method (
         user_id,
-        payment_method_id,
-        payment_card_method_id,
+        stripe_payment_method_id,
         metadata,
         status,
-        stripe_payment_intent_id
+        stripe_payment_intent_id,
+        type
       )
       VALUES ($1, $2, $3, $4, $5, $6)
       RETURNING *;
@@ -72,11 +19,11 @@ class PaymentDal {
 
     const values = [
       data.user_id,
-      data.payment_method_id,
-      data.payment_card_method_id,
+      data.stripe_payment_method_id,
       data.metadata || null,
       data.status || 'active',
       data.stripe_payment_intent_id || null,
+      data.type || null
     ];
 
     try {
@@ -102,10 +49,6 @@ class PaymentDal {
         upm.created_at AS created_at,
         upm.updated_at AS updated_at
       FROM public.user_payment_method upm
-      LEFT JOIN public.payment_method pm
-        ON upm.payment_method_id = pm.id
-      LEFT JOIN public.payment_card_method pcm
-        ON upm.payment_card_method_id = pcm.id
       WHERE upm.user_id = $1;
     `;
 
@@ -155,7 +98,7 @@ class PaymentDal {
         "status",
         "failed_reason",
         "user_payment_method_id",
-        "payment_method_id",
+        "stripe_payment_method_id",
         "stripe_payment_invoice",
         "stripe_payment_intent_id",
         "stripe_payment_customer_id",
@@ -176,7 +119,7 @@ class PaymentDal {
       data.status || 'inactive',
       data.failed_reason || null,
       data.user_payment_method_id,
-      data.payment_method_id,
+      data.stripe_payment_method_id,
       data.stripe_payment_invoice || null,
       data.stripe_payment_intent_id || null,
       data.stripe_payment_customer_id || null,

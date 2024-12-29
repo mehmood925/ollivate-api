@@ -1,8 +1,8 @@
 const pool = require('../utils/database');
 
 class SubscriptionDal {
-  static async listSubscriptions() {
-    const query = `
+  static async listSubscriptionsWithUser({id}) {
+    const subscriptionsQuery = `
       SELECT 
         id, 
         sub_title, 
@@ -18,16 +18,29 @@ class SubscriptionDal {
       FROM 
         public.subscription;
     `;
-
+  
+    const userSubscriptionQuery = `
+      SELECT *
+      FROM public.user_subscription
+      WHERE user_id = $1;
+    `;
+  
     try {
-      const result = await pool.query(query);
-      if (result.rows.length === 0) return [];
-      return result.rows;
+      const subscriptionsPromise = pool.query(subscriptionsQuery);
+      const userSubscriptionPromise = pool.query(userSubscriptionQuery, [id]);
+  
+      const [subscriptionsResult, userSubscriptionResult] = await Promise.all([subscriptionsPromise, userSubscriptionPromise]);
+  
+      const subscriptions = subscriptionsResult.rows;
+      const userSubscription = userSubscriptionResult.rows[0];
+  
+      return { subscriptions, userSubscription };
     } catch (error) {
-      console.error("Error fetching subscriptions:", error);
+      console.error("Error fetching subscriptions and user subscription:", error);
       throw error;
     }
   }
+  
   static async getSubscriptionByStripeIds({ product_id, price_id }) {
     const query = `
       SELECT 
@@ -50,6 +63,38 @@ class SubscriptionDal {
     `;
   
     const values = [product_id, price_id];
+  
+    try {
+      const result = await pool.query(query, values);
+      if (result.rows.length === 0) return null;
+      return result.rows[0]; // Return the first match
+    } catch (error) {
+      console.error("Error fetching subscription by stripe IDs:", error);
+      throw error;
+    }
+  }
+
+  static async getSubscriptionById(subscriptionId) {
+    const query = `
+      SELECT 
+        id, 
+        sub_title, 
+        plan_title, 
+        price, 
+        currency, 
+        stripe_product_id, 
+        stripe_price_id, 
+        features, 
+        is_active, 
+        created_at, 
+        updated_at
+      FROM 
+        public.subscription
+      WHERE 
+        id = $1;
+    `;
+  
+    const values = [subscriptionId];
   
     try {
       const result = await pool.query(query, values);

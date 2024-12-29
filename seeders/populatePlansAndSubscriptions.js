@@ -50,7 +50,7 @@ const seedPlans = async (params) => {
   const { client } = params;
   for (const plan of plans) {
     const subscription = await fetchRecord(client, {
-      table: 'subscriptions',
+      table: 'subscription',
       column: 'id',
       value: plan.subscription_id,
     });
