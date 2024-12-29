@@ -49,7 +49,6 @@ Thumbs.db
 *.wmv
 
 # Environment variables
-example.env
 .env
 *.env
 nohup.out
