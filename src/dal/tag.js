@@ -1559,6 +1559,14 @@ class TagDal {
     const result = await pool.query(query, [[obj], id]);
     return result;
   }
+
+  static async getByTagIdAndParentId(params) {
+    const query = `SELECT *  FROM "tag_tag_rel" 
+    WHERE tag_id = $1 AND parent_id = $2`;
+    const result = await pool.query(query, [params.tagId, params.parentId]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { TagDal };

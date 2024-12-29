@@ -11,7 +11,7 @@ paymentsRouter.post(
   '/createPayment',
   authMiddleware([CONSTANTS.USER]),
   validationMiddleware(paymentValidations.createPaymentSchema),
-  PaymentController.processPaymentsAndSubscription,
+  PaymentController.createPayment
 );
 paymentsRouter.post(
   '/confirmPayment',

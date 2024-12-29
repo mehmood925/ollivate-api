@@ -1342,21 +1342,18 @@ class TagService {
     visitedTags.add(tag.id);
 
     if (tag?.type === CONSTANTS.LESSON) {
-      // if (
-      //   tag?.status === CONSTANTS.COMPLETED &&
-      //   tag?.total_no_of_questions === 0
-      // ) {
-      //   tag[CONSTANTS.PROGRESS] = 100;
-      // } else {
+      const correctAnswerCount = await UserTagDal.getUserAnswerByLessonId({
+        user_id: userId,
+        tag_id: tag.id,
+      });
       tag[CONSTANTS.PROGRESS] =
-        (tag?.user_answer_count / tag?.total_no_of_questions) * 100;
+        (correctAnswerCount / tag?.total_no_of_questions) * 100;
       tag[CONSTANTS.STATUS] =
         tag[CONSTANTS.PROGRESS] === 100
           ? CONSTANTS.COMPLETED
           : tag[CONSTANTS.PROGRESS] > 0
             ? CONSTANTS.INPROGRESS
             : CONSTANTS.START;
-      //}
       return tag;
     } else {
       let tagProgressSum = 0;

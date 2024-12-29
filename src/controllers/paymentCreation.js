@@ -2,7 +2,7 @@ const { PaymentCreationService } = require('../service/paymentCreation');
 const { responseHandler } = require('../utils/response');
 
 class PaymentController {
-  static async processPaymentsAndSubscription(req, res, next) {
+  static async createPayment(req, res, next) {
     try {
       const data = req.body;
       const user = req.headers.loggedUser;
