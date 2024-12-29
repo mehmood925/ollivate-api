@@ -1,7 +1,7 @@
 const validationMiddleware =
   (validationObject, isGet = false) =>
   (req, res, next) => {
-    const body = isGet ? req.query : req.body;
+    const body = isGet ? Object.keys(req.query).length  ? req.query : req.params : req.body;
     const { error } = validationObject.validate(body);
     if (error) {
       let errMessage = error.details[0].message
