@@ -16,6 +16,20 @@ class UserResponseController {
       return next(error);
     }
   }
+
+  static async saveReviewQuestionResponse(req, res, next) {
+    try {
+      req.body.user = req.headers.loggedUser;
+      const result = await UserResponseService.saveReviewQuestionResponse(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      logger.info(error.message);
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserResponseController };

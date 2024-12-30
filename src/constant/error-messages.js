@@ -203,5 +203,16 @@ module.exports = {
   PERMISSION_INVALID_INPUT: {
     message: 'Input is not valid'
   },
-  ROUTE_NOT_FOUND: 'Route not found'
+  ROUTE_NOT_FOUND: {
+    message: 'Route not found'
+  },
+  REVIEW_QUESTION_NOT_FOUND: {
+    message: 'Review question not found'
+  },
+  NO_REVIEW_QUESTION: {
+    message: 'There are no review questions in the system for you at the moment. Please try some other day'
+  },
+  LESSON_ALREADY_COMPLETED: {
+    message: 'You already have completed this lesson.',
+  },
 };
