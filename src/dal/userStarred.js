@@ -94,38 +94,100 @@ class UserStarredDal {
     return result.rows[0];
   }
 
-  static async getAllByIndex(index, value, pagination, search) {
-    let whereClause = `${index}=$1`
+  static async getAllUserStarred(index, value, pagination, filter) {
+    let whereClause = `${index}=$1`;
     const qParams = [value];
-
-    if(search)whereClause += ` AND t.title ILIKE '%${search}%'`
     
+    if(filter){
+      // Dynamically apply filters based on the filter object provided
+      Object.keys(filter).forEach(key => {
+        if (filter[key] && ['category', 'topic', 'domain'].includes(key)) {
+            whereClause += ` AND EXISTS (
+                SELECT 1 
+                FROM tag_hierarchy th
+                WHERE th.root_id = t.id AND th.tag_type = '${key}' AND th.tag_title ILIKE '%${filter[key]}%'
+            )`;
+        }
+      });
+    }
+
     const query = `
-      SELECT 
-        us.id,
-        u.first_name, 
-        u.last_name , 
-        u.display_name,
-        u.email, 
-        t.title AS tag_title,
-        t.hint,
-        t.rationale,
-        us.created_at, 
-        us.updated_at,
-        qo.option AS answer
-      FROM "user_starred" AS us
-        INNER join "user" AS u
-          ON us.user_id = u.id
-        INNER JOIN "tag" AS t
-          ON us.tag_id = t.id
+        WITH RECURSIVE tag_hierarchy AS (
+            -- Start with the tag for the question (without initial filtering)
+            SELECT 
+                t.id AS tag_id,
+                t.title AS tag_title,
+                t.type AS tag_type,
+                t.id AS root_id
+            FROM 
+                "tag" t
+            WHERE 
+                t.id IN (SELECT us.tag_id FROM "user_starred" us WHERE us.user_id = ${value})
+            UNION ALL
+
+            -- Recursively traverse the hierarchy to find all parents
+            SELECT 
+                t.id AS tag_id,
+                t.title AS tag_title,
+                t.type AS tag_type,
+                th.root_id
+            FROM 
+                tag_hierarchy th
+            INNER JOIN 
+                "tag_tag_rel" ttr 
+                ON th.tag_id = ttr.tag_id
+            INNER JOIN 
+                "tag" t 
+                ON ttr.parent_id = t.id
+        )
+        SELECT 
+            us.id,
+            u.first_name, 
+            u.last_name, 
+            u.display_name,
+            u.email, 
+            t.title AS question_title,
+            t.hint,
+            t.rationale,
+            qo.option AS answer,
+            JSON_AGG(
+                JSON_BUILD_OBJECT(
+                    'title', th_filtered.tag_title,
+                    'type', th_filtered.tag_type
+                )
+            ) AS hierarchy_types,
+            us.created_at, 
+            us.updated_at
+        FROM 
+            "user_starred" AS us
+        INNER JOIN 
+            "user" AS u
+            ON us.user_id = u.id
+        INNER JOIN 
+            "tag" AS t
+            ON us.tag_id = t.id
         LEFT JOIN "question_option" as qo
           ON us.tag_id = qo.question_id
           AND qo.option_status = 'correct'
-      WHERE ${whereClause}
-      ORDER BY created_at DESC
-      OFFSET ${pagination.skip} LIMIT ${pagination.limit}
+        LEFT JOIN 
+            (
+                SELECT * 
+                FROM tag_hierarchy 
+                WHERE tag_type IN ('topic', 'domain', 'category')
+            ) th_filtered
+            ON t.id = th_filtered.root_id
+        WHERE 
+            ${whereClause} -- Apply the filtering here
+        GROUP BY 
+            us.id, u.first_name, u.last_name, u.display_name, u.email, t.title, us.created_at, us.updated_at, t.hint, t.rationale, qo.option
+        ORDER BY 
+            us.created_at DESC
+        OFFSET 
+            ${pagination.skip} LIMIT ${pagination.limit};
     `;
+
     const result = await pool.query(query, qParams);
+    if (result.rows.length === 0) return [];
     return result.rows;
   }
 }
