@@ -162,7 +162,7 @@ class UserResponseService {
             user,
             question,
             format,
-            lessonId
+            lessonId,
           });
         case 'FITB':
         case 'BOOLEAN':
@@ -797,14 +797,6 @@ class UserResponseService {
     const { user, question } = params;
     await this.bruteForceCheck(user.id);
 
-    /* Review Question validation */
-    const levelId = question.levelId;
-    const reviewQuestionsCacheRecord = await this.checkReviewQuestion({
-      userId: user.id,
-      levelId,
-      questionId: question.questionId,
-    });
-
     /** Get Question From Tags */
     const questionData = await TagDal.getByIndex('id', question.questionId);
     if (!question || questionData.type !== CONSTANTS.QUESTION)
@@ -814,6 +806,14 @@ class UserResponseService {
       `API >> Save Review Question Response >> userId: ${params.user.id}, question format: ${format}`,
     );
 
+    /* Review Question validation */
+    const levelId = question.levelId;
+    const cacheObj = await this.checkReviewQuestion({
+      userId: user.id,
+      levelId,
+      questionId: question.questionId,
+    });
+
     /** Process Question based on question format */
     switch (format) {
       case CONSTANTS.MCQ:
@@ -821,7 +821,7 @@ class UserResponseService {
           user,
           question,
           format,
-          reviewQuestionsCacheRecord,
+          cacheObj,
           levelId,
         });
       case 'FITB':
@@ -844,18 +844,18 @@ class UserResponseService {
       throw new CustomError(ERROR_CODES.REVIEW_QUESTION_NOT_FOUND);
     }
     const cacheObj = JSON.parse(reviewQuestions);
-    const exists = cacheObj.questions.some(
+    const [cacheQuestion] = cacheObj.questions.filter(
       (obj) => obj.questionId === questionId,
     );
-    if (!exists) {
-      throw new CustomError(ERROR_CODES.REVIEW_QUESTION_NOT_FOUND);
+    if (cacheQuestion?.isAttempted && cacheQuestion?.isAttemptedCorrect) {
+      throw new CustomError(ERROR_CODES.QUESTION_ALREADY_SUBMITTED);
     }
     return cacheObj;
   }
 
   /*  REVIEW QUESTION    */
   static processReviewMCQQuestion = async (params) => {
-    let { user, question, format, reviewQuestionsCacheRecord, levelId } =
+    let { user, question, format, cacheObj, levelId } =
       params;
     const userId = user.id;
 
@@ -887,6 +887,14 @@ class UserResponseService {
       `API >> Save Review Question Response >> userId: ${userId}, currentStreak: ${streak}`,
     );
 
+    const isReviewLevelComplete = await this.updateReviewQuestionsInCache({
+      questionId: question.questionId,
+      userId,
+      levelId,
+      cacheObj,
+      isCorrect,
+    });
+
     /* Database records preparation */
     await this.inserRecords({
       question,
@@ -911,13 +919,6 @@ class UserResponseService {
       userId,
     });
 
-    const isReviewLevelComplete = await this.updateReviewQuestionsInCache({
-      questionId: question.questionId,
-      userId,
-      levelId,
-      reviewQuestionsCacheRecord,
-    });
-
     return {
       isCorrect,
       correctAnswers,
@@ -929,6 +930,7 @@ class UserResponseService {
 
   /*  REVIEW QUESTION    */
   static calculateReviewXp = async (question, isCorrect) => {
+    let xp = 0;
     if (isCorrect) {
       const questionData = await TagDal.getByIndex('id', question.questionId);
       xp = questionData.linked_xp;
@@ -940,20 +942,34 @@ class UserResponseService {
 
   /*  REVIEW QUESTION    */
   static updateReviewQuestionsInCache = async (params) => {
-    let { questionId, userId, levelId, reviewQuestionsCacheRecord } = params;
-    reviewQuestionsCacheRecord.questions =
-      reviewQuestionsCacheRecord.questions.filter(
-        (obj) => obj.questionId !== questionId,
-      );
-    reviewQuestionsCacheRecord.answeredQuestions += 1;
-    reviewQuestionsCacheRecord.progress =
-      (reviewQuestionsCacheRecord.answeredQuestions /
-        reviewQuestionsCacheRecord.totalQuestions) *
-      100;
+    let { questionId, userId, levelId, cacheObj, isCorrect } = params;
+    const [question] = cacheObj.questions.filter(
+      (obj) => obj.questionId === questionId,
+    );
+    question.isAttempted = true;
+
+    if (isCorrect) question.isAttemptedCorrect = true;
+
+    const index = cacheObj.questions.findIndex(
+      (obj) => obj.questionId === questionId,
+    );
+
+    if (index !== -1) {
+      cacheObj.questions.splice(index, 1);
+      cacheObj.questions.push(question);
+    }
+
+    cacheObj.answeredQuestions = cacheObj.questions.filter(
+      (obj) => obj.isAttemptedCorrect,
+    ).length;
+
+    cacheObj.progress =
+      (cacheObj.answeredQuestions / cacheObj.totalQuestions) * 100;
+
     RedisCache.set(
       CONSTANTS.REVIEW_QUESTIONS,
       `${userId}:${levelId}`,
-      reviewQuestionsCacheRecord,
+      cacheObj,
     );
     return false;
   };
