@@ -66,14 +66,32 @@ module.exports = {
             CONSTRAINT "fk_subs_permission_updated_by" FOREIGN KEY ("updated_by") REFERENCES "user"("id"),
             CONSTRAINT "fk_subs_permission_subs_id" FOREIGN KEY ("subs_id") REFERENCES "subscription"("id"),
             CONSTRAINT "fk_subs_permission_permission_id" FOREIGN KEY ("permission_id") REFERENCES "permission"("id")
-        )
+        );
 
+        DO $$
+        BEGIN
+            -- Check if the table exists  
+            IF NOT EXISTS (
+                SELECT 1 FROM information_schema.table_constraints 
+                WHERE table_name = 'permission' AND constraint_name = 'unique_permission_title_endpoint'
+            ) THEN 
+                ALTER TABLE "permission" 
+                ADD CONSTRAINT unique_permission_title_endpoint UNIQUE (title, api_endpoint);
+            END IF;
+            
+            IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints 
+                WHERE table_name = 'role' AND constraint_name = 'unique_role_title'
+                ) THEN 
+                    -- Perform the table alterations here  
+                    ALTER TABLE "role" 
+                    ADD CONSTRAINT unique_role_title UNIQUE (title);
+            END IF;
+        END $$; 
     `,
     down: `
         DROP TABLE IF EXISTS "subscription_permission";
         DROP TABLE IF EXISTS "role_permission";
         DROP TABLE IF EXISTS "role";
         DROP TABLE IF EXISTS "permission";
-        
     `
 }

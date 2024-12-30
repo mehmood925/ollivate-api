@@ -22,6 +22,10 @@ class PermissionService {
         const array = Object.entries(data).map(([key, value]) => ({column: key, value}))
         return PermissionDal.updatePermission(id, array, userId)
     }
+
+    static async deletePermission(id) {
+        return PermissionDal.deletePermission(id)
+    }
 }
 
 module.exports = { PermissionService }
