@@ -17,7 +17,7 @@ class RoleController {
         }
     }
 
-    static async getRole(req, res, next) {
+    static async listRole(req, res, next) {
         try {
             const result = await RoleService.getRole(req.query)
             return responseHandler({

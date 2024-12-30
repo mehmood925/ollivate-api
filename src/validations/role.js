@@ -12,7 +12,7 @@ module.exports.addRole = joi.object({
         .required()
 })
 
-module.exports.getRole = joi.object({
+module.exports.listRole = joi.object({
     page: joi.number().min(1).max(1000).optional(),
     limit: joi.number().min(1).max(1000).optional(),
     title: safeString.string().htmlStrip().withoutBraces().withoutEquals().optional()

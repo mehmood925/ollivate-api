@@ -5,21 +5,21 @@ const validationMiddleware = require('../middleware/validation')
 const { 
     addRole, 
     getRoleById, 
-    getRole, 
+    listRole, 
     updateRole } = require('../validations/role')
 const { RoleController } = require('../controllers/role')
 const router = express.Router()
 
-router.post('/add-role', 
+router.post('/', 
     // authMiddleware([CONSTANTS.ADMIN]),
     validationMiddleware(addRole),
     RoleController.addRole
 )
 
-router.get('/list-role',
+router.get('/',
     // authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
-    validationMiddleware(getRole, true),
-    RoleController.getRole 
+    validationMiddleware(listRole, true),
+    RoleController.listRole 
 )
 
 router.get('/:id', 
