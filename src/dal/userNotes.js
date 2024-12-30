@@ -29,16 +29,18 @@ class UserNotesDal {
     let whereClause = `${index}=$1`;
     const qParams = [value];
     
-    // Dynamically apply filters based on the filter object provided
-    Object.keys(filter).forEach(key => {
-      if (filter[key] && ['category', 'topic', 'domain'].includes(key)) {
-          whereClause += ` AND EXISTS (
-              SELECT 1 
-              FROM tag_hierarchy th
-              WHERE th.root_id = t.id AND th.tag_type = '${key}' AND th.tag_title ILIKE '%${filter[key]}%'
-          )`;
-      }
-    });
+    if(filter){
+      // Dynamically apply filters based on the filter object provided
+      Object.keys(filter).forEach(key => {
+        if (filter[key] && ['category', 'topic', 'domain'].includes(key)) {
+            whereClause += ` AND EXISTS (
+                SELECT 1 
+                FROM tag_hierarchy th
+                WHERE th.root_id = t.id AND th.tag_type = '${key}' AND th.tag_title ILIKE '%${filter[key]}%'
+            )`;
+        }
+      });
+    }
 
     const query = `
         WITH RECURSIVE tag_hierarchy AS (
