@@ -349,6 +349,21 @@ class TagController {
       return next(error);
     }
   }
+
+  static async listReviewQuestionsByLevel(req, res, next) {
+    try {
+      const result = await TagService.listReviewQuestionsByLevel({
+        levelId: req.query.levelId,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { TagController };
