@@ -55,7 +55,6 @@ class TagService {
     );
     let questions = [];
     if (!cacheQuestions) {
-    console.log("here")
       const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
       const processedNewQuestions = await this.processQuestionList(
         newQuestions,
