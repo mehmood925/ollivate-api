@@ -47,6 +47,10 @@ pipelines:
                   export ADMIN_PASSWORD=$ADMIN_PASSWORD
                   export ADMIN_EMAIL=$ADMIN_EMAIL
                   export TWILIO_PHONE_NUMBER=$TWILIO_PHONE_NUMBER
+                  export STRIPE_PRODUCT_FREE_PLAN=$STRIPE_PRODUCT_FREE_PLAN
+                  export STRIPE_PRODUCT_MONTHLY_BASE_PLAN=$STRIPE_PRODUCT_MONTHLY_BASE_PLAN
+                  export STRIPE_PRODUCT_YEARLY_BASE_PLAN=$TWILIO_STRIPE_PRODUCT_YEARLY_BASE_PLANPHONE_NUMBER
+                  export STRIPE_TEST_KEY=$STRIPE_TEST_KEY
                   cd /home/ubuntu && ./ollivate-dev-be.sh
                   
     main:

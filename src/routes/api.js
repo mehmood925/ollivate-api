@@ -9,6 +9,8 @@ const uploadHistoryRouter = require('./uploadHistory');
 const dashboardRouter = require('./dashboard');
 const userNotesRouter = require('./userNotes');
 const userStarredRouter = require('./userStarred');
+const subscriptions = require('./subscriptions');
+const paymentsRouter = require('./paymentCreation');
 const subscriptionRouter = require('./subscriptions');
 const permissionRouter = require('./permission');
 const { responseHandler } = require('../utils/response');
@@ -28,6 +30,7 @@ const setRouter = (app) => {
   router.use('/userNote', userNotesRouter);
   router.use('/userStarred', userStarredRouter);
   router.use('/subscrtiptions', subscriptionRouter);
+  router.use('/payment', paymentsRouter);
   router.use('/permission', permissionRouter);
   app.use('/', (req, res) =>
     responseHandler({

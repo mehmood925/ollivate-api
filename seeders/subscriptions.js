@@ -149,7 +149,7 @@ async function seedSubscriptionsFromGateways({ client }) {
         }
       }
     } catch (error) {
-      console.error("Error seeding subscriptions from gateways:", error.message);
+      console.error("Error seeding subscriptions from gateway:", error.message);
     }
   }
 module.exports = { seedSubscriptionsFromGateways };

@@ -4,7 +4,8 @@ const { responseHandler } = require('../utils/response');
 class SubscriptionController {
   static async listSubscriptions(req, res, next) {
     try {
-      const result = await SubscriptionService.listSubscriptions();
+      const user = req.headers.loggedUser;
+      const result = await SubscriptionService.listSubscriptions(user);
       return responseHandler({
         response: res,
         result,
