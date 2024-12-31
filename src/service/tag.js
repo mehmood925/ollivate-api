@@ -55,6 +55,7 @@ class TagService {
     );
     let questions = [];
     if (!cacheQuestions) {
+    console.log("here")
       const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
       const processedNewQuestions = await this.processQuestionList(
         newQuestions,
@@ -77,7 +78,6 @@ class TagService {
           userId,
         );
       }
-      processedRevisedQuestions = [];
       questions = [...processedNewQuestions, ...processedRevisedQuestions];
       RedisCache.set(CONSTANTS.REVISED_QUESTIONS, `${userId}:${lessonId}`, {
         totalQuestions: questions.length,
