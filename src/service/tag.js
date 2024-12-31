@@ -46,7 +46,6 @@ class TagService {
     }
     const lesson = await TagDal.getTagAndTagTagRel(lessonId);
     if (lesson.version === 'revised') {
-      console.log({ revised: true });
       return await this.listRevisedLesson(userId, lessonId);
     }
 
@@ -57,7 +56,6 @@ class TagService {
     let questions = [];
     if (!cacheQuestions) {
       const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
-      console.log({ newQuestions });
       const processedNewQuestions = await this.processQuestionList(
         newQuestions,
         userId,
@@ -67,21 +65,18 @@ class TagService {
       //   `${userId}:${lessonId}`,
       // );
       let processedRevisedQuestions = [];
-      console.log({ processedNewQuestions });
 
       const { spacedRepititionQuestions, length } =
         await getSpacedRepetitionQuestions({
           userId,
           spacedRepititionLimit: 2,
         });
-      console.log({ length });
       if (length > 0) {
         processedRevisedQuestions = await this.processQuestionList(
           spacedRepititionQuestions,
           userId,
         );
       }
-      console.log({ processedRevisedQuestions });
       processedRevisedQuestions = [];
       questions = [...processedNewQuestions, ...processedRevisedQuestions];
       RedisCache.set(CONSTANTS.REVISED_QUESTIONS, `${userId}:${lessonId}`, {
@@ -113,7 +108,13 @@ class TagService {
         (questions.filter((obj) => obj.isAttemptedCorrect).length /
           questions.length) *
         100,
-      questions: shuffledQuestions,
+      correctlyAnsweredQuestions: shuffledQuestions.filter(
+        (obj) => obj.isAttemptedCorrect,
+      ),
+      incorrectlyAnsweredQuestions: shuffledQuestions.filter(
+        (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+      ),
+      notAnsweredQuestions: shuffledQuestions.filter((obj) => !obj.isAttempted),
     };
   }
 
@@ -145,20 +146,36 @@ class TagService {
         `${userId}:${lessonId}`,
         cacheObj,
       );
-      return cacheObj;
-    } else {
-      revisedLesson = JSON.parse(revisedLesson);
-      // revisedLesson = parsedObj.questions;
-      // console.log({ revisedLesson });
-
-      processedRevisedLesson = await this.processCacheQuestionList(
-        revisedLesson.questions,
-        userId,
-      );
-      revisedLesson.questions = processedRevisedLesson;
-      console.log({ processedRevisedLesson });
+      return {
+        totalQuestions: cacheObj.totalQuestions,
+        answeredQuestions: cacheObj.answeredQuestions,
+        progress: cacheObj.progress,
+        correctlyAnsweredQuestions: cacheObj.questions.filter(
+          (obj) => obj.isAttemptedCorrect,
+        ),
+        incorrectlyAnsweredQuestions: cacheObj.questions.filter(
+          (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+        ),
+        notAnsweredQuestions: cacheObj.questions.filter(
+          (obj) => !obj.isAttempted,
+        ),
+      };
     }
-    return revisedLesson;
+    revisedLesson = JSON.parse(revisedLesson);
+    return {
+      totalQuestions: revisedLesson.totalQuestions,
+      answeredQuestions: revisedLesson.answeredQuestions,
+      progress: revisedLesson.progress,
+      correctlyAnsweredQuestions: revisedLesson.questions.filter(
+        (obj) => obj.isAttemptedCorrect,
+      ),
+      incorrectlyAnsweredQuestions: revisedLesson.questions.filter(
+        (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+      ),
+      notAnsweredQuestions: revisedLesson.questions.filter(
+        (obj) => !obj.isAttempted,
+      ),
+    };
   }
 
   static async processQuestionList(questions, userId) {
