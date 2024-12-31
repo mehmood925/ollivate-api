@@ -215,4 +215,10 @@ module.exports = {
   LESSON_ALREADY_COMPLETED: {
     message: 'You already have completed this lesson.',
   },
+  REVIESED_LESSON_NOT_FOUND: {
+    message: 'Revised lesson not found'
+  },
+  REVIESED_QUESTION_NOT_FOUND: {
+    message: 'Revised question not found'
+  },
 };
