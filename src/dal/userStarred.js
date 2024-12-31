@@ -156,6 +156,12 @@ class UserStarredDal {
                     'type', th_filtered.tag_type
                 )
             ) AS hierarchy_types,
+            CASE
+              WHEN un.user_id IS NOT NULL
+              THEN
+                JSON_BUILD_OBJECT('content', un.content)
+              ELSE NULL
+            END AS user_note,
             us.created_at, 
             us.updated_at
         FROM 
@@ -163,6 +169,8 @@ class UserStarredDal {
         INNER JOIN 
             "user" AS u
             ON us.user_id = u.id
+        LEFT JOIN "user_note" AS un
+          ON un.user_id = us.user_id AND un.tag_id = us.tag_id
         INNER JOIN 
             "tag" AS t
             ON us.tag_id = t.id
@@ -179,7 +187,7 @@ class UserStarredDal {
         WHERE 
             ${whereClause} -- Apply the filtering here
         GROUP BY 
-            us.id, u.first_name, u.last_name, u.display_name, u.email, t.title, us.created_at, us.updated_at, t.hint, t.rationale, qo.option
+            us.id, u.first_name, u.last_name, u.display_name, u.email, t.title, us.created_at, us.updated_at, t.hint, t.rationale, qo.option, un.user_id, un.content
         ORDER BY 
             us.created_at DESC
         OFFSET 

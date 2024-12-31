@@ -27,7 +27,7 @@ class UserStarredController {
       const { page, limit, filter } = query;
       const skip = (page -1) * limit;
       const loggedUser = headers.loggedUser;
-      const result = await UserStarredService.getAllUserStarred({ index: 'user_id', value: loggedUser.id, skip, limit, filter });
+      const result = await UserStarredService.getAllUserStarred({ index: 'us.user_id', value: loggedUser.id, skip, limit, filter });
       return responseHandler({
         response: res,
         result

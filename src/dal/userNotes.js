@@ -84,11 +84,17 @@ class UserNotesDal {
                     'type', th_filtered.tag_type
                 )
             ) AS hierarchy_types,
+            CASE
+              WHEN us.user_id IS NOT NULL THEN TRUE
+              ELSE FALSE
+            END AS is_starred,
             un.content AS content,
             un.created_at, 
             un.updated_at
         FROM 
             "user_note" AS un
+        LEFT JOIN "user_starred" us
+          ON un.user_id = us.user_id AND un.tag_id = us.tag_id
         INNER JOIN 
             "user" AS u
             ON un.user_id = u.id
@@ -102,10 +108,11 @@ class UserNotesDal {
                 WHERE tag_type IN ('topic', 'domain', 'category')
             ) th_filtered
             ON t.id = th_filtered.root_id
+        
         WHERE 
             ${whereClause} -- Apply the filtering here
         GROUP BY 
-            un.id, u.first_name, u.last_name, u.display_name, u.email, t.title, un.content, un.created_at, un.updated_at
+            un.id, u.first_name, u.last_name, u.display_name, u.email, t.title, un.content, un.created_at, un.updated_at, us.user_id
         ORDER BY 
             un.created_at DESC
         OFFSET 
