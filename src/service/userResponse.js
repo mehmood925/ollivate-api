@@ -223,7 +223,6 @@ class UserResponseService {
     }
   };
 
-  /*  SAVE USER RESPONSE REVISED LESSON   */
   static processRevisedMCQ = async (params) => {
     let { user, question, format, lessonId, cacheObj } = params;
     const userId = user.id;
@@ -298,7 +297,6 @@ class UserResponseService {
     };
   };
 
-  /*  SAVE USER RESPONSE    */
   static processNormalMCQ = async (params) => {
     let { user, question, format, lessonId, cacheObj, isRevised } = params;
     const userId = user.id;
@@ -388,7 +386,6 @@ class UserResponseService {
     };
   };
 
-  /*  SAVE USER RESPONSE    */
   static validateResponse = async (question) => {
     const options = await QuestionOptionDal.getAllByIndex(
       'question_id',
@@ -412,7 +409,6 @@ class UserResponseService {
     };
   };
 
-  /*  SAVE USER RESPONSE    */
   static isQuestionNew = async (question) => {
     const isNew = await TagDal.getByTagIdAndParentId({
       tagId: question.questionId,
@@ -421,7 +417,6 @@ class UserResponseService {
     return isNew ? true : false;
   };
 
-  /*  SAVE USER RESPONSE    */
   static isAnswerCorrect = (correctOptions, selectedOptions) => {
     return (
       selectedOptions.length === correctOptions.length &&
@@ -429,7 +424,6 @@ class UserResponseService {
     );
   };
 
-  /*  SAVE USER RESPONSE    */
   static calculateXp = async (
     question,
     isCorrect,
@@ -455,7 +449,6 @@ class UserResponseService {
     return 0;
   };
 
-  /*  SAVE USER RESPONSE REVISED LESSON   */
   static processRevisedLessonUserTags = async (params) => {
     const { userId, lessonId, isCorrect, cacheObjResponse } = params;
     const { progress, answeredQuestions } = cacheObjResponse;
@@ -466,8 +459,6 @@ class UserResponseService {
     });
 
     if (_existingRevisedLesson) {
-      // if (_existingRevisedLesson?.is_lesson_complete)
-      //   throw new CustomError(ERROR_CODES.LESSON_ALREADY_COMPLETED);
       logger.info(
         `API >> Save User Response >> userId: ${userId}, updating revised lesson question count lessonId: ${lessonId}`,
       );
@@ -497,18 +488,17 @@ class UserResponseService {
     return progress === 100 ? true : false;
   };
 
-  /*  SAVE USER RESPONSE    */
   static processNormalLessonUserTags = async (params) => {
     const {
       questionId,
       userId,
-      lessonId,
+      //   lessonId,
       isCorrect,
       cacheObjResponse,
       isRevised,
     } = params;
 
-    let isLessonComplete = false;
+    // let isLessonComplete = false;
     let isLessonFlawless = false;
 
     if (isRevised) {
@@ -517,7 +507,6 @@ class UserResponseService {
     }
     const preparedUserTags = await TagDal.getParentDataInHierarchy(questionId);
     for (let tag of preparedUserTags) {
-      /* this will be processed from quesiton towards domain */
       const existingUserTag = await UserTagDal.getByUserIdAndTagId({
         user_id: userId,
         tag_id: tag.id,
@@ -525,7 +514,6 @@ class UserResponseService {
       logger.info(
         `API >> Save User Response >> userId: ${userId}, existingUserTagId: ${existingUserTag?.id}, existingUserTagType: ${existingUserTag?.tag_type}`,
       );
-      /* This check will ensure the tags do not get repeated for a user in userTags */
       if (!existingUserTag) {
         await UserTagDal.create({
           user_id: userId,
@@ -536,8 +524,6 @@ class UserResponseService {
         });
       } else {
         const answerCount = existingUserTag.user_answer_count + 1;
-
-        /* Calculate if lesson is completed and if lesson is flawless or not. */
         if (tag.type === CONSTANTS.LESSON && isCorrect) {
           if (answerCount >= tag.total_no_of_questions) {
             isLessonComplete = true;
@@ -566,7 +552,6 @@ class UserResponseService {
     return false;
   };
 
-  /*  SAVE USER RESPONSE    */
   static processStreak = async (params) => {
     /* 
         Convert current_time and user last_lesson_completed_at to user's local time
@@ -620,7 +605,6 @@ class UserResponseService {
     return user.streak_days;
   };
 
-  /*  SAVE USER RESPONSE    */
   static inserRecords = async (params) => {
     const { question, isCorrect, hintChecked, xp, userId, format, user } =
       params;
@@ -698,8 +682,6 @@ class UserResponseService {
       totalTimeSpent: question.timeSpent,
       hintCount: isCorrect ? 1 : 0,
     });
-
-    /* Assign reward to user if answer is correct */
     if (isCorrect) {
       await UserDal.updateById(user.id, [
         {
@@ -712,12 +694,8 @@ class UserResponseService {
     return xp;
   };
 
-  /*  SAVE USER RESPONSE    */
   static processOption = async (params) => {
     const { userId, format, optionId, question } = params;
-    /* Insert Record QUESTION_OPTION */
-    /* Insert Record USER RESPONSE */
-
     await UserResponseDal.create({
       question_id: question.questionId,
       question_type: format,
@@ -731,7 +709,6 @@ class UserResponseService {
     );
   };
 
-  /*  SAVE USER RESPONSE    */
   static updateBacklogRecord = async (params) => {
     let {
       state,
@@ -788,7 +765,6 @@ class UserResponseService {
     ]);
   };
 
-  /*  SAVE USER RESPONSE    */
   static handleStates = (lastState, state, nextScheduleTimeEpoc) => {
     switch (lastState) {
       case CONSTANTS.NEW:
@@ -823,7 +799,6 @@ class UserResponseService {
     return { lastState, state, nextScheduleTimeEpoc };
   };
 
-  /*  SAVE USER RESPONSE    */
   static insertBacklogRecord = async (params) => {
     let {
       isCorrect,
@@ -882,13 +857,14 @@ class UserResponseService {
     return { cacheObj, isRevised };
   };
 
-  /*  REVIEW QUESTION    */
   static saveReviewQuestionResponse = async (params) => {
     logger.info(
       `API >> Save Review Question Response >> userId: ${params.user.id}, questionId: ${params.question.questionId}`,
     );
     const { user, question } = params;
     await this.bruteForceCheck(user.id);
+
+    // heart validation goes here
 
     const format = await this.validateQuestionFromTags(question.questionId);
 
@@ -923,7 +899,6 @@ class UserResponseService {
     }
   };
 
-  /*  REVIEW QUESTION    */
   static validateReviewQuestionFromCache = async (params) => {
     let { userId, levelId, questionId } = params;
     let reviewQuestions = await RedisCache.get(
@@ -943,7 +918,6 @@ class UserResponseService {
     return cacheObj;
   };
 
-  /*  REVIEW QUESTION    */
   static processReviewMCQQuestion = async (params) => {
     let { user, question, format, cacheObj, levelId } = params;
     const userId = user.id;
@@ -952,18 +926,11 @@ class UserResponseService {
     const { isCorrect, hintChecked, correctAnswers } =
       await UserResponseService.validateResponse(question, user);
     logger.info(
-      `API >> Save Review Question Response >> userId: ${userId}, isCorrect: ${isCorrect}`,
-    );
-    logger.info(
-      `API >> Save Review Question Response >> userId: ${userId}, hintChecked: ${hintChecked}`,
+      `API >> Save Review Question Response >> userId: ${userId}, isCorrect: ${isCorrect}, hintChecked: ${hintChecked}`,
     );
 
     /* Question reward calculation */
     let xp = await this.calculateReviewXp(question, isCorrect);
-    logger.info(
-      `API >> Save Review Question Response >> userId: ${userId}, xpAchieved: ${xp}`,
-    );
-
     logger.info(
       `API >> Save Review Question Response >> userId: ${userId}, xpAchieved: ${xp}`,
     );
@@ -1017,7 +984,6 @@ class UserResponseService {
     };
   };
 
-  /*  REVIEW QUESTION    */
   static calculateReviewXp = async (question, isCorrect) => {
     if (isCorrect) {
       const questionData = await TagDal.getByIndex('id', question.questionId);
@@ -1026,7 +992,6 @@ class UserResponseService {
     return 0;
   };
 
-  /*  REVIEW QUESTION    */
   static updateReviewQuestionsInCache = async (params) => {
     let { questionId, userId, levelId, cacheObj, isCorrect } = params;
     const [question] = cacheObj.questions.filter(
@@ -1060,7 +1025,6 @@ class UserResponseService {
     return cacheObj.progress === 100 ? true : false;
   };
 
-  /*  REVISED LESSON    */
   static updateRevisedLessonInCache = async (params) => {
     let { questionId, userId, lessonId, cacheObj, isCorrect } = params;
     const [question] = cacheObj.questions.filter(
@@ -1098,7 +1062,6 @@ class UserResponseService {
     };
   };
 
-  /*  REVISED QUESTION    */
   static updateNormalQuestionsInCache = async (params) => {
     let { questionId, userId, lessonId, cacheObj, isCorrect, isRevised } =
       params;
