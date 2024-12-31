@@ -77,7 +77,6 @@ class TagService {
           userId,
         );
       }
-      processedRevisedQuestions = [];
       questions = [...processedNewQuestions, ...processedRevisedQuestions];
       RedisCache.set(CONSTANTS.REVISED_QUESTIONS, `${userId}:${lessonId}`, {
         totalQuestions: questions.length,
