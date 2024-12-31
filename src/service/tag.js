@@ -45,22 +45,125 @@ class TagService {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
     const lesson = await TagDal.getTagAndTagTagRel(lessonId);
-    const tags = lesson.tag_search_index.split('-');
-    const tagSearchIndex = `${tags[0]}-${tags[1]}-${tags[2]}`;
-    let spacedRepititionLimit = 2;
-    if (lesson.version === 'revised') spacedRepititionLimit = 10;
-    const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
-    const { spacedRepititionQuestions, length } =
-      await getSpacedRepetitionQuestions({
+    if (lesson.version === 'revised') {
+      console.log({ revised: true });
+      return await this.listRevisedLesson(userId, lessonId);
+    }
+
+    let cacheQuestions = await RedisCache.get(
+      CONSTANTS.REVISED_QUESTIONS,
+      `${userId}:${lessonId}`,
+    );
+    let questions = [];
+    if (!cacheQuestions) {
+      const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
+      console.log({ newQuestions });
+      const processedNewQuestions = await this.processQuestionList(
+        newQuestions,
         userId,
-        tagSearchIndex,
-        spacedRepititionLimit,
+      );
+      // let revisedQuestions = await RedisCache.get(
+      //   CONSTANTS.REVISED_QUESTIONS,
+      //   `${userId}:${lessonId}`,
+      // );
+      let processedRevisedQuestions = [];
+      console.log({ processedNewQuestions });
+
+      const { spacedRepititionQuestions, length } =
+        await getSpacedRepetitionQuestions({
+          userId,
+          spacedRepititionLimit: 2,
+        });
+      console.log({ length });
+      if (length > 0) {
+        processedRevisedQuestions = await this.processQuestionList(
+          spacedRepititionQuestions,
+          userId,
+        );
+      }
+      console.log({ processedRevisedQuestions });
+      processedRevisedQuestions = [];
+      questions = [...processedNewQuestions, ...processedRevisedQuestions];
+      RedisCache.set(CONSTANTS.REVISED_QUESTIONS, `${userId}:${lessonId}`, {
+        totalQuestions: questions.length,
+        answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
+          .length,
+        progress:
+          (questions.filter((obj) => obj.isAttemptedCorrect).length /
+            questions.length) *
+          100,
+        questions,
+      });
+    } else {
+      const parsedObj = JSON.parse(cacheQuestions);
+      cacheQuestions = parsedObj.questions;
+
+      // processedRevisedQuestions = await this.processCacheQuestionList(
+      //   cacheQuestions,
+      //   userId,
+      // );
+      questions = [...cacheQuestions];
+    }
+    const shuffledQuestions = shuffleAndReturnList(questions);
+    return {
+      totalQuestions: questions.length,
+      answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
+        .length,
+      progress:
+        (questions.filter((obj) => obj.isAttemptedCorrect).length /
+          questions.length) *
+        100,
+      questions: shuffledQuestions,
+    };
+  }
+
+  static async listRevisedLesson(userId, lessonId) {
+    let processedRevisedLesson = [];
+    let revisedLesson = await RedisCache.get(
+      CONSTANTS.REVISED_LESSONS,
+      `${userId}:${lessonId}`,
+    );
+    if (!revisedLesson) {
+      const { spacedRepititionQuestions } = await getSpacedRepetitionQuestions({
+        userId,
+        spacedRepititionLimit: 10,
       });
 
-    const result = [...newQuestions, ...spacedRepititionQuestions];
-    let questions = [];
-    questions = await Promise.all(
-      result.map(async (question) => {
+      processedRevisedLesson = await this.processQuestionList(
+        spacedRepititionQuestions,
+        userId,
+      );
+
+      const cacheObj = {
+        totalQuestions: processedRevisedLesson.length,
+        answeredQuestions: 0,
+        progress: processedRevisedLesson.length === 0 ? 100 : 0,
+        questions: processedRevisedLesson,
+      };
+      RedisCache.set(
+        CONSTANTS.REVISED_LESSONS,
+        `${userId}:${lessonId}`,
+        cacheObj,
+      );
+      return cacheObj;
+    } else {
+      revisedLesson = JSON.parse(revisedLesson);
+      // revisedLesson = parsedObj.questions;
+      // console.log({ revisedLesson });
+
+      processedRevisedLesson = await this.processCacheQuestionList(
+        revisedLesson.questions,
+        userId,
+      );
+      revisedLesson.questions = processedRevisedLesson;
+      console.log({ processedRevisedLesson });
+    }
+    return revisedLesson;
+  }
+
+  static async processQuestionList(questions, userId) {
+    return await Promise.all(
+      questions.map(async (question) => {
         let isAttempted = false;
         let isAttemptedCorrect = false;
         let isStarred = false;
@@ -110,7 +213,46 @@ class TagService {
         };
       }),
     );
-    return shuffleAndReturnList(questions);
+  }
+
+  static async processCacheQuestionList(questions, userId) {
+    return await Promise.all(
+      questions.map(async (question) => {
+        let isStarred = false;
+        let notes = [];
+
+        const starredData = await UserStarredDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.questionId,
+        });
+        if (starredData) isStarred = true;
+
+        const questionNotes = await UserNotesDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.questionId,
+        });
+        if (questionNotes) notes = questionNotes;
+
+        return {
+          questionId: question.questionId,
+          questionTitle: question.questionTitle,
+          reference: question.reference,
+          questionType: question.questionType,
+          statement: question.statement,
+          imageUrl: question.imageUrl,
+          metadataStatus: question.metadataStatus,
+          hint: question.hint,
+          rational: question.rational,
+          options: question.options,
+          questionImage: question.questionImage,
+          questionVersion: question.questionVersion,
+          isStarred,
+          notes,
+          isAttempted: question.isAttempted,
+          isAttemptedCorrect: question.isAttemptedCorrect,
+        };
+      }),
+    );
   }
 
   static async userStats(params) {
@@ -1440,16 +1582,16 @@ class TagService {
     if (!level || level?.type !== CONSTANTS.LEVEL) {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
+    // check if this level is completed by the user with all lessons as completed in user_tag
     let reviewQuestions = await RedisCache.get(
       CONSTANTS.REVIEW_QUESTIONS,
       `${userId}:${levelId}`,
     );
     if (!reviewQuestions) {
       let limit = 20;
-      const result = await this.getReviewQuestionsByLesson({
+      const result = await this.getReviewQuestions({
         userId,
         limit,
-        levelId,
       });
       if (result.length === 0) {
         throw new CustomError(ERROR_CODES.NO_REVIEW_QUESTION);
@@ -1511,8 +1653,8 @@ class TagService {
     return questions;
   }
 
-  static async getReviewQuestionsByLesson(params) {
-    const { userId, limit, levelId } = params;
+  static async getReviewQuestions(params) {
+    const { userId, limit } = params;
     const currentTime = Date.now();
     const userQuestionsBacklog =
       await UserQuestionBacklogDal.fetchUserQuestions({
@@ -1520,16 +1662,7 @@ class TagService {
         currentTime,
         limit,
       });
-
     const questionRecords = userQuestionsBacklog;
-    // .map((question) => ({
-    //   ...question,
-    //   score: calculateScore(question, currentTime),
-    // }))
-    // .sort((a, b) => b.score - a.score)
-    // .slice(0, spacedRepititionLimit)
-    // .map((obj) => ({ id: obj.question_id, type: obj.question_type }));
-
     let questions = await Promise.all(
       questionRecords.map(async (question) => {
         const response = await TagDal.getQuestionByQuestionId(question);
