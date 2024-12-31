@@ -1664,10 +1664,36 @@ class TagService {
         `${userId}:${levelId}`,
         returnObject,
       );
-      return returnObject;
+      return {
+        totalQuestions: returnObject.totalQuestions,
+        answeredQuestions: returnObject.answeredQuestions,
+        progress: returnObject.progress,
+        correctlyAnsweredQuestions: returnObject.questions.filter(
+          (obj) => obj.isAttemptedCorrect,
+        ),
+        incorrectlyAnsweredQuestions: returnObject.questions.filter(
+          (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+        ),
+        notAnsweredQuestions: returnObject.questions.filter(
+          (obj) => !obj.isAttempted,
+        ),
+      };
     }
     const questions = JSON.parse(reviewQuestions);
-    return questions;
+    return {
+      totalQuestions: questions.totalQuestions,
+        answeredQuestions: questions.answeredQuestions,
+        progress: questions.progress,
+        correctlyAnsweredQuestions: questions.questions.filter(
+          (obj) => obj.isAttemptedCorrect,
+        ),
+        incorrectlyAnsweredQuestions: questions.questions.filter(
+          (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+        ),
+        notAnsweredQuestions: questions.questions.filter(
+          (obj) => !obj.isAttempted,
+        ),
+    };
   }
 
   static async getReviewQuestions(params) {
