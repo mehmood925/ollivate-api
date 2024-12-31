@@ -498,7 +498,7 @@ class UserResponseService {
       isRevised,
     } = params;
 
-    // let isLessonComplete = false;
+    let isLessonCompleted = false;
     let isLessonFlawless = false;
 
     if (isRevised) {
@@ -526,7 +526,7 @@ class UserResponseService {
         const answerCount = existingUserTag.user_answer_count + 1;
         if (tag.type === CONSTANTS.LESSON && isCorrect) {
           if (answerCount >= tag.total_no_of_questions) {
-            isLessonComplete = true;
+            isLessonCompleted = true;
             const wrongQuestionCount =
               await UserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
             if (wrongQuestionCount === 0) isLessonFlawless = true;
