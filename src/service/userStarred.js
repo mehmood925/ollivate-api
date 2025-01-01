@@ -16,8 +16,8 @@ class UserStarredService {
   }
 
   static getAllUserStarredCount(params){
-    const { index, value } = params;
-    return UserStarredDal.countAllUserStarredByIndex(index, value);
+    const { index, value, filter } = params;
+    return UserStarredDal.getAllUserStarred(index, value, null, filter, true);
   }
 
   static deleteUserStarred(params){

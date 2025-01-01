@@ -29,7 +29,7 @@ class UserStarredController {
       const skip = (page -1) * limit;
       const loggedUser = headers.loggedUser;
       const starredQuestions = await UserStarredService.getAllUserStarred({ index: 'us.user_id', value: loggedUser.id, skip, limit, filter });
-      const totalRecords = await UserStarredService.getAllUserStarredCount({ index: 'user_id', value: loggedUser.id })
+      const totalRecords = await UserStarredService.getAllUserStarredCount({ index: 'us.user_id', value: loggedUser.id, skip: 0, limit: 0, filter })
       const pagination = createPagination(page, totalRecords, limit);
 
       return responseHandler({
