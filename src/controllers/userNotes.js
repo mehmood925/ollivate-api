@@ -51,7 +51,7 @@ class UserNotesController {
       const skip = (page -1) * limit;
       const loggedUser = headers.loggedUser;
       const notesQuestions = await UserNotesService.getAllUserNotes({ index: 'un.user_id', value: loggedUser.id, skip, limit, filter });
-      const totalRecords = await UserNotesService.getAllUserNotesCount({ index: 'user_id', value: loggedUser.id })
+      const totalRecords = await UserNotesService.getAllUserNotesCount({ index: 'un.user_id', value: loggedUser.id, skip: 0, limit: 0, filter  });
       const pagination = createPagination(page, totalRecords, limit);
       return responseHandler({
         response: res,
