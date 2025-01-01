@@ -1,5 +1,6 @@
 
 const { UserStarredService } = require('../service/userStarred');
+const { createPagination } = require('../utils/common');
 const { responseHandler } = require('../utils/response');
 
 class UserStarredController {
@@ -27,10 +28,16 @@ class UserStarredController {
       const { page, limit, filter } = query;
       const skip = (page -1) * limit;
       const loggedUser = headers.loggedUser;
-      const result = await UserStarredService.getAllUserStarred({ index: 'us.user_id', value: loggedUser.id, skip, limit, filter });
+      const starredQuestions = await UserStarredService.getAllUserStarred({ index: 'us.user_id', value: loggedUser.id, skip, limit, filter });
+      const totalRecords = await UserStarredService.getAllUserStarredCount({ index: 'user_id', value: loggedUser.id })
+      const pagination = createPagination(page, totalRecords, limit);
+
       return responseHandler({
         response: res,
-        result
+        result:{
+          starredQuestions,
+          pagination
+        }
       });
     } catch (error) {
       return next(error);

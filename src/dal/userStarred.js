@@ -198,6 +198,13 @@ class UserStarredDal {
     if (result.rows.length === 0) return [];
     return result.rows;
   }
+
+  static async countAllUserStarredByIndex(index, value) {
+    const query = `SELECT COUNT(*) FROM "user_starred" WHERE ${index}=$1`;
+    const result = await pool.query(query, [value]);
+
+    return result.rows[0].count;
+  }
 }
 
 module.exports = { UserStarredDal };
