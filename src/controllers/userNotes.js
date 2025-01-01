@@ -1,6 +1,7 @@
 
 const errorMessages = require('../constant/error-messages');
 const { UserNotesService } = require('../service/userNotes');
+const { createPagination } = require('../utils/common');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 
@@ -50,10 +51,13 @@ class UserNotesController {
       const skip = (page -1) * limit;
       const loggedUser = headers.loggedUser;
       const notesQuestions = await UserNotesService.getAllUserNotes({ index: 'un.user_id', value: loggedUser.id, skip, limit, filter });
+      const totalRecords = await UserNotesService.getAllUserNotesCount({ index: 'user_id', value: loggedUser.id })
+      const pagination = createPagination(page, totalRecords, limit);
       return responseHandler({
         response: res,
         result:{
-          notesQuestions
+          notesQuestions,
+          pagination
         }
       });
     } catch (error) {

@@ -184,6 +184,13 @@ class UserNotesDal {
     return result.rows[0];
   }
 
+  static async countAllUserNotesByIndex(index, value) {
+    const query = `SELECT COUNT(*) FROM "user_note" WHERE ${index}=$1`;
+    const result = await pool.query(query, [value]);
+
+    return result.rows[0].count;
+  }
+
 }
 
 module.exports = { UserNotesDal };
