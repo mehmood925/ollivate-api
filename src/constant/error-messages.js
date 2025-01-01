@@ -221,4 +221,7 @@ module.exports = {
   REVIESED_QUESTION_NOT_FOUND: {
     message: 'Revised question not found'
   },
+  INSUFFICIENT_HEARTS: {
+    message: 'Insufficient Hearts'
+  },
 };
