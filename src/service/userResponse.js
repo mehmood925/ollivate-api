@@ -92,7 +92,7 @@ class UserResponseService {
       `API >> Save User Response >> userId: ${user.id}, processing non-empty revised lesson`,
     );
 
-    // heart validation goes here
+    const isPremium = await this.validateHearts({ userId });
 
     const format = await this.validateQuestionFromTags(question.questionId);
 
@@ -112,6 +112,7 @@ class UserResponseService {
           format,
           lessonId,
           cacheObj,
+          isPremium,
         });
       case 'FITB':
       case 'BOOLEAN':
@@ -189,7 +190,7 @@ class UserResponseService {
   static processNormalLesson = async (params) => {
     const { lessonId, user, question } = params;
 
-    // heart validation goes here
+    const isPremium = await this.validateHearts({ userId: user.id });
 
     const format = await this.validateQuestionFromTags(question.questionId);
 
@@ -213,6 +214,7 @@ class UserResponseService {
           lessonId,
           cacheObj,
           isRevised,
+          isPremium,
         });
       case 'FITB':
       case 'BOOLEAN':
@@ -224,7 +226,7 @@ class UserResponseService {
   };
 
   static processRevisedMCQ = async (params) => {
-    let { user, question, format, lessonId, cacheObj } = params;
+    let { user, question, format, lessonId, cacheObj, isPremium } = params;
     const userId = user.id;
 
     /* Answer validation */
@@ -273,6 +275,7 @@ class UserResponseService {
       userId,
       format,
       user,
+      isPremium,
     });
 
     /* Record Insertion in Cache required for Quest internal working and inactivity notifications */
@@ -298,7 +301,8 @@ class UserResponseService {
   };
 
   static processNormalMCQ = async (params) => {
-    let { user, question, format, lessonId, cacheObj, isRevised } = params;
+    let { user, question, format, lessonId, cacheObj, isRevised, isPremium } =
+      params;
     const userId = user.id;
 
     const isAttemptedBefore = await UserTagDal.getByUserIdAndTagId({
@@ -362,6 +366,7 @@ class UserResponseService {
       userId,
       format,
       user,
+      isPremium,
     });
 
     /* Record Insertion in Cache required for Quest internal working and inactivity notifications */
@@ -606,8 +611,16 @@ class UserResponseService {
   };
 
   static inserRecords = async (params) => {
-    const { question, isCorrect, hintChecked, xp, userId, format, user } =
-      params;
+    const {
+      question,
+      isCorrect,
+      hintChecked,
+      xp,
+      userId,
+      format,
+      user,
+      isPremium,
+    } = params;
     let responseStatus = CONSTANTS.INCORRECT;
     if (isCorrect) responseStatus = CONSTANTS.CORRECT;
     if (hintChecked) responseStatus = CONSTANTS.INCORRECT;
@@ -689,8 +702,12 @@ class UserResponseService {
           value: user.xp_achieved + xp,
         },
       ]);
-    } // else { heart deduction goes here }
-
+    }
+    if (!isCorrect && !isPremium) {
+      await UserDal.deductHearts({
+        userId,
+      });
+    }
     return xp;
   };
 
@@ -864,7 +881,7 @@ class UserResponseService {
     const { user, question } = params;
     await this.bruteForceCheck(user.id);
 
-    // heart validation goes here
+    const isPremium = await this.validateHearts({ userId: user.id });
 
     const format = await this.validateQuestionFromTags(question.questionId);
 
@@ -889,6 +906,7 @@ class UserResponseService {
           format,
           cacheObj,
           levelId,
+          isPremium,
         });
       case 'FITB':
       case 'BOOLEAN':
@@ -919,7 +937,7 @@ class UserResponseService {
   };
 
   static processReviewMCQQuestion = async (params) => {
-    let { user, question, format, cacheObj, levelId } = params;
+    let { user, question, format, cacheObj, levelId, isPremium } = params;
     const userId = user.id;
 
     /* Answer validation */
@@ -960,6 +978,7 @@ class UserResponseService {
       userId,
       format,
       user,
+      isPremium,
     });
 
     /* Record Insertion in Cache required for Quest internal working and inactivity notifications */
@@ -1095,6 +1114,14 @@ class UserResponseService {
       cacheObj,
     );
     return cacheObj;
+  };
+
+  static validateHearts = async (params) => {
+    const user = await UserDal.getByIndex('id', params.userId);
+    if (!user) throw new CustomError(ERROR_CODES.INSUFFICIENT_HEARTS);
+    if (!user.is_premium && user.heart < 1)
+      throw new CustomError(ERROR_CODES.INSUFFICIENT_HEARTS);
+    return user.is_premium;
   };
 }
 
