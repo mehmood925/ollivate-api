@@ -179,22 +179,22 @@ class UserDal {
     };
   }
 
-  static generateUserListingQuery(params) {
-    const { page, limit } = params;
-    let { name, isActive, role, fromDate, toDate } = params.filters;
+ static generateUserListingQuery(params) {
+  const { page, limit } = params;
+  let { name, isActive, role, fromDate, toDate } = params.filters;
 
-    if (fromDate) {
-      fromDate = new Date(fromDate);
-      fromDate = fromDate.toISOString().slice(0, 19).replace('T', ' ');
-    }
+  if (fromDate) {
+    fromDate = new Date(fromDate);
+    fromDate = fromDate.toISOString().slice(0, 19).replace('T', ' ');
+  }
 
-    if (toDate) {
-      toDate = new Date(toDate);
-      toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
-    }
+  if (toDate) {
+    toDate = new Date(toDate);
+    toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
+  }
 
-    const offset = (page - 1) * limit;
-    let baseQuery = `
+  const offset = (page - 1) * limit;
+  let baseQuery = `
     SELECT
       u.id,
       CONCAT(u.first_name, ' ', u.last_name) AS name,
@@ -209,48 +209,50 @@ class UserDal {
     FROM "user" u
     LEFT JOIN "user" creator ON u.created_by = creator.id
   `;
-    const whereClauses = [];
+  const whereClauses = [];
 
-    if (Array.isArray(name) && name.length > 0) {
-      const nameConditions = name.map(
-        (n) => `(u.first_name || ' ' || u.last_name) ILIKE '%${n}%'`,
-      );
-      whereClauses.push(`(${nameConditions.join(' OR ')})`);
-    }
-    if (Array.isArray(isActive) && isActive.length > 0) {
-      const isActiveList = isActive
-        .map((s) => (s ? 'true' : 'false'))
-        .join(', ');
-      whereClauses.push(`u.is_active IN (${isActiveList})`);
-    }
-    if (Array.isArray(role) && role.length > 0) {
-      const roleList = role.map((r) => `'${r}'`).join(', ');
-      whereClauses.push(`u.role IN (${roleList})`);
-    }
-
-    if (fromDate && toDate) {
-      whereClauses.push(`u.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
-    } else if (fromDate) {
-      whereClauses.push(`u.created_at >= '${fromDate}'`);
-    } else if (toDate) {
-      whereClauses.push(`u.created_at <= '${toDate}'`);
-    }
-
-    let countQuery = 'SELECT COUNT(*) AS total_row_count FROM "user" u';
-    if (whereClauses.length > 0) {
-      const whereClause = ' WHERE ' + whereClauses.join(' AND ');
-      baseQuery += whereClause;
-      countQuery += whereClause;
-    }
-
-    const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
-    return { paginatedQuery, countQuery };
+  if (Array.isArray(name) && name.length > 0) {
+    const nameConditions = name.map(
+      (n) => `(u.first_name || ' ' || u.last_name) ILIKE '%${n}%'`,
+    );
+    whereClauses.push(`(${nameConditions.join(' OR ')})`);
+  }
+  if (Array.isArray(isActive) && isActive.length > 0) {
+    const isActiveList = isActive
+      .map((s) => (s ? 'true' : 'false'))
+      .join(', ');
+    whereClauses.push(`u.is_active IN (${isActiveList})`);
+  }
+  if (Array.isArray(role) && role.length > 0) {
+    const roleList = role.map((r) => `'${r}'`).join(', ');
+    whereClauses.push(`u.role IN (${roleList})`);
+  }
+  
+  if (fromDate && toDate) {
+    whereClauses.push(`u.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+  } else if (fromDate) {
+    whereClauses.push(`u.created_at >= '${fromDate}'`);
+  } else if (toDate) {
+    whereClauses.push(`u.created_at <= '${toDate}'`);
   }
 
-  static async deductHearts({ userId }) {
-    const query = `UPDATE "user" SET "heart" = "heart" - 1 WHERE id = ${userId}`;
-    const result = await pool.query(query);
-    return result.rows[0];
+  let countQuery = 'SELECT COUNT(*) AS total_row_count FROM "user" u';
+  if (whereClauses.length > 0) {
+    const whereClause = ' WHERE ' + whereClauses.join(' AND ');
+    baseQuery += whereClause;
+    countQuery += whereClause;
   }
+
+  const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
+  return { paginatedQuery, countQuery };
+}
+
+static async deductHearts({ userId }) {
+  const query = `UPDATE "user" SET "heart" = "heart" - 1 WHERE id = ${userId}`;
+  const result = await pool.query(query);
+  return result.rows[0];
+}
+
+
 }
 module.exports = { UserDal };
