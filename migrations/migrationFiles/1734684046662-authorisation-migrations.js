@@ -86,6 +86,46 @@ module.exports = {
                     ALTER TABLE "role" 
                     ADD CONSTRAINT unique_role_title UNIQUE (title);
             END IF;
+
+            IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints 
+                WHERE table_name = 'role_permission' AND constraint_name = 'unique_role_permission' 
+                ) THEN 
+                    ALTER TABLE "role_permission" 
+                    ADD CONSTRAINT unique_role_permission UNIQUE (role_id, permission_id);
+            END IF;
+
+            IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_name = 'role_permission' AND column_name = 'allowed'
+                ) THEN 
+                    ALTER TABLE "role_permission" 
+                    ADD COLUMN allowed BOOLEAN DEFAULT FALSE ;
+            END IF;
+
+            IF EXISTS (
+                SELECT 1 
+                FROM information_schema.columns 
+                WHERE table_name = 'subscription_permission' AND column_name = 'subs_id'
+            ) THEN
+                ALTER TABLE "subscription_permission" 
+                RENAME COLUMN subs_id TO subscription_id;
+            END IF;
+
+            IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints 
+                WHERE table_name = 'subscription_permission' AND constraint_name = 'unique_subscription_permission' 
+                ) THEN 
+                    ALTER TABLE "subscription_permission" 
+                    ADD CONSTRAINT unique_subscription_permission UNIQUE (subscription_id, permission_id);
+            END IF;
+
+            IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_name = 'subscription_permission' AND column_name = 'allowed'
+                ) THEN 
+                    ALTER TABLE "subscription_permission" 
+                    ADD COLUMN allowed BOOLEAN DEFAULT FALSE ;
+            END IF;
+
+
+           
         END $$; 
     `,
     down: `

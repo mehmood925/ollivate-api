@@ -1,5 +1,7 @@
 
 const role = require('../src/data/text/role.json');
+const { logger } = require('../src/utils/logger');
+
 const insertMultipleRoleRows = async (client) => {
     try {
         const values = role.map(roleObj => {
@@ -11,7 +13,7 @@ const insertMultipleRoleRows = async (client) => {
         })
         values.join(',')
         
-        const query = `INSERT INTO "role" (title) 
+        const query = `INSERT INTO "role" (id, title) 
         VALUES ${values} 
         ON CONFLICT (title) DO NOTHING  
         RETURNING *`;
@@ -19,7 +21,7 @@ const insertMultipleRoleRows = async (client) => {
         const response = await client.query(query)
         return response.rows
     } catch (error) {
-        return error
+        throw new Error('Error in insertMultipleRoleRows => ' + error?.message)
     }
 }
 
@@ -30,7 +32,6 @@ const seedRole = async (params) => {
     } catch (error) {
         logger.info('====> ERROR ROLE SEEDER');
         logger.error(error.message);
-        console.log(error)
     }
 }
 

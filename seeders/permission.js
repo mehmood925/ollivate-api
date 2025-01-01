@@ -1,5 +1,7 @@
 
 const permissions = require('../src/data/text/permissions.json');
+const { logger } = require('../src/utils/logger');
+
 const insertMultiplePermissionRows = async (client) => {
     try {
         const values = permissions.map(permissionObj => {
@@ -11,7 +13,7 @@ const insertMultiplePermissionRows = async (client) => {
         })
         values.join(',')
         
-        const query = `INSERT INTO "permission" (title, api_endpoint ) 
+        const query = `INSERT INTO "permission" (id, title, api_endpoint ) 
         VALUES ${values} 
         ON CONFLICT (title, api_endpoint) DO NOTHING  
         RETURNING *`;
@@ -19,7 +21,7 @@ const insertMultiplePermissionRows = async (client) => {
         const response = await client.query(query)
         return response.rows
     } catch (error) {
-        return error
+        throw new Error('Error in insertMultiplePermissionRows => ' + error?.message)
     }
 }
 
@@ -30,7 +32,6 @@ const seedPermission = async (params) => {
     } catch (error) {
         logger.info('====> ERROR PEMRISSION SEEDER');
         logger.error(error.message);
-        console.log(error)
     }
 }
 

@@ -44,8 +44,6 @@
     {"id": 42, "title": "update-user", "api-endpoint": "/admin/updateUser"},
     {"id": 43, "title": "active-quests", "api-endpoint": "/activeQuests"},
     {"id": 44, "title": "assign-rewards", "api-endpoint": "/assignRewards"},
-    {"id": 45, "title": "list-course-catalog", "api-endpoint": "/listCourseCatalog"},
-    {"id": 46, "title": "list-catalog-stats", "api-endpoint": "/listCatalogStats"},
     {"id": 47, "title": "add-note-in-question", "api-endpoint": "/userNote/"},
     {"id": 48, "title": "list-user-note", "api-endpoint": "/userNote/"},
     {"id": 49, "title": "delete-user-note", "api-endpoint": "/userNote/"},
@@ -61,6 +59,20 @@
     {"id": 59, "title": "get-role-by-id", "api-endpoint": "/role/"},
     {"id": 60, "title": "update-role", "api-endpoint": "/role/"},
     {"id": 61, "title": "delete-role", "api-endpoint": "/role/"},
-    {"id": 62, "title": "refresh-token", "api-endpoint": "/refreshToken"}
+    {"id": 62, "title": "refresh-token", "api-endpoint": "/refreshToken"},
+    {"id": 63, "title": "add-permission", "api-endpoint": "/permission/"},
+    {"id": 64, "title": "list-permission", "api-endpoint": "/permission/"},
+    {"id": 65, "title": "get-permission", "api-endpoint": "/permission/"},
+    {"id": 66, "title": "update-permission", "api-endpoint": "/permission/"},
+    {"id": 67, "title": "delete-permission", "api-endpoint": "/permission/"},
+    {"id": 68, "title": "create-user-payment", "api-endpoint": "/createUserPayment"},
+    {"id": 69, "title": "confirm-user-payment", "api-endpoint": "/confirmUserPayment"},
+    {"id": 70, "title": "update-user-subscription", "api-endpoint": "/updateUserSubscription"},
+    {"id": 71, "title": "leaderboard-standings", "api-endpoint": "/leaderboardStandings"},
+    {"id": 72, "title": "admin-user-count", "api-endpoint": "/admin/userCount"},
+    {"id": 73, "title": "admin-user-breakdown", "api-endpoint": "/admin/userBreakdown"},
+    {"id": 74, "title": "admin-question-stats", "api-endpoint": "/admin/questionStats"},
+    {"id": 75, "title": "admin-question-statistics", "api-endpoint": "/admin/questionStatistics"},
+    {"id": 76, "title": "admin-dropdown-categories", "api-endpoint": "/admin/dropdownCategories"}
 
 ]
