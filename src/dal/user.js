@@ -247,6 +247,12 @@ class UserDal {
   return { paginatedQuery, countQuery };
 }
 
+static async deductHearts({ userId }) {
+  const query = `UPDATE "user" SET "heart" = "heart" - 1 WHERE id = ${userId}`;
+  const result = await pool.query(query);
+  return result.rows[0];
+}
+
 
 }
 module.exports = { UserDal };
