@@ -13,5 +13,8 @@ module.exports.updateUserNotes = Joi.object({
 module.exports.getAllUserNotes = Joi.object({
     page: Joi.number().min(1).max(1000).required(),
     limit: Joi.number().min(1).max(30).required(),
-    search: safeString.string().htmlStrip().max(100).allow(null, '')
+    filter: Joi.object().pattern(
+        safeString.string().htmlStrip().max(100).allow(''),
+        safeString.string().htmlStrip().max(100).allow('')
+    )
 })

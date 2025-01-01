@@ -46,10 +46,10 @@ class UserNotesController {
   static async getAllUserNotes(req, res, next) {
     try {
       const { headers, query }  = req;
-      const { page, limit, search } = query;
+      const { page, limit, filter } = query;
       const skip = (page -1) * limit;
       const loggedUser = headers.loggedUser;
-      const result = await UserNotesService.getAllUserNotes({ index: 'user_id', value: loggedUser.id, skip, limit, search });
+      const result = await UserNotesService.getAllUserNotes({ index: 'un.user_id', value: loggedUser.id, skip, limit, filter });
       return responseHandler({
         response: res,
         result

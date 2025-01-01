@@ -24,10 +24,10 @@ class UserStarredController {
   static async getAllUserStarred(req, res, next) {
     try {
       const { headers, query }  = req;
-      const { page, limit, search } = query;
+      const { page, limit, filter } = query;
       const skip = (page -1) * limit;
       const loggedUser = headers.loggedUser;
-      const result = await UserStarredService.getAllUserStarred({ index: 'user_id', value: loggedUser.id, skip, limit, search });
+      const result = await UserStarredService.getAllUserStarred({ index: 'us.user_id', value: loggedUser.id, skip, limit, filter });
       return responseHandler({
         response: res,
         result
