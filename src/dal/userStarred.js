@@ -94,41 +94,10 @@ class UserStarredDal {
     return result.rows[0];
   }
 
-  static async getAllUserStarred(index, value, pagination, filter, countRecords = false) {
-    const columns = [];
-
-    if(countRecords){
-      columns.push('COUNT(us.id)')
-    }else{
-      columns.push(
-        "us.id",
-        "u.first_name", 
-        "u.last_name", 
-        "u.display_name",
-        "u.email", 
-        "t.title AS question_title",
-        "t.hint",
-        "t.rationale",
-        "qo.option AS answer",
-        `JSON_AGG(
-            JSON_BUILD_OBJECT(
-                'title', th_filtered.tag_title,
-                'type', th_filtered.tag_type
-            )
-        ) AS hierarchy_types`,
-        `CASE
-          WHEN un.user_id IS NOT NULL
-          THEN
-            JSON_BUILD_OBJECT('content', un.content)
-          ELSE NULL
-        END AS user_note`,
-        "us.created_at", 
-        "us.updated_at"
-      );
-    }
-
+  static async getAllUserStarred(index, value, pagination, filter) {
     let whereClause = `${index}=$1`;
     const qParams = [value];
+    
     if(filter){
       // Dynamically apply filters based on the filter object provided
       Object.keys(filter).forEach(key => {
@@ -142,7 +111,7 @@ class UserStarredDal {
       });
     }
 
-    let query = `
+    const query = `
         WITH RECURSIVE tag_hierarchy AS (
             -- Start with the tag for the question (without initial filtering)
             SELECT 
@@ -172,7 +141,29 @@ class UserStarredDal {
                 ON ttr.parent_id = t.id
         )
         SELECT 
-            ${columns}
+            us.id,
+            u.first_name, 
+            u.last_name, 
+            u.display_name,
+            u.email, 
+            t.title AS question_title,
+            t.hint,
+            t.rationale,
+            qo.option AS answer,
+            JSON_AGG(
+                JSON_BUILD_OBJECT(
+                    'title', th_filtered.tag_title,
+                    'type', th_filtered.tag_type
+                )
+            ) AS hierarchy_types,
+            CASE
+              WHEN un.user_id IS NOT NULL
+              THEN
+                JSON_BUILD_OBJECT('content', un.content)
+              ELSE NULL
+            END AS user_note,
+            us.created_at, 
+            us.updated_at
         FROM 
             "user_starred" AS us
         INNER JOIN 
@@ -199,17 +190,12 @@ class UserStarredDal {
             us.id, u.first_name, u.last_name, u.display_name, u.email, t.title, us.created_at, us.updated_at, t.hint, t.rationale, qo.option, un.user_id, un.content
         ORDER BY 
             us.created_at DESC
+        OFFSET 
+            ${pagination.skip} LIMIT ${pagination.limit};
     `;
 
-    if(pagination && pagination.limit > 0){
-      query += `
-        OFFSET 
-          ${pagination.skip} LIMIT ${pagination.limit}
-      `
-    }
-
     const result = await pool.query(query, qParams);
-    if(countRecords) return result.rowCount;
+    if (result.rows.length === 0) return [];
     return result.rows;
   }
 }

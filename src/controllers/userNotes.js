@@ -49,10 +49,12 @@ class UserNotesController {
       const { page, limit, filter } = query;
       const skip = (page -1) * limit;
       const loggedUser = headers.loggedUser;
-      const result = await UserNotesService.getAllUserNotes({ index: 'un.user_id', value: loggedUser.id, skip, limit, filter });
+      const notesQuestions = await UserNotesService.getAllUserNotes({ index: 'un.user_id', value: loggedUser.id, skip, limit, filter });
       return responseHandler({
         response: res,
-        result
+        result:{
+          notesQuestions
+        }
       });
     } catch (error) {
       return next(error);
