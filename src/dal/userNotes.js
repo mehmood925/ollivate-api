@@ -25,36 +25,105 @@ class UserNotesDal {
     return result.rows[0];
   }
 
-  static async getAllByIndex(index, value, pagination, search) {
-    let whereClause = `${index}=$1`
+  static async getAllUserNotes(index, value, pagination, filter) {
+    let whereClause = `${index}=$1`;
     const qParams = [value];
-
-    if(search)whereClause += ` AND t.title ILIKE '%${search}%'`
     
+    if(filter){
+      // Dynamically apply filters based on the filter object provided
+      Object.keys(filter).forEach(key => {
+        if (filter[key] && ['category', 'topic', 'domain'].includes(key)) {
+            whereClause += ` AND EXISTS (
+                SELECT 1 
+                FROM tag_hierarchy th
+                WHERE th.root_id = t.id AND th.tag_type = '${key}' AND th.tag_title ILIKE '%${filter[key]}%'
+            )`;
+        }
+      });
+    }
+
     const query = `
-      SELECT 
-        un.id,
-        u.first_name, 
-        u.last_name , 
-        u.display_name,
-        u.email, 
-        t.title AS tag_title,
-        un.content AS content,
-        un.created_at, 
-        un.updated_at
-      FROM "user_note" AS un
-        INNER join "user" AS u
-          on un.user_id = u.id
-        inner join "tag" AS t
-          on un.tag_id = t.id
-      WHERE ${whereClause}
-      ORDER BY created_at DESC
-      OFFSET ${pagination.skip} LIMIT ${pagination.limit}
+        WITH RECURSIVE tag_hierarchy AS (
+            -- Start with the tag for the question (without initial filtering)
+            SELECT 
+                t.id AS tag_id,
+                t.title AS tag_title,
+                t.type AS tag_type,
+                t.id AS root_id
+            FROM 
+                "tag" t
+            WHERE 
+                t.id IN (SELECT un.tag_id FROM "user_note" un WHERE un.user_id = ${value})
+            UNION ALL
+
+            -- Recursively traverse the hierarchy to find all parents
+            SELECT 
+                t.id AS tag_id,
+                t.title AS tag_title,
+                t.type AS tag_type,
+                th.root_id
+            FROM 
+                tag_hierarchy th
+            INNER JOIN 
+                "tag_tag_rel" ttr 
+                ON th.tag_id = ttr.tag_id
+            INNER JOIN 
+                "tag" t 
+                ON ttr.parent_id = t.id
+        )
+        SELECT 
+            un.id,
+            u.first_name, 
+            u.last_name, 
+            u.display_name,
+            u.email, 
+            t.title AS question_title,
+            JSON_AGG(
+                JSON_BUILD_OBJECT(
+                    'title', th_filtered.tag_title,
+                    'type', th_filtered.tag_type
+                )
+            ) AS hierarchy_types,
+            CASE
+              WHEN us.user_id IS NOT NULL THEN TRUE
+              ELSE FALSE
+            END AS is_starred,
+            un.content AS content,
+            un.created_at, 
+            un.updated_at
+        FROM 
+            "user_note" AS un
+        LEFT JOIN "user_starred" us
+          ON un.user_id = us.user_id AND un.tag_id = us.tag_id
+        INNER JOIN 
+            "user" AS u
+            ON un.user_id = u.id
+        INNER JOIN 
+            "tag" AS t
+            ON un.tag_id = t.id
+        LEFT JOIN 
+            (
+                SELECT * 
+                FROM tag_hierarchy 
+                WHERE tag_type IN ('topic', 'domain', 'category')
+            ) th_filtered
+            ON t.id = th_filtered.root_id
+        
+        WHERE 
+            ${whereClause} -- Apply the filtering here
+        GROUP BY 
+            un.id, u.first_name, u.last_name, u.display_name, u.email, t.title, un.content, un.created_at, un.updated_at, us.user_id
+        ORDER BY 
+            un.created_at DESC
+        OFFSET 
+            ${pagination.skip} LIMIT ${pagination.limit};
     `;
-    const result = await pool.query(query, qParams);
-    if (result.rows.length === 0) return [];
-    return result.rows;
+
+      const result = await pool.query(query, qParams);
+      if (result.rows.length === 0) return [];
+      return result.rows;
   }
+
 
   static async updateById(id, array) {
     let columns = '';

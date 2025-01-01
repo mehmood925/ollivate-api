@@ -11,8 +11,8 @@ class UserStarredService {
   }
 
   static getAllUserStarred(params){
-    const { index, value, skip, limit, search } = params;
-    return UserStarredDal.getAllByIndex(index, value, { skip, limit }, search);
+    const { index, value, skip, limit, filter } = params;
+    return UserStarredDal.getAllUserStarred(index, value, { skip, limit }, filter);
   }
 
   static deleteUserStarred(params){
