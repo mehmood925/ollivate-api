@@ -25,7 +25,31 @@ class UserNotesDal {
     return result.rows[0];
   }
 
-  static async getAllUserNotes(index, value, pagination, filter) {
+  static async getAllUserNotes(index, value, pagination, filter, countRecords = false) {
+    const columns = [];
+    if(countRecords) columns.push('un.user_id')
+    else columns.push(
+            `un.id`,
+            `u.first_name`, 
+            `u.last_name`, 
+            `u.display_name`,
+            `u.email`, 
+            `t.title AS question_title`,
+            `JSON_AGG(
+                JSON_BUILD_OBJECT(
+                    'title', th_filtered.tag_title,
+                    'type', th_filtered.tag_type
+                )
+            ) AS hierarchy_types`,
+            `CASE
+              WHEN us.user_id IS NOT NULL THEN TRUE
+              ELSE FALSE
+            END AS is_starred`,
+            `un.content AS content`,
+            `un.created_at`, 
+            `un.updated_at`
+    )
+
     let whereClause = `${index}=$1`;
     const qParams = [value];
     
@@ -42,7 +66,7 @@ class UserNotesDal {
       });
     }
 
-    const query = `
+    let query = `
         WITH RECURSIVE tag_hierarchy AS (
             -- Start with the tag for the question (without initial filtering)
             SELECT 
@@ -72,25 +96,7 @@ class UserNotesDal {
                 ON ttr.parent_id = t.id
         )
         SELECT 
-            un.id,
-            u.first_name, 
-            u.last_name, 
-            u.display_name,
-            u.email, 
-            t.title AS question_title,
-            JSON_AGG(
-                JSON_BUILD_OBJECT(
-                    'title', th_filtered.tag_title,
-                    'type', th_filtered.tag_type
-                )
-            ) AS hierarchy_types,
-            CASE
-              WHEN us.user_id IS NOT NULL THEN TRUE
-              ELSE FALSE
-            END AS is_starred,
-            un.content AS content,
-            un.created_at, 
-            un.updated_at
+            ${columns}
         FROM 
             "user_note" AS un
         LEFT JOIN "user_starred" us
@@ -115,13 +121,17 @@ class UserNotesDal {
             un.id, u.first_name, u.last_name, u.display_name, u.email, t.title, un.content, un.created_at, un.updated_at, us.user_id
         ORDER BY 
             un.created_at DESC
-        OFFSET 
-            ${pagination.skip} LIMIT ${pagination.limit};
     `;
 
-      const result = await pool.query(query, qParams);
-      if (result.rows.length === 0) return [];
-      return result.rows;
+    if(pagination && pagination.limit > 0){
+      query += `
+        OFFSET 
+          ${pagination.skip} LIMIT ${pagination.limit}
+      `
+    } 
+    const result = await pool.query(query, qParams);
+    if(countRecords) return result.rowCount;
+    return result.rows;
   }
 
 
