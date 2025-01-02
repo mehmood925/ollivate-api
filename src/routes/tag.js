@@ -40,7 +40,6 @@ tagRouter.get(
   TagController.listDataByParentAndType,
 );
 
-
 tagRouter.post(
   '/admin/listConsoleDomains',
   authMiddleware([CONSTANTS.ADMIN]),
@@ -186,6 +185,13 @@ tagRouter.get(
   '/listReviewQuestionsByLevel',
   authMiddleware([CONSTANTS.USER]),
   TagController.listReviewQuestionsByLevel,
+);
+
+tagRouter.get(
+  '/tutorial',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(tagValidations.tutorial, true),
+  TagController.tutorial,
 );
 
 module.exports = tagRouter;

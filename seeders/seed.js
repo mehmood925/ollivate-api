@@ -16,6 +16,7 @@ const { seedNotificationsData } = require('./notificationsData');
 const { seedDomainOrder } = require('./domainOrder');
 const { seedGateways } = require("./gateways");
 const { seedSubscriptionsFromGateways } = require("./subscriptions");
+const { seedTutorialImages } = require("./tutorialImages");
 
 const { logger } = require('../src/utils/logger');
 
@@ -44,6 +45,7 @@ const seedQuestions = async () => {
     await seedDomainOrder({ client });
     await seedGateways({client});
     await seedSubscriptionsFromGateways({client});
+    await seedTutorialImages({client});
     client.end();
   } catch (e) {
     logger.error(e);

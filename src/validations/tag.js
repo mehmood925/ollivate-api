@@ -283,3 +283,7 @@ module.exports.listFlaggedQuestions = Joi.object({
 module.exports.reportQuestion = Joi.object({
   reason: safeString.string().min(1).max(1000).required()
 })
+
+module.exports.tutorial = Joi.object({
+  platform: safeString.string().valid('mobile', 'web').required()
+})
