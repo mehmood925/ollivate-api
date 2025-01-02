@@ -25,11 +25,11 @@ class UserStarredController {
   static async getAllUserStarred(req, res, next) {
     try {
       const { headers, query }  = req;
-      const { page, limit, filter } = query;
+      const { page, limit, filter, search } = query;
       const skip = (page -1) * limit;
       const loggedUser = headers.loggedUser;
-      const starredQuestions = await UserStarredService.getAllUserStarred({ index: 'us.user_id', value: loggedUser.id, skip, limit, filter });
-      const totalRecords = await UserStarredService.getAllUserStarredCount({ index: 'us.user_id', value: loggedUser.id, skip: 0, limit: 0, filter })
+      const starredQuestions = await UserStarredService.getAllUserStarred({ index: 'us.user_id', value: loggedUser.id, skip, limit, search, filter });
+      const totalRecords = await UserStarredService.getAllUserStarredCount({ index: 'us.user_id', value: loggedUser.id, skip: 0, limit: 0, search, filter })
       const pagination = createPagination(page, totalRecords, limit);
 
       return responseHandler({
