@@ -61,13 +61,15 @@ class UserNotesDal {
     if(filter){
       // Dynamically apply filters based on the filter object provided
       Object.keys(filter).forEach(key => {
-        whereClause += ` AND EXISTS (
-          SELECT 1 FROM tag_hierarchy th 
-          WHERE th.root_id = t.id 
-          AND th.tag_type = '${key}' 
-          AND th.tag_title = $${qParams.length + 1}
-        )`;
-        qParams.push(filter[key]); // Add the filter value to query parameters
+        if(filter[key]){
+          whereClause += ` AND EXISTS (
+            SELECT 1 FROM tag_hierarchy th 
+            WHERE th.root_id = t.id 
+            AND th.tag_type = '${key}' 
+            AND th.tag_title = $${qParams.length + 1}
+          )`;
+          qParams.push(filter[key]); // Add the filter value to query parameters
+        }
       });
     }
 
