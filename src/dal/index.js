@@ -23,6 +23,8 @@ const { QuestStageDal } = require('./questStage');
 const { StageValueDal } = require('./stageValue');
 const { TransactionDal } = require('./transaction');
 const { NotificationsDal } = require('./notifications');
+const { RoleDal } = require('./role')
+
 
 // need to fix imports. will be done later.
 module.exports = {
@@ -49,4 +51,5 @@ module.exports = {
   QuestStageDal,
   StageValueDal,
   NotificationsDal,
+  RoleDal
 };

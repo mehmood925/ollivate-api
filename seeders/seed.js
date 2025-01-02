@@ -35,6 +35,8 @@ const seedQuestions = async () => {
       port: 5432,
     });
     const createdAt = new Date();
+    await seedPermission({client})
+    await seedRole({client})
     await seedAdmin({ client });
     await seedIcons({ client, createdAt });
     await seedTag({ client, createdAt });
@@ -51,7 +53,6 @@ const seedQuestions = async () => {
     await seedSubscriptionsFromGateways({client});
     await seedTutorialImages({client});
     await seedPermission({client})
-    await seedRole({client})
     await seedSubsPermission({client})
     client.end();
   } catch (e) {

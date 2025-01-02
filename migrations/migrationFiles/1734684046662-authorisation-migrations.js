@@ -124,8 +124,44 @@ module.exports = {
                     ADD COLUMN allowed BOOLEAN DEFAULT FALSE ;
             END IF;
 
-
-           
+            -- Check if the 'user' table exists
+            IF EXISTS (
+                SELECT 1 FROM information_schema.tables WHERE table_name = 'user'
+            ) THEN
+        
+                -- Check if 'role_id' column exists; if not, add it
+                IF NOT EXISTS (
+                    SELECT 1 FROM information_schema.columns 
+                    WHERE table_name = 'user' AND column_name = 'role_id'
+                ) THEN
+                    EXECUTE 'ALTER TABLE "user" ADD COLUMN role_id INTEGER ';
+                END IF;
+        
+                -- Check if 'subscription_id' column exists; if not, add it
+                IF NOT EXISTS (
+                    SELECT 1 FROM information_schema.columns 
+                    WHERE table_name = 'user' AND column_name = 'subscription_id'
+                ) THEN
+                    EXECUTE 'ALTER TABLE "user" ADD COLUMN subscription_id INTEGER';
+                END IF;
+        
+                -- Check if foreign key for 'role_id' exists; if not, add it
+                IF NOT EXISTS (
+                    SELECT 1 FROM information_schema.table_constraints 
+                    WHERE table_name = 'user' AND constraint_name = 'fk_user_role_id'
+                ) THEN
+                    EXECUTE 'ALTER TABLE "user" ADD CONSTRAINT fk_user_role_id FOREIGN KEY (role_id) REFERENCES "role"(id)';
+                END IF;
+        
+                -- Check if foreign key for 'subscription_id' exists; if not, add it
+                IF NOT EXISTS (
+                    SELECT 1 FROM information_schema.table_constraints 
+                    WHERE table_name = 'user' AND constraint_name = 'fk_user_subscription_id'
+                ) THEN
+                    EXECUTE 'ALTER TABLE "user" ADD CONSTRAINT fk_user_subscription_id FOREIGN KEY (subscription_id) REFERENCES "subscription"(id)';
+                END IF;
+        
+            END IF;
         END $$; 
     `,
     down: `
