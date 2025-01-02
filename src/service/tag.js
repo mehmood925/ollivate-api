@@ -1722,7 +1722,15 @@ class TagService {
   static async tutorial(params) {
     const { platform } = params;
     let tutorialImages = await TagDal.getTutorialImages(platform);
-    return tutorialImages;
+    const formattedObject = tutorialImages.reduce((acc, record) => {
+      const { title, url } = record;
+      if (!acc[title]) {
+        acc[title] = [];
+      }
+      acc[title].push(url);
+      return acc;
+    }, {});
+    return formattedObject;
   }
 }
 
