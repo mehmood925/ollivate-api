@@ -12,5 +12,6 @@ module.exports.getAllUserStarred = Joi.object({
     filter: Joi.object().pattern(
         safeString.string().htmlStrip().max(100).allow(''),
         safeString.string().htmlStrip().max(100).allow(''),
-    )
+    ),
+    search: safeString.string().htmlStrip().max(100).allow('')
 })

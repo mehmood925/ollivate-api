@@ -94,7 +94,7 @@ class UserStarredDal {
     return result.rows[0];
   }
 
-  static async getAllUserStarred(index, value, pagination, filter, countRecords = false) {
+  static async getAllUserStarred(index, value, pagination, filter, search, countRecords = false) {
     const columns = [];
 
     if(countRecords) columns.push(`COUNT('us.user_id')`);
@@ -128,16 +128,21 @@ class UserStarredDal {
     let whereClause = `${index}=$1`;
     const qParams = [value];
     
+    if(search){
+      whereClause += ` AND t.title ILIKE $${qParams.length + 1}`;
+      qParams.push(`%${search}%`);
+    }
+
     if(filter){
       // Dynamically apply filters based on the filter object provided
       Object.keys(filter).forEach(key => {
-        if (filter[key] && ['category', 'topic', 'domain'].includes(key)) {
-            whereClause += ` AND EXISTS (
-                SELECT 1 
-                FROM tag_hierarchy th
-                WHERE th.root_id = t.id AND th.tag_type = '${key}' AND th.tag_title ILIKE '%${filter[key]}%'
-            )`;
-        }
+        whereClause += ` AND EXISTS (
+          SELECT 1 FROM tag_hierarchy th 
+          WHERE th.root_id = t.id 
+          AND th.tag_type = '${key}' 
+          AND th.tag_title = $${qParams.length + 1}
+        )`;
+        qParams.push(filter[key]); // Add the filter value to query parameters
       });
     }
 
