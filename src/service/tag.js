@@ -1681,17 +1681,17 @@ class TagService {
     const questions = JSON.parse(reviewQuestions);
     return {
       totalQuestions: questions.totalQuestions,
-        answeredQuestions: questions.answeredQuestions,
-        progress: questions.progress,
-        correctlyAnsweredQuestions: questions.questions.filter(
-          (obj) => obj.isAttemptedCorrect,
-        ),
-        incorrectlyAnsweredQuestions: questions.questions.filter(
-          (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
-        ),
-        notAnsweredQuestions: questions.questions.filter(
-          (obj) => !obj.isAttempted,
-        ),
+      answeredQuestions: questions.answeredQuestions,
+      progress: questions.progress,
+      correctlyAnsweredQuestions: questions.questions.filter(
+        (obj) => obj.isAttemptedCorrect,
+      ),
+      incorrectlyAnsweredQuestions: questions.questions.filter(
+        (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+      ),
+      notAnsweredQuestions: questions.questions.filter(
+        (obj) => !obj.isAttempted,
+      ),
     };
   }
 
@@ -1717,6 +1717,12 @@ class TagService {
       question_version: CONSTANTS.REVISED,
     }));
     return reviewQuestions;
+  }
+
+  static async tutorial(params) {
+    const { platform } = params;
+    let tutorialImages = await TagDal.getTutorialImages(platform);
+    return tutorialImages;
   }
 }
 

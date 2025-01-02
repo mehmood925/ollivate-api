@@ -1546,7 +1546,7 @@ class TagDal {
           AND type = $2
     `;
 
-    const result = await pool.query(query, [id, "question"]);
+    const result = await pool.query(query, [id, 'question']);
     return result.rows.length;
   }
 
@@ -1566,6 +1566,13 @@ class TagDal {
     const result = await pool.query(query, [params.tagId, params.parentId]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+  }
+
+  static async getTutorialImages(platform) {
+    let query = `SELECT "order", "url" FROM "tutorial_image" WHERE "type" = '${platform}' ORDER BY "order"`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
   }
 }
 
