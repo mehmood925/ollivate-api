@@ -107,6 +107,7 @@ class UserStarredDal {
         `t.title AS question_title`,
         `t.hint`,
         `t.rationale`,
+        `t.reference`,
         `qo.option AS answer`,
         `JSON_AGG(
             JSON_BUILD_OBJECT(
@@ -194,7 +195,7 @@ class UserStarredDal {
         WHERE 
             ${whereClause} -- Apply the filtering here
         GROUP BY 
-            us.id, u.first_name, u.last_name, u.display_name, u.email, t.title, us.created_at, us.updated_at, t.hint, t.rationale, qo.option, un.user_id, un.content
+            us.id, u.first_name, u.last_name, u.display_name, u.email, t.title, us.created_at, us.updated_at, t.hint, t.rationale, qo.option, un.user_id, un.content, t.reference
         ORDER BY 
             us.created_at DESC
     `;
