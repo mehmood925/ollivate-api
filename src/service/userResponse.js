@@ -610,6 +610,7 @@ class UserResponseService {
     return user.streak_days;
   };
 
+  /*  SAVE USER RESPONSE    */
   static inserRecords = async (params) => {
     const {
       question,
@@ -711,6 +712,7 @@ class UserResponseService {
     return xp;
   };
 
+  /*  SAVE USER RESPONSE    */
   static processOption = async (params) => {
     const { userId, format, optionId, question } = params;
     await UserResponseDal.create({

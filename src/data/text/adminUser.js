@@ -32,6 +32,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
   {
     first_name: 'Admin',
@@ -66,6 +67,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
   {
     first_name: 'Feedback',
@@ -100,6 +102,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
   {
     first_name: 'Editor',
@@ -134,6 +137,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
   {
     first_name: 'Data1',
@@ -168,6 +172,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
   {
     first_name: 'Data2',
@@ -202,6 +207,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
   {
     first_name: 'Data3',
@@ -236,6 +242,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
   {
     first_name: 'Data4',
@@ -270,6 +277,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
   {
     first_name: 'Data5',
@@ -304,6 +312,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
   {
     first_name: 'Data6',
@@ -338,6 +347,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
   {
     first_name: 'Data7',
@@ -372,6 +382,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
   {
     first_name: 'Data8',
@@ -406,6 +417,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
   {
     first_name: 'Data9',
@@ -440,6 +452,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
   {
     first_name: 'Data10',
@@ -474,6 +487,7 @@ const getAdminUsers = () => [
     updated_by: null,
     email_notifications: true,
     is_streak_notification_sent: false,
+    role_id: 1
   },
 ];
 

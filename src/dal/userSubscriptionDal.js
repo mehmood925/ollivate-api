@@ -80,7 +80,6 @@ class UserSubscriptionDal {
     }
   }
 
-
   static async updateSubscriptionStatusToActive(subscription_id) {
     const query = `
       UPDATE public.user_subscription
