@@ -52,8 +52,8 @@ const seedQuestions = async () => {
     await seedGateways({client});
     await seedSubscriptionsFromGateways({client});
     await seedTutorialImages({client});
-    await seedPermission({client})
     await seedSubsPermission({client})
+    await seedRolePermission({client})
     client.end();
   } catch (e) {
     logger.error(e);
