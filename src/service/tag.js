@@ -91,12 +91,33 @@ class TagService {
     } else {
       const parsedObj = JSON.parse(cacheQuestions);
       cacheQuestions = parsedObj.questions;
-
-      // processedRevisedQuestions = await this.processCacheQuestionList(
-      //   cacheQuestions,
-      //   userId,
-      // );
-      questions = [...cacheQuestions];
+      if (cacheQuestions.some((q) => q.questionVersion === 'revised')) {
+        questions = [...cacheQuestions];
+      } else {
+        let processedRevisedQuestions = [];
+        const { spacedRepititionQuestions, length } =
+          await getSpacedRepetitionQuestions({
+            userId,
+            spacedRepititionLimit: 2,
+          });
+        if (length > 0) {
+          processedRevisedQuestions = await this.processQuestionList(
+            spacedRepititionQuestions,
+            userId,
+          );
+        }
+        questions = [...cacheQuestions, ...processedRevisedQuestions];
+        RedisCache.set(CONSTANTS.REVISED_QUESTIONS, `${userId}:${lessonId}`, {
+          totalQuestions: questions.length,
+          answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
+            .length,
+          progress:
+            (questions.filter((obj) => obj.isAttemptedCorrect).length /
+              questions.length) *
+            100,
+          questions,
+        });
+      }
     }
     const shuffledQuestions = shuffleAndReturnList(questions);
     return {
@@ -1722,7 +1743,15 @@ class TagService {
   static async tutorial(params) {
     const { platform } = params;
     let tutorialImages = await TagDal.getTutorialImages(platform);
-    return tutorialImages;
+    const formattedObject = tutorialImages.reduce((acc, record) => {
+      const { title, url } = record;
+      if (!acc[title]) {
+        acc[title] = [];
+      }
+      acc[title].push(url);
+      return acc;
+    }, {});
+    return formattedObject;
   }
 }
 

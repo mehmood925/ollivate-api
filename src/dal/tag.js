@@ -1569,7 +1569,7 @@ class TagDal {
   }
 
   static async getTutorialImages(platform) {
-    let query = `SELECT "order", "url" FROM "tutorial_image" WHERE "type" = '${platform}' ORDER BY "order"`;
+    let query = `SELECT "title", "url" FROM tutorial_image WHERE type = '${platform}' order by ("title", "order");`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return [];
     return result.rows;
