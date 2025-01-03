@@ -37,7 +37,7 @@ class UserNotesController {
       await UserNotesService.updateUserNotes(body);
       return responseHandler({
         response: res,
-        result: null
+        result: { ...userNote, ...body }
       });
     } catch (error) {
       return next(error);
