@@ -165,6 +165,8 @@ module.exports = {
         END $$; 
     `,
     down: `
+        ALTER TABLE "user" DROP CONSTRAINT IF EXISTS "fk_user_role_id";
+        ALTER TABLE "user" DROP CONSTRAINT IF EXISTS "fk_user_subscription_id";
         DROP TABLE IF EXISTS "subscription_permission";
         DROP TABLE IF EXISTS "role_permission";
         DROP TABLE IF EXISTS "role";
