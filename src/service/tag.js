@@ -1538,10 +1538,10 @@ class TagService {
       }
     }
     if (tag?.type === CONSTANTS.LESSON) {
-      const correctAnswerCount = await UserTagDal.getUserAnswerByLessonId({
-        user_id: userId,
-        tag_id: tag.id,
-      });
+      // const correctAnswerCount = await UserTagDal.getUserAnswerByLessonId({
+      //   user_id: userId,
+      //   tag_id: tag.id,
+      // });
       if (tag.title === 'Revised Lesson') {
         let cacheObj;
         let revisedLesson = await RedisCache.get(
@@ -1554,13 +1554,26 @@ class TagService {
         if (cacheObj?.questions) {
           totalQuestions = cacheObj.questions.length;
           answeredQuestions = cacheObj.answeredQuestions;
+          tag[CONSTANTS.PROGRESS] = (answeredQuestions / totalQuestions) * 100;
+        } else {
+          tag[CONSTANTS.PROGRESS] = tag.is_lesson_complete
+            ? 100
+            : (answeredQuestions / totalQuestions) * 100;
         }
-        tag[CONSTANTS.PROGRESS] = tag.is_lesson_complete
-          ? 100
-          : (answeredQuestions / totalQuestions) * 100;
       } else {
-        tag[CONSTANTS.PROGRESS] =
-          (correctAnswerCount / tag?.total_no_of_questions) * 100;
+        let lesson = await RedisCache.get(
+          CONSTANTS.REVISED_QUESTIONS,
+          `${userId}:${tag.id}`,
+        );
+        let cacheObj;
+        if (lesson) cacheObj = JSON.parse(lesson);
+        let totalQuestions = tag?.total_no_of_questions;
+        let answeredQuestions = 0;
+        if (cacheObj?.questions) {
+          totalQuestions = cacheObj.questions.length;
+          answeredQuestions = cacheObj.answeredQuestions;
+        }
+        tag[CONSTANTS.PROGRESS] = (answeredQuestions / totalQuestions) * 100;
       }
       tag[CONSTANTS.STATUS] =
         tag[CONSTANTS.PROGRESS] === 100
