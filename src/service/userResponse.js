@@ -184,6 +184,7 @@ class UserResponseService {
       streak: streak,
       xpAchieved: 0,
       isLessonCompleted: true,
+      lessonXp: 0,
     };
   };
 
@@ -291,12 +292,16 @@ class UserResponseService {
       userId,
     });
 
+    const questionIds = cacheObj.questions.map((item) => item.questionId);
+    const lessonXp = await TagDal.getLessonXp(questionIds);
+
     return {
       isCorrect,
       correctAnswers,
       streak,
       xpAchieved: xp,
       isLessonCompleted,
+      lessonXp,
     };
   };
 
@@ -382,12 +387,16 @@ class UserResponseService {
       userId,
     });
 
+    const questionIds = cacheObj.questions.map((item) => item.questionId);
+    const lessonXp = await TagDal.getLessonXp(questionIds);
+
     return {
       isCorrect,
       correctAnswers,
       streak,
       xpAchieved: xp,
       isLessonCompleted,
+      lessonXp,
     };
   };
 
@@ -996,12 +1005,16 @@ class UserResponseService {
       userId,
     });
 
+    const questionIds = cacheObj.questions.map((item) => item.questionId);
+    const lessonXp = await TagDal.getLessonXp(questionIds);
+
     return {
       isCorrect,
       correctAnswers,
-      isReviewLevelComplete,
       streak,
       xpAchieved: xp,
+      isLessonCompleted: isReviewLevelComplete,
+      lessonXp,
     };
   };
 

@@ -1574,6 +1574,15 @@ class TagDal {
     if (result.rows.length === 0) return [];
     return result.rows;
   }
+
+  static async getLessonXp(questionIds) {
+    let query = `SELECT SUM(linked_xp) AS xp
+      FROM tag
+    WHERE id = ANY ($1);`;
+    const result = await pool.query(query, [questionIds]);
+    if (result.rows.length === 0) return [];
+    return result.rows[0].xp * 1;
+  }
 }
 
 module.exports = { TagDal };
