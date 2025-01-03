@@ -61,5 +61,7 @@ module.exports = {
     REVIEW_QUESTIONS: 'REVIEW_QUESTIONS',
     REVISED_LESSONS: 'REVISED_LESSONS',
     REVISED_QUESTIONS: 'REVISED_QUESTIONS',
+    REVIEW_LESSON_COMPLETED: 'review_lesson_completed',
+    REVIEW_LESSON_PROGRESS: 'review_lesson_progress',
   },
 };

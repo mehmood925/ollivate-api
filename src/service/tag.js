@@ -1522,6 +1522,21 @@ class TagService {
     // Mark the tag as visited
     visitedTags.add(tag.id);
 
+    if (tag?.type === CONSTANTS.LEVEL) {
+      tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = false;
+      tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = 0;
+      let reviewQuestions = await RedisCache.get(
+        CONSTANTS.REVIEW_QUESTIONS,
+        `${userId}:${tag.id}`,
+      );
+      if (reviewQuestions) {
+        const questions = JSON.parse(reviewQuestions);
+        tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = questions.progress;
+        if (questions.progress === 100) {
+          tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = true;
+        }
+      }
+    }
     if (tag?.type === CONSTANTS.LESSON) {
       const correctAnswerCount = await UserTagDal.getUserAnswerByLessonId({
         user_id: userId,
