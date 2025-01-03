@@ -100,10 +100,7 @@ class UserStarredDal {
     if(countRecords) columns.push(`COUNT('us.user_id')`);
     else columns.push(
         `us.id`,
-        `u.first_name`, 
-        `u.last_name`, 
-        `u.display_name`,
-        `u.email`, 
+        `us.tag_id`,
         `t.title AS question_title`,
         `t.hint`,
         `t.rationale`,
@@ -118,7 +115,7 @@ class UserStarredDal {
         `CASE
           WHEN un.user_id IS NOT NULL
           THEN
-            JSON_BUILD_OBJECT('content', un.content)
+            JSON_BUILD_OBJECT('content', un.content, 'id', un.id)
           ELSE NULL
         END AS user_note`,
         `us.created_at`, 
@@ -202,7 +199,7 @@ class UserStarredDal {
         WHERE 
             ${whereClause} -- Apply the filtering here
         GROUP BY 
-            us.id, u.first_name, u.last_name, u.display_name, u.email, t.title, us.created_at, us.updated_at, t.hint, t.rationale, qo.option, un.user_id, un.content, t.reference
+            us.id, u.first_name, u.last_name, u.display_name, u.email, t.title, us.created_at, us.updated_at, t.hint, t.rationale, qo.option, un.tag_id, un.content, t.reference, un.id
         ORDER BY 
             us.created_at DESC
     `;

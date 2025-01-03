@@ -30,10 +30,7 @@ class UserNotesDal {
     if(countRecords) columns.push('un.user_id')
     else columns.push(
             `un.id`,
-            `u.first_name`, 
-            `u.last_name`, 
-            `u.display_name`,
-            `u.email`, 
+            `un.tag_id`
             `t.title AS question_title`,
             `JSON_AGG(
                 JSON_BUILD_OBJECT(
@@ -125,7 +122,7 @@ class UserNotesDal {
         WHERE 
             ${whereClause} -- Apply the filtering here
         GROUP BY 
-            un.id, u.first_name, u.last_name, u.display_name, u.email, t.title, un.content, un.created_at, un.updated_at, us.user_id
+            un.id, t.title, un.content, un.created_at, un.updated_at, us.tag_id
         ORDER BY 
             un.created_at DESC
     `;
