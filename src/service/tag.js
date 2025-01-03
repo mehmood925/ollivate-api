@@ -1522,18 +1522,58 @@ class TagService {
     // Mark the tag as visited
     visitedTags.add(tag.id);
 
+    if (tag?.type === CONSTANTS.LEVEL) {
+      tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = false;
+      tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = 0;
+      let reviewQuestions = await RedisCache.get(
+        CONSTANTS.REVIEW_QUESTIONS,
+        `${userId}:${tag.id}`,
+      );
+      if (reviewQuestions) {
+        const questions = JSON.parse(reviewQuestions);
+        tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = questions.progress;
+        if (questions.progress === 100) {
+          tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = true;
+        }
+      }
+    }
     if (tag?.type === CONSTANTS.LESSON) {
-      const correctAnswerCount = await UserTagDal.getUserAnswerByLessonId({
-        user_id: userId,
-        tag_id: tag.id,
-      });
+      // const correctAnswerCount = await UserTagDal.getUserAnswerByLessonId({
+      //   user_id: userId,
+      //   tag_id: tag.id,
+      // });
       if (tag.title === 'Revised Lesson') {
-        tag[CONSTANTS.PROGRESS] = tag.is_lesson_complete
-          ? 100
-          : (tag.user_answer_count / 10) * 100;
+        let cacheObj;
+        let revisedLesson = await RedisCache.get(
+          CONSTANTS.REVISED_LESSONS,
+          `${userId}:${tag.id}`,
+        );
+        if (revisedLesson) cacheObj = JSON.parse(revisedLesson);
+        let totalQuestions = 10;
+        let answeredQuestions = tag.user_answer_count;
+        if (cacheObj?.questions) {
+          totalQuestions = cacheObj.questions.length;
+          answeredQuestions = cacheObj.answeredQuestions;
+          tag[CONSTANTS.PROGRESS] = (answeredQuestions / totalQuestions) * 100;
+        } else {
+          tag[CONSTANTS.PROGRESS] = tag.is_lesson_complete
+            ? 100
+            : (answeredQuestions / totalQuestions) * 100;
+        }
       } else {
-        tag[CONSTANTS.PROGRESS] =
-          (correctAnswerCount / tag?.total_no_of_questions) * 100;
+        let lesson = await RedisCache.get(
+          CONSTANTS.REVISED_QUESTIONS,
+          `${userId}:${tag.id}`,
+        );
+        let cacheObj;
+        if (lesson) cacheObj = JSON.parse(lesson);
+        let totalQuestions = tag?.total_no_of_questions;
+        let answeredQuestions = 0;
+        if (cacheObj?.questions) {
+          totalQuestions = cacheObj.questions.length;
+          answeredQuestions = cacheObj.answeredQuestions;
+        }
+        tag[CONSTANTS.PROGRESS] = (answeredQuestions / totalQuestions) * 100;
       }
       tag[CONSTANTS.STATUS] =
         tag[CONSTANTS.PROGRESS] === 100

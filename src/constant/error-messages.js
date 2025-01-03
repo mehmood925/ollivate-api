@@ -224,4 +224,15 @@ module.exports = {
   INSUFFICIENT_HEARTS: {
     message: 'Insufficient Hearts'
   },
+  ROUTE_NOT_FOUND: 'Route not found',
+
+  ROLE_NOT_FOUND: {
+    message: 'Role not found'
+  },
+  ROLE_NO_COLUMN_TOUPDATE: {
+    message: 'No valid column to update'
+  },
+  ROLE_INVALID_INPUT: {
+    message: 'Input is not valid'
+  }
 };

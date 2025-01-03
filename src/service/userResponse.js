@@ -184,6 +184,7 @@ class UserResponseService {
       streak: streak,
       xpAchieved: 0,
       isLessonCompleted: true,
+      lessonXp: 0,
     };
   };
 
@@ -291,12 +292,16 @@ class UserResponseService {
       userId,
     });
 
+    const questionIds = cacheObj.questions.map((item) => item.questionId);
+    const lessonXp = await TagDal.getLessonXp(questionIds);
+
     return {
       isCorrect,
       correctAnswers,
       streak,
       xpAchieved: xp,
       isLessonCompleted,
+      lessonXp,
     };
   };
 
@@ -382,12 +387,16 @@ class UserResponseService {
       userId,
     });
 
+    const questionIds = cacheObj.questions.map((item) => item.questionId);
+    const lessonXp = await TagDal.getLessonXp(questionIds);
+
     return {
       isCorrect,
       correctAnswers,
       streak,
       xpAchieved: xp,
       isLessonCompleted,
+      lessonXp,
     };
   };
 
@@ -610,6 +619,7 @@ class UserResponseService {
     return user.streak_days;
   };
 
+  /*  SAVE USER RESPONSE    */
   static inserRecords = async (params) => {
     const {
       question,
@@ -711,6 +721,7 @@ class UserResponseService {
     return xp;
   };
 
+  /*  SAVE USER RESPONSE    */
   static processOption = async (params) => {
     const { userId, format, optionId, question } = params;
     await UserResponseDal.create({
@@ -994,12 +1005,16 @@ class UserResponseService {
       userId,
     });
 
+    const questionIds = cacheObj.questions.map((item) => item.questionId);
+    const lessonXp = await TagDal.getLessonXp(questionIds);
+
     return {
       isCorrect,
       correctAnswers,
-      isReviewLevelComplete,
       streak,
       xpAchieved: xp,
+      isLessonCompleted: isReviewLevelComplete,
+      lessonXp,
     };
   };
 
