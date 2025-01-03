@@ -1535,10 +1535,14 @@ class TagService {
         );
         if (revisedLesson) cacheObj = JSON.parse(revisedLesson);
         let totalQuestions = 10;
-        if (cacheObj?.questions) totalQuestions = cacheObj.questions.length;
+        let answeredQuestions = tag.user_answer_count;
+        if (cacheObj?.questions) {
+          totalQuestions = cacheObj.questions.length;
+          answeredQuestions = cacheObj.answeredQuestions;
+        }
         tag[CONSTANTS.PROGRESS] = tag.is_lesson_complete
           ? 100
-          : (tag.user_answer_count / totalQuestions) * 100;
+          : (answeredQuestions / totalQuestions) * 100;
       } else {
         tag[CONSTANTS.PROGRESS] =
           (correctAnswerCount / tag?.total_no_of_questions) * 100;
