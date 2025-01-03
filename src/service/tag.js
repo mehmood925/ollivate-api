@@ -1528,9 +1528,21 @@ class TagService {
         tag_id: tag.id,
       });
       if (tag.title === 'Revised Lesson') {
+        let cacheObj;
+        let revisedLesson = await RedisCache.get(
+          CONSTANTS.REVISED_LESSONS,
+          `${userId}:${tag.id}`,
+        );
+        if (revisedLesson) cacheObj = JSON.parse(revisedLesson);
+        let totalQuestions = 10;
+        let answeredQuestions = tag.user_answer_count;
+        if (cacheObj?.questions) {
+          totalQuestions = cacheObj.questions.length;
+          answeredQuestions = cacheObj.answeredQuestions;
+        }
         tag[CONSTANTS.PROGRESS] = tag.is_lesson_complete
           ? 100
-          : (tag.user_answer_count / 10) * 100;
+          : (answeredQuestions / totalQuestions) * 100;
       } else {
         tag[CONSTANTS.PROGRESS] =
           (correctAnswerCount / tag?.total_no_of_questions) * 100;
