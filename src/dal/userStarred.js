@@ -138,7 +138,7 @@ class UserStarredDal {
             SELECT 1 FROM tag_hierarchy th 
             WHERE th.root_id = t.id 
             AND th.tag_type = '${key}' 
-            AND th.tag_title = $${qParams.length + 1}
+            AND th.tag_id = $${qParams.length + 1}
           )`;
           qParams.push(filter[key]); // Add the filter value to query parameters
         }
