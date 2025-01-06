@@ -87,7 +87,7 @@ pipelines:
                   echo "ENV=$ENV" >> /home/ubuntu/ollivate-api/.env
 
 
-                  cd /home/ubuntu && ./ollivate-dev-be.sh
+                  
                   
     main:
       - step:
