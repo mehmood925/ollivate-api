@@ -14,10 +14,12 @@ class UserSubscriptionDal {
         stripe_subscription_status,
         stripe_payment_intent_id,
         status,
-        stripe_payment_invoice
+        stripe_payment_invoice,
+        stripe_subscription_scheduled_id,
+        stripe_scheduled_start_date
       )
       VALUES (
-        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11
+        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
       )
       RETURNING *;
     `;
@@ -34,6 +36,8 @@ class UserSubscriptionDal {
       data.stripe_payment_intent_id || null,
       data.status || 'inactive',
       data.stripe_payment_invoice || '',
+      data.stripe_subscription_scheduled_id,
+      data.stripe_scheduled_start_date,
     ];
 
     try {
@@ -62,11 +66,50 @@ class UserSubscriptionDal {
     }
   }
 
-  static async getUserSubscriptionByUserId(user_id) {
+  static async getUserSubscriptionSceduleByStripeScheduleAndUserId({user_id, subscription_scheduled_id}) {
     const query = `
       SELECT *
       FROM public.user_subscription
-      WHERE user_id = $1;
+      WHERE user_id = $1 AND stripe_subscription_scheduled_id = $2;
+    `;
+
+    const values = [user_id, subscription_scheduled_id];
+
+    try {
+      const result = await pool.query(query, values);
+      return result.rows[0];
+    } catch (error) {
+      console.error("Error fetching user subscription by paymentIntent:", error);
+      throw error;
+    }
+  }
+
+  static async getUserSubscriptionSceduleBySubscriptionAndUserId({user_id, subscription_id, cancel_popup}, isSchedule) {
+    // const status = isSchedule ? 'incomplete|scheduled' : cancel_popup  ? 'inactive' : 'active';
+
+    //Here check for paid also as user can clear that also
+    const query = `
+      SELECT *
+      FROM public.user_subscription
+      WHERE user_id = $1 AND subscription_id = $2;
+    `;
+
+    const values = [user_id, subscription_id];
+
+    try {
+      const result = await pool.query(query, values);
+      return result.rows[0];
+    } catch (error) {
+      console.error("Error fetching user subscription by paymentIntent:", error);
+      throw error;
+    }
+  }
+
+  static async getUserSubscriptionByUserId(user_id, stripe_subscription_id) {
+    const query = `
+      SELECT *
+      FROM public.user_subscription
+      WHERE user_id = $1 AND status = 'active';
     `;
 
     const values = [user_id];
@@ -83,7 +126,7 @@ class UserSubscriptionDal {
   static async updateSubscriptionStatusToActive(subscription_id) {
     const query = `
       UPDATE public.user_subscription
-      SET status = 'active', stripe_subscription_status = 'active', updated_at = NOW()
+      SET status = 'active', updated_at = NOW()
       WHERE id = $1
       RETURNING *;
     `;
@@ -95,6 +138,81 @@ class UserSubscriptionDal {
       return result.rows[0];
     } catch (error) {
       console.error("Error updating subscription status:", error);
+      throw error;
+    }
+  }
+
+  static async updateSubscription(subscription_id, auto_renewal_date, days_to_expire, stripe_subscription_status, status) {
+    const query = `
+      UPDATE public.user_subscription
+      SET status = $5, stripe_subscription_status = $4, auto_renewal_date = $2, days_to_expire = $3, updated_at = NOW()
+      WHERE id = $1
+      RETURNING *;
+    `;
+
+    const values = [subscription_id, auto_renewal_date, days_to_expire, stripe_subscription_status, status];
+
+    try {
+      const result = await pool.query(query, values);
+      return result.rows[0];
+    } catch (error) {
+      console.error("Error updating subscription status:", error);
+      throw error;
+    }
+  }
+
+  static async updateScheduledSubscriptionInvoice(invoice_id, stripe_subscription_id, status, currentPeriodEndTimestamp, daysToExpire) {
+    const query = `
+      UPDATE public.user_subscription
+      SET stripe_payment_invoice = $1, stripe_subscription_status = $3,  auto_renewal_date = $4, days_to_expire = $5, updated_at = NOW()
+      WHERE stripe_subscription_id = $2
+      RETURNING *;
+    `;
+
+    const values = [invoice_id,stripe_subscription_id, status, currentPeriodEndTimestamp, daysToExpire];
+
+    try {
+      const result = await pool.query(query, values);
+      return result.rows[0];
+    } catch (error) {
+      console.error("Error updating subscription status:", error);
+      throw error;
+    }
+  }
+
+  static async updateSubscriptionStatusToCancel(subscription_id) {
+    const query = `
+      UPDATE public.user_subscription
+      SET status = 'cancelled', stripe_subscription_status = 'cancelled', updated_at = NOW()
+      WHERE id = $1
+      RETURNING *;
+    `;
+
+    const values = [subscription_id];
+
+    try {
+      const result = await pool.query(query, values);
+      return result.rows[0];
+    } catch (error) {
+      console.error("Error updating subscription status:", error);
+      throw error;
+    }
+  }
+
+  static async deleteSubscription(subscription_id, stripe_subscription_id) {
+    const query = `
+      DELETE FROM public.user_subscription
+      WHERE id = $1 AND stripe_subscription_id = $2
+      RETURNING *;
+    `;
+  
+    const values = [subscription_id, stripe_subscription_id];
+  
+    try {
+      const result = await pool.query(query, values);
+      return result.rows[0]; // Returns the deleted row if needed
+    } catch (error) {
+      console.error("Error deleting subscription:", error);
       throw error;
     }
   }
@@ -112,6 +230,254 @@ class UserSubscriptionDal {
       throw error;
     }
   }
+
+  static async setSubscriptionStripeStatus(stripe_subscription_status, stripe_subscription_id){
+    const query = `
+    UPDATE public.user_subscription
+    SET status = 'active', stripe_subscription_status = $1, updated_at = NOW()
+    WHERE stripe_subscription_id = $2
+    RETURNING *;
+  `;
+
+  const values = [stripe_subscription_status, stripe_subscription_id];
+
+  try {
+    const result = await pool.query(query, values);
+    return result.rows[0];
+  } catch (error) {
+    console.error("Error updating subscription status:", error);
+    throw error;
+  }
+  }
+
+  static async cancelUserSubscriptionSchedule({user_id, subscription_scheduled_id}) {
+    try {
+      const subscriptionScedule = await this.getUserSubscriptionSceduleByStripeScheduleAndUserId({user_id, subscription_scheduled_id});
+      if (!subscriptionScedule) {
+        throw new Error("User subscription not found");
+      }
+      const updatedSubscriptionSchedule = await this.updateSubscriptionStatusToCancel(subscriptionScedule.id);
+      return updatedSubscriptionSchedule;
+    } catch (error) {
+      console.error("Error activating user subscription:", error);
+      throw error;
+    }
+  }
+
+  static async cancelUserSubscription({user_id, subscription_id, cancel_popup}, isSchedule) {
+    try {
+      const subscription = await this.getUserSubscriptionSceduleBySubscriptionAndUserId({user_id, subscription_id, cancel_popup}, isSchedule);
+      if (!subscription) {
+        throw new Error("User subscription not found");
+      }
+      const updatedSubscriptionSchedule = await this.deleteSubscription(subscription.id, subscription.stripe_subscription_id);
+      return updatedSubscriptionSchedule;
+    } catch (error) {
+      console.error("Error activating user subscription:", error);
+      throw error;
+    }
+  }
+
+  static async listUserPaymentHistoryData({user_id}) {
+    const query = `
+      SELECT 
+        up.id AS payment_id,
+        up.subscription_id,
+        up.amount,
+        up.currency,
+        up.description,
+        up.date,
+        up.status AS payment_status,
+        up.user_payment_method_id,
+        up.stripe_payment_method_id AS payment_stripe_method_id,
+        up.stripe_payment_invoice,
+        up.stripe_payment_intent_id,
+        up.stripe_payment_customer_id,
+        up.stripe_payment_subscription_id,
+        up.created_at AS payment_created_at,
+        upm.id AS payment_method_id,
+        upm.metadata,
+        upm.type AS method_type
+      FROM 
+        public.user_payment up
+      JOIN 
+        public.user_payment_method upm
+      ON 
+        up.user_payment_method_id = upm.id
+      WHERE 
+        up.user_id = $1 AND up.status = 'active'; 
+    `;
+  
+    const values = [user_id]; // Pass user_id as a parameter
+  
+    try {
+      const result = await pool.query(query, values);
+      return result.rows; // Return all matching rows
+    } catch (error) {
+      console.error("Error fetching user payment history:", error);
+      throw error;
+    }
+  }
+
+  static async listUserPaymentMethodHistoryRecords({user_id}) {
+    const id = user_id
+    const query = `
+      SELECT * FROM public.user_payment_method 
+      WHERE user_id = $1;
+        
+      ; 
+    `;
+  
+    const values = [user_id]; // Pass user_id as a parameter
+  
+    try {
+      const result = await pool.query(query, values);
+      return result.rows; // Return all matching rows
+    } catch (error) {
+      console.error("Error fetching user payment history:", error);
+      throw error;
+    }
+  }
+
+  static async listUserPaymentHistory(user_id) {
+    try {
+      const userPaymentHistory = await this.listUserPaymentHistoryData(user_id);
+      if (!userPaymentHistory) {
+        throw new Error("User subscription not found");
+      }
+      return userPaymentHistory;
+    } catch (error) {
+      console.error("Error retrieving user payment history:", error);
+      throw error;
+    }
+  }
+
+  static async listUserPaymentMethodHistory(user_id) {
+    try {
+      const userPaymentHistory = await this.listUserPaymentMethodHistoryRecords(user_id);
+      if (!userPaymentHistory) {
+        throw new Error("User subscription not found");
+      }
+      return userPaymentHistory;
+    } catch (error) {
+      console.error("Error retrieving user payment history:", error);
+      throw error;
+    }
+  }
+
+  static async updatePaymentMethodStatus({ user_id, stripe_payment_method_id }) {
+  
+    const query = `
+    UPDATE public.user_payment_method
+    SET status = CASE 
+        WHEN stripe_payment_method_id = $1 THEN 'active'
+        ELSE 'inactive'
+    END
+    WHERE user_id = $2
+    RETURNING *;
+  `; 
+
+  const getActiveMethodQuery = `
+   SELECT *
+    FROM public.user_payment_method
+    WHERE stripe_payment_method_id = $1;
+  `
+
+    const values = [stripe_payment_method_id, user_id];
+    try {
+      await pool.query(query, values);
+      const getActiveMethodResult = await pool.query(getActiveMethodQuery, [stripe_payment_method_id] )
+      return getActiveMethodResult.rows[0]
+    } catch (error) {
+      console.error("Error updating payment method status:", error);
+      throw error;
+    }
+}
+
+static async getSubscriptionByStripeId(stripe_subscription_id) {
+  const query = `
+    SELECT *
+    FROM public.user_subscription
+    WHERE stripe_subscription_id = $1;
+  `;
+
+  try {
+    const values = [stripe_subscription_id];
+
+    const userSubscriptionResult = await pool.query(query, values);
+
+    return userSubscriptionResult.rows[0];
+  } catch (error) {
+    console.error("Error fetching subscriptions and user subscription:", error);
+    throw error;
+  }
+}
+
+static async getUserPaymentMethodByStripePaymentMethodId({ stripe_payment_method_id }) {
+  const query = `
+    SELECT *
+    FROM public.user_payment_method
+    WHERE stripe_payment_method_id = $1;
+  `;
+
+  try {
+    const values = [stripe_payment_method_id];
+
+    const paymentMethodResult = await pool.query(query, values);
+
+    return paymentMethodResult.rows[0];
+  } catch (error) {
+    console.error("Error fetching user payment method by stripe_payment_method_id:", error);
+    throw error;
+  }
+}
+
+static async getUserSubscriptionByScheduleId(stripe_customer_id, stripe_subscription_scheduled_id) {
+  const query = `
+    SELECT *
+    FROM public.user_subscription
+    WHERE stripe_customer_id = $1 AND stripe_subscription_scheduled_id = $2;
+  `;
+
+  try {
+    const values = [stripe_customer_id, stripe_subscription_scheduled_id];
+
+    const result = await pool.query(query, values);
+
+    return result.rows[0];
+  } catch (error) {
+    console.error("Error fetching user payment method by stripe_payment_method_id:", error);
+    throw error;
+  }
+}
+
+
+
+static async getUserById(user_id) {
+  const query = `
+    SELECT *
+    FROM public.user
+    WHERE id = $1;
+  `;
+
+  try {
+    const values = [user_id];
+
+    const result = await pool.query(query, values);
+
+    return result.rows[0];
+  } catch (error) {
+    console.error("Error fetching user payment method by stripe_payment_method_id:", error);
+    throw error;
+  }
+}
+
+
+
+
+  
+
+  
 }
 
 module.exports = { UserSubscriptionDal };

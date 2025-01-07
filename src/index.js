@@ -10,11 +10,14 @@ const { globalErrorHandler } = require('./utils/response');
 const { DashboardCron } = require('./crons/dashboard');
 const { InactivityNotifications } = require('./crons/inactivityNotifications');
 const { logger } = require('./utils/logger');
+const { WebhookController } = require('./controllers/webhookController')
 
 // require('../src/utils/cache');
 // EXPRESS APP
 const app = express();
 app.server = http.createServer(app);
+
+app.post('/api/v1/payment/webhook', bodyParser.raw({ type: 'application/json' }), WebhookController.handleStripeWebhook )
 
 // BODY PARSER
 app.use(bodyParser.urlencoded({ extended: false }));
@@ -25,6 +28,8 @@ app.use(
     limit: `${process.env.BODYPARSER_LIMIT}kb`,
   }),
 );
+
+
 
 // CORS
 app.use(
