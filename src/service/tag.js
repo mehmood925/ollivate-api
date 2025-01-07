@@ -249,22 +249,22 @@ class TagService {
   static async processQuestionList(questions, userId) {
     return await Promise.all(
       questions.map(async (question) => {
-        let isAttempted = false;
-        let isAttemptedCorrect = false;
+        // let isAttempted = false;
+        // let isAttemptedCorrect = false;
         let isStarred = false;
         let notes = [];
-        const userTagQuestion = await UserTagDal.getByUserIdAndTagId({
-          user_id: userId,
-          tag_id: question.question_id,
-        });
-        if (question.question_version === CONSTANTS.NEW) {
-          if (userTagQuestion) {
-            isAttempted = true;
-            if (userTagQuestion.flawless) {
-              isAttemptedCorrect = true;
-            }
-          }
-        }
+        // const userTagQuestion = await UserTagDal.getByUserIdAndTagId({
+        //   user_id: userId,
+        //   tag_id: question.question_id,
+        // });
+        // if (question.question_version === CONSTANTS.NEW) {
+        //   if (userTagQuestion) {
+        //     isAttempted = true;
+        //     if (userTagQuestion.flawless) {
+        //       isAttemptedCorrect = true;
+        //     }
+        //   }
+        // }
 
         const starredData = await UserStarredDal.getByUserIdAndTagId({
           user_id: userId,
@@ -293,8 +293,8 @@ class TagService {
           questionVersion: question.question_version,
           isStarred,
           notes,
-          isAttempted,
-          isAttemptedCorrect,
+          isAttempted: false,
+          isAttemptedCorrect: false,
           xp_achieved: 0,
         };
       }),
