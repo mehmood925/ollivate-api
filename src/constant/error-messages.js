@@ -234,5 +234,8 @@ module.exports = {
   },
   ROLE_INVALID_INPUT: {
     message: 'Input is not valid'
+  },
+  LEVEL_NOT_COMPLETED: {
+    message: 'Level is not completed yet!'
   }
 };
