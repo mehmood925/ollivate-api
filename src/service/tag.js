@@ -78,6 +78,15 @@ class TagService {
         );
       }
       questions = [...processedNewQuestions, ...processedRevisedQuestions];
+      questions = questions.filter((obj, index, self) => {
+        const duplicates = self.filter(
+          (item) => item.questionId === obj.questionId,
+        );
+        if (duplicates.length > 1) {
+          return obj.questionVersion !== 'revised';
+        }
+        return true;
+      });
       RedisCache.set(CONSTANTS.REVISED_QUESTIONS, `${userId}:${lessonId}`, {
         totalQuestions: questions.length,
         answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
@@ -107,6 +116,15 @@ class TagService {
           );
         }
         questions = [...cacheQuestions, ...processedRevisedQuestions];
+        questions = questions.filter((obj, index, self) => {
+          const duplicates = self.filter(
+            (item) => item.questionId === obj.questionId,
+          );
+          if (duplicates.length > 1) {
+            return obj.questionVersion !== 'revised';
+          }
+          return true;
+        });
         RedisCache.set(CONSTANTS.REVISED_QUESTIONS, `${userId}:${lessonId}`, {
           totalQuestions: questions.length,
           answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
@@ -247,6 +265,7 @@ class TagService {
           notes,
           isAttempted,
           isAttemptedCorrect,
+          xp_achieved: 0,
         };
       }),
     );
@@ -1658,6 +1677,17 @@ class TagService {
     const level = await TagDal.getByIndex('id', levelId);
     if (!level || level?.type !== CONSTANTS.LEVEL) {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
+    const lessons = await TagDal.getAllByIndexTTR('parent_id', levelId);
+    for (let x of lessons) {
+      let lesson = await RedisCache.get(
+        CONSTANTS.REVISED_QUESTIONS,
+        `${userId}:${x.tag_id}`,
+      );
+      if (!lesson) throw new CustomError(ERROR_CODES.LEVEL_NOT_COMPLETED);
+      lesson = JSON.parse(lesson);
+      if (lesson.progress < 100)
+        throw new CustomError(ERROR_CODES.LEVEL_NOT_COMPLETED);
     }
     // check if this level is completed by the user with all lessons as completed in user_tag
     let reviewQuestions = await RedisCache.get(

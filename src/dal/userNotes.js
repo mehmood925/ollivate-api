@@ -32,6 +32,8 @@ class UserNotesDal {
             `un.id`,
             `un.tag_id`,
             `t.title AS question_title`,
+            `t.reference`,
+            `t.rationale`,
             `JSON_AGG(
                 JSON_BUILD_OBJECT(
                     'title', th_filtered.tag_title,
@@ -63,7 +65,7 @@ class UserNotesDal {
             SELECT 1 FROM tag_hierarchy th 
             WHERE th.root_id = t.id 
             AND th.tag_type = '${key}' 
-            AND th.tag_title = $${qParams.length + 1}
+            AND th.tag_id = $${qParams.length + 1}
           )`;
           qParams.push(filter[key]); // Add the filter value to query parameters
         }
@@ -122,7 +124,7 @@ class UserNotesDal {
         WHERE 
             ${whereClause} -- Apply the filtering here
         GROUP BY 
-            un.id, t.title, un.content, un.created_at, un.updated_at, un.tag_id, us.user_id
+            un.id, t.title, un.content, un.created_at, un.updated_at, un.tag_id, us.user_id, t.reference, t.rationale
         ORDER BY 
             un.created_at DESC
     `;

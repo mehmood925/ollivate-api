@@ -97,11 +97,12 @@ class UserResponseService {
     const format = await this.validateQuestionFromTags(question.questionId);
 
     /* Revised Lesson validation */
-    const cacheObj = await this.validateRevisedLessonInCache({
-      userId,
-      lessonId,
-      questionId: question.questionId,
-    });
+    const { cacheObj, isAttemptedBefore } =
+      await this.validateRevisedLessonInCache({
+        userId,
+        lessonId,
+        questionId: question.questionId,
+      });
 
     /** Process Question based on question format */
     switch (format) {
@@ -113,6 +114,7 @@ class UserResponseService {
           lessonId,
           cacheObj,
           isPremium,
+          isAttemptedBefore,
         });
       case 'FITB':
       case 'BOOLEAN':
@@ -132,6 +134,7 @@ class UserResponseService {
     if (!revisedLesson) {
       throw new CustomError(ERROR_CODES.REVIESED_LESSON_NOT_FOUND);
     }
+    let isAttemptedBefore = false;
     const cacheObj = JSON.parse(revisedLesson);
     const [cacheQuestion] = cacheObj.questions.filter(
       (obj) => obj.questionId === questionId,
@@ -142,7 +145,10 @@ class UserResponseService {
     if (cacheQuestion?.isAttemptedCorrect) {
       throw new CustomError(ERROR_CODES.QUESTION_ALREADY_SUBMITTED);
     }
-    return cacheObj;
+    if (cacheQuestion?.isAttempted && !cacheQuestion?.isAttemptedCorrect) {
+      isAttemptedBefore = true;
+    }
+    return { cacheObj, isAttemptedBefore };
   };
 
   static validateQuestionFromTags = async (questionId) => {
@@ -198,7 +204,7 @@ class UserResponseService {
     //const isNew = await this.isQuestionNew(question);
 
     /* Fetch Revised Questions of this lesson */
-    const { cacheObj, isRevised } =
+    const { cacheObj, isRevised, isAttemptedBefore } =
       await this.checkNormalQuestionsForLessonInCache({
         userId: user.id,
         lessonId,
@@ -216,6 +222,7 @@ class UserResponseService {
           cacheObj,
           isRevised,
           isPremium,
+          isAttemptedBefore,
         });
       case 'FITB':
       case 'BOOLEAN':
@@ -227,7 +234,15 @@ class UserResponseService {
   };
 
   static processRevisedMCQ = async (params) => {
-    let { user, question, format, lessonId, cacheObj, isPremium } = params;
+    let {
+      user,
+      question,
+      format,
+      lessonId,
+      cacheObj,
+      isPremium,
+      isAttemptedBefore,
+    } = params;
     const userId = user.id;
 
     /* Answer validation */
@@ -238,7 +253,7 @@ class UserResponseService {
     );
 
     /* Question reward calculation */
-    let xp = await this.calculateXpForRevisedLesson(question, isCorrect);
+    let xp = await this.calculateXp(question, isCorrect, isAttemptedBefore, hintChecked);
     logger.info(
       `API >> Save User Response >> userId: ${userId}, xpAchieved: ${xp}`,
     );
@@ -249,6 +264,7 @@ class UserResponseService {
       lessonId,
       cacheObj,
       isCorrect,
+      xp,
     });
 
     /* User Tags records processing */
@@ -292,28 +308,28 @@ class UserResponseService {
       userId,
     });
 
-    const questionIds = cacheObj.questions.map((item) => item.questionId);
-    const lessonXp = await TagDal.getLessonXp(questionIds);
-
     return {
       isCorrect,
       correctAnswers,
       streak,
       xpAchieved: xp,
       isLessonCompleted,
-      lessonXp,
+      lessonXp: cacheObjResponse.lessonXp,
     };
   };
 
   static processNormalMCQ = async (params) => {
-    let { user, question, format, lessonId, cacheObj, isRevised, isPremium } =
-      params;
+    let {
+      user,
+      question,
+      format,
+      lessonId,
+      cacheObj,
+      isRevised,
+      isPremium,
+      isAttemptedBefore,
+    } = params;
     const userId = user.id;
-
-    const isAttemptedBefore = await UserTagDal.getByUserIdAndTagId({
-      user_id: userId,
-      tag_id: question.questionId,
-    });
 
     /* Answer validation */
     const { isCorrect, hintChecked, correctAnswers } =
@@ -324,13 +340,11 @@ class UserResponseService {
     logger.info(
       `API >> Save User Response >> userId: ${userId}, hintChecked: ${hintChecked}`,
     );
+    console.log({isCorrect})
+    console.log({isAttemptedBefore})
 
-    let xp = await this.calculateXp(
-      question,
-      isCorrect,
-      isAttemptedBefore,
-      isRevised,
-    );
+    let xp = await this.calculateXp(question, isCorrect, isAttemptedBefore, hintChecked);
+    console.log({xp})
     logger.info(
       `API >> Save User Response >> userId: ${userId}, xpAchieved: ${xp}`,
     );
@@ -342,6 +356,7 @@ class UserResponseService {
       cacheObj,
       isCorrect,
       isRevised,
+      xp,
     });
 
     /* User Tags records processing */
@@ -387,8 +402,9 @@ class UserResponseService {
       userId,
     });
 
-    const questionIds = cacheObj.questions.map((item) => item.questionId);
-    const lessonXp = await TagDal.getLessonXp(questionIds);
+    const lessonXp = cacheObj.questions
+      .filter((obj) => obj.isAttemptedCorrect)
+      .reduce((sum, obj) => sum + obj.xp_achieved, 0);
 
     return {
       isCorrect,
@@ -412,7 +428,7 @@ class UserResponseService {
       correctOptions,
       question.selectedOptions,
     );
-    if (question.hintChecked) isCorrect = false;
+    // if (question.hintChecked) isCorrect = false;
     const correctAnswers = options
       .filter((opt) => opt.option_status === 'correct')
       .map((option) => ({ id: option.id, title: option.option }));
@@ -438,30 +454,22 @@ class UserResponseService {
     );
   };
 
-  static calculateXp = async (
-    question,
-    isCorrect,
-    isAttemptedBefore,
-    isRevised,
-  ) => {
+  static calculateXp = async (question, isCorrect, isAttemptedBefore, hintChecked) => {
+    if (isAttemptedBefore || hintChecked) return 0;
     if (isCorrect) {
       const questionData = await TagDal.getByIndex('id', question.questionId);
-      if (isRevised) {
-        return questionData.linked_xp;
-      }
-      if (isAttemptedBefore) return 0;
       return questionData.linked_xp;
     }
     return 0;
   };
 
-  static calculateXpForRevisedLesson = async (question, isCorrect) => {
-    if (isCorrect) {
-      const questionData = await TagDal.getByIndex('id', question.questionId);
-      return questionData.linked_xp;
-    }
-    return 0;
-  };
+  // static calculateXpForRevisedLesson = async (question, isCorrect) => {
+  //   if (isCorrect) {
+  //     const questionData = await TagDal.getByIndex('id', question.questionId);
+  //     return questionData.linked_xp;
+  //   }
+  //   return 0;
+  // };
 
   static processRevisedLessonUserTags = async (params) => {
     const { userId, lessonId, isCorrect, cacheObjResponse } = params;
@@ -871,6 +879,7 @@ class UserResponseService {
       throw new CustomError(ERROR_CODES.REVIESED_LESSON_NOT_FOUND);
     }
     let isRevised = false;
+    let isAttemptedBefore = false;
     const cacheObj = JSON.parse(revisedQuestions);
     const [cacheQuestion] = cacheObj.questions.filter(
       (obj) => obj.questionId === questionId,
@@ -881,8 +890,11 @@ class UserResponseService {
     if (cacheQuestion?.isAttempted && cacheQuestion?.isAttemptedCorrect) {
       throw new CustomError(ERROR_CODES.QUESTION_ALREADY_SUBMITTED);
     }
+    if (cacheQuestion?.isAttempted && !cacheQuestion?.isAttemptedCorrect) {
+      isAttemptedBefore = true;
+    }
     if (cacheQuestion.questionVersion === 'new') isRevised = false;
-    return { cacheObj, isRevised };
+    return { cacheObj, isRevised, isAttemptedBefore };
   };
 
   static saveReviewQuestionResponse = async (params) => {
@@ -902,11 +914,12 @@ class UserResponseService {
 
     /* Review Question validation */
     const levelId = question.levelId;
-    const cacheObj = await this.validateReviewQuestionFromCache({
-      userId: user.id,
-      levelId,
-      questionId: question.questionId,
-    });
+    const { cacheObj, isAttemptedBefore } =
+      await this.validateReviewQuestionFromCache({
+        userId: user.id,
+        levelId,
+        questionId: question.questionId,
+      });
 
     /** Process Question based on question format */
     switch (format) {
@@ -918,6 +931,7 @@ class UserResponseService {
           cacheObj,
           levelId,
           isPremium,
+          isAttemptedBefore,
         });
       case 'FITB':
       case 'BOOLEAN':
@@ -941,14 +955,26 @@ class UserResponseService {
     const [cacheQuestion] = cacheObj.questions.filter(
       (obj) => obj.questionId === questionId,
     );
+    let isAttemptedBefore = false;
     if (cacheQuestion?.isAttempted && cacheQuestion?.isAttemptedCorrect) {
       throw new CustomError(ERROR_CODES.QUESTION_ALREADY_SUBMITTED);
     }
-    return cacheObj;
+    if (cacheQuestion?.isAttempted && !cacheQuestion?.isAttemptedCorrect) {
+      isAttemptedBefore = true;
+    }
+    return { cacheObj, isAttemptedBefore };
   };
 
   static processReviewMCQQuestion = async (params) => {
-    let { user, question, format, cacheObj, levelId, isPremium } = params;
+    let {
+      user,
+      question,
+      format,
+      cacheObj,
+      levelId,
+      isPremium,
+      isAttemptedBefore,
+    } = params;
     const userId = user.id;
 
     /* Answer validation */
@@ -959,7 +985,7 @@ class UserResponseService {
     );
 
     /* Question reward calculation */
-    let xp = await this.calculateReviewXp(question, isCorrect);
+    let xp = await this.calculateXp(question, isCorrect, isAttemptedBefore, hintChecked);
     logger.info(
       `API >> Save Review Question Response >> userId: ${userId}, xpAchieved: ${xp}`,
     );
@@ -978,6 +1004,7 @@ class UserResponseService {
       levelId,
       cacheObj,
       isCorrect,
+      xp,
     });
 
     /* Database records preparation */
@@ -1005,8 +1032,9 @@ class UserResponseService {
       userId,
     });
 
-    const questionIds = cacheObj.questions.map((item) => item.questionId);
-    const lessonXp = await TagDal.getLessonXp(questionIds);
+    const lessonXp = cacheObj.questions
+      .filter((obj) => obj.isAttemptedCorrect)
+      .reduce((sum, obj) => sum + obj.xp_achieved, 0);
 
     return {
       isCorrect,
@@ -1018,20 +1046,21 @@ class UserResponseService {
     };
   };
 
-  static calculateReviewXp = async (question, isCorrect) => {
-    if (isCorrect) {
-      const questionData = await TagDal.getByIndex('id', question.questionId);
-      return questionData.linked_xp;
-    }
-    return 0;
-  };
+  // static calculateReviewXp = async (question, isCorrect) => {
+  //   if (isCorrect) {
+  //     const questionData = await TagDal.getByIndex('id', question.questionId);
+  //     return questionData.linked_xp;
+  //   }
+  //   return 0;
+  // };
 
   static updateReviewQuestionsInCache = async (params) => {
-    let { questionId, userId, levelId, cacheObj, isCorrect } = params;
+    let { questionId, userId, levelId, cacheObj, isCorrect, xp } = params;
     const [question] = cacheObj.questions.filter(
       (obj) => obj.questionId === questionId,
     );
     question.isAttempted = true;
+    question.xp_achieved = question.xp_achieved > 0 ? question.xp_achieved : xp;
 
     if (isCorrect) question.isAttemptedCorrect = true;
 
@@ -1060,11 +1089,12 @@ class UserResponseService {
   };
 
   static updateRevisedLessonInCache = async (params) => {
-    let { questionId, userId, lessonId, cacheObj, isCorrect } = params;
+    let { questionId, userId, lessonId, cacheObj, isCorrect, xp } = params;
     const [question] = cacheObj.questions.filter(
       (obj) => obj.questionId === questionId,
     );
     question.isAttempted = true;
+    question.xp_achieved = question.xp_achieved > 0 ? question.xp_achieved : xp;
 
     if (isCorrect) question.isAttemptedCorrect = true;
 
@@ -1093,17 +1123,21 @@ class UserResponseService {
       progress: cacheObj.progress,
       totalQuestions: cacheObj.totalQuestions,
       answeredQuestions: cacheObj.answeredQuestions,
+      lessonXp: cacheObj.questions
+        .filter((obj) => obj.isAttemptedCorrect)
+        .reduce((sum, obj) => sum + obj.xp_achieved, 0),
     };
   };
 
   static updateNormalQuestionsInCache = async (params) => {
-    let { questionId, userId, lessonId, cacheObj, isCorrect, isRevised } =
+    let { questionId, userId, lessonId, cacheObj, isCorrect, isRevised, xp } =
       params;
 
     const [question] = cacheObj.questions.filter(
       (obj) => obj.questionId === questionId,
     );
     question.isAttempted = true;
+    question.xp_achieved = question.xp_achieved > 0 ? question.xp_achieved : xp;
 
     if (isCorrect) question.isAttemptedCorrect = true;
 

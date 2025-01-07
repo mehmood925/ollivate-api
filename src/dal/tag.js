@@ -1583,6 +1583,18 @@ class TagDal {
     if (result.rows.length === 0) return [];
     return result.rows[0].xp * 1;
   }
+
+  static async getAllByIndexTTR(index, value, role) {
+    let query = `SELECT * FROM "tag_tag_rel" WHERE "${index}" = $1`;
+    if (role === CONSTANTS.USER) {
+      query += `
+          AND status = 'active'
+        `;
+    }
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
 }
 
 module.exports = { TagDal };

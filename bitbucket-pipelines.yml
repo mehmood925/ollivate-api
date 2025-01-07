@@ -51,6 +51,7 @@ pipelines:
                   export STRIPE_PRODUCT_YEARLY_BASE_PLAN=$TWILIO_STRIPE_PRODUCT_YEARLY_BASE_PLANPHONE_NUMBER
                   export STRIPE_TEST_KEY=$STRIPE_TEST_KEY
                   export TEST=$TEST
+                  export ENV=$ENV
 
                   # Now create the .env file on EC2 and set the variables
                   echo "Writing environment variables to .env file..."
@@ -83,9 +84,12 @@ pipelines:
                   echo "STRIPE_PRODUCT_YEARLY_BASE_PLAN=$TWILIO_STRIPE_PRODUCT_YEARLY_BASE_PLANPHONE_NUMBER" >>  /home/ubuntu/ollivate-api/.env
                   echo "STRIPE_TEST_KEY=$STRIPE_TEST_KEY" >>  /home/ubuntu/ollivate-api/.env
                   echo "TEST=$TEST" >> /home/ubuntu/ollivate-api/.env
-
-
+                  echo "ENV=$ENV" >> /home/ubuntu/ollivate-api/.env
+                  
                   cd /home/ubuntu && ./ollivate-dev-be.sh
+
+
+                  
                   
     main:
       - step:

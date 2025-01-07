@@ -30,13 +30,13 @@ tagRouter.post(
 
 tagRouter.get(
   '/admin/listDomains',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
   TagController.listDomains,
 );
 
 tagRouter.get(
   '/admin/listDataByParentAndType',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
   TagController.listDataByParentAndType,
 );
 
