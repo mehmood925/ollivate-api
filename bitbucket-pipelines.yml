@@ -13,8 +13,6 @@ pipelines:
       - step:
           name: Deploy to DEV
           deployment: development
-          image: node:latest
-          timeout: 2
           script:
             - pipe: atlassian/ssh-run:0.2.8
               variables:
@@ -23,6 +21,7 @@ pipelines:
                 MODE: 'command'
                 SSH_KEY: $SSH_KEY
                 COMMAND: |
+                  # Export variables from Bitbucket settings (repository variables or deployment variables)
                   export DB_HOST=$DB_HOST
                   export DB_NAME=$DB_NAME
                   export DB_USER=$DB_USER
@@ -51,7 +50,46 @@ pipelines:
                   export STRIPE_PRODUCT_MONTHLY_BASE_PLAN=$STRIPE_PRODUCT_MONTHLY_BASE_PLAN
                   export STRIPE_PRODUCT_YEARLY_BASE_PLAN=$TWILIO_STRIPE_PRODUCT_YEARLY_BASE_PLANPHONE_NUMBER
                   export STRIPE_TEST_KEY=$STRIPE_TEST_KEY
+                  export TEST=$TEST
+                  export ENV=$ENV
+
+                  # Now create the .env file on EC2 and set the variables
+                  echo "Writing environment variables to .env file..."
+                  echo "DB_HOST=$DB_HOST" >  /home/ubuntu/ollivate-api/.env
+                  echo "DB_NAME=$DB_NAME" >>  /home/ubuntu/ollivate-api/.env
+                  echo "DB_USER=$DB_USER" >>  /home/ubuntu/ollivate-api/.env
+                  echo "DB_PASS=$DB_PASS" >>  /home/ubuntu/ollivate-api/.env
+                  echo "SMTP_USERNAME=$SMTP_USERNAME" >>  /home/ubuntu/ollivate-api/.env
+                  echo "SMTP_PASSWORD=$SMTP_PASSWORD" >>  /home/ubuntu/ollivate-api/.env
+                  echo "SMTP_HOST=$SMTP_HOST" >>  /home/ubuntu/ollivate-api/.env
+                  echo "SENDER_EMAIL=$SENDER_EMAIL" >>  /home/ubuntu/ollivate-api/.env
+                  echo "SMTP_PORT=$SMTP_PORT" >>  /home/ubuntu/ollivate-api/.env
+                  echo "JWT_SECRET=$JWT_SECRET" >>  /home/ubuntu/ollivate-api/.env
+                  echo "JWT_EXPIRATION=$JWT_EXPIRATION" >>  /home/ubuntu/ollivate-api/.env
+                  echo "RESET_PASSWORD_TOKEN_SECRET_KEY=$RESET_PASSWORD_TOKEN_SECRET_KEY" >>  /home/ubuntu/ollivate-api/.env
+                  echo "RESET_PASSWORD_TOKEN_EXPIRY_MIN=$RESET_PASSWORD_TOKEN_EXPIRY_MIN" >>  /home/ubuntu/ollivate-api/.env
+                  echo "JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET" >> /home/ubuntu/ollivate-api/.env
+                  echo "JWT_REFRESH_EXPIRATION=$JWT_REFRESH_EXPIRATION" >>  /home/ubuntu/ollivate-api/.env
+                  echo "AWS_ACCESS_KEY_ID=$AWS_ACCESS_KEY_ID" >>  /home/ubuntu/ollivate-api/.env
+                  echo "AWS_SECRET_ACCESS_KEY=$AWS_SECRET_ACCESS_KEY" >>  /home/ubuntu/ollivate-api/.env
+                  echo "AWS_REGION=$AWS_REGION" >>  /home/ubuntu/ollivate-api/.env
+                  echo "AWS_S3_BUCKET_NAME=$AWS_S3_BUCKET_NAME" >>  /home/ubuntu/ollivate-api/.env
+                  echo "REGISTRATION_CODE=$REGISTRATION_CODE" >>  /home/ubuntu/ollivate-api/.env
+                  echo "ADMIN_NAME=$ADMIN_NAME" >>  /home/ubuntu/ollivate-api/.env
+                  echo "ADMIN_PASSWORD=$ADMIN_PASSWORD" >>  /home/ubuntu/ollivate-api/.env
+                  echo "ADMIN_EMAIL=$ADMIN_EMAIL" >>  /home/ubuntu/ollivate-api/.env
+                  echo "TWILIO_PHONE_NUMBER=$TWILIO_PHONE_NUMBER" >>  /home/ubuntu/ollivate-api/.env
+                  echo "STRIPE_PRODUCT_FREE_PLAN=$STRIPE_PRODUCT_FREE_PLAN" >>  /home/ubuntu/ollivate-api/.env
+                  echo "STRIPE_PRODUCT_MONTHLY_BASE_PLAN=$STRIPE_PRODUCT_MONTHLY_BASE_PLAN" >>  /home/ubuntu/ollivate-api/.env
+                  echo "STRIPE_PRODUCT_YEARLY_BASE_PLAN=$TWILIO_STRIPE_PRODUCT_YEARLY_BASE_PLANPHONE_NUMBER" >>  /home/ubuntu/ollivate-api/.env
+                  echo "STRIPE_TEST_KEY=$STRIPE_TEST_KEY" >>  /home/ubuntu/ollivate-api/.env
+                  echo "TEST=$TEST" >> /home/ubuntu/ollivate-api/.env
+                  echo "ENV=$ENV" >> /home/ubuntu/ollivate-api/.env
+                  
                   cd /home/ubuntu && ./ollivate-dev-be.sh
+
+
+                  
                   
     main:
       - step:
