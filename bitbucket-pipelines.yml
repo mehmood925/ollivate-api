@@ -180,4 +180,3 @@ pipelines:
                   echo "ENV=$ENV" >> /home/ubuntu/ollivate-api/.env
                   
                   cd /home/ubuntu && ./ollivate-qa-be.sh
-
