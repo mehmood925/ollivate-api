@@ -615,10 +615,6 @@ class StripeService {
     try {
       const canceledSchedule =
         await stripe.subscriptionSchedules.cancel(scheduleId);
-      console.log(
-        'Subscription schedule canceled successfully:',
-        canceledSchedule,
-      );
       return canceledSchedule;
     } catch (error) {
       console.error('Error canceling subscription schedule:', error);
@@ -672,8 +668,6 @@ class StripeService {
     try {
       const canceledSubscription =
         await stripe.subscriptions.cancel(subscription_id);
-
-      console.log('Subscription  canceled successfully:', canceledSubscription);
       return canceledSubscription;
     } catch (error) {
       console.error('Error canceling subscription:', error);
@@ -740,7 +734,7 @@ class StripeService {
       if (!invoiceCreated?.subscription) return;
       const stripeSubscription = await stripe.subscriptions.retrieve(invoiceCreated.subscription);
       if (stripeSubscription) {
-        console.log("STRIPE SUBSCRIPTION:::", stripeSubscription)
+
         let schedule;
         let currentPeriodEndTimestamp;
         if(stripeSubscription.schedule){
@@ -826,9 +820,7 @@ class StripeService {
 
           await UserSubscriptionHistoryDal.createUserSubscriptionHistory(subscriptionHistoryData);
           await PaymentDal.createUserPayment(userPaymentData);
-          await PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id)
-
-          console.log('Payment successfully processed for Payment Method:', paymentIntent.payment_method);
+          await PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id);
         }
       }
     } catch (err) {
@@ -929,7 +921,6 @@ class StripeService {
       const userSubscription = await UserSubscriptionDal.getUserSubscriptionByScheduleId(userId, schedule.id);
 
       if (userSubscription) {
-        console.log('Found User Subscription with Schedule ID:', userSubscription);
 
         if (schedule.id === userSubscription.stripe_subscription_scheduled_id) {
 
@@ -1116,8 +1107,6 @@ class StripeService {
         stripe_payment_method_id: paymentMethodId,
       });
     }
-    console.log("getActiveCardPayment:::", getActiveCardPayment);
-    console.log("getStripeCustomer:::", getStripeCustomer);
   }
 
   static async addUserPaymentMethodD(userPaymentMethodData) {
