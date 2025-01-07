@@ -32,6 +32,8 @@ class UserNotesDal {
             `un.id`,
             `un.tag_id`,
             `t.title AS question_title`,
+            `t.reference`,
+            `t.rationale`,
             `JSON_AGG(
                 JSON_BUILD_OBJECT(
                     'title', th_filtered.tag_title,
@@ -122,7 +124,7 @@ class UserNotesDal {
         WHERE 
             ${whereClause} -- Apply the filtering here
         GROUP BY 
-            un.id, t.title, un.content, un.created_at, un.updated_at, un.tag_id, us.user_id
+            un.id, t.title, un.content, un.created_at, un.updated_at, un.tag_id, us.user_id, t.reference, t.rationale
         ORDER BY 
             un.created_at DESC
     `;
