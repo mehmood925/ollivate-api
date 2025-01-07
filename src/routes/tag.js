@@ -30,16 +30,15 @@ tagRouter.post(
 
 tagRouter.get(
   '/admin/listDomains',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
   TagController.listDomains,
 );
 
 tagRouter.get(
   '/admin/listDataByParentAndType',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
   TagController.listDataByParentAndType,
 );
-
 
 tagRouter.post(
   '/admin/listConsoleDomains',
@@ -174,4 +173,25 @@ tagRouter.get(
   authMiddleware([CONSTANTS.USER]),
   TagController.listMapscreenHierarchy,
 );
+
+tagRouter.patch(
+  '/:id/report',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(tagValidations.reportQuestion),
+  TagController.reportQuestion,
+);
+
+tagRouter.get(
+  '/listReviewQuestionsByLevel',
+  authMiddleware([CONSTANTS.USER]),
+  TagController.listReviewQuestionsByLevel,
+);
+
+tagRouter.get(
+  '/tutorial',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(tagValidations.tutorial, true),
+  TagController.tutorial,
+);
+
 module.exports = tagRouter;

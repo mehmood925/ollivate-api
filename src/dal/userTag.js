@@ -309,7 +309,7 @@ class UserTagDal {
         t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions,
         t.abbreviation, t.icon, 
         COALESCE(ut.user_answer_count, 0) as user_answer_count, 
-        t.direct_children, t.status, 0 as progress 
+        t.status, 0 as progress 
         from tag t inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
         left join user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
         where t.id = $1 
@@ -362,31 +362,34 @@ class UserTagDal {
     }
   }
 
-  static async allQuestionsAnswered(id, userId) {
-    const query = `
-    SELECT 
-          BOOL_OR(ut.total_questions = ut.user_answer_count) AS all_questions_answered
-      FROM 
-          user_tag ut
-      INNER JOIN 
-          tag_tag_rel ttr ON ut.tag_id = ttr.tag_id
-      WHERE 
-          ut.tag_id = $1 AND ut.user_id = $2
-    `;
-    const result = await pool.query(query, [id, userId]);
-    if (result.rows.length === 0) return null;
-    return result.rows[0];
-  }
-  static async getCompletedUserTags(tagId, userId) {
+  // static async allQuestionsAnswered(id, userId) {
+  //   const query = `
+  //   SELECT
+  //         BOOL_OR(t.total_no_of_questions = ut.user_answer_count) AS all_questions_answered
+  //     FROM
+  //         user_tag ut
+  //     INNER JOIN
+  //         tag_tag_rel ttr ON ut.tag_id = ttr.tag_id
+  //     INNER JOIN
+  //         tag t ON ut.tag_id = t.id
+  //     WHERE
+  //         ut.tag_id = $1 AND ut.user_id = $2
+  //   `;
+  //   const result = await pool.query(query, [id, userId]);
+  //   if (result.rows.length === 0) return null;
+  //   return result.rows[0];
+  // }
+
+  static async getFlawlessQuestionsForLesson(lessonId, userId) {
     const query = ` 
       select 
       CAST(COUNT(*) AS INTEGER) AS user_tag_count 
       from user_tag ut 
       inner join tag_tag_rel ttr on (ut.tag_id = ttr.tag_id) 
-      where ut.status = '${CONSTANTS.COMPLETED}' AND ut.user_id = $2 
+      where ut.flawless = false AND ut.user_id = $2 
       and ttr.parent_id = $1
     `;
-    const result = await pool.query(query, [tagId, userId]);
+    const result = await pool.query(query, [lessonId, userId]);
     if (result.rows.length === 0) return null;
     return result.rows[0].user_tag_count;
   }
@@ -398,7 +401,7 @@ class UserTagDal {
       .toISOString()
       .slice(0, 19)
       .replace('T', ' ');
-      
+
     const query = `SELECT SUM(user_answer_count) AS count FROM user_tag WHERE user_id = ${userId} AND tag_type = 'lesson' AND created_at >= '${formattedDate}';`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
@@ -426,7 +429,7 @@ class UserTagDal {
       .toISOString()
       .slice(0, 19)
       .replace('T', ' ');
-      
+
     const query = `SELECT tag_id FROM user_tag WHERE user_id = ${userId} AND tag_type = 'lesson' AND created_at >= '${formattedDate}';`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
@@ -438,6 +441,51 @@ class UserTagDal {
     const result = await pool.query(query, [params.user_id, params.tag_id]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+  }
+
+  static async getUserAnswerByLessonId(params) {
+    const query = `
+    WITH RECURSIVE hierarchy AS (
+      SELECT 
+        t.id AS tag_id,
+        t.type AS tag_type,
+        t.title,
+        ttr.parent_id
+      FROM 
+        tag t
+      LEFT JOIN 
+        tag_tag_rel ttr ON t.id = ttr.tag_id
+      WHERE 
+        t.id = $2 -- Starting point: the lesson ID
+    
+    UNION ALL
+
+      SELECT 
+        t.id AS tag_id,
+        t.type AS tag_type,
+        t.title,
+        ttr.parent_id
+      FROM 
+        tag t
+      INNER JOIN 
+        tag_tag_rel ttr ON t.id = ttr.tag_id
+      INNER JOIN 
+        hierarchy h ON ttr.parent_id = h.tag_id
+    )
+    SELECT 
+      count(ut.*)  AS correct_answer_count
+    FROM 
+      user_tag ut
+    INNER JOIN 
+      hierarchy h ON ut.tag_id = h.tag_id
+    WHERE 
+      ut.user_id = $1 --AND ut.flawless = true
+    AND 
+      ut.tag_type = 'question';
+    `;
+    const result = await pool.query(query, [params.user_id, params.tag_id]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].correct_answer_count * 1;
   }
 }
 

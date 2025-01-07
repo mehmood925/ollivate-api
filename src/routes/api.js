@@ -7,6 +7,12 @@ const userResponseRouter = require('./userResponse');
 const leaderboardRouter = require('./leaderboard');
 const uploadHistoryRouter = require('./uploadHistory');
 const dashboardRouter = require('./dashboard');
+const userNotesRouter = require('./userNotes');
+const userStarredRouter = require('./userStarred');
+const subscriptionRouter = require('./subscriptions');
+const paymentsRouter = require('./paymentCreation');
+const permissionRouter = require('./permission');
+const roleRouter = require('./role');
 
 const router = express.Router();
 const setRouter = (app) => {
@@ -19,7 +25,13 @@ const setRouter = (app) => {
   router.use('/leaderboard', leaderboardRouter);
   router.use('/uploadHistory', uploadHistoryRouter);
   router.use('/dashboard', dashboardRouter);
-  app.use('/', (req, res) => res.send('OK'));
+  router.use('/userNote', userNotesRouter);
+  router.use('/userStarred', userStarredRouter);
+  router.use('/subscrtiptions', subscriptionRouter);
+  router.use('/payment', paymentsRouter);
+  router.use('/permission', permissionRouter)
+  router.use('/role', roleRouter)
+  app.use('/', (req, res) => res.send('ok'));
 };
 
 module.exports = { setRouter };

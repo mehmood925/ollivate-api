@@ -1,5 +1,7 @@
 const { CONSTANTS } = require('../constant/constant');
+const errorMessages = require('../constant/error-messages');
 const { TagService } = require('../service/tag');
+const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 
 class TagController {
@@ -266,7 +268,7 @@ class TagController {
         result,
       });
     } catch (error) {
-      console.log(error)
+      console.log(error);
       return next(error);
     }
   }
@@ -317,9 +319,58 @@ class TagController {
     try {
       let result = await TagService.listMapscreenHierarchy({
         userId: req.headers.loggedUser.id,
-        domainId: req.query.domainId
+        domainId: req.query.domainId,
       });
       result = result.sort((a, b) => a.sort_order - b.sort_order);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async reportQuestion(req, res, next) {
+    try {
+      const { body, headers, params } = req;
+      body.user = headers.loggedUser;
+      body.id = params.id;
+
+      const isTagQuestion = await TagService.isTagQuestion(body);
+      if (!isTagQuestion)
+        throw new CustomError(errorMessages.WRONG_QUESTION_ID);
+      let result = await TagService.reportQuestion(body);
+
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async listReviewQuestionsByLevel(req, res, next) {
+    try {
+      const result = await TagService.listReviewQuestionsByLevel({
+        levelId: req.query.levelId,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async tutorial(req, res, next) {
+    try {
+      const result = await TagService.tutorial({
+        platform: req.query.platform,
+      });
       return responseHandler({
         response: res,
         result,

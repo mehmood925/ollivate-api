@@ -129,6 +129,27 @@ const uploadToS3 = async (filePath, fileName) => {
   }
 };
 
+const uploadJpgToS3 = async (filePath, fileName) => {
+  try {
+    const fileContent = fs.readFileSync(filePath);
+
+    const params = {
+      Bucket: process.env.AWS_S3_BUCKET_NAME,
+      Key: `images/${fileName}`,
+      Body: fileContent,
+      ContentType: 'image/jpeg',
+    };
+
+    const command = new PutObjectCommand(params);
+    await s3Client.send(command);
+    const location = `https://${params.Bucket}.s3.${process.env.AWS_REGION}.amazonaws.com/${params.Key}`;
+    return location;
+  } catch (err) {
+    console.error('Error uploading JPG file:', err);
+    throw new Error('JPG file upload failed');
+  }
+};
+
 module.exports = {
   uploads,
   uploadFileToS3,
@@ -136,4 +157,5 @@ module.exports = {
   uploadSvgToS3,
   uploadToS3,
   validateFile,
+  uploadJpgToS3,
 };

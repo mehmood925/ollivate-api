@@ -16,7 +16,8 @@
     "dev": "nodemon --trace-warnings --exec 'env DEBUG=provider:* node' ./src/index.js",
     "lint": "eslint .",
     "format": "prettier --write 'src/**/*.{js,ts}' './seeders/**/*.{js,ts}'",
-    "build": "webpack --config webpack.config.js"
+    "build": "webpack --config webpack.config.js",
+    "execute-script": "node ./src/utils/script"
   },
   "author": "Tkxel",
   "license": "MIT",
@@ -42,6 +43,7 @@
     "nodemailer": "^6.9.8",
     "path": "^0.12.7",
     "pg": "^8.12.0",
+    "stripe": "^17.4.0",
     "swagger-ui-express": "^5.0.0",
     "twilio": "^5.3.3",
     "winston": "^3.16.0",

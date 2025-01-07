@@ -1,0 +1,83 @@
+
+const errorMessages = require('../constant/error-messages');
+const { UserNotesService } = require('../service/userNotes');
+const { createPagination } = require('../utils/common');
+const CustomError = require('../utils/error');
+const { responseHandler } = require('../utils/response');
+
+class UserNotesController {
+  static async saveUserNotes(req, res, next) {
+    try {
+      const { headers, body } = req;
+      const loggedUser = headers.loggedUser;
+
+      const isTagQuestion = await UserNotesService.isTagQuestion(body)
+      if(!isTagQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
+      const noteAlreadyExists = await UserNotesService.noteAlreadyExist({ tag_id: body.tag_id, user_id: loggedUser.id });
+      if(noteAlreadyExists) throw new CustomError(errorMessages.NOTE_ALREADY_EXISTS)
+
+      const result = await UserNotesService.saveUserNotes({ ...body, user_id: loggedUser.id });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async updateUserNotes(req, res, next) {
+    try {
+      const { params, body }  = req;
+      body.id = params.id;
+
+      const userNote = await UserNotesService.getNotesByIndex({ index: 'id', value: params.id });
+      if(!userNote) throw new CustomError(errorMessages.NOTES_NOT_FOUND)
+    
+      await UserNotesService.updateUserNotes(body);
+      return responseHandler({
+        response: res,
+        result: { ...userNote, ...body }
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async getAllUserNotes(req, res, next) {
+    try {
+      const { headers, query }  = req;
+      const { page, limit, filter, search } = query;
+      const skip = (page -1) * limit;
+      const loggedUser = headers.loggedUser;
+      const notesQuestions = await UserNotesService.getAllUserNotes({ index: 'un.user_id', value: loggedUser.id, skip, limit, filter, search });
+      const totalRecords = await UserNotesService.getAllUserNotesCount({ index: 'un.user_id', value: loggedUser.id, skip: 0, limit: 0, filter, search });
+      const pagination = createPagination(page, totalRecords, limit);
+      return responseHandler({
+        response: res,
+        result:{
+          notesQuestions,
+          pagination
+        }
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async deleteUserNotes(req, res, next) {
+    try {
+      const { params }  = req;
+
+      await UserNotesService.deleteUserNotes(params);
+      return responseHandler({
+        response: res,
+        result: null
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+}
+
+module.exports = { UserNotesController };

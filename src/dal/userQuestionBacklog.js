@@ -82,6 +82,29 @@ class UserQuestionBacklogDal {
     }
     return result.rows[0];
   }
+
+  static async fetchUserQuestions(params) {
+    const { userId, currentTime, limit } = params;
+    const query = `SELECT 
+        uqb.* , 
+        (
+            (3 * uqb."wrong_count") + 
+            (2 * FLOOR(($2 - uqb."next_schedule_time_epoc") / 86400000)) + 
+            (1 * FLOOR(($2 - uqb."last_time_asked_epoc") / 86400000)) - 
+            (0.5 * uqb."view_count")
+        ) AS score
+      FROM 
+        "user_questions_backlog" uqb
+      WHERE 
+        uqb."user_id" = $1 
+        AND uqb."next_schedule_time_epoc" < $2
+      ORDER BY 
+        score DESC
+      LIMIT $3;`;
+    const result = await pool.query(query, [userId, currentTime, limit]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
 }
 
 module.exports = { UserQuestionBacklogDal };

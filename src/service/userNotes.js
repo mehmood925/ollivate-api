@@ -1,0 +1,51 @@
+const { TagDal } = require('../dal');
+const { UserNotesDal } = require('../dal/userNotes');
+
+class UserNotesService {
+
+  static async saveUserNotes(params) {
+    const userNote = await UserNotesDal.create(params);
+    TagDal.incrementNotesCountById(params.tag_id);
+    return userNote;
+  }
+
+  static async updateUserNotes(params) {
+    const { id, ...data } = params;
+ 
+    return UserNotesDal.updateById(id,
+      Object.entries(data).map(([key, value]) => ({
+        column: key,
+        value: value,
+      }))
+    );
+  }
+
+  static getNotesByIndex(params){
+    const { index, value } = params;
+    return UserNotesDal.getByIndex(index, value);
+  }
+
+  static getAllUserNotes(params){
+    const { index, value, skip, limit, filter, search } = params;
+    return UserNotesDal.getAllUserNotes(index, value, { skip, limit }, filter, search);
+  }
+
+  static getAllUserNotesCount(params){
+    const { index, value, filter, search } = params;
+    return UserNotesDal.getAllUserNotes(index, value, null, filter, search, true);
+  }
+
+  static deleteUserNotes(params){
+    return UserNotesDal.deleteById(params.id);
+  }
+
+  static isTagQuestion(params){
+    return TagDal.isTagQuestion(params.tag_id);
+  }
+
+  static noteAlreadyExist(params){
+    return UserNotesDal.getAllByFilter(params)
+  }
+}
+
+module.exports = { UserNotesService };

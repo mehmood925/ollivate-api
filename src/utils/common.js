@@ -8,6 +8,16 @@ const readJSONFile = (filePath) => {
     }
 };
 
+const createPagination = (currentPage, totalRecords, recordsPerPage) => {
+  return {
+    currentPage: Number(currentPage),
+    totalRecords: Number(totalRecords),
+    totalPages: Math.ceil(totalRecords/recordsPerPage),
+    recordsPerPage: Number(recordsPerPage)
+  }
+}
+
 module.exports = {
-  readJSONFile
+  readJSONFile,
+  createPagination
 }
