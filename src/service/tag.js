@@ -153,6 +153,9 @@ class TagService {
         (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
       ),
       notAnsweredQuestions: shuffledQuestions.filter((obj) => !obj.isAttempted),
+      lessonXp: shuffledQuestions
+        .filter((obj) => obj.isAttemptedCorrect)
+        .reduce((sum, obj) => sum + obj.xp_achieved, 0),
     };
   }
 
@@ -213,6 +216,9 @@ class TagService {
       notAnsweredQuestions: revisedLesson.questions.filter(
         (obj) => !obj.isAttempted,
       ),
+      lessonXp: revisedLesson.questions
+        .filter((obj) => obj.isAttemptedCorrect)
+        .reduce((sum, obj) => sum + obj.xp_achieved, 0),
     };
   }
 
@@ -1678,7 +1684,7 @@ class TagService {
     if (!level || level?.type !== CONSTANTS.LEVEL) {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
-    const lessons = await TagDal.getAllByIndexTTR('parent_id', levelId);
+    const lessons = await TagDal.getAllLessonsByLevelId(levelId);
     for (let x of lessons) {
       let lesson = await RedisCache.get(
         CONSTANTS.REVISED_QUESTIONS,
@@ -1689,6 +1695,15 @@ class TagService {
       if (lesson.progress < 100)
         throw new CustomError(ERROR_CODES.LEVEL_NOT_COMPLETED);
     }
+    const [revisedLesson] = await TagDal.getRevisedLessonByLevelId(levelId);
+    let lesson = await RedisCache.get(
+      CONSTANTS.REVISED_LESSONS,
+      `${userId}:${revisedLesson.tag_id}`,
+    );
+    if (!lesson) throw new CustomError(ERROR_CODES.LEVEL_NOT_COMPLETED);
+    lesson = JSON.parse(lesson);
+    if (lesson.progress < 100)
+      throw new CustomError(ERROR_CODES.LEVEL_NOT_COMPLETED);
     // check if this level is completed by the user with all lessons as completed in user_tag
     let reviewQuestions = await RedisCache.get(
       CONSTANTS.REVIEW_QUESTIONS,
@@ -1783,6 +1798,9 @@ class TagService {
       notAnsweredQuestions: questions.questions.filter(
         (obj) => !obj.isAttempted,
       ),
+      lessonXp: questions.questions
+        .filter((obj) => obj.isAttemptedCorrect)
+        .reduce((sum, obj) => sum + obj.xp_achieved, 0),
     };
   }
 
