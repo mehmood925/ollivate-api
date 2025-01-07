@@ -11,9 +11,9 @@ const shuffleList = (data) => {
 };
 
 const shuffleAndReturnList = (list) => list
-  // .map((value) => ({ value, sort: crypto.randomInt(0, list.length) }))
-  // .sort((a, b) => a.sort - b.sort)
-  // .map(({ value }) => value);
+  .map((value) => ({ value, sort: crypto.randomInt(0, list.length) }))
+  .sort((a, b) => a.sort - b.sort)
+  .map(({ value }) => value);
 
 const shuffleLevel = (level) => [
   ...level
