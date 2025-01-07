@@ -1584,13 +1584,15 @@ class TagDal {
     return result.rows[0].xp * 1;
   }
 
-  static async getAllByIndexTTR(index, value, role) {
-    let query = `SELECT * FROM "tag_tag_rel" WHERE "${index}" = $1`;
-    if (role === CONSTANTS.USER) {
-      query += `
-          AND status = 'active'
-        `;
-    }
+  static async getAllLessonsByLevelId(value) {
+    let query = `SELECT ttr.* FROM tag_tag_rel ttr INNER JOIN tag t on ttr.tag_id = t.id WHERE "parent_id" = $1 AND t.title <> 'Revised Lesson'`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getRevisedLessonByLevelId(value) {
+    let query = `SELECT ttr.* FROM tag_tag_rel ttr INNER JOIN tag t on ttr.tag_id = t.id WHERE "parent_id" = $1 AND t.title = 'Revised Lesson'`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return [];
     return result.rows;
