@@ -253,7 +253,7 @@ class UserResponseService {
     );
 
     /* Question reward calculation */
-    let xp = await this.calculateXp(question, isCorrect, isAttemptedBefore);
+    let xp = await this.calculateXp(question, isCorrect, isAttemptedBefore, hintChecked);
     logger.info(
       `API >> Save User Response >> userId: ${userId}, xpAchieved: ${xp}`,
     );
@@ -343,7 +343,7 @@ class UserResponseService {
     console.log({isCorrect})
     console.log({isAttemptedBefore})
 
-    let xp = await this.calculateXp(question, isCorrect, isAttemptedBefore);
+    let xp = await this.calculateXp(question, isCorrect, isAttemptedBefore, hintChecked);
     console.log({xp})
     logger.info(
       `API >> Save User Response >> userId: ${userId}, xpAchieved: ${xp}`,
@@ -428,7 +428,7 @@ class UserResponseService {
       correctOptions,
       question.selectedOptions,
     );
-    if (question.hintChecked) isCorrect = false;
+    // if (question.hintChecked) isCorrect = false;
     const correctAnswers = options
       .filter((opt) => opt.option_status === 'correct')
       .map((option) => ({ id: option.id, title: option.option }));
@@ -454,10 +454,10 @@ class UserResponseService {
     );
   };
 
-  static calculateXp = async (question, isCorrect, isAttemptedBefore) => {
+  static calculateXp = async (question, isCorrect, isAttemptedBefore, hintChecked) => {
+    if (isAttemptedBefore || hintChecked) return 0;
     if (isCorrect) {
       const questionData = await TagDal.getByIndex('id', question.questionId);
-      if (isAttemptedBefore) return 0;
       return questionData.linked_xp;
     }
     return 0;
@@ -985,7 +985,7 @@ class UserResponseService {
     );
 
     /* Question reward calculation */
-    let xp = await this.calculateXp(question, isCorrect, isAttemptedBefore);
+    let xp = await this.calculateXp(question, isCorrect, isAttemptedBefore, hintChecked);
     logger.info(
       `API >> Save Review Question Response >> userId: ${userId}, xpAchieved: ${xp}`,
     );
