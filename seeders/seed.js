@@ -16,6 +16,11 @@ const { seedNotificationsData } = require('./notificationsData');
 const { seedDomainOrder } = require('./domainOrder');
 const { seedGateways } = require("./gateways");
 const { seedSubscriptionsFromGateways } = require("./subscriptions");
+const { seedTutorialImages } = require("./tutorialImages");
+const { seedPermission } = require("./permission")
+const { seedRole } = require("./role")
+const { seedRolePermission } = require('./rolePermission')
+const { seedSubsPermission } = require('./subscriptionPermission')
 
 const { logger } = require('../src/utils/logger');
 
@@ -30,6 +35,8 @@ const seedQuestions = async () => {
       port: 5432,
     });
     const createdAt = new Date();
+    await seedPermission({client})
+    await seedRole({client})
     await seedAdmin({ client });
     await seedIcons({ client, createdAt });
     await seedTag({ client, createdAt });
@@ -44,6 +51,9 @@ const seedQuestions = async () => {
     await seedDomainOrder({ client });
     await seedGateways({client});
     await seedSubscriptionsFromGateways({client});
+    await seedTutorialImages({client});
+    await seedSubsPermission({client})
+    await seedRolePermission({client})
     client.end();
   } catch (e) {
     logger.error(e);

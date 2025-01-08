@@ -83,6 +83,9 @@ class UserService {
       last_lesson_completed_at: null,
       is_streak_notification_sent: false,
       timezone: params.timezone,
+      role_id: 2,
+      subscription_id: 1
+
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
@@ -149,6 +152,7 @@ class UserService {
       domainId,
       categoryId,
       topicId,
+      userId: profile.id
     };
   }
 
@@ -180,6 +184,7 @@ class UserService {
       name: profile.display_name,
       accessToken,
       refreshToken,
+      userId: profile.id
     };
   }
 

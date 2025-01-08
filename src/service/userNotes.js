@@ -26,8 +26,13 @@ class UserNotesService {
   }
 
   static getAllUserNotes(params){
-    const { index, value, skip, limit, search } = params;
-    return UserNotesDal.getAllByIndex(index, value, { skip, limit }, search);
+    const { index, value, skip, limit, filter, search } = params;
+    return UserNotesDal.getAllUserNotes(index, value, { skip, limit }, filter, search);
+  }
+
+  static getAllUserNotesCount(params){
+    const { index, value, filter, search } = params;
+    return UserNotesDal.getAllUserNotes(index, value, null, filter, search, true);
   }
 
   static deleteUserNotes(params){

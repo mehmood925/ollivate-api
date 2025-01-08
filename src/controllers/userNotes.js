@@ -1,6 +1,7 @@
 
 const errorMessages = require('../constant/error-messages');
 const { UserNotesService } = require('../service/userNotes');
+const { createPagination } = require('../utils/common');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 
@@ -36,7 +37,7 @@ class UserNotesController {
       await UserNotesService.updateUserNotes(body);
       return responseHandler({
         response: res,
-        result: null
+        result: { ...userNote, ...body }
       });
     } catch (error) {
       return next(error);
@@ -46,13 +47,18 @@ class UserNotesController {
   static async getAllUserNotes(req, res, next) {
     try {
       const { headers, query }  = req;
-      const { page, limit, search } = query;
+      const { page, limit, filter, search } = query;
       const skip = (page -1) * limit;
       const loggedUser = headers.loggedUser;
-      const result = await UserNotesService.getAllUserNotes({ index: 'user_id', value: loggedUser.id, skip, limit, search });
+      const notesQuestions = await UserNotesService.getAllUserNotes({ index: 'un.user_id', value: loggedUser.id, skip, limit, filter, search });
+      const totalRecords = await UserNotesService.getAllUserNotesCount({ index: 'un.user_id', value: loggedUser.id, skip: 0, limit: 0, filter, search });
+      const pagination = createPagination(page, totalRecords, limit);
       return responseHandler({
         response: res,
-        result
+        result:{
+          notesQuestions,
+          pagination
+        }
       });
     } catch (error) {
       return next(error);

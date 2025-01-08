@@ -203,5 +203,39 @@ module.exports = {
   PERMISSION_INVALID_INPUT: {
     message: 'Input is not valid'
   },
-  ROUTE_NOT_FOUND: 'Route not found'
+  ROUTE_NOT_FOUND: {
+    message: 'Route not found'
+  },
+  REVIEW_QUESTION_NOT_FOUND: {
+    message: 'Review question not found'
+  },
+  NO_REVIEW_QUESTION: {
+    message: 'There are no review questions in the system for you at the moment. Please try some other day'
+  },
+  LESSON_ALREADY_COMPLETED: {
+    message: 'You already have completed this lesson.',
+  },
+  REVIESED_LESSON_NOT_FOUND: {
+    message: 'Revised lesson not found'
+  },
+  REVIESED_QUESTION_NOT_FOUND: {
+    message: 'Revised question not found'
+  },
+  INSUFFICIENT_HEARTS: {
+    message: 'Insufficient Hearts'
+  },
+  ROUTE_NOT_FOUND: 'Route not found',
+
+  ROLE_NOT_FOUND: {
+    message: 'Role not found'
+  },
+  ROLE_NO_COLUMN_TOUPDATE: {
+    message: 'No valid column to update'
+  },
+  ROLE_INVALID_INPUT: {
+    message: 'Input is not valid'
+  },
+  LEVEL_NOT_COMPLETED: {
+    message: 'Level is not completed yet!'
+  }
 };

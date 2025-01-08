@@ -73,7 +73,11 @@ class PermissionDal {
         }
     }
 
-
+    static async deletePermission(id) {
+        const query = `DELETE FROM "permission" where id = $1`
+        await pool.query(query, [id])
+        return true
+    }
 }
 
 module.exports = { PermissionDal }

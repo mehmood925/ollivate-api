@@ -10,9 +10,9 @@ const dashboardRouter = require('./dashboard');
 const userNotesRouter = require('./userNotes');
 const userStarredRouter = require('./userStarred');
 const subscriptionRouter = require('./subscriptions');
+const paymentsRouter = require('./paymentCreation');
 const permissionRouter = require('./permission');
-const { responseHandler } = require('../utils/response');
-const errorMessages = require('../constant/error-messages');
+const roleRouter = require('./role');
 
 const router = express.Router();
 const setRouter = (app) => {
@@ -28,12 +28,10 @@ const setRouter = (app) => {
   router.use('/userNote', userNotesRouter);
   router.use('/userStarred', userStarredRouter);
   router.use('/subscrtiptions', subscriptionRouter);
+  router.use('/payment', paymentsRouter);
   router.use('/permission', permissionRouter)
-  app.use('/', (req, res) => responseHandler(
-    {code: 400, 
-      message: errorMessages.ROUTE_NOT_FOUND,
-      response: res
-    }));
+  router.use('/role', roleRouter)
+  app.use('/', (req, res) => res.send('ok'));
 };
 
 module.exports = { setRouter };

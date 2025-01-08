@@ -25,36 +25,121 @@ class UserNotesDal {
     return result.rows[0];
   }
 
-  static async getAllByIndex(index, value, pagination, search) {
-    let whereClause = `${index}=$1`
+  static async getAllUserNotes(index, value, pagination, filter, search, countRecords = false) {
+    const columns = [];
+    if(countRecords) columns.push('un.user_id')
+    else columns.push(
+            `un.id`,
+            `un.tag_id`,
+            `t.title AS question_title`,
+            `t.reference`,
+            `t.rationale`,
+            `JSON_AGG(
+                JSON_BUILD_OBJECT(
+                    'title', th_filtered.tag_title,
+                    'type', th_filtered.tag_type
+                )
+            ) AS hierarchy_types`,
+            `CASE
+              WHEN us.user_id IS NOT NULL THEN TRUE
+              ELSE FALSE
+            END AS is_starred`,
+            `un.content AS content`,
+            `un.created_at`, 
+            `un.updated_at`
+    )
+
+    let whereClause = `${index}=$1`;
     const qParams = [value];
 
-    if(search)whereClause += ` AND t.title ILIKE '%${search}%'`
+    if(search){
+      whereClause += ` AND t.title ILIKE $${qParams.length + 1}`;
+      qParams.push(`%${search}%`);
+    }
     
-    const query = `
-      SELECT 
-        un.id,
-        u.first_name, 
-        u.last_name , 
-        u.display_name,
-        u.email, 
-        t.title AS tag_title,
-        un.content AS content,
-        un.created_at, 
-        un.updated_at
-      FROM "user_note" AS un
-        INNER join "user" AS u
-          on un.user_id = u.id
-        inner join "tag" AS t
-          on un.tag_id = t.id
-      WHERE ${whereClause}
-      ORDER BY created_at DESC
-      OFFSET ${pagination.skip} LIMIT ${pagination.limit}
+    if(filter){
+      // Dynamically apply filters based on the filter object provided
+      Object.keys(filter).forEach(key => {
+        if(filter[key]){
+          whereClause += ` AND EXISTS (
+            SELECT 1 FROM tag_hierarchy th 
+            WHERE th.root_id = t.id 
+            AND th.tag_type = '${key}' 
+            AND th.tag_id = $${qParams.length + 1}
+          )`;
+          qParams.push(filter[key]); // Add the filter value to query parameters
+        }
+      });
+    }
+
+    let query = `
+        WITH RECURSIVE tag_hierarchy AS (
+            -- Start with the tag for the question (without initial filtering)
+            SELECT 
+                t.id AS tag_id,
+                t.title AS tag_title,
+                t.type AS tag_type,
+                t.id AS root_id
+            FROM 
+                "tag" t
+            WHERE 
+                t.id IN (SELECT un.tag_id FROM "user_note" un WHERE un.user_id = ${value})
+            UNION ALL
+
+            -- Recursively traverse the hierarchy to find all parents
+            SELECT 
+                t.id AS tag_id,
+                t.title AS tag_title,
+                t.type AS tag_type,
+                th.root_id
+            FROM 
+                tag_hierarchy th
+            INNER JOIN 
+                "tag_tag_rel" ttr 
+                ON th.tag_id = ttr.tag_id
+            INNER JOIN 
+                "tag" t 
+                ON ttr.parent_id = t.id
+        )
+        SELECT 
+            ${columns}
+        FROM 
+            "user_note" AS un
+        LEFT JOIN "user_starred" us
+          ON un.user_id = us.user_id AND un.tag_id = us.tag_id
+        INNER JOIN 
+            "user" AS u
+            ON un.user_id = u.id
+        INNER JOIN 
+            "tag" AS t
+            ON un.tag_id = t.id
+        LEFT JOIN 
+            (
+                SELECT * 
+                FROM tag_hierarchy 
+                WHERE tag_type IN ('topic', 'domain', 'category')
+            ) th_filtered
+            ON t.id = th_filtered.root_id
+        
+        WHERE 
+            ${whereClause} -- Apply the filtering here
+        GROUP BY 
+            un.id, t.title, un.content, un.created_at, un.updated_at, un.tag_id, us.user_id, t.reference, t.rationale
+        ORDER BY 
+            un.created_at DESC
     `;
+
+    if(pagination && pagination.limit > 0){
+      query += `
+        OFFSET 
+          ${pagination.skip} LIMIT ${pagination.limit}
+      `
+    } 
     const result = await pool.query(query, qParams);
-    if (result.rows.length === 0) return [];
+    if(countRecords) return result.rowCount;
     return result.rows;
   }
+
 
   static async updateById(id, array) {
     let columns = '';
@@ -113,6 +198,13 @@ class UserNotesDal {
   
     if (result.rows.length === 0) return null;
     return result.rows[0];
+  }
+
+  static async countAllUserNotesByIndex(index, value) {
+    const query = `SELECT COUNT(*) FROM "user_note" WHERE ${index}=$1`;
+    const result = await pool.query(query, [value]);
+
+    return result.rows[0].count;
   }
 
 }

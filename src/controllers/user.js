@@ -1,4 +1,5 @@
 const { UserService } = require('../service/user');
+const { getUserPermissions } = require('../utils/authorization');
 const { responseHandler } = require('../utils/response');
 const { QuestController } = require('./quest');
 
@@ -8,12 +9,15 @@ class UserController {
       const result = await UserService.register(req.body);
       const {accessToken, refreshToken, verificationExpiry, userId, timezone} = result
       await QuestController.assignQuestAtRegisteration(userId, timezone)
+      const permissions = await getUserPermissions(userId)
+      delete result?.userId
       return responseHandler({
         response: res,
         result: {
           accessToken, 
           refreshToken, 
-          verificationExpiry
+          verificationExpiry,
+          permissions
         },
       });
     } catch (error) {
@@ -24,6 +28,9 @@ class UserController {
   static async login(req, res, next) {
     try {
       const result = await UserService.login(req.body);
+      const permissions = await getUserPermissions(result?.userId)
+      result['permissions'] = permissions
+      delete result?.userId
       return responseHandler({
         response: res,
         result,
@@ -36,6 +43,9 @@ class UserController {
   static async adminLogin(req, res, next) {
     try {
       const result = await UserService.adminLogin(req.body);
+      const permissions = await getUserPermissions(result?.userId)
+      result['permissions'] = permissions
+      delete result?.userId
       return responseHandler({
         response: res,
         result,

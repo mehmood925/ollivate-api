@@ -74,6 +74,23 @@ class PermissionController {
             return next(error)
         }
     }
+
+    static async deletePermission(req, res, next) {
+        try {
+            const { id } = req.params
+            const permission = await PermissionService.getPermissionById(id)
+            if(!permission) {
+                throw new CustomError(errorMessages?.PERMISSION_NOT_FOUND)
+            }
+            const result = await PermissionService.deletePermission(id)
+            return responseHandler({
+                response: res,
+                result
+            })
+        } catch (error) {
+          next(error)  
+        }
+    }
 }
 
 

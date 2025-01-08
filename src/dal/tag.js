@@ -1439,7 +1439,7 @@ class TagDal {
 
   static async getDirectDescendents(parentId, userId) {
     const query = `
-      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id, 
+      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id, ut.is_lesson_complete,
       t.total_no_of_questions, t.abbreviation, t.icon, t.reference,  
       COALESCE(ut.user_answer_count, 0) as user_answer_count,
       0 as progress from tag t 
@@ -1546,7 +1546,7 @@ class TagDal {
           AND type = $2
     `;
 
-    const result = await pool.query(query, [id, "question"]);
+    const result = await pool.query(query, [id, 'question']);
     return result.rows.length;
   }
 
@@ -1566,6 +1566,36 @@ class TagDal {
     const result = await pool.query(query, [params.tagId, params.parentId]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+  }
+
+  static async getTutorialImages(platform) {
+    let query = `SELECT "title", "url" FROM tutorial_image WHERE type = '${platform}' order by ("title", "order");`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getLessonXp(questionIds) {
+    let query = `SELECT SUM(linked_xp) AS xp
+      FROM tag
+    WHERE id = ANY ($1);`;
+    const result = await pool.query(query, [questionIds]);
+    if (result.rows.length === 0) return [];
+    return result.rows[0].xp * 1;
+  }
+
+  static async getAllLessonsByLevelId(value) {
+    let query = `SELECT ttr.* FROM tag_tag_rel ttr INNER JOIN tag t on ttr.tag_id = t.id WHERE "parent_id" = $1 AND t.title <> 'Revised Lesson'`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getRevisedLessonByLevelId(value) {
+    let query = `SELECT ttr.* FROM tag_tag_rel ttr INNER JOIN tag t on ttr.tag_id = t.id WHERE "parent_id" = $1 AND t.title = 'Revised Lesson'`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
   }
 }
 
