@@ -1614,10 +1614,6 @@ class TagService {
       }
     }
     if (tag?.type === CONSTANTS.LESSON) {
-      // const correctAnswerCount = await UserTagDal.getUserAnswerByLessonId({
-      //   user_id: userId,
-      //   tag_id: tag.id,
-      // });
       if (tag.title === 'Revised Lesson') {
         let cacheObj;
         let revisedLesson = await RedisCache.get(
@@ -1628,9 +1624,7 @@ class TagService {
         let totalQuestions = 10;
         let answeredQuestions = tag.user_answer_count;
         if (cacheObj?.questions) {
-          totalQuestions = cacheObj.questions.length;
-          answeredQuestions = cacheObj.answeredQuestions;
-          tag[CONSTANTS.PROGRESS] = (answeredQuestions / totalQuestions) * 100;
+          tag[CONSTANTS.PROGRESS] = cacheObj.progress;
         } else {
           tag[CONSTANTS.PROGRESS] = tag.is_lesson_complete
             ? 100
