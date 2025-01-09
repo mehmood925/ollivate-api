@@ -116,5 +116,18 @@ class PaymentCreationService {
       throw new Error(error.message);
     }
   }
+
+  static async removeUserPaymentMethod(data, user) {
+    try {
+      const deletedUserPaymentMethodData =
+        await StripeService.removeUserPaymentMethod(data, user);
+      return deletedUserPaymentMethodData;
+    } catch (error) {
+      console.error('Error:', error);
+      throw new Error(error.message);
+    }
+  }
+
+  
 }
 module.exports = { PaymentCreationService };

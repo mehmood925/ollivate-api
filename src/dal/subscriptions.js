@@ -20,10 +20,16 @@ class SubscriptionDal {
     `;
   
     const userSubscriptionQuery = `
-      SELECT *
-      FROM public.user_subscription
-      WHERE user_id = $1;
-    `;
+    SELECT 
+      us.*, 
+      s.plan_title
+    FROM 
+      public.user_subscription us
+    LEFT JOIN 
+      public.subscription s ON us.subscription_id = s.id
+    WHERE 
+      us.user_id = $1;
+  `;
   
     try {
       const subscriptionsPromise = pool.query(subscriptionsQuery);

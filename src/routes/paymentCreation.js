@@ -67,6 +67,12 @@ paymentsRouter.put(
   authMiddleware([CONSTANTS.USER]),
   PaymentController.updateUserPaymentMethod,
 )
+paymentsRouter.delete(
+  '/removeUserPaymentMethod',
+  authMiddleware([CONSTANTS.USER]),
+  PaymentController.removeUserPaymentMethod,
+)
+
 
 
 paymentsRouter.get(

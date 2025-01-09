@@ -132,6 +132,20 @@ class PaymentController {
     }
   }
 
+  static async removeUserPaymentMethod(req, res, next){
+    try {
+      const data = req.body;
+      const user = req.headers.loggedUser;
+      const result = await PaymentCreationService.removeUserPaymentMethod(data, user);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
 
 
 }

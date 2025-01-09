@@ -1108,7 +1108,42 @@ class StripeService {
       });
     }
   }
+  static async removeUserPaymentMethod(data, user) {
+    const paymentMethodId = data.stripe_payment_method_id;
+    const user_id = user.id;
+  
+    const getActiveCardPayment = await PaymentDal.getUserActivePaymentMethodByCardLast4(
+      data.card_last4, 
+      user_id
+    );
+    if (getActiveCardPayment?.status === 'active') {
+      throw new Error('You cannot remove an active payment method.');
+    }
+    const getStripeCustomer = await this.getCustomerByPaymentMethodId(paymentMethodId);
+    if (getStripeCustomer.invoice_settings.default_payment_method === paymentMethodId) {
+      throw new Error('You cannot remove the default payment method.');
+    }
+  
+    const paymentMethodExists = await stripe.paymentMethods.retrieve(paymentMethodId);
+    if (!paymentMethodExists) {
+      throw new Error('Payment method not found.');
+    }
 
+    await stripe.paymentMethods.detach(paymentMethodId);
+  
+  
+      return await UserSubscriptionDal.removePaymentMethod({
+        user_id,
+        stripe_payment_method_id:paymentMethodId,
+      });
+
+  }
+  
+
+  
+
+
+  
   static async addUserPaymentMethodD(userPaymentMethodData) {
     const userPaymentMethodRecord = await PaymentDal.createUserPaymentMethod(
       userPaymentMethodData,
