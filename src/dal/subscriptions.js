@@ -1,7 +1,7 @@
 const pool = require('../utils/database');
 
 class SubscriptionDal {
-  static async listSubscriptionsWithUser({id}) {
+  static async listSubscriptionsWithUser({user_id}) {
     const subscriptionsQuery = `
       SELECT 
         id, 
@@ -33,7 +33,7 @@ class SubscriptionDal {
   
     try {
       const subscriptionsPromise = pool.query(subscriptionsQuery);
-      const userSubscriptionPromise = pool.query(userSubscriptionQuery, [id]);
+      const userSubscriptionPromise = pool.query(userSubscriptionQuery, [user_id.id]);
   
       const [subscriptionsResult, userSubscriptionResult] = await Promise.all([subscriptionsPromise, userSubscriptionPromise]);
   
@@ -48,7 +48,7 @@ class SubscriptionDal {
         const { features, ...freeSubscriptionWithoutFeatures } = freeSubscription; // Exclude features
         userSubscription.push({
           ...freeSubscriptionWithoutFeatures,
-          user_id: id, 
+          user_id: user_id.id, 
           id: userSubscription.length + 1,
         });
       }

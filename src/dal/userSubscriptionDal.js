@@ -474,30 +474,40 @@ class UserSubscriptionDal {
   }
 
   static async removePaymentMethod({ user_id, stripe_payment_method_id }) {
+    const updateUserPaymentsQuery = `
+      UPDATE public.user_payment
+      SET stripe_payment_method_id = NULL
+      WHERE stripe_payment_method_id = $1 AND user_id = $2
+      RETURNING *;
+    `;
+  
     const deletePaymentMethodQuery = `
-    DELETE FROM public.user_payment_method
-    WHERE stripe_payment_method_id = $1 AND user_id = $2
-    RETURNING *;
-  `;
-
+      DELETE FROM public.user_payment_method
+      WHERE stripe_payment_method_id = $1 AND user_id = $2
+      RETURNING *;
+    `;
+  
     const values = [stripe_payment_method_id, user_id];
-
+  
     try {
-      const deletedPaymentMethod = await pool.query(
-        deletePaymentMethodQuery,
-        values,
-      );
-
+      // First, update user_payment to nullify the references
+      await pool.query(updateUserPaymentsQuery, values);
+  
+      // Then, delete the payment method
+      const deletedPaymentMethod = await pool.query(deletePaymentMethodQuery, values);
+  
       if (deletedPaymentMethod.rows.length === 0) {
         throw new Error('Failed to remove payment method.');
       }
-
+  
       return deletedPaymentMethod.rows[0];
     } catch (error) {
       console.error('Error removing payment method:', error);
       throw error;
     }
   }
+  
+
 
   static async getSubscriptionByStripeId(stripe_subscription_id) {
     const query = `

@@ -1129,13 +1129,15 @@ class StripeService {
       throw new Error('Payment method not found.');
     }
 
-    await stripe.paymentMethods.detach(paymentMethodId);
   
   
-      return await UserSubscriptionDal.removePaymentMethod({
+    const removedPayment = await UserSubscriptionDal.removePaymentMethod({
         user_id,
         stripe_payment_method_id:paymentMethodId,
       });
+      
+    await stripe.paymentMethods.detach(paymentMethodId);
+    return removedPayment;
 
   }
   
