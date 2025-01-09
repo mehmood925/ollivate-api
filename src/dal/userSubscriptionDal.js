@@ -580,6 +580,31 @@ class UserSubscriptionDal {
     }
   }
 
+
+  static async findByCustomerId(
+    stripe_customer_id,
+  ) {
+    const query = `
+    SELECT *
+    FROM public.user_subscription
+    WHERE stripe_customer_id = $1;
+  `;
+
+    try {
+      const values = [stripe_customer_id];
+
+      const result = await pool.query(query, values);
+
+      return result.rows[0];
+    } catch (error) {
+      console.error(
+        'Error fetching user payment method by stripe_payment_method_id:',
+        error,
+      );
+      throw error;
+    }
+  }
+
   static async getUserById(user_id) {
     const query = `
     SELECT *

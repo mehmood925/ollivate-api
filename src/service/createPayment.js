@@ -720,6 +720,9 @@ class StripeService {
         case 'subscription_schedule.updated':
           await this.handleSubscriptionScheduleUpdated(event.data.object);
           break;
+          case 'customer.subscription.deleted':
+          await this.handleSubscriptionDeleted(event.data.object);
+          break;
 
         default:
           console.log(`Unhandled event type: ${event.type}`);
@@ -733,28 +736,25 @@ class StripeService {
     try {
       if (!invoiceCreated?.subscription) return;
       const stripeSubscription = await stripe.subscriptions.retrieve(invoiceCreated.subscription);
+  
       if (stripeSubscription) {
-
-        let schedule;
-        let currentPeriodEndTimestamp;
-        if(stripeSubscription.schedule){
-          schedule = await stripe.subscriptionSchedules.retrieve(stripeSubscription.schedule);
-          currentPeriodEndTimestamp = schedule.phases[1].end_date
+        let currentPeriodEndTimestamp = null;
+        if (stripeSubscription.schedule) {
+          const schedule = await stripe.subscriptionSchedules.retrieve(stripeSubscription.schedule);
+          if (schedule?.phases && schedule.phases.length > 1) {
+            currentPeriodEndTimestamp = schedule.phases[1]?.end_date;
+          }
+        } else {
+          currentPeriodEndTimestamp = stripeSubscription?.current_period_end || null;
         }
-        else {
-          currentPeriodEndTimestamp =
-          stripeSubscription?.current_period_end || null;
-        }
-       
-      const currentPeriodEnd = currentPeriodEndTimestamp
-        ? new Date(currentPeriodEndTimestamp * 1000)
-        : null;
-      const daysToExpire = currentPeriodEndTimestamp
-        ? Math.ceil(
-          (currentPeriodEndTimestamp * 1000 - Date.now()) /
-          (1000 * 60 * 60 * 24),
-        )
-        : null;
+  
+        const currentPeriodEnd = currentPeriodEndTimestamp
+          ? new Date(currentPeriodEndTimestamp * 1000)
+          : null;
+  
+        const daysToExpire = currentPeriodEndTimestamp
+          ? Math.ceil((currentPeriodEndTimestamp * 1000 - Date.now()) / (1000 * 60 * 60 * 24))
+          : null;
         await UserSubscriptionDal.updateScheduledSubscriptionInvoice(
           invoiceCreated.id,
           stripeSubscription.id,
@@ -767,23 +767,24 @@ class StripeService {
       console.error(`Error in handleInvoiceCreated: ${err.message}`, err);
     }
   }
+  
 
   static async handleInvoicePaymentSucceeded(successfulInvoice) {
     try {
       if (!successfulInvoice.subscription) return;
       const subscriptionByStripeId = await UserSubscriptionDal.getSubscriptionByStripeId(successfulInvoice.subscription);
+  
       if (subscriptionByStripeId) {
         await UserSubscriptionDal.setSubscriptionStripeStatus(successfulInvoice.status, successfulInvoice.subscription);
         if (subscriptionByStripeId.stripe_subscription_id && subscriptionByStripeId.stripe_subscription_status !== 'incomplete') {
           const userSubscription = subscriptionByStripeId;
           const userPaymentMethod = await PaymentDal.getUserPaymentMethods(userSubscription.user_id);
-
+  
           let paymentIntent = {};
-          if(successfulInvoice?.payment_intent){
+          if (successfulInvoice.payment_intent) {
             paymentIntent = await stripe.paymentIntents.retrieve(successfulInvoice.payment_intent);
-            
           }
-
+  
           const subscriptionHistoryData = {
             user_id: userSubscription.user_id,
             subscription_id: userSubscription.subscription_id,
@@ -793,33 +794,33 @@ class StripeService {
             stripe_customer_id: successfulInvoice.customer,
             stripe_subscription_id: userSubscription.stripe_subscription_id,
             stripe_subscription_status: userSubscription.stripe_subscription_status,
-            stripe_payment_intent_id: '',
+            stripe_payment_intent_id: paymentIntent?.id || '',
             status: userSubscription.status,
             stripe_payment_invoice: successfulInvoice.id,
             stripe_subscription_scheduled_id: userSubscription?.stripe_subscription_scheduled_id,
             stripe_scheduled_start_date: userSubscription?.stripe_scheduled_start_date
           };
-          
+  
           const userPaymentData = {
             user_id: userSubscription.user_id,
             subscription_id: userSubscription.subscription_id,
-            amount: successfulInvoice.amount_paid / 100, // convert here
-            currency: successfulInvoice?.currency ||'',
-            description: paymentIntent?.description || '',
+            amount: successfulInvoice.amount_paid / 100, // Convert amount to dollars (Stripe uses cents)
+            currency: successfulInvoice.currency || '',
+            description: paymentIntent?.description || '', // Description from payment intent, if available
             status: successfulInvoice.status,
             user_payment_method_id: userPaymentMethod.id,
             failed_reason: '',
-            stripe_payment_method_id: paymentIntent?.payment_method || userPaymentMethod.stripe_payment_method_id,
+            stripe_payment_method_id: paymentIntent?.payment_method || userPaymentMethod?.stripe_payment_method_id || '',
             stripe_payment_invoice: paymentIntent?.invoice || '',
-            stripe_payment_intent_id: paymentIntent?.id ||'',
+            stripe_payment_intent_id: paymentIntent?.id || '',
             stripe_payment_customer_id: paymentIntent?.customer || successfulInvoice.customer,
             stripe_payment_subscription_id: successfulInvoice.subscription,
           };
-
-
-
+  
           await UserSubscriptionHistoryDal.createUserSubscriptionHistory(subscriptionHistoryData);
           await PaymentDal.createUserPayment(userPaymentData);
+  
+          // Update the user subscription in the payment database
           await PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id);
         }
       }
@@ -827,42 +828,67 @@ class StripeService {
       console.error(`Error in handleInvoicePaymentSucceeded: ${err.message}`, err);
     }
   }
+  
 
 
   static async handleInvoicePaymentFailed(invoiceFailed) {
     try {
       if (!invoiceFailed?.subscription) return;
-      const subscriptionForInvoiceFailed = await stripe.subscriptions.retrieve(invoiceFailed?.subscription);
-      const subscriptionFornvoiceFailedDB = await UserSubscriptionDal.getSubscriptionByStripeId(successfulInvoice?.id);
+
+      const subscriptionForInvoiceFailed = await stripe.subscriptions.retrieve(invoiceFailed.subscription);
+  
       if (!subscriptionForInvoiceFailed) {
-        console.error('Subscription not found for invoice Failed:', subscriptionForInvoiceFailed.id);
+        console.error('Subscription not found for invoice Failed:', invoiceFailed.subscription);
         return;
       }
+      const subscriptionFornvoiceFailedDB = await UserSubscriptionDal.getSubscriptionByStripeId(invoiceFailed.id);
+
       if (!subscriptionFornvoiceFailedDB) {
-        console.error('Subscription not found for invoice Failed In DB:', subscriptionFornvoiceFailedDB.id);
+        console.error('Subscription not found for invoice Failed In DB:', invoiceFailed.id);
         return;
       }
+      const paymentIntent = await stripe.paymentIntents.retrieve(invoiceFailed.payment_intent);
 
-      await UserSubscriptionDal.setSubscriptionStripeStatus(subscriptionForInvoiceFailed.status, subscriptionForInvoiceFailed.id);
-
-      if (subscriptionForInvoiceFailed) {
-
-        await UserSubscriptionDal.updateSubscription(
-          subscriptionFornvoiceFailedDB.subscription_id,
-          currentPeriodEnd,
-          daysToExpire,
-          invoiceFailed.status,
-          'inactive'
-        );
-        PaymentDal.updateUserSubscription(subscriptionFornvoiceFailedDB.user_id, subscriptionFornvoiceFailedDB.subscription_id);
-        //Email User about the end
-      } else {
-        console.log('No matching user subscription found for this schedule ID.');
+      const failureCode = paymentIntent.last_payment_error?.code;
+      const failureMessage = paymentIntent.last_payment_error?.message;
+  
+      if (failureCode) {
+        console.log(`Payment failed with failure code: ${failureCode}`);
+        console.log(`Failure message: ${failureMessage}`);
+        if (failureCode === 'insufficient_funds') {
+          console.log('Payment failed due to insufficient funds');
+          // Send email to user about insufficient funds (customize based on your requirements)
+        } else if (failureCode === 'card_declined') {
+          console.log('Payment failed due to card being declined');
+          // Send email to user to prompt them to check their card details or contact the bank.
+        } else if (failureCode === 'expired_card') {
+          console.log('Payment failed due to expired card');
+          // Send email to user to update their card details
+        } else {
+          console.log('Payment failed for an unknown reason:', failureMessage);
+          // Handle unknown failures
+        }
       }
+  
+      await UserSubscriptionDal.setSubscriptionStripeStatus(subscriptionForInvoiceFailed.status, subscriptionForInvoiceFailed.id);
+  
+      await UserSubscriptionDal.updateSubscription(
+        subscriptionFornvoiceFailedDB.subscription_id, 
+        subscriptionFornvoiceFailedDB?.auto_renewal_date,
+        subscriptionFornvoiceFailedDB?.days_to_expire,  
+        invoiceFailed.status,                             
+        'inactive'                                        
+      );
+      await PaymentDal.updateUserSubscription(subscriptionFornvoiceFailedDB.user_id, subscriptionFornvoiceFailedDB.subscription_id);
+  
+      // Optionally, send email notifications based on the failure code
+  
     } catch (err) {
       console.error(`Error in handleInvoicePaymentFailed: ${err.message}`, err);
     }
   }
+  
+  
 
   static async handleSubscriptionTrialWillEnd(trialEnd) {
     try {
@@ -870,7 +896,7 @@ class StripeService {
       const subscriptionForTrialEnd = await stripe.subscriptions.retrieve(trialEnd?.id);
       const subscriptionForTrialEndDB = await UserSubscriptionDal.getSubscriptionByStripeId(subscriptionForTrialEnd?.id);
       if (!subscriptionForTrialEnd) {
-        console.error('Subscription not found for trial end:', subscriptionForTrialEnd.id);
+        console.error('Subscription not found for trial end:', subscriptionForTrialEnd);
         return;
       }
       if (!subscriptionForTrialEndDB) {
@@ -909,27 +935,29 @@ class StripeService {
 
   static async handleSubscriptionScheduleUpdated(schedule) {
     try {
-      if (!schedule.subscription) return;
-      const subscriptionForInvoice = await stripe.subscriptions.retrieve(schedule?.subscription);
-
-      if (!subscriptionForInvoice) {
-        console.error('Subscription not found for schedule:', schedule.id);
+      if (!schedule.subscription) {
+        console.error('No subscription ID in schedule:', schedule);
         return;
       }
-
+  
+      const subscriptionForInvoice = await stripe.subscriptions.retrieve(schedule.subscription);
+      if (!subscriptionForInvoice) {
+        console.error('Subscription not found for schedule:', schedule);
+        return;
+      }
+  
       const userId = subscriptionForInvoice.customer;
       const userSubscription = await UserSubscriptionDal.getUserSubscriptionByScheduleId(userId, schedule.id);
-
+  
       if (userSubscription) {
-
         if (schedule.id === userSubscription.stripe_subscription_scheduled_id) {
-
-          const currentPeriodEndTimestamp = schedule?.current_phase?.end_date || null;
+  
+          const currentPeriodEndTimestamp = schedule?.current_phase?.end_date;
           const currentPeriodEnd = currentPeriodEndTimestamp
             ? new Date(currentPeriodEndTimestamp * 1000)
             : null;
-
-          const daysToExpire = currentPeriodEndTimestamp
+  
+            const daysToExpire = currentPeriodEndTimestamp
             ? Math.ceil((currentPeriodEndTimestamp * 1000 - Date.now()) / (1000 * 60 * 60 * 24))
             : null;
 
@@ -940,7 +968,8 @@ class StripeService {
             schedule.status,
             'active'
           );
-          PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id);
+  
+          await PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id);
         } else {
           console.log('Subscription schedule has not been updated.');
         }
@@ -951,6 +980,57 @@ class StripeService {
       console.error(`Error in handleSubscriptionScheduleUpdated: ${err.message}`, err);
     }
   }
+  
+
+  static async handleSubscriptionDeleted(deleteSubscription) {
+
+    try {
+        if (!deleteSubscription?.subscription) return;
+
+        // Retrieve the subscription from the database
+        const subscriptionDeletedDB = await UserSubscriptionDal.getSubscriptionByStripeId(deleteSubscription.subscription.id);
+        if (!subscriptionDeletedDB) {
+            console.error('Subscription not found in DB:', subscriptionDeletedDB);
+            return;
+        }
+
+        const { user_id, subscription_id } = subscriptionDeletedDB;
+
+        // Cancel the user's subscription
+        const canceledUserSubscription = await UserSubscriptionDal.cancelUserSubscription({
+            user_id,
+            subscription_id,
+        });
+
+        // Log subscription history
+        const data = {
+            user_id,
+            subscription_id: canceledUserSubscription.subscription_id,
+            subscription_date: new Date(),
+            auto_renewal_date: canceledUserSubscription.auto_renewal_date || null,
+            days_to_expire: canceledUserSubscription.days_to_expire || 0,
+            stripe_customer_id: canceledUserSubscription.stripe_customer_id,
+            stripe_subscription_id: canceledUserSubscription.stripe_subscription_id || '',
+            stripe_subscription_status: 'inactive',
+            stripe_payment_intent_id: canceledUserSubscription.stripe_payment_intent_id || '',
+            status: 'deleted',
+            stripe_payment_invoice: canceledUserSubscription.stripe_payment_invoice || '',
+        };
+        await UserSubscriptionHistoryDal.createUserSubscriptionHistory(data);
+
+        // Update user subscription status
+        const customer = deleteSubscription.customer;
+        const findByCustomerId = await UserSubscriptionDal.findByCustomerId(customer);
+        if (findByCustomerId) {
+            await PaymentDal.updateUserSubscription(findByCustomerId.user_id, findByCustomerId.subscription_id);
+        } else {
+            await PaymentDal.updateUserSubscription(findByCustomerId.user_id, 1);
+        }
+    } catch (err) {
+        console.error(`Error in handleSubscriptionDeleted: ${err.message}`, err);
+    }
+}
+
 
   static async listUserPaymentHistory(user) {
     try {
