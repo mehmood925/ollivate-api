@@ -237,5 +237,11 @@ module.exports = {
   },
   LEVEL_NOT_COMPLETED: {
     message: 'Level is not completed yet!'
+  },
+  REDIS_CONNECTION_ERROR: {
+    message: 'Redis connection error!'
+  },
+  ERROR_SYNC: {
+    message: 'Error in synchronization!'
   }
 };

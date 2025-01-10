@@ -1439,9 +1439,8 @@ class TagDal {
 
   static async getDirectDescendents(parentId, userId) {
     const query = `
-      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id, ut.is_lesson_complete,
-      t.total_no_of_questions, t.abbreviation, t.icon, t.reference,  
-      COALESCE(ut.user_answer_count, 0) as user_answer_count,
+      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id,
+      t.abbreviation, t.icon, t.reference,  
       0 as progress from tag t 
       inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
       left join user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
