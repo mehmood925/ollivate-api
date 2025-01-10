@@ -1882,17 +1882,24 @@ class TagService {
   }
 
   static async tutorial(params) {
-    const { platform } = params;
-    let tutorialImages = await TagDal.getTutorialImages(platform);
+    const { platform, userId } = params;
+    let tutorialImages = await TagDal.getTutorialImages(platform, userId);
     const formattedObject = tutorialImages.reduce((acc, record) => {
       const { title, url } = record;
-      if (!acc[title]) {
-        acc[title] = [];
-      }
-      acc[title].push(url);
+      if (!acc[title]) acc[title] = { images: [], hasCompleted: record?.is_completed };     
+      acc[title].images.push(url);
+      if(!acc[title].hasOwnProperty('hasCompleted')) acc[title].hasCompleted = record?.is_completed
       return acc;
     }, {});
     return formattedObject;
+  }
+
+  static async saveTutorialProgress(params) {
+    const { tutorial_tour_completed, userId, ...restParams } = params;
+    if(tutorial_tour_completed){
+      UserDal.updateById(userId, [{ column: 'tutorial_tour_completed', value: tutorial_tour_completed }])
+    }
+    return TagDal.saveTutorialProgress({ ...restParams, user_id: userId });
   }
 }
 
