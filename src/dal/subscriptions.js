@@ -1,7 +1,9 @@
 const pool = require('../utils/database');
+const { getUserPermissions } = require('../utils/authorization')
 
 class SubscriptionDal {
   static async listSubscriptionsWithUser({user_id}) {
+    const {id} = user_id 
     const subscriptionsQuery = `
       SELECT 
         id, 
@@ -33,12 +35,13 @@ class SubscriptionDal {
   
     try {
       const subscriptionsPromise = pool.query(subscriptionsQuery);
-      const userSubscriptionPromise = pool.query(userSubscriptionQuery, [user_id.id]);
+      const userSubscriptionPromise = pool.query(userSubscriptionQuery, [id]);
   
       const [subscriptionsResult, userSubscriptionResult] = await Promise.all([subscriptionsPromise, userSubscriptionPromise]);
   
       const subscriptions = subscriptionsResult.rows;
       let userSubscription = userSubscriptionResult.rows;
+      let userPermissions = getUserPermissions(id);
 
 
       const freeSubscription = subscriptions.find(
@@ -54,7 +57,7 @@ class SubscriptionDal {
       }
 
   
-      return { subscriptions, userSubscription };
+      return { subscriptions, userSubscription, userPermissions };
     } catch (error) {
       console.error("Error fetching subscriptions and user subscription:", error);
       throw error;

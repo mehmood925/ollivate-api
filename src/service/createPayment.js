@@ -985,10 +985,10 @@ class StripeService {
   static async handleSubscriptionDeleted(deleteSubscription) {
 
     try {
-        if (!deleteSubscription?.subscription) return;
+        if (!deleteSubscription?.id) return;
 
         // Retrieve the subscription from the database
-        const subscriptionDeletedDB = await UserSubscriptionDal.getSubscriptionByStripeId(deleteSubscription.subscription.id);
+        const subscriptionDeletedDB = await UserSubscriptionDal.getSubscriptionByStripeId(deleteSubscription.id);
         if (!subscriptionDeletedDB) {
             console.error('Subscription not found in DB:', subscriptionDeletedDB);
             return;
