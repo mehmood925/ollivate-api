@@ -36,8 +36,8 @@ class UserSubscriptionDal {
       data.stripe_payment_intent_id || null,
       data.status || 'inactive',
       data.stripe_payment_invoice || '',
-      data.stripe_subscription_scheduled_id,
-      data.stripe_scheduled_start_date,
+      data.stripe_subscription_scheduled_id || null,
+      data.stripe_scheduled_start_date || null,
     ];
 
     try {
@@ -474,12 +474,6 @@ class UserSubscriptionDal {
   }
 
   static async removePaymentMethod({ user_id, stripe_payment_method_id }) {
-    const updateUserPaymentsQuery = `
-      UPDATE public.user_payment
-      SET stripe_payment_method_id = NULL
-      WHERE stripe_payment_method_id = $1 AND user_id = $2
-      RETURNING *;
-    `;
   
     const deletePaymentMethodQuery = `
       DELETE FROM public.user_payment_method
@@ -490,8 +484,7 @@ class UserSubscriptionDal {
     const values = [stripe_payment_method_id, user_id];
   
     try {
-      // First, update user_payment to nullify the references
-      await pool.query(updateUserPaymentsQuery, values);
+      
   
       // Then, delete the payment method
       const deletedPaymentMethod = await pool.query(deletePaymentMethodQuery, values);

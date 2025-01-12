@@ -1155,7 +1155,8 @@ class StripeService {
       }
     }
     catch (err) {
-      throw new Error('Error in add user payment method.');
+      console.log("ERR:::", err)
+      throw new Error(err.message);
     }
 
   }
@@ -1170,6 +1171,9 @@ class StripeService {
         card_last4,
         user_id,
       );
+    if(!getActiveCardPayment){
+      throw new Error('The card you are trying to active does not exist');
+    }
     if (getActiveCardPayment?.status === 'active') {
       throw new Error('This card is already active please select the different payment method for activation.');
     }
