@@ -4,13 +4,14 @@ const { UserNotesService } = require('../service/userNotes');
 const { createPagination } = require('../utils/common');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
+const { canUserCreateMoreNote } = require('../utils/userSubscription');
 
 class UserNotesController {
   static async saveUserNotes(req, res, next) {
     try {
       const { headers, body } = req;
       const loggedUser = headers.loggedUser;
-
+      if(!await canUserCreateMoreNote(loggedUser.id, loggedUser.subscription_id)) throw new CustomError(errorMessages.CANT_ADD_MORE_NOTES_UPGRADE_SUBSCRIPTION)
       const isTagQuestion = await UserNotesService.isTagQuestion(body)
       if(!isTagQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
       const noteAlreadyExists = await UserNotesService.noteAlreadyExist({ tag_id: body.tag_id, user_id: loggedUser.id });
