@@ -84,7 +84,8 @@ class UserService {
       is_streak_notification_sent: false,
       timezone: params.timezone,
       role_id: 2,
-      subscription_id: 1
+      subscription_id: 1,
+      tutorial_tour_completed: params.tutorial_tour_completed ?? false
 
     });
 
@@ -305,6 +306,7 @@ class UserService {
       display_name: response.display_name,
       email: response.email,
       email_notifications: response.email_notifications,
+      tutorial_tour_completed: response.tutorial_tour_completed
     };
   }
 
