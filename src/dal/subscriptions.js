@@ -41,7 +41,7 @@ class SubscriptionDal {
   
       const subscriptions = subscriptionsResult.rows;
       let userSubscription = userSubscriptionResult.rows;
-      let userPermissions = getUserPermissions(id);
+      let userPermissions = await getUserPermissions(id);
 
 
       const freeSubscription = subscriptions.find(
