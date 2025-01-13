@@ -192,6 +192,18 @@ class PaymentDal {
     
     return result.rows; // Return the rows containing payment method data
   }
+
+  static getFreeSubscription = async() => {
+    try {
+        const value = 'Free'
+        const query = `SELECT * FROM Subscription s where s.sub_title = $1`
+        const response = await client.query(query, [value])
+        return response.rows[0]
+    } catch (error) {
+        // Throw the error to propagate it to the calling function
+        throw new Error(`getFreeSubscription Error: ${error.message}`);
+    }
+}
   
   static async updateUserSubscription(userId, subscriptionId) {
     const query = `
