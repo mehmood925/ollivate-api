@@ -91,7 +91,7 @@ pipelines:
                   echo "REDIS_HOST=$REDIS_HOST" >> /home/ubuntu/ollivate-api/.env
                   echo "REDIS_USERNAME=$REDIS_USERNAME" >> /home/ubuntu/ollivate-api/.env
                   echo "REDIS_PASSWORD=$REDIS_PASSWORD" >> /home/ubuntu/ollivate-api/.env
-                  echo "STRIPE_WEBHOOK_SECRET" >> /home/ubuntu/ollivate-api/.env
+                  echo "STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET" >> /home/ubuntu/ollivate-api/.env
                   
                   cd /home/ubuntu && ./ollivate-dev-be.sh
 
