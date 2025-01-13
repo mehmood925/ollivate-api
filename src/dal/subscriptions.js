@@ -1,7 +1,9 @@
 const pool = require('../utils/database');
+const { getUserPermissions } = require('../utils/authorization')
 
 class SubscriptionDal {
-  static async listSubscriptionsWithUser({id}) {
+  static async listSubscriptionsWithUser({user_id}) {
+    const {id} = user_id 
     const subscriptionsQuery = `
       SELECT 
         id, 
@@ -20,10 +22,16 @@ class SubscriptionDal {
     `;
   
     const userSubscriptionQuery = `
-      SELECT *
-      FROM public.user_subscription
-      WHERE user_id = $1;
-    `;
+    SELECT 
+      us.*, 
+      s.plan_title
+    FROM 
+      public.user_subscription us
+    LEFT JOIN 
+      public.subscription s ON us.subscription_id = s.id
+    WHERE 
+      us.user_id = $1;
+  `;
   
     try {
       const subscriptionsPromise = pool.query(subscriptionsQuery);
@@ -32,9 +40,24 @@ class SubscriptionDal {
       const [subscriptionsResult, userSubscriptionResult] = await Promise.all([subscriptionsPromise, userSubscriptionPromise]);
   
       const subscriptions = subscriptionsResult.rows;
-      const userSubscription = userSubscriptionResult.rows[0];
+      let userSubscription = userSubscriptionResult.rows;
+      let userPermissions = getUserPermissions(id);
+
+
+      const freeSubscription = subscriptions.find(
+        (subscription) => subscription.id === 1
+      );
+      if (freeSubscription) {
+        const { features, ...freeSubscriptionWithoutFeatures } = freeSubscription; // Exclude features
+        userSubscription.push({
+          ...freeSubscriptionWithoutFeatures,
+          user_id: user_id.id, 
+          id: userSubscription.length + 1,
+        });
+      }
+
   
-      return { subscriptions, userSubscription };
+      return { subscriptions, userSubscription, userPermissions };
     } catch (error) {
       console.error("Error fetching subscriptions and user subscription:", error);
       throw error;
@@ -99,12 +122,15 @@ class SubscriptionDal {
     try {
       const result = await pool.query(query, values);
       if (result.rows.length === 0) return null;
-      return result.rows[0]; // Return the first match
+      return result.rows[0]; 
     } catch (error) {
       console.error("Error fetching subscription by stripe IDs:", error);
       throw error;
     }
   }
+
+
+
   
 }
 

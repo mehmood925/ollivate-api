@@ -287,3 +287,9 @@ module.exports.reportQuestion = Joi.object({
 module.exports.tutorial = Joi.object({
   platform: safeString.string().valid('mobile', 'web').required()
 })
+
+module.exports.saveTutorialProgress = Joi.object({
+  sectionTitle: safeString.string().min(1).max(255).required(),
+  sectionCompleted: Joi.boolean().valid(true, false).required(),
+  tourCompleted: Joi.boolean().valid(true, false).required()
+})

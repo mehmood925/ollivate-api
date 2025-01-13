@@ -42,22 +42,25 @@ module.exports = {
       "stripe_payment_invoice" VARCHAR(255),
       "stripe_subscription_status" VARCHAR(255),
       "stripe_payment_intent_id" VARCHAR(255),
+      "stripe_subscription_scheduled_id" VARCHAR(255) NULL,
+      "stripe_scheduled_start_date" TIMESTAMP NULL,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
 
      -- Create the UserPaymentMethod table
     CREATE TABLE IF NOT EXISTS "user_payment_method" (
-    "id" SERIAL PRIMARY KEY,
-    "user_id" INTEGER NOT NULL REFERENCES "user"("id"),
-    "stripe_payment_method_id" VARCHAR(255),
-    "metadata" JSONB, 
-    "status" VARCHAR(50),
-    "stripe_payment_intent_id" VARCHAR(255),
-    "type" VARCHAR(10) NOT NULL DEFAULT 'card' CHECK ("type" IN ('card', 'wallet', 'bank')),
-    "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+      "id" SERIAL PRIMARY KEY,
+      "user_id" INTEGER NOT NULL REFERENCES "user"("id"),
+      "stripe_payment_method_id" VARCHAR(255),
+      "metadata" JSONB, 
+      "status" VARCHAR(50),
+      "stripe_payment_intent_id" VARCHAR(255),
+      "type" VARCHAR(10) NOT NULL DEFAULT 'card' CHECK ("type" IN ('card', 'wallet', 'bank')),
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
     -- Create the UserPayment table
     CREATE TABLE IF NOT EXISTS "user_payment" (
       "id" SERIAL PRIMARY KEY,
@@ -69,10 +72,9 @@ module.exports = {
       "date" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       "status" VARCHAR(50) NOT NULL DEFAULT 'inactive',
       "failed_reason" VARCHAR(50),
-      "user_payment_method_id" INTEGER NOT NULL REFERENCES "user_payment_method"(id),
+      "user_payment_method_id" INTEGER,
       "stripe_payment_method_id" VARCHAR(255),
       "stripe_payment_invoice" VARCHAR(255),
-      
       "stripe_payment_intent_id" VARCHAR(255),
       "stripe_payment_customer_id" VARCHAR(255),
       "stripe_payment_subscription_id" VARCHAR(255),
@@ -81,84 +83,64 @@ module.exports = {
     );
 
      -- Create the UserSubscriptionHistory table
-      CREATE TABLE IF NOT EXISTS "user_subscription_history" (
-        "id" SERIAL PRIMARY KEY,
-        "user_id" INTEGER NOT NULL REFERENCES "user"("id"),
-        "subscription_id" INTEGER NOT NULL REFERENCES "subscription"("id"),
-        "subscription_date" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        "auto_renewal_date" TIMESTAMP,
-	      "status" VARCHAR(50) NOT NULL DEFAULT 'inactive',
-        "days_to_expire" INTEGER,
-         "stripe_customer_id" VARCHAR(255),
-         "stripe_subscription_id"  VARCHAR(255),
-        "stripe_payment_invoice" VARCHAR(255),
-        "stripe_subscription_status" VARCHAR(255),
-        "stripe_payment_intent_id" VARCHAR(255),
-        "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    CREATE TABLE IF NOT EXISTS "user_subscription_history" (
+      "id" SERIAL PRIMARY KEY,
+      "user_id" INTEGER NOT NULL REFERENCES "user"("id"),
+      "subscription_id" INTEGER NOT NULL REFERENCES "subscription"("id"),
+      "subscription_date" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      "auto_renewal_date" TIMESTAMP,
+      "status" VARCHAR(50) NOT NULL DEFAULT 'inactive',
+      "days_to_expire" INTEGER,
+      "stripe_customer_id" VARCHAR(255),
+      "stripe_subscription_id"  VARCHAR(255),
+      "stripe_payment_invoice" VARCHAR(255),
+      "stripe_subscription_status" VARCHAR(255),
+      "stripe_payment_intent_id" VARCHAR(255),
+      "stripe_subscription_scheduled_id" VARCHAR(255),
+      "stripe_scheduled_start_date" TIMESTAMP,
+      "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
-
-
-
-
-
-    
 
     -- gateways table Indexing
     CREATE INDEX IF NOT EXISTS gateway_title ON "gateway" ("title");
-    CREATE INDEX IF NOT EXISTS gateway_created_at ON "gateway" ("created_at");
-    CREATE INDEX IF NOT EXISTS gateway_updated_at ON "gateway" ("updated_at");
 
     -- subscriptions table Indexing
     CREATE INDEX IF NOT EXISTS subscription_sub_title ON "subscription" ("sub_title");
     CREATE INDEX IF NOT EXISTS subscription_plan_title ON "subscription" ("plan_title");
-    CREATE INDEX IF NOT EXISTS subscription_created_at ON "subscription" ("created_at");
-    CREATE INDEX IF NOT EXISTS subscription_features ON "subscription" USING GIN (features);
 
     -- user_subscription table Indexing
     CREATE INDEX IF NOT EXISTS user_subscription_user_id ON "user_subscription" ("user_id");
     CREATE INDEX IF NOT EXISTS user_subscription_subscription_id ON "user_subscription" ("subscription_id");
-    CREATE INDEX IF NOT EXISTS user_subscription_stripe_customer_id ON "user_subscription" ("stripe_customer_id");
-    CREATE INDEX IF NOT EXISTS user_subscription_stripe_subscription_id ON "user_subscription" ("stripe_subscription_id");
-    CREATE INDEX IF NOT EXISTS user_subscription_stripe_payment_intent_id ON "user_subscription" ("stripe_payment_intent_id");
-    CREATE INDEX IF NOT EXISTS user_subscription_subscription_date ON "user_subscription" ("subscription_date");
-    CREATE INDEX IF NOT EXISTS user_subscription_auto_renewal_date ON "user_subscription" ("auto_renewal_date");
-
-
-  
 
     -- UserPaymentMethod table Indexing
     CREATE INDEX IF NOT EXISTS user_payment_method_user_id ON "user_payment_method" ("user_id");
-     CREATE INDEX IF NOT EXISTS user_payment_method_stripe_payment_intent_id ON "user_payment_method" ("stripe_payment_intent_id");
     CREATE INDEX IF NOT EXISTS user_payment_method_status ON "user_payment_method" ("status");
-    CREATE INDEX IF NOT EXISTS user_payment_method_created_at ON "user_payment_method" ("created_at");
 
-        -- Indexing for user_payment table
+    -- Indexing for user_payment table
     CREATE INDEX IF NOT EXISTS user_payment_user_id ON "user_payment" ("user_id");
     CREATE INDEX IF NOT EXISTS user_payment_subscription_id ON "user_payment" ("subscription_id");
     CREATE INDEX IF NOT EXISTS user_payment_status ON "user_payment" ("status");
-    CREATE INDEX IF NOT EXISTS user_payment_failed_reason ON "user_payment" ("failed_reason");
-    CREATE INDEX IF NOT EXISTS user_payment_user_payment_method_id ON "user_payment" ("user_payment_method_id");
-    CREATE INDEX IF NOT EXISTS user_payment_stripe_payment_intent_id ON "user_payment" ("stripe_payment_intent_id");
-    CREATE INDEX IF NOT EXISTS user_payment_stripe_payment_customer_id ON "user_payment" ("stripe_payment_customer_id");
-    CREATE INDEX IF NOT EXISTS user_payment_stripe_payment_subscription_id ON "user_payment" ("stripe_payment_subscription_id");
-    CREATE INDEX IF NOT EXISTS user_payment_created_at ON "user_payment" ("created_at");
-    CREATE INDEX IF NOT EXISTS user_payment_updated_at ON "user_payment" ("updated_at");
 
-     -- Indexing for user_subscription_history table
+    -- Indexing for user_subscription_history table
     CREATE INDEX IF NOT EXISTS user_subscription_history_user_id ON "user_subscription_history" ("user_id");
     CREATE INDEX IF NOT EXISTS user_subscription_history_subscription_id ON "user_subscription_history" ("subscription_id");
     CREATE INDEX IF NOT EXISTS user_subscription_history_status ON "user_subscription_history" ("status");
-    CREATE INDEX IF NOT EXISTS user_subscription_history_auto_renewal_date ON "user_subscription_history" ("auto_renewal_date");
-    CREATE INDEX IF NOT EXISTS user_subscription_history_stripe_payment_intent_id ON "user_subscription_history" ("stripe_payment_intent_id");
-    CREATE INDEX IF NOT EXISTS user_subscription_history_stripe_customer_id ON "user_subscription_history" ("stripe_customer_id");
-    CREATE INDEX IF NOT EXISTS user_subscription_history_stripe_subscription_id ON "user_subscription_history" ("stripe_subscription_id");
-    CREATE INDEX IF NOT EXISTS user_subscription_history_created_at ON "user_subscription_history" ("created_at");
-    CREATE INDEX IF NOT EXISTS user_subscription_history_updated_at ON "user_subscription_history" ("updated_at");
 
-   
   `,
+  
   down: `
+    -- Remove foreign key constraints first before dropping tables
+    ALTER TABLE "user_payment" DROP CONSTRAINT IF EXISTS "user_payment_user_id_fkey";
+    ALTER TABLE "user_payment" DROP CONSTRAINT IF EXISTS "user_payment_subscription_id_fkey";
+    ALTER TABLE "user_payment" DROP CONSTRAINT IF EXISTS "user_payment_user_payment_method_id_fkey";
+    ALTER TABLE "user_subscription" DROP CONSTRAINT IF EXISTS "user_subscription_user_id_fkey";
+    ALTER TABLE "user_subscription" DROP CONSTRAINT IF EXISTS "user_subscription_subscription_id_fkey";
+    ALTER TABLE "user_payment_method" DROP CONSTRAINT IF EXISTS "user_payment_method_user_id_fkey";
+    ALTER TABLE "user_subscription_history" DROP CONSTRAINT IF EXISTS "user_subscription_history_user_id_fkey";
+    ALTER TABLE "user_subscription_history" DROP CONSTRAINT IF EXISTS "user_subscription_history_subscription_id_fkey";
+    
+    -- Drop the tables
     DROP TABLE IF EXISTS "user_subscription_history";
     DROP TABLE IF EXISTS "user_payment";
     DROP TABLE IF EXISTS "user_payment_method";

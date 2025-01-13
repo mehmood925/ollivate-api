@@ -1439,9 +1439,8 @@ class TagDal {
 
   static async getDirectDescendents(parentId, userId) {
     const query = `
-      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id, ut.is_lesson_complete,
-      t.total_no_of_questions, t.abbreviation, t.icon, t.reference,  
-      COALESCE(ut.user_answer_count, 0) as user_answer_count,
+      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id,
+      t.abbreviation, t.icon, t.reference,  
       0 as progress from tag t 
       inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
       left join user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
@@ -1568,12 +1567,30 @@ class TagDal {
     return result.rows[0];
   }
 
-  static async getTutorialImages(platform) {
-    let query = `SELECT "title", "url" FROM tutorial_image WHERE type = '${platform}' order by ("title", "order");`;
+  static async getTutorialImages(platform, userId) {
+    let query = `
+      SELECT 
+        ti.title, 
+        ti.url,
+        COALESCE(ut.is_completed, FALSE) AS is_completed
+      FROM 
+        tutorial_image AS ti
+      LEFT JOIN (
+        SELECT DISTINCT ON (title) title, is_completed
+        FROM user_tutorial
+        WHERE user_id = ${userId}
+      ) AS ut
+        ON ti.title = ut.title
+      WHERE ti.type = '${platform}'
+      ORDER BY ti.title, ti.order;
+    `;
+    
     const result = await pool.query(query);
+
     if (result.rows.length === 0) return [];
     return result.rows;
   }
+  
 
   static async getLessonXp(questionIds) {
     let query = `SELECT SUM(linked_xp) AS xp
@@ -1596,6 +1613,20 @@ class TagDal {
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return [];
     return result.rows;
+  }
+
+  static async saveTutorialProgress(params) {
+    const keys = Object.keys(params).map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "user_tutorial" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
+    const response = await pool.query(query, values);
+    return response.rows[0];
   }
 }
 

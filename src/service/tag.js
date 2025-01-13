@@ -38,6 +38,10 @@ class TagService {
 
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
+    const pong = await RedisCache.ping();
+    if (!pong) {
+      throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
+    }
     const response = await TagDal.verifyTagExistance([
       { id: lessonId, type: CONSTANTS.LESSON },
     ]);
@@ -50,20 +54,17 @@ class TagService {
     }
 
     let cacheQuestions = await RedisCache.get(
-      CONSTANTS.REVISED_QUESTIONS,
+      CONSTANTS.CACHE_LESSON,
       `${userId}:${lessonId}`,
     );
     let questions = [];
+    let parsedObj;
     if (!cacheQuestions) {
       const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
       const processedNewQuestions = await this.processQuestionList(
         newQuestions,
         userId,
       );
-      // let revisedQuestions = await RedisCache.get(
-      //   CONSTANTS.REVISED_QUESTIONS,
-      //   `${userId}:${lessonId}`,
-      // );
       let processedRevisedQuestions = [];
 
       const { spacedRepititionQuestions, length } =
@@ -87,7 +88,7 @@ class TagService {
         }
         return true;
       });
-      RedisCache.set(CONSTANTS.REVISED_QUESTIONS, `${userId}:${lessonId}`, {
+      RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
         totalQuestions: questions.length,
         answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
           .length,
@@ -98,12 +99,12 @@ class TagService {
         questions,
       });
     } else {
-      const parsedObj = JSON.parse(cacheQuestions);
+      parsedObj = JSON.parse(cacheQuestions);
       cacheQuestions = parsedObj.questions;
       if (cacheQuestions.some((q) => q.questionVersion === 'revised')) {
         questions = [...cacheQuestions];
         questions = await this.refreshQuestionList(questions, userId);
-        RedisCache.set(CONSTANTS.REVISED_QUESTIONS, `${userId}:${lessonId}`, {
+        RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
           totalQuestions: questions.length,
           answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
             .length,
@@ -114,50 +115,54 @@ class TagService {
           questions,
         });
       } else {
-        let processedRevisedQuestions = [];
-        const { spacedRepititionQuestions, length } =
-          await getSpacedRepetitionQuestions({
-            userId,
-            spacedRepititionLimit: 2,
-          });
-        if (length > 0) {
-          processedRevisedQuestions = await this.processQuestionList(
-            spacedRepititionQuestions,
-            userId,
-          );
-        }
-        questions = [...cacheQuestions, ...processedRevisedQuestions];
-        questions = questions.filter((obj, index, self) => {
-          const duplicates = self.filter(
-            (item) => item.questionId === obj.questionId,
-          );
-          if (duplicates.length > 1) {
-            return obj.questionVersion !== 'revised';
+        if (!parsedObj.isSync) {
+          let processedRevisedQuestions = [];
+          const { spacedRepititionQuestions, length } =
+            await getSpacedRepetitionQuestions({
+              userId,
+              spacedRepititionLimit: 2,
+            });
+          if (length > 0) {
+            processedRevisedQuestions = await this.processQuestionList(
+              spacedRepititionQuestions,
+              userId,
+            );
           }
-          return true;
-        });
-        questions = await this.refreshQuestionList(questions, userId);
-        RedisCache.set(CONSTANTS.REVISED_QUESTIONS, `${userId}:${lessonId}`, {
-          totalQuestions: questions.length,
-          answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
-            .length,
-          progress:
-            (questions.filter((obj) => obj.isAttemptedCorrect).length /
-              questions.length) *
-            100,
-          questions,
-        });
+          questions = [...cacheQuestions, ...processedRevisedQuestions];
+          questions = questions.filter((obj, index, self) => {
+            const duplicates = self.filter(
+              (item) => item.questionId === obj.questionId,
+            );
+            if (duplicates.length > 1) {
+              return obj.questionVersion !== 'revised';
+            }
+            return true;
+          });
+          questions = await this.refreshQuestionList(questions, userId);
+          RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
+            totalQuestions: questions.length,
+            answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
+              .length,
+            progress:
+              (questions.filter((obj) => obj.isAttemptedCorrect).length /
+                questions.length) *
+              100,
+            questions,
+          });
+        }
       }
     }
     const shuffledQuestions = shuffleAndReturnList(questions);
     return {
-      totalQuestions: questions.length,
-      answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
-        .length,
-      progress:
-        (questions.filter((obj) => obj.isAttemptedCorrect).length /
-          questions.length) *
-        100,
+      totalQuestions: parsedObj?.isSync ? 8 : questions.length,
+      answeredQuestions: parsedObj?.isSync
+        ? 8
+        : questions.filter((obj) => obj.isAttemptedCorrect).length,
+      progress: parsedObj?.isSync
+        ? 100
+        : (questions.filter((obj) => obj.isAttemptedCorrect).length /
+            questions.length) *
+          100,
       correctlyAnsweredQuestions: shuffledQuestions.filter(
         (obj) => obj.isAttemptedCorrect,
       ),
@@ -165,16 +170,18 @@ class TagService {
         (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
       ),
       notAnsweredQuestions: shuffledQuestions.filter((obj) => !obj.isAttempted),
-      lessonXp: shuffledQuestions
-        .filter((obj) => obj.isAttemptedCorrect)
-        .reduce((sum, obj) => sum + obj.xp_achieved, 0),
+      lessonXp: parsedObj?.isSync
+        ? 160
+        : shuffledQuestions
+            .filter((obj) => obj.isAttemptedCorrect)
+            .reduce((sum, obj) => sum + obj.xp_achieved, 0),
     };
   }
 
   static async listRevisedLesson(userId, lessonId) {
     let processedRevisedLesson = [];
     let revisedLesson = await RedisCache.get(
-      CONSTANTS.REVISED_LESSONS,
+      CONSTANTS.CACHE_REVISED_LESSON,
       `${userId}:${lessonId}`,
     );
     if (!revisedLesson) {
@@ -199,7 +206,7 @@ class TagService {
         questions: processedRevisedLesson,
       };
       RedisCache.set(
-        CONSTANTS.REVISED_LESSONS,
+        CONSTANTS.CACHE_REVISED_LESSON,
         `${userId}:${lessonId}`,
         cacheObj,
       );
@@ -222,15 +229,18 @@ class TagService {
       };
     }
     revisedLesson = JSON.parse(revisedLesson);
-    revisedLesson.questions = await this.refreshQuestionList(
-      revisedLesson.questions,
-      userId,
-    );
-
+    if (!revisedLesson.isSync) {
+      revisedLesson.questions = await this.refreshQuestionList(
+        revisedLesson.questions,
+        userId,
+      );
+    }
     return {
-      totalQuestions: revisedLesson.totalQuestions,
-      answeredQuestions: revisedLesson.answeredQuestions,
-      progress: revisedLesson.progress,
+      totalQuestions: revisedLesson?.isSync ? 10 : revisedLesson.totalQuestions,
+      answeredQuestions: revisedLesson?.isSync
+        ? 10
+        : revisedLesson.answeredQuestions,
+      progress: revisedLesson?.isSync ? 100 : revisedLesson.progress,
       correctlyAnsweredQuestions: revisedLesson.questions.filter(
         (obj) => obj.isAttemptedCorrect,
       ),
@@ -240,31 +250,19 @@ class TagService {
       notAnsweredQuestions: revisedLesson.questions.filter(
         (obj) => !obj.isAttempted,
       ),
-      lessonXp: revisedLesson.questions
-        .filter((obj) => obj.isAttemptedCorrect)
-        .reduce((sum, obj) => sum + obj.xp_achieved, 0),
+      lessonXp: revisedLesson?.isSync
+        ? 200
+        : revisedLesson.questions
+            .filter((obj) => obj.isAttemptedCorrect)
+            .reduce((sum, obj) => sum + obj.xp_achieved, 0),
     };
   }
 
   static async processQuestionList(questions, userId) {
     return await Promise.all(
       questions.map(async (question) => {
-        // let isAttempted = false;
-        // let isAttemptedCorrect = false;
         let isStarred = false;
         let notes = [];
-        // const userTagQuestion = await UserTagDal.getByUserIdAndTagId({
-        //   user_id: userId,
-        //   tag_id: question.question_id,
-        // });
-        // if (question.question_version === CONSTANTS.NEW) {
-        //   if (userTagQuestion) {
-        //     isAttempted = true;
-        //     if (userTagQuestion.flawless) {
-        //       isAttemptedCorrect = true;
-        //     }
-        //   }
-        // }
 
         const starredData = await UserStarredDal.getByUserIdAndTagId({
           user_id: userId,
@@ -1542,6 +1540,10 @@ class TagService {
 
   static async listMapscreenHierarchy(params) {
     const { userId, domainId } = params;
+    const pong = await RedisCache.ping();
+    if (!pong) {
+      throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
+    }
     let data = [];
     let domains = [];
     if (!domainId) {
@@ -1598,15 +1600,16 @@ class TagService {
     // Mark the tag as visited
     visitedTags.add(tag.id);
 
+    /* this block calculates review lesson progress. No need to update this for sync */
     if (tag?.type === CONSTANTS.LEVEL) {
       tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = false;
       tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = 0;
-      let reviewQuestions = await RedisCache.get(
-        CONSTANTS.REVIEW_QUESTIONS,
+      let reviewLesson = await RedisCache.get(
+        CONSTANTS.CACHE_REVIEW_LESSON,
         `${userId}:${tag.id}`,
       );
-      if (reviewQuestions) {
-        const questions = JSON.parse(reviewQuestions);
+      if (reviewLesson) {
+        const questions = JSON.parse(reviewLesson);
         tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = questions.progress;
         if (questions.progress === 100) {
           tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = true;
@@ -1614,36 +1617,24 @@ class TagService {
       }
     }
     if (tag?.type === CONSTANTS.LESSON) {
+      let lesson;
+      let cacheObj;
       if (tag.title === 'Revised Lesson') {
-        let cacheObj;
-        let revisedLesson = await RedisCache.get(
-          CONSTANTS.REVISED_LESSONS,
+        lesson = await RedisCache.get(
+          CONSTANTS.CACHE_REVISED_LESSON,
           `${userId}:${tag.id}`,
         );
-        if (revisedLesson) cacheObj = JSON.parse(revisedLesson);
-        let totalQuestions = 10;
-        let answeredQuestions = tag.user_answer_count;
-        if (cacheObj?.questions) {
-          tag[CONSTANTS.PROGRESS] = cacheObj.progress;
-        } else {
-          tag[CONSTANTS.PROGRESS] = tag.is_lesson_complete
-            ? 100
-            : (answeredQuestions / totalQuestions) * 100;
-        }
       } else {
-        let lesson = await RedisCache.get(
-          CONSTANTS.REVISED_QUESTIONS,
+        lesson = await RedisCache.get(
+          CONSTANTS.CACHE_LESSON,
           `${userId}:${tag.id}`,
         );
-        let cacheObj;
-        if (lesson) cacheObj = JSON.parse(lesson);
-        let totalQuestions = tag?.total_no_of_questions;
-        let answeredQuestions = 0;
-        if (cacheObj?.questions) {
-          totalQuestions = cacheObj.questions.length;
-          answeredQuestions = cacheObj.answeredQuestions;
-        }
-        tag[CONSTANTS.PROGRESS] = (answeredQuestions / totalQuestions) * 100;
+      }
+      if (!lesson) {
+        tag[CONSTANTS.PROGRESS] = 0;
+      } else {
+        cacheObj = JSON.parse(lesson);
+        tag[CONSTANTS.PROGRESS] = cacheObj.progress;
       }
       tag[CONSTANTS.STATUS] =
         tag[CONSTANTS.PROGRESS] === 100
@@ -1725,6 +1716,10 @@ class TagService {
 
   static async listReviewQuestionsByLevel(params) {
     const { levelId, userId } = params;
+    const pong = await RedisCache.ping();
+    if (!pong) {
+      throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
+    }
     const level = await TagDal.getByIndex('id', levelId);
     if (!level || level?.type !== CONSTANTS.LEVEL) {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
@@ -1732,7 +1727,7 @@ class TagService {
     const lessons = await TagDal.getAllLessonsByLevelId(levelId);
     for (let x of lessons) {
       let lesson = await RedisCache.get(
-        CONSTANTS.REVISED_QUESTIONS,
+        CONSTANTS.CACHE_LESSON,
         `${userId}:${x.tag_id}`,
       );
       if (!lesson) throw new CustomError(ERROR_CODES.LEVEL_NOT_COMPLETED);
@@ -1742,7 +1737,7 @@ class TagService {
     }
     const [revisedLesson] = await TagDal.getRevisedLessonByLevelId(levelId);
     let lesson = await RedisCache.get(
-      CONSTANTS.REVISED_LESSONS,
+      CONSTANTS.CACHE_REVISED_LESSON,
       `${userId}:${revisedLesson.tag_id}`,
     );
     if (!lesson) throw new CustomError(ERROR_CODES.LEVEL_NOT_COMPLETED);
@@ -1751,7 +1746,7 @@ class TagService {
       throw new CustomError(ERROR_CODES.LEVEL_NOT_COMPLETED);
     // check if this level is completed by the user with all lessons as completed in user_tag
     let reviewQuestions = await RedisCache.get(
-      CONSTANTS.REVIEW_QUESTIONS,
+      CONSTANTS.CACHE_REVIEW_LESSON,
       `${userId}:${levelId}`,
     );
     if (!reviewQuestions) {
@@ -1810,7 +1805,7 @@ class TagService {
         questions,
       };
       RedisCache.set(
-        CONSTANTS.REVIEW_QUESTIONS,
+        CONSTANTS.CACHE_REVIEW_LESSON,
         `${userId}:${levelId}`,
         returnObject,
       );
@@ -1882,17 +1877,24 @@ class TagService {
   }
 
   static async tutorial(params) {
-    const { platform } = params;
-    let tutorialImages = await TagDal.getTutorialImages(platform);
+    const { platform, userId } = params;
+    let tutorialImages = await TagDal.getTutorialImages(platform, userId);
     const formattedObject = tutorialImages.reduce((acc, record) => {
       const { title, url } = record;
-      if (!acc[title]) {
-        acc[title] = [];
-      }
-      acc[title].push(url);
+      if (!acc[title]) acc[title] = { images: [], hasCompleted: record?.is_completed };     
+      acc[title].images.push(url);
+      if(!acc[title].hasOwnProperty('hasCompleted')) acc[title].hasCompleted = record?.is_completed
       return acc;
     }, {});
     return formattedObject;
+  }
+
+  static async saveTutorialProgress(params) {
+    const { tutorial_tour_completed, userId, ...restParams } = params;
+    if(tutorial_tour_completed){
+      UserDal.updateById(userId, [{ column: 'tutorial_tour_completed', value: tutorial_tour_completed }])
+    }
+    return TagDal.saveTutorialProgress({ ...restParams, user_id: userId });
   }
 }
 
