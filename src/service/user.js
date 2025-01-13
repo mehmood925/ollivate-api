@@ -84,8 +84,8 @@ class UserService {
       is_streak_notification_sent: false,
       timezone: params.timezone,
       role_id: 2,
-      subscription_id: 1
-
+      subscription_id: 1,
+      heart: 5
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
