@@ -640,7 +640,8 @@ class StripeService {
       const canceledSchedule = await this.cancelSubscription(
         canceledUserSuscription.stripe_subscription_id,
       );
-      await PaymentDal.updateUserSubscription(user_id, 1);
+      const getFreeSubscription = PaymentDal.getFreeSubscription();
+      await PaymentDal.updateUserSubscription(user_id, getFreeSubscription.id);
       const data = {
         user_id,
         subscription_id: canceledUserSuscription.subscription_id,
@@ -833,9 +834,8 @@ class StripeService {
 
   static async handleInvoicePaymentFailed(invoiceFailed) {
     try {
-      if (!invoiceFailed?.subscription) return;
 
-      const subscriptionForInvoiceFailed = await stripe.subscriptions.retrieve(invoiceFailed.subscription);
+      const subscriptionForInvoiceFailed = await stripe.subscriptions.retrieve(invoiceFailed?.subscription ||invoiceFailed.id);
   
       if (!subscriptionForInvoiceFailed) {
         console.error('Subscription not found for invoice Failed:', invoiceFailed.subscription);
@@ -1024,7 +1024,8 @@ class StripeService {
         if (findByCustomerId) {
             await PaymentDal.updateUserSubscription(findByCustomerId.user_id, findByCustomerId.subscription_id);
         } else {
-            await PaymentDal.updateUserSubscription(findByCustomerId.user_id, 1);
+            const getFreeSubscription = PaymentDal.getFreeSubscription();
+            await PaymentDal.updateUserSubscription(findByCustomerId.user_id, getFreeSubscription.getFreeSubscription.id);
         }
     } catch (err) {
         console.error(`Error in handleSubscriptionDeleted: ${err.message}`, err);
