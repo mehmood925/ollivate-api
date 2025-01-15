@@ -105,6 +105,26 @@ class UserQuestionBacklogDal {
     if (result.rows.length === 0) return [];
     return result.rows;
   }
+
+  static async fetchUserQuestionsWithoutTimeFilter(params) {
+    const { userId, limit } = params;
+    const query = `SELECT 
+        uqb.* , 
+        (
+            (3 * uqb."wrong_count") + 
+            (0.5 * uqb."view_count")
+        ) AS score
+      FROM 
+        "user_questions_backlog" uqb
+      WHERE 
+        uqb."user_id" = $1 
+      ORDER BY 
+        score DESC
+      LIMIT $2;`;
+    const result = await pool.query(query, [userId, limit]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
 }
 
 module.exports = { UserQuestionBacklogDal };
