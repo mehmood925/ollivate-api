@@ -14,10 +14,12 @@ class UserSubscriptionHistoryDal {
         stripe_subscription_status,
         stripe_payment_intent_id,
         status,
-        stripe_payment_invoice
+        stripe_payment_invoice,
+        stripe_subscription_scheduled_id,
+        stripe_scheduled_start_date
       )
       VALUES (
-        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11
+        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
       )
       RETURNING *;
     `;
@@ -34,6 +36,8 @@ class UserSubscriptionHistoryDal {
       data.stripe_payment_intent_id || null,
       data.status || 'inactive',
       data.stripe_payment_invoice || '',
+      data.stripe_subscription_scheduled_id,
+      data.stripe_scheduled_start_date,
     ];
 
     try {

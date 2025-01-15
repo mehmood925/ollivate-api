@@ -15,6 +15,10 @@ const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
 class UserResponseService {
   static saveUserResponse = async (params) => {
+    const pong = await RedisCache.ping();
+    if (!pong) {
+      throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
+    }
     logger.info(
       `API >> Save User Response >> userId: ${params.user.id}, questionId: ${params.question.questionId}`,
     );
@@ -128,7 +132,7 @@ class UserResponseService {
   static validateRevisedLessonInCache = async (params) => {
     let { userId, lessonId, questionId } = params;
     let revisedLesson = await RedisCache.get(
-      CONSTANTS.REVISED_LESSONS,
+      CONSTANTS.CACHE_REVISED_LESSON,
       `${userId}:${lessonId}`,
     );
     if (!revisedLesson) {
@@ -253,7 +257,12 @@ class UserResponseService {
     );
 
     /* Question reward calculation */
-    let xp = await this.calculateXp(question, isCorrect, isAttemptedBefore, hintChecked);
+    let xp = await this.calculateXp(
+      question,
+      isCorrect,
+      isAttemptedBefore,
+      hintChecked,
+    );
     logger.info(
       `API >> Save User Response >> userId: ${userId}, xpAchieved: ${xp}`,
     );
@@ -340,11 +349,12 @@ class UserResponseService {
     logger.info(
       `API >> Save User Response >> userId: ${userId}, hintChecked: ${hintChecked}`,
     );
-    console.log({isCorrect})
-    console.log({isAttemptedBefore})
-
-    let xp = await this.calculateXp(question, isCorrect, isAttemptedBefore, hintChecked);
-    console.log({xp})
+    let xp = await this.calculateXp(
+      question,
+      isCorrect,
+      isAttemptedBefore,
+      hintChecked,
+    );
     logger.info(
       `API >> Save User Response >> userId: ${userId}, xpAchieved: ${xp}`,
     );
@@ -454,7 +464,12 @@ class UserResponseService {
     );
   };
 
-  static calculateXp = async (question, isCorrect, isAttemptedBefore, hintChecked) => {
+  static calculateXp = async (
+    question,
+    isCorrect,
+    isAttemptedBefore,
+    hintChecked,
+  ) => {
     if (isAttemptedBefore || hintChecked) return 0;
     if (isCorrect) {
       const questionData = await TagDal.getByIndex('id', question.questionId);
@@ -872,7 +887,7 @@ class UserResponseService {
   static checkNormalQuestionsForLessonInCache = async (params) => {
     let { userId, lessonId, questionId } = params;
     let revisedQuestions = await RedisCache.get(
-      CONSTANTS.REVISED_QUESTIONS,
+      CONSTANTS.CACHE_LESSON,
       `${userId}:${lessonId}`,
     );
     if (!revisedQuestions) {
@@ -898,6 +913,10 @@ class UserResponseService {
   };
 
   static saveReviewQuestionResponse = async (params) => {
+    const pong = await RedisCache.ping();
+    if (!pong) {
+      throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
+    }
     logger.info(
       `API >> Save Review Question Response >> userId: ${params.user.id}, questionId: ${params.question.questionId}`,
     );
@@ -945,7 +964,7 @@ class UserResponseService {
   static validateReviewQuestionFromCache = async (params) => {
     let { userId, levelId, questionId } = params;
     let reviewQuestions = await RedisCache.get(
-      CONSTANTS.REVIEW_QUESTIONS,
+      CONSTANTS.CACHE_REVIEW_LESSON,
       `${userId}:${levelId}`,
     );
     if (!reviewQuestions) {
@@ -985,7 +1004,12 @@ class UserResponseService {
     );
 
     /* Question reward calculation */
-    let xp = await this.calculateXp(question, isCorrect, isAttemptedBefore, hintChecked);
+    let xp = await this.calculateXp(
+      question,
+      isCorrect,
+      isAttemptedBefore,
+      hintChecked,
+    );
     logger.info(
       `API >> Save Review Question Response >> userId: ${userId}, xpAchieved: ${xp}`,
     );
@@ -1046,14 +1070,6 @@ class UserResponseService {
     };
   };
 
-  // static calculateReviewXp = async (question, isCorrect) => {
-  //   if (isCorrect) {
-  //     const questionData = await TagDal.getByIndex('id', question.questionId);
-  //     return questionData.linked_xp;
-  //   }
-  //   return 0;
-  // };
-
   static updateReviewQuestionsInCache = async (params) => {
     let { questionId, userId, levelId, cacheObj, isCorrect, xp } = params;
     const [question] = cacheObj.questions.filter(
@@ -1081,7 +1097,7 @@ class UserResponseService {
       (cacheObj.answeredQuestions / cacheObj.totalQuestions) * 100;
 
     RedisCache.set(
-      CONSTANTS.REVIEW_QUESTIONS,
+      CONSTANTS.CACHE_REVIEW_LESSON,
       `${userId}:${levelId}`,
       cacheObj,
     );
@@ -1115,7 +1131,7 @@ class UserResponseService {
       (cacheObj.answeredQuestions / cacheObj.totalQuestions) * 100;
 
     RedisCache.set(
-      CONSTANTS.REVISED_LESSONS,
+      CONSTANTS.CACHE_REVISED_LESSON,
       `${userId}:${lessonId}`,
       cacheObj,
     );
@@ -1157,11 +1173,7 @@ class UserResponseService {
     cacheObj.progress =
       (cacheObj.answeredQuestions / cacheObj.totalQuestions) * 100;
 
-    RedisCache.set(
-      CONSTANTS.REVISED_QUESTIONS,
-      `${userId}:${lessonId}`,
-      cacheObj,
-    );
+    RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, cacheObj);
     return cacheObj;
   };
 

@@ -37,39 +37,29 @@ class PaymentDal {
 
   static async getUserPaymentMethods(userId) {
     const query = `
-      SELECT 
-        upm.id AS user_payment_method_id,
-        pm.title AS payment_method_title,
-        pm.method_type AS payment_method_type,
-        pcm.card_type AS card_type,
-        pcm.card AS card,
-        upm.metadata AS metadata,
-        upm.status AS status,
-        upm.stripe_payment_intent_id AS stripe_payment_intent_id,
-        upm.created_at AS created_at,
-        upm.updated_at AS updated_at
-      FROM public.user_payment_method upm
-      WHERE upm.user_id = $1;
+      SELECT * FROM public.user_payment_method
+      WHERE user_id = $1 AND status='active';
     `;
-
+  
     try {
       const result = await pool.query(query, [userId]);
-      return result.rows;
+      return result.rows[0];
     } catch (error) {
       console.error('Error fetching user payment methods:', error);
       throw error;
     }
   }
+  
 
-  static async updateUserPaymentStatusByUserIdAndPaymentIntent({user_id, payment_intent_id, status}) {
+  static async updateUserPaymentMethodInterByUserIdAndPaymentIntent({user_id, payment_intent_id}) {
     const query = `
       UPDATE "user_payment_method"
-      SET "status" = $1, "updated_at" = NOW()
-      WHERE "user_id" = $2 AND "stripe_payment_intent_id" = $3
+      SET "stripe_payment_intent_id" = $1, "updated_at" = NOW()
+      WHERE "user_id" = $2
       RETURNING *;
     `;
 
-    const values = [status, user_id, payment_intent_id];
+    const values = [payment_intent_id, user_id];
 
     try {
       const result = await pool.query(query, values);
@@ -96,8 +86,8 @@ class PaymentDal {
         "currency",
         "description",
         "status",
-        "failed_reason",
         "user_payment_method_id",
+        "failed_reason",
         "stripe_payment_method_id",
         "stripe_payment_invoice",
         "stripe_payment_intent_id",
@@ -117,8 +107,8 @@ class PaymentDal {
       data.currency,
       data.description || null,
       data.status || 'inactive',
+      data.user_payment_method_id || '',
       data.failed_reason || null,
-      data.user_payment_method_id,
       data.stripe_payment_method_id,
       data.stripe_payment_invoice || null,
       data.stripe_payment_intent_id || null,
@@ -134,6 +124,7 @@ class PaymentDal {
       throw error;
     }
   }
+  
 
   static async updateUserPaymentStatus(data) {
     const query = `
@@ -167,6 +158,73 @@ class PaymentDal {
       throw error;
     }
   }
+
+
+  static async getUserActivePaymentMethodByCardLast4(cardLast4, user_id ) {
+    const query = `
+      SELECT 
+        *
+      FROM public.user_payment_method
+      WHERE metadata->>'card_last4' = $1
+      AND user_id = $2;
+    `;
+  
+    const values = [cardLast4, user_id];
+  
+    try {
+      const result = await pool.query(query, values);
+      return result.rows[0];
+    } catch (error) {
+      console.error('Error fetching payment method by card_last4:', error);
+      throw error;
+    }
+  }
+
+
+  async getUserPaymentMethodsFromDB(userId) {
+    const query = `
+      SELECT * 
+      FROM user_payment_methods 
+      WHERE user_id = $1
+    `;
+  
+    const result = await db.query(query, [userId]); // Assuming you are using a `db` object to interact with your database
+    
+    return result.rows; // Return the rows containing payment method data
+  }
+
+  static getFreeSubscription = async() => {
+    try {
+        const value = 'Free'
+        const query = `SELECT * FROM Subscription s where s.sub_title = $1`
+        const response = await client.query(query, [value])
+        return response.rows[0]
+    } catch (error) {
+        // Throw the error to propagate it to the calling function
+        throw new Error(`getFreeSubscription Error: ${error.message}`);
+    }
+}
+  
+  static async updateUserSubscription(userId, subscriptionId) {
+    const query = `
+      UPDATE public."user"
+      SET subscription_id = $2
+      WHERE id = $1
+      RETURNING *;
+    `;
+  
+    const values = [userId, subscriptionId];
+  
+    try {
+      const result = await pool.query(query, values);
+      return result.rows[0]; // Return the updated user record
+    } catch (error) {
+      console.error('Error updating subscription_id:', error);
+      throw error;
+    }
+  }
+  
+  
 
 
 }

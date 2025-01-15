@@ -3273,7 +3273,7 @@
         }
       }
     },
-    "/api/v1/payments/confirmPayment": {
+    "/api/v1/payments/confirmUserPayment": {
       "post": {
         "operationId": "confirm-payment",
         "tags": ["Payments"],

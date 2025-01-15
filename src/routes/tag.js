@@ -194,4 +194,11 @@ tagRouter.get(
   TagController.tutorial,
 );
 
+tagRouter.post(
+  '/tutorial',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(tagValidations.saveTutorialProgress),
+  TagController.saveTutorialProgress,
+);
+
 module.exports = tagRouter;

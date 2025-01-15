@@ -9,6 +9,7 @@
     "migrate:undo": "node ./migrations/migrateDownSingle.js",
     "migrate:undo:all": "node ./migrations/migrateDownAll.js",
     "seed": "node ./seeders/seed.js",
+    "sync": "node ./seeders/sync.js",
     "test": "jest --verbose",
     "test:watch": "jest --watchAll",
     "test:coverage": "jest --coverage",

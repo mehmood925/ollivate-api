@@ -368,8 +368,30 @@ class TagController {
 
   static async tutorial(req, res, next) {
     try {
+      const { loggedUser } = req.headers;
       const result = await TagService.tutorial({
         platform: req.query.platform,
+        userId: loggedUser.id
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async saveTutorialProgress(req, res, next) {
+    try {
+      const { body, headers } = req;
+      const { sectionTitle: title, sectionCompleted: is_completed, tourCompleted: tutorial_tour_completed } = body;
+      const { id: userId } = headers.loggedUser;
+      const result = await TagService.saveTutorialProgress({
+        title,
+        is_completed,
+        tutorial_tour_completed,
+        userId
       });
       return responseHandler({
         response: res,

@@ -93,6 +93,7 @@ function getSubscriptionFeatures(recurring) {
       ios_subs_id: ``,
       ios_plan_id: ``,
       features: { data: features },
+      id: product?.id
     };
   }
   
@@ -114,14 +115,30 @@ async function seedSubscriptionsFromGateways({ client }) {
       // Parse the metadata to get product and pricing information
       const metadata = gatewayRecord.metadata;
       const products = metadata.products;
-  
+      let count = 2
+      let newProducts = []
       for (const product of products) {
-        for (const price of product.prices) {
+        let newProduct = {}
+        if(product?.product_name === 'Free') {
+          newProduct = {
+            ...product,
+            id:1
+          }
+        } else {
+          newProduct = {
+            ...product,
+            id:count
+          }
+          count++
+        }
+        newProducts.push(newProduct)
+        
+        for (const price of newProduct.prices) {
           // Check if the subscription already exists
           const subscriptionExists = await fetchRecord(client, {
             table: "subscription",
             column: "stripe_product_id",
-            value: product.productId,
+            value: newProduct.productId,
           });
   
           if (!subscriptionExists) {
@@ -131,6 +148,7 @@ async function seedSubscriptionsFromGateways({ client }) {
             if (price.recurring === null) {
               // Free Plan
               features = subscriptionFeatures['free'].features;
+
             } else if (price.recurring === "month") {
               // Monthly Plan
               features = subscriptionFeatures['monthly'].features;
@@ -139,12 +157,12 @@ async function seedSubscriptionsFromGateways({ client }) {
               features =  subscriptionFeatures['yearly'].features;
             }
   
-            const subscriptionRecord = buildSubscriptionRecord(product, price, features)
+            const subscriptionRecord = buildSubscriptionRecord(newProduct, price, features)
             // Insert the subscription record into the database
             await createRecord(client, { table: "subscription", record: subscriptionRecord });
-            console.log(`Inserted subscription for product: ${product.product_name}`);
+            console.log(`Inserted subscription for product: ${newProduct.product_name}`);
           } else {
-            console.log(`Subscription already exists for product: ${product.productName}`);
+            console.log(`Subscription already exists for product: ${newProduct.productName}`);
           }
         }
       }

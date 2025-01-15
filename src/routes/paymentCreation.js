@@ -5,25 +5,84 @@ const { CONSTANTS } = require('../constant/constant');
 const paymentsRouter = express.Router();
 
 
+
 const validationMiddleware = require('../middleware/validation');
 const paymentValidations = require('../validations/payments');
 paymentsRouter.post(
-  '/createPayment',
+  '/createUserPayment',
   authMiddleware([CONSTANTS.USER]),
   validationMiddleware(paymentValidations.createPaymentSchema),
-  PaymentController.createPayment
+  PaymentController.createUserPayment
 );
 paymentsRouter.post(
-  '/confirmPayment',
+  '/confirmUserPayment',
   authMiddleware([CONSTANTS.USER]),
   validationMiddleware(paymentValidations.confirmPaymentSchema),
-  PaymentController.confirmPayment,
+  PaymentController.confirmUserPayment,
 );
 
 paymentsRouter.post(
-  '/updatePayment',
+  '/updateUserSubscription',
   authMiddleware([CONSTANTS.USER]),
   PaymentController.updatePayment,
 );
+
+paymentsRouter.put(
+  '/cancelSubscriptionSchedule',
+  authMiddleware([CONSTANTS.USER]),
+  PaymentController.cancelSubscriptionSchedule,
+);
+
+paymentsRouter.put(
+  '/cancelSubscription',
+  authMiddleware([CONSTANTS.USER]),
+  PaymentController.cancelSubscription,
+);
+
+
+paymentsRouter.post(
+  '/cancelSubscription',
+  authMiddleware([CONSTANTS.USER]),
+  PaymentController.cancelSubscription,
+);
+
+paymentsRouter.get(
+  '/listUserPaymentHistory',
+  authMiddleware([CONSTANTS.USER]),
+  PaymentController.listUserPaymentHistory,
+
+)
+
+
+
+
+paymentsRouter.post(
+  '/addUserPaymentMethod',
+  authMiddleware([CONSTANTS.USER]),
+  PaymentController.addUserPaymentMethod,
+)
+
+paymentsRouter.put(
+  '/updateUserPaymentMethod',
+  authMiddleware([CONSTANTS.USER]),
+  PaymentController.updateUserPaymentMethod,
+)
+paymentsRouter.delete(
+  '/removeUserPaymentMethod',
+  authMiddleware([CONSTANTS.USER]),
+  PaymentController.removeUserPaymentMethod,
+)
+
+
+
+paymentsRouter.get(
+  '/listUserPaymentMethodHistory',
+  authMiddleware([CONSTANTS.USER]),
+  PaymentController.listUserPaymentMethodHistory,
+
+)
+
+
+
 
 module.exports = paymentsRouter;

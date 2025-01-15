@@ -54,6 +54,7 @@ pipelines:
                   export REDIS_HOST=$REDIS_HOST
                   export REDIS_USERNAME=$REDIS_USERNAME
                   export REDIS_PASSWORD=$REDIS_PASSWORD
+                  export STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET
 
                   # Now create the .env file on EC2 and set the variables
                   echo "Writing environment variables to .env file..."
@@ -90,6 +91,7 @@ pipelines:
                   echo "REDIS_HOST=$REDIS_HOST" >> /home/ubuntu/ollivate-api/.env
                   echo "REDIS_USERNAME=$REDIS_USERNAME" >> /home/ubuntu/ollivate-api/.env
                   echo "REDIS_PASSWORD=$REDIS_PASSWORD" >> /home/ubuntu/ollivate-api/.env
+                  echo "STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET" >> /home/ubuntu/ollivate-api/.env
                   
                   cd /home/ubuntu && ./ollivate-dev-be.sh
 

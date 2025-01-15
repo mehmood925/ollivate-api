@@ -237,5 +237,17 @@ module.exports = {
   },
   LEVEL_NOT_COMPLETED: {
     message: 'Level is not completed yet!'
+  },
+  REDIS_CONNECTION_ERROR: {
+    message: 'Redis connection error!'
+  },
+  ERROR_SYNC: {
+    message: 'Error in synchronization!'
+  },
+  CANT_ADD_MORE_NOTES_UPGRADE_SUBSCRIPTION: {
+    message: "You're not allowed to add more notes, please upgrade your subscription to add more"
+  },
+  CANT_STAR_MORE_QUESTIONS_UPGRADE_SUBSCRIPTION: {
+    message: "You're not allowed to star this question, please upgrade your subscription to star more"
   }
 };
