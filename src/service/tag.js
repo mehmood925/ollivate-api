@@ -1753,15 +1753,19 @@ class TagService {
       `${userId}:${levelId}`,
     );
     if (!reviewQuestions) {
+      let result;
       let limit = 20;
-      const result = await this.getReviewQuestions({
+      result = await this.getReviewQuestions({
         userId,
         limit,
       });
-      if (result.length === 0) {
-        throw new CustomError(ERROR_CODES.NO_REVIEW_QUESTION);
-      }
       let questions = [];
+      if (result.length === 0) {
+        result = await this.getBacklogQuestions({
+          userId,
+          limit,
+        });
+      }
       questions = await Promise.all(
         result.map(async (question) => {
           let isAttempted = false;
@@ -1879,14 +1883,38 @@ class TagService {
     return reviewQuestions;
   }
 
+  static async getBacklogQuestions(params) {
+    const { userId, limit } = params;
+    const userQuestionsBacklog =
+      await UserQuestionBacklogDal.fetchUserQuestionsWithoutTimeFilter({
+        userId,
+        limit,
+      });
+    const questionRecords = userQuestionsBacklog;
+    let questions = await Promise.all(
+      questionRecords.map(async (question) => {
+        const response = await TagDal.getQuestionByQuestionId(question);
+        return response;
+      }),
+    );
+    questions = questions.filter((subArray) => subArray.length > 0);
+    const reviewQuestions = questions.flat().map((question) => ({
+      ...question,
+      question_version: CONSTANTS.REVISED,
+    }));
+    return reviewQuestions;
+  }
+
   static async tutorial(params) {
     const { platform, userId } = params;
     let tutorialImages = await TagDal.getTutorialImages(platform, userId);
     const formattedObject = tutorialImages.reduce((acc, record) => {
       const { title, url } = record;
-      if (!acc[title]) acc[title] = { images: [], hasCompleted: record?.is_completed };     
+      if (!acc[title])
+        acc[title] = { images: [], hasCompleted: record?.is_completed };
       acc[title].images.push(url);
-      if(!acc[title].hasOwnProperty('hasCompleted')) acc[title].hasCompleted = record?.is_completed
+      if (!acc[title].hasOwnProperty('hasCompleted'))
+        acc[title].hasCompleted = record?.is_completed;
       return acc;
     }, {});
     return formattedObject;
@@ -1894,8 +1922,10 @@ class TagService {
 
   static async saveTutorialProgress(params) {
     const { tutorial_tour_completed, userId, ...restParams } = params;
-    if(tutorial_tour_completed){
-      UserDal.updateById(userId, [{ column: 'tutorial_tour_completed', value: tutorial_tour_completed }])
+    if (tutorial_tour_completed) {
+      UserDal.updateById(userId, [
+        { column: 'tutorial_tour_completed', value: tutorial_tour_completed },
+      ]);
     }
     return TagDal.saveTutorialProgress({ ...restParams, user_id: userId });
   }
