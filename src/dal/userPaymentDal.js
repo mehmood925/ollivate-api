@@ -197,7 +197,7 @@ class PaymentDal {
     try {
         const value = 'Free'
         const query = `SELECT * FROM Subscription s where s.sub_title = $1`
-        const response = await client.query(query, [value])
+        const response = await pool.query(query, [value])
         return response.rows[0]
     } catch (error) {
         // Throw the error to propagate it to the calling function
@@ -205,15 +205,15 @@ class PaymentDal {
     }
 }
   
-  static async updateUserSubscription(userId, subscriptionId) {
+  static async updateUserSubscription(userId, subscriptionId, is_premium) {
     const query = `
       UPDATE public."user"
-      SET subscription_id = $2
+      SET subscription_id = $2, is_premium = $3
       WHERE id = $1
       RETURNING *;
     `;
   
-    const values = [userId, subscriptionId];
+    const values = [userId, subscriptionId, is_premium];
   
     try {
       const result = await pool.query(query, values);
