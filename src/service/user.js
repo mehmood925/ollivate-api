@@ -85,8 +85,8 @@ class UserService {
       timezone: params.timezone,
       role_id: 2,
       subscription_id: 1,
-      tutorial_tour_completed: params.tutorial_tour_completed ?? false
-
+      tutorial_tour_completed: params.tutorial_tour_completed ?? false,
+      heart: 5
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);

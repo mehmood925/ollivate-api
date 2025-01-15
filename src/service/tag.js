@@ -367,9 +367,12 @@ class TagService {
   }
 
   static async userStats(params) {
+    const _user = await UserDal.getByIndex("id", params.user.id);
     return {
-      streakDays: params.user.streak_days,
-      xpAchieved: params.user.xp_achieved,
+      streakDays: _user.streak_days,
+      xpAchieved: _user.xp_achieved,
+      heart: _user.heart,
+
     };
   }
 
