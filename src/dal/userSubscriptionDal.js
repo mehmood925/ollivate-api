@@ -141,6 +141,25 @@ class UserSubscriptionDal {
     }
   }
 
+  static async getUserPremiumSubscription(user_id) {
+    const query = `
+      SELECT *
+      FROM public.user_subscription
+      WHERE user_id = $1 AND stripe_subscription_status = 'paid';
+    `;
+
+    const values = [user_id];
+
+    try {
+      const result = await pool.query(query, values);
+      return result.rows.length > 0;
+    } catch (error) {
+      console.error('Error fetching user subscription:', error);
+      throw error;
+    }
+  }
+
+  
   static async updateSubscriptionStatusToActive(subscription_id) {
     const query = `
       UPDATE public.user_subscription
