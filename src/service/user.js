@@ -150,6 +150,8 @@ class UserService {
       refreshToken,
       onboardingStatus: profile.onboarding_status,
       onboardingStage: profile.onboarding_stage,
+      heart: profile.heart,
+      isPremium: profile.is_premium,
       domainId,
       categoryId,
       topicId,

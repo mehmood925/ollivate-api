@@ -163,7 +163,7 @@ class StripeService {
           price_id,
         });
 
-      if (!subscriptionFromDb && subscriptionFromDb.id !== subscription_id) {
+      if (!subscriptionFromDb && subscriptionFromDb?.id !== subscription_id) {
         throw new Error("Subscription doesn't esist in DB");
       }
 
@@ -415,7 +415,8 @@ class StripeService {
         stripe_payment_intent_id:
           activatedUserSuscription.stripe_payment_intent_id,
       });
-      await PaymentDal.updateUserSubscription(user_id, activatedUserSuscription.subscription_id);
+      const isPremium = await this.getUserPremiumSubscription(user_id);
+      await PaymentDal.updateUserSubscription(user_id, activatedUserSuscription.subscription_id, isPremium);
       return activatedUserSuscription;
     } catch (error) {
       throw new Error(error.message);
@@ -487,6 +488,17 @@ class StripeService {
         );
       }
       return subscription;
+    } catch (error) {
+      console.error('Error in retrieving user subscription:', error);
+      throw new Error('Failed to retrieve user subscription.');
+    }
+  }
+
+  static async getUserPremiumSubscription(userId) {
+    try {
+      const hasPaidSubscription = await UserSubscriptionDal.getUserPremiumSubscription(userId);
+      return hasPaidSubscription;
+
     } catch (error) {
       console.error('Error in retrieving user subscription:', error);
       throw new Error('Failed to retrieve user subscription.');
@@ -640,8 +652,9 @@ class StripeService {
       const canceledSchedule = await this.cancelSubscription(
         canceledUserSuscription.stripe_subscription_id,
       );
-      const getFreeSubscription = PaymentDal.getFreeSubscription();
-      await PaymentDal.updateUserSubscription(user_id, getFreeSubscription.id);
+      const getFreeSubscription = await PaymentDal.getFreeSubscription();
+      const isPremium = await this.getUserPremiumSubscription(user_id);
+      await PaymentDal.updateUserSubscription(user_id, getFreeSubscription.id, isPremium);
       const data = {
         user_id,
         subscription_id: canceledUserSuscription.subscription_id,
@@ -822,7 +835,8 @@ class StripeService {
           await PaymentDal.createUserPayment(userPaymentData);
   
           // Update the user subscription in the payment database
-          await PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id);
+          const isPremium = await this.getUserPremiumSubscription(userSubscription.user_id);
+          await PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id, isPremium);
         }
       }
     } catch (err) {
@@ -879,7 +893,8 @@ class StripeService {
         invoiceFailed.status,                             
         'inactive'                                        
       );
-      await PaymentDal.updateUserSubscription(subscriptionFornvoiceFailedDB.user_id, subscriptionFornvoiceFailedDB.subscription_id);
+      const isPremium = await this.getUserPremiumSubscription(subscriptionFornvoiceFailedDB.user_id);
+      await PaymentDal.updateUserSubscription(subscriptionFornvoiceFailedDB.user_id, subscriptionFornvoiceFailedDB.subscription_id, isPremium);
   
       // Optionally, send email notifications based on the failure code
   
@@ -968,8 +983,8 @@ class StripeService {
             schedule.status,
             'active'
           );
-  
-          await PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id);
+          const isPremium = await this.getUserPremiumSubscription(userSubscription.user_id);
+          await PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id, isPremium);
         } else {
           console.log('Subscription schedule has not been updated.');
         }
@@ -1021,11 +1036,14 @@ class StripeService {
         // Update user subscription status
         const customer = deleteSubscription.customer;
         const findByCustomerId = await UserSubscriptionDal.findByCustomerId(customer);
+       
         if (findByCustomerId) {
-            await PaymentDal.updateUserSubscription(findByCustomerId.user_id, findByCustomerId.subscription_id);
+          const isPremium = await this.getUserPremiumSubscription(findByCustomerId.user_id);
+            await PaymentDal.updateUserSubscription(findByCustomerId.user_id, findByCustomerId.subscription_id, isPremium);
         } else {
-            const getFreeSubscription = PaymentDal.getFreeSubscription();
-            await PaymentDal.updateUserSubscription(findByCustomerId.user_id, getFreeSubscription.getFreeSubscription.id);
+          const isPremium = await this.getUserPremiumSubscription(user_id);
+            const getFreeSubscription = await PaymentDal.getFreeSubscription();
+            await PaymentDal.updateUserSubscription(user_id,getFreeSubscription.id, isPremium);
         }
     } catch (err) {
         console.error(`Error in handleSubscriptionDeleted: ${err.message}`, err);
