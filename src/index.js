@@ -17,6 +17,10 @@ const { WebhookController } = require('./controllers/webhookController')
 const app = express();
 app.server = http.createServer(app);
 
+app.post('/test', (req, res) => {
+  logger.info(`inside testing of webhook ${req.headers}` );
+  res.send(200)
+})
 app.post('/api/v1/payment/webhook', bodyParser.raw({ type: 'application/json' }), WebhookController.handleStripeWebhook )
 
 // BODY PARSER
