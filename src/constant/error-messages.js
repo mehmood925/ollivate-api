@@ -251,5 +251,8 @@ module.exports = {
   CANT_STAR_MORE_QUESTIONS_UPGRADE_SUBSCRIPTION: {
     message: "You're not allowed to star this question, please upgrade your subscription to star more",
     code: 403
-  }
+  },
+  MEMBERSHIP_ERROR: {
+    message: 'Your cannot use this feature with your current subscription plan!'
+  },
 };
