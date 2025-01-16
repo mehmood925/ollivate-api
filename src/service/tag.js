@@ -22,6 +22,7 @@ const { logger } = require('../utils/logger');
 const { UserStarredDal } = require('../dal/userStarred');
 const { UserNotesDal } = require('../dal/userNotes');
 const RedisCache = require('../utils/cache');
+const { checkMembership } = require('../utils/heart');
 
 class TagService {
   static async listDomains(loggedUser) {
@@ -367,12 +368,12 @@ class TagService {
   }
 
   static async userStats(params) {
-    const _user = await UserDal.getByIndex("id", params.user.id);
+    const _user = await UserDal.getByIndex('id', params.user.id);
     return {
       streakDays: _user.streak_days,
       xpAchieved: _user.xp_achieved,
       heart: _user.heart,
-
+      isPremium: _user.is_premium,
     };
   }
 
@@ -1719,6 +1720,10 @@ class TagService {
 
   static async listReviewQuestionsByLevel(params) {
     const { levelId, userId } = params;
+    let isPremium = await checkMembership({ userId });
+    if (!isPremium) {
+      throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR);
+    }
     const pong = await RedisCache.ping();
     if (!pong) {
       throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
