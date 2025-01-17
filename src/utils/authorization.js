@@ -1,3 +1,5 @@
+const { CONSTANTS } = require('../constant/constant');
+const errorMessages = require('../constant/error-messages');
 const pool = require('./database');
 
 const userPermByRoleSubscription = async (roleId, subscriptionId) => {
@@ -49,4 +51,87 @@ const getUserPermissions = async (userId) => {
    }
 }
 
-module.exports = { getUserPermissions }
+const getUserById = async (userId) => {
+    try {
+        const query = `
+            SELECT * FROM 
+            "user" u where u.id = $1
+        `
+        const response = await pool.query(query, [userId])
+        if(response.rows.length > 0) {
+            return response.rows[0]
+        }
+       return false
+    } catch (error) {
+        throw new Error('error in getUserById ' + error?.message)
+    }
+}
+
+const getUserNotesCount = async(userId) => {
+    try {
+        const query = `SELECT COUNT(*) FROM "user_note" WHERE user_id=$1`;
+        const result = await pool.query(query, [userId]);
+    
+        return result.rows[0].count;
+    } catch (error) {
+        throw new Error('error in getUserNotesCount ' + error?.message)
+    }
+}
+
+const getUserStarCount = async(userId) => {
+    try {
+        const query = `SELECT COUNT(*) FROM "user_starred" WHERE user_id=$1`;
+        const result = await pool.query(query, [userId]);
+    
+        return result.rows[0].count;
+    } catch (error) {
+        throw new Error('error in getUserStarCount ' + error?.message)
+    }
+}
+
+
+const getUserNotesRemainingCount = async (userId) => {
+    try {
+        // for the time being we can utilise is Premium flag but for future we need to 
+        // add subscription attributes and we need to check user subscription id and 
+        // either that attribute is allowed and what is its value
+        const freeUserNotesLimit = CONSTANTS.FREE_USER_NOTES_LIMIT
+        const user = await getUserById(userId)
+        if(!user) throw new Error(errorMessages.USER_NOT_FOUND)
+        // handle free user notes limit
+        if(!user.is_premium) {
+            const count = await getUserNotesCount(userId)
+            const remainingNotesCount = freeUserNotesLimit - count
+            return Math.max(remainingNotesCount, 0); 
+        } 
+        //for infinity
+        return -1
+        
+    } catch (error) {
+        throw new Error('error in getting user notes based on his subscription model ' + error?.message)
+    }
+}
+
+const getUserStarRemainingCount = async (userId) => {
+    try {
+        // for the time being we can utilise is Premium flag but for future we need to 
+        // add subscription attributes and we need to check user subscription id and 
+        // either that attribute is allowed and what is its value
+        const freeUserStarLimit = CONSTANTS.FREE_USER_STARRED_LIMIT
+        const user = await getUserById(userId)
+        if(!user) throw new Error(errorMessages.USER_NOT_FOUND)
+        // handle free user notes limit
+        if(!user.is_premium) {
+            const count = await getUserStarCount(userId)
+            const remainingStarCount = freeUserStarLimit - count
+            return Math.max(remainingStarCount, 0); 
+        } 
+        //for infinity
+        return -1
+        
+    } catch (error) {
+        throw new Error('error in getting user star based on his subscription model ' + error?.message)
+    }
+}
+
+module.exports = { getUserPermissions, getUserNotesRemainingCount, getUserStarRemainingCount }
