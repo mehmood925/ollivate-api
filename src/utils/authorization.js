@@ -134,4 +134,5 @@ const getUserStarRemainingCount = async (userId) => {
     }
 }
 
-module.exports = { getUserPermissions, getUserNotesRemainingCount, getUserStarRemainingCount }
+module.exports = { getUserPermissions, getUserNotesRemainingCount, 
+    getUserStarRemainingCount, getUserNotesCount, getUserStarCount }
