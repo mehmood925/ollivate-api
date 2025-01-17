@@ -73,6 +73,8 @@
     {"id": 73, "title": "admin-user-breakdown", "api-endpoint": "/admin/userBreakdown"},
     {"id": 74, "title": "admin-question-stats", "api-endpoint": "/admin/questionStats"},
     {"id": 75, "title": "admin-question-statistics", "api-endpoint": "/admin/questionStatistics"},
-    {"id": 76, "title": "admin-dropdown-categories", "api-endpoint": "/admin/dropdownCategories"}
+    {"id": 76, "title": "admin-dropdown-categories", "api-endpoint": "/admin/dropdownCategories"},
+
+    {"id": 77, "title": "list-review-questions-by-level", "api-endpoint": "/listReviewQuestionsByLevel"}
 
 ]
