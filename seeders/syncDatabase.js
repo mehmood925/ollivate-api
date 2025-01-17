@@ -14,6 +14,12 @@ async function markLessonComplete(client) {
   return response.rows;
 }
 
+async function assignHearts(client) {
+  const query = `UPDATE "user" SET "heart" = 5 WHERE "role" = 'user'`;
+  const response = await client.query(query);
+  return response.rows;
+}
+
 async function fetchUserTagData(user, client) {
   const query = `
   SELECT 
@@ -33,6 +39,7 @@ async function fetchUserTagData(user, client) {
 
 async function syncUser(user, client) {
   await markLessonComplete(client);
+  await assignHearts(client);
   logger.info(
     `user ${user.id} all previous lessons marked is_lesson_complete = true`,
   );

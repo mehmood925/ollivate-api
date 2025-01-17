@@ -219,7 +219,7 @@ module.exports = {
     message: 'Revised lesson not found'
   },
   REVIESED_QUESTION_NOT_FOUND: {
-    message: 'Revised question not found'
+    message: 'Question not found'
   },
   INSUFFICIENT_HEARTS: {
     message: 'Insufficient Hearts'
