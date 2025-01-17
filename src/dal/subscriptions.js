@@ -32,12 +32,15 @@ class SubscriptionDal {
     WHERE 
       us.user_id = $1;
   `;
+
+  const userPremiumQuery = `SELECT id, is_premium FROM public."user" WHERE id =$1`;
+
   
     try {
       const subscriptionsPromise = pool.query(subscriptionsQuery);
       const userSubscriptionPromise = pool.query(userSubscriptionQuery, [id]);
-  
-      const [subscriptionsResult, userSubscriptionResult] = await Promise.all([subscriptionsPromise, userSubscriptionPromise]);
+      const userPremiumPromise = pool.query(userPremiumQuery, [id]);
+      const [subscriptionsResult, userSubscriptionResult, premiumResult] = await Promise.all([subscriptionsPromise, userSubscriptionPromise, userPremiumPromise]);
   
       const subscriptions = subscriptionsResult.rows;
       let userSubscription = userSubscriptionResult.rows;
@@ -55,9 +58,9 @@ class SubscriptionDal {
           id: userSubscription.length + 1,
         });
       }
-
+    const premuimUser = premiumResult.rows[0];
   
-      return { subscriptions, userSubscription, userPermissions };
+      return { subscriptions, userSubscription, userPermissions, premuimUser };
     } catch (error) {
       console.error("Error fetching subscriptions and user subscription:", error);
       throw error;
