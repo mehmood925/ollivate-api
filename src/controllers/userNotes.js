@@ -55,13 +55,10 @@ class UserNotesController {
       const loggedUser = headers.loggedUser;
 
       const freeUserNotesIds = [];
-      const notesLimit = CONSTANTS.FREE_USER_NOTES_LIMIT;
       if(!await hasUserPremiumSubscription(loggedUser.subscription_id)){
-        if(skip >= notesLimit || notesLimit < (skip + limit)){
-          const freeUserAllowedNotes = await UserNotesService.getAllByFilter({ filter: { user_id: loggedUser.id  }, pagination: { skip: 0, limit: notesLimit }});
-          for(const item of freeUserAllowedNotes){
-            freeUserNotesIds.push(item.id);
-          }
+        const freeUserAllowedNotes = await UserNotesService.getAllByFilter({ filter: { user_id: loggedUser.id  }, pagination: { skip: 0, limit: CONSTANTS.FREE_USER_NOTES_LIMIT }});
+        for(const item of freeUserAllowedNotes){
+          freeUserNotesIds.push(item.id);
         }
       }
      
