@@ -23,6 +23,11 @@ class UserStarredService {
   static deleteUserStarred(params){
     return UserStarredDal.deleteById(params.id);
   }
+
+  static getAllByFilter(params){
+    const { filter, pagination } = params;
+    return UserStarredDal.getAllByFilter(filter, pagination)
+  }
 }
 
 module.exports = { UserStarredService };

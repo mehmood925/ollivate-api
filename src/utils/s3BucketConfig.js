@@ -132,7 +132,6 @@ const uploadToS3 = async (filePath, fileName) => {
 const uploadJpgToS3 = async (filePath, fileName) => {
   try {
     const fileContent = fs.readFileSync(filePath);
-
     const params = {
       Bucket: process.env.AWS_S3_BUCKET_NAME,
       Key: `images/${fileName}`,
