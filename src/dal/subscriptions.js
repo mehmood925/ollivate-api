@@ -18,7 +18,9 @@ class SubscriptionDal {
         created_at, 
         updated_at
       FROM 
-        public.subscription;
+        public.subscription 
+        order by subscription_order asc
+        ;
     `;
   
     const userSubscriptionQuery = `
