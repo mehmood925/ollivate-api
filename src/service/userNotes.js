@@ -46,6 +46,11 @@ class UserNotesService {
   static noteAlreadyExist(params){
     return UserNotesDal.getAllByFilter(params)
   }
+
+  static getAllByFilter(params){
+    const { filter, pagination } = params;
+    return UserNotesDal.getAllByFilter(filter, pagination)
+  }
 }
 
 module.exports = { UserNotesService };

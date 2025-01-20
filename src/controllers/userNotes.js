@@ -1,10 +1,11 @@
 
+const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
 const { UserNotesService } = require('../service/userNotes');
 const { createPagination } = require('../utils/common');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
-const { canUserCreateMoreNote } = require('../utils/userSubscription');
+const { canUserCreateMoreNote, hasUserPremiumSubscription } = require('../utils/userSubscription');
 
 class UserNotesController {
   static async saveUserNotes(req, res, next) {
@@ -51,7 +52,28 @@ class UserNotesController {
       const { page, limit, filter, search } = query;
       const skip = (page -1) * limit;
       const loggedUser = headers.loggedUser;
-      const notesQuestions = await UserNotesService.getAllUserNotes({ index: 'un.user_id', value: loggedUser.id, skip, limit, filter, search });
+
+      const freeUserNotesIds = [];
+      const notesLimit = CONSTANTS.FREE_USER_NOTES_LIMIT;
+      if(!await hasUserPremiumSubscription(loggedUser.subscription_id)){
+        if(skip >= notesLimit || notesLimit < (skip + limit)){
+          const freeUserAllowedNotes = await UserNotesService.getAllByFilter({ filter: { user_id: loggedUser.id  }, pagination: { skip: 0, limit: notesLimit }});
+          for(const item of freeUserAllowedNotes){
+            freeUserNotesIds.push(item.id);
+          }
+        }
+      }
+     
+      let notesQuestions = await UserNotesService.getAllUserNotes({ index: 'un.user_id', value: loggedUser.id, skip, limit, filter, search });
+      notesQuestions = notesQuestions.map(item => {
+        let is_disable = false;
+        if(freeUserNotesIds.length) is_disable = !freeUserNotesIds.includes(item.id)
+
+        return {
+          ...item,
+          is_disable
+        };
+      })
       const totalRecords = await UserNotesService.getAllUserNotesCount({ index: 'un.user_id', value: loggedUser.id, skip: 0, limit: 0, filter, search });
       const pagination = createPagination(page, totalRecords, limit);
       return responseHandler({
