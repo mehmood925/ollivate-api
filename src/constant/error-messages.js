@@ -219,7 +219,7 @@ module.exports = {
     message: 'Revised lesson not found'
   },
   REVIESED_QUESTION_NOT_FOUND: {
-    message: 'Revised question not found'
+    message: 'Question not found'
   },
   INSUFFICIENT_HEARTS: {
     message: 'Insufficient Hearts'
@@ -245,9 +245,14 @@ module.exports = {
     message: 'Error in synchronization!'
   },
   CANT_ADD_MORE_NOTES_UPGRADE_SUBSCRIPTION: {
-    message: "You're not allowed to add more notes, please upgrade your subscription to add more"
+    message: "You're not allowed to add more notes, please upgrade your subscription to add more",
+    code: 403
   },
   CANT_STAR_MORE_QUESTIONS_UPGRADE_SUBSCRIPTION: {
-    message: "You're not allowed to star this question, please upgrade your subscription to star more"
-  }
+    message: "You're not allowed to star this question, please upgrade your subscription to star more",
+    code: 403
+  },
+  MEMBERSHIP_ERROR: {
+    message: 'Your cannot use this feature with your current subscription plan!'
+  },
 };

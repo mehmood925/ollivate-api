@@ -86,7 +86,7 @@ class UserService {
       role_id: 2,
       subscription_id: 1,
       tutorial_tour_completed: params.tutorial_tour_completed ?? false,
-      heart: 5
+      heart: 5,
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
@@ -109,7 +109,13 @@ class UserService {
       refreshToken,
       CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
     );
-    return { accessToken, refreshToken, verificationExpiry, userId:user.id, timezone: user.timezone };
+    return {
+      accessToken,
+      refreshToken,
+      verificationExpiry,
+      userId: user.id,
+      timezone: user.timezone,
+    };
   }
 
   static async login(params) {
@@ -150,10 +156,12 @@ class UserService {
       refreshToken,
       onboardingStatus: profile.onboarding_status,
       onboardingStage: profile.onboarding_stage,
+      heart: profile.heart,
+      isPremium: profile.is_premium,
       domainId,
       categoryId,
       topicId,
-      userId: profile.id
+      userId: profile.id,
     };
   }
 
@@ -185,7 +193,7 @@ class UserService {
       name: profile.display_name,
       accessToken,
       refreshToken,
-      userId: profile.id
+      userId: profile.id,
     };
   }
 
@@ -206,11 +214,19 @@ class UserService {
   }
 
   static async verifyEmail(params) {
-    const duplicateCheck = await RedisCache.get(CONSTANTS.VERIFY_EMAIL_CODE_TRIES, params.email);
+    const duplicateCheck = await RedisCache.get(
+      CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
+      params.email,
+    );
     if (duplicateCheck != null) {
       throw new CustomError(ERROR_CODES.BRUTE_FORCE_PREVENTION);
     }
-    RedisCache.setWithExpiry(CONSTANTS.VERIFY_EMAIL_CODE_TRIES, params.email, true, 10);
+    RedisCache.setWithExpiry(
+      CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
+      params.email,
+      true,
+      10,
+    );
     const user = await UserDal.getByIndex('email', params.email);
     if (!user) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
@@ -662,9 +678,9 @@ class UserService {
             time: quest.expires_on,
             timezone: params.user.timezone,
           });
-          quest.timezone = params.user.timezone
+          quest.timezone = params.user.timezone;
           response.push(quest);
-        } 
+        }
         // else if (quest.next_expired_on) {
         //   if (
         //     quest.next_expired_on > currentTime &&
@@ -729,7 +745,7 @@ class UserService {
         //       reward_title: quest.reward_title,
         //     });
         //   } else return;
-        // } 
+        // }
         else return;
       }),
     );
