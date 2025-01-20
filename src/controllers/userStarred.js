@@ -1,6 +1,7 @@
 
 const errorMessages = require('../constant/error-messages');
 const { UserStarredService } = require('../service/userStarred');
+const { getUserStarCount, getUserStarRemainingCount, getUserNotesCount, getUserNotesRemainingCount } = require('../utils/authorization');
 const { createPagination } = require('../utils/common');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
@@ -37,12 +38,20 @@ class UserStarredController {
       const starredQuestions = await UserStarredService.getAllUserStarred({ index: 'us.user_id', value: loggedUser.id, skip, limit, search, filter });
       const totalRecords = await UserStarredService.getAllUserStarredCount({ index: 'us.user_id', value: loggedUser.id, skip: 0, limit: 0, search, filter })
       const pagination = createPagination(page, totalRecords, limit);
+      const starCount = await getUserStarCount(loggedUser.id)
+      const starRemainingCount = await getUserStarRemainingCount(loggedUser.id)
+      const noteCount = await getUserNotesCount(loggedUser.id)
+      const notesRemainingCount = await getUserNotesRemainingCount(loggedUser.id)
 
       return responseHandler({
         response: res,
         result:{
           starredQuestions,
-          pagination
+          pagination,
+          starCount: parseInt(starCount),
+          starRemainingCount,
+          noteCount: parseInt(noteCount),
+          notesRemainingCount
         }
       });
     } catch (error) {
