@@ -35,25 +35,25 @@ const seedQuestions = async () => {
       port: 5432,
     });
     const createdAt = new Date();
-    // await seedPermission({client})
-    // await seedRole({client})
-    // await seedAdmin({ client });
-    // await seedIcons({ client, createdAt });
-    // await seedTag({ client, createdAt });
-    // await seedAbbreviations({ client, createdAt });
-    // await seedRewards({ client });
-    // await seedQuestTypes({ client });
-    // await seedQuests({ client });
-    // await seedQuestStages({ client });
-    // await seedStageValues({ client });
-    // await seedNotifications({ client });
-    // await seedNotificationsData({ client });
-    // await seedDomainOrder({ client });
-    // await seedGateways({client});
-    // await seedSubscriptionsFromGateways({client});
+    await seedPermission({client})
+    await seedRole({client})
+    await seedAdmin({ client });
+    await seedIcons({ client, createdAt });
+    await seedTag({ client, createdAt });
+    await seedAbbreviations({ client, createdAt });
+    await seedRewards({ client });
+    await seedQuestTypes({ client });
+    await seedQuests({ client });
+    await seedQuestStages({ client });
+    await seedStageValues({ client });
+    await seedNotifications({ client });
+    await seedNotificationsData({ client });
+    await seedDomainOrder({ client });
+    await seedGateways({client});
+    await seedSubscriptionsFromGateways({client});
     await seedTutorialImages({client});
-    // await seedSubsPermission({client})
-    // await seedRolePermission({client})
+    await seedSubsPermission({client})
+    await seedRolePermission({client})
     client.end();
   } catch (e) {
     logger.error(e);
