@@ -20,3 +20,8 @@ module.exports.canUserStarredMoreQuestion = async(userId, subscriptionId) => {
     if(subscription.sub_title == "Free" && totalStarredCount >= CONSTANTS.FREE_USER_STARRED_LIMIT) return false;
     return true;
 }
+
+module.exports.hasUserPremiumSubscription = async(subscriptionId) => {
+    const subscription = await SubscriptionDal.getSubscriptionById(subscriptionId);
+    return subscription.sub_title !== "Free";
+}
