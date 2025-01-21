@@ -2,6 +2,7 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
+const { CONSTANTS } = require('../constant/constant');
 
 class UserDal {
   static async create(params) {
@@ -72,8 +73,8 @@ class UserDal {
   static async getUserRank(id) {
     const query = `
       WITH RankedScores AS (
-      SELECT id, display_name, xp_achieved, RANK() OVER (ORDER BY xp_achieved DESC) AS rank FROM "user")
-      SELECT id, display_name, xp_achieved, rank FROM RankedScores
+      SELECT id, display_name, xp_achieved, graduation_year, school, state, RANK() OVER (ORDER BY xp_achieved DESC) AS rank FROM "user")
+      SELECT * FROM RankedScores
       WHERE id = ${id};
       `;
     const result = await pool.query(query);
@@ -81,15 +82,38 @@ class UserDal {
     return result.rows[0];
   }
 
-  static async getleaderboardStats() {
+  static async getLeaderboardStats(id) {
     const query = `
-      WITH RankedScores AS
-      (SELECT id, display_name, xp_achieved,
-      ROW_NUMBER() OVER (ORDER BY xp_achieved DESC, id) AS rank
-      FROM "user" WHERE role = 'user')
-      SELECT id, display_name, xp_achieved, rank
-      FROM RankedScores
-      LIMIT 20
+      WITH RankedUsers AS (
+          SELECT 
+              id,
+              display_name, 
+              xp_achieved,
+              role,
+              graduation_year,
+              school,
+              state,
+              ROW_NUMBER() OVER (ORDER BY xp_achieved DESC, id) AS rank
+          FROM "user"
+          WHERE role = '${CONSTANTS.USER}'
+      ),
+      LoggedInUserPosition AS (
+          SELECT 
+              rank AS logged_in_rank
+          FROM RankedUsers
+          WHERE id = ${id}
+      ),
+      SurroundingUsers AS (
+          SELECT ru.*
+          FROM RankedUsers ru
+          CROSS JOIN LoggedInUserPosition lup
+          WHERE 
+            ru.rank between GREATEST(1, lup.logged_in_rank - 10) AND lup.logged_in_rank + 10
+      )
+      SELECT *
+      FROM SurroundingUsers
+      ORDER BY rank
+      LIMIT 21;
     `;
     const result = await pool.query(query);
     if (result.rows.length === 0) return [];

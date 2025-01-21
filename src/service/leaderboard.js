@@ -10,7 +10,7 @@ class LeaderboardService {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
     const loggedUser = await UserDal.getUserRank(user.id);
-    const leaderboard = await UserDal.getleaderboardStats();
+    const leaderboard = await UserDal.getLeaderboardStats(user.id);
     const existsInTopTwenty = leaderboard.some((_user) => _user.id === user.id);
     return {
       existsInTopTwenty,
