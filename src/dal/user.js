@@ -73,7 +73,7 @@ class UserDal {
   static async getUserRank(id) {
     const query = `
       WITH RankedScores AS (
-      SELECT id, display_name, xp_achieved, graduation_year, school, state, RANK() OVER (ORDER BY xp_achieved DESC) AS rank FROM "user")
+      SELECT id, display_name, xp_achieved, graduation_year, school_id, state, RANK() OVER (ORDER BY xp_achieved DESC) AS rank FROM "user")
       SELECT * FROM RankedScores
       WHERE id = ${id};
       `;
@@ -86,15 +86,16 @@ class UserDal {
     const query = `
       WITH RankedUsers AS (
           SELECT 
-              id,
-              display_name, 
-              xp_achieved,
-              role,
-              graduation_year,
-              school,
-              state,
-              ROW_NUMBER() OVER (ORDER BY xp_achieved DESC, id) AS rank
-          FROM "user"
+              u.id,
+              u.display_name, 
+              u.xp_achieved,
+              u.graduation_year,
+              s.name AS school,
+              u.state,
+              ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS rank
+          FROM "user" AS u
+          LEFT JOIN "school" AS s
+            ON s.id = u.school_id
           WHERE role = '${CONSTANTS.USER}'
       ),
       LoggedInUserPosition AS (
