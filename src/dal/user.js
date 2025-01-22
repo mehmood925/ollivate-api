@@ -92,11 +92,20 @@ class UserDal {
   static async getLeaderboardStats(user, filter) {
     let whereClause = 'role=$2';
     const qParams = [user.id, CONSTANTS.USER];
-    if(filter.main) {
+    if(filter.main && filter.main !== 'all') {
       const filterVal = this.filterMapping[filter.main]
       if(!user[filterVal]) throw new CustomError(errorMessages.SCHOOL_NOT_ADDED)
       whereClause += ` AND ${filterVal} = $${qParams.length + 1}`;
       qParams.push(user[filterVal])
+    };
+
+    if(filter.school) {
+      const schoolIds = filter.school.split(',').map(id => Number(id));
+      const placeholders = schoolIds.map((_, index) => `$${qParams.length + index + 1}`).join(', ');
+  
+      const filterVal = this.filterMapping['school']
+      whereClause += ` AND ${filterVal} IN (${placeholders})`;
+      qParams.push(...schoolIds)
     };
 
     const query = `
@@ -131,7 +140,7 @@ class UserDal {
       FROM SurroundingUsers
       ORDER BY rank
       LIMIT 21;
-     `;
+    `;
 
     const result = await pool.query(query, qParams);
     if (result.rows.length === 0) return [];

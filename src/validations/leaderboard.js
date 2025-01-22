@@ -3,7 +3,7 @@ const { safeString } = require('./customValidation');
 
 module.exports.leaderboardStandings = Joi.object({
     filter: Joi.object({
-        main: safeString.string().valid('state', 'school', 'graduation_year'),
+        main: safeString.string().valid('all', 'state', 'school', 'graduation_year'),
         school: safeString.string().pattern(/^\d+(,\d+)*?$/).messages({
             'string.pattern.base': 'School must be a comma-separated list of integers.',
         }),
