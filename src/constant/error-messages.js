@@ -259,4 +259,8 @@ module.exports = {
     message: "Same school already exists, can't add duplicate",
     code: 403
   },
+  SCHOOL_NOT_ADDED: {
+    message: "You'vent added any school yet, can't use this filter",
+    code: 403
+  }
 };

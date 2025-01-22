@@ -3,6 +3,7 @@ const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
+const errorMessages = require('../constant/error-messages');
 
 class UserDal {
   static async create(params) {
@@ -82,7 +83,22 @@ class UserDal {
     return result.rows[0];
   }
 
-  static async getLeaderboardStats(id) {
+  static filterMapping = {
+    state: 'state',
+    school: 'school_id',
+    graduation_year: 'graduation_year'
+  }
+  
+  static async getLeaderboardStats(user, filter) {
+    let whereClause = 'role=$2';
+    const qParams = [user.id, CONSTANTS.USER];
+    if(filter.main) {
+      const filterVal = this.filterMapping[filter.main]
+      if(!user[filterVal]) throw new CustomError(errorMessages.SCHOOL_NOT_ADDED)
+      whereClause += ` AND ${filterVal} = $${qParams.length + 1}`;
+      qParams.push(user[filterVal])
+    };
+
     const query = `
       WITH RankedUsers AS (
           SELECT 
@@ -96,13 +112,13 @@ class UserDal {
           FROM "user" AS u
           LEFT JOIN "school" AS s
             ON s.id = u.school_id
-          WHERE role = '${CONSTANTS.USER}'
+          WHERE ${whereClause}
       ),
       LoggedInUserPosition AS (
           SELECT 
               rank AS logged_in_rank
           FROM RankedUsers
-          WHERE id = ${id}
+          WHERE id = $1
       ),
       SurroundingUsers AS (
           SELECT ru.*
@@ -115,8 +131,9 @@ class UserDal {
       FROM SurroundingUsers
       ORDER BY rank
       LIMIT 21;
-    `;
-    const result = await pool.query(query);
+     `;
+
+    const result = await pool.query(query, qParams);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
