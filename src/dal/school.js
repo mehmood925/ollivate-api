@@ -4,11 +4,12 @@ const CustomError = require('../utils/error');
 const pool = require('../utils/database');
 
 class SchoolDal {
-    static async isSchoolNameUnique(schoolName) {
-        const query = `SELECT * FROM "school" WHERE LOWER("name") = LOWER($1)`;
-        const result = await pool.query(query, [schoolName]);
-        return result.rows.length === 0; // No rows found, means the name is unique
-    }
+  static async isSchoolNameUnique(schoolName) {
+    const query = `SELECT * FROM "school" WHERE LOWER("name") = LOWER($1)`;
+    const result = await pool.query(query, [schoolName]);
+    return result.rows.length === 0; // No rows found, means the name is unique
+  }
+  
   static async create(params) {
     const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);

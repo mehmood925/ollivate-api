@@ -11,12 +11,10 @@ class SchoolService {
     return SchoolDal.create(params);
   }
 
-
   static listSchools(params){
     const { filter = {}, pagination } = params;
     return SchoolDal.getAllByFilter(filter, pagination);
   }
-
 }
 
 module.exports = { SchoolService };
