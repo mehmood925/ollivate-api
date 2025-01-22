@@ -255,4 +255,8 @@ module.exports = {
   MEMBERSHIP_ERROR: {
     message: 'Your cannot use this feature with your current subscription plan!'
   },
+  SCHOOL_NAME_ALREADY_EXISTS: {
+    message: "Same school already exists, can't add duplicate",
+    code: 403
+  },
 };
