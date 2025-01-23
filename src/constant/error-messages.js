@@ -255,4 +255,7 @@ module.exports = {
   MEMBERSHIP_ERROR: {
     message: 'Your cannot use this feature with your current subscription plan!'
   },
+  QUESTION_ALREADY_STARRED: {
+    message: "You've already starred this question!",
+  }
 };
