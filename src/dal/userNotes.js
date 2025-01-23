@@ -196,7 +196,6 @@ class UserNotesDal {
     let query = `SELECT * FROM "user_note" WHERE ${whereClause} ORDER BY created_at DESC`;
     if(pagination) query += ` OFFSET ${pagination.skip} LIMIT ${pagination.limit}`
     const result = await pool.query(query, qParams);
-    if (result.rows.length === 0) return null;
     return result.rows;
   }
 
