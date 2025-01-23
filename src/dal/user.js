@@ -89,9 +89,7 @@ class UserDal {
     graduation_year: 'graduation_year'
   }
   
-  static async getLeaderboardStats(user, filter) {
-    let whereClause = 'role=$2';
-    const qParams = [user.id, CONSTANTS.USER];
+  static #accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter, user){
     if(filter.main && filter.main !== 'all') {
       const filterVal = this.filterMapping[filter.main]
       if(!user[filterVal]) throw new CustomError(errorMessages.SCHOOL_NOT_ADDED)
@@ -107,6 +105,59 @@ class UserDal {
       whereClause += ` AND ${filterVal} IN (${placeholders})`;
       qParams.push(...schoolIds)
     };
+
+    if (filter.date) {
+      
+      const timezone = user.timezone || 'UTC'; // Default to UTC if user timezone is not provided
+      const currentDate = DateTime.now().setZone(timezone);
+  
+      let startDate, endDate;
+  
+      switch (filter.date) {
+          case 'date':
+              // Start of the current day (midnight UTC)
+              startDate = DateTime.utc().startOf('day').toJSDate();
+              // End of the current day (based on user's timezone)
+              endDate = currentDate.endOf('day').toJSDate();
+              break;
+  
+          case 'month_to_date':
+              // Start of the current month (midnight UTC)
+              startDate = DateTime.utc().startOf('month').toJSDate();
+              // End of the current day (based on user's timezone)
+              endDate = currentDate.endOf('day').toJSDate();
+              break;
+  
+          case 'year_to_date':
+              // Start of the current year (midnight UTC)
+              startDate = DateTime.utc().startOf('year').toJSDate();
+              // End of the current day (based on user's timezone)
+              endDate = currentDate.endOf('day').toJSDate();
+              break;
+      }
+  
+      // Add date filter to the WHERE clause
+      whereClause += ` AND EXISTS (
+          SELECT 1 
+          FROM user_response ur
+          WHERE ur.user_id = u.id
+            AND ur.created_at BETWEEN $${qParams.length + 1} AND $${qParams.length + 2}
+      )`;
+      qParams.push(startDate, endDate);
+    }
+    
+    return{
+      where: whereClause,
+      qParams
+    }
+  }
+
+  static async getLeaderboardStats(user, filter) {
+    let whereClause = 'role=$2';
+    const qParams = [user.id, CONSTANTS.USER];
+    
+    const { where } = this.#accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter, user);
+    whereClause = where;
 
     const query = `
       WITH RankedUsers AS (
