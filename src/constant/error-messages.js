@@ -262,5 +262,8 @@ module.exports = {
   SCHOOL_NOT_ADDED: {
     message: "You'vent added any school yet, can't use this filter",
     code: 403
+  },
+  QUESTION_ALREADY_STARRED: {
+    message: "You've already starred this question!",
   }
 };
