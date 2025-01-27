@@ -1,3 +1,4 @@
+const { TagDal } = require("../dal");
 const { UserStarredDal } = require("../dal/userStarred");
 
 class UserStarredService {
@@ -22,6 +23,19 @@ class UserStarredService {
 
   static deleteUserStarred(params){
     return UserStarredDal.deleteById(params.id);
+  }
+
+  static getAllByFilter(params){
+    const { filter, pagination } = params;
+    return UserStarredDal.getAllByFilter(filter, pagination)
+  }
+
+  static isTagQuestion(params){
+    return TagDal.isTagQuestion(params.tag_id);
+  }
+
+  static alreadyStared(params){
+    return UserStarredDal.getByUserIdAndTagId(params)
   }
 }
 

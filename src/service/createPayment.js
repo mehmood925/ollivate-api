@@ -417,12 +417,6 @@ class StripeService {
         stripe_payment_intent_id:
           activatedUserSuscription.stripe_payment_intent_id,
       });
-      const isPremium = await this.getUserPremiumSubscription(user_id);
-      await updateHearts({
-        userId: user_id,
-        isPremium
-      });
-      await PaymentDal.updateUserSubscription(user_id, activatedUserSuscription.subscription_id, isPremium);
       return activatedUserSuscription;
     } catch (error) {
       throw new Error(error.message);
@@ -805,16 +799,26 @@ class StripeService {
       const subscriptionByStripeId = await UserSubscriptionDal.getSubscriptionByStripeId(successfulInvoice.subscription);
 
       if (subscriptionByStripeId) {
-        await UserSubscriptionDal.setSubscriptionStripeStatus(successfulInvoice.status, successfulInvoice.subscription);
-        if (subscriptionByStripeId.stripe_subscription_id && subscriptionByStripeId.stripe_subscription_status !== 'incomplete') {
-          const userSubscription = subscriptionByStripeId;
-          const userPaymentMethod = await PaymentDal.getUserPaymentMethods(userSubscription.user_id);
 
+        await UserSubscriptionDal.setSubscriptionStripeStatus(successfulInvoice.status, successfulInvoice.subscription);
+ 
+        const userSubscription = subscriptionByStripeId;
+        if(successfulInvoice.status === 'paid') {
+          //Update to premium when user paid for the subscription
+          const isPremium = await this.getUserPremiumSubscription(userSubscription.user_id);
+          await updateHearts({ userId: userSubscription.user_id, isPremium});
+          await PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id, isPremium);
+
+        }
+
+
+        if (subscriptionByStripeId.stripe_subscription_id && subscriptionByStripeId.stripe_subscription_status !== 'incomplete') {
+          const userPaymentMethod = await PaymentDal.getUserPaymentMethods(userSubscription.user_id);
+        
           let paymentIntent = {};
           if (successfulInvoice.payment_intent) {
             paymentIntent = await stripe.paymentIntents.retrieve(successfulInvoice.payment_intent);
           }
-
           const subscriptionHistoryData = {
             user_id: userSubscription.user_id,
             subscription_id: userSubscription.subscription_id,
