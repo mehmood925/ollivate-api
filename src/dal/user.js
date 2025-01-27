@@ -89,7 +89,7 @@ class UserDal {
     graduation_year: 'graduation_year'
   }
   
-  static #accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter, user){
+  static #accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter={}, user){
     if(filter.main && filter.main !== 'all') {
       const filterVal = this.filterMapping[filter.main]
       if(!user[filterVal]) throw new CustomError(errorMessages.SCHOOL_NOT_ADDED)
