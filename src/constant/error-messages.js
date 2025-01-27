@@ -219,7 +219,7 @@ module.exports = {
     message: 'Revised lesson not found'
   },
   REVIESED_QUESTION_NOT_FOUND: {
-    message: 'Revised question not found'
+    message: 'Question not found'
   },
   INSUFFICIENT_HEARTS: {
     message: 'Insufficient Hearts'
@@ -255,4 +255,15 @@ module.exports = {
   MEMBERSHIP_ERROR: {
     message: 'Your cannot use this feature with your current subscription plan!'
   },
+  SCHOOL_NAME_ALREADY_EXISTS: {
+    message: "Same school already exists, can't add duplicate",
+    code: 403
+  },
+  SCHOOL_NOT_ADDED: {
+    message: "You'vent added any school yet, can't use this filter",
+    code: 403
+  },
+  QUESTION_ALREADY_STARRED: {
+    message: "You've already starred this question!",
+  }
 };

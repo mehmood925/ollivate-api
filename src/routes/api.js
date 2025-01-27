@@ -13,6 +13,7 @@ const subscriptionRouter = require('./subscriptions');
 const paymentsRouter = require('./paymentCreation');
 const permissionRouter = require('./permission');
 const roleRouter = require('./role');
+const schoolRouter = require('./school')
 
 const router = express.Router();
 const setRouter = (app) => {
@@ -31,6 +32,7 @@ const setRouter = (app) => {
   router.use('/payment', paymentsRouter);
   router.use('/permission', permissionRouter)
   router.use('/role', roleRouter)
+  router.use('/school', schoolRouter)
   app.use('/', (req, res) => res.send('ok'));
 };
 

@@ -1,6 +1,7 @@
 const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
 const { TagService } = require('../service/tag');
+const { getUserPermissions, getUserNotesRemainingCount, getUserStarRemainingCount } = require('../utils/authorization');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 
@@ -50,12 +51,17 @@ class TagController {
 
   static async userStats(req, res, next) {
     try {
+      const user = req.headers.loggedUser
       const result = await TagService.userStats({
         user: req.headers.loggedUser,
       });
+      // get user permissions
+      const userPermissions = await getUserPermissions(user.id)
+      const remainingNoteCount = await getUserNotesRemainingCount(user.id)
+      const remainingStarCount = await getUserStarRemainingCount(user.id)
       return responseHandler({
         response: res,
-        result,
+        result : {...result, userPermissions, remainingNoteCount, remainingStarCount}
       });
     } catch (error) {
       return next(error);

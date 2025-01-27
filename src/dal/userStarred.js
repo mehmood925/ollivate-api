@@ -222,6 +222,20 @@ class UserStarredDal {
 
     return result.rows[0].count;
   }
+
+  static async getAllByFilter(filter, pagination=null) {
+    const qParams = [];
+    let whereClause = '1=1';
+    Object.entries(filter).forEach(([key, val], indx) => {
+      whereClause += ` AND ${key} = $${indx + 1}`;
+      qParams.push(val);
+    });
+
+    let query = `SELECT * FROM "user_starred" WHERE ${whereClause} ORDER BY created_at DESC`;
+    if(pagination) query += ` OFFSET ${pagination.skip} LIMIT ${pagination.limit}`
+    const result = await pool.query(query, qParams);
+    return result.rows;
+  }
 }
 
 module.exports = { UserStarredDal };

@@ -21,6 +21,7 @@ const { seedPermission } = require("./permission")
 const { seedRole } = require("./role")
 const { seedRolePermission } = require('./rolePermission')
 const { seedSubsPermission } = require('./subscriptionPermission')
+const { seedSchools } = require('./schools');
 
 const { logger } = require('../src/utils/logger');
 
@@ -54,6 +55,7 @@ const seedQuestions = async () => {
     await seedTutorialImages({client});
     await seedSubsPermission({client})
     await seedRolePermission({client})
+    await seedSchools({client})
     client.end();
   } catch (e) {
     logger.error(e);
