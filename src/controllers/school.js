@@ -1,7 +1,7 @@
 const { SchoolService } = require('../service/school');
 const { responseHandler } = require('../utils/response');
 
-class SchoolControllerController {
+class SchoolController {
   static async listSchools(req, res, next) {
     try {
       const result = await SchoolService.listSchools({});
@@ -27,4 +27,4 @@ class SchoolControllerController {
   }
 }
 
-module.exports = { SchoolControllerController };
+module.exports = { SchoolController };
