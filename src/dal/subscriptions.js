@@ -15,6 +15,7 @@ class SubscriptionDal {
         stripe_price_id, 
         features, 
         is_active, 
+        ios_plan_id,
         created_at, 
         updated_at
       FROM 
