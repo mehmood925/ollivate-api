@@ -456,8 +456,6 @@ class TagService {
           user_id: userId,
           tag_id: question.questionId,
         });
-        if (question.questionId === 2106) console.log({ questionNotes });
-
         question.questionTitle = _question.title;
         question.statement = _question.title;
         question.imageUrl = _question.images_url;
@@ -465,6 +463,7 @@ class TagService {
         question.rational = _question.rationale;
         question.isStarred = starredData ? true : false;
         question.notes = questionNotes ? questionNotes : [];
+        question.reference = _question.reference;
 
         return question;
       }),
