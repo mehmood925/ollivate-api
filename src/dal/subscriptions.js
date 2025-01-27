@@ -59,18 +59,29 @@ class SubscriptionDal {
         });
       }
 
-      subscriptions.forEach((subscription) => {
-        const isSubscribed = userSubscription.some(
-          (userSub) => userSub.subscription_id === subscription.id
-        );
-        if(subscription.sub_title.toLowerCase() === 'free'){
-          subscription.is_subscribed = true;
-        }
-        else{
-          subscription.is_subscribed = isSubscribed;
-        }
-        
-      });
+      if (userSubscription.length > 0) {
+        subscriptions.forEach((subscription) => {
+          const isSubscribed = userSubscription.some(
+            (userSub) => userSub.subscription_id === subscription.id
+          );
+          
+          if(subscription.sub_title.toLowerCase() === 'free'){
+            subscription.is_subscribed = true;
+          }
+          else {
+            subscription.is_subscribed = isSubscribed; // For others, it's based on userSubscription
+          }
+        });
+      } else {
+        subscriptions.forEach((subscription) => {
+          if(subscription.sub_title.toLowerCase() === 'free'){
+            subscription.is_subscribed = true;
+          } else {
+            subscription.is_subscribed = false;
+          }
+        });
+      }
+      
 
       const premuimUser = premiumResult.rows[0];
 
