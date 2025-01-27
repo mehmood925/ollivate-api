@@ -17,6 +17,11 @@ class UserStarredController {
 
       if(body.isStarred) {
         if(!await canUserStarredMoreQuestion(loggedUser.id, loggedUser.subscription_id)) throw new CustomError(errorMessages.CANT_STAR_MORE_QUESTIONS_UPGRADE_SUBSCRIPTION)
+
+        const isTagQuestion = await UserStarredService.isTagQuestion(body)
+        if(!isTagQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
+        const alreadyStared = await UserStarredService.alreadyStared({ tag_id: body.tag_id, user_id: loggedUser.id });
+        if(alreadyStared) throw new CustomError(errorMessages.QUESTION_ALREADY_STARRED)
         result = await UserStarredService.starQuestion({ tag_id: body.tag_id, user_id: loggedUser.id });
       }
       if(!body.isStarred) result = await UserStarredService.unStarQuestion({ tag_id: body.tag_id, user_id: loggedUser.id });
