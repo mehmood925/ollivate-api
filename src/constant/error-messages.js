@@ -137,7 +137,7 @@ module.exports = {
     message: 'Inavtivity Notification Cron Job Error',
   },
   INVALID_REGISTRATION_CODE: {
-    message: 'Incorrect registration code. Please try again.',
+    message: 'Incorrect regiatration code. Please try again.',
   },
   RECORD_ALREADY_EXISTS_IN_REL: {
     message: 'Please use a different name as this one is already taken',
