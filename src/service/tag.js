@@ -41,6 +41,9 @@ class TagService {
     const { lessonId, userId } = params;
     const pong = await RedisCache.ping();
     logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, ===========================================`,
+    );
+    logger.info(
       `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, pong: ${pong}`,
     );
     if (!pong) {
@@ -266,7 +269,6 @@ class TagService {
         processedRevisedLesson,
         userId,
       );
-
       const cacheObj = {
         totalQuestions: processedRevisedLesson.length,
         answeredQuestions: 0,
@@ -357,7 +359,11 @@ class TagService {
       answeredQuestions: revisedLesson?.isSync
         ? 10
         : revisedLesson.answeredQuestions,
-      progress: revisedLesson?.isSync ? 100 : revisedLesson.progress,
+      progress: revisedLesson?.isSync
+        ? 100
+        : revisedLesson.totalQuestions === 0
+          ? 100
+          : revisedLesson.progress,
       correctlyAnsweredQuestions: revisedLesson.questions.filter(
         (obj) => obj.isAttemptedCorrect,
       ),
@@ -1863,6 +1869,9 @@ class TagService {
       throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR);
     }
     const pong = await RedisCache.ping();
+    logger.info(
+      `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, ==================================`,
+    );
     logger.info(
       `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, pong: ${pong}`,
     );
