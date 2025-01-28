@@ -251,6 +251,19 @@ class UserController {
       return next(error);
     }
   }
+
+  static async deleteUser(req, res, next) {
+    try {
+      const loggedUser = req.headers.loggedUser;
+      const result = await UserService.deleteUser(loggedUser);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserController };
