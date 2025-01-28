@@ -20,15 +20,21 @@ async function fetchRoleIds(client) {
   return response.rows;
 }
 
-async function assignHeartsAndRoleId(roleMap, client) {
+async function assignHeartsAndSubscriptionId(client) {
   const query = `UPDATE "user"
-  SET "heart" = 5, "subscription_id" = 1,
-      "role_id" = CASE
+  SET "heart" = 5, subscription_id = 1
+  WHERE "role" = 'user';`;
+  const response = await client.query(query);
+  return response.rows;
+}
+
+async function assignRoleId(roleMap, client) {
+  const query = `UPDATE "user"
+  SET "role_id" = CASE
           WHEN "role" = 'admin' THEN ${roleMap['admin']}
           WHEN "role" = 'user' THEN ${roleMap['user']}
       END
-  WHERE "role" IN ('admin', 'user');`;
-  console.log({ query });
+  ;`;
   const response = await client.query(query);
   return response.rows;
 }
@@ -52,7 +58,8 @@ async function fetchUserTagData(user, client) {
 
 async function syncUser(user, roleMap, client) {
   await markLessonComplete(client);
-  await assignHeartsAndRoleId(roleMap, client);
+  await assignHeartsAndSubscriptionId(client);
+  await assignRoleId(roleMap, client);
   logger.info(
     `user ${user.id} all previous lessons marked is_lesson_complete = true`,
   );
