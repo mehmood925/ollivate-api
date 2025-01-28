@@ -23,7 +23,7 @@ module.exports = {
               -- Perform the table alterations here
               ALTER TABLE "user"
               DROP COLUMN IF EXISTS state,
-              DROP COLUMN IF EXISTS school,
+              DROP COLUMN IF EXISTS school_id,
               DROP COLUMN IF EXISTS graduation_year;
           END IF;
       END $$;
