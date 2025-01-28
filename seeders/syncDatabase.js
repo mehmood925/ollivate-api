@@ -14,8 +14,21 @@ async function markLessonComplete(client) {
   return response.rows;
 }
 
-async function assignHearts(client) {
-  const query = `UPDATE "user" SET "heart" = 5 WHERE "role" = 'user'`;
+async function fetchRoleIds(client) {
+  const query = `SELECT id, title from "role"`;
+  const response = await client.query(query);
+  return response.rows;
+}
+
+async function assignHeartsAndRoleId(roleMap, client) {
+  const query = `UPDATE "user"
+  SET "heart" = 5, "subscription_id" = 1,
+      "role_id" = CASE
+          WHEN "role" = 'admin' THEN ${roleMap['admin']}
+          WHEN "role" = 'user' THEN ${roleMap['user']}
+      END
+  WHERE "role" IN ('admin', 'user');`;
+  console.log({ query });
   const response = await client.query(query);
   return response.rows;
 }
@@ -37,9 +50,9 @@ async function fetchUserTagData(user, client) {
   return response.rows;
 }
 
-async function syncUser(user, client) {
+async function syncUser(user, roleMap, client) {
   await markLessonComplete(client);
-  await assignHearts(client);
+  await assignHeartsAndRoleId(roleMap, client);
   logger.info(
     `user ${user.id} all previous lessons marked is_lesson_complete = true`,
   );
@@ -84,9 +97,14 @@ const syncDatabase = async (params) => {
     throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
   }
   const users = await fetchUsers(client);
+  const roleIds = await fetchRoleIds(client);
+  const roleMap = roleIds.reduce((acc, role) => {
+    acc[role.title] = role.id;
+    return acc;
+  }, {});
   for (let user of users) {
     logger.info(`processing user ${user.id}`);
-    await syncUser(user, client);
+    await syncUser(user, roleMap, client);
     logger.info(`user ${user.id} data processed`);
   }
 };
