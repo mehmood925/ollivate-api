@@ -22,7 +22,7 @@ async function fetchRoleIds(client) {
 
 async function assignHeartsAndRoleId(roleMap, client) {
   const query = `UPDATE "user"
-  SET "heart" = 5,
+  SET "heart" = 5, "subscription_id" = 1,
       "role_id" = CASE
           WHEN "role" = 'admin' THEN ${roleMap['admin']}
           WHEN "role" = 'user' THEN ${roleMap['user']}
@@ -102,7 +102,6 @@ const syncDatabase = async (params) => {
     acc[role.title] = role.id;
     return acc;
   }, {});
-  console.log({ roleMap });
   for (let user of users) {
     logger.info(`processing user ${user.id}`);
     await syncUser(user, roleMap, client);
