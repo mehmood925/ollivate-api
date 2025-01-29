@@ -331,24 +331,10 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_PASSWORD);
     }
-    await UserDal.updateById(profile.id, [
-      {
-        column: 'first_name',
-        value: params.first_name,
-      },
-      {
-        column: 'last_name',
-        value: params.last_name,
-      },
-      {
-        column: 'display_name',
-        value: params.display_name,
-      },
-      {
-        column: 'email_notifications',
-        value: params.email_notifications,
-      },
-    ]);
+    
+    delete params['loggedUser'];
+    await UserDal.updateById(profile.id, Object.entries(params).map(([key, value]) => ({ column: key, value })));
+
     return true;
   }
 
@@ -793,6 +779,14 @@ class UserService {
       questId: params.questId,
     });
     return true;
+  }
+
+  static async deleteUser(params) {
+    const userId = params.id;
+    const user = await UserDal.getByIndex('id', userId);
+    if (!user) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    
+    return UserDal.deleteById(userId);
   }
 }
 module.exports = { UserService };

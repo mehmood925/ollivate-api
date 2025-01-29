@@ -40,6 +40,12 @@ class TagService {
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
     const pong = await RedisCache.ping();
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, ===========================================`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, pong: ${pong}`,
+    );
     if (!pong) {
       throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
     }
@@ -51,6 +57,9 @@ class TagService {
     }
     const lesson = await TagDal.getTagAndTagTagRel(lessonId);
     if (lesson.version === 'revised') {
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, processing revised lesson`,
+      );
       return await this.listRevisedLesson(userId, lessonId);
     }
 
@@ -61,7 +70,13 @@ class TagService {
     let questions = [];
     let parsedObj;
     if (!cacheQuestions) {
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions not found in cache`,
+      );
       const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fretched new questions length: ${newQuestions.length}`,
+      );
       const processedNewQuestions = await this.processQuestionList(
         newQuestions,
         userId,
@@ -73,6 +88,9 @@ class TagService {
           userId,
           spacedRepititionLimit: 2,
         });
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
+      );
       if (length > 0) {
         processedRevisedQuestions = await this.processQuestionList(
           spacedRepititionQuestions,
@@ -80,6 +98,9 @@ class TagService {
         );
       }
       questions = [...processedNewQuestions, ...processedRevisedQuestions];
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, combined questions length: ${questions.length}`,
+      );
       questions = questions.filter((obj, index, self) => {
         const duplicates = self.filter(
           (item) => item.questionId === obj.questionId,
@@ -89,6 +110,9 @@ class TagService {
         }
         return true;
       });
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, finalised questions length after removing duplicates: ${questions.length}`,
+      );
       RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
         totalQuestions: questions.length,
         answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
@@ -99,46 +123,24 @@ class TagService {
           100,
         questions,
       });
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions saved in cache`,
+      );
     } else {
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions exist in cache`,
+      );
       parsedObj = JSON.parse(cacheQuestions);
-      cacheQuestions = parsedObj.questions;
-      if (cacheQuestions.some((q) => q.questionVersion === 'revised')) {
-        questions = [...cacheQuestions];
-        questions = await this.refreshQuestionList(questions, userId);
-        RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
-          totalQuestions: questions.length,
-          answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
-            .length,
-          progress:
-            (questions.filter((obj) => obj.isAttemptedCorrect).length /
-              questions.length) *
-            100,
-          questions,
-        });
-      } else {
-        if (!parsedObj.isSync) {
-          let processedRevisedQuestions = [];
-          const { spacedRepititionQuestions, length } =
-            await getSpacedRepetitionQuestions({
-              userId,
-              spacedRepititionLimit: 2,
-            });
-          if (length > 0) {
-            processedRevisedQuestions = await this.processQuestionList(
-              spacedRepititionQuestions,
-              userId,
-            );
-          }
-          questions = [...cacheQuestions, ...processedRevisedQuestions];
-          questions = questions.filter((obj, index, self) => {
-            const duplicates = self.filter(
-              (item) => item.questionId === obj.questionId,
-            );
-            if (duplicates.length > 1) {
-              return obj.questionVersion !== 'revised';
-            }
-            return true;
-          });
+      if (!parsedObj.isSync) {
+        cacheQuestions = parsedObj.questions;
+        logger.info(
+          `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions length: ${cacheQuestions.length}`,
+        );
+        if (cacheQuestions.some((q) => q.questionVersion === 'revised')) {
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions contain revised questions`,
+          );
+          questions = [...cacheQuestions];
           questions = await this.refreshQuestionList(questions, userId);
           RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
             totalQuestions: questions.length,
@@ -150,11 +152,68 @@ class TagService {
               100,
             questions,
           });
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions updated in cache`,
+          );
+        } else {
+          //if (!parsedObj.isSync) {
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions does not contain revised questions`,
+          );
+          let processedRevisedQuestions = [];
+          const { spacedRepititionQuestions, length } =
+            await getSpacedRepetitionQuestions({
+              userId,
+              spacedRepititionLimit: 2,
+            });
+            logger.info(
+              `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
+            );
+            if (length > 0) {
+            processedRevisedQuestions = await this.processQuestionList(
+              spacedRepititionQuestions,
+              userId,
+            );
+          }
+          questions = [...cacheQuestions, ...processedRevisedQuestions];
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, combined questions length: ${questions.length}`,
+          );
+          questions = questions.filter((obj, index, self) => {
+            const duplicates = self.filter(
+              (item) => item.questionId === obj.questionId,
+            );
+            if (duplicates.length > 1) {
+              return obj.questionVersion !== 'revised';
+            }
+            return true;
+          });
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, finalised questions length after removing duplicates: ${questions.length}`,
+          );
+          questions = await this.refreshQuestionList(questions, userId);
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, questions refreshed`,
+          );
+          RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
+            totalQuestions: questions.length,
+            answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
+              .length,
+            progress:
+              (questions.filter((obj) => obj.isAttemptedCorrect).length /
+                questions.length) *
+              100,
+            questions,
+          });
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, questions updated in cache`,
+          );
+          //}
         }
       }
     }
     const shuffledQuestions = shuffleAndReturnList(questions);
-    return {
+    const responseObject = {
       totalQuestions: parsedObj?.isSync ? 8 : questions.length,
       answeredQuestions: parsedObj?.isSync
         ? 8
@@ -177,6 +236,28 @@ class TagService {
             .filter((obj) => obj.isAttemptedCorrect)
             .reduce((sum, obj) => sum + obj.xp_achieved, 0),
     };
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning totalQuestions: ${responseObject.totalQuestions}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning answeredQuestions: ${responseObject.answeredQuestions}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning correctlyAnsweredQuestions: ${responseObject.correctlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning incorrectlyAnsweredQuestions: ${responseObject.incorrectlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning notAnsweredQuestions: ${responseObject.notAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning progress: ${responseObject.progress}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning lessonXp: ${responseObject.lessonXp}`,
+    );
+    return responseObject;
   }
 
   static async listRevisedLesson(userId, lessonId) {
@@ -186,20 +267,26 @@ class TagService {
       `${userId}:${lessonId}`,
     );
     if (!revisedLesson) {
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised cache questions not found in cache`,
+      );
       const { spacedRepititionQuestions } = await getSpacedRepetitionQuestions({
         userId,
         spacedRepititionLimit: 10,
       });
-
-      processedRevisedLesson = await this.processQuestionList(
-        spacedRepititionQuestions,
-        userId,
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised questions length: ${spacedRepititionQuestions.length}`,
       );
-      processedRevisedLesson = await this.refreshQuestionList(
-        processedRevisedLesson,
-        userId,
-      );
-
+      if (spacedRepititionQuestions.length > 0) {
+        processedRevisedLesson = await this.processQuestionList(
+          spacedRepititionQuestions,
+          userId,
+        );
+        processedRevisedLesson = await this.refreshQuestionList(
+          processedRevisedLesson,
+          userId,
+        );
+      }
       const cacheObj = {
         totalQuestions: processedRevisedLesson.length,
         answeredQuestions: 0,
@@ -211,7 +298,10 @@ class TagService {
         `${userId}:${lessonId}`,
         cacheObj,
       );
-      return {
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised cache questions saved in cache`,
+      );
+      const responseObject = {
         totalQuestions: cacheObj.totalQuestions,
         answeredQuestions: cacheObj.answeredQuestions,
         progress: cacheObj.progress,
@@ -228,20 +318,70 @@ class TagService {
           .filter((obj) => obj.isAttemptedCorrect)
           .reduce((sum, obj) => sum + obj.xp_achieved, 0),
       };
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning totalQuestions: ${responseObject.totalQuestions}`,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning answeredQuestions: ${responseObject.answeredQuestions}`,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning correctlyAnsweredQuestions: ${responseObject.correctlyAnsweredQuestions.length}`,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning incorrectlyAnsweredQuestions: ${responseObject.incorrectlyAnsweredQuestions.length}`,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning notAnsweredQuestions: ${responseObject.notAnsweredQuestions.length}`,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning progress: ${responseObject.progress}`,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning lessonXp: ${responseObject.lessonXp}`,
+      );
+      return responseObject;
     }
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised cache questions exist in cache`,
+    );
     revisedLesson = JSON.parse(revisedLesson);
     if (!revisedLesson.isSync) {
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised cache questions length: ${revisedLesson.questions.length}`,
+      );
       revisedLesson.questions = await this.refreshQuestionList(
         revisedLesson.questions,
         userId,
       );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised cache questions refreshed`,
+      );
+      RedisCache.set(CONSTANTS.CACHE_REVISED_LESSON, `${userId}:${lessonId}`, {
+        totalQuestions: revisedLesson.questions.length,
+        answeredQuestions: revisedLesson.questions.filter(
+          (obj) => obj.isAttemptedCorrect,
+        ).length,
+        progress:
+          (revisedLesson.questions.filter((obj) => obj.isAttemptedCorrect)
+            .length /
+            revisedLesson.questions.length) *
+          100,
+        questions: revisedLesson.questions,
+      });
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised cache questions updated in cache`,
+      );
     }
-    return {
+    const responseObject = {
       totalQuestions: revisedLesson?.isSync ? 10 : revisedLesson.totalQuestions,
       answeredQuestions: revisedLesson?.isSync
         ? 10
         : revisedLesson.answeredQuestions,
-      progress: revisedLesson?.isSync ? 100 : revisedLesson.progress,
+      progress: revisedLesson?.isSync
+        ? 100
+        : revisedLesson.totalQuestions === 0
+          ? 100
+          : revisedLesson.progress,
       correctlyAnsweredQuestions: revisedLesson.questions.filter(
         (obj) => obj.isAttemptedCorrect,
       ),
@@ -257,6 +397,28 @@ class TagService {
             .filter((obj) => obj.isAttemptedCorrect)
             .reduce((sum, obj) => sum + obj.xp_achieved, 0),
     };
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning totalQuestions: ${responseObject.totalQuestions}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning answeredQuestions: ${responseObject.answeredQuestions}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning correctlyAnsweredQuestions: ${responseObject.correctlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning incorrectlyAnsweredQuestions: ${responseObject.incorrectlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning notAnsweredQuestions: ${responseObject.notAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning progress: ${responseObject.progress}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning lessonXp: ${responseObject.lessonXp}`,
+    );
+    return responseObject;
   }
 
   static async processQuestionList(questions, userId) {
@@ -283,7 +445,9 @@ class TagService {
           reference: question.reference,
           questionType: question.question_type,
           statement: question.statement,
-          imageUrl: question.image_url,
+          icon: question.icon,
+          hintUrl: question.hint_url,
+          rationaleUrl: question.rationale_url,
           metadataStatus: question.metadata_status,
           hint: question.hint,
           rational: question.rational,
@@ -312,16 +476,20 @@ class TagService {
           user_id: userId,
           tag_id: question.questionId,
         });
-        if (question.questionId === 2106) console.log({ questionNotes });
-
         question.questionTitle = _question.title;
         question.statement = _question.title;
-        question.imageUrl = _question.images_url;
+        question.icon = _question.icon ? _question.icon : '';
+        question.hintUrl = _question.images_url?.hintUrl
+          ? _question.images_url?.hintUrl
+          : '';
+        question.rationaleUrl = _question.images_url?.rationaleUrl
+          ? _question.images_url?.rationaleUrl
+          : '';
         question.hint = _question.hint;
         question.rational = _question.rationale;
         question.isStarred = starredData ? true : false;
         question.notes = questionNotes ? questionNotes : [];
-
+        question.reference = _question.reference;
         return question;
       }),
     );
@@ -1725,6 +1893,12 @@ class TagService {
       throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR);
     }
     const pong = await RedisCache.ping();
+    logger.info(
+      `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, ==================================`,
+    );
+    logger.info(
+      `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, pong: ${pong}`,
+    );
     if (!pong) {
       throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
     }
@@ -1758,6 +1932,9 @@ class TagService {
       `${userId}:${levelId}`,
     );
     if (!reviewQuestions) {
+      logger.info(
+        `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, review level not found in cache`,
+      );
       let result;
       let limit = 20;
       result = await this.getReviewQuestions({
@@ -1765,11 +1942,20 @@ class TagService {
         limit,
       });
       let questions = [];
+      logger.info(
+        `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, fetched review questions length: ${result.length}`,
+      );
       if (result.length === 0) {
+        logger.info(
+          `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, fetching review questions directly from backlog without filters`,
+        );
         result = await this.getBacklogQuestions({
           userId,
           limit,
         });
+        logger.info(
+          `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, fetched review questions length: ${result.length}`,
+        );  
       }
       questions = await Promise.all(
         result.map(async (question) => {
@@ -1796,7 +1982,9 @@ class TagService {
             reference: question.reference,
             questionType: question.question_type,
             statement: question.statement,
-            imageUrl: question.image_url,
+            icon: question.icon,
+            hintUrl: question.hint_url,
+            rationaleUrl: question.rationale_url,
             metadataStatus: question.metadata_status,
             hint: question.hint,
             rational: question.rational,
@@ -1821,7 +2009,10 @@ class TagService {
         `${userId}:${levelId}`,
         returnObject,
       );
-      return {
+      logger.info(
+        `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, review level saved in cache`,
+      );
+      const responseObject = {
         totalQuestions: returnObject.totalQuestions,
         answeredQuestions: returnObject.answeredQuestions,
         progress: returnObject.progress,
@@ -1838,30 +2029,98 @@ class TagService {
           .filter((obj) => obj.isAttemptedCorrect)
           .reduce((sum, obj) => sum + obj.xp_achieved, 0),
       };
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning totalQuestions: ${responseObject.totalQuestions}`,
+      );
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning answeredQuestions: ${responseObject.answeredQuestions}`,
+      );
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning correctlyAnsweredQuestions: ${responseObject.correctlyAnsweredQuestions.length}`,
+      );
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning incorrectlyAnsweredQuestions: ${responseObject.incorrectlyAnsweredQuestions.length}`,
+      );
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning notAnsweredQuestions: ${responseObject.notAnsweredQuestions.length}`,
+      );
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning progress: ${responseObject.progress}`,
+      );
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning lessonXp: ${responseObject.lessonXp}`,
+      );
+      return responseObject;
     }
-    let questions = JSON.parse(reviewQuestions);
-    questions.questions = await this.refreshQuestionList(
-      questions.questions,
+    logger.info(
+      `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, review level exists in cache`,
+    );
+    reviewQuestions = JSON.parse(reviewQuestions);
+    logger.info(
+      `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, review level questions length in cache: ${reviewQuestions.questions.length}`,
+    );
+    reviewQuestions.questions = await this.refreshQuestionList(
+      reviewQuestions.questions,
       userId,
     );
-
-    return {
-      totalQuestions: questions.totalQuestions,
-      answeredQuestions: questions.answeredQuestions,
-      progress: questions.progress,
-      correctlyAnsweredQuestions: questions.questions.filter(
+    logger.info(
+      `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, review level refreshed`,
+    );
+    RedisCache.set(CONSTANTS.CACHE_REVIEW_LESSON, `${userId}:${levelId}`, {
+      totalQuestions: reviewQuestions.questions.length,
+      answeredQuestions: reviewQuestions.questions.filter(
+        (obj) => obj.isAttemptedCorrect,
+      ).length,
+      progress:
+        (reviewQuestions.questions.filter((obj) => obj.isAttemptedCorrect)
+          .length /
+          reviewQuestions.questions.length) *
+        100,
+      questions: reviewQuestions.questions,
+    });
+    logger.info(
+      `API >> List Review Questions >> userId: ${userId}, lessonId: ${levelId}, cache questions updated in cache`,
+    );
+    const responseObject = {
+      totalQuestions: reviewQuestions.totalQuestions,
+      answeredQuestions: reviewQuestions.answeredQuestions,
+      progress: reviewQuestions.progress,
+      correctlyAnsweredQuestions: reviewQuestions.questions.filter(
         (obj) => obj.isAttemptedCorrect,
       ),
-      incorrectlyAnsweredQuestions: questions.questions.filter(
+      incorrectlyAnsweredQuestions: reviewQuestions.questions.filter(
         (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
       ),
-      notAnsweredQuestions: questions.questions.filter(
+      notAnsweredQuestions: reviewQuestions.questions.filter(
         (obj) => !obj.isAttempted,
       ),
-      lessonXp: questions.questions
+      lessonXp: reviewQuestions.questions
         .filter((obj) => obj.isAttemptedCorrect)
         .reduce((sum, obj) => sum + obj.xp_achieved, 0),
     };
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning totalQuestions: ${responseObject.totalQuestions}`,
+    );
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning answeredQuestions: ${responseObject.answeredQuestions}`,
+    );
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning correctlyAnsweredQuestions: ${responseObject.correctlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning incorrectlyAnsweredQuestions: ${responseObject.incorrectlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning notAnsweredQuestions: ${responseObject.notAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning progress: ${responseObject.progress}`,
+    );
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning lessonXp: ${responseObject.lessonXp}`,
+    );
+
+    return responseObject;
   }
 
   static async getReviewQuestions(params) {
