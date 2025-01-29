@@ -225,8 +225,6 @@ pipelines:
             - echo "REDIS_PORT=$REDIS_PORT" >> .env
             - echo "TWILIO_PHONE_NUMBER=$TWILIO_PHONE_NUMBER" >> .env
             - echo "STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET_UAT" >> .env
-            - echo "STRIPE_TEST_KEY=$STRIPE_TEST_KEY" >> .env
-
             - cat .env
             - npm install
             - apt-get update && apt-get install -y zip
