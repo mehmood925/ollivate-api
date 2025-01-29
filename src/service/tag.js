@@ -75,7 +75,7 @@ class TagService {
       );
       const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
       logger.info(
-        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, new questions length: ${newQuestions.length}`,
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fretched new questions length: ${newQuestions.length}`,
       );
       const processedNewQuestions = await this.processQuestionList(
         newQuestions,
@@ -89,7 +89,7 @@ class TagService {
           spacedRepititionLimit: 2,
         });
       logger.info(
-        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised questions length: ${spacedRepititionQuestions.length}`,
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
       );
       if (length > 0) {
         processedRevisedQuestions = await this.processQuestionList(
@@ -166,7 +166,10 @@ class TagService {
               userId,
               spacedRepititionLimit: 2,
             });
-          if (length > 0) {
+            logger.info(
+              `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
+            );
+            if (length > 0) {
             processedRevisedQuestions = await this.processQuestionList(
               spacedRepititionQuestions,
               userId,
@@ -174,7 +177,7 @@ class TagService {
           }
           questions = [...cacheQuestions, ...processedRevisedQuestions];
           logger.info(
-            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions new length: ${questions.length}`,
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, combined questions length: ${questions.length}`,
           );
           questions = questions.filter((obj, index, self) => {
             const duplicates = self.filter(
@@ -186,11 +189,11 @@ class TagService {
             return true;
           });
           logger.info(
-            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions new length after removing any duplicates: ${questions.length}`,
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, finalised questions length after removing duplicates: ${questions.length}`,
           );
           questions = await this.refreshQuestionList(questions, userId);
           logger.info(
-            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions refreshed`,
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, questions refreshed`,
           );
           RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
             totalQuestions: questions.length,
@@ -203,15 +206,12 @@ class TagService {
             questions,
           });
           logger.info(
-            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions updated in cache`,
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, questions updated in cache`,
           );
           //}
         }
       }
     }
-    logger.info(
-      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning totalQuestions:`,
-    );
     const shuffledQuestions = shuffleAndReturnList(questions);
     const responseObject = {
       totalQuestions: parsedObj?.isSync ? 8 : questions.length,
@@ -1942,11 +1942,20 @@ class TagService {
         limit,
       });
       let questions = [];
+      logger.info(
+        `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, fetched review questions length: ${result.length}`,
+      );
       if (result.length === 0) {
+        logger.info(
+          `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, fetching review questions directly from backlog without filters`,
+        );
         result = await this.getBacklogQuestions({
           userId,
           limit,
         });
+        logger.info(
+          `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, fetched review questions length: ${result.length}`,
+        );  
       }
       questions = await Promise.all(
         result.map(async (question) => {
@@ -2048,7 +2057,7 @@ class TagService {
     );
     reviewQuestions = JSON.parse(reviewQuestions);
     logger.info(
-      `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, review level questions: ${reviewQuestions.questions.length}`,
+      `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, review level questions length in cache: ${reviewQuestions.questions.length}`,
     );
     reviewQuestions.questions = await this.refreshQuestionList(
       reviewQuestions.questions,
