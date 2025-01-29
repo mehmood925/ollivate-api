@@ -83,6 +83,10 @@ class UserService {
       last_lesson_completed_at: null,
       is_streak_notification_sent: false,
       timezone: params.timezone,
+      role_id: 2,
+      subscription_id: 1,
+      tutorial_tour_completed: params.tutorial_tour_completed ?? false,
+      heart: 5,
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
@@ -105,7 +109,13 @@ class UserService {
       refreshToken,
       CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
     );
-    return { accessToken, refreshToken, verificationExpiry, userId:user.id, timezone: user.timezone };
+    return {
+      accessToken,
+      refreshToken,
+      verificationExpiry,
+      userId: user.id,
+      timezone: user.timezone,
+    };
   }
 
   static async login(params) {
@@ -146,9 +156,12 @@ class UserService {
       refreshToken,
       onboardingStatus: profile.onboarding_status,
       onboardingStage: profile.onboarding_stage,
+      heart: profile.heart,
+      isPremium: profile.is_premium,
       domainId,
       categoryId,
       topicId,
+      userId: profile.id,
     };
   }
 
@@ -180,6 +193,7 @@ class UserService {
       name: profile.display_name,
       accessToken,
       refreshToken,
+      userId: profile.id,
     };
   }
 
@@ -200,11 +214,19 @@ class UserService {
   }
 
   static async verifyEmail(params) {
-    const duplicateCheck = await RedisCache.get(CONSTANTS.VERIFY_EMAIL_CODE_TRIES, params.email);
+    const duplicateCheck = await RedisCache.get(
+      CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
+      params.email,
+    );
     if (duplicateCheck != null) {
       throw new CustomError(ERROR_CODES.BRUTE_FORCE_PREVENTION);
     }
-    RedisCache.setWithExpiry(CONSTANTS.VERIFY_EMAIL_CODE_TRIES, params.email, true, 10);
+    RedisCache.setWithExpiry(
+      CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
+      params.email,
+      true,
+      10,
+    );
     const user = await UserDal.getByIndex('email', params.email);
     if (!user) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
@@ -300,6 +322,7 @@ class UserService {
       display_name: response.display_name,
       email: response.email,
       email_notifications: response.email_notifications,
+      tutorial_tour_completed: response.tutorial_tour_completed
     };
   }
 
@@ -308,24 +331,10 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_PASSWORD);
     }
-    await UserDal.updateById(profile.id, [
-      {
-        column: 'first_name',
-        value: params.first_name,
-      },
-      {
-        column: 'last_name',
-        value: params.last_name,
-      },
-      {
-        column: 'display_name',
-        value: params.display_name,
-      },
-      {
-        column: 'email_notifications',
-        value: params.email_notifications,
-      },
-    ]);
+    
+    delete params['loggedUser'];
+    await UserDal.updateById(profile.id, Object.entries(params).map(([key, value]) => ({ column: key, value })));
+
     return true;
   }
 
@@ -655,9 +664,9 @@ class UserService {
             time: quest.expires_on,
             timezone: params.user.timezone,
           });
-          quest.timezone = params.user.timezone
+          quest.timezone = params.user.timezone;
           response.push(quest);
-        } 
+        }
         // else if (quest.next_expired_on) {
         //   if (
         //     quest.next_expired_on > currentTime &&
@@ -722,7 +731,7 @@ class UserService {
         //       reward_title: quest.reward_title,
         //     });
         //   } else return;
-        // } 
+        // }
         else return;
       }),
     );
@@ -770,6 +779,14 @@ class UserService {
       questId: params.questId,
     });
     return true;
+  }
+
+  static async deleteUser(params) {
+    const userId = params.id;
+    const user = await UserDal.getByIndex('id', userId);
+    if (!user) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    
+    return UserDal.deleteById(userId);
   }
 }
 module.exports = { UserService };

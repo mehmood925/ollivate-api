@@ -169,4 +169,101 @@ module.exports = {
   INVALID_URL_TYPE: {
     message: 'Invalid url type',
   },
+  QUESTION_ALREADY_SUBMITTED: {
+    message: 'You already have submitted this question.',
+  },
+  QUESTIONID_MUST_BE_NULL: {
+    message: 'Question Id must be null for resived lesson without questions',
+  },
+  INVALID_QUESTION: {
+    message: 'Invalid question'
+  },
+  DEPENDENT_EXCEEDED: {
+    message: 'Tag dependents exceeded from original value'
+  },
+  ANSWER_COUNT_EXCEEDED: {
+    message: 'Tag answer count exceeded from original value'
+  },
+  NOTES_NOT_FOUND: {
+    code: 404,
+    message: 'Notes not found!',
+  },
+  WRONG_QUESTION_ID: {
+    message: 'Wrong question id provided!',
+  },
+  NOTE_ALREADY_EXISTS: {
+    message: 'A note already exist against this question!',
+  },
+  PERMISSION_NOT_FOUND: {
+    message: 'Permission not found'
+  },
+  PERMISSION_NO_COLUMN_TOUPDATE: {
+    message: 'No valid column to update'
+  },
+  PERMISSION_INVALID_INPUT: {
+    message: 'Input is not valid'
+  },
+  ROUTE_NOT_FOUND: {
+    message: 'Route not found'
+  },
+  REVIEW_QUESTION_NOT_FOUND: {
+    message: 'Review question not found'
+  },
+  NO_REVIEW_QUESTION: {
+    message: 'There are no review questions in the system for you at the moment. Please try some other day'
+  },
+  LESSON_ALREADY_COMPLETED: {
+    message: 'You already have completed this lesson.',
+  },
+  REVIESED_LESSON_NOT_FOUND: {
+    message: 'Revised lesson not found'
+  },
+  REVIESED_QUESTION_NOT_FOUND: {
+    message: 'Question not found'
+  },
+  INSUFFICIENT_HEARTS: {
+    message: 'Insufficient Hearts'
+  },
+  ROUTE_NOT_FOUND: 'Route not found',
+
+  ROLE_NOT_FOUND: {
+    message: 'Role not found'
+  },
+  ROLE_NO_COLUMN_TOUPDATE: {
+    message: 'No valid column to update'
+  },
+  ROLE_INVALID_INPUT: {
+    message: 'Input is not valid'
+  },
+  LEVEL_NOT_COMPLETED: {
+    message: 'Level is not completed yet!'
+  },
+  REDIS_CONNECTION_ERROR: {
+    message: 'Redis connection error!'
+  },
+  ERROR_SYNC: {
+    message: 'Error in synchronization!'
+  },
+  CANT_ADD_MORE_NOTES_UPGRADE_SUBSCRIPTION: {
+    message: "You're not allowed to add more notes, please upgrade your subscription to add more",
+    code: 403
+  },
+  CANT_STAR_MORE_QUESTIONS_UPGRADE_SUBSCRIPTION: {
+    message: "You're not allowed to star this question, please upgrade your subscription to star more",
+    code: 403
+  },
+  MEMBERSHIP_ERROR: {
+    message: 'Your cannot use this feature with your current subscription plan!'
+  },
+  SCHOOL_NAME_ALREADY_EXISTS: {
+    message: "Same school already exists, can't add duplicate",
+    code: 403
+  },
+  SCHOOL_NOT_ADDED: {
+    message: "You'vent added any school yet, can't use this filter",
+    code: 403
+  },
+  QUESTION_ALREADY_STARRED: {
+    message: "You've already starred this question!",
+  }
 };

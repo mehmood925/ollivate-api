@@ -279,3 +279,17 @@ module.exports.listFlaggedQuestions = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
   limit: Joi.number().min(1).max(30).required(),
 });
+
+module.exports.reportQuestion = Joi.object({
+  reason: safeString.string().min(1).max(1000).required()
+})
+
+module.exports.tutorial = Joi.object({
+  platform: safeString.string().valid('mobile', 'web').required()
+})
+
+module.exports.saveTutorialProgress = Joi.object({
+  sectionTitle: safeString.string().min(1).max(255).required(),
+  sectionCompleted: Joi.boolean().valid(true, false).required(),
+  tourCompleted: Joi.boolean().valid(true, false).required()
+})

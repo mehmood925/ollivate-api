@@ -1,0 +1,42 @@
+const { TagDal } = require("../dal");
+const { UserStarredDal } = require("../dal/userStarred");
+
+class UserStarredService {
+
+  static async starQuestion(params) {
+    return UserStarredDal.create(params);
+  }
+
+  static async unStarQuestion(params) {
+    return UserStarredDal.deleteByFilter(params);
+  }
+
+  static getAllUserStarred(params){
+    const { index, value, skip, limit, filter, search } = params;
+    return UserStarredDal.getAllUserStarred(index, value, { skip, limit }, filter, search);
+  }
+
+  static getAllUserStarredCount(params){
+    const { index, value, filter, search } = params;
+    return UserStarredDal.getAllUserStarred(index, value, null, filter, search, true);
+  }
+
+  static deleteUserStarred(params){
+    return UserStarredDal.deleteById(params.id);
+  }
+
+  static getAllByFilter(params){
+    const { filter, pagination } = params;
+    return UserStarredDal.getAllByFilter(filter, pagination)
+  }
+
+  static isTagQuestion(params){
+    return TagDal.isTagQuestion(params.tag_id);
+  }
+
+  static alreadyStared(params){
+    return UserStarredDal.getByUserIdAndTagId(params)
+  }
+}
+
+module.exports = { UserStarredService };

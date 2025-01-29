@@ -56,96 +56,91 @@ class TagDal {
   static async listQuestionsByLesson(lessonId) {
     const query = `
     SELECT 
-      q.id AS question_id,
-      q.title AS question_title,
-      q.version AS question_version,
-      q.format as question_type,
-      q.title as statement,
-      q.reference,
-      q.icon,
-      q.linked_xp as xp_linked,
-      q.images_url as image_url,
-      q.status as metadata_status,
-      q.hint,
-      q.rationale as rational,
-      qo.id AS option_id,
-      qo.option AS option_text,
-
-      -- Conditional return for answer_option_text and answer_option_id
-      CASE
-          WHEN qo.option_status = 'correct' THEN qo.option
-          ELSE NULL
-      END AS answer_option_text,
-      
-      CASE
-          WHEN qo.option_status = 'correct' THEN qo.id
-          ELSE NULL
-      END AS answer_option_id
+    q.id AS question_id,
+    q.title AS question_title,
+    q.reference,
+    q.format as question_type,
+    q.title as statement,
+    COALESCE(q.icon, '') AS icon,
+    COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
+    COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
+    q.status as metadata_status,
+    q.hint,
+    q.rationale as rational,
+    q.version AS question_version,
+    json_agg(
+        jsonb_build_object(
+            'optionId', qo.id,
+            'optionText', qo.option
+        )
+    ) AS options
     FROM 
       tag q 
       INNER JOIN tag_tag_rel ttr on q.id = ttr.tag_id 
       INNER JOIN question_option qo ON q.id = qo.question_id
     WHERE 
-      ttr.parent_id = $1 AND q.status = 'active'
+        ttr.parent_id = $1 AND q.status = 'active'
+    GROUP BY 
+        q.id
     ORDER BY 
-      q.id, qo.id
+        q.id;
     `;
     const result = await pool.query(query, [lessonId]);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
 
-  static async getLevelsWithStatus(topicId, userId) {
-    const query = `
-      SELECT
-        t.id AS tag_id,
-        t.title AS tag_title,
-        t.type AS tag_type,
-        t.parent_id AS parent_id,
-        t.total_no_of_questions AS total_questions,
-        t.tag_search_index AS tag_search_index,
-        t.status AS status,
-        COALESCE(ut.status, 'start') AS user_tag_status
-      FROM
-        tag t
-      LEFT JOIN
-        user_tag ut ON t.id = ut.tag_id AND ut.tag_type = 'level' AND ut.parent_id = $1 AND ut.user_id = $2
-      INNER JOIN
-        tag parent ON t.parent_id = parent.id AND parent.status = 'active'
-      WHERE
-        t.parent_id = $1
-        AND t.total_no_of_questions > 0
-    `;
+  // static async getLevelsWithStatus(topicId, userId) {
+  //   const query = `
+  //     SELECT
+  //       t.id AS tag_id,
+  //       t.title AS tag_title,
+  //       t.type AS tag_type,
+  //       t.parent_id AS parent_id,
+  //       t.total_no_of_questions AS total_questions,
+  //       t.tag_search_index AS tag_search_index,
+  //       t.status AS status,
+  //       'start' AS user_tag_status
+  //     FROM
+  //       tag t
+  //     LEFT JOIN
+  //       user_tag ut ON t.id = ut.tag_id AND ut.tag_type = 'level' AND ut.parent_id = $1 AND ut.user_id = $2
+  //     INNER JOIN
+  //       tag parent ON t.parent_id = parent.id AND parent.status = 'active'
+  //     WHERE
+  //       t.parent_id = $1
+  //       AND t.total_no_of_questions > 0
+  //   `;
 
-    const result = await pool.query(query, [topicId, userId]);
-    if (result.rows.length === 0) return [];
-    return result.rows;
-  }
+  //   const result = await pool.query(query, [topicId, userId]);
+  //   if (result.rows.length === 0) return [];
+  //   return result.rows;
+  // }
 
-  static async getLessonsByLevel(levelIds, userId) {
-    const query = `
-    SELECT
-      t.id AS tag_id,
-      t.title AS tag_title,
-      t.type AS tag_type,
-      t.parent_id AS parent_id,
-      t.total_no_of_questions AS total_questions,
-      t.tag_search_index AS tag_search_index,
-      t.status AS status,
-      t.lesson_version AS lesson_version,
-      t.lesson_xp as lesson_xp,
-      COALESCE(ut.status, 'start') AS user_tag_status
-    FROM
-      tag t
-    LEFT JOIN
-      user_tag ut ON t.id = ut.tag_id AND ut.tag_type = 'lesson' AND ut.user_id = $2
-    WHERE
-      t.parent_id = ANY($1::int[])
-  `;
-    const result = await pool.query(query, [levelIds, userId]);
-    if (result.rows.length === 0) return [];
-    return result.rows;
-  }
+  // static async getLessonsByLevel(levelIds, userId) {
+  //   const query = `
+  //   SELECT
+  //     t.id AS tag_id,
+  //     t.title AS tag_title,
+  //     t.type AS tag_type,
+  //     t.parent_id AS parent_id,
+  //     t.total_no_of_questions AS total_questions,
+  //     t.tag_search_index AS tag_search_index,
+  //     t.status AS status,
+  //     t.lesson_version AS lesson_version,
+  //     t.lesson_xp as lesson_xp,
+  //     COALESCE(ut.status, 'start') AS user_tag_status
+  //   FROM
+  //     tag t
+  //   LEFT JOIN
+  //     user_tag ut ON t.id = ut.tag_id AND ut.tag_type = 'lesson' AND ut.user_id = $2
+  //   WHERE
+  //     t.parent_id = ANY($1::int[])
+  // `;
+  //   const result = await pool.query(query, [levelIds, userId]);
+  //   if (result.rows.length === 0) return [];
+  //   return result.rows;
+  // }
 
   static async getLevelCount(topicId) {
     const query = `
@@ -179,41 +174,39 @@ class TagDal {
   static async getQuestionByQuestionId(question) {
     const query = `
     SELECT 
-      q.id AS question_id,
-      q.title AS question_title,
-      q.reference,
-      q.icon,
-      q.version AS question_version,
-      q.format AS question_type,
-      q.title AS statement,
-      q.linked_xp AS xp_linked,
-      q.images_url AS image_url,
-      q.status AS metadata_status,
-      q.hint,
-      q.rationale AS rational,
-      qo.id AS option_id,
-      qo.option AS option_text,
-      
-      CASE
-          WHEN qo.option_status = 'correct' THEN qo.option
-          ELSE NULL
-      END AS answer_option_text,
-      
-      CASE
-          WHEN qo.option_status = 'correct' THEN qo.id
-          ELSE NULL
-      END AS answer_option_id
-
+    q.id AS question_id,
+    q.title AS question_title,
+    q.reference,
+    q.format as question_type,
+    q.title as statement,
+    COALESCE(q.icon, '') AS icon,
+    COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
+    COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
+    q.status as metadata_status,
+    q.hint,
+    q.rationale as rational,
+    q.version AS question_version,
+    json_agg(
+        jsonb_build_object(
+            'optionId', qo.id,
+            'optionText', qo.option
+        )
+    ) AS options
     FROM 
       tag q 
       INNER JOIN tag_tag_rel ttr on q.id = ttr.tag_id 
       INNER JOIN question_option qo ON q.id = qo.question_id
     WHERE 
-      q.id = $1 AND q.format = $2
+        q.id = $1 AND q.format = $2 AND q.status = 'active'
+    GROUP BY 
+        q.id
     ORDER BY 
-      q.id, qo.id;
+        q.id;
     `;
-    const result = await pool.query(query, [question.question_id, question.question_type]);
+    const result = await pool.query(query, [
+      question.question_id,
+      question.question_type,
+    ]);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
@@ -234,7 +227,7 @@ class TagDal {
   }
 
   static async updateJSONById(id, array) {
-    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(${array[0].column}, '{${array[0].nested}}', '"${array[0].value}"') WHERE id = ${id}`;
+    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', '"${array[0].value}"', true) WHERE id = ${id};`
     const result = await pool.query(query);
     return result;
   }
@@ -583,10 +576,10 @@ class TagDal {
 
   static async getTopicByName(name, tagSearchIndex) {
     let query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'topic' `;
-    let params = [name]
-    if(tagSearchIndex) {
-      params.push(tagSearchIndex)
-      query = query + ` AND ttr.tag_search_index = $2`
+    let params = [name];
+    if (tagSearchIndex) {
+      params.push(tagSearchIndex);
+      query = query + ` AND ttr.tag_search_index = $2`;
     }
     const result = await pool.query(query, params);
     if (result.rows.length === 0) return null;
@@ -654,9 +647,9 @@ class TagDal {
     SELECT 
       q.id AS question_id,
       q.title AS question_title,
-      q.icon,
-      q.images_url->>'hintUrl' AS hint_url,
-      q.images_url->>'rationaleUrl' AS rationale_url,
+      COALESCE(q.icon, '') AS icon,
+      COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
+      COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
       q.format,
       q.created_by,
       q.created_at,
@@ -784,9 +777,9 @@ class TagDal {
         ttr.parent_id AS lesson_id,
         t.format,
         t.status,
-        t.icon,
-        t.images_url->>'hintUrl' AS hint_url,
-        t.images_url->>'rationaleUrl' AS rationale_url,
+        COALESCE(t.icon, '') AS icon,
+        COALESCE(t.images_url->>'hintUrl', '') AS hint_url,
+        COALESCE(t.images_url->>'rationaleUrl', '') AS rationale_url,
         t.type,
         t.flag_reason as reason, 
         t.report_count,
@@ -1092,7 +1085,7 @@ class TagDal {
 
   static async fetchByTypeAndPath(params) {
     const { client, tag_search_index, type } = params;
-    const query = `SELECT tag.id, total_no_of_questions, tag.direct_children FROM "tag_tag_rel"  inner join "tag" on (tag_tag_rel.tag_id = tag.id) WHERE tag_tag_rel.tag_search_index = '${tag_search_index}' AND tag_tag_rel.type = '${type}'`;
+    const query = `SELECT tag.id, total_no_of_questions FROM "tag_tag_rel"  inner join "tag" on (tag_tag_rel.tag_id = tag.id) WHERE tag_tag_rel.tag_search_index = '${tag_search_index}' AND tag_tag_rel.type = '${type}'`;
     const response = await client.query(query);
     return response.rows[0];
   }
@@ -1277,12 +1270,12 @@ class TagDal {
     await client.query(query, values);
   }
 
-  static async updateDirectChildren(client, tagId, directChildCount) {
-    const query =
-      'UPDATE tag SET direct_children = direct_children + $1 WHERE id = $2';
-    const values = [directChildCount, tagId];
-    await client.query(query, values);
-  }
+  // static async updateDirectChildren(client, tagId, directChildCount) {
+  //   const query =
+  //     'UPDATE tag SET direct_children = direct_children + $1 WHERE id = $2';
+  //   const values = [directChildCount, tagId];
+  //   await client.query(query, values);
+  // }
 
   static async fetchRelByPathAndType(params) {
     const { path, type } = params;
@@ -1409,23 +1402,21 @@ class TagDal {
     }
   }
 
-  static async updateStats(
+  static async updateStats({
     questionId,
     questionType,
     wrongCount,
     rightCount,
     totalAttempts,
-    reportCount,
     totalTimeSpent,
     hintCount,
-  ) {
+  }) {
     const query = `UPDATE tag SET
       incorrect_attempts = incorrect_attempts + $3, 
       correct_attempts = correct_attempts + $4, 
       total_attempts = total_attempts + $5, 
-      report_count = report_count + $6, 
-      time_spent = time_spent + $7, 
-      hint_count = hint_count + $8 
+      time_spent = time_spent + $6, 
+      hint_count = hint_count + $7 
       WHERE id = $1 
       AND format = $2
     `;
@@ -1435,7 +1426,6 @@ class TagDal {
       wrongCount,
       rightCount,
       totalAttempts,
-      reportCount,
       totalTimeSpent,
       hintCount,
     ]);
@@ -1451,11 +1441,9 @@ class TagDal {
 
   static async getDirectDescendents(parentId, userId) {
     const query = `
-      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id, 
-      t.total_no_of_questions, t.abbreviation, t.icon, t.reference,  
-      COALESCE(ut.user_answer_count, 0) as user_answer_count, 
-      COALESCE(ut.status, 'start') as status,
-      t.direct_children, 0 as progress from tag t 
+      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id,
+      t.abbreviation, t.icon, t.reference,  
+      0 as progress from tag t 
       inner join tag_tag_rel ttr on (t.id = ttr.tag_id) 
       left join user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
       where ttr.parent_id = $1 order by t.title
@@ -1539,6 +1527,108 @@ class TagDal {
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows[0].tag_search_index;
+  }
+
+  static async incrementNotesCountById(id) {
+    const query = `
+        UPDATE "tag" 
+        SET total_notes = total_notes + 1
+        WHERE id = $1;
+    `;
+    const result = await pool.query(query, [id]);
+    return result;
+  }
+
+  static async isTagQuestion(id) {
+    const query = `
+      SELECT * FROM tag
+        WHERE 
+          id = $1
+          AND type = $2
+    `;
+
+    const result = await pool.query(query, [id, 'question']);
+    return result.rows.length;
+  }
+
+  static async addReasonAndIncrementReportCountById(id, obj) {
+    const query = `
+        UPDATE "tag" 
+        SET flag_reason = flag_reason || $1::jsonb[], report_count = report_count + 1
+        WHERE id = $2;
+    `;
+    const result = await pool.query(query, [[obj], id]);
+    return result;
+  }
+
+  static async getByTagIdAndParentId(params) {
+    const query = `SELECT *  FROM "tag_tag_rel" 
+    WHERE tag_id = $1 AND parent_id = $2`;
+    const result = await pool.query(query, [params.tagId, params.parentId]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getTutorialImages(platform, userId) {
+    let query = `
+      SELECT 
+        ti.title, 
+        ti.url,
+        COALESCE(ut.is_completed, FALSE) AS is_completed
+      FROM 
+        tutorial_image AS ti
+      LEFT JOIN (
+        SELECT DISTINCT ON (title) title, is_completed
+        FROM user_tutorial
+        WHERE user_id = ${userId}
+      ) AS ut
+        ON ti.title = ut.title
+      WHERE ti.type = '${platform}'
+      ORDER BY ti.title, ti.order;
+    `;
+    
+    const result = await pool.query(query);
+
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+  
+
+  static async getLessonXp(questionIds) {
+    let query = `SELECT SUM(linked_xp) AS xp
+      FROM tag
+    WHERE id = ANY ($1);`;
+    const result = await pool.query(query, [questionIds]);
+    if (result.rows.length === 0) return [];
+    return result.rows[0].xp * 1;
+  }
+
+  static async getAllLessonsByLevelId(value) {
+    let query = `SELECT ttr.* FROM tag_tag_rel ttr INNER JOIN tag t on ttr.tag_id = t.id WHERE "parent_id" = $1 AND t.title <> 'Revised Lesson'`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getRevisedLessonByLevelId(value) {
+    let query = `SELECT ttr.* FROM tag_tag_rel ttr INNER JOIN tag t on ttr.tag_id = t.id WHERE "parent_id" = $1 AND t.title = 'Revised Lesson'`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async saveTutorialProgress(params) {
+    const keys = Object.keys(params).map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "user_tutorial" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
+    const response = await pool.query(query, values);
+    return response.rows[0];
   }
 }
 
