@@ -265,5 +265,9 @@ module.exports = {
   },
   QUESTION_ALREADY_STARRED: {
     message: "You've already starred this question!",
+  },
+  SERVICE_UNAVAILABLE:{
+    message: "Service unavailable, try again later",
+    code: 503
   }
 };
