@@ -2,7 +2,7 @@ require('dotenv').config();
 const jwt = require('jsonwebtoken');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
-const { UserDal, UserTokensDal } = require('../dal/index');
+const { UserDal, UserTokensDal, RoleDal } = require('../dal/index');
 
 const verifyAuthToken = async (token) => {
   try {
@@ -41,7 +41,9 @@ const authMiddleware = (roles) => async (req, res, next) => {
       throw new Error('Authorization header is invalid');
 
     const user = await UserDal.getByIndex('id', verifiedToken.id);
-    if (!user?.is_active || !roles.includes(user.role))
+    const role = await RoleDal.getByIndex('id', user.role_id)
+    
+    if (!user?.is_active || !roles.includes(role?.title))
       throw new Error('User is not authorised');
     if (!user.email_verified) throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     delete user.password;

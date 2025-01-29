@@ -1,22 +1,10 @@
-<svg width="70" height="70" viewBox="0 0 70 70" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g filter="url(#filter0_i_6612_36134)">
-<rect width="70" height="70" rx="35" fill="#D0D5DD"/>
-<g clip-path="url(#clip0_6612_36134)">
-<path d="M45.3048 42.2893C45.2995 42.276 44.5141 40.3333 42.3395 40.3333C40.8355 40.3333 39.3195 41.2773 39.0488 43.012C39.0155 43.224 38.9981 43.4413 38.9981 43.6613V45.6667H36.3315V37.6667H41.6648V35H36.3315V32.3333H42.9981V29.6667H36.3315V27H44.3315V24.3333H36.3315V21.6667H45.6648V19H24.3328V21.6667H33.6661V24.3333H25.6661V27H33.6661V29.6667H26.9995V32.3333H33.6661V35H28.3328V37.6667H33.6661V45.6667H30.9995V43.6613C30.9995 43.44 30.9821 43.2227 30.9488 43.012C30.6781 41.2813 29.1701 40.3333 27.6701 40.3333C25.5755 40.3333 24.6995 42.2747 24.6928 42.2893C23.9581 44.1027 24.3315 45.6667 25.7261 47.5187L28.3141 51H41.6821L44.2701 47.5187C45.6648 45.6667 46.0395 44.1027 45.3048 42.2893Z" fill="white"/>
-</g>
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_6612_36135)">
+<path d="M26.3048 23.2893C26.2995 23.276 25.5141 21.3333 23.3395 21.3333C21.8354 21.3333 20.3195 22.2773 20.0488 24.012C20.0155 24.224 19.9981 24.4413 19.9981 24.6613V26.6667H17.3315V18.6667H22.6648V16H17.3315V13.3333H23.9981V10.6667H17.3315V8H25.3315V5.33333H17.3315V2.66667H26.6648V0H5.33278V2.66667H14.6661V5.33333H6.66612V8H14.6661V10.6667H7.99945V13.3333H14.6661V16H9.33278V18.6667H14.6661V26.6667H11.9995V24.6613C11.9995 24.44 11.9821 24.2227 11.9488 24.012C11.6781 22.2813 10.1701 21.3333 8.67012 21.3333C6.57545 21.3333 5.69945 23.2747 5.69278 23.2893C4.95812 25.1027 5.33145 26.6667 6.72612 28.5187L9.31412 32H22.6821L25.2701 28.5187C26.6648 26.6667 27.0395 25.1027 26.3048 23.2893Z" fill="white"/>
 </g>
 <defs>
-<filter id="filter0_i_6612_36134" x="0" y="0" width="70" height="70" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
-<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feOffset dy="-5.72727"/>
-<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
-<feColorMatrix type="matrix" values="0 0 0 0 0.0908667 0 0 0 0 0.152049 0 0 0 0 0.0896181 0 0 0 0.2 0"/>
-<feBlend mode="normal" in2="shape" result="effect1_innerShadow_6612_36134"/>
-</filter>
-<clipPath id="clip0_6612_36134">
-<rect width="32" height="32" fill="white" transform="translate(19 19)"/>
+<clipPath id="clip0_6612_36135">
+<rect width="32" height="32" fill="white"/>
 </clipPath>
 </defs>
 </svg>

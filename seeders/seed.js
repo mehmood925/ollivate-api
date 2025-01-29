@@ -14,6 +14,14 @@ const { seedStageValues } = require('./stageValues');
 const { seedNotifications } = require('./notifications');
 const { seedNotificationsData } = require('./notificationsData');
 const { seedDomainOrder } = require('./domainOrder');
+const { seedGateways } = require("./gateways");
+const { seedSubscriptionsFromGateways } = require("./subscriptions");
+const { seedTutorialImages } = require("./tutorialImages");
+const { seedPermission } = require("./permission")
+const { seedRole } = require("./role")
+const { seedRolePermission } = require('./rolePermission')
+const { seedSubsPermission } = require('./subscriptionPermission')
+const { seedSchools } = require('./schools');
 
 const { logger } = require('../src/utils/logger');
 
@@ -29,9 +37,11 @@ const seedQuestions = async () => {
       ssl:false
     });
     const createdAt = new Date();
+    await seedPermission({client})
+    await seedRole({client})
     await seedAdmin({ client });
     await seedIcons({ client, createdAt });
-    await seedTag({ client, createdAt });
+    // await seedTag({ client, createdAt });
     await seedAbbreviations({ client, createdAt });
     await seedRewards({ client });
     await seedQuestTypes({ client });
@@ -41,8 +51,15 @@ const seedQuestions = async () => {
     await seedNotifications({ client });
     await seedNotificationsData({ client });
     await seedDomainOrder({ client });
+    await seedGateways({client});
+    await seedSubscriptionsFromGateways({client});
+    await seedTutorialImages({client});
+    await seedSubsPermission({client})
+    await seedRolePermission({client})
+    await seedSchools({client})
     client.end();
   } catch (e) {
+    logger.error(e);
     logger.error(e.message);
     throw new CustomError(ERROR_CODES.ERROR_SEEDING_DATA);
   }

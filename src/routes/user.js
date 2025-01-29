@@ -101,4 +101,10 @@ adminRouter.post(
   UserController.assignRewards,
 );
 
+adminRouter.delete(
+  '/',
+  authMiddleware([CONSTANTS.USER]),
+  UserController.deleteUser,
+);
+
 module.exports = adminRouter;

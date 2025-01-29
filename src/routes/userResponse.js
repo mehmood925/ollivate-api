@@ -12,4 +12,11 @@ userResponseRouter.post(
   validationMiddleware(userResponseValidations.saveUserResponse),
   UserResponseController.saveUserResponse,
 );
+
+userResponseRouter.post(
+  '/saveReviewQuestionResponse',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(userResponseValidations.saveReviewQuestionResponse),
+  UserResponseController.saveReviewQuestionResponse,
+);
 module.exports = userResponseRouter;

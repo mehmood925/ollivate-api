@@ -1,22 +1,10 @@
-<svg width="70" height="70" viewBox="0 0 70 70" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g filter="url(#filter0_i_6612_36146)">
-<rect width="70" height="70" rx="35" fill="#D0D5DD"/>
-<g clip-path="url(#clip0_6612_36146)">
-<path d="M22.5 33.9583V28.75C22.5 25.3042 25.3042 22.5 28.75 22.5C32.1958 22.5 35 25.3042 35 28.75V33.9583H22.5ZM22.5 36.0417V41.25C22.5 44.6958 25.3042 47.5 28.75 47.5C32.1958 47.5 35 44.6958 35 41.25V36.0417H22.5ZM37.0833 28.75V34.8812L43.2531 31.5875L40.7552 26.9083C39.6302 24.801 37.4812 23.5875 35.2479 23.5458C36.3937 24.9729 37.0833 26.7812 37.0833 28.75ZM46.751 38.1385L44.2531 33.4594L37.0833 37.2865V41.25C37.0833 42.6302 36.7406 43.9292 36.1448 45.0771C38.0167 47.449 41.3771 48.2229 44.1344 46.751C47.2302 45.0979 48.4031 41.2344 46.751 38.1385Z" fill="white"/>
-</g>
+<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_6612_36147)">
+<path d="M0.5 11.9583V6.75C0.5 3.30417 3.30417 0.5 6.75 0.5C10.1958 0.5 13 3.30417 13 6.75V11.9583H0.5ZM0.5 14.0417V19.25C0.5 22.6958 3.30417 25.5 6.75 25.5C10.1958 25.5 13 22.6958 13 19.25V14.0417H0.5ZM15.0833 6.75V12.8812L21.2531 9.5875L18.7552 4.90833C17.6302 2.80104 15.4812 1.5875 13.2479 1.54583C14.3937 2.97292 15.0833 4.78125 15.0833 6.75ZM24.751 16.1385L22.2531 11.4594L15.0833 15.2865V19.25C15.0833 20.6302 14.7406 21.9292 14.1448 23.0771C16.0167 25.449 19.3771 26.2229 22.1344 24.751C25.2302 23.0979 26.4031 19.2344 24.751 16.1385Z" fill="white"/>
 </g>
 <defs>
-<filter id="filter0_i_6612_36146" x="0" y="0" width="70" height="70" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
-<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
-<feOffset dy="-5.72727"/>
-<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
-<feColorMatrix type="matrix" values="0 0 0 0 0.0908667 0 0 0 0 0.152049 0 0 0 0 0.0896181 0 0 0 0.2 0"/>
-<feBlend mode="normal" in2="shape" result="effect1_innerShadow_6612_36146"/>
-</filter>
-<clipPath id="clip0_6612_36146">
-<rect width="25" height="25" fill="white" transform="translate(22.5 22.5)"/>
+<clipPath id="clip0_6612_36147">
+<rect width="25" height="25" fill="white" transform="translate(0.5 0.5)"/>
 </clipPath>
 </defs>
 </svg>
