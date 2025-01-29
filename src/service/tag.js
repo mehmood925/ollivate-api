@@ -74,6 +74,9 @@ class TagService {
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions not found in cache`,
       );
       const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, new questions length: ${newQuestions.length}`,
+      );
       const processedNewQuestions = await this.processQuestionList(
         newQuestions,
         userId,
@@ -85,6 +88,9 @@ class TagService {
           userId,
           spacedRepititionLimit: 2,
         });
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised questions length: ${spacedRepititionQuestions.length}`,
+      );
       if (length > 0) {
         processedRevisedQuestions = await this.processQuestionList(
           spacedRepititionQuestions,
@@ -92,6 +98,9 @@ class TagService {
         );
       }
       questions = [...processedNewQuestions, ...processedRevisedQuestions];
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, combined questions length: ${questions.length}`,
+      );
       questions = questions.filter((obj, index, self) => {
         const duplicates = self.filter(
           (item) => item.questionId === obj.questionId,
@@ -101,6 +110,9 @@ class TagService {
         }
         return true;
       });
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, finalised questions length after removing duplicates: ${questions.length}`,
+      );
       RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
         totalQuestions: questions.length,
         answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
@@ -119,31 +131,32 @@ class TagService {
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions exist in cache`,
       );
       parsedObj = JSON.parse(cacheQuestions);
-      cacheQuestions = parsedObj.questions;
-      logger.info(
-        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions length: ${cacheQuestions.length}`,
-      );
-      if (cacheQuestions.some((q) => q.questionVersion === 'revised')) {
+      if (!parsedObj.isSync) {
+        cacheQuestions = parsedObj.questions;
         logger.info(
-          `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions contain revised questions`,
+          `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions length: ${cacheQuestions.length}`,
         );
-        questions = [...cacheQuestions];
-        questions = await this.refreshQuestionList(questions, userId);
-        RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
-          totalQuestions: questions.length,
-          answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
-            .length,
-          progress:
-            (questions.filter((obj) => obj.isAttemptedCorrect).length /
-              questions.length) *
-            100,
-          questions,
-        });
-        logger.info(
-          `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions updated in cache`,
-        );
-      } else {
-        if (!parsedObj.isSync) {
+        if (cacheQuestions.some((q) => q.questionVersion === 'revised')) {
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions contain revised questions`,
+          );
+          questions = [...cacheQuestions];
+          questions = await this.refreshQuestionList(questions, userId);
+          RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
+            totalQuestions: questions.length,
+            answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
+              .length,
+            progress:
+              (questions.filter((obj) => obj.isAttemptedCorrect).length /
+                questions.length) *
+              100,
+            questions,
+          });
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions updated in cache`,
+          );
+        } else {
+          //if (!parsedObj.isSync) {
           logger.info(
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions does not contain revised questions`,
           );
@@ -192,6 +205,7 @@ class TagService {
           logger.info(
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions updated in cache`,
           );
+          //}
         }
       }
     }
@@ -260,15 +274,19 @@ class TagService {
         userId,
         spacedRepititionLimit: 10,
       });
-
-      processedRevisedLesson = await this.processQuestionList(
-        spacedRepititionQuestions,
-        userId,
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised questions length: ${spacedRepititionQuestions.length}`,
       );
-      processedRevisedLesson = await this.refreshQuestionList(
-        processedRevisedLesson,
-        userId,
-      );
+      if (spacedRepititionQuestions.length > 0) {
+        processedRevisedLesson = await this.processQuestionList(
+          spacedRepititionQuestions,
+          userId,
+        );
+        processedRevisedLesson = await this.refreshQuestionList(
+          processedRevisedLesson,
+          userId,
+        );
+      }
       const cacheObj = {
         totalQuestions: processedRevisedLesson.length,
         answeredQuestions: 0,
@@ -427,7 +445,9 @@ class TagService {
           reference: question.reference,
           questionType: question.question_type,
           statement: question.statement,
-          imageUrl: question.image_url,
+          icon: question.icon,
+          hintUrl: question.hint_url,
+          rationaleUrl: question.rationale_url,
           metadataStatus: question.metadata_status,
           hint: question.hint,
           rational: question.rational,
@@ -458,13 +478,18 @@ class TagService {
         });
         question.questionTitle = _question.title;
         question.statement = _question.title;
-        question.imageUrl = _question.images_url;
+        question.icon = _question.icon ? _question.icon : '';
+        question.hintUrl = _question.images_url?.hintUrl
+          ? _question.images_url?.hintUrl
+          : '';
+        question.rationaleUrl = _question.images_url?.rationaleUrl
+          ? _question.images_url?.rationaleUrl
+          : '';
         question.hint = _question.hint;
         question.rational = _question.rationale;
         question.isStarred = starredData ? true : false;
         question.notes = questionNotes ? questionNotes : [];
         question.reference = _question.reference;
-
         return question;
       }),
     );
@@ -1948,7 +1973,9 @@ class TagService {
             reference: question.reference,
             questionType: question.question_type,
             statement: question.statement,
-            imageUrl: question.image_url,
+            icon: question.icon,
+            hintUrl: question.hint_url,
+            rationaleUrl: question.rationale_url,
             metadataStatus: question.metadata_status,
             hint: question.hint,
             rational: question.rational,
