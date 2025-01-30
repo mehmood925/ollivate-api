@@ -20,7 +20,7 @@ const setRouter = (app) => {
   router.get('/health', (req, res) => res.status(200).send('OK'));
   app.get('/health', (req, res) => res.status(200).send('OK'));
   
-  app.use('/api/v1', router);
+  
   router.use(`/`, refreshTokenRouter);
   router.use(`/user`, userRouter);
   router.use('/tag', tagRouter);
@@ -36,6 +36,8 @@ const setRouter = (app) => {
   router.use('/permission', permissionRouter)
   router.use('/role', roleRouter)
   router.use('/school', schoolRouter)
+
+  app.use('/api/v1', router);
 
   app.get('/', (req, res) => res.send('ok'));
 
