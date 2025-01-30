@@ -13,7 +13,6 @@ const clientOptions = {
   host: redisHost,
   port: redisPort
 };
-
 if (process.env.ENV === 'development') {
   clientOptions.password = redisPassword;
 }
