@@ -17,10 +17,12 @@ const schoolRouter = require('./school')
 
 const router = express.Router();
 const setRouter = (app) => {
-  app.use('/api/v1', router);
-
   router.get('/health', (req, res) => res.status(200).send('OK'));
   app.get('/health', (req, res) => res.status(200).send('OK'));
+  
+  app.use('/api/v1', router);
+
+  
 
   // router.use(`/token`, refreshTokenRouter);
   // router.use(`/user`, userRouter);
