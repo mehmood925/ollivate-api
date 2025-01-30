@@ -21,26 +21,22 @@ const setRouter = (app) => {
   app.get('/health', (req, res) => res.status(200).send('OK'));
   
   app.use('/api/v1', router);
+  router.use(`/token`, refreshTokenRouter);
+  router.use(`/user`, userRouter);
+  router.use('/tag', tagRouter);
+  router.use('/userTag', userTagRouter);
+  router.use('/userResponse', userResponseRouter);
+  router.use('/leaderboard', leaderboardRouter);
+  router.use('/uploadHistory', uploadHistoryRouter);
+  router.use('/dashboard', dashboardRouter);
+  router.use('/userNote', userNotesRouter);
+  router.use('/userStarred', userStarredRouter);
+  router.use('/subscrtiptions', subscriptionRouter);
+  router.use('/payment', paymentsRouter);
+  router.use('/permission', permissionRouter)
+  router.use('/role', roleRouter)
+  router.use('/school', schoolRouter)
 
-  
-
-  // router.use(`/token`, refreshTokenRouter);
-  // router.use(`/user`, userRouter);
-  // router.use('/tag', tagRouter);
-  // router.use('/userTag', userTagRouter);
-  // router.use('/userResponse', userResponseRouter);
-  // router.use('/leaderboard', leaderboardRouter);
-  // router.use('/uploadHistory', uploadHistoryRouter);
-  // router.use('/dashboard', dashboardRouter);
-  // router.use('/userNote', userNotesRouter);
-  // router.use('/userStarred', userStarredRouter);
-  // router.use('/subscrtiptions', subscriptionRouter);
-  // router.use('/payment', paymentsRouter);
-  // router.use('/permission', permissionRouter)
-  // router.use('/role', roleRouter)
-  // router.use('/school', schoolRouter)
-
-  // router.use('/health', (req, res) => res.send('OK'));
   app.get('/', (req, res) => res.send('ok'));
 
 
