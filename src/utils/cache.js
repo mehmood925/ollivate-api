@@ -2,67 +2,30 @@ require('dotenv').config();
 const cacheClient = require('async-redis');
 const { logger } = require('./logger');
 
-// const redisHost = process.env.REDIS_HOST;
-// const redisPassword = process.env.REDIS_PASSWORD;
-// const redisPort = process.env.REDIS_PORT;
-
-// logger.info(`> Redis Host: ${redisHost}`);
-// logger.info(`> Redis Password: ${redisPassword}`);
-// logger.info(`> Redis Port: ${redisPort}`);
-
-// logger.info('> Using only host and port to connect to redis...');
-// const clientOptions = {
-//   host: redisHost,
-//   port: redisPort,
-// };
-
-// if (process.env.ENV === 'development') {
-//   clientOptions.password = redisPassword;
-// }
-
-// const client = cacheClient.createClient(clientOptions);
-
-// client.on('error', (err) => {
-//   logger.error(err.message);
-// });
-
-// client.on('ready', () => {
-//   logger.info('Redis connection successful');
-// });
-
 const redisHost = process.env.REDIS_HOST;
-const redisPort = process.env.REDIS_PORT;
-const redisUsername = process.env.REDIS_USERNAME;
 const redisPassword = process.env.REDIS_PASSWORD;
+const redisPort = process.env.REDIS_PORT;
 
 logger.info(`> Redis Host: ${redisHost}`);
-logger.info(`> Redis Port: ${redisPort}`);
-logger.info(`> Redis Username: ${redisUsername}`);
-logger.info(`> Redis Password: ${redisPassword}`);
 
-
-logger.info('> Connecting to Redis using username, password, host, and port...');
+logger.info('* Using only host and port to connect to redis...');
 const clientOptions = {
-  socket: {
-    host: redisHost,
-    port: redisPort,
-  },
-  username: redisUsername,
-  password: redisPassword,
+  host: redisHost,
+  port: redisPort
 };
+
+if (process.env.ENV === 'development') {
+  clientOptions.password = redisPassword;
+}
 
 const client = cacheClient.createClient(clientOptions);
 
 client.on('error', (err) => {
-  logger.error(`Redis Error: ${err.message}`);
-});
-
-client.on('connect', () => {
-  logger.info('Redis connection established');
+  logger.error(err.message);
 });
 
 client.on('ready', () => {
-  logger.info('Redis is ready to use');
+  logger.info('Redis connection successful');
 });
 
 class RedisCache {
