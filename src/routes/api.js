@@ -37,9 +37,9 @@ const setRouter = (app) => {
   router.use('/permission', permissionRouter)
   router.use('/role', roleRouter)
   router.use('/school', schoolRouter)
-  
+
   // router.use('/health', (req, res) => res.send('OK'));
-  app.use('/', (req, res) => res.send('ok'));
+  app.get('/', (req, res) => res.send('ok'));
 
 
 };
