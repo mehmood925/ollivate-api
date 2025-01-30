@@ -21,7 +21,7 @@ const setRouter = (app) => {
   app.get('/health', (req, res) => res.status(200).send('OK'));
   
   app.use('/api/v1', router);
-  router.use(`/token`, refreshTokenRouter);
+  router.use(`/`, refreshTokenRouter);
   router.use(`/user`, userRouter);
   router.use('/tag', tagRouter);
   router.use('/userTag', userTagRouter);
