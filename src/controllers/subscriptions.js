@@ -27,7 +27,7 @@ class SubscriptionController {
         result,
       });
     } catch (error) {
-      if (error instanceof ServiceUnavailableError) return next(new CustomError(errorMessages.SERVICE_UNAVAILABLE));
+      if (error instanceof ServiceUnavailableError) throw new CustomError(errorMessages.SERVICE_UNAVAILABLE);
       return next(error);
     }
   }

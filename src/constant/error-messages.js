@@ -273,5 +273,9 @@ module.exports = {
   ERROR_PROCESSING_IAP_NOTIFICATIONS:{
     message: 'Error processing notification',
     code: 500
+  },
+  FAILED_TO_DECODE_IAP_NOTIFICATIONS_PAYLOAD:{
+    message: 'Failed to decode signed Payload',
+    code: 403
   }
 };
