@@ -18,7 +18,10 @@ const webhookRouter = require('./webHook');
 
 const router = express.Router();
 const setRouter = (app) => {
-  app.use('/api/v1', router);
+  router.get('/health', (req, res) => res.status(200).send('OK'));
+  app.get('/health', (req, res) => res.status(200).send('OK'));
+  
+  
   router.use(`/`, refreshTokenRouter);
   router.use(`/user`, userRouter);
   router.use('/tag', tagRouter);
@@ -36,6 +39,12 @@ const setRouter = (app) => {
   router.use('/school', schoolRouter)
   router.use('/webhook', webhookRouter);
   app.use('/', (req, res) => res.send('ok'));
+
+  app.use('/api/v1', router);
+
+  app.get('/', (req, res) => res.send('ok'));
+
+
 };
 
 module.exports = { setRouter };
