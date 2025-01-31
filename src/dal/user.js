@@ -193,7 +193,7 @@ class UserDal {
       )
       SELECT *
       FROM FinalRanking
-      ORDER BY tmp_rank
+      ORDER BY rank
       LIMIT 21;
     `;
 
