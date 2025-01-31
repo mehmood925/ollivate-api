@@ -1,5 +1,5 @@
-const { PaymentCreationService } = require('../service/paymentCreation');
-const jwt = require("jsonwebtoken");   
+const jwt = require("jsonwebtoken");  
+const { PaymentCreationService } = require('../service/paymentCreation'); 
 const { responseHandler } = require('../utils/response');
 const { WebhookService } = require('../service/webhook');
 const errorMessages = require('../constant/error-messages');
@@ -25,11 +25,8 @@ class WebhookController {
     try {
       const signedPayload = notification.signedPayload;
       const decodedPayload = jwt.decode(signedPayload);
-
       if (!decodedPayload) throw new CustomError(errorMessages.FAILED_TO_DECODE_IAP_NOTIFICATIONS_PAYLOAD);
-
-      const notificationType = decodedPayload.notificationType;
-      WebhookService.handleAppleIAPNotifications(notificationType)
+      WebhookService.handleAppleIAPNotifications(decodedPayload)
 
       return responseHandler({
         response: res,

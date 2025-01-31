@@ -1,8 +1,8 @@
 class WebhookService{
-    static handleAppleIAPNotifications(notificationType){
-        console.log("Received Notification Type:", notificationType);
+    static handleAppleIAPNotifications(payload){
+        console.log("Received Notification payload:", payload);
 
-        switch (notificationType) {
+        switch (payload.notificationType) {
             case "INITIAL_BUY":
                 console.log("User completed an initial subscription purchase.");
                 //Occurs at the user’s initial purchase of the subscription. Store latest_receipt on your server as a token to verify the user’s subscription status at any time by validating it with the App Store.
@@ -44,7 +44,7 @@ class WebhookService{
                 console.log("Apple extended the user's renewal date.");
                 break;
             default:
-                console.error("Unknown notification type:", notificationType);
+                console.error("Unknown notification type:", payload.notificationType);
         }
     }
 }
