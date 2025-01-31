@@ -269,5 +269,9 @@ module.exports = {
   SERVICE_UNAVAILABLE:{
     message: "Service unavailable, try again later",
     code: 503
+  },
+  ERROR_PROCESSING_IAP_NOTIFICATIONS:{
+    message: 'Error processing notification',
+    code: 500
   }
 };
