@@ -780,5 +780,13 @@ class UserService {
     });
     return true;
   }
+
+  static async deleteUser(params) {
+    const userId = params.id;
+    const user = await UserDal.getByIndex('id', userId);
+    if (!user) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    
+    return UserDal.deleteById(userId);
+  }
 }
 module.exports = { UserService };
