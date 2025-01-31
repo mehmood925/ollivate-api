@@ -168,7 +168,7 @@ class UserDal {
               u.graduation_year,
               s.name AS school,
               u.state,
-              ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS rank
+              ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS tmp_rank
           FROM "user" AS u
           LEFT JOIN "school" AS s
             ON s.id = u.school_id
@@ -176,7 +176,7 @@ class UserDal {
       ),
       LoggedInUserPosition AS (
           SELECT 
-              rank AS logged_in_rank
+              tmp_rank AS logged_in_rank
           FROM RankedUsers
           WHERE id = $1
       ),
@@ -185,10 +185,14 @@ class UserDal {
           FROM RankedUsers ru
           CROSS JOIN LoggedInUserPosition lup
           WHERE 
-            ru.rank between GREATEST(1, lup.logged_in_rank - 10) AND lup.logged_in_rank + 10
+            ru.tmp_rank between GREATEST(1, lup.logged_in_rank - 10) AND lup.logged_in_rank + 10
+      ),
+      FinalRanking AS (
+        SELECT *, ROW_NUMBER() OVER (ORDER BY tmp_rank) AS rank
+        FROM SurroundingUsers
       )
       SELECT *
-      FROM SurroundingUsers
+      FROM FinalRanking
       ORDER BY rank
       LIMIT 21;
     `;
