@@ -17,14 +17,14 @@ class TagDal {
     return result.rows;
   }
 
-  static async getDataByParentAndType(parentId, type, role) {
+  static async getDataByParentAndType(parentIds, type, role) {
     let query = `
         SELECT *
         FROM tag t 
         inner join tag_tag_rel ttr 
         on t.id = ttr.tag_id 
         WHERE ttr.parent_id IS NOT NULL
-        AND ttr.parent_id = $1
+        AND ttr.parent_id = ANY($1)
         AND t.type = $2
       `;
     if (role === CONSTANTS.USER) {
@@ -32,10 +32,12 @@ class TagDal {
           AND t.status = 'active'
         `;
     }
-    const result = await pool.query(query, [parentId, type]);
+
+    const result = await pool.query(query, [parentIds, type]);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
+  
 
   static async getByIndex(index, value) {
     const query = `SELECT t.*, ttr.tag_search_index FROM tag t inner join tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.${index} = $1 `;
@@ -61,12 +63,13 @@ class TagDal {
     q.reference,
     q.format as question_type,
     q.title as statement,
-    q.images_url as image_url,
+    COALESCE(q.icon, '') AS icon,
+    COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
+    COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
     q.status as metadata_status,
     q.hint,
     q.rationale as rational,
     q.version AS question_version,
-    q.icon,
     json_agg(
         jsonb_build_object(
             'optionId', qo.id,
@@ -178,12 +181,13 @@ class TagDal {
     q.reference,
     q.format as question_type,
     q.title as statement,
-    q.images_url as image_url,
+    COALESCE(q.icon, '') AS icon,
+    COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
+    COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
     q.status as metadata_status,
     q.hint,
     q.rationale as rational,
     q.version AS question_version,
-    q.icon,
     json_agg(
         jsonb_build_object(
             'optionId', qo.id,
@@ -225,7 +229,7 @@ class TagDal {
   }
 
   static async updateJSONById(id, array) {
-    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(${array[0].column}, '{${array[0].nested}}', '"${array[0].value}"') WHERE id = ${id}`;
+    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', '"${array[0].value}"', true) WHERE id = ${id};`
     const result = await pool.query(query);
     return result;
   }
@@ -645,9 +649,9 @@ class TagDal {
     SELECT 
       q.id AS question_id,
       q.title AS question_title,
-      q.icon,
-      q.images_url->>'hintUrl' AS hint_url,
-      q.images_url->>'rationaleUrl' AS rationale_url,
+      COALESCE(q.icon, '') AS icon,
+      COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
+      COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
       q.format,
       q.created_by,
       q.created_at,
@@ -775,9 +779,9 @@ class TagDal {
         ttr.parent_id AS lesson_id,
         t.format,
         t.status,
-        t.icon,
-        t.images_url->>'hintUrl' AS hint_url,
-        t.images_url->>'rationaleUrl' AS rationale_url,
+        COALESCE(t.icon, '') AS icon,
+        COALESCE(t.images_url->>'hintUrl', '') AS hint_url,
+        COALESCE(t.images_url->>'rationaleUrl', '') AS rationale_url,
         t.type,
         t.flag_reason as reason, 
         t.report_count,

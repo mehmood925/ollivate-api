@@ -64,6 +64,9 @@ module.exports = {
     REVIEW_LESSON_COMPLETED: 'review_lesson_completed',
     REVIEW_LESSON_PROGRESS: 'review_lesson_progress',
     FREE_USER_NOTES_LIMIT: 10,
-    FREE_USER_STARRED_LIMIT: 25
+    FREE_USER_STARRED_LIMIT: 25,
+    MONTHLY_USER_QUESTIONS_LIMIT: 20,
+    YEARLY_USER_QUESTIONS_LIMIT: 100
+
   },
 };
