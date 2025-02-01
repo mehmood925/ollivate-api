@@ -28,7 +28,7 @@ class ExamBuilderController {
         endDate: req.query.endDate || null,
         question_count: req.query.question_count || null,
         page: parseInt(req.query.page) || 1,  // Default to page 1
-        pageSize: parseInt(req.query.pageSize) || 20,  // Default to 10 items per page
+        pageSize: parseInt(req.query.pageSize) || 10,  // Default to 10 items per page
         sortBy: req.query.sortBy || 'created_at',  // Default to sorting by creation date
         sortOrder: req.query.sortOrder || 'DESC',  // Default to descending order
       };
