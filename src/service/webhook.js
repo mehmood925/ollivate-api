@@ -1,18 +1,18 @@
+const jwt = require('jsonwebtoken');
+
 class WebhookService{
     static handleAppleIAPNotifications(payload){
-        console.log("Received Notification payload:", JSON.stringify(payload));
-        /*
-            object data:
-                signedRenewalInfo: Subscription renewal information signed by the App Store, in JSON Web Signature (JWS) format. This field appears only for notifications that apply to auto-renewable subscriptions.
-                signedTransactionInfo: Transaction information signed by the App Store, in JSON Web Signature (JWS) format.
-                status: The status of an auto-renewable subscription as of the signedDate in the responseBodyV2DecodedPayload. This field appears only for notifications sent for auto-renewable subscriptions.
-        */
+        payload.data.signedTransactionInfo = jwt.decode(payload.data?.signedTransactionInfo);
+        payload.data.signedRenewalInfo = jwt.decode(payload.data?.signedRenewalInfo);
+        
+        console.log("Received Notification payload:", payload);
+        
         switch (payload.notificationType) {
             case "SUBSCRIBED":
                 switch (payload.subtype) {
                     case "INITIAL_BUY":
                         console.log("User completed an initial subscription purchase.");
-                        // Store latest_receipt on your server for future validation.
+                       
                         break;
                     default:
                         console.log("Unknown subtype for SUBSCRIBED:", payload.subtype);

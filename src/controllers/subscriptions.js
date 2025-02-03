@@ -2,7 +2,6 @@ const errorMessages = require('../constant/error-messages');
 const { SubscriptionService } = require('../service/subscriptions');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
-const { ServiceUnavailableError } = require("node-apple-receipt-verify");
 
 class SubscriptionController {
   static async listSubscriptions(req, res, next) {
@@ -27,7 +26,6 @@ class SubscriptionController {
         result,
       });
     } catch (error) {
-      if (error instanceof ServiceUnavailableError) throw new CustomError(errorMessages.SERVICE_UNAVAILABLE);
       return next(error);
     }
   }

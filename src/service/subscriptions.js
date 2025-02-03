@@ -1,5 +1,4 @@
 const { SubscriptionDal } = require('../dal/subscriptions');
-const appleReceiptVerify = require("node-apple-receipt-verify");
 
 class SubscriptionService {
   static async listSubscriptions(user_id) {
@@ -12,13 +11,35 @@ class SubscriptionService {
     }
   }
 
-  static #validateIosReceipt(receipt){
-    appleReceiptVerify.config({
-      secret: process.env.APPLE_SHARED_SECRET, // Shared secret from App Store Connect
-      environment: [process.env.APPLE_ENVIRONMENT], // Can be 'production' or 'sandbox'
-      ignoreExpired: false,
-    });
-    return appleReceiptVerify.validate({ receipt })
+  static async #validateIosReceipt(receipt) {
+    const receiptData = {
+      'receipt-data': receipt, // The base64-encoded receipt from the client
+      'password': process.env.APPLE_SHARED_SECRET, // Your shared secret from App Store Connect
+    };
+
+    try {
+      // Send POST request to Apple's endpoint
+      const response = await fetch(process.env.APPLE_RECEIPT_VALIDATION_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(receiptData),
+      });
+
+      const data = await response.json();
+
+      // Response will have the status of the receipt validation
+      if (data.status === 0) {
+        // Receipt is valid, do something with the validated data
+        return data;
+      } else {
+        // Handle errors based on status code
+        throw new Error(`Receipt validation failed with status: ${data.status}`);
+      }
+    } catch (error) {
+      throw error;
+    }
   }
 
   static async validateReceipt(params) {
