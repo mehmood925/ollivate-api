@@ -265,5 +265,17 @@ module.exports = {
   },
   QUESTION_ALREADY_STARRED: {
     message: "You've already starred this question!",
+  },
+  SERVICE_UNAVAILABLE:{
+    message: "Service unavailable, try again later",
+    code: 503
+  },
+  ERROR_PROCESSING_IAP_NOTIFICATIONS:{
+    message: 'Error processing notification',
+    code: 500
+  },
+  FAILED_TO_DECODE_IAP_NOTIFICATIONS_PAYLOAD:{
+    message: 'Failed to decode signed Payload',
+    code: 403
   }
 };
