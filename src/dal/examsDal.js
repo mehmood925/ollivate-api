@@ -1,4 +1,9 @@
 const pool = require('../utils/database');
+const RedisCache = require('../../src/utils/cache');
+const { CONSTANTS } = require('../../src/constant/constant');
+const ERROR_CODES = require('../../src/constant/error-messages');
+const { logger } = require('../../src/utils/logger');
+const { TagDal } = require('../../src/dal/tag');
 
 class ExamDal {
   //This is for creating exam
@@ -22,6 +27,18 @@ class ExamDal {
       // Step 4: Insert tags into exam_tag table using batch insert
       await this.insertExamTags(examId, modifiedTags);
 
+      // Step 5
+      const tagTypes = this.groupTagsByAttributes(modifiedTags);
+      const userPriortizeQuestions = await this.examQuestionsQuery(
+        tagTypes,
+        data.question_count,
+        user_id,
+      );
+      await this.saveExamQuestions({
+        questions: userPriortizeQuestions,
+        examId,
+        userId: user_id,
+      });
       // Commit the transaction
       await pool.query('COMMIT');
 
@@ -44,7 +61,10 @@ class ExamDal {
     const starredResult = await pool.query(starredQuery, [user_id]);
 
     return starredResult.rows.length > 0
-      ? [...tags, ...starredResult.rows.map((row) => ({ tag_id: row.tag_id }))]
+      ? [
+          ...tags,
+          ...starredResult.rows.map((row) => ({ tag_id: row.tag_id, starred })),
+        ]
       : tags;
   }
 
@@ -60,7 +80,10 @@ class ExamDal {
     const notesResult = await pool.query(notesQuery, [user_id]);
 
     return notesResult.rows.length > 0
-      ? [...tags, ...notesResult.rows.map((row) => ({ tag_id: row.tag_id }))]
+      ? [
+          ...tags,
+          ...notesResult.rows.map((row) => ({ tag_id: row.tag_id, notes })),
+        ]
       : tags;
   }
 
@@ -101,6 +124,277 @@ class ExamDal {
     await pool.query(examTagQuery, [examId, ...tagValues]);
   }
 
+  static groupTagsByAttributes(data) {
+    const groupedTags = data.reduce(
+      (tagGroups, { tag_id, tag_type, starred, notes }) => {
+        const getKey = () => {
+          if (starred) return 'starred';
+          if (notes) return 'notes';
+          return tag_type;
+        };
+
+        const key = getKey();
+        if (!tagGroups[key]) {
+          tagGroups[key] = [];
+        }
+        tagGroups[key].push(tag_id);
+
+        return tagGroups;
+      },
+      {},
+    );
+
+    // Remove empty groups to keep the output clean
+    return Object.fromEntries(
+      Object.entries(groupedTags).filter(([_, tagIds]) => tagIds.length > 0),
+    );
+  }
+
+  static async examQuestionsQuery(types, limit, user_id) {
+    try {
+      // Construct SQL query
+      const query = `SELECT DISTINCT ON (uqb.question_id)
+	uqb.*
+FROM 
+    public.tag_tag_rel q
+JOIN 
+    public.user_questions_backlog uqb 
+    ON q.id = uqb.question_id -- Join on question_id
+WHERE 
+    q.parent_id IN (
+        SELECT 
+            l.id -- IDs of lessons
+        FROM 
+            public.tag_tag_rel l
+        WHERE 
+            l.parent_id IN (
+                SELECT 
+                    c.id -- IDs of levels
+                FROM 
+                    public.tag_tag_rel c
+                WHERE 
+                    c.parent_id IN (
+                        SELECT 
+                            t.id -- IDs of topics
+                        FROM 
+                            public.tag_tag_rel t
+                        WHERE 
+                            t.parent_id IN ( -- Filter for parent categories
+                                SELECT c.id
+                                FROM public.tag_tag_rel c
+                                WHERE c.type = 'category' 
+                                  AND c.parent_id = ANY($1) -- Domain parent
+                                  AND c.id = ANY($2) -- Specific categories
+                            )
+                            AND t.id = ANY($3) -- Specific topics
+                        )
+                )
+    )
+AND uqb.user_id = $5 
+ORDER BY 
+    uqb.question_id, RANDOM() 
+    Limit $4;
+`;
+
+      // Format arrays properly for SQL query parameters
+      const formattedDomainArray = types.domain;
+      const formattedCategoriesArray = types.category;
+      const formattedTopicsArray = types.topic;
+
+      // Execute query
+      const backlogQuestions = await pool.query(query, [
+        formattedDomainArray,
+        formattedCategoriesArray,
+        formattedTopicsArray,
+        limit,
+        user_id,
+      ]);
+
+      // Extract question IDs
+      const dataIds = backlogQuestions.rows.map((item) => item.question_id);
+
+      // Prioritize questions based on specific criteria
+      const questionsAfterPriority = this.prioritizeQuestions(
+        dataIds,
+        types.starred,
+        types.notes,
+        limit,
+      );
+
+      return questionsAfterPriority;
+    } catch (error) {
+      console.error('ERROR:', error);
+      throw error; // rethrow to be handled at a higher level
+    }
+  }
+
+  static async saveExamQuestions(data) {
+    const { questions, examId, userId } = data;
+    const pong = await RedisCache.ping();
+    logger.info(
+      `API >> Exam Questions >> userId: ${userId}, examId: ${examId}, ===========================================`,
+    );
+    logger.info(
+      `API >> Exam Questions >> userId: ${userId}, examId: ${examId}, pong: ${pong}`,
+    );
+    if (!pong) {
+      throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
+    }
+    let cacheQuestions = await RedisCache.get(
+      CONSTANTS.EXAM,
+      `${userId}:${examId}`,
+    );
+    if (!cacheQuestions) {
+      logger.info(
+        `API >> Exa, Questions >> userId: ${userId}, exam: ${examId}, cache questions not found in cache`,
+      );
+
+      const redisData = {
+        totalQuestions: questions.length,
+        answeredQuestions: 0,
+        progress: 0,
+        questions: questions.map((question) => ({ question_id: question })),
+      };
+
+      RedisCache.set(CONSTANTS.EXAM, `${userId}:${examId}`, redisData);
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, examId: ${examId}, cache questions saved in cache`,
+      );
+
+      // Save data to the `user_tag_progress` table in the database
+      await this.insertUserProgress(userId, examId, redisData);
+    }
+  }
+
+  static async insertUserProgress(userId, examId, redisData) {
+    try {
+      const userTagProgressQuery = `
+        INSERT INTO public.user_tag_progress (
+            user_id,
+            key,
+            entity_id,
+            data
+        )
+        VALUES ($1, $2, $3, $4)
+        RETURNING id;
+      `;
+      const userTagProgressValues = [
+        userId,
+        CONSTANTS.EXAM,
+        examId,
+        JSON.stringify(redisData),
+      ];
+      await pool.query(userTagProgressQuery, userTagProgressValues);
+    } catch (error) {
+      logger.error(
+        `API >> Exam Questions >> userId: ${userId}, examId: ${examId}, error saving data in user_tag_progress table: ${error.message}`,
+      );
+      throw error;
+    }
+  }
+  
+
+  /**
+   * Prioritizes question IDs based on different categories (data, starred, notes) while ensuring no duplicates.
+   * The priority is given to the `dataIds` first, followed by `starredIds`, and finally `notesIds`.
+   * If there is remaining space after filling the prioritized categories, the method will fill it with the leftover items from each category.
+   * The `starredIds` and `notesIds` are randomized before being added to the result, but `dataIds` remain in the original order as it's already get random IDS from query.
+   *
+   * @param {Array<number>} dataIds - The list of question IDs that are considered the base data set.
+   * @param {Array<number>} starredIds - The list of question IDs that are marked as starred and should be given higher priority.
+   * @param {Array<number>} notesIds - The list of question IDs that are associated with notes and should be added with lower priority.
+   * @param {number} limit - The maximum number of question IDs to return.
+   * @returns {Array<number>} - The prioritized list of question IDs, ensuring no duplicates and respecting the specified `limit`.
+   */
+
+  static prioritizeQuestions(dataIds, starredIds, notesIds, limit) {
+    const result = [];
+
+    // Initialize a Set to track the question IDs that have already been added to the result
+    const seenIds = new Set();
+
+    /**
+     * Adds unique items from the source array to a result array, ensuring no duplicates and respecting the limit.
+     * If the source array is invalid (undefined or null), it returns an empty array.
+     *
+     * @param {Array<number>|undefined|null} sourceArray - The array of IDs to add.
+     * @param {number} count - The number of unique items to add from the source array.
+     * @returns {Array<number>} - The array of unique items added to the result.
+     */
+    const addUniqueItems = (sourceArray, count) => {
+      if (!Array.isArray(sourceArray)) {
+        return [];
+      }
+      const uniqueItems = [];
+
+      for (const id of sourceArray) {
+        if (!seenIds.has(id) && uniqueItems.length < count) {
+          uniqueItems.push(id);
+          seenIds.add(id);
+        }
+      }
+      return uniqueItems;
+    };
+
+    /**
+     * Shuffles an array in place using the Fisher-Yates (Knuth) shuffle algorithm.
+     * This algorithm ensures that each element has an equal probability of being placed at any index.
+     *
+     * @param {Array} array - The array to shuffle.
+     * @returns {Array} - The shuffled array (in place).
+     */
+    const shuffleArray = (array) => {
+      if (array?.length > 0) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+
+          // Swap the elements at indices i and j
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+
+        return array; // Return the shuffled array (optional, since the array is modified in place)
+      }
+      return [];
+    };
+
+    // Calculate the number of items to allocate to each category based on percentages
+    const dataLimit = Math.floor(limit * 0.5); // 50% of the limit for `dataIds`
+    const starredLimit = Math.floor(limit * 0.25); // 25% of the limit for `starredIds`
+    const notesLimit = limit - dataLimit - starredLimit; // Remaining 25% for `notesIds`
+
+    // Step 1: Shuffle the `starredIds` and `notesIds` to randomize their order, but keep `dataIds` intact
+    shuffleArray(starredIds); // Shuffle `starredIds` to randomize
+    shuffleArray(notesIds); // Shuffle `notesIds` to randomize
+
+    // Add items from each category according to the calculated limits
+    result.push(...addUniqueItems(dataIds, dataLimit)); // Add `dataIds` first, up to the calculated limit
+    result.push(...addUniqueItems(starredIds, starredLimit)); // Add `starredIds` next
+    result.push(...addUniqueItems(notesIds, notesLimit)); // Add `notesIds` last
+
+    // Step 2: After the initial fill, check for remaining space and fill it with leftover items
+    let remainingSpace = limit - result.length; // Calculate how many more items we can add
+
+    if (remainingSpace > 0) {
+      // If there's still space, fill it with the remaining `dataIds`
+      result.push(...addUniqueItems(dataIds, remainingSpace));
+      remainingSpace = limit - result.length; // Recalculate remaining space after adding `dataIds`
+    }
+
+    if (remainingSpace > 0) {
+      // If space is still left, fill it with the remaining `starredIds`
+      result.push(...addUniqueItems(starredIds, remainingSpace));
+      remainingSpace = limit - result.length; // Recalculate remaining space after adding `starredIds`
+    }
+
+    if (remainingSpace > 0) {
+      // If there's still remaining space, fill it with the remaining `notesIds`
+      result.push(...addUniqueItems(notesIds, remainingSpace));
+    }
+
+    // Step 3: Ensure the result doesn't exceed the limit and return the final prioritized list
+    return result.slice(0, limit); // Return only up to the specified `limit`
+  }
+
   //THis is for retrieving exams with tags filters and etc
   static async getExams(filters) {
     try {
@@ -114,7 +408,6 @@ class ExamDal {
         const { total, ...examData } = row; // Destructure to remove `total`
         return examData;
       });
-
 
       return {
         currentPage: filters.page || 1,
@@ -245,6 +538,11 @@ class ExamDal {
     FROM filtered_exams fe
     `;
 
+    if (filters.sortOrder) {
+      const sortOrder = filters.sortOrder.toUpperCase();
+      examQuery += ` ORDER BY fe.created_at ${sortOrder}`; // Sort by created_at column
+    }
+
     // Apply pagination (LIMIT and OFFSET) after the total count is calculated
     if (filters.pageSize && filters.page) {
       const offset = (filters.page - 1) * filters.pageSize;
@@ -365,47 +663,47 @@ class ExamDal {
   //This is for deleting the exam
   static async deleteExam(examId, userId) {
     try {
-        // Step 1: Check if the exam exists
-        const exam = await this.getExamByIdForDelete(examId);
+      // Step 1: Check if the exam exists
+      const exam = await this.getExamByIdForDelete(examId);
 
-        if (!exam) {
-            throw new Error(`Exam with ID ${examId} does not exist.`);
-        }
+      if (!exam) {
+        throw new Error(`Exam with ID ${examId} does not exist.`);
+      }
 
-        // Step 2: Verify that the user is authorized to delete the exam
-        this.verifyExamOwnership(exam, userId);
+      // Step 2: Verify that the user is authorized to delete the exam
+      this.verifyExamOwnership(exam, userId);
 
-        // Step 3: Delete the exam
-        await this.performExamDeletion(examId);
+      // Step 3: Delete the exam
+      await this.performExamDeletion(examId);
 
-        return {
-            success: true,
-            message: `Exam with ID ${examId} deleted successfully.`,
-        };
+      return {
+        success: true,
+        message: `Exam with ID ${examId} deleted successfully.`,
+      };
     } catch (error) {
-        throw new Error(`Failed to delete exam: ${error.message}`);
+      throw new Error(`Failed to delete exam: ${error.message}`);
     }
-}
+  }
 
-//  function to fetch an exam by ID
-static async getExamByIdForDelete(examId) {
+  //  function to fetch an exam by ID
+  static async getExamByIdForDelete(examId) {
     const checkExamQuery = 'SELECT * FROM "exam" WHERE id = $1';
     const checkExamResult = await pool.query(checkExamQuery, [examId]);
     return checkExamResult.rows[0]; // Return the first row (exam data) or undefined if not found
-}
+  }
 
-//  function to verify exam ownership
-static verifyExamOwnership(exam, userId) {
+  //  function to verify exam ownership
+  static verifyExamOwnership(exam, userId) {
     if (exam.user_id !== userId) {
-        throw new Error('You are not authorized to delete this exam.');
+      throw new Error('You are not authorized to delete this exam.');
     }
-}
+  }
 
-//  function to perform the exam deletion
-static async performExamDeletion(examId) {
+  //  function to perform the exam deletion
+  static async performExamDeletion(examId) {
     const deleteExamQuery = 'DELETE FROM "exam" WHERE id = $1';
     await pool.query(deleteExamQuery, [examId]);
-}
+  }
 }
 
 module.exports = { ExamDal };
