@@ -37,7 +37,6 @@ const setRouter = (app) => {
   router.use('/role', roleRouter)
   router.use('/school', schoolRouter)
   router.use('/webhook', webhookRouter);
-  app.use('/', (req, res) => res.send('ok'));
 
   app.use('/api/v1', router);
 
