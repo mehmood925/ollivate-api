@@ -20,8 +20,6 @@ class WebhookController {
  
   static handleAppleIAPNotifications(req, res, next){
     const notification = req.body;
-    console.log(notification, "Request Body");
-
     try {
       const signedPayload = notification.signedPayload;
       const decodedPayload = jwt.decode(signedPayload);
