@@ -21,7 +21,6 @@ const setRouter = (app) => {
   router.get('/health', (req, res) => res.status(200).send('OK'));
   app.get('/health', (req, res) => res.status(200).send('OK'));
   
-  app.use('/api/v1', router);
   router.use(`/`, refreshTokenRouter);
   router.use(`/user`, userRouter);
   router.use('/tag', tagRouter);
@@ -40,7 +39,7 @@ const setRouter = (app) => {
   router.use('/webhook', webhookRouter);
   app.use('/', (req, res) => res.send('ok'));
 
-  
+  app.use('/api/v1', router);
 
   app.get('/', (req, res) => res.send('ok'));
 
