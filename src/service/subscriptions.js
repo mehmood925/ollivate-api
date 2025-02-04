@@ -1,3 +1,4 @@
+const { UserDal } = require('../dal');
 const { SubscriptionDal } = require('../dal/subscriptions');
 
 class SubscriptionService {
@@ -43,8 +44,15 @@ class SubscriptionService {
   }
 
   static async validateReceipt(params) {
-    const { platform, receipt } = params;
-    if(platform === "ios") return this.#validateIosReceipt(receipt);
+    const { platform, receipt, userId } = params;
+    if(platform === "ios") {
+      const receiptValidated = await this.#validateIosReceipt(receipt);
+      if(receiptValidated?.receipt?.in_app?.[0]){
+        const latestTransaction = receiptValidated?.receipt?.in_app?.[0];
+        await UserDal.updateById(userId, [{ column: 'ios_transaction_id', value: latestTransaction?.original_transaction_id }])
+      }
+      return receiptValidated;
+    }
     if(platform === "android") {}// do android based validation rule/check
   }
 }
