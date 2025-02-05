@@ -85,9 +85,9 @@ class ExamService {
 
   static async validateTopics(topics) {
     for (let topic of topics) {
-      const topicData = await TagDal.getByIndex("id", topic);
-      console.log({topicData: topicData.type})
-      if (topicData.type !== 'topic') throw new CustomError(ERROR_CODES.INVALID_DATA);
+      const topicData = await TagDal.getByIndex('id', topic);
+      if (topicData.type !== 'topic')
+        throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
   }
 
@@ -176,16 +176,61 @@ class ExamService {
   }
 
   static async examSummary(params) {
-    const response = await ExamDal.getExamById(params);
+    const response = await ExamDal.getExamSummary(params);
     if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    const isComplete = response.questions.questions.every(
+      (obj) => obj.isAttempted,
+    );
+    if (!isComplete) throw new CustomError(ERROR_CODES.EXAM_NOT_COMPLETED);
     const questions = await this.refreshExamQuestionList(
       response.questions.questions,
       response.is_game_mode,
     );
+    const wrongQuestions = questions.filter(
+      (obj) => obj.isAttempted && obj.isAttemptedCorrect === false,
+    );
+    const correctQuestions = questions.filter(
+      (obj) => obj.isAttempted && obj.isAttemptedCorrect,
+    );
+    const stats = await this.prepareDomainStats(questions);
     return {
       id: response.id,
-      questions,
+      title: response.title,
+      progress: response.progress,
+      scoreProgress: (correctQuestions.length / questions.length) * 100,
+      xpAchieved: response.xp_achieved,
+      totalQuestions: questions.length,
+      stats,
+      wrongQuestions,
+      wrongQuestionsCount: wrongQuestions.length,
     };
+  }
+
+  static async prepareDomainStats(questions) {
+    const domains = await TagDal.getAllByIndex('type', 'domain');
+    const domainStats = this.transformDomainsData(domains);
+    questions.forEach((question) => {
+      const { domain, isAttempted, isAttemptedCorrect } = question;
+      if (isAttempted) {
+        if (isAttemptedCorrect) {
+          domainStats[domain].correct += 1;
+        } else {
+          domainStats[domain].incorrect += 1;
+        }
+      }
+    });
+    return Object.keys(domainStats).map((domain) => ({
+      domain,
+      correct: domainStats[domain].correct,
+      incorrect: domainStats[domain].incorrect,
+    }));
+  }
+
+  static transformDomainsData(domains) {
+    return domains.reduce((acc, domain) => {
+      acc[domain.title] = { correct: 0, incorrect: 0 };
+      return acc;
+    }, {});
   }
 
   static async retakeExam(params) {
