@@ -781,6 +781,8 @@ class StripeService {
 
   static async handleInvoicePaymentSucceeded(successfulInvoice) {
     try {
+      // For testing
+      // let successfulInvoice = {subscription: "sub_1Qp70CHwcqizzKbftunyZCPR", status: "paid"}; 
       if (!successfulInvoice.subscription) return;
       const subscriptionByStripeId = await UserSubscriptionDal.getSubscriptionByStripeId(successfulInvoice.subscription);
 
@@ -827,6 +829,8 @@ class StripeService {
 
           await PaymentDal.createUserPayment(userPaymentData);
           // Update the user subscription in the payment database
+          // TODO: Refactor this - Logic will be moved to 'paid' and removed from here it's already there
+          //Will remove this
           const isPremium = await this.getUserPremiumSubscription(userSubscription.user_id);
           await updateHearts({
             userId: userSubscription.user_id,
@@ -857,7 +861,8 @@ static async updateGracePeriodDefaultState(userSubscription, successfulInvoice){
 
   static async handleInvoicePaymentFailed(invoiceFailed) {
     try {
-     // let invoiceFailed = {subscription: "sub_1Qp5LJHwcqizzKbf7Lx66M7x"}; For testing
+      // For testing
+      // let invoiceFailed = {subscription: "sub_1Qp70CHwcqizzKbftunyZCPR"}; 
       const stripeSubscriptionId = invoiceFailed?.subscription;
       
       if(!stripeSubscriptionId){
@@ -884,7 +889,8 @@ static async updateGracePeriodDefaultState(userSubscription, successfulInvoice){
         invoiceFailed.status || 'failed',
         'inactive'
       );
-     //await this.extendSubscriptionGracePeriod(stripeSubscriptionId, 'test', subscriptionFornvoiceFailedDB.subscription_id);
+      //For Testing
+     //await this.extendSubscriptionGracePeriod(stripeSubscriptionId, 'test', subscriptionFornvoiceFailedDB.subscription_id); For testing
       if(invoiceFailed.payment_intent){
         const paymentIntent = await stripe.paymentIntents.retrieve(invoiceFailed.payment_intent);
 

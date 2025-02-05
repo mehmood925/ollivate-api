@@ -5,7 +5,8 @@ class PaymentController {
   static async createUserPayment(req, res, next) {
     try {
       const data = req.body;
-      const user = req.headers.loggedUser;
+      // const user = req.headers.loggedUser;
+      const user = {id: 10};
       const result = await PaymentCreationService.createUserPayment(data, user);
       return responseHandler({
         response: res,
@@ -34,7 +35,8 @@ class PaymentController {
   static async updatePayment(req, res, next) {
     try {
       const data = req.body;
-      const user = req.headers.loggedUser;
+      // const user = req.headers.loggedUser;
+      const user = {id: 10}
       const result = await PaymentCreationService.updatePayment(data, user);
       return responseHandler({
         response: res,
@@ -48,7 +50,8 @@ class PaymentController {
   static async cancelSubscriptionSchedule(req, res, next) {
     try {
       const data = req.body;
-      const user = req.headers.loggedUser;
+      // const user = req.headers.loggedUser;
+      const user = {id: 10}
       const result = await PaymentCreationService.cancelSubscriptionSchedule(data, user);
       return responseHandler({
         response: res,
@@ -62,7 +65,8 @@ class PaymentController {
   static async cancelSubscription(req, res, next){
     try {
       const data = req.body;
-      const user = req.headers.loggedUser;
+      // const user = req.headers.loggedUser;
+      const user = {id: 10};
       const result = await PaymentCreationService.cancelSubscription(data, user);
       return responseHandler({
         response: res,

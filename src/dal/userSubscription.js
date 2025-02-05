@@ -1,4 +1,5 @@
 const pool = require('../utils/database');
+const { logger } = require('../utils/logger');
 
 class UserSubscriptionDal {
   static async createUserSubscription(data) {
@@ -126,8 +127,9 @@ class UserSubscriptionDal {
   static async getUserSubscriptionByUserId(user_id, stripe_subscription_id) {
     const query = `
       SELECT *
-      FROM public.user_subscription
-      WHERE user_id = $1 AND status = 'active';
+FROM public.user_subscription
+WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
+
     `;
 
     const values = [user_id];
@@ -152,6 +154,7 @@ class UserSubscriptionDal {
 
     try {
       const result = await pool.query(query, values);
+      logger.info("QUERY RESULT:::", result.rows);
       return result.rows.length > 0;
     } catch (error) {
       console.error('Error fetching user subscription:', error);
@@ -296,14 +299,14 @@ class UserSubscriptionDal {
     }
   }
 
-  static async deleteSubscription(subscription_id, stripe_subscription_id) {
+  static async deleteSubscription(subscription_id, stripe_subscription_id, stripe_subscription_scheduled_id ) {
     const query = `
       DELETE FROM public.user_subscription
-      WHERE id = $1 AND stripe_subscription_id = $2
+      WHERE id = $1 AND stripe_subscription_id = $2 OR stripe_subscription_scheduled_id = $3
       RETURNING *;
     `;
 
-    const values = [subscription_id, stripe_subscription_id];
+    const values = [subscription_id, stripe_subscription_id, stripe_subscription_scheduled_id];
 
     try {
       const result = await pool.query(query, values);
@@ -393,6 +396,7 @@ class UserSubscriptionDal {
       const updatedSubscriptionSchedule = await this.deleteSubscription(
         subscription.id,
         subscription.stripe_subscription_id,
+        subscription.stripe_subscription_scheduled_id
       );
       return updatedSubscriptionSchedule;
     } catch (error) {
@@ -674,6 +678,43 @@ class UserSubscriptionDal {
       throw error;
     }
   }
+
+
+  static async updateGracePeriodStatus(subscription_id, grace_period_active, grace_period_end, grace_period_reason, status, auto_renewal_date, stripe_subscription_status) {
+    const query = `
+      UPDATE public.user_subscription
+      SET 
+        grace_period_active = $2, 
+        grace_period_end = TO_TIMESTAMP($3), 
+        grace_period_reason = $4,
+        updated_at = NOW(),
+        stripe_subscription_status = $7,
+        status=$5,
+        auto_renewal_date = $6
+      WHERE subscription_id = $1
+      RETURNING *;
+    `;
+  
+    const values = [
+      subscription_id,
+      grace_period_active,
+      grace_period_end,
+      grace_period_reason,
+      status,
+      auto_renewal_date,
+      stripe_subscription_status
+      
+    ];
+  
+    try {
+      const result = await pool.query(query, values);
+      return result.rows[0];
+    } catch (error) {
+      console.error('Error updating grace period status:', error);
+      throw error;
+    }
+  }
+  
 }
 
 module.exports = { UserSubscriptionDal };

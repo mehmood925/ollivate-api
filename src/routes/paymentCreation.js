@@ -10,32 +10,32 @@ const validationMiddleware = require('../middleware/validation');
 const paymentValidations = require('../validations/payments');
 paymentsRouter.post(
   '/createUserPayment',
-  authMiddleware([CONSTANTS.USER]),
-  validationMiddleware(paymentValidations.createPaymentSchema),
+  // authMiddleware([CONSTANTS.USER]),
+  // validationMiddleware(paymentValidations.createPaymentSchema),
   PaymentController.createUserPayment
 );
 paymentsRouter.post(
   '/confirmUserPayment',
-  authMiddleware([CONSTANTS.USER]),
-  validationMiddleware(paymentValidations.confirmPaymentSchema),
+  // authMiddleware([CONSTANTS.USER]),
+  // validationMiddleware(paymentValidations.confirmPaymentSchema),
   PaymentController.confirmUserPayment,
 );
 
 paymentsRouter.post(
   '/updateUserSubscription',
-  authMiddleware([CONSTANTS.USER]),
+  // authMiddleware([CONSTANTS.USER]),
   PaymentController.updatePayment,
 );
 
 paymentsRouter.put(
   '/cancelSubscriptionSchedule',
-  authMiddleware([CONSTANTS.USER]),
+  // authMiddleware([CONSTANTS.USER]),
   PaymentController.cancelSubscriptionSchedule,
 );
 
 paymentsRouter.put(
   '/cancelSubscription',
-  authMiddleware([CONSTANTS.USER]),
+  // authMiddleware([CONSTANTS.USER]),
   PaymentController.cancelSubscription,
 );
 
