@@ -1,5 +1,5 @@
 const { UserSubscriptionDal } = require("../dal/userSubscriptionDal");
-const { CONSTANTS } = require('../../src/constant/constant');
+const { CONSTANTS } = require('../constant/constant');
 module.exports.canUserCreateExam = async (req, res, next) => {
     try {
       const user_id = req.headers.loggedUser;
@@ -25,7 +25,7 @@ module.exports.canUserCreateExam = async (req, res, next) => {
         });
       }
 
-      const requestedQuestionCount = req.body.question_count;
+      const requestedQuestionCount = req.body.questionCount;
       if (requestedQuestionCount > questionLimit) {
         return res.status(400).json({
           message: `You can only create up to ${questionLimit} questions for your subscription type.`

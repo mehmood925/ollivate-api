@@ -1632,6 +1632,35 @@ class TagDal {
     const response = await pool.query(query, values);
     return response.rows[0];
   }
+
+  static async prepareHierarchyFromTopics(topics) {
+    const topicsPlaceholders = topics === null ? null : topics.join(', ');
+    let query = `
+      WITH RECURSIVE tag_hierarchy AS (
+        SELECT t.id, t.title, t.type, ttr.parent_id
+        FROM tag t
+        LEFT JOIN tag_tag_rel ttr ON ttr.tag_id = t.id
+        ${topicsPlaceholders ? `WHERE t.id IN (${topicsPlaceholders})` : ''}
+
+        UNION ALL
+
+        SELECT t.id, t.title, t.type, ttr.parent_id
+        FROM tag t
+        LEFT JOIN tag_tag_rel ttr ON ttr.tag_id = t.id
+        INNER JOIN tag_hierarchy th ON th.parent_id = t.id
+      )
+    
+      SELECT DISTINCT 
+        th.id,
+        th.title,
+        th.type
+      FROM tag_hierarchy th
+      WHERE 
+        th.type IN ('domain', 'category', 'topic')
+    `;
+    const response = await pool.query(query);
+    return response.rows;
+  }
 }
 
 module.exports = { TagDal };

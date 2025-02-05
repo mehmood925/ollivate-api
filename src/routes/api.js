@@ -12,9 +12,9 @@ const userStarredRouter = require('./userStarred');
 const subscriptionRouter = require('./subscriptions');
 const paymentsRouter = require('./paymentCreation');
 const permissionRouter = require('./permission');
-const examBuilderRouter = require("./examBuilder");
+const examRouter = require("./exam");
 const roleRouter = require('./role');
-const schoolRouter = require('./school')
+//const schoolRouter = require('./school')
 
 const router = express.Router();
 const setRouter = (app) => {
@@ -34,10 +34,10 @@ const setRouter = (app) => {
   router.use('/userStarred', userStarredRouter);
   router.use('/subscrtiptions', subscriptionRouter);
   router.use('/payment', paymentsRouter);
-  router.use('/examBuilder', examBuilderRouter);
+  router.use('/examBuilder', examRouter);
   router.use('/permission', permissionRouter)
   router.use('/role', roleRouter)
-  router.use('/school', schoolRouter)
+  //router.use('/school', schoolRouter)
 
   app.use('/api/v1', router);
 
