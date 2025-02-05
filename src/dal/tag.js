@@ -17,7 +17,7 @@ class TagDal {
     return result.rows;
   }
 
-  static async getDataByParentAndType(parentIds, type, role) {
+  static async getDataByParentAndType(parentId, type, role) {
     let query = `
         SELECT *
         FROM tag t 
@@ -33,7 +33,7 @@ class TagDal {
         `;
     }
 
-    const result = await pool.query(query, [parentIds, type]);
+    const result = await pool.query(query, [parentId, type]);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
