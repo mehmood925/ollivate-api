@@ -3,8 +3,6 @@ const { TagDal } = require('../dal');
 const { ExamDal } = require('../dal/exam');
 const { UserNotesDal } = require('../dal/userNotes');
 const { UserStarredDal } = require('../dal/userStarred');
-const RedisCache = require('../utils/cache');
-const { TagService } = require('./tag');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 
@@ -20,6 +18,9 @@ class ExamService {
     let notesQuestions = [];
     let starredQuestions = [];
 
+    if (topics.length > 0) {
+      await this.validateTopics(topics);
+    }
     /* Fetch questions which are starred */
     if (starred) {
       starredQuestionCount = Math.floor(questionCount / 2);
@@ -79,19 +80,15 @@ class ExamService {
       questions: processedQuestions,
     });
 
-    RedisCache.set(CONSTANTS.CACHE_EXAM, `${userId}:${examId}`, {
-      totalQuestions: processedQuestions.length,
-      answeredQuestions: processedQuestions.filter(
-        (obj) => obj.isAttemptedCorrect,
-      ).length,
-      progress:
-        (processedQuestions.filter((obj) => obj.isAttemptedCorrect).length /
-          processedQuestions.length) *
-        100,
-      questions: processedQuestions,
-    });
-
     return examId;
+  }
+
+  static async validateTopics(topics) {
+    for (let topic of topics) {
+      const topicData = await TagDal.getByIndex("id", topic);
+      console.log({topicData: topicData.type})
+      if (topicData.type !== 'topic') throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
   }
 
   static async prepareHierarchy(data) {
@@ -178,6 +175,19 @@ class ExamService {
     };
   }
 
+  static async examSummary(params) {
+    const response = await ExamDal.getExamById(params);
+    if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    const questions = await this.refreshExamQuestionList(
+      response.questions.questions,
+      response.is_game_mode,
+    );
+    return {
+      id: response.id,
+      questions,
+    };
+  }
+
   static async retakeExam(params) {
     const examData = await this.getExamDataById(params);
     if (!examData) {
@@ -240,16 +250,8 @@ class ExamService {
   }
 
   static async deleteExam(params) {
-    const { examId, userId } = params;
     const response = await ExamDal.deleteExam(params);
     if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    RedisCache.set(CONSTANTS.CACHE_EXAM, `${userId}:${examId}`, {
-      totalQuestions: -1,
-      answeredQuestions: -1,
-      progress: -1,
-      questions: [],
-    });
-
     return response;
   }
 }

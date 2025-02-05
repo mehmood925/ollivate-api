@@ -10,8 +10,8 @@ router.post(
   '/create',
   authMiddleware([CONSTANTS.USER]),
   validationMiddleware(examValidations.createExamSchema),
-  canUserCreateExam,
-  ExamController.create,
+  // canUserCreateExam,
+  ExamController.createExam,
 );
 
 router.post(
@@ -28,11 +28,18 @@ router.get(
   ExamController.getExamById,
 );
 
+router.get(
+  '/examSummary',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(examValidations.getExamById, (isGet = true)),
+  ExamController.examSummary,
+);
+
 router.post(
   '/retakeExam',
   authMiddleware([CONSTANTS.USER]),
   validationMiddleware(examValidations.retakeExam),
-  canUserCreateExam,
+  // canUserCreateExam,
   ExamController.retakeExam,
 );
 
