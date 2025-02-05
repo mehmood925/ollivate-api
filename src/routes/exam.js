@@ -10,7 +10,7 @@ router.post(
   '/create',
   authMiddleware([CONSTANTS.USER]),
   validationMiddleware(examValidations.createExamSchema),
-  //canUserCreateExam,
+  canUserCreateExam,
   ExamController.create,
 );
 
@@ -32,7 +32,7 @@ router.post(
   '/retakeExam',
   authMiddleware([CONSTANTS.USER]),
   validationMiddleware(examValidations.retakeExam),
-  //canUserCreateExam,
+  canUserCreateExam,
   ExamController.retakeExam,
 );
 

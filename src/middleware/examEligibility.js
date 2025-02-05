@@ -1,4 +1,4 @@
-const { UserSubscriptionDal } = require("../dal/userSubscriptionDal");
+const { UserSubscriptionDal } = require("../dal/userSubscription");
 const { CONSTANTS } = require('../constant/constant');
 module.exports.canUserCreateExam = async (req, res, next) => {
     try {
