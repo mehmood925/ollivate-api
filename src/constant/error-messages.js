@@ -277,5 +277,8 @@ module.exports = {
   FAILED_TO_DECODE_IAP_NOTIFICATIONS_PAYLOAD:{
     message: 'Failed to decode signed Payload',
     code: 403
-  }
+  },
+  EXAM_NOT_COMPLETED: {
+    message: 'Exam is not completed yet!'
+  },
 };

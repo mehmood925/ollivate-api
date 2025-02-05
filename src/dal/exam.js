@@ -398,7 +398,7 @@ class ExamDal {
       rows: result.rows,
     };
   }
-
+  
   static async getExamById(params) {
     const { examId, userId } = params;
     const query = `
@@ -406,6 +406,25 @@ class ExamDal {
         e.id, 
         e.title,
         utp.questions,
+        e.is_game_mode
+      FROM exam e
+      INNER JOIN user_tag_progress utp on e.id = utp.tag_id
+      WHERE e.id = $1 AND utp.user_id = $2 AND e.is_deleted = false
+    `;
+    const result = await pool.query(query, [examId, userId]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getExamSummary(params) {
+    const { examId, userId } = params;
+    const query = `
+      SELECT 
+        e.id, 
+        e.title,
+        utp.questions,
+        utp.progress,
+        utp.xp_achieved,
         e.is_game_mode
       FROM exam e
       INNER JOIN user_tag_progress utp on e.id = utp.tag_id
