@@ -42,7 +42,6 @@ module.exports = {
     QUESTION: 'question',
     LEVEL: 'level',
     LESSON: 'lesson',
-    EXAM: 'exam',
     REVISED_LESSON: 'Revised Lesson',
     CRNA: 'crna',
     STUDENT: 'student',
