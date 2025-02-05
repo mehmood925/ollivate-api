@@ -30,9 +30,8 @@ class TagService {
   }
 
   static async listDataByParentAndType(params) {
-    const parentIds = params.parentId.split(',');
     return TagDal.getDataByParentAndType(
-      parentIds,
+      params.parentId,
       params.type,
       params.user.role,
     );

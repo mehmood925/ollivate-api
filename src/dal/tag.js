@@ -24,7 +24,7 @@ class TagDal {
         inner join tag_tag_rel ttr 
         on t.id = ttr.tag_id 
         WHERE ttr.parent_id IS NOT NULL
-        AND ttr.parent_id = ANY($1)
+        AND ttr.parent_id = $1
         AND t.type = $2
       `;
     if (role === CONSTANTS.USER) {
@@ -32,12 +32,10 @@ class TagDal {
           AND t.status = 'active'
         `;
     }
-
     const result = await pool.query(query, [parentId, type]);
     if (result.rows.length === 0) return [];
     return result.rows;
-  }
-  
+  }  
 
   static async getByIndex(index, value) {
     const query = `SELECT t.*, ttr.tag_search_index FROM tag t inner join tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.${index} = $1 `;
