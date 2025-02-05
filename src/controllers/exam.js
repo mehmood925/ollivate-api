@@ -1,0 +1,81 @@
+const { ExamService } = require('../service/exam');
+const { responseHandler } = require('../utils/response');
+
+class ExamController {
+  static async create(req, res, next) {
+    try {
+      const result = await ExamService.createExam({
+        data: req.body,
+        user: req.headers.loggedUser,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async listExams(req, res, next) {
+    try {
+      const result = await ExamService.listExams({
+        filters: req.body,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async getExamById(req, res, next) {
+    try {
+      const result = await ExamService.getExamById({
+        examId: req.query.examId,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async retakeExam(req, res, next) {
+    try {
+      const result = await ExamService.retakeExam({
+        examId: req.body.examId,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async deleteExam(req, res, next) {
+    try {
+      const result = await ExamService.deleteExam({
+        examId: req.query.examId,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+}
+
+module.exports = { ExamController };
