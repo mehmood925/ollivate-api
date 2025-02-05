@@ -14,12 +14,22 @@ async function createRecord(client, params) {
   const keys = Object.keys(record).map((key) => `"${key}"`);
   const values = Object.values(record);
   const placeholders = keys.map((_, index) => `$${index + 1}`);
+
   const query =
-    `INSERT INTO ${table} (` +
-    keys.join(", ") +
-    ") VALUES (" +
-    placeholders.join(", ") +
-    ") RETURNING *;";
+  `INSERT INTO ${table} (` +
+  keys.join(", ") +
+  ") VALUES (" +
+  placeholders.join(", ") +
+  `) ON CONFLICT (id, plan_title, sub_title, subscription_order) 
+     DO UPDATE SET 
+     "subscription_order" = EXCLUDED."subscription_order" ,
+     "plan_title" = EXCLUDED."plan_title",
+     "sub_title" = EXCLUDED."sub_title",
+     "id" = EXCLUDED."id",
+     "stripe_product_id" = EXCLUDED."stripe_product_id",
+     "stripe_price_id" = EXCLUDED."stripe_price_id"
+      RETURNING *;
+  ` ;
 
   const response = await client.query(query, values);
   return response.rows[0];
@@ -80,7 +90,7 @@ function getSubscriptionFeatures(recurring) {
   }
   
   // Helper function to build a subscription record
-  function buildSubscriptionRecord(product, price, features) {
+  function buildSubscriptionRecord(product, price, features, subscriptionOrder) {
     return {
       sub_title: product.product_name,
       plan_title: price.recurring ? price.recurring : "Free",
@@ -93,7 +103,8 @@ function getSubscriptionFeatures(recurring) {
       ios_subs_id: ``,
       ios_plan_id: ``,
       features: { data: features },
-      id: product?.id
+      id: product?.id,
+      subscription_order: subscriptionOrder
     };
   }
   
@@ -134,6 +145,7 @@ async function seedSubscriptionsFromGateways({ client }) {
         newProducts.push(newProduct)
         
         for (const price of newProduct.prices) {
+          console.log(price)
           // Check if the subscription already exists
           const subscriptionExists = await fetchRecord(client, {
             table: "subscription",
@@ -144,20 +156,28 @@ async function seedSubscriptionsFromGateways({ client }) {
           if (!subscriptionExists) {
             // Find features and durationDays based on the recurrence
             let features = [];
+            let subscriptionOrder = null
   
             if (price.recurring === null) {
+              console.log('inside free plan')
               // Free Plan
               features = subscriptionFeatures['free'].features;
+              //sorting order
+              subscriptionOrder = 1
 
             } else if (price.recurring === "month") {
+              console.log('inside monthly plan')
               // Monthly Plan
               features = subscriptionFeatures['monthly'].features;
+              subscriptionOrder = 2
             } else if (price.recurring === "year") {
+              console.log('inside yearly plan')
               // Yearly Plan
               features =  subscriptionFeatures['yearly'].features;
+              subscriptionOrder = 3
             }
   
-            const subscriptionRecord = buildSubscriptionRecord(newProduct, price, features)
+            const subscriptionRecord = buildSubscriptionRecord(newProduct, price, features, subscriptionOrder)
             // Insert the subscription record into the database
             await createRecord(client, { table: "subscription", record: subscriptionRecord });
             console.log(`Inserted subscription for product: ${newProduct.product_name}`);
@@ -167,7 +187,9 @@ async function seedSubscriptionsFromGateways({ client }) {
         }
       }
     } catch (error) {
+      console.log(error)
       console.error("Error seeding subscriptions from gateway:", error.message);
     }
-  }
+}
+
 module.exports = { seedSubscriptionsFromGateways };

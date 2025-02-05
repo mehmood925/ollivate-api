@@ -102,6 +102,40 @@ module.exports = {
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
 
+    DO $$
+    BEGIN
+        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'subscription') THEN
+        
+        BEGIN
+          ALTER TABLE subscription ADD COLUMN subscription_order INTEGER;
+        EXCEPTION WHEN duplicate_column THEN
+            -- Do nothing, column already exists
+        END;
+
+        -- Add a UNIQUE constraint after adding the column
+        BEGIN
+            IF NOT EXISTS (
+              SELECT 1 
+              FROM information_schema.table_constraints 
+              WHERE table_name = 'subscription' AND constraint_name = 'subscription_order_unique'
+          ) THEN
+              ALTER TABLE subscription ADD CONSTRAINT subscription_order_unique UNIQUE (subscription_order);
+          END IF;
+        END;
+
+        BEGIN
+          IF NOT EXISTS (
+              SELECT 1 
+              FROM information_schema.table_constraints 
+              WHERE table_name = 'subscription' AND constraint_name = 'unique_subscription_conflict'
+          ) THEN
+              ALTER TABLE subscription ADD CONSTRAINT unique_subscription_conflict UNIQUE (id, plan_title, sub_title, subscription_order);
+          END IF;
+        END;
+
+        END IF;
+    END $$; 
+
     -- gateways table Indexing
     CREATE INDEX IF NOT EXISTS gateway_title ON "gateway" ("title");
 
@@ -139,7 +173,8 @@ module.exports = {
     ALTER TABLE "user_payment_method" DROP CONSTRAINT IF EXISTS "user_payment_method_user_id_fkey";
     ALTER TABLE "user_subscription_history" DROP CONSTRAINT IF EXISTS "user_subscription_history_user_id_fkey";
     ALTER TABLE "user_subscription_history" DROP CONSTRAINT IF EXISTS "user_subscription_history_subscription_id_fkey";
-    
+    ALTER TABLE "subscription" DROP CONSTRAINT IF EXISTS  "subscription_order_unique";
+    ALTER TABLE "subscription" DROP CONSTRAINT IF EXISTS  "unique_subscription_conflict";
     -- Drop the tables
     DROP TABLE IF EXISTS "user_subscription_history";
     DROP TABLE IF EXISTS "user_payment";

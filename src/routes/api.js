@@ -14,13 +14,13 @@ const paymentsRouter = require('./paymentCreation');
 const permissionRouter = require('./permission');
 const examRouter = require("./exam");
 const roleRouter = require('./role');
-//const schoolRouter = require('./school')
+const schoolRouter = require('./school')
+const webhookRouter = require('./webHook');
 
 const router = express.Router();
 const setRouter = (app) => {
   router.get('/health', (req, res) => res.status(200).send('OK'));
   app.get('/health', (req, res) => res.status(200).send('OK'));
-  
   
   router.use(`/`, refreshTokenRouter);
   router.use(`/user`, userRouter);
@@ -37,7 +37,8 @@ const setRouter = (app) => {
   router.use('/examBuilder', examRouter);
   router.use('/permission', permissionRouter)
   router.use('/role', roleRouter)
-  //router.use('/school', schoolRouter)
+  router.use('/school', schoolRouter)
+  router.use('/webhook', webhookRouter);
 
   app.use('/api/v1', router);
 

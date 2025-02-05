@@ -28,7 +28,6 @@ class ExamService {
         starredQuestionCount,
         userId,
       );
-      console.log({ starredQuestionCount: starredQuestions.length });
     }
 
     /* Fetch questions which have notes */
@@ -39,7 +38,6 @@ class ExamService {
         notesQuestionCount,
         userId,
       );
-      console.log({ notesQuestionCount: notesQuestions.length });
     }
 
     let fetchedQuestions = [...starredQuestions, ...notesQuestions];

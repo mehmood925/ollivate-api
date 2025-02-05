@@ -2,6 +2,8 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
+const { CONSTANTS } = require('../constant/constant');
+const errorMessages = require('../constant/error-messages');
 
 class UserDal {
   static async create(params) {
@@ -72,8 +74,8 @@ class UserDal {
   static async getUserRank(id) {
     const query = `
       WITH RankedScores AS (
-      SELECT id, display_name, xp_achieved, RANK() OVER (ORDER BY xp_achieved DESC) AS rank FROM "user")
-      SELECT id, display_name, xp_achieved, rank FROM RankedScores
+      SELECT id, display_name, xp_achieved, graduation_year, school_id, state, RANK() OVER (ORDER BY xp_achieved DESC) AS rank FROM "user")
+      SELECT * FROM RankedScores
       WHERE id = ${id};
       `;
     const result = await pool.query(query);
@@ -81,17 +83,121 @@ class UserDal {
     return result.rows[0];
   }
 
-  static async getleaderboardStats() {
+  static filterMapping = {
+    state: 'state',
+    school: 'school_id',
+    graduation_year: 'graduation_year'
+  }
+  
+  static #accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter={}, user){
+    if(filter.main && filter.main !== 'all') {
+      const filterVal = this.filterMapping[filter.main]
+      if(!user[filterVal]) throw new CustomError(errorMessages.SCHOOL_NOT_ADDED)
+      whereClause += ` AND ${filterVal} = $${qParams.length + 1}`;
+      qParams.push(user[filterVal])
+    };
+
+    if(filter.school) {
+      const schoolIds = filter.school.split(',').map(id => Number(id));
+      const placeholders = schoolIds.map((_, index) => `$${qParams.length + index + 1}`).join(', ');
+  
+      const filterVal = this.filterMapping['school']
+      whereClause += ` AND ${filterVal} IN (${placeholders})`;
+      qParams.push(...schoolIds)
+    };
+
+    if (filter.date) {
+      
+      const timezone = user.timezone || 'UTC'; // Default to UTC if user timezone is not provided
+      const currentDate = DateTime.now().setZone(timezone);
+  
+      let startDate, endDate;
+  
+      switch (filter.date) {
+          case 'date':
+              // Start of the current day (midnight UTC)
+              startDate = DateTime.utc().startOf('day').toJSDate();
+              // End of the current day (based on user's timezone)
+              endDate = currentDate.endOf('day').toJSDate();
+              break;
+  
+          case 'month_to_date':
+              // Start of the current month (midnight UTC)
+              startDate = DateTime.utc().startOf('month').toJSDate();
+              // End of the current day (based on user's timezone)
+              endDate = currentDate.endOf('day').toJSDate();
+              break;
+  
+          case 'year_to_date':
+              // Start of the current year (midnight UTC)
+              startDate = DateTime.utc().startOf('year').toJSDate();
+              // End of the current day (based on user's timezone)
+              endDate = currentDate.endOf('day').toJSDate();
+              break;
+      }
+  
+      // Add date filter to the WHERE clause
+      whereClause += ` AND EXISTS (
+          SELECT 1 
+          FROM user_response ur
+          WHERE ur.user_id = u.id
+            AND ur.created_at BETWEEN $${qParams.length + 1} AND $${qParams.length + 2}
+      )`;
+      qParams.push(startDate, endDate);
+    }
+    
+    return{
+      where: whereClause,
+      qParams
+    }
+  }
+
+  static async getLeaderboardStats(user, filter) {
+    let whereClause = 'role=$2';
+    const qParams = [user.id, CONSTANTS.USER];
+    
+    const { where } = this.#accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter, user);
+    whereClause = where;
+
     const query = `
-      WITH RankedScores AS
-      (SELECT id, display_name, xp_achieved,
-      ROW_NUMBER() OVER (ORDER BY xp_achieved DESC, id) AS rank
-      FROM "user" WHERE role = 'user')
-      SELECT id, display_name, xp_achieved, rank
-      FROM RankedScores
-      LIMIT 20
+      WITH RankedUsers AS (
+          SELECT 
+              u.id,
+              u.display_name, 
+              u.xp_achieved,
+              u.graduation_year,
+              s.name AS school,
+              u.state,
+              ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS tmp_rank
+          FROM "user" AS u
+          LEFT JOIN "school" AS s
+            ON s.id = u.school_id
+          WHERE ${whereClause}
+      ),
+      LoggedInUserPosition AS (
+          SELECT 
+              tmp_rank AS logged_in_rank
+          FROM RankedUsers
+          WHERE id = $1
+      ),
+      SurroundingUsers AS (
+          SELECT ru.*
+          FROM RankedUsers ru
+          CROSS JOIN LoggedInUserPosition lup
+          WHERE 
+            ru.tmp_rank between GREATEST(1, lup.logged_in_rank - 10) AND lup.logged_in_rank + 10
+      ),
+      FinalRanking AS (
+        SELECT *, ROW_NUMBER() OVER (ORDER BY tmp_rank) AS rank
+        FROM SurroundingUsers
+      )
+      SELECT *
+      FROM FinalRanking
+      ORDER BY rank
+      LIMIT 21;
     `;
-    const result = await pool.query(query);
+
+    const result = await pool.query(query, qParams);
     if (result.rows.length === 0) return [];
     return result.rows;
   }

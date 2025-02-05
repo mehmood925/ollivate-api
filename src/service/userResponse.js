@@ -15,14 +15,20 @@ const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
 class UserResponseService {
   static saveUserResponse = async (params) => {
+    const { user, question } = params;
     const pong = await RedisCache.ping();
+    logger.info(
+      `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, ================================================`,
+    );
+    logger.info(
+      `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, pong: ${pong}`,
+    );
     if (!pong) {
       throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
     }
     logger.info(
-      `API >> Save User Response >> userId: ${params.user.id}, questionId: ${params.question.questionId}`,
+      `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}`,
     );
-    const { user, question } = params;
     await this.bruteForceCheck(user.id);
 
     /* Hierarchy validation */
@@ -35,7 +41,7 @@ class UserResponseService {
       lesson.title === 'Revised Lesson'
     ) {
       logger.info(
-        `API >> Save User Response >> userId: ${user.id}, processing revised lesson`,
+        `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, lessonId: ${lessonId}, processing revised lesson`,
       );
       return await this.processRevisedLesson({
         lessonId,
@@ -44,7 +50,7 @@ class UserResponseService {
       });
     }
     logger.info(
-      `API >> Save User Response >> userId: ${user.id}, processing normal lesson`,
+      `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, lessonId: ${lessonId}, processing normal lesson`,
     );
     return await this.processNormalLesson({
       lessonId,
@@ -70,9 +76,6 @@ class UserResponseService {
       { id: levelId, type: 'level' },
       { id: lessonId, type: 'lesson' },
     ]);
-    logger.info(
-      `API >> Save User Response >> response from validateTagExistance: ${response}, lessonId: ${lessonId}, levelId: ${levelId}`,
-    );
     if (!response) {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
@@ -88,12 +91,12 @@ class UserResponseService {
     const userId = user.id;
     if (!question.questionId) {
       logger.info(
-        `API >> Save User Response >> userId: ${user.id}, processing empty revised lesson`,
+        `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, lessonId: ${lessonId}, processing empty revised lesson`,
       );
       return await this.processEmptyRevisedLesson(params);
     }
     logger.info(
-      `API >> Save User Response >> userId: ${user.id}, processing non-empty revised lesson`,
+      `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, lessonId: ${lessonId}, processing non-empty revised lesson`,
     );
 
     const isPremium = await this.validateHearts({ userId });
@@ -107,7 +110,6 @@ class UserResponseService {
         lessonId,
         questionId: question.questionId,
       });
-
     /** Process Question based on question format */
     switch (format) {
       case CONSTANTS.MCQ:
@@ -140,6 +142,9 @@ class UserResponseService {
     }
     let isAttemptedBefore = false;
     const cacheObj = JSON.parse(revisedLesson);
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, processing non-empty revised lesson, revised lesson cache questions length: ${cacheObj.questions.length}`,
+    );
     const [cacheQuestion] = cacheObj.questions.filter(
       (obj) => obj.questionId === questionId,
     );
@@ -152,6 +157,9 @@ class UserResponseService {
     if (cacheQuestion?.isAttempted && !cacheQuestion?.isAttemptedCorrect) {
       isAttemptedBefore = true;
     }
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, processing non-empty revised lesson, revised lesson cache question isAttemptedBefore: ${isAttemptedBefore}`,
+    );
     return { cacheObj, isAttemptedBefore };
   };
 
@@ -202,7 +210,9 @@ class UserResponseService {
     const { lessonId, user, question } = params;
 
     const isPremium = await this.validateHearts({ userId: user.id });
-
+    logger.info(
+      `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, lessonId: ${lessonId}, processing normal lesson, isPremium: ${isPremium}`,
+    );
     const format = await this.validateQuestionFromTags(question.questionId);
 
     //const isNew = await this.isQuestionNew(question);
@@ -248,12 +258,15 @@ class UserResponseService {
       isAttemptedBefore,
     } = params;
     const userId = user.id;
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${question.questionId}, lessonId: ${lessonId}, revised lesson: ProcessRevisedMCQ`,
+    );
 
     /* Answer validation */
     const { isCorrect, hintChecked, correctAnswers } =
       await UserResponseService.validateResponse(question, user);
     logger.info(
-      `API >> Save User Response >> userId: ${userId}, isCorrect: ${isCorrect}, hintChecked: ${hintChecked}`,
+      `API >> Save User Response >> userId: ${userId}, questionId: ${question.questionId}, lessonId: ${lessonId}, revised lesson: isCorrect: ${isCorrect}, hintChecked: ${hintChecked}`,
     );
 
     /* Question reward calculation */
@@ -264,7 +277,7 @@ class UserResponseService {
       hintChecked,
     );
     logger.info(
-      `API >> Save User Response >> userId: ${userId}, xpAchieved: ${xp}`,
+      `API >> Save User Response >> userId: ${userId}, questionId: ${question.questionId}, lessonId: ${lessonId}, revised lesson: xpAchieved: ${xp}`,
     );
 
     const cacheObjResponse = await this.updateRevisedLessonInCache({
@@ -278,6 +291,7 @@ class UserResponseService {
 
     /* User Tags records processing */
     const isLessonCompleted = await this.processRevisedLessonUserTags({
+      questionId: question.questionId,
       userId,
       lessonId,
       isCorrect,
@@ -339,15 +353,14 @@ class UserResponseService {
       isAttemptedBefore,
     } = params;
     const userId = user.id;
-
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${question.questionId}, lessonId: ${lessonId}, normal lesson: ProcessNormalMCQ`,
+    );
     /* Answer validation */
     const { isCorrect, hintChecked, correctAnswers } =
       await UserResponseService.validateResponse(question, user);
     logger.info(
-      `API >> Save User Response >> userId: ${userId}, isCorrect: ${isCorrect}`,
-    );
-    logger.info(
-      `API >> Save User Response >> userId: ${userId}, hintChecked: ${hintChecked}`,
+      `API >> Save User Response >> userId: ${userId}, questionId: ${question.questionId}, lessonId: ${lessonId}, normal lesson: isCorrect: ${isCorrect}, hintChecked: ${hintChecked}`,
     );
     let xp = await this.calculateXp(
       question,
@@ -356,7 +369,7 @@ class UserResponseService {
       hintChecked,
     );
     logger.info(
-      `API >> Save User Response >> userId: ${userId}, xpAchieved: ${xp}`,
+      `API >> Save User Response >> userId: ${userId}, questionId: ${question.questionId}, lessonId: ${lessonId}, normal lesson: xpAchieved: ${xp}`,
     );
 
     const cacheObjResponse = await this.updateNormalQuestionsInCache({
@@ -487,8 +500,12 @@ class UserResponseService {
   // };
 
   static processRevisedLessonUserTags = async (params) => {
-    const { userId, lessonId, isCorrect, cacheObjResponse } = params;
+    const { userId, lessonId, questionId, isCorrect, cacheObjResponse } =
+      params;
     const { progress, answeredQuestions } = cacheObjResponse;
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, revised lesson : processRevisedLessonUserTags`,
+    );
 
     const _existingRevisedLesson = await UserTagDal.getByUserIdAndTagId({
       user_id: userId,
@@ -497,10 +514,12 @@ class UserResponseService {
 
     if (_existingRevisedLesson) {
       logger.info(
-        `API >> Save User Response >> userId: ${userId}, updating revised lesson question count lessonId: ${lessonId}`,
+        `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, revised lesson : lesson already exists in user_tag table`,
       );
-
       if (isCorrect) {
+        logger.info(
+          `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, revised lesson : updating the question count in user_tag table`,
+        );
         await UserTagDal.updateById(_existingRevisedLesson.id, [
           { column: 'user_answer_count', value: answeredQuestions },
           {
@@ -512,7 +531,10 @@ class UserResponseService {
       return progress === 100 ? true : false;
     }
     logger.info(
-      `API >> Save User Response >> userId: ${userId}, creating entry revised lesson with 1 questions lessonId: ${lessonId}`,
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, revised lesson : lesson does not exist in user_tag table`,
+    );
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, revised lesson : creating entry revised lesson`,
     );
     await UserTagDal.create({
       user_id: userId,
@@ -529,12 +551,14 @@ class UserResponseService {
     const {
       questionId,
       userId,
-      //   lessonId,
+      lessonId,
       isCorrect,
       cacheObjResponse,
       isRevised,
     } = params;
-
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, normal lesson : processNormalLessonUserTags`,
+    );
     let isLessonCompleted = false;
     let isLessonFlawless = false;
 
@@ -606,17 +630,17 @@ class UserResponseService {
 
     const currentLocalDate = moment().tz(userTimezone).format('YYYY-MM-DD');
     logger.info(
-      `API >> Save User Response >> userId: ${params.userId}, lastLessonDate: ${lastLessonDate}`,
+      `API >> processing Streak  >> userId: ${params.userId}, lastLessonDate: ${lastLessonDate}`,
     );
     logger.info(
-      `API >> Save User Response >> userId: ${params.userId}, currentLocalDate: ${currentLocalDate}`,
+      `API >> processing Streak  >> userId: ${params.userId}, currentLocalDate: ${currentLocalDate}`,
     );
     const cols = [];
     const now = Date.now();
 
     if (lastLessonDate !== currentLocalDate) {
       logger.info(
-        `API >> Save User Response >> userId: ${params.userId}, currentLocalDate: ${currentLocalDate}`,
+        `API >> processing Streak  >> userId: ${params.userId}, currentLocalDate: ${currentLocalDate}`,
       );
       user.streak_days += 1;
       cols.push({
@@ -657,6 +681,10 @@ class UserResponseService {
     let responseStatus = CONSTANTS.INCORRECT;
     if (isCorrect) responseStatus = CONSTANTS.CORRECT;
     if (hintChecked) responseStatus = CONSTANTS.INCORRECT;
+    logger.info(
+      `API >> Inserting Records >>> userId: ${userId}, questionId: ${question.questionId}, inserting records`,
+    );
+
     /* 
         This Function inserts creates/updates records for the following tables
         1. USR_RESPONSE
@@ -674,12 +702,18 @@ class UserResponseService {
       total_time_spent: question.timeSpent,
       status: responseStatus,
     });
+    logger.info(
+      `API >> Inserting Records >>> userId: ${userId}, questionId: ${question.questionId}, created UserQuestionTimelineDal`,
+    );
 
     /* Process Options */
     await Promise.all(
       question.selectedOptions.map(async (optionId) => {
         await this.processOption({ userId, format, optionId, question });
       }),
+    );
+    logger.info(
+      `API >> Inserting Records >>> userId: ${userId}, questionId: ${question.questionId}, updated Options`,
     );
 
     /* Insert OR Update Record USER QUESTION BACKLOG */
@@ -689,12 +723,12 @@ class UserResponseService {
         userId,
       );
     logger.info(
-      `API >> Save User Response >> userId: ${userId}, existingBacklogEntryId: ${existingBacklogEntry?.id}`,
+      `API >> Inserting Records >>> userId: ${userId}, existingBacklogEntryId: ${existingBacklogEntry?.id}`,
     );
 
     if (existingBacklogEntry) {
       logger.info(
-        `API >> Save User Response >> userId: ${userId}, updating the backlogEntry: ${existingBacklogEntry?.id}`,
+        `API >> Inserting Records >>> userId: ${userId}, updating the backlogEntry: ${existingBacklogEntry?.id}`,
       );
       await UserResponseService.updateBacklogRecord({
         state,
@@ -707,7 +741,7 @@ class UserResponseService {
       });
     } else {
       logger.info(
-        `API >> Save User Response >> userId: ${userId}, inserting the backlog entry`,
+        `API >> Inserting Records >>> userId: ${userId}, inserting the backlog entry`,
       );
       await UserResponseService.insertBacklogRecord({
         isCorrect,
@@ -728,6 +762,9 @@ class UserResponseService {
       totalTimeSpent: question.timeSpent,
       hintCount: isCorrect ? 1 : 0,
     });
+    logger.info(
+      `API >> Inserting Records >>> userId: ${userId}, questionId: ${question.questionId}, updated Tag table stats`,
+    );
     if (isCorrect) {
       await UserDal.updateById(user.id, [
         {
@@ -735,11 +772,17 @@ class UserResponseService {
           value: user.xp_achieved + xp,
         },
       ]);
+      logger.info(
+        `API >> Inserting Records >>> userId: ${userId}, questionId: ${question.questionId}, assigned ${xp} xp to user. Now user's new xp are ${user.xp_achieved + xp}`,
+      );
     }
     if (!isCorrect && !isPremium) {
       await UserDal.deductHearts({
         userId,
       });
+      logger.info(
+        `API >> Inserting Records >>> userId: ${userId}, questionId: ${question.questionId}, Hearts deducted`,
+      );
     }
     return xp;
   };
@@ -896,6 +939,9 @@ class UserResponseService {
     let isRevised = false;
     let isAttemptedBefore = false;
     const cacheObj = JSON.parse(revisedQuestions);
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, processing normal lesson, cache questions length: ${cacheObj.questions.length}`,
+    );
     const [cacheQuestion] = cacheObj.questions.filter(
       (obj) => obj.questionId === questionId,
     );
@@ -909,26 +955,34 @@ class UserResponseService {
       isAttemptedBefore = true;
     }
     if (cacheQuestion.questionVersion === 'new') isRevised = false;
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, processing normal lesson, isRevised: ${isRevised}, isAttemptedBefore: ${isAttemptedBefore}`,
+    );
     return { cacheObj, isRevised, isAttemptedBefore };
   };
 
   static saveReviewQuestionResponse = async (params) => {
+    const { user, question } = params;
     const pong = await RedisCache.ping();
+    logger.info(
+      `API >> Save Revw Response >> userId: ${user.id}, questionId: ${question.questionId}, ===========================================`,
+    );
+    logger.info(
+      `API >> Save Revw Response >> userId: ${user.id}, questionId: ${question.questionId}, pong: ${pong}`,
+    );
     if (!pong) {
       throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
     }
-    logger.info(
-      `API >> Save Review Question Response >> userId: ${params.user.id}, questionId: ${params.question.questionId}`,
-    );
-    const { user, question } = params;
     await this.bruteForceCheck(user.id);
 
     const isPremium = await this.validateHearts({ userId: user.id });
-
+    logger.info(
+      `API >> Save Revw Response >> userId: ${user.id}, questionId: ${question.questionId}, isPremium: ${isPremium}`,
+    );
     const format = await this.validateQuestionFromTags(question.questionId);
 
     logger.info(
-      `API >> Save Review Question Response >> userId: ${params.user.id}, question format: ${format}`,
+      `API >> Save Revw Response >> userId: ${user.id}, questionId: ${question.questionId}, question format: ${format}`,
     );
 
     /* Review Question validation */
@@ -963,6 +1017,9 @@ class UserResponseService {
 
   static validateReviewQuestionFromCache = async (params) => {
     let { userId, levelId, questionId } = params;
+    logger.info(
+      `API >> Save Revw Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, validateReviewQuestionFromCache`,
+    );
     let reviewQuestions = await RedisCache.get(
       CONSTANTS.CACHE_REVIEW_LESSON,
       `${userId}:${levelId}`,
@@ -971,6 +1028,9 @@ class UserResponseService {
       throw new CustomError(ERROR_CODES.REVIEW_QUESTION_NOT_FOUND);
     }
     const cacheObj = JSON.parse(reviewQuestions);
+    logger.info(
+      `API >> Save Revw Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, review level cache questions length: ${cacheObj.questions.length}`,
+    );
     const [cacheQuestion] = cacheObj.questions.filter(
       (obj) => obj.questionId === questionId,
     );
@@ -981,6 +1041,9 @@ class UserResponseService {
     if (cacheQuestion?.isAttempted && !cacheQuestion?.isAttemptedCorrect) {
       isAttemptedBefore = true;
     }
+    logger.info(
+      `API >> Save Revw Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, review level cache question isAttemptedBefore: ${isAttemptedBefore}`,
+    );
     return { cacheObj, isAttemptedBefore };
   };
 
@@ -1000,7 +1063,7 @@ class UserResponseService {
     const { isCorrect, hintChecked, correctAnswers } =
       await UserResponseService.validateResponse(question, user);
     logger.info(
-      `API >> Save Review Question Response >> userId: ${userId}, isCorrect: ${isCorrect}, hintChecked: ${hintChecked}`,
+      `API >> Save Revw Response >> userId: ${userId}, questionId: ${question.questionId}, levelId: ${levelId},  processReviewMCQQuestion, isCorrect: ${isCorrect}, hintChecked: ${hintChecked}`,
     );
 
     /* Question reward calculation */
@@ -1011,7 +1074,7 @@ class UserResponseService {
       hintChecked,
     );
     logger.info(
-      `API >> Save Review Question Response >> userId: ${userId}, xpAchieved: ${xp}`,
+      `API >> Save Revw Response >> userId: ${userId}, questionId: ${question.questionId}, levelId: ${levelId}, xpAchieved: ${xp}`,
     );
 
     /* Streak Calculation */
@@ -1019,7 +1082,7 @@ class UserResponseService {
       userId,
     });
     logger.info(
-      `API >> Save Review Question Response >> userId: ${userId}, currentStreak: ${streak}`,
+      `API >> Save Revw Response >> userId: ${userId}, questionId: ${question.questionId}, levelId: ${levelId}, streak: ${streak}`,
     );
 
     const isReviewLevelComplete = await this.updateReviewQuestionsInCache({
@@ -1030,7 +1093,9 @@ class UserResponseService {
       isCorrect,
       xp,
     });
-
+    logger.info(
+      `API >> Save Revw Response >> userId: ${userId}, questionId: ${question.questionId}, levelId: ${levelId}, isReviewLevelComplete: ${isReviewLevelComplete}`,
+    );
     /* Database records preparation */
     await this.inserRecords({
       question,
@@ -1059,7 +1124,7 @@ class UserResponseService {
     const lessonXp = cacheObj.questions
       .filter((obj) => obj.isAttemptedCorrect)
       .reduce((sum, obj) => sum + obj.xp_achieved, 0);
-
+    
     return {
       isCorrect,
       correctAnswers,
@@ -1101,6 +1166,21 @@ class UserResponseService {
       `${userId}:${levelId}`,
       cacheObj,
     );
+    logger.info(
+      `API >> Save Revw Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId},  updated the data in cache`,
+    );
+    logger.info(
+      `API >> Save Revw Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, updated the data in cache: progress: ${cacheObj.progress}`,
+    );
+    logger.info(
+      `API >> Save Revw Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, updated the data in cache: totalQuestions: ${cacheObj.totalQuestions}`,
+    );
+    logger.info(
+      `API >> Save Revw Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, updated the data in cache: answeredQuestions: ${cacheObj.answeredQuestions}`,
+    );
+    // logger.info(
+    //   `API >> Save Revw Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, updated the data in cache: lessonXp: ${responseObject.lessonXp}`,
+    // );
     return cacheObj.progress === 100 ? true : false;
   };
 
@@ -1135,7 +1215,10 @@ class UserResponseService {
       `${userId}:${lessonId}`,
       cacheObj,
     );
-    return {
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, revised lesson : updated the data in cache`,
+    );
+    const responseObject = {
       progress: cacheObj.progress,
       totalQuestions: cacheObj.totalQuestions,
       answeredQuestions: cacheObj.answeredQuestions,
@@ -1143,6 +1226,19 @@ class UserResponseService {
         .filter((obj) => obj.isAttemptedCorrect)
         .reduce((sum, obj) => sum + obj.xp_achieved, 0),
     };
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, revised lesson : updated the data in cache: progress: ${responseObject.progress}`,
+    );
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, revised lesson : updated the data in cache: totalQuestions: ${responseObject.totalQuestions}`,
+    );
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, revised lesson : updated the data in cache: answeredQuestions: ${responseObject.answeredQuestions}`,
+    );
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, revised lesson : updated the data in cache: lessonXp: ${responseObject.lessonXp}`,
+    );
+    return responseObject;
   };
 
   static updateNormalQuestionsInCache = async (params) => {
@@ -1174,6 +1270,21 @@ class UserResponseService {
       (cacheObj.answeredQuestions / cacheObj.totalQuestions) * 100;
 
     RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, cacheObj);
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, normal lesson : updated the data in cache`,
+    );
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, normal lesson : updated the data in cache: progress: ${cacheObj.progress}`,
+    );
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, normal lesson : updated the data in cache: totalQuestions: ${cacheObj.totalQuestions}`,
+    );
+    logger.info(
+      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, normal lesson : updated the data in cache: answeredQuestions: ${cacheObj.answeredQuestions}`,
+    );
+    // logger.info(
+    //   `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, normal lesson : updated the data in cache: lessonXp: ${responseObject.lessonXp}`,
+    // );
     return cacheObj;
   };
 

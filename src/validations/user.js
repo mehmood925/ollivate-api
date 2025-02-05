@@ -121,6 +121,15 @@ module.exports.updateProfile = Joi.object({
     .max(80)
     .required(),
   email_notifications: Joi.boolean().required(),
+  school_id: Joi.number().strict().min(1),
+  graduation_year: Joi.number().strict().min(1),
+  state: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .min(3)
+    .max(80)
 });
 
 module.exports.forgetPassword = Joi.object({

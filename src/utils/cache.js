@@ -11,9 +11,8 @@ logger.info(`> Redis Host: ${redisHost}`);
 logger.info('* Using only host and port to connect to redis...');
 const clientOptions = {
   host: redisHost,
-  port: redisPort,
+  port: redisPort
 };
-
 if (process.env.ENV === 'development') {
   clientOptions.password = redisPassword;
 }

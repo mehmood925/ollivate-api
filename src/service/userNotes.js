@@ -44,7 +44,12 @@ class UserNotesService {
   }
 
   static noteAlreadyExist(params){
-    return UserNotesDal.getAllByFilter(params)
+    return UserNotesDal.getByUserIdAndTagId(params)
+  }
+
+  static getAllByFilter(params){
+    const { filter, pagination } = params;
+    return UserNotesDal.getAllByFilter(filter, pagination)
   }
 }
 
