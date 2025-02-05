@@ -2,7 +2,7 @@ const { ExamService } = require('../service/exam');
 const { responseHandler } = require('../utils/response');
 
 class ExamController {
-  static async create(req, res, next) {
+  static async createExam(req, res, next) {
     try {
       const result = await ExamService.createExam({
         data: req.body,
@@ -35,6 +35,21 @@ class ExamController {
   static async getExamById(req, res, next) {
     try {
       const result = await ExamService.getExamById({
+        examId: req.query.examId,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async examSummary(req, res, next) {
+    try {
+      const result = await ExamService.examSummary({
         examId: req.query.examId,
         userId: req.headers.loggedUser.id,
       });
