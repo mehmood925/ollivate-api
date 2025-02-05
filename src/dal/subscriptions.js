@@ -82,7 +82,7 @@ class SubscriptionDal {
 
           // Set the subscription status based on stripe_subscription_status
           if (userSub) {
-            if (userSub.stripe_subscription_status === CONSTANTS.PAID || userSub.stripe_subscription_status === CONSTANTS.TRIALING) {
+            if (userSub.stripe_subscription_status === CONSTANTS.PAID || userSub.stripe_subscription_status === CONSTANTS.BILLING_RETRY) {
               subscription.status = CONSTANTS.ACTIVE;
             } 
             else if (

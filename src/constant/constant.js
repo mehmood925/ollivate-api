@@ -69,7 +69,8 @@ module.exports = {
     PAID: 'paid',
     SCHEDULED: 'incomplete|scheduled',
     PENDING: 'pending',
-    TRIALING: 'trialing'
+    TRIALING: 'trialing',
+    BILLING_RETRY: 'billing-retry'
     
   },
 };
