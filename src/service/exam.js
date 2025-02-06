@@ -3,8 +3,6 @@ const { TagDal } = require('../dal');
 const { ExamDal } = require('../dal/exam');
 const { UserNotesDal } = require('../dal/userNotes');
 const { UserStarredDal } = require('../dal/userStarred');
-const RedisCache = require('../utils/cache');
-const { TagService } = require('./tag');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 
@@ -20,6 +18,9 @@ class ExamService {
     let notesQuestions = [];
     let starredQuestions = [];
 
+    if (topics.length > 0) {
+      await this.validateTopics(topics);
+    }
     /* Fetch questions which are starred */
     if (starred) {
       starredQuestionCount = Math.floor(questionCount / 2);
@@ -79,19 +80,15 @@ class ExamService {
       questions: processedQuestions,
     });
 
-    RedisCache.set(CONSTANTS.CACHE_EXAM, `${userId}:${examId}`, {
-      totalQuestions: processedQuestions.length,
-      answeredQuestions: processedQuestions.filter(
-        (obj) => obj.isAttemptedCorrect,
-      ).length,
-      progress:
-        (processedQuestions.filter((obj) => obj.isAttemptedCorrect).length /
-          processedQuestions.length) *
-        100,
-      questions: processedQuestions,
-    });
-
     return examId;
+  }
+
+  static async validateTopics(topics) {
+    for (let topic of topics) {
+      const topicData = await TagDal.getByIndex('id', topic);
+      if (topicData.type !== 'topic')
+        throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
   }
 
   static async prepareHierarchy(data) {
@@ -178,6 +175,64 @@ class ExamService {
     };
   }
 
+  static async examSummary(params) {
+    const response = await ExamDal.getExamSummary(params);
+    if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    const isComplete = response.questions.questions.every(
+      (obj) => obj.isAttempted,
+    );
+    if (!isComplete) throw new CustomError(ERROR_CODES.EXAM_NOT_COMPLETED);
+    const questions = await this.refreshExamQuestionList(
+      response.questions.questions,
+      response.is_game_mode,
+    );
+    const wrongQuestions = questions.filter(
+      (obj) => obj.isAttempted && obj.isAttemptedCorrect === false,
+    );
+    const correctQuestions = questions.filter(
+      (obj) => obj.isAttempted && obj.isAttemptedCorrect,
+    );
+    const stats = await this.prepareDomainStats(questions);
+    return {
+      id: response.id,
+      title: response.title,
+      progress: response.progress,
+      scoreProgress: (correctQuestions.length / questions.length) * 100,
+      xpAchieved: response.xp_achieved,
+      totalQuestions: questions.length,
+      stats,
+      wrongQuestions,
+      wrongQuestionsCount: wrongQuestions.length,
+    };
+  }
+
+  static async prepareDomainStats(questions) {
+    const domains = await TagDal.getAllByIndex('type', 'domain');
+    const domainStats = this.transformDomainsData(domains);
+    questions.forEach((question) => {
+      const { domain, isAttempted, isAttemptedCorrect } = question;
+      if (isAttempted) {
+        if (isAttemptedCorrect) {
+          domainStats[domain].correct += 1;
+        } else {
+          domainStats[domain].incorrect += 1;
+        }
+      }
+    });
+    return Object.keys(domainStats).map((domain) => ({
+      domain,
+      correct: domainStats[domain].correct,
+      incorrect: domainStats[domain].incorrect,
+    }));
+  }
+
+  static transformDomainsData(domains) {
+    return domains.reduce((acc, domain) => {
+      acc[domain.title] = { correct: 0, incorrect: 0 };
+      return acc;
+    }, {});
+  }
+
   static async retakeExam(params) {
     const examData = await this.getExamDataById(params);
     if (!examData) {
@@ -240,16 +295,8 @@ class ExamService {
   }
 
   static async deleteExam(params) {
-    const { examId, userId } = params;
     const response = await ExamDal.deleteExam(params);
     if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    RedisCache.set(CONSTANTS.CACHE_EXAM, `${userId}:${examId}`, {
-      totalQuestions: -1,
-      answeredQuestions: -1,
-      progress: -1,
-      questions: [],
-    });
-
     return response;
   }
 }
