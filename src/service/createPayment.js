@@ -2,7 +2,7 @@ require('dotenv').config();
 const stripe = require('stripe')(process.env.STRIPE_TEST_KEY);
 const { PaymentDal } = require('../dal/userPaymentDal');
 const { SubscriptionDal } = require('../dal/subscriptions');
-const { UserSubscriptionDal } = require('../dal/userSubscriptionDal');
+const { UserSubscriptionDal } = require('../dal/userSubscription');
 const { logger } = require('../utils/logger');
 const { updateHearts } = require('../utils/heart');
 

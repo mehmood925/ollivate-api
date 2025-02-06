@@ -12,6 +12,7 @@ const userStarredRouter = require('./userStarred');
 const subscriptionRouter = require('./subscriptions');
 const paymentsRouter = require('./paymentCreation');
 const permissionRouter = require('./permission');
+const examRouter = require("./exam");
 const roleRouter = require('./role');
 const schoolRouter = require('./school')
 const webhookRouter = require('./webHook');
@@ -33,6 +34,7 @@ const setRouter = (app) => {
   router.use('/userStarred', userStarredRouter);
   router.use('/subscrtiptions', subscriptionRouter);
   router.use('/payment', paymentsRouter);
+  router.use('/examBuilder', examRouter);
   router.use('/permission', permissionRouter)
   router.use('/role', roleRouter)
   router.use('/school', schoolRouter)
