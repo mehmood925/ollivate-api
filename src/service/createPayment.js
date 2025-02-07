@@ -372,7 +372,6 @@ class StripeService {
         stripe_scheduled_start_date: stripe_sub_sched_start_date || null,
       };
       await UserSubscriptionDal.createUserSubscription(data);
-      await UserSubscriptionHistoryDal.createUserSubscriptionHistory(data);
     } catch (error) {
       logger.error('Error persisting subscription details:', error);
       throw new Error('Failed to save subscription details in the database.');
@@ -383,27 +382,13 @@ class StripeService {
     try {
       const user_id = user.id;
       const payment_intent_id = confirmation_id;
+      await UserSubscriptionDal.updateUserSubscriptionPlatform(user_id);
+
       const activatedUserSuscription =
         await UserSubscriptionDal.activateUserSubscription({
           user_id,
           payment_intent_id,
         });
-      const data = {
-        user_id,
-        subscription_id: activatedUserSuscription.subscription_id,
-        subscription_date: new Date(),
-        auto_renewal_date: activatedUserSuscription.auto_renewal_date,
-        days_to_expire: activatedUserSuscription.days_to_expire,
-        stripe_customer_id: activatedUserSuscription.stripe_customer_id,
-        stripe_subscription_id: activatedUserSuscription.stripe_subscription_id,
-        stripe_subscription_status:
-          activatedUserSuscription.stripe_subscription_status,
-        stripe_payment_intent_id:
-          activatedUserSuscription.stripe_payment_intent_id,
-        status: activatedUserSuscription.status,
-        stripe_payment_invoice: activatedUserSuscription.stripe_payment_invoice,
-      };
-      await UserSubscriptionHistoryDal.createUserSubscriptionHistory(data);
       // await PaymentDal.updateUserPaymentMethodInterByUserIdAndPaymentIntent(
       //   {
       //     user_id,
@@ -452,12 +437,12 @@ class StripeService {
         customer: { id: schedule.customer },
         stripe_subscription: {
           id: schedule.subscription,
-          status: schedule.status,
+          status: 'pending',
           current_period_end: schedule.phases[1].end_date,
         },
         subscription_id: subscription_id,
         stripe_payment_intent_id: '',
-        status: 'incomplete|scheduled',
+        status: 'pending',
         stripe_payment_invoice: '',
         stripe_sub_sched: schedule.id,
         stripe_sub_sched_start_date,
@@ -819,21 +804,6 @@ class StripeService {
           if (successfulInvoice.payment_intent) {
             paymentIntent = await stripe.paymentIntents.retrieve(successfulInvoice.payment_intent);
           }
-          const subscriptionHistoryData = {
-            user_id: userSubscription.user_id,
-            subscription_id: userSubscription.subscription_id,
-            subscription_date: new Date(),
-            auto_renewal_date: userSubscription.auto_renewal_date,
-            days_to_expire: userSubscription.days_to_expire,
-            stripe_customer_id: successfulInvoice.customer,
-            stripe_subscription_id: userSubscription.stripe_subscription_id,
-            stripe_subscription_status: userSubscription.stripe_subscription_status,
-            stripe_payment_intent_id: paymentIntent?.id || '',
-            status: userSubscription.status,
-            stripe_payment_invoice: successfulInvoice.id,
-            stripe_subscription_scheduled_id: userSubscription?.stripe_subscription_scheduled_id,
-            stripe_scheduled_start_date: userSubscription?.stripe_scheduled_start_date
-          };
 
           const userPaymentData = {
             user_id: userSubscription.user_id,
@@ -850,8 +820,6 @@ class StripeService {
             stripe_payment_customer_id: paymentIntent?.customer || successfulInvoice.customer,
             stripe_payment_subscription_id: successfulInvoice.subscription,
           };
-
-          await UserSubscriptionHistoryDal.createUserSubscriptionHistory(subscriptionHistoryData);
           await PaymentDal.createUserPayment(userPaymentData);
 
           // Update the user subscription in the payment database

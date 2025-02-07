@@ -1,11 +1,26 @@
 const jwt = require('jsonwebtoken');
+const { UserDal } = require('../dal/user');
 
 class WebhookService{
-    static handleAppleIAPNotifications(payload){
-        payload.data.signedTransactionInfo = jwt.decode(payload.data?.signedTransactionInfo);
-        payload.data.signedRenewalInfo = jwt.decode(payload.data?.signedRenewalInfo);
-        
-        console.log("Received Notification payload:", payload);
+    static async handleAppleIAPNotifications(payload){
+        try{
+            payload.data.signedTransactionInfo = jwt.decode(payload.data?.signedTransactionInfo);
+            payload.data.signedRenewalInfo = jwt.decode(payload.data?.signedRenewalInfo);
+            console.log("Received Notification payload:", payload);
+            const originalTransactionId = payload.data?.signedTransactionInfo?.originalTransactionId;
+            // const user = await UserDal.getByIndex('ios_transaction_id', originalTransactionId)
+            // const userPaymentPayload = {
+            //     stripe_payment_subscription_id: payload.data?.signedTransactionInfo.transactionId,
+            //     amount: payload.data?.signedTransactionInfo.price,
+            //     currency: payload.data?.signedTransactionInfo.currency,
+            //     renewalDate: payload.data?.signedRenewalInfo?.renewalDate,
+            //     // user_id: user.id,
+            //     //transactionId, originalTransactionId, webOrderLineItemId, purchaseDate
+            // };
+            // console.log(userPaymentPayload)
+        }catch(err){
+            console.log("Error in handleAppleIAPNotifications: ", err.message)
+        }
         
         switch (payload.notificationType) {
             case "SUBSCRIBED":
@@ -28,6 +43,15 @@ class WebhookService{
                         break;
                     default:
                         console.log("Unknown subtype for DID_CHANGE_RENEWAL_PREF:", payload.subtype); 
+                }
+                break;
+            case "DID_CHANGE_RENEWAL_STATUS":
+                switch(payload.subtype){
+                    case "AUTO_RENEW_DISABLED":
+                        console.log("User cancelled subscription -> Renewal subscription cancelled.");
+                        break;
+                    default:
+                        console.log("Unknown subtype for DID_CHANGE_RENEWAL_STATUS:", payload.subtype); 
                 }
                 break;
 

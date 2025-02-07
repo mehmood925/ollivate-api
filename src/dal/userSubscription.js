@@ -674,6 +674,18 @@ class UserSubscriptionDal {
       throw error;
     }
   }
+  
+  static async updateUserSubscriptionPlatform(userId) {
+    const query = `
+      UPDATE public."user"
+      SET subscription_buying_platform = 'web'
+      WHERE id = $1
+      RETURNING *;
+    `;
+  
+    const values = [userId];
+    const result = await pool.query(query, values);
+    return result.rows[0];
+  }
 }
-
 module.exports = { UserSubscriptionDal };

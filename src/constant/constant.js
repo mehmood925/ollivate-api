@@ -67,9 +67,11 @@ module.exports = {
     FREE_USER_NOTES_LIMIT: 10,
     FREE_USER_STARRED_LIMIT: 25,
     PAID: 'paid',
-    SCHEDULED: 'incomplete|scheduled',
+    SCHEDULED: 'scheduled',
     PENDING: 'pending',
-    TRIALING: 'trialing'
-    
+    TRIALING: 'trialing',
+    IOS: 'ios',
+    ANDROID: 'android',
+    WEB: 'web'
   },
 };
