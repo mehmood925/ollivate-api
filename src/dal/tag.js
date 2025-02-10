@@ -25,7 +25,7 @@ class TagDal {
         on t.id = ttr.tag_id 
         WHERE ttr.parent_id IS NOT NULL
         AND 
-        ${typeof parentId === 'object' ? `ttr.parent_id IN (${parentId.join(', ')})` : `ttr.parent_id = ${parentId}`}
+        ttr.parent_id IN (${parentId.join(', ')})
         AND t.type = $1
       `;
     if (role === CONSTANTS.USER) {
