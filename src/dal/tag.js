@@ -24,15 +24,16 @@ class TagDal {
         inner join tag_tag_rel ttr 
         on t.id = ttr.tag_id 
         WHERE ttr.parent_id IS NOT NULL
-        AND ttr.parent_id = $1
-        AND t.type = $2
+        AND 
+        ${typeof parentId === 'object' ? `ttr.parent_id IN (${parentId.join(', ')})` : `ttr.parent_id = ${parentId}`}
+        AND t.type = $1
       `;
     if (role === CONSTANTS.USER) {
       query += `
           AND t.status = 'active'
         `;
     }
-    const result = await pool.query(query, [parentId, type]);
+    const result = await pool.query(query, [type]);
     if (result.rows.length === 0) return [];
     return result.rows;
   }  
@@ -227,7 +228,7 @@ class TagDal {
   }
 
   static async updateJSONById(id, array) {
-    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', '"${array[0].value}"', true) WHERE id = ${id};`
+    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', '"${array[0].value}"', true) WHERE id = ${id};`;
     const result = await pool.query(query);
     return result;
   }
@@ -1586,13 +1587,12 @@ class TagDal {
       WHERE ti.type = '${platform}'
       ORDER BY ti.title, ti.order;
     `;
-    
+
     const result = await pool.query(query);
 
     if (result.rows.length === 0) return [];
     return result.rows;
   }
-  
 
   static async getLessonXp(questionIds) {
     let query = `SELECT SUM(linked_xp) AS xp
