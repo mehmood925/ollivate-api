@@ -5,13 +5,14 @@ class LeaderboardController {
   static async leaderboardStandings(req, res, next) {
     try {
       const { headers, query } = req;
-      const { filter, include_best_filter } = query;
+      const { filter, include_best_filter, direction = "around" } = query;
       const { loggedUser } = headers
       
       const result = await LeaderboardService.leaderboardStandings({
         loggedUser,
         filter,
-        include_best_filter
+        include_best_filter,
+        direction
       });
       return responseHandler({
         response: res,

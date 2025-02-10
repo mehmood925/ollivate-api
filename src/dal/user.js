@@ -153,9 +153,9 @@ class UserDal {
   }
 
   static async getLeaderBoardPaginationParams(user, filter, pagination={}) {
-    const { page = 1, limit = 10, direction = "around" } = pagination;
+
     let whereClause = 'role=$2';
-    const qParams = [user.id, CONSTANTS.USER, limit];
+    const qParams = [user.id, CONSTANTS.USER, CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS];
 
     const { where } = this.#accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter, user);
     whereClause = where;
@@ -200,15 +200,16 @@ class UserDal {
     return {
         totalRecords: total_users,
         loggedInRank: logged_in_rank,
-        pagesBefore: pages_before,
-        pagesAfter: pages_after
+        pagesBefore: pages_before > 0,
+        pagesAfter: pages_after > 0
     };
   }
 
-  static async getLeaderboardStats(user, filter, loggedInRank ,direction = "around") {
+  static async getLeaderboardStats(user, filter, direction, loggedInRank) {
+    
     let whereClause = 'role=$2';
     const qParams = [user.id, CONSTANTS.USER];
-    const surroundingUsersLimit = 10;
+    const surroundingUsersLimit = CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS;
     const { where } = this.#accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter, user);
     whereClause = where;
   
@@ -255,8 +256,10 @@ class UserDal {
       OFFSET ${direction === "around" ? 0 : surroundingUsersLimit} 
     `;
 
-    const loggedInUserRank = Number(loggedInRank);
-    if(direction === "before" && (loggedInUserRank - surroundingUsersLimit) > 0) query += `  LIMIT ${loggedInUserRank - surroundingUsersLimit}`
+    if(loggedInRank){
+      const loggedInUserRank = Number(loggedInRank);
+      if(direction === "before" && (loggedInUserRank - surroundingUsersLimit) > 0) query += `  LIMIT ${loggedInUserRank - surroundingUsersLimit}`
+    }
 
 
     const result = await pool.query(query, qParams);
@@ -435,7 +438,7 @@ static async deductHearts({ userId }) {
 
     for (const filter of filters) {
       const filterQuery = { [ mainFilters.includes(filter) ? 'main' : 'date' ]: filter }; // Apply individual filter
-      const leaderboard = await this.getLeaderboardStats(user, filterQuery);
+      const leaderboard = await this.getLeaderboardStats(user, filterQuery, "around");
       
       // Find the user's rank in this filter
       const userRank = Number(leaderboard.find(row => row.id === user.id)?.rank || Infinity);
