@@ -36,8 +36,8 @@ class TagController {
   static async listDataByParentAndType(req, res, next) {
     try {
       const result = await TagService.listDataByParentAndType({
-        parentId: req.query.parentId,
-        type: req.query.type,
+        parentId: req.body.parentId,
+        type: req.body.type,
         user: req.headers.loggedUser,
       });
       return responseHandler({
