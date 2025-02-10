@@ -2,7 +2,7 @@ const { UserDal } = require('../dal');
 const { CONSTANTS } = require('../constant/constant');
 const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
-const { UserResponseService } = require('./userResponse');
+const { SubmitQuestionUtilClass } = require('./submitQuestionUtil');
 const { logger } = require('../utils/logger');
 const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
@@ -19,15 +19,17 @@ class ReviewQuestionSubmissionService {
     if (!pong) {
       throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
     }
-    await UserResponseService.bruteForceCheck(user.id);
+    await SubmitQuestionUtilClass.bruteForceCheck(user.id);
 
-    const isPremium = await UserResponseService.validateHearts({
+    const isPremium = await SubmitQuestionUtilClass.validateHearts({
       userId: user.id,
     });
     logger.info(
       `API >> Save Revw Response >> userId: ${user.id}, questionId: ${question.questionId}, isPremium: ${isPremium}`,
     );
-    const format = await UserResponseService.validateQuestionFromTags(question.questionId);
+    const format = await SubmitQuestionUtilClass.validateQuestionFromTags(
+      question.questionId,
+    );
 
     logger.info(
       `API >> Save Revw Response >> userId: ${user.id}, questionId: ${question.questionId}, question format: ${format}`,
@@ -109,13 +111,13 @@ class ReviewQuestionSubmissionService {
 
     /* Answer validation */
     const { isCorrect, hintChecked, correctAnswers } =
-      await UserResponseService.validateResponse(question, user);
+      await SubmitQuestionUtilClass.validateResponse(question, user);
     logger.info(
       `API >> Save Revw Response >> userId: ${userId}, questionId: ${question.questionId}, levelId: ${levelId},  processReviewMCQQuestion, isCorrect: ${isCorrect}, hintChecked: ${hintChecked}`,
     );
 
     /* Question reward calculation */
-    let xp = await UserResponseService.calculateXp(
+    let xp = await SubmitQuestionUtilClass.calculateXp(
       question,
       isCorrect,
       isAttemptedBefore,
@@ -126,7 +128,7 @@ class ReviewQuestionSubmissionService {
     );
 
     /* Streak Calculation */
-    const streak = await UserResponseService.processStreak({
+    const streak = await SubmitQuestionUtilClass.processStreak({
       userId,
     });
     logger.info(
@@ -145,7 +147,7 @@ class ReviewQuestionSubmissionService {
       `API >> Save Revw Response >> userId: ${userId}, questionId: ${question.questionId}, levelId: ${levelId}, isReviewLevelComplete: ${isReviewLevelComplete}`,
     );
     /* Database records preparation */
-    await UserResponseService.inserRecords({
+    await SubmitQuestionUtilClass.inserRecords({
       question,
       isCorrect,
       hintChecked,
@@ -229,7 +231,6 @@ class ReviewQuestionSubmissionService {
 
     return cacheObj.progress === 100 ? true : false;
   };
-
 }
 
 module.exports = { ReviewQuestionSubmissionService };

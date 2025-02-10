@@ -5,7 +5,7 @@ const { ExamDal } = require('../dal/exam');
 const { logger } = require('../utils/logger');
 const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
-const { UserResponseService } = require('./userResponse');
+const { SubmitQuestionUtilClass } = require('./submitQuestionUtil');
 
 class ExamSubmissionService {
   static submitExamQuestion = async (params) => {
@@ -13,15 +13,15 @@ class ExamSubmissionService {
     logger.info(
       `API >> Save Exam Response >> userId: ${user.id}, questionId: ${question.questionId}, ===========================================`,
     );
-    await UserResponseService.bruteForceCheck(user.id);
+    await SubmitQuestionUtilClass.bruteForceCheck(user.id);
 
-    const isPremium = await UserResponseService.validateHearts({
+    const isPremium = await SubmitQuestionUtilClass.validateHearts({
       userId: user.id,
     });
     logger.info(
       `API >> Save Exam Response >> userId: ${user.id}, questionId: ${question.questionId}, isPremium: ${isPremium}`,
     );
-    const format = await UserResponseService.validateQuestionFromTags(
+    const format = await SubmitQuestionUtilClass.validateQuestionFromTags(
       question.questionId,
     );
 
@@ -96,13 +96,13 @@ class ExamSubmissionService {
 
     /* Answer validation */
     const { isCorrect, hintChecked, correctAnswers } =
-      await UserResponseService.validateResponse(question, user);
+      await SubmitQuestionUtilClass.validateResponse(question, user);
     logger.info(
       `API >> Save Exam Response >> userId: ${userId}, questionId: ${question.questionId}, examId: ${examId},  processExamMCQQuestion, isCorrect: ${isCorrect}, hintChecked: ${hintChecked}`,
     );
 
     /* Question reward calculation */
-    let xp = await UserResponseService.calculateXp(
+    let xp = await SubmitQuestionUtilClass.calculateXp(
       question,
       isCorrect,
       false,
@@ -113,7 +113,7 @@ class ExamSubmissionService {
     );
 
     /* Streak Calculation */
-    const streak = await UserResponseService.processStreak({
+    const streak = await SubmitQuestionUtilClass.processStreak({
       userId,
     });
     logger.info(
@@ -132,7 +132,7 @@ class ExamSubmissionService {
       `API >> Save Exam Response >> userId: ${userId}, questionId: ${question.questionId}, examId: ${examId}, isReviewLevelComplete: ${isExamComplete}`,
     );
     /* Database records preparation */
-    await UserResponseService.inserRecords({
+    await SubmitQuestionUtilClass.inserRecords({
       question,
       isCorrect,
       hintChecked,
