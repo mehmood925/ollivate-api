@@ -5,7 +5,7 @@ const { UserDal } = require('../dal/index');
 
 class LeaderboardService {
   static async leaderboardStandings(params) {
-    let { filter, loggedUser, include_best_filter } = params;
+    let { filter, loggedUser, include_best_filter, direction } = params;
     
     const user = await UserDal.getByIndex('id', loggedUser.id);
     if (!user) {
@@ -20,8 +20,10 @@ class LeaderboardService {
         [ mainFilters.includes(bestFilter) ? 'main' : 'date' ]: bestFilter
       }
     } 
-    
-    result.leaderboard = await UserDal.getLeaderboardStats(user, filter);
+
+    result.pagination = await UserDal.getLeaderBoardPaginationParams(user, filter);
+    result.leaderboard = await UserDal.getLeaderboardStats(user, filter, result.pagination?.loggedInRank ?? 0, );
+
     result.loggedUser = result.leaderboard.find(u => u.id === user.id) || null;
     result.existsInTopTwenty = result.leaderboard.some((_user) => _user.id === user.id);
 
