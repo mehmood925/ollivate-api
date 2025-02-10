@@ -1,3 +1,4 @@
+const { DateTime } = require('luxon');
 const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
 const ERROR_CODES = require('../constant/error-messages');
@@ -398,7 +399,7 @@ class ExamDal {
       rows: result.rows,
     };
   }
-  
+
   static async getExamById(params) {
     const { examId, userId } = params;
     const query = `
@@ -498,6 +499,28 @@ class ExamDal {
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
+
+  static async updateUserExamProgress(data) {
+    const query = `
+        UPDATE "user_tag_progress" 
+        SET 
+            "answered_questions" = $1, 
+            "progress" = $2, 
+            "xp_achieved" = $3, 
+            questions = jsonb_build_object('questions', $4::jsonb)
+        WHERE id = $5;
+    `;
+
+    const result = await pool.query(query, [
+      data.answeredQuestions,
+      data.progress,
+      data.xpAchieved,
+      JSON.stringify(data.questions),
+      data.id,
+    ]);
+    return result;
+  }
+
 }
 
 module.exports = { ExamDal };

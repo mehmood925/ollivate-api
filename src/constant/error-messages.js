@@ -281,4 +281,10 @@ module.exports = {
   EXAM_NOT_COMPLETED: {
     message: 'Exam is not completed yet!'
   },
+  EXAM_QUESTION_NOT_FOUND: {
+    message: 'Exam question not found'
+  },
+  CANNOT_USE_HINT: {
+    message: 'Cannot use hint'
+  },
 };
