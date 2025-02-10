@@ -140,6 +140,7 @@ module.exports = {
       }
       },
       
-    }
+    },
+    LEADER_BOARD_STANDING_SURROUNDING_USERS: 10
   },
 };

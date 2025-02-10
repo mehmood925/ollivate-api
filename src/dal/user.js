@@ -195,6 +195,10 @@ class UserDal {
       CROSS JOIN TotalUsers t;
     `;
 
+    const loggedInUserRank = Number(loggedInRank);
+    if(direction === "before" && (loggedInUserRank - surroundingUsersLimit) > 0) query += `  LIMIT ${loggedInUserRank - surroundingUsersLimit}`
+
+
     const result = await pool.query(query, qParams);
     if (result.rows.length === 0) return { users: [], pagesBefore: 0, pagesAfter: 0 };
 
