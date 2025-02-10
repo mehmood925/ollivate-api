@@ -50,4 +50,10 @@ router.delete(
   ExamController.deleteExam,
 );
 
+router.get(
+  '/listQuestionsByExam',
+  authMiddleware([CONSTANTS.USER]),
+  ExamController.listQuestionsByExam,
+);
+
 module.exports = router;
