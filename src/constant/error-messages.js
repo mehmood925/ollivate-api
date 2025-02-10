@@ -259,10 +259,10 @@ module.exports = {
     message: "Same school already exists, can't add duplicate",
     code: 403
   },
-  SCHOOL_NOT_ADDED: {
-    message: "You'vent added any school yet, can't use this filter",
+  FIELD_NOT_ADDED: (field) => ({
+    message: `You'vent added any ${field} yet, can't use this filter`,
     code: 403
-  },
+  }),
   QUESTION_ALREADY_STARRED: {
     message: "You've already starred this question!",
   },
