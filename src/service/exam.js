@@ -5,6 +5,8 @@ const { UserNotesDal } = require('../dal/userNotes');
 const { UserStarredDal } = require('../dal/userStarred');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
+const { logger } = require('../utils/logger');
+const { shuffleAndReturnList } = require('../utils/shuffle');
 
 class ExamService {
   static async createExam(params) {
@@ -298,6 +300,57 @@ class ExamService {
     const response = await ExamDal.deleteExam(params);
     if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     return response;
+  }
+
+  static async listQuestionsByExam(params) {
+    const { examId, userId } = params;
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, ===========================================`,
+    );
+    let response = await ExamDal.listQuestionsByExam(params);
+    if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    const questions = await this.refreshExamQuestionList(
+      response.questions.questions,
+      response.is_game_mode,
+    );
+    const shuffledQuestions = shuffleAndReturnList(questions);
+    const responseObject = {
+      totalQuestions: shuffledQuestions?.length,
+      answeredQuestions: response?.answered_questions,
+      progress: response?.progress,
+      correctlyAnsweredQuestions: shuffledQuestions?.filter(
+        (obj) => obj.isAttemptedCorrect,
+      ),
+      incorrectlyAnsweredQuestions: shuffledQuestions?.filter(
+        (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+      ),
+      notAnsweredQuestions: shuffledQuestions?.filter(
+        (obj) => !obj.isAttempted,
+      ),
+      lessonXp: response?.xp_achieved,
+    };
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning totalQuestions: ${responseObject?.totalQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning answeredQuestions: ${responseObject?.answeredQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning correctlyAnsweredQuestions: ${responseObject?.correctlyAnsweredQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning incorrectlyAnsweredQuestions: ${responseObject?.incorrectlyAnsweredQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning notAnsweredQuestions: ${responseObject?.notAnsweredQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning lessonXp: ${responseObject?.lessonXp}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning progress: ${responseObject?.progress}`,
+    );
+    return responseObject;
   }
 }
 module.exports = { ExamService };

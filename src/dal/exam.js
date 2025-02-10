@@ -477,6 +477,27 @@ class ExamDal {
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
+
+  static async listQuestionsByExam(params) {
+    const { examId, userId } = params;
+    const query = `
+      SELECT 
+        e.id, 
+        e.title,
+        e.is_game_mode,
+        utp.total_questions,
+        utp.answered_questions,
+        utp.progress,
+        utp.xp_achieved,
+        utp.questions
+      FROM exam e
+      INNER JOIN user_tag_progress utp on e.id = utp.tag_id
+      WHERE e.id = $1 AND utp.user_id = $2 AND e.is_deleted = false
+    `;
+    const result = await pool.query(query, [examId, userId]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { ExamDal };

@@ -91,6 +91,21 @@ class ExamController {
       return next(error);
     }
   }
+
+  static async listQuestionsByExam(req, res, next) {
+    try {
+      const result = await ExamService.listQuestionsByExam({
+        examId: req.query.examId,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { ExamController };
