@@ -21,7 +21,7 @@ class LeaderboardService {
       }
     } 
 
-    result.pagination = await UserDal.getLeaderBoardPaginationParams(user, filter);
+    result.pagination = await UserDal.getLeaderBoardPaginationParams(user, filter, direction);
     result.leaderboard = await UserDal.getLeaderboardStats(user, filter, direction, result.pagination?.loggedInRank ?? 0);
 
     result.loggedUser = result.leaderboard.find(u => u.id === user.id) || null;

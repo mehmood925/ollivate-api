@@ -152,7 +152,7 @@ class UserDal {
     }
   }
 
-  static async getLeaderBoardPaginationParams(user, filter, pagination={}) {
+  static async getLeaderBoardPaginationParams(user, filter, direction) {
 
     let whereClause = 'role=$2';
     const qParams = [user.id, CONSTANTS.USER, CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS];
@@ -200,8 +200,8 @@ class UserDal {
     return {
         totalRecords: total_users,
         loggedInRank: logged_in_rank,
-        pagesBefore: pages_before > 0,
-        pagesAfter: pages_after > 0
+        pagesBefore: direction === "before" ? false : pages_before > 0,
+        pagesAfter: direction === "after" ? false : pages_after > 0
     };
   }
 
