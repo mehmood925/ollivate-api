@@ -170,9 +170,7 @@ module.exports.listConsoleQuestions = Joi.object({
       .items(Joi.string().valid('M.C.Q').required())
       .allow(null)
       .required(),
-    flagged: Joi.boolean()
-      .allow(null)
-      .required(),
+    flagged: Joi.boolean().allow(null).required(),
     topicId: Joi.array()
       .items(Joi.number().integer().max(100000).required())
       .allow(null)
@@ -272,7 +270,7 @@ module.exports.updateQuestion = Joi.object({
     .items(Joi.number().min(1).max(1000000))
     .required()
     .allow(null),
-  reference: safeString.string().htmlStrip().allow(null, '').required()
+  reference: safeString.string().htmlStrip().allow(null, '').required(),
 });
 
 module.exports.listFlaggedQuestions = Joi.object({
@@ -281,15 +279,28 @@ module.exports.listFlaggedQuestions = Joi.object({
 });
 
 module.exports.reportQuestion = Joi.object({
-  reason: safeString.string().min(1).max(1000).required()
-})
+  reason: safeString.string().min(1).max(1000).required(),
+});
 
 module.exports.tutorial = Joi.object({
-  platform: safeString.string().valid('mobile', 'web').required()
-})
+  platform: safeString.string().valid('mobile', 'web').required(),
+});
 
 module.exports.saveTutorialProgress = Joi.object({
   sectionTitle: safeString.string().min(1).max(255).required(),
   sectionCompleted: Joi.boolean().valid(true, false).required(),
-  tourCompleted: Joi.boolean().valid(true, false).required()
-})
+  tourCompleted: Joi.boolean().valid(true, false).required(),
+});
+
+module.exports.listDataByParentAndType = Joi.object({
+  type: safeString
+    .string()
+    .htmlStrip()
+    // .withoutEquals()
+    .trim()
+    .max(80)
+    .required(),
+  parentId: Joi.array()
+    .items(Joi.number().min(1).max(1000000))
+    .required(),
+});
