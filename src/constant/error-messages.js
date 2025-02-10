@@ -305,5 +305,11 @@ module.exports = {
     FAILED_TO_DEL_USER_SUBS: 'Failed to delete user subscription',
     FAILED_TO_UPDATE_USER_SUBS: 'Failed to update user subscription',
     FAILED_TO_RENEW_DOWNGRADED_SUBS: 'Failed to renew downgrade subscription as downgrade subsId and renew event subsId doesnot match'
-  }
+  },
+  EXAM_QUESTION_NOT_FOUND: {
+    message: 'Exam question not found'
+  },
+  CANNOT_USE_HINT: {
+    message: 'Cannot use hint'
+  },
 };
