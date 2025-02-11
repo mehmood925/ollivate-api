@@ -287,4 +287,7 @@ module.exports = {
   CANNOT_USE_HINT: {
     message: 'Cannot use hint'
   },
+  INVALID_PAGE:{
+    message: "You've provided invalid page, no data for given page"
+  }
 };

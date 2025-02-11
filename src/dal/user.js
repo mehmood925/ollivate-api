@@ -152,10 +152,11 @@ class UserDal {
     }
   }
 
-  static async getLeaderboardStats(user, filter) {
+  static async getLeaderBoardPaginationParams(user, filter) {
+
     let whereClause = 'role=$2';
-    const qParams = [user.id, CONSTANTS.USER];
-    
+    const qParams = [user.id, CONSTANTS.USER, CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS];
+
     const { where } = this.#accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter, user);
     whereClause = where;
 
@@ -168,40 +169,92 @@ class UserDal {
               u.graduation_year,
               s.name AS school,
               u.state,
-              ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS tmp_rank
+              ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS rank
           FROM "user" AS u
           LEFT JOIN "school" AS s
             ON s.id = u.school_id
           WHERE ${whereClause}
       ),
       LoggedInUserPosition AS (
-          SELECT 
-              tmp_rank AS logged_in_rank
+          SELECT rank AS logged_in_rank
           FROM RankedUsers
           WHERE id = $1
       ),
-      SurroundingUsers AS (
-          SELECT ru.*
-          FROM RankedUsers ru
-          CROSS JOIN LoggedInUserPosition lup
-          WHERE 
-            ru.tmp_rank between GREATEST(1, lup.logged_in_rank - 10) AND lup.logged_in_rank + 10
-      ),
-      FinalRanking AS (
-        SELECT *, ROW_NUMBER() OVER (ORDER BY tmp_rank) AS rank
-        FROM SurroundingUsers
+      TotalUsers AS (
+          SELECT COUNT(*) AS total_users FROM RankedUsers
       )
-      SELECT *
-      FROM FinalRanking
-      ORDER BY rank
-      LIMIT 21;
+      SELECT 
+          t.total_users,
+          l.logged_in_rank,
+          CEIL((l.logged_in_rank - 1) / $3) AS pages_before,
+          CEIL((t.total_users - l.logged_in_rank) / $3) AS pages_after
+      FROM LoggedInUserPosition l
+      CROSS JOIN TotalUsers t;
     `;
 
+    const result = await pool.query(query, qParams);
+    if (result.rows.length === 0) return { users: [], pagesBefore: 0, pagesAfter: 0 };
+
+    const { total_users, logged_in_rank, pages_before, pages_after } = result.rows[0];
+
+    return {
+        totalRecords: Number(total_users),
+        loggedInRank: Number(logged_in_rank ?? 0),
+        pagesBefore: pages_before,
+        pagesAfter: pages_after
+    };
+  }
+
+  static async getLeaderboardStats(user, filter, pagination={}) {
+    let whereClause = 'role=$2';
+    const qParams = [user.id, CONSTANTS.USER];
+    const surroundingUsersLimit = CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS;
+    const { where } = this.#accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter, user);
+    whereClause = where;
+
+    const { limit, skip } = pagination;
+    let surroundingWhereClause = "1=1";
+    if(!limit){
+      surroundingWhereClause += ` AND ru.rank BETWEEN GREATEST(1, lup.logged_in_rank - ${surroundingUsersLimit}) AND lup.logged_in_rank + ${surroundingUsersLimit}`
+    }
+    let query = `
+      WITH RankedUsers AS (
+        SELECT 
+            u.id,
+            u.display_name, 
+            u.xp_achieved,
+            u.graduation_year,
+            s.name AS school,
+            u.state,
+            ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS rank
+        FROM "user" AS u
+        LEFT JOIN "school" AS s
+          ON s.id = u.school_id
+        WHERE ${whereClause}
+      ),
+      LoggedInUserPosition AS (
+        SELECT 
+            rank AS logged_in_rank
+        FROM RankedUsers
+        WHERE id = $1
+      ),
+      SurroundingUsers AS (
+        SELECT ru.*
+        FROM RankedUsers ru
+        CROSS JOIN LoggedInUserPosition lup
+        WHERE ${surroundingWhereClause}
+      )
+      SELECT *
+      FROM SurroundingUsers
+      ORDER BY rank
+    `;
+    if(limit)query += ` OFFSET ${skip} LIMIT ${limit}`
+    
     const result = await pool.query(query, qParams);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
-
+  
   static async listAllAdmins(params) {
     const offset = (params.page - 1) * params.limit;
     const query = `

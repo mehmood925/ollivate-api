@@ -72,6 +72,7 @@ module.exports = {
     TRIALING: 'trialing',
     IOS: 'ios',
     ANDROID: 'android',
-    WEB: 'web'
+    WEB: 'web',
+    LEADER_BOARD_STANDING_SURROUNDING_USERS: 10
   },
 };
