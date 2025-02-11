@@ -152,7 +152,7 @@ class UserDal {
     }
   }
 
-  static async getLeaderBoardPaginationParams(user, filter, direction) {
+  static async getLeaderBoardPaginationParams(user, filter) {
 
     let whereClause = 'role=$2';
     const qParams = [user.id, CONSTANTS.USER, CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS];

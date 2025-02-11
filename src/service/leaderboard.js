@@ -23,7 +23,7 @@ class LeaderboardService {
       }
     } 
 
-    result.pagination = await UserDal.getLeaderBoardPaginationParams(user, filter, direction);
+    result.pagination = await UserDal.getLeaderBoardPaginationParams(user, filter);
     const loggedInUserRank = result.pagination?.loggedInRank;
 
     const pagination = {};
