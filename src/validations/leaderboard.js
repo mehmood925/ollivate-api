@@ -10,5 +10,7 @@ module.exports.leaderboardStandings = Joi.object({
         date: safeString.string().valid('date', 'month_to_date', 'year_to_date'),
     }),
     include_best_filter: Joi.boolean().valid(true, false).default(false),
-    direction: safeString.string().valid('before', 'after')
+    direction: Joi.string().valid('before', 'after'),
+    page: Joi.number().positive().when('direction', { is: Joi.exist(), then: Joi.required() }),
+    limit: Joi.number().positive().when('direction', { is: Joi.exist(), then: Joi.required() })
 });

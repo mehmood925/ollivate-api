@@ -169,14 +169,14 @@ class UserDal {
               u.graduation_year,
               s.name AS school,
               u.state,
-              ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS tmp_rank
+              ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS rank
           FROM "user" AS u
           LEFT JOIN "school" AS s
             ON s.id = u.school_id
           WHERE ${whereClause}
       ),
       LoggedInUserPosition AS (
-          SELECT tmp_rank AS logged_in_rank
+          SELECT rank AS logged_in_rank
           FROM RankedUsers
           WHERE id = $1
       ),
@@ -198,10 +198,10 @@ class UserDal {
     const { total_users, logged_in_rank, pages_before, pages_after } = result.rows[0];
 
     return {
-        totalRecords: total_users,
-        loggedInRank: logged_in_rank,
-        pagesBefore: direction === "before" ? false : pages_before > 0,
-        pagesAfter: direction === "after" ? false : pages_after > 0
+        totalRecords: Number(total_users),
+        loggedInRank: Number(logged_in_rank ?? 0),
+        pagesBefore: pages_before,
+        pagesAfter: pages_after
     };
   }
 
@@ -214,9 +214,9 @@ class UserDal {
     whereClause = where;
   
     const directionCondition = {
-      before: `ru.tmp_rank < lup.logged_in_rank`,
-      after: `ru.tmp_rank > lup.logged_in_rank`,
-      around: `ru.tmp_rank BETWEEN GREATEST(1, lup.logged_in_rank - ${surroundingUsersLimit}) AND lup.logged_in_rank + ${surroundingUsersLimit}`
+      before: `ru.rank < lup.logged_in_rank`,
+      after: `ru.rank > lup.logged_in_rank`,
+      around: `ru.rank BETWEEN GREATEST(1, lup.logged_in_rank - ${surroundingUsersLimit}) AND lup.logged_in_rank + ${surroundingUsersLimit}`
     }[direction]
   
     let query = `
@@ -228,7 +228,7 @@ class UserDal {
               u.graduation_year,
               s.name AS school,
               u.state,
-              ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS tmp_rank
+              ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS rank
           FROM "user" AS u
           LEFT JOIN "school" AS s
             ON s.id = u.school_id
@@ -236,7 +236,7 @@ class UserDal {
       ),
       LoggedInUserPosition AS (
           SELECT 
-              tmp_rank AS logged_in_rank
+              rank AS logged_in_rank
           FROM RankedUsers
           WHERE id = $1
       ),
@@ -245,13 +245,9 @@ class UserDal {
           FROM RankedUsers ru
           CROSS JOIN LoggedInUserPosition lup
           WHERE ${directionCondition}
-      ),
-      FinalRanking AS (
-        SELECT *, ROW_NUMBER() OVER (ORDER BY tmp_rank) AS rank
-        FROM SurroundingUsers
       )
       SELECT *
-      FROM FinalRanking
+      FROM SurroundingUsers
       ORDER BY rank
       OFFSET ${direction === "around" ? 0 : surroundingUsersLimit} 
     `;
