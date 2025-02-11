@@ -159,6 +159,42 @@ class UserSubscriptionDal {
     }
   }
 
+ 
+  
+
+  static async getUserSubscription(user_id) {
+    const query = `
+      SELECT *
+      FROM public.user_subscription
+      WHERE user_id = $1 AND stripe_subscription_status = 'paid'
+      ORDER BY 
+        CASE 
+          WHEN subscription_id = 2 THEN 1  -- Yearly first
+          WHEN subscription_id = 3 THEN 2  -- Monthly second
+          WHEN subscription_id = 1 THEN 3  -- Free last
+          ELSE 4  -- In case there are any unexpected subscription_ids
+        END, 
+        created_at DESC;
+    `;
+  
+    const values = [user_id];
+  
+    try {
+      const result = await pool.query(query, values);
+  
+      // If no rows are found, return null
+      if (result.rows.length === 0) {
+        return null;
+      }
+  
+      // Return the first row (which will be the highest priority subscription)
+      return result.rows[0];
+    } catch (error) {
+      console.error('Error fetching user subscription:', error);
+      throw error;
+    }
+  }
+  
   
   static async updateSubscriptionStatusToActive(subscription_id) {
     const query = `
@@ -638,6 +674,18 @@ class UserSubscriptionDal {
       throw error;
     }
   }
+  
+  static async updateUserSubscriptionPlatform(userId) {
+    const query = `
+      UPDATE public."user"
+      SET subscription_buying_platform = 'web'
+      WHERE id = $1
+      RETURNING *;
+    `;
+  
+    const values = [userId];
+    const result = await pool.query(query, values);
+    return result.rows[0];
+  }
 }
-
 module.exports = { UserSubscriptionDal };

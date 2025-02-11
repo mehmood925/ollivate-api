@@ -92,7 +92,7 @@ class UserDal {
   static #accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter={}, user){
     if(filter.main && filter.main !== 'all') {
       const filterVal = this.filterMapping[filter.main]
-      if(!user[filterVal]) throw new CustomError(errorMessages.SCHOOL_NOT_ADDED)
+      if(!user[filterVal]) throw new CustomError(errorMessages.FIELD_NOT_ADDED(filter.main))
       whereClause += ` AND ${filterVal} = $${qParams.length + 1}`;
       qParams.push(user[filterVal])
     };
@@ -359,6 +359,33 @@ static async deductHearts({ userId }) {
   return result.rows[0];
 }
 
+  static async getBestFilterForUser(user) {
+    const dateFilters = ['date', 'month_to_date', 'year_to_date'];
+    const mainFilters = ['state', 'school', 'graduation_year', 'all'];
+    const filters = [...dateFilters, 'all'];
+
+    if(user['graduation_year']) filters.push('graduation_year');
+    if(user['state']) filters.push('state');
+    if(user['school_id']) filters.push('school');
+
+    let bestFilter = null;
+    let bestRank = Infinity;
+
+    for (const filter of filters) {
+      const filterQuery = { [ mainFilters.includes(filter) ? 'main' : 'date' ]: filter }; // Apply individual filter
+      const leaderboard = await this.getLeaderboardStats(user, filterQuery);
+      
+      // Find the user's rank in this filter
+      const userRank = Number(leaderboard.find(row => row.id === user.id)?.rank || Infinity);
+
+      if (userRank < bestRank) {
+          bestRank = userRank;
+          bestFilter = filter;
+      }
+
+    }
+    return bestFilter;
+  }
 
 }
 module.exports = { UserDal };

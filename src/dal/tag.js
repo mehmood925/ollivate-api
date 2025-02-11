@@ -24,18 +24,19 @@ class TagDal {
         inner join tag_tag_rel ttr 
         on t.id = ttr.tag_id 
         WHERE ttr.parent_id IS NOT NULL
-        AND ttr.parent_id = $1
-        AND t.type = $2
+        AND 
+        ttr.parent_id IN (${parentId.join(', ')})
+        AND t.type = $1
       `;
     if (role === CONSTANTS.USER) {
       query += `
           AND t.status = 'active'
         `;
     }
-    const result = await pool.query(query, [parentId, type]);
+    const result = await pool.query(query, [type]);
     if (result.rows.length === 0) return [];
     return result.rows;
-  }
+  }  
 
   static async getByIndex(index, value) {
     const query = `SELECT t.*, ttr.tag_search_index FROM tag t inner join tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.${index} = $1 `;
@@ -227,7 +228,7 @@ class TagDal {
   }
 
   static async updateJSONById(id, array) {
-    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', '"${array[0].value}"', true) WHERE id = ${id};`
+    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', '"${array[0].value}"', true) WHERE id = ${id};`;
     const result = await pool.query(query);
     return result;
   }
@@ -1586,13 +1587,12 @@ class TagDal {
       WHERE ti.type = '${platform}'
       ORDER BY ti.title, ti.order;
     `;
-    
+
     const result = await pool.query(query);
 
     if (result.rows.length === 0) return [];
     return result.rows;
   }
-  
 
   static async getLessonXp(questionIds) {
     let query = `SELECT SUM(linked_xp) AS xp
@@ -1629,6 +1629,35 @@ class TagDal {
       ') RETURNING *;';
     const response = await pool.query(query, values);
     return response.rows[0];
+  }
+
+  static async prepareHierarchyFromTopics(topics) {
+    const topicsPlaceholders = topics === null ? null : topics.join(', ');
+    let query = `
+      WITH RECURSIVE tag_hierarchy AS (
+        SELECT t.id, t.title, t.type, ttr.parent_id
+        FROM tag t
+        LEFT JOIN tag_tag_rel ttr ON ttr.tag_id = t.id
+        ${topicsPlaceholders ? `WHERE t.id IN (${topicsPlaceholders})` : ''}
+
+        UNION ALL
+
+        SELECT t.id, t.title, t.type, ttr.parent_id
+        FROM tag t
+        LEFT JOIN tag_tag_rel ttr ON ttr.tag_id = t.id
+        INNER JOIN tag_hierarchy th ON th.parent_id = t.id
+      )
+    
+      SELECT DISTINCT 
+        th.id,
+        th.title,
+        th.type
+      FROM tag_hierarchy th
+      WHERE 
+        th.type IN ('domain', 'category', 'topic')
+    `;
+    const response = await pool.query(query);
+    return response.rows;
   }
 }
 

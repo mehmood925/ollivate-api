@@ -5,21 +5,27 @@ const { UserDal } = require('../dal/index');
 
 class LeaderboardService {
   static async leaderboardStandings(params) {
-    const { filter, loggedUser } = params;
-
+    let { filter, loggedUser, include_best_filter } = params;
+    
     const user = await UserDal.getByIndex('id', loggedUser.id);
     if (!user) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
+    const result = {};
+    if(include_best_filter === "true"){
+      const mainFilters = ['state', 'school', 'graduation_year', 'all'];
+      const bestFilter = await UserDal.getBestFilterForUser(user);
+      result.bestFilter = bestFilter;
+      filter = {
+        [ mainFilters.includes(bestFilter) ? 'main' : 'date' ]: bestFilter
+      }
+    } 
+    
+    result.leaderboard = await UserDal.getLeaderboardStats(user, filter);
+    result.loggedUser = result.leaderboard.find(u => u.id === user.id) || null;
+    result.existsInTopTwenty = result.leaderboard.some((_user) => _user.id === user.id);
 
-    const leaderboard = await UserDal.getLeaderboardStats(user, filter);
-    const _loggedUser = leaderboard.find(u => u.id === user.id);
-    const existsInTopTwenty = leaderboard.some((_user) => _user.id === user.id);
-    return {
-      existsInTopTwenty,
-      loggedUser: _loggedUser,
-      leaderboard,
-    };
+    return result;
   }
 }
 module.exports = { LeaderboardService };

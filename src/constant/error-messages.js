@@ -259,10 +259,10 @@ module.exports = {
     message: "Same school already exists, can't add duplicate",
     code: 403
   },
-  SCHOOL_NOT_ADDED: {
-    message: "You'vent added any school yet, can't use this filter",
+  FIELD_NOT_ADDED: (field) => ({
+    message: `You'vent added any ${field} yet, can't use this filter`,
     code: 403
-  },
+  }),
   QUESTION_ALREADY_STARRED: {
     message: "You've already starred this question!",
   },
@@ -277,5 +277,14 @@ module.exports = {
   FAILED_TO_DECODE_IAP_NOTIFICATIONS_PAYLOAD:{
     message: 'Failed to decode signed Payload',
     code: 403
-  }
+  },
+  EXAM_NOT_COMPLETED: {
+    message: 'Exam is not completed yet!'
+  },
+  EXAM_QUESTION_NOT_FOUND: {
+    message: 'Exam question not found'
+  },
+  CANNOT_USE_HINT: {
+    message: 'Cannot use hint'
+  },
 };

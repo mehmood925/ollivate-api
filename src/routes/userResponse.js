@@ -19,4 +19,12 @@ userResponseRouter.post(
   validationMiddleware(userResponseValidations.saveReviewQuestionResponse),
   UserResponseController.saveReviewQuestionResponse,
 );
+
+userResponseRouter.post(
+  '/saveExamQuestionResponse',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(userResponseValidations.submitExamQuestion),
+  UserResponseController.saveExamQuestionResponse,
+);
+
 module.exports = userResponseRouter;
