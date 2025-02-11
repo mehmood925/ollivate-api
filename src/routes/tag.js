@@ -34,10 +34,10 @@ tagRouter.get(
   TagController.listDomains,
 );
 
-tagRouter.post(
+tagRouter.get(
   '/admin/listDataByParentAndType',
   authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
-  validationMiddleware(tagValidations.listDataByParentAndType),
+  validationMiddleware(tagValidations.listDataByParentAndType, isGet = true),
   TagController.listDataByParentAndType,
 );
 

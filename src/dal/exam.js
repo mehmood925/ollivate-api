@@ -513,7 +513,7 @@ class ExamDal {
 
     const result = await pool.query(query, [
       data.answeredQuestions,
-      data.progress,
+      parseFloat(data.progress.toFixed(2)),
       data.xpAchieved,
       JSON.stringify(data.questions),
       data.id,

@@ -18,6 +18,7 @@ class TagDal {
   }
 
   static async getDataByParentAndType(parentId, type, role) {
+    parentId = parentId.split(",");
     let query = `
         SELECT *
         FROM tag t 
@@ -25,7 +26,7 @@ class TagDal {
         on t.id = ttr.tag_id 
         WHERE ttr.parent_id IS NOT NULL
         AND 
-        ttr.parent_id IN (${parentId.join(', ')})
+        ${parentId.length > 1 ? `ttr.parent_id IN (${parentId.join(', ')})` : `ttr.parent_id = ${parentId}`}
         AND t.type = $1
       `;
     if (role === CONSTANTS.USER) {

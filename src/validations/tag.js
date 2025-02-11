@@ -300,7 +300,5 @@ module.exports.listDataByParentAndType = Joi.object({
     .trim()
     .max(80)
     .required(),
-  parentId: Joi.array()
-    .items(Joi.number().min(1).max(1000000))
-    .required(),
+  parentId: Joi.string().min(1).max(1000000).required(),
 });
