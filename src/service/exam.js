@@ -173,7 +173,10 @@ class ExamService {
     );
     return {
       id: response.id,
-      questions,
+      questions: questions.filter(
+        (item) =>
+          item.isAttempted === true && item.isAttemptedCorrect === false
+      )
     };
   }
 
