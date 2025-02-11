@@ -11,6 +11,6 @@ module.exports.leaderboardStandings = Joi.object({
     }),
     include_best_filter: Joi.boolean().valid(true, false).default(false),
     direction: Joi.string().valid('before', 'after'),
-    page: Joi.number().positive().when('direction', { is: Joi.exist(), then: Joi.required() }),
-    limit: Joi.number().positive().when('direction', { is: Joi.exist(), then: Joi.required() })
+    page: Joi.number().positive().min(1).when('direction', { is: Joi.exist(), then: Joi.required() }),
+    limit: Joi.number().positive().min(1).when('direction', { is: Joi.exist(), then: Joi.required() })
 });

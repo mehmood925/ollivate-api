@@ -205,59 +205,51 @@ class UserDal {
     };
   }
 
-  static async getLeaderboardStats(user, filter, direction, loggedInRank) {
-    
+  static async getLeaderboardStats(user, filter, pagination={}) {
     let whereClause = 'role=$2';
     const qParams = [user.id, CONSTANTS.USER];
     const surroundingUsersLimit = CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS;
     const { where } = this.#accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter, user);
     whereClause = where;
-  
-    const directionCondition = {
-      before: `ru.rank < lup.logged_in_rank`,
-      after: `ru.rank > lup.logged_in_rank`,
-      around: `ru.rank BETWEEN GREATEST(1, lup.logged_in_rank - ${surroundingUsersLimit}) AND lup.logged_in_rank + ${surroundingUsersLimit}`
-    }[direction]
-  
+
+    const { limit, skip } = pagination;
+    let surroundingWhereClause = "1=1";
+    if(!limit){
+      surroundingWhereClause += ` AND ru.rank BETWEEN GREATEST(1, lup.logged_in_rank - ${surroundingUsersLimit}) AND lup.logged_in_rank + ${surroundingUsersLimit}`
+    }
     let query = `
       WITH RankedUsers AS (
-          SELECT 
-              u.id,
-              u.display_name, 
-              u.xp_achieved,
-              u.graduation_year,
-              s.name AS school,
-              u.state,
-              ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS rank
-          FROM "user" AS u
-          LEFT JOIN "school" AS s
-            ON s.id = u.school_id
-          WHERE ${whereClause}
+        SELECT 
+            u.id,
+            u.display_name, 
+            u.xp_achieved,
+            u.graduation_year,
+            s.name AS school,
+            u.state,
+            ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS rank
+        FROM "user" AS u
+        LEFT JOIN "school" AS s
+          ON s.id = u.school_id
+        WHERE ${whereClause}
       ),
       LoggedInUserPosition AS (
-          SELECT 
-              rank AS logged_in_rank
-          FROM RankedUsers
-          WHERE id = $1
+        SELECT 
+            rank AS logged_in_rank
+        FROM RankedUsers
+        WHERE id = $1
       ),
       SurroundingUsers AS (
-          SELECT ru.*
-          FROM RankedUsers ru
-          CROSS JOIN LoggedInUserPosition lup
-          WHERE ${directionCondition}
+        SELECT ru.*
+        FROM RankedUsers ru
+        CROSS JOIN LoggedInUserPosition lup
+        WHERE ${surroundingWhereClause}
       )
       SELECT *
       FROM SurroundingUsers
       ORDER BY rank
-      OFFSET ${direction === "around" ? 0 : surroundingUsersLimit} 
     `;
-
-    if(loggedInRank){
-      const loggedInUserRank = Number(loggedInRank);
-      if(direction === "before" && (loggedInUserRank - surroundingUsersLimit) > 0) query += `  LIMIT ${loggedInUserRank - surroundingUsersLimit}`
-    }
-
-
+    if(limit)query += ` OFFSET ${skip} LIMIT ${limit}`
+    
     const result = await pool.query(query, qParams);
     if (result.rows.length === 0) return [];
     return result.rows;
@@ -434,7 +426,7 @@ static async deductHearts({ userId }) {
 
     for (const filter of filters) {
       const filterQuery = { [ mainFilters.includes(filter) ? 'main' : 'date' ]: filter }; // Apply individual filter
-      const leaderboard = await this.getLeaderboardStats(user, filterQuery, "around");
+      const leaderboard = await this.getLeaderboardStats(user, filterQuery);
       
       // Find the user's rank in this filter
       const userRank = Number(leaderboard.find(row => row.id === user.id)?.rank || Infinity);

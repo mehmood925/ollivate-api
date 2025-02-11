@@ -3,6 +3,7 @@ const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { UserDal } = require('../dal/index');
 const { CONSTANTS } = require('../constant/constant');
+const errorMessages = require('../constant/error-messages');
 
 class LeaderboardService {
   static async leaderboardStandings(params) {
@@ -27,24 +28,22 @@ class LeaderboardService {
 
     const pagination = {};
     if(direction === "before"){
+      if(page > result.pagination.pagesBefore) throw new CustomError(errorMessages.INVALID_PAGE)
+
       const skip = loggedInUserRank - CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS - (page * limit) - 1;
       const totalRecords = result.pagination.totalRecords;
       pagination.limit = page == result.pagination.pagesBefore && (totalRecords % 10) == 0 ? limit : ((loggedInUserRank - limit) % 10) - 1;
       pagination.skip = skip > 0 ? skip : 0;
-      
-      console.log("********* Before", pagination)
     }
 
     if(direction === "after"){
-      const skip = loggedInUserRank + CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS + (page - 1 * limit) + 1;
+      if(page > result.pagination.pagesAfter) throw new CustomError(errorMessages.INVALID_PAGE)
+      const skip = loggedInUserRank + CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS + ((page - 1) * limit);
       pagination.limit = limit;
       pagination.skip = skip;
-
-      console.log("********* After", pagination)
     }
 
-    result.leaderboard = await UserDal.getLeaderboardStats(user, filter, direction, loggedInUserRank);
-
+    result.leaderboard = await UserDal.getLeaderboardStats(user, filter, pagination);
     result.loggedUser = result.leaderboard.find(u => u.id === user.id) || null;
     result.existsInTopTwenty = result.leaderboard.some((_user) => _user.id === user.id);
 
