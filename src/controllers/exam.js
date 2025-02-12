@@ -15,7 +15,10 @@ class ExamController {
       });
       return responseHandler({
         response: res,
-        result,
+        result: {
+          id: examId,
+          data: result,
+        },
       });
     } catch (error) {
       return next(error);
@@ -28,12 +31,16 @@ class ExamController {
         filters: req.body,
         userId: req.headers.loggedUser.id,
       });
-      const pagination = createPagination(req.body.page, result.length, req.body.limit);
+      const pagination = createPagination(
+        req.body.page,
+        result.length,
+        req.body.limit,
+      );
       return responseHandler({
         response: res,
         result: {
           exams: result,
-          pagination
+          pagination,
         },
       });
     } catch (error) {
@@ -83,7 +90,10 @@ class ExamController {
       });
       return responseHandler({
         response: res,
-        result,
+        result: {
+          id: examId,
+          data: result,
+        },
       });
     } catch (error) {
       return next(error);
