@@ -199,9 +199,13 @@ class ExamService {
         },
       ],
       user_note: question.notes.length > 0 ? question.notes : null,
-      is_disable: false
+      is_disable: false,
     }));
-    return updatedQuestions;
+    return {
+      id: response.id,
+      title: response.title,
+      wrongQuestions: updatedQuestions,
+    };
   }
 
   static async examSummary(params) {
@@ -210,12 +214,12 @@ class ExamService {
     const isComplete = response.questions.questions.every(
       (obj) => obj.isAttempted,
     );
-    if (!isComplete) throw new CustomError(ERROR_CODES.EXAM_NOT_COMPLETED);
+    //if (!isComplete) throw new CustomError(ERROR_CODES.EXAM_NOT_COMPLETED);
     const questions = await this.refreshExamQuestionList(
       response.questions.questions,
       response.is_game_mode,
     );
-    const wrongQuestions = await this.getExamById(params);
+    const { wrongQuestions } = await this.getExamById(params);
     const correctQuestions = questions.filter(
       (obj) => obj.isAttempted && obj.isAttemptedCorrect,
     );
@@ -326,7 +330,7 @@ class ExamService {
       questions.map(async (question) => {
         const _question = await TagDal.getByIndex('id', question.questionId);
         let answer = await QuestionOptionDal.getAnswer(question.questionId);
-        answer = answer.map(item => item.answer);
+        answer = answer.map((item) => item.answer);
         question.questionTitle = _question.title;
         question.statement = _question.title;
         question.answer = answer;
