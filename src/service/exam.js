@@ -163,7 +163,7 @@ class ExamService {
   static async listExams(params) {
     const query = ExamDal.generateListExamsQuery(params);
     const result = await ExamDal.fetchByQuery(query);
-    return result;
+    return result.rows;
   }
 
   static async getExamById(params) {
@@ -215,9 +215,7 @@ class ExamService {
       response.questions.questions,
       response.is_game_mode,
     );
-    const wrongQuestions = questions.filter(
-      (obj) => obj.isAttempted && obj.isAttemptedCorrect === false,
-    );
+    const wrongQuestions = await this.getExamById(params);
     const correctQuestions = questions.filter(
       (obj) => obj.isAttempted && obj.isAttemptedCorrect,
     );

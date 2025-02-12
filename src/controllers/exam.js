@@ -1,5 +1,6 @@
 const { ExamService } = require('../service/exam');
 const { responseHandler } = require('../utils/response');
+const { createPagination } = require('../utils/common');
 
 class ExamController {
   static async createExam(req, res, next) {
@@ -27,9 +28,13 @@ class ExamController {
         filters: req.body,
         userId: req.headers.loggedUser.id,
       });
+      const pagination = createPagination(req.body.page, result.length, req.body.limit);
       return responseHandler({
         response: res,
-        result,
+        result: {
+          exams: result,
+          pagination
+        },
       });
     } catch (error) {
       return next(error);
@@ -44,10 +49,7 @@ class ExamController {
       });
       return responseHandler({
         response: res,
-        result: {
-          wrongQuestions: result,
-          pagination
-        },
+        result,
       });
     } catch (error) {
       return next(error);
