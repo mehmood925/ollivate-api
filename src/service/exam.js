@@ -1,5 +1,5 @@
 const { CONSTANTS } = require('../constant/constant');
-const { TagDal } = require('../dal');
+const { TagDal, QuestionOptionDal } = require('../dal');
 const { ExamDal } = require('../dal/exam');
 const { UserNotesDal } = require('../dal/userNotes');
 const { UserStarredDal } = require('../dal/userStarred');
@@ -46,7 +46,6 @@ class ExamService {
     let fetchedQuestions = [...starredQuestions, ...notesQuestions];
     fetchedQuestions = this.removeDuplicates(fetchedQuestions);
     const fetchedQuestionIds = fetchedQuestions.map((item) => item.question_id);
-
     normalQuestionCount = questionCount - fetchedQuestions.length;
 
     normalQuestions = await ExamDal.FetchExamNormalQuestions(
@@ -58,6 +57,9 @@ class ExamService {
 
     let questions = [...fetchedQuestions, ...normalQuestions];
     questions = this.removeDuplicates(questions);
+    if (questions.length === 0) {
+      throw new CustomError(ERROR_CODES.CANNOT_CREATE_EXAM);
+    }
 
     if (!isGameMode)
       questions = questions.map(
@@ -161,22 +163,48 @@ class ExamService {
   static async listExams(params) {
     const query = ExamDal.generateListExamsQuery(params);
     const result = await ExamDal.fetchByQuery(query);
-    return result;
+    return result.rows;
   }
 
   static async getExamById(params) {
     const response = await ExamDal.getExamById(params);
     if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    const questions = await this.refreshExamQuestionList(
+    let questions = await this.refreshExamQuestionListv2(
       response.questions.questions,
       response.is_game_mode,
     );
+    questions = questions.filter(
+      (item) => item.isAttempted === true && item.isAttemptedCorrect === false,
+    );
+    const updatedQuestions = questions.map((question) => ({
+      id: response.id,
+      tag_id: question.questionId,
+      question_title: question.questionTitle,
+      hint: response.is_game_mode ? question.hint : null,
+      rationale: response.is_game_mode ? question.rational : null,
+      reference: response.is_game_mode ? question.reference : null,
+      answer: question.answer,
+      hierarchy_types: [
+        {
+          title: question.domain,
+          type: 'domain',
+        },
+        {
+          title: question.category,
+          type: 'category',
+        },
+        {
+          title: question.topic,
+          type: 'topic',
+        },
+      ],
+      user_note: question.notes.length > 0 ? question.notes : null,
+      is_disable: false,
+    }));
     return {
       id: response.id,
-      questions: questions.filter(
-        (item) =>
-          item.isAttempted === true && item.isAttemptedCorrect === false
-      )
+      title: response.title,
+      wrongQuestions: updatedQuestions,
     };
   }
 
@@ -186,14 +214,12 @@ class ExamService {
     const isComplete = response.questions.questions.every(
       (obj) => obj.isAttempted,
     );
-    if (!isComplete) throw new CustomError(ERROR_CODES.EXAM_NOT_COMPLETED);
+    //if (!isComplete) throw new CustomError(ERROR_CODES.EXAM_NOT_COMPLETED);
     const questions = await this.refreshExamQuestionList(
       response.questions.questions,
       response.is_game_mode,
     );
-    const wrongQuestions = questions.filter(
-      (obj) => obj.isAttempted && obj.isAttemptedCorrect === false,
-    );
+    const { wrongQuestions } = await this.getExamById(params);
     const correctQuestions = questions.filter(
       (obj) => obj.isAttempted && obj.isAttemptedCorrect,
     );
@@ -282,6 +308,32 @@ class ExamService {
         const _question = await TagDal.getByIndex('id', question.questionId);
         question.questionTitle = _question.title;
         question.statement = _question.title;
+        question.icon = _question.icon ? _question.icon : '';
+        if (isGameMode) {
+          question.hintUrl = _question.images_url?.hintUrl
+            ? _question.images_url?.hintUrl
+            : '';
+          question.rationaleUrl = _question.images_url?.rationaleUrl
+            ? _question.images_url?.rationaleUrl
+            : '';
+          question.hint = _question.hint;
+          question.rational = _question.rationale;
+          question.reference = _question.reference;
+        }
+        return question;
+      }),
+    );
+  }
+
+  static async refreshExamQuestionListv2(questions, isGameMode) {
+    return await Promise.all(
+      questions.map(async (question) => {
+        const _question = await TagDal.getByIndex('id', question.questionId);
+        let answer = await QuestionOptionDal.getAnswer(question.questionId);
+        answer = answer.map((item) => item.answer);
+        question.questionTitle = _question.title;
+        question.statement = _question.title;
+        question.answer = answer;
         question.icon = _question.icon ? _question.icon : '';
         if (isGameMode) {
           question.hintUrl = _question.images_url?.hintUrl

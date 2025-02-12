@@ -86,6 +86,20 @@ class QuestionOptionDal {
     return result.rows;
   }
 
+  static async getAnswer(id) {
+    const answersQuery = `
+    SELECT 
+        option AS answer
+    FROM 
+        question_option
+    WHERE 
+        question_id = $1 AND option_status = 'correct';
+    `;
+    const result = await pool.query(answersQuery, [id]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
   static async getCorrectOptions(id) {
     const answersQuery = `
     SELECT 
