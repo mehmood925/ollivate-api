@@ -289,5 +289,8 @@ module.exports = {
   },
   INVALID_PAGE:{
     message: "You've provided invalid page, no data for given page"
-  }
+  },
+  CANNOT_CREATE_EXAM: {
+    message: 'There are no questions in your backlog!'
+  },
 };

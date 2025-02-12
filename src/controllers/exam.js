@@ -4,9 +4,13 @@ const { responseHandler } = require('../utils/response');
 class ExamController {
   static async createExam(req, res, next) {
     try {
-      const result = await ExamService.createExam({
+      const examId = await ExamService.createExam({
         data: req.body,
         user: req.headers.loggedUser,
+      });
+      const result = await ExamService.listQuestionsByExam({
+        examId,
+        userId: req.headers.loggedUser.id,
       });
       return responseHandler({
         response: res,
@@ -40,7 +44,10 @@ class ExamController {
       });
       return responseHandler({
         response: res,
-        result,
+        result: {
+          wrongQuestions: result,
+          pagination
+        },
       });
     } catch (error) {
       return next(error);
@@ -64,8 +71,12 @@ class ExamController {
 
   static async retakeExam(req, res, next) {
     try {
-      const result = await ExamService.retakeExam({
+      const examId = await ExamService.retakeExam({
         examId: req.body.examId,
+        userId: req.headers.loggedUser.id,
+      });
+      const result = await ExamService.listQuestionsByExam({
+        examId,
         userId: req.headers.loggedUser.id,
       });
       return responseHandler({
