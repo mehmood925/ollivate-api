@@ -748,8 +748,10 @@ class StripeService {
 
       if (stripeSubscription) {
         let currentPeriodEndTimestamp = null;
+        let status = stripeSubscription.status;
         if (stripeSubscription.schedule) {
           const schedule = await stripe.subscriptionSchedules.retrieve(stripeSubscription.schedule);
+          status = 'pending';
           if (schedule?.phases && schedule.phases.length > 1) {
             currentPeriodEndTimestamp = schedule.phases[1]?.end_date;
           }
@@ -767,7 +769,7 @@ class StripeService {
         await UserSubscriptionDal.updateScheduledSubscriptionInvoice(
           invoiceCreated.id,
           stripeSubscription.id,
-          stripeSubscription.status,
+          status,
           currentPeriodEnd,
           daysToExpire
         );
