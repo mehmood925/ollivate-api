@@ -21,9 +21,9 @@ class LeaderboardService {
       filter = {
         [ mainFilters.includes(bestFilter) ? 'main' : 'date' ]: bestFilter
       }
+      result.bestFilter = filter
     } 
-    result.bestFilter = filter
-    
+
     result.pagination = await UserDal.getLeaderBoardPaginationParams(user, filter);
     const loggedInUserRank = result.pagination?.loggedInRank;
 
