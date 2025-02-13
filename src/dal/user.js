@@ -20,21 +20,24 @@ class UserDal {
     return response.rows[0];
   }
 
-  static async getByIndex(index, value) {
+  static async getByIndex(index, value, client) {
+    if(!client) client = pool
     const query = `SELECT * FROM "user" WHERE "${index}" = $1`;
-    const result = await pool.query(query, [value]);
+    const result = await client.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
 
-  static async getAllByIndex(index, value) {
+  static async getAllByIndex(index, value, client) {
+    if(!client) client = pool
     const query = `SELECT * FROM "user" WHERE "${index}" = $1`;
-    const result = await pool.query(query, [value]);
+    const result = await client.query(query, [value]);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
 
-  static async updateById(id, array) {
+  static async updateById(id, array, client) {
+    if(!client) client = pool
     let columns = '';
     array.forEach((element) => {
       if (typeof element.value !== 'string')
@@ -44,8 +47,8 @@ class UserDal {
     columns += `"updated_at" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS',
     )}'`;
-    const query = `UPDATE "user" SET ${columns} WHERE id = ${id}`;
-    const result = await pool.query(query);
+    const query = `UPDATE "user" SET ${columns} WHERE id = ${id} `;
+    const result = await client.query(query);
     return result;
   }
 
@@ -191,6 +194,10 @@ class UserDal {
       FROM LoggedInUserPosition l
       CROSS JOIN TotalUsers t;
     `;
+
+    const loggedInUserRank = Number(loggedInRank);
+    if(direction === "before" && (loggedInUserRank - surroundingUsersLimit) > 0) query += `  LIMIT ${loggedInUserRank - surroundingUsersLimit}`
+
 
     const result = await pool.query(query, qParams);
     if (result.rows.length === 0) return { users: [], pagesBefore: 0, pagesAfter: 0 };

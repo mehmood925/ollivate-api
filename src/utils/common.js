@@ -1,4 +1,5 @@
 const fs = require('fs')
+const { DateTime } = require('luxon');
 const readJSONFile = (filePath) => {
     try {
       const jsonString = fs.readFileSync(filePath, 'utf8');
@@ -17,7 +18,17 @@ const createPagination = (currentPage, totalRecords, recordsPerPage) => {
   }
 }
 
+const dateFormat = (epoch) => {
+  return DateTime.fromMillis(epoch).toFormat('yyyy-MM-dd HH:mm:ss.SSS');
+};
+
+const dateFormatNow = () => {
+  return DateTime.fromMillis(Date.now()).toFormat('yyyy-MM-dd HH:mm:ss.SSS');
+};
+
 module.exports = {
   readJSONFile,
-  createPagination
+  createPagination,
+  dateFormat,
+  dateFormatNow
 }
