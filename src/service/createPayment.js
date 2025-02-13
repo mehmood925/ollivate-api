@@ -986,7 +986,8 @@ class StripeService {
             isPremium
           });
           await PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id, isPremium);
-          await UserSubscriptionDal.updateUserSubscriptionPlatform(userSubscription.user_id, 'web');
+          //Todo Required discussion on this
+          // await UserSubscriptionDal.updateUserSubscriptionPlatform(userSubscription.user_id, 'web');
         } else {
           logger.info('Subscription schedule has not been updated.');
         }
