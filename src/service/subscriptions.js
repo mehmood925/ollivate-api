@@ -20,7 +20,7 @@ class SubscriptionService {
     }
 
     const hasActiveSubscription = userSubscription.some(
-      (userSub) => userSub.stripe_subscription_status === CONSTANTS.PAID,
+      (userSub) => (userSub.stripe_subscription_status === CONSTANTS.PAID ||  (userSub.ios_original_transaction_id != null)),
     );
 
     subscriptions.forEach((subscription) => {
@@ -31,10 +31,12 @@ class SubscriptionService {
       if (userSub) {
         if (
           userSub.stripe_subscription_status === CONSTANTS.PAID ||
-          userSub.stripe_subscription_status === CONSTANTS.TRIALING
+          userSub.stripe_subscription_status === CONSTANTS.TRIALING || 
+          (userSub.ios_original_transaction_id && subscription.sub_title.toLowerCase() !== 'free' &&  userSub.status === CONSTANTS.ACTIVE)
         ) {
           subscription.status = CONSTANTS.ACTIVE;
-        } else if (userSub.stripe_subscription_status === CONSTANTS.PENDING) {
+        } else if (userSub.stripe_subscription_status === CONSTANTS.PENDING 
+          || userSub.ios_original_transaction_id && userSub.status === CONSTANTS.PENDING) {
           subscription.status = CONSTANTS.PENDING;
         } else {
           subscription.status = CONSTANTS.INACIVE;
