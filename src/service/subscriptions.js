@@ -2,6 +2,7 @@ const { CONSTANTS } = require('../constant/constant');
 const { UserDal } = require('../dal');
 const { SubscriptionDal } = require('../dal/subscriptions');
 const { getUserPermissions } = require('../utils/authorization');
+const { logger } = require('../utils/logger');
 
 class SubscriptionService {
   static async listSubscriptions(user_id) {
@@ -66,11 +67,12 @@ class SubscriptionService {
     const receiptData = {
       'receipt-data': receipt, // The base64-encoded receipt from the client
       'password': process.env.APPLE_SHARED_SECRET, // Your shared secret from App Store Connect
+      'exclude-old-transactions': true, // Exclude old transactions for auto-renewable subscriptions
     };
 
     try {
-      // Send POST request to Apple's endpoint
-      const response = await fetch(process.env.APPLE_RECEIPT_VALIDATION_URL, {
+      console.log('line 74')
+      const response = await fetch(process.env.APPLE_SANDBOX_RECEIPT_VALIDATION_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -79,23 +81,21 @@ class SubscriptionService {
       });
 
       const data = await response.json();
-
-      // Response will have the status of the receipt validation
-      if (data.status === 0) {
-        // Receipt is valid, do something with the validated data
-        return data;
-      } else {
-        // Handle errors based on status code
-        throw new Error(`Receipt validation failed with status: ${data.status}`);
+      console.log(data)
+      if (data.status !== 0) {
+        throw new Error(`Apple receipt validation failed with status: ${data.status}`);
       }
+      return data
     } catch (error) {
       throw error;
     }
   }
 
   static async validateReceipt(params) {
+    console.log('line 114')
     const { platform, receipt, userId } = params;
     if(platform === CONSTANTS.IOS) {
+      
       const receiptValidated = await this.#validateIosReceipt(receipt);
       if(receiptValidated?.receipt?.in_app?.length){
         const latestTransaction = receiptValidated?.receipt?.in_app?.[0];
