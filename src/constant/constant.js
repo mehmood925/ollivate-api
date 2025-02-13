@@ -73,6 +73,74 @@ module.exports = {
     IOS: 'ios',
     ANDROID: 'android',
     WEB: 'web',
+    LEADER_BOARD_STANDING_SURROUNDING_USERS: 10,
+    IOS_WEBHOOK: {
+      EVENT: {
+        SUBSCRIBED: 'SUBSCRIBED',
+        CONSUMPTION_REQUEST: 'CONSUMPTION_REQUEST',
+        DID_CHANGE_RENEWAL_PREF: 'DID_CHANGE_RENEWAL_PREF',
+        DID_CHANGE_RENEWAL_STATUS: 'DID_CHANGE_RENEWAL_STATUS',
+        DID_RENEW: 'DID_RENEW',
+        DID_FAIL_TO_RENEW: 'DID_FAIL_TO_RENEW',
+        GRACE_PERIOD_EXPIRED: 'GRACE_PERIOD_EXPIRED',
+        EXPIRED: 'EXPIRED',
+        REFUND: 'REFUND',
+        REVOKE: 'REVOKE',
+        RENEWAL_EXTENDED: 'RENEWAL_EXTENDED',
+        SUBTYPE: {
+          INITIAL_BUY: 'INITIAL_BUY',
+          RESUBSCRIBE: 'RESUBSCRIBE',
+          DOWNGRADE: 'DOWNGRADE',
+          UPGRADE: 'UPGRADE',
+          CANCEL_PREFERENCE: 'CANCEL_PREFERENCE_CANCEL_DOWNGRADE',
+          AUTO_RENEW_DISABLED: 'AUTO_RENEW_DISABLED',
+          AUTO_RENEW_ENABLED: 'AUTO_RENEW_ENABLED',
+          BILLING_RECOVERY: 'BILLING_RECOVERY',
+          GRACE_PERIOD: 'GRACE_PERIOD'
+
+        }
+      },
+      COMMON: {
+        IOS_TRANSACTION_ID: "ios_transaction_id",
+        IOS_SUBSC_ID: "ios_subs_id",
+        IS_PREMIUM: 'is_premium',
+        HEART: 'heart',
+        SUBSCRIPTION_ID: 'subscription_id',
+        IOS_EVENT_DESC: ((event, subtype, amount, currency) => `PAYMENT CAPTURED IN EVENT : ${event} , SUBTYPE : ${subtype} FOR AMOUNT : ${amount} IN CURRENCY : ${currency}  `),
+        GRACE_PERIOD: 'grace-period',
+        EMPTY: '',
+        IOS_WEBHOOK_EVENT_STARTED: ((eventType, subType) => `EVENT: ${eventType} WITH SUBTYPE: ${subType} STARTED`),
+        IOS_WEBHOOK_EVENT_ENDED: ((eventType, subType) => `EVENT: ${eventType} WITH SUBTYPE: ${subType} ENDED`),
+        IOS_WEBHOOK_EVENT_ERROR: ((eventType, subType, OrgTransId, error) => `FAILURE IN EVENT: ${eventType} WITH SUBTYPE: ${subType}, ORIGINAL TRANSACTION ID ${OrgTransId}, ERROR => : ${error}`),
+        UNKNOWN_SUBTYPE: ((event, subtype) => `UNKNOWN SUBTYPE: ${subtype} FOR EVENT: ${event}`)
+      },
+      MESSAGE: {
+        PAYMENT_CREATED: ((user, data) => `PAYMENT CREATED FOR USER: ${user}, data: ${JSON.stringify(data)}`),
+        USER_SUBSC_CREATED: ((user, data) => `USER_SUBSCRIPTION CREATED FOR USER: ${user}, data: ${JSON.stringify(data)}`),
+        USER_SELECTED: ((data) => `USER FOUND => ${JSON.stringify(data)}`),
+        SUBS_SELECTED: ((data) => `SUBSCRIPTION FOUND => ${JSON.stringify(data)}`),
+        USER_SUBS_SELECTED: ((data) => `USER SUBSCRIPTION FOUND => ${JSON.stringify(data)}`),
+        USER_UPDATED: ((userId) => `User: ${userId} updated `) ,
+        SUBSCRIPTION_HISTORY_CREATED: ((user, data) => `USER_SUBSCRIPTION_HISTORY CREATED FOR USER: ${user}, data: ${JSON.stringify(data)}`),
+        SUBSCRIPTION_DELETED: ((data) => `subscription delete: ${JSON.stringify(data)}`),
+        USER_SUBSCRIPTION_DELETED: ((data) => `user subscription deleted: ${JSON.stringify(data)}`),
+        USER_SUBS_UPDATED: 'user subscription updated'
+      },
+      IOS_STATUS: {
+       STATUS: {
+        1: 'active',
+        2: 'expired',
+        3: 'billing-retry-period',
+        4: 'billing-grace-period',
+        5: 'revoked'
+       },
+       IOS_AUTO_RENEW_STATUS: {
+        1: true,
+        0: false
+      }
+      },
+      
+    },
     LEADER_BOARD_STANDING_SURROUNDING_USERS: 10
   },
 };

@@ -16,7 +16,7 @@ module.exports = {
                 END IF;
 
                 IF NOT EXISTS (SELECT * FROM information_schema.columns where table_name = 'user_subscription' AND column_name = 'expired_date') THEN
-                    ALTER TABLE user_subscription ADD COLUMN expired_date BIGINT;
+                    ALTER TABLE user_subscription ADD COLUMN expired_date TIMESTAMP;
                 END IF;
 
                 IF NOT EXISTS (SELECT * FROM information_schema.columns where table_name = 'user_subscription' AND column_name = 'ios_web_order_line_item_id') THEN
@@ -26,6 +26,8 @@ module.exports = {
                 IF NOT EXISTS (SELECT * FROM information_schema.columns where table_name = 'user_subscription' AND column_name = 'auto_renew') THEN
                     ALTER TABLE user_subscription ADD COLUMN auto_renew BOOLEAN default TRUE;
                 END IF;
+
+               
             END IF;
 
             IF EXISTS (SELECT * FROM information_schema.tables where table_name = 'user_subscription_history') THEN 
@@ -42,7 +44,7 @@ module.exports = {
                 END IF;
 
                 IF NOT EXISTS (SELECT * FROM information_schema.columns where table_name = 'user_subscription_history' AND column_name = 'expired_date') THEN
-                    ALTER TABLE user_subscription_history ADD COLUMN expired_date BIGINT;
+                    ALTER TABLE user_subscription_history ADD COLUMN expired_date TIMESTAMP;
                 END IF;
 
                 IF NOT EXISTS (SELECT * FROM information_schema.columns where table_name = 'user_subscription_history' AND column_name = 'ios_web_order_line_item_id') THEN
@@ -52,6 +54,15 @@ module.exports = {
                 IF NOT EXISTS (SELECT * FROM information_schema.columns where table_name = 'user_subscription_history' AND column_name = 'auto_renew') THEN
                     ALTER TABLE user_subscription_history ADD COLUMN auto_renew BOOLEAN default TRUE;
                 END IF;
+
+                IF NOT EXISTS (SELECT * FROM information_schema.columns where table_name = 'user_subscription_history' AND column_name = 'move_at') THEN
+                    ALTER TABLE user_subscription_history ADD COLUMN move_at TIMESTAMP;
+                END IF;
+
+                IF NOT EXISTS (SELECT * FROM information_schema.columns where table_name = 'user_subscription_history' AND column_name = 'reason') THEN
+                    ALTER TABLE user_subscription_history ADD COLUMN reason TEXT;
+                END IF;
+
             END IF;
 
             IF EXISTS (SELECT * FROM information_schema.tables where table_name = 'user_payment' ) THEN 
@@ -70,6 +81,7 @@ module.exports = {
                 IF NOT EXISTS (SELECT * FROM information_schema.columns where table_name = 'user_payment' AND column_name = 'ios_web_order_line_item_id') THEN
                     ALTER TABLE user_payment ADD COLUMN ios_web_order_line_item_id varchar(255);
                 END IF;
+
                 
             END IF;
 
@@ -157,6 +169,8 @@ module.exports = {
                     DROP COLUMN IF EXISTS ios_web_order_line_item_id,
                     DROP COLUMN IF EXISTS expired_date,
                     DROP COLUMN IF EXISTS auto_renew;
+                    DROP COLUMN IF EXISTS move_at;
+                    DROP COLUMN IF EXISTS reason;
             END IF;
 
             -- Drop columns from user_subscription
@@ -168,6 +182,7 @@ module.exports = {
                     DROP COLUMN IF EXISTS ios_web_order_line_item_id,
                     DROP COLUMN IF EXISTS expired_date,
                     DROP COLUMN IF EXISTS auto_renew;
+                    
             END IF;
 
             -- Drop idx_ios_transaction_id index if it exists

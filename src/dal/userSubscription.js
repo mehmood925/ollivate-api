@@ -1,4 +1,5 @@
 const pool = require('../utils/database');
+const { DateTime } = require('luxon');
 
 class UserSubscriptionDal {
   static async createUserSubscription(data) {
@@ -176,12 +177,10 @@ class UserSubscriptionDal {
         END, 
         created_at DESC;
     `;
-  
+
     const values = [user_id];
-  
     try {
-      const result = await pool.query(query, values);
-  
+      const result = await client.query(query, values);
       // If no rows are found, return null
       if (result.rows.length === 0) {
         return null;
@@ -425,7 +424,7 @@ class UserSubscriptionDal {
         s.plan_title AS subscription_plan_title
       FROM 
         public.user_payment up
-      JOIN 
+      LEFT JOIN 
         public.user_payment_method upm
       ON 
         up.user_payment_method_id = upm.id
@@ -687,5 +686,92 @@ class UserSubscriptionDal {
     const result = await pool.query(query, values);
     return result.rows[0];
   }
+
+  static async create(params, client) {
+    if(!client) client = pool
+    const keys = Object.keys(params).map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "user_subscription" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
+    const response = await client.query(query, values);
+    return response.rows[0];
+   }
+
+  static async getUserSubscription(params, client) {
+    if(!client) client = pool
+    const condition = params.map((obj) => {
+      const key = Object.keys(obj)[0]
+      const value = obj[key]
+      return `${key} = ${value}`
+    }).join(' AND ')
+    
+    const query = `SELECT * FROM "user_subscription" WHERE ${condition}`
+    const response = await client.query(query);
+    return response.rows;
+  }
+
+  static async updateById(id, array, client) {
+    if(!client) client = pool
+    let columns = '';
+    array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value},`;
+      else columns += `"${element.column}" = '${element.value}',`;
+    });
+    columns += `"updated_at" = '${DateTime.now().toFormat(
+      'yyyy-MM-dd HH:mm:ss.SSS',
+    )}'`;
+    const query = `UPDATE "user_subscription" SET ${columns} WHERE id = ${id} RETURNING *`;
+    const result = await client.query(query);
+    return result.rows;
+  }
+
+  static async deleteById(id, client) {
+    if(!client) client = pool
+    const result = await client.query(
+      'DELETE FROM "user_subscription" WHERE id = $1 RETURNING *',
+      [id],
+    );
+    return result.rows[0]
+  }
+
+  static async getAllByIndex(conditions, client) {
+    if (!client) client = pool;
+
+    // Ensure conditions is an array
+    if (!Array.isArray(conditions) || conditions.length === 0) {
+        throw new Error("Conditions must be a non-empty array");
+    }
+
+    // Construct the WHERE clause dynamically
+    const whereClauses = conditions.map((condition, index) => {
+        const key = Object.keys(condition)[0]; // Extract key
+        return `"${key}" = $${index + 1}`;
+    }).join(" AND ");
+
+    // Extract values in the same order as the keys
+    const values = conditions.map(condition => Object.values(condition)[0]);
+
+    const query = `SELECT * FROM "user_subscription" WHERE ${whereClauses}`;
+    
+    const result = await client.query(query, values);
+    
+    return result.rows.length ? result.rows : [];
+}
+
+static async getByIndex(index, value, client) {
+  if(!client) client = pool
+  const query = `SELECT s.* from user_subscription s  WHERE s.${index} = $1 `;
+  const result = await client.query(query, [value]);
+  if (result.rows.length === 0) return null;
+  return result.rows[0];
+} 
+
+
 }
 module.exports = { UserSubscriptionDal };
