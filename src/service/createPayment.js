@@ -382,7 +382,7 @@ class StripeService {
     try {
       const user_id = user.id;
       const payment_intent_id = confirmation_id;
-      await UserSubscriptionDal.updateUserSubscriptionPlatform(user_id);
+      await UserSubscriptionDal.updateUserSubscriptionPlatform(user_id, 'web');
 
       const activatedUserSuscription =
         await UserSubscriptionDal.activateUserSubscription({
@@ -661,6 +661,7 @@ class StripeService {
           canceledUserSuscription.stripe_payment_invoice || '',
       };
       await UserSubscriptionHistoryDal.createUserSubscriptionHistory(data);
+      await UserSubscriptionDal.updateUserSubscriptionPlatform(user_id, null);
       return { id: canceledSchedule.id };
     } catch (error) {
       throw new Error(error.message);
@@ -985,6 +986,7 @@ class StripeService {
             isPremium
           });
           await PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id, isPremium);
+          await UserSubscriptionDal.updateUserSubscriptionPlatform(userSubscription.user_id, 'web');
         } else {
           logger.info('Subscription schedule has not been updated.');
         }

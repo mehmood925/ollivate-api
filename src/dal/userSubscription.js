@@ -675,15 +675,15 @@ class UserSubscriptionDal {
     }
   }
   
-  static async updateUserSubscriptionPlatform(userId) {
+  static async updateUserSubscriptionPlatform(userId, platform) {
     const query = `
       UPDATE public."user"
-      SET subscription_buying_platform = 'web'
+      SET subscription_buying_platform = $2
       WHERE id = $1
       RETURNING *;
     `;
   
-    const values = [userId];
+    const values = [userId, platform];
     const result = await pool.query(query, values);
     return result.rows[0];
   }
