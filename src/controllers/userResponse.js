@@ -48,20 +48,6 @@ class UserResponseController {
       return next(error);
     }
   }
-
-  static async saveExamQuestionResponse(req, res, next) {
-    try {
-      req.body.user = req.headers.loggedUser;
-      const result = await UserResponseService.submitExamQuestion(req.body);
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      logger.info(error.message);
-      return next(error);
-    }
-  }
 }
 
 module.exports = { UserResponseController };
