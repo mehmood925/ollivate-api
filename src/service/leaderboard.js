@@ -47,7 +47,7 @@ class LeaderboardService {
     delete result.pagination['loggedInRank'];
     result.leaderboard = await UserDal.getLeaderboardStats(user, filter, pagination);
     result.loggedUser = result.leaderboard.find(_user => _user.id == user.id);
-    result.existsInTopTwenty =  result.leaderboard.some((_user) => _user.id === user.id) || null;
+    result.existsInTopTwenty =  result.leaderboard.some((_user) => _user.id === user.id);
 
     return result;
   }
