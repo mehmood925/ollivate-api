@@ -223,6 +223,21 @@ class PaymentDal {
       throw error;
     }
   }
+
+  static async create(params, client) {
+    if(!client) client = pool
+    const keys = Object.keys(params).map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "user_payment" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
+    const response = await client.query(query, values);
+    return response.rows[0];
+   }
   
   
 

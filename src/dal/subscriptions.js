@@ -116,6 +116,23 @@ class SubscriptionDal {
       throw error;
     }
   }
+
+  static async getByIndex(index, value, client) {
+    if(!client) client = pool
+    const query = `SELECT s.* from subscription s  WHERE s.${index} = $1 `;
+    const result = await client.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  } 
+
+  static async deleteById(index, client) {
+    if(!client) client = pool
+    const query = `Delete from "subscription" where id = $1`
+    const result = await client.query(query, [index])
+    if(result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
 }
 
 module.exports = { SubscriptionDal };
