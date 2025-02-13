@@ -17,12 +17,13 @@ class LeaderboardService {
     if(include_best_filter === "true"){
       const mainFilters = ['state', 'school', 'graduation_year', 'all'];
       const bestFilter = await UserDal.getBestFilterForUser(user);
-      result.bestFilter = bestFilter;
+      // result.bestFilter = bestFilter;
       filter = {
         [ mainFilters.includes(bestFilter) ? 'main' : 'date' ]: bestFilter
       }
     } 
-
+    result.bestFilter = filter
+    
     result.pagination = await UserDal.getLeaderBoardPaginationParams(user, filter);
     const loggedInUserRank = result.pagination?.loggedInRank;
 
@@ -43,8 +44,9 @@ class LeaderboardService {
       pagination.skip = skip;
     }
 
+    delete result.pagination['loggedInRank'];
     result.leaderboard = await UserDal.getLeaderboardStats(user, filter, pagination);
-    result.loggedUser = result.leaderboard.find(u => u.id === user.id) || null;
+    result.loggedUser = await UserDal.getUserRank(user.id);
     result.existsInTopTwenty = result.leaderboard.some((_user) => _user.id === user.id);
 
     return result;
