@@ -1,6 +1,6 @@
 const Joi = require('joi');
 
-module.exports.saveUserResponse = Joi.object({
+module.exports.submitQuestionResponse = Joi.object({
   question: Joi.object({
     levelId: Joi.number().integer().required(),
     lessonId: Joi.number().integer().required(),
@@ -12,7 +12,7 @@ module.exports.saveUserResponse = Joi.object({
   }),
 });
 
-module.exports.saveReviewQuestionResponse = Joi.object({
+module.exports.submitRewiewQuestion = Joi.object({
   question: Joi.object({
     levelId: Joi.number().integer().required(),
     questionId: Joi.number().integer().allow(null).required(),

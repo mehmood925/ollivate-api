@@ -12,7 +12,7 @@ const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
 
 class SubmitQuestionService {
-  static saveUserResponse = async (params) => {
+  static submitQuestionResponse = async (params) => {
     const { user, question } = params;
     const pong = await RedisCache.ping();
     logger.info(
