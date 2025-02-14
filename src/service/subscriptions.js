@@ -80,7 +80,6 @@ class SubscriptionService {
       });
 
       const data = await response.json();
-      console.log(data.status)
       if (data.status !== 0) {
         throw new Error(`Apple receipt validation failed with status: ${data.status}`);
       }
