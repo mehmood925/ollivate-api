@@ -1,14 +1,14 @@
 const { ExamSubmissionService } = require('../service/submitExamQuestion');
-const { SubmitQuestionService } = require("../service/responseService");
+const { SubmitQuestionService } = require("../service/submitQuestion");
 const { ReviewQuestionSubmissionService } = require('../service/submitReviewLevelQuestion');
 const { responseHandler } = require('../utils/response');
 const { logger } = require('../utils/logger');
 
 class UserResponseController {
-  static async saveUserResponse(req, res, next) {
+  static async submitQuestionResponse(req, res, next) {
     try {
       req.body.user = req.headers.loggedUser;
-      const result = await SubmitQuestionService.saveUserResponse(req.body);
+      const result = await SubmitQuestionService.submitQuestionResponse(req.body);
       return responseHandler({
         response: res,
         result,
@@ -19,10 +19,10 @@ class UserResponseController {
     }
   }
 
-  static async saveReviewQuestionResponse(req, res, next) {
+  static async submitRewiewQuestion(req, res, next) {
     try {
       req.body.user = req.headers.loggedUser;
-      const result = await ReviewQuestionSubmissionService.saveReviewQuestionResponse(
+      const result = await ReviewQuestionSubmissionService.submitRewiewQuestion(
         req.body,
       );
       return responseHandler({
@@ -35,7 +35,7 @@ class UserResponseController {
     }
   }
 
-  static async saveExamQuestionResponse(req, res, next) {
+  static async submitExamQuestion(req, res, next) {
     try {
       req.body.user = req.headers.loggedUser;
       const result = await ExamSubmissionService.submitExamQuestion(req.body);
