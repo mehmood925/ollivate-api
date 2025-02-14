@@ -71,7 +71,6 @@ class SubscriptionService {
     };
 
     try {
-      console.log('line 74')
       const response = await fetch(process.env.APPLE_SANDBOX_RECEIPT_VALIDATION_URL, {
         method: 'POST',
         headers: {
@@ -81,7 +80,7 @@ class SubscriptionService {
       });
 
       const data = await response.json();
-      console.log(data)
+      console.log(data.status)
       if (data.status !== 0) {
         throw new Error(`Apple receipt validation failed with status: ${data.status}`);
       }
@@ -92,7 +91,6 @@ class SubscriptionService {
   }
 
   static async validateReceipt(params) {
-    console.log('line 114')
     const { platform, receipt, userId } = params;
     if(platform === CONSTANTS.IOS) {
       
