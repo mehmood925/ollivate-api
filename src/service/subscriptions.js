@@ -71,15 +71,15 @@ class SubscriptionService {
     };
 
     try {
-      const response = await fetch(process.env.APPLE_SANDBOX_RECEIPT_VALIDATION_URL, {
+      const response = await fetch(process.env.APPLE_RECEIPT_VALIDATION_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(receiptData),
       });
-
       const data = await response.json();
+
       if (data.status !== 0) {
         throw new Error(`Apple receipt validation failed with status: ${data.status}`);
       }
@@ -92,7 +92,6 @@ class SubscriptionService {
   static async validateReceipt(params) {
     const { platform, receipt, userId } = params;
     if(platform === CONSTANTS.IOS) {
-      
       const receiptValidated = await this.#validateIosReceipt(receipt);
       if(receiptValidated?.receipt?.in_app?.length){
         const latestTransaction = receiptValidated?.receipt?.in_app?.[0];
