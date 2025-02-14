@@ -163,7 +163,7 @@ class ExamService {
   static async listExams(params) {
     const query = ExamDal.generateListExamsQuery(params);
     const result = await ExamDal.fetchByQuery(query);
-    return result.rows;
+    return result;
   }
 
   static async getExamById(params) {
@@ -201,11 +201,26 @@ class ExamService {
       user_note: question.notes.length > 0 ? question.notes : null,
       is_disable: false,
     }));
+    const paginated = this.paginateAndSortArray(
+      updatedQuestions,
+      params.page,
+      params.limit,
+    );
     return {
       id: response.id,
       title: response.title,
-      wrongQuestions: updatedQuestions,
+      wrongQuestions: paginated,
+      totalRows: updatedQuestions.length,
     };
+  }
+
+  static paginateAndSortArray(data, page, limit) {
+    page = page ? page : 1;
+    limit = limit ? limit : 500;
+    data.sort((a, b) => a.tag_id - b.tag_id);
+    const offset = (page - 1) * limit;
+    const paginatedData = data.slice(offset, offset + limit);
+    return paginatedData;
   }
 
   static async examSummary(params) {
@@ -252,6 +267,7 @@ class ExamService {
     });
     return Object.keys(domainStats).map((domain) => ({
       domain,
+      abbreviaiton: domainStats[domain].abbreviation,
       correct: domainStats[domain].correct,
       incorrect: domainStats[domain].incorrect,
     }));
@@ -259,7 +275,11 @@ class ExamService {
 
   static transformDomainsData(domains) {
     return domains.reduce((acc, domain) => {
-      acc[domain.title] = { correct: 0, incorrect: 0 };
+      acc[domain.title] = {
+        abbreviation: domain.abbreviation,
+        correct: 0,
+        incorrect: 0,
+      };
       return acc;
     }, {});
   }
