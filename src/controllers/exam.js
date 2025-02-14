@@ -62,8 +62,6 @@ class ExamController {
         req.query.limit,
       );
       delete result.totalRows;
-      
-
       return responseHandler({
         response: res,
         result: {

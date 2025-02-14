@@ -29,6 +29,10 @@ module.exports.getExamById = Joi.object({
   limit: Joi.number().min(1).max(100).required(),
 });
 
+module.exports.examSummary = Joi.object({
+  examId: Joi.number().min(1).max(100000000).required(),
+});
+
 module.exports.retakeExam = Joi.object({
   examId: Joi.number().min(1).max(100000000).required(),
 });
