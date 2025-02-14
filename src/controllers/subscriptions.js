@@ -21,7 +21,6 @@ class SubscriptionController {
     try {
       const { body, headers } = req;
       body.userId = headers.loggedUser.id;
-      console.log(24)
       const result = await SubscriptionService.validateReceipt(body);
       return responseHandler({
         response: res,
