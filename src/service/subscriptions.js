@@ -29,9 +29,10 @@ class SubscriptionService {
         (userSub) => userSub.subscription_id === subscription.id,
       );
    
-      subscription.auto_renew = userSub?.auto_renew || false;
-      subscription.expired_date =userSub?.expired_date || null;
+      
       if (userSub) {
+        subscription.auto_renew = userSub?.auto_renew || false;
+        subscription.expired_date =userSub?.expired_date || null;
         if (
           userSub.stripe_subscription_status === CONSTANTS.PAID ||
           userSub.stripe_subscription_status === CONSTANTS.TRIALING || 
