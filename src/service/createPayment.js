@@ -790,10 +790,6 @@ class StripeService {
           successfulInvoice.subscription,
         );
         const userSubscription = subscriptionByStripeId;
-        await this.updateGracePeriodDefaultState(
-          userSubscription,
-          successfulInvoice,
-        );
 
         if (successfulInvoice.status === 'paid') {
           //Update to premium when user paid for the subscription
@@ -808,7 +804,16 @@ class StripeService {
             userSubscription.subscription_id,
             isPremium,
           );
+
+          if (userSubscription.grace_period_active) {
+            await this.removeSubscriptionCancellation(
+              userSubscription,
+              successfulInvoice,
+            );
+          }
         }
+
+        
 
         if (
           subscriptionByStripeId.stripe_subscription_id &&
@@ -869,6 +874,34 @@ class StripeService {
         err,
       );
     }
+  }
+
+  static async removeSubscriptionCancellation(
+    userSubscription,
+    successfulInvoice,
+  ) {
+    const updatedSubscription = await stripe.subscriptions.update(
+      successfulInvoice.subscription,
+      {
+        cancel_at: null,
+      },
+    );
+    const currentPeriodEndTimestamp =
+    successfulInvoice?.current_period_end || null;
+      const currentPeriodEnd = currentPeriodEndTimestamp
+        ? new Date(currentPeriodEndTimestamp * 1000)
+        : null;
+
+    logger.info('Subscription cancellation removed:', updatedSubscription);
+    await UserSubscriptionDal.updateGracePeriodStatus(
+      userSubscription.subscriptionId,
+      false,
+      null,
+      '',
+      'active',
+      currentPeriodEnd || userSubscription.auto_renewal_date,
+      successfulInvoice.status,
+    );
   }
 
   static async updateGracePeriodDefaultState(
