@@ -375,6 +375,8 @@ class StripeService {
     try {
       const user_id = user.id;
       const payment_intent_id = confirmation_id;
+      await UserSubscriptionDal.updateUserSubscriptionPlatform(user_id, 'web');
+
       const activatedUserSuscription =
         await UserSubscriptionDal.activateUserSubscription({
           user_id,
@@ -423,12 +425,12 @@ class StripeService {
         customer: { id: schedule.customer },
         stripe_subscription: {
           id: schedule.subscription,
-          status: schedule.status,
+          status: 'pending',
           current_period_end: schedule.phases[1].end_date,
         },
         subscription_id: subscription_id,
         stripe_payment_intent_id: '',
-        status: 'incomplete|scheduled',
+        status: 'pending',
         stripe_payment_invoice: '',
         stripe_sub_sched: schedule.id,
         stripe_sub_sched_start_date,
@@ -653,6 +655,7 @@ class StripeService {
           canceledUserSuscription.stripe_payment_invoice || '',
       };
       await UserSubscriptionHistoryDal.createUserSubscriptionHistory(data);
+      await UserSubscriptionDal.updateUserSubscriptionPlatform(user_id, null);
       return { id: canceledSchedule.id };
     } catch (error) {
       throw new Error(error.message);
@@ -739,10 +742,10 @@ class StripeService {
 
       if (stripeSubscription) {
         let currentPeriodEndTimestamp = null;
+        let status = stripeSubscription.status;
         if (stripeSubscription.schedule) {
-          const schedule = await stripe.subscriptionSchedules.retrieve(
-            stripeSubscription.schedule,
-          );
+          const schedule = await stripe.subscriptionSchedules.retrieve(stripeSubscription.schedule);
+          status = 'pending';
           if (schedule?.phases && schedule.phases.length > 1) {
             currentPeriodEndTimestamp = schedule.phases[1]?.end_date;
           }
@@ -764,7 +767,7 @@ class StripeService {
         await UserSubscriptionDal.updateScheduledSubscriptionInvoice(
           invoiceCreated.id,
           stripeSubscription.id,
-          stripeSubscription.status,
+          status,
           currentPeriodEnd,
           daysToExpire,
         );
@@ -851,7 +854,6 @@ class StripeService {
               paymentIntent?.customer || successfulInvoice.customer,
             stripe_payment_subscription_id: successfulInvoice.subscription,
           };
-
           await PaymentDal.createUserPayment(userPaymentData);
           // Update the user subscription in the payment database
           // TODO: Refactor this - Logic will be moved to 'paid' and removed from here it's already there
@@ -1195,11 +1197,9 @@ class StripeService {
             userId: userSubscription.user_id,
             isPremium,
           });
-          await PaymentDal.updateUserSubscription(
-            userSubscription.user_id,
-            userSubscription.subscription_id,
-            isPremium,
-          );
+          await PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id, isPremium);
+          //Todo Required discussion on this
+          // await UserSubscriptionDal.updateUserSubscriptionPlatform(userSubscription.user_id, 'web');
         } else {
           logger.info('Subscription schedule has not been updated.');
         }

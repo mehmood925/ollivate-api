@@ -1,5 +1,6 @@
 const pool = require('../utils/database');
 const { logger } = require('../utils/logger');
+const { DateTime } = require('luxon');
 
 class UserSubscriptionDal {
   static async createUserSubscription(data) {
@@ -154,16 +155,13 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
 
     try {
       const result = await pool.query(query, values);
-      logger.info("QUERY RESULT:::", result.rows);
+      logger.info('QUERY RESULT:::', result.rows);
       return result.rows.length > 0;
     } catch (error) {
       console.error('Error fetching user subscription:', error);
       throw error;
     }
   }
-
- 
-  
 
   static async getUserSubscription(user_id) {
     const query = `
@@ -179,17 +177,15 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
         END, 
         created_at DESC;
     `;
-  
+
     const values = [user_id];
-  
     try {
-      const result = await pool.query(query, values);
-  
+      const result = await client.query(query, values);
       // If no rows are found, return null
       if (result.rows.length === 0) {
         return null;
       }
-  
+
       // Return the first row (which will be the highest priority subscription)
       return result.rows[0];
     } catch (error) {
@@ -197,8 +193,7 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
       throw error;
     }
   }
-  
-  
+
   static async updateSubscriptionStatusToActive(subscription_id) {
     const query = `
       UPDATE public.user_subscription
@@ -299,14 +294,22 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
     }
   }
 
-  static async deleteSubscription(subscription_id, stripe_subscription_id, stripe_subscription_scheduled_id ) {
+  static async deleteSubscription(
+    subscription_id,
+    stripe_subscription_id,
+    stripe_subscription_scheduled_id,
+  ) {
     const query = `
       DELETE FROM public.user_subscription
       WHERE id = $1 AND stripe_subscription_id = $2 OR stripe_subscription_scheduled_id = $3
       RETURNING *;
     `;
 
-    const values = [subscription_id, stripe_subscription_id, stripe_subscription_scheduled_id];
+    const values = [
+      subscription_id,
+      stripe_subscription_id,
+      stripe_subscription_scheduled_id,
+    ];
 
     try {
       const result = await pool.query(query, values);
@@ -396,7 +399,7 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
       const updatedSubscriptionSchedule = await this.deleteSubscription(
         subscription.id,
         subscription.stripe_subscription_id,
-        subscription.stripe_subscription_scheduled_id
+        subscription.stripe_subscription_scheduled_id,
       );
       return updatedSubscriptionSchedule;
     } catch (error) {
@@ -429,7 +432,7 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
         s.plan_title AS subscription_plan_title
       FROM 
         public.user_payment up
-      JOIN 
+      LEFT JOIN 
         public.user_payment_method upm
       ON 
         up.user_payment_method_id = upm.id
@@ -533,33 +536,31 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
   }
 
   static async removePaymentMethod({ user_id, stripe_payment_method_id }) {
-  
     const deletePaymentMethodQuery = `
       DELETE FROM public.user_payment_method
       WHERE stripe_payment_method_id = $1 AND user_id = $2
       RETURNING *;
     `;
-  
+
     const values = [stripe_payment_method_id, user_id];
-  
+
     try {
-      
-  
       // Then, delete the payment method
-      const deletedPaymentMethod = await pool.query(deletePaymentMethodQuery, values);
-  
+      const deletedPaymentMethod = await pool.query(
+        deletePaymentMethodQuery,
+        values,
+      );
+
       if (deletedPaymentMethod.rows.length === 0) {
         throw new Error('Failed to remove payment method.');
       }
-  
+
       return deletedPaymentMethod.rows[0];
     } catch (error) {
       console.error('Error removing payment method:', error);
       throw error;
     }
   }
-  
-
 
   static async getSubscriptionByStripeId(stripe_subscription_id) {
     const query = `
@@ -632,10 +633,7 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
     }
   }
 
-
-  static async findByCustomerId(
-    stripe_customer_id,
-  ) {
+  static async findByCustomerId(stripe_customer_id) {
     const query = `
     SELECT *
     FROM public.user_subscription
@@ -679,8 +677,15 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
     }
   }
 
-
-  static async updateGracePeriodStatus(subscription_id, grace_period_active, grace_period_end, grace_period_reason, status, auto_renewal_date, stripe_subscription_status) {
+  static async updateGracePeriodStatus(
+    subscription_id,
+    grace_period_active,
+    grace_period_end,
+    grace_period_reason,
+    status,
+    auto_renewal_date,
+    stripe_subscription_status,
+  ) {
     const query = `
       UPDATE public.user_subscription
       SET 
@@ -694,7 +699,7 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
       WHERE subscription_id = $1
       RETURNING *;
     `;
-  
+
     const values = [
       subscription_id,
       grace_period_active,
@@ -702,10 +707,9 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
       grace_period_reason,
       status,
       auto_renewal_date,
-      stripe_subscription_status
-      
+      stripe_subscription_status,
     ];
-  
+
     try {
       const result = await pool.query(query, values);
       return result.rows[0];
@@ -714,7 +718,108 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
       throw error;
     }
   }
-  
+
+  static async updateUserSubscriptionPlatform(userId, platform) {
+    const query = `
+      UPDATE public."user"
+      SET subscription_buying_platform = $2
+      WHERE id = $1
+      RETURNING *;
+    `;
+
+    const values = [userId, platform];
+    const result = await pool.query(query, values);
+    return result.rows[0];
+  }
+
+  static async create(params, client) {
+    if (!client) client = pool;
+    const keys = Object.keys(params).map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "user_subscription" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
+    const response = await client.query(query, values);
+    return response.rows[0];
+  }
+
+  static async getUserSubscriptionData(params, client) {
+    if (!client) client = pool;
+    const condition = params
+      .map((obj) => {
+        const key = Object.keys(obj)[0];
+        const value = obj[key];
+        return `${key} = ${value}`;
+      })
+      .join(' AND ');
+
+    const query = `SELECT * FROM "user_subscription" WHERE ${condition}`;
+    const response = await client.query(query);
+    return response.rows;
+  }
+
+  static async updateById(id, array, client) {
+    if (!client) client = pool;
+    let columns = '';
+    array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value},`;
+      else columns += `"${element.column}" = '${element.value}',`;
+    });
+    columns += `"updated_at" = '${DateTime.now().toFormat(
+      'yyyy-MM-dd HH:mm:ss.SSS',
+    )}'`;
+    const query = `UPDATE "user_subscription" SET ${columns} WHERE id = ${id} RETURNING *`;
+    const result = await client.query(query);
+    return result.rows;
+  }
+
+  static async deleteById(id, client) {
+    if (!client) client = pool;
+    const result = await client.query(
+      'DELETE FROM "user_subscription" WHERE id = $1 RETURNING *',
+      [id],
+    );
+    return result.rows[0];
+  }
+
+  static async getAllByIndex(conditions, client) {
+    if (!client) client = pool;
+
+    // Ensure conditions is an array
+    if (!Array.isArray(conditions) || conditions.length === 0) {
+      throw new Error('Conditions must be a non-empty array');
+    }
+
+    // Construct the WHERE clause dynamically
+    const whereClauses = conditions
+      .map((condition, index) => {
+        const key = Object.keys(condition)[0]; // Extract key
+        return `"${key}" = $${index + 1}`;
+      })
+      .join(' AND ');
+
+    // Extract values in the same order as the keys
+    const values = conditions.map((condition) => Object.values(condition)[0]);
+
+    const query = `SELECT * FROM "user_subscription" WHERE ${whereClauses}`;
+
+    const result = await client.query(query, values);
+
+    return result.rows.length ? result.rows : [];
+  }
+
+  static async getByIndex(index, value, client) {
+    if (!client) client = pool;
+    const query = `SELECT s.* from user_subscription s  WHERE s.${index} = $1 `;
+    const result = await client.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { UserSubscriptionDal };

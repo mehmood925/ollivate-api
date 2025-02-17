@@ -1,10 +1,12 @@
 const { CONSTANTS } = require('../constant/constant');
-const { TagDal } = require('../dal');
+const { TagDal, QuestionOptionDal } = require('../dal');
 const { ExamDal } = require('../dal/exam');
 const { UserNotesDal } = require('../dal/userNotes');
 const { UserStarredDal } = require('../dal/userStarred');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
+const { logger } = require('../utils/logger');
+const { shuffleAndReturnList } = require('../utils/shuffle');
 
 class ExamService {
   static async createExam(params) {
@@ -44,7 +46,6 @@ class ExamService {
     let fetchedQuestions = [...starredQuestions, ...notesQuestions];
     fetchedQuestions = this.removeDuplicates(fetchedQuestions);
     const fetchedQuestionIds = fetchedQuestions.map((item) => item.question_id);
-
     normalQuestionCount = questionCount - fetchedQuestions.length;
 
     normalQuestions = await ExamDal.FetchExamNormalQuestions(
@@ -56,6 +57,9 @@ class ExamService {
 
     let questions = [...fetchedQuestions, ...normalQuestions];
     questions = this.removeDuplicates(questions);
+    if (questions.length === 0) {
+      throw new CustomError(ERROR_CODES.CANNOT_CREATE_EXAM);
+    }
 
     if (!isGameMode)
       questions = questions.map(
@@ -165,14 +169,58 @@ class ExamService {
   static async getExamById(params) {
     const response = await ExamDal.getExamById(params);
     if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    const questions = await this.refreshExamQuestionList(
+    let questions = await this.refreshExamQuestionListv2(
       response.questions.questions,
       response.is_game_mode,
     );
+    questions = questions.filter(
+      (item) => item.isAttempted === true && item.isAttemptedCorrect === false,
+    );
+    const updatedQuestions = questions.map((question) => ({
+      id: response.id,
+      tag_id: question.questionId,
+      question_title: question.questionTitle,
+      hint: response.is_game_mode ? question.hint : null,
+      rationale: response.is_game_mode ? question.rational : null,
+      reference: response.is_game_mode ? question.reference : null,
+      answer: question.answer,
+      hierarchy_types: [
+        {
+          title: question.domain,
+          type: 'domain',
+        },
+        {
+          title: question.category,
+          type: 'category',
+        },
+        {
+          title: question.topic,
+          type: 'topic',
+        },
+      ],
+      user_note: question.notes.length > 0 ? question.notes : null,
+      is_disable: false,
+    }));
+    const paginated = this.paginateAndSortArray(
+      updatedQuestions,
+      params.page,
+      params.limit,
+    );
     return {
       id: response.id,
-      questions,
+      title: response.title,
+      wrongQuestions: paginated,
+      totalRows: updatedQuestions.length,
     };
+  }
+
+  static paginateAndSortArray(data, page, limit) {
+    page = page ? page : 1;
+    limit = limit ? limit : 500;
+    data.sort((a, b) => a.tag_id - b.tag_id);
+    const offset = (page - 1) * limit;
+    const paginatedData = data.slice(offset, offset + limit);
+    return paginatedData;
   }
 
   static async examSummary(params) {
@@ -181,14 +229,12 @@ class ExamService {
     const isComplete = response.questions.questions.every(
       (obj) => obj.isAttempted,
     );
-    if (!isComplete) throw new CustomError(ERROR_CODES.EXAM_NOT_COMPLETED);
+    //if (!isComplete) throw new CustomError(ERROR_CODES.EXAM_NOT_COMPLETED);
     const questions = await this.refreshExamQuestionList(
       response.questions.questions,
       response.is_game_mode,
     );
-    const wrongQuestions = questions.filter(
-      (obj) => obj.isAttempted && obj.isAttemptedCorrect === false,
-    );
+    const { wrongQuestions } = await this.getExamById(params);
     const correctQuestions = questions.filter(
       (obj) => obj.isAttempted && obj.isAttemptedCorrect,
     );
@@ -221,6 +267,7 @@ class ExamService {
     });
     return Object.keys(domainStats).map((domain) => ({
       domain,
+      abbreviaiton: domainStats[domain].abbreviation,
       correct: domainStats[domain].correct,
       incorrect: domainStats[domain].incorrect,
     }));
@@ -228,7 +275,11 @@ class ExamService {
 
   static transformDomainsData(domains) {
     return domains.reduce((acc, domain) => {
-      acc[domain.title] = { correct: 0, incorrect: 0 };
+      acc[domain.title] = {
+        abbreviation: domain.abbreviation,
+        correct: 0,
+        incorrect: 0,
+      };
       return acc;
     }, {});
   }
@@ -294,10 +345,87 @@ class ExamService {
     );
   }
 
+  static async refreshExamQuestionListv2(questions, isGameMode) {
+    return await Promise.all(
+      questions.map(async (question) => {
+        const _question = await TagDal.getByIndex('id', question.questionId);
+        let answer = await QuestionOptionDal.getAnswer(question.questionId);
+        answer = answer.map((item) => item.answer);
+        question.questionTitle = _question.title;
+        question.statement = _question.title;
+        question.answer = answer;
+        question.icon = _question.icon ? _question.icon : '';
+        if (isGameMode) {
+          question.hintUrl = _question.images_url?.hintUrl
+            ? _question.images_url?.hintUrl
+            : '';
+          question.rationaleUrl = _question.images_url?.rationaleUrl
+            ? _question.images_url?.rationaleUrl
+            : '';
+          question.hint = _question.hint;
+          question.rational = _question.rationale;
+          question.reference = _question.reference;
+        }
+        return question;
+      }),
+    );
+  }
+
   static async deleteExam(params) {
     const response = await ExamDal.deleteExam(params);
     if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     return response;
+  }
+
+  static async listQuestionsByExam(params) {
+    const { examId, userId } = params;
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, ===========================================`,
+    );
+    let response = await ExamDal.listQuestionsByExam(params);
+    if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    const questions = await this.refreshExamQuestionList(
+      response.questions.questions,
+      response.is_game_mode,
+    );
+    const shuffledQuestions = shuffleAndReturnList(questions);
+    const responseObject = {
+      totalQuestions: shuffledQuestions?.length,
+      answeredQuestions: response?.answered_questions,
+      progress: response?.progress,
+      correctlyAnsweredQuestions: shuffledQuestions?.filter(
+        (obj) => obj.isAttemptedCorrect,
+      ),
+      incorrectlyAnsweredQuestions: shuffledQuestions?.filter(
+        (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+      ),
+      notAnsweredQuestions: shuffledQuestions?.filter(
+        (obj) => !obj.isAttempted,
+      ),
+      lessonXp: response?.xp_achieved,
+    };
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning totalQuestions: ${responseObject?.totalQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning answeredQuestions: ${responseObject?.answeredQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning correctlyAnsweredQuestions: ${responseObject?.correctlyAnsweredQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning incorrectlyAnsweredQuestions: ${responseObject?.incorrectlyAnsweredQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning notAnsweredQuestions: ${responseObject?.notAnsweredQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning lessonXp: ${responseObject?.lessonXp}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning progress: ${responseObject?.progress}`,
+    );
+    return responseObject;
   }
 }
 module.exports = { ExamService };

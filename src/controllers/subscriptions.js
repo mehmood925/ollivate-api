@@ -19,7 +19,8 @@ class SubscriptionController {
 
   static async validateReceipt(req, res, next) {
     try {
-      const { body } = req;
+      const { body, headers } = req;
+      body.userId = headers.loggedUser.id;
       const result = await SubscriptionService.validateReceipt(body);
       return responseHandler({
         response: res,

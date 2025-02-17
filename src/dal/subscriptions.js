@@ -1,7 +1,4 @@
 const pool = require('../utils/database');
-const { getUserPermissions } = require('../utils/authorization');
-const { CONSTANTS } = require('../../src/constant/constant');
-
 class SubscriptionDal {
   static async listSubscriptionsWithUser({ user_id }) {
     const { id } = user_id;
@@ -22,109 +19,37 @@ class SubscriptionDal {
         updated_at
       FROM 
         public.subscription 
-        order by subscription_order asc
-        ;
-    `;
-
+      ORDER BY subscription_order ASC;`;
+    
     const userSubscriptionQuery = `
-    SELECT 
-      us.*, 
-      s.plan_title
-    FROM 
-      public.user_subscription us
-    LEFT JOIN 
-      public.subscription s ON us.subscription_id = s.id
-    WHERE 
-      us.user_id = $1;
-  `;
+      SELECT 
+        us.*, 
+        s.plan_title
+      FROM 
+        public.user_subscription us
+      LEFT JOIN 
+        public.subscription s ON us.subscription_id = s.id
+      WHERE 
+        us.user_id = $1;
+    `;
+    
+    const userPremiumQuery = `
+      SELECT id, is_premium, subscription_buying_platform 
+      FROM public."user" 
+      WHERE id = $1;
+    `;
+    
+    const subscriptionsResult = pool.query(subscriptionsQuery);
+    const userSubscriptionResult = pool.query(userSubscriptionQuery, [id]);
+    const premiumResult = pool.query(userPremiumQuery, [id]);
 
-    const userPremiumQuery = `SELECT id, is_premium FROM public."user" WHERE id =$1`;
+    const [subscriptions, userSubscription, premiumUser] = await Promise.all([
+      subscriptionsResult, 
+      userSubscriptionResult, 
+      premiumResult
+    ]);
 
-    try {
-      const subscriptionsPromise = pool.query(subscriptionsQuery);
-      const userSubscriptionPromise = pool.query(userSubscriptionQuery, [id]);
-      const userPremiumPromise = pool.query(userPremiumQuery, [id]);
-      const [subscriptionsResult, userSubscriptionResult, premiumResult] =
-        await Promise.all([
-          subscriptionsPromise,
-          userSubscriptionPromise,
-          userPremiumPromise,
-        ]);
-
-      const subscriptions = subscriptionsResult.rows;
-      let userSubscription = userSubscriptionResult.rows;
-      let userPermissions = await getUserPermissions(id);
-
-      const freeSubscription = subscriptions.find(
-        (subscription) => subscription.id === 1,
-      );
-
-      if (freeSubscription) {
-        const { features, ...freeSubscriptionWithoutFeatures } =
-          freeSubscription; // Exclude features
-        userSubscription.push({
-          ...freeSubscriptionWithoutFeatures,
-          user_id: user_id.id,
-          id: 0,
-        });
-      }
-
-      if (userSubscription.length > 0) {
-        // Check if there are any active subscriptions in userSubscriptions
-        const hasActiveSubscription = userSubscription.some(
-          (userSub) => userSub.stripe_subscription_status === CONSTANTS.PAID,
-        );
-
-        subscriptions.forEach((subscription) => {
-          const userSub = userSubscription.find(
-            (userSub) => userSub.subscription_id === subscription.id,
-          );
-
-          // Set the subscription status based on stripe_subscription_status
-          if (userSub) {
-            if (userSub.stripe_subscription_status === CONSTANTS.PAID || userSub.stripe_subscription_status === CONSTANTS.BILLING_RETRY) {
-              subscription.status = CONSTANTS.ACTIVE;
-            } 
-            else if (
-              userSub.stripe_subscription_status === CONSTANTS.SCHEDULED
-            ) {
-              subscription.status = CONSTANTS.PENDING;
-            } else {
-              subscription.status = CONSTANTS.INACIVE;
-            }
-          } else {
-            subscription.status = CONSTANTS.INACIVE;
-          }
-
-          // Here Handling free subscriptions logic
-          if (subscription.sub_title.toLowerCase() === 'free') {
-            // Here set the free subscription to active If there are no active subscriptions (no paid status)
-            if (!hasActiveSubscription) {
-              subscription.status = CONSTANTS.ACTIVE; 
-            } else {
-              subscription.status = CONSTANTS.INACIVE;
-            }
-            subscription.is_subscribed = false;
-          } else {
-            subscription.is_subscribed = !!userSub;
-          }
-        });
-      } else {
-        subscriptions.forEach((subscription) => {
-          subscription.is_subscribed = false;
-        });
-      }
-
-      const premuimUser = premiumResult.rows[0];
-
-      return { subscriptions, userSubscription, userPermissions, premuimUser };
-    } catch (error) {
-      console.error(
-        'Error fetching subscriptions and user subscription:',
-        error,
-      );
-      throw error;
-    }
+    return { subscriptions: subscriptions.rows, userSubscription: userSubscription.rows, premiumUser: premiumUser.rows[0] };
   }
 
   static async getSubscriptionByStripeIds({ product_id, price_id }) {
@@ -191,6 +116,23 @@ class SubscriptionDal {
       throw error;
     }
   }
+
+  static async getByIndex(index, value, client) {
+    if(!client) client = pool
+    const query = `SELECT s.* from subscription s  WHERE s.${index} = $1 `;
+    const result = await client.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  } 
+
+  static async deleteById(index, client) {
+    if(!client) client = pool
+    const query = `Delete from "subscription" where id = $1`
+    const result = await client.query(query, [index])
+    if(result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
 }
 
 module.exports = { SubscriptionDal };

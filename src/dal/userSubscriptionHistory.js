@@ -48,6 +48,36 @@ class UserSubscriptionHistoryDal {
       throw error;
     }
   }
+
+  static async getByIndex(index, value) {
+    const query = `SELECT * FROM "user_subscription_history" WHERE "${index}" = $1`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getAllByIndex(index, value) {
+    const query = `SELECT * FROM "user_subscription_history" WHERE "${index}" = $1`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async create(params, client) {
+    if(!client) client = pool
+    const keys = Object.keys(params).map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "user_subscription_history" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
+    const response = await client.query(query, values);
+    return response.rows[0];
+   }
+
 }
 
 module.exports = { UserSubscriptionHistoryDal };

@@ -31,7 +31,7 @@ router.get(
 router.get(
   '/examSummary',
   authMiddleware([CONSTANTS.USER]),
-  validationMiddleware(examValidations.getExamById, (isGet = true)),
+  validationMiddleware(examValidations.examSummary, (isGet = true)),
   ExamController.examSummary,
 );
 
@@ -48,6 +48,12 @@ router.delete(
   authMiddleware([CONSTANTS.USER]),
   validationMiddleware(examValidations.deleteExam, (isGet = true)),
   ExamController.deleteExam,
+);
+
+router.get(
+  '/listQuestionsByExam',
+  authMiddleware([CONSTANTS.USER]),
+  ExamController.listQuestionsByExam,
 );
 
 module.exports = router;

@@ -259,10 +259,10 @@ module.exports = {
     message: "Same school already exists, can't add duplicate",
     code: 403
   },
-  SCHOOL_NOT_ADDED: {
-    message: "You'vent added any school yet, can't use this filter",
+  FIELD_NOT_ADDED: (field) => ({
+    message: `You'vent added any ${field} yet, can't use this filter`,
     code: 403
-  },
+  }),
   QUESTION_ALREADY_STARRED: {
     message: "You've already starred this question!",
   },
@@ -281,4 +281,54 @@ module.exports = {
   EXAM_NOT_COMPLETED: {
     message: 'Exam is not completed yet!'
   },
+  EXAM_QUESTION_NOT_FOUND: {
+    message: 'Exam question not found'
+  },
+  CANNOT_USE_HINT: {
+    message: 'Cannot use hint'
+  },
+  INVALID_PAGE:{
+    message: "You've provided invalid page, no data for given page"
+  },
+  CANNOT_CREATE_EXAM: {
+    message: 'There are no questions in your backlog!'
+  },
+  IOS_WEBHOOK_ERRORS: {
+    USER_NOT_FOUND_BY_IOS_TRANS_ID: "Failed to fetch user by original transaction id",
+    FAILED_TO_CREATE_USER_SUBSC: "Failed to create user subscription",
+    FAILED_TO_CREATE_USER_PAYMENT: "Failed to create user payment",
+    FAILED_TO_UPDATE_USER: "Failed to update user",
+    SUBSCRIPTION_NOT_FOUND: "Subscription not found",
+    FAILED_TO_CREATE_SUBS_HISTORY: "Failed to create subscription history",
+    FAILED_TO_DELETE_SUBSCRIPTION: "Failed to delete old subscription",
+    USER_SUBS_NOT_FOUND: 'User subscriptions not found',
+    FAILED_TO_DEL_USER_SUBS: 'Failed to delete user subscription',
+    FAILED_TO_UPDATE_USER_SUBS: 'Failed to update user subscription',
+    FAILED_TO_RENEW_DOWNGRADED_SUBS: 'Failed to renew downgrade subscription as downgrade subsId and renew event subsId doesnot match'
+  },
+  EXAM_QUESTION_NOT_FOUND: {
+    message: 'Exam question not found'
+  },
+  CANNOT_USE_HINT: {
+    message: 'Cannot use hint'
+  },
+  INVALID_PAGE:{
+    message: "You've provided invalid page, no data for given page"
+  },
+  CANNOT_CREATE_EXAM: {
+    message: 'There are no questions in your backlog!'
+  },
+  IOS_WEBHOOK_ERRORS: {
+    USER_NOT_FOUND_BY_IOS_TRANS_ID: "Failed to fetch user by original transaction id",
+    FAILED_TO_CREATE_USER_SUBSC: "Failed to create user subscription",
+    FAILED_TO_CREATE_USER_PAYMENT: "Failed to create user payment",
+    FAILED_TO_UPDATE_USER: "Failed to update user",
+    SUBSCRIPTION_NOT_FOUND: "Subscription not found",
+    FAILED_TO_CREATE_SUBS_HISTORY: "Failed to create subscription history",
+    FAILED_TO_DELETE_SUBSCRIPTION: "Failed to delete old subscription",
+    USER_SUBS_NOT_FOUND: 'User subscriptions not found',
+    FAILED_TO_DEL_USER_SUBS: 'Failed to delete user subscription',
+    FAILED_TO_UPDATE_USER_SUBS: 'Failed to update user subscription',
+    FAILED_TO_RENEW_DOWNGRADED_SUBS: 'Failed to renew downgrade subscription as downgrade subsId and renew event subsId doesnot match'
+  }
 };
