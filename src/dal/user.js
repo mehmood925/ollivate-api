@@ -190,7 +190,7 @@ class UserDal {
           t.total_users,
           l.logged_in_rank,
           CEIL((l.logged_in_rank - 1) / $3) AS pages_before,
-          CEIL((t.total_users - l.logged_in_rank) / $3) AS pages_after
+          CEIL((t.total_users - l.logged_in_rank - $3) / CAST($3 AS FLOAT)) AS pages_after
       FROM LoggedInUserPosition l
       CROSS JOIN TotalUsers t;
     `;
