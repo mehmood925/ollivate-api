@@ -195,7 +195,7 @@ class SubmitQuestionService {
       isCorrect,
       correctAnswers,
       streak,
-      isUpdated,
+      isStreakUpdated: isUpdated,
       xpAchieved: xp,
       isLessonCompleted,
       lessonXp,
