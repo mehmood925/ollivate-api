@@ -30,14 +30,12 @@ class ExamSubmissionService {
     );
     const examId = question.examId;
     /* Exam Question validation */
-    const examQuestionsObject =
-      await this.validateExamQuestionFromDb({
-        userId: user.id,
-        examId,
-        questionId: question.questionId,
-        hintChecked: question.hintChecked,
-      });
-
+    const examQuestionsObject = await this.validateExamQuestionFromDb({
+      userId: user.id,
+      examId,
+      questionId: question.questionId,
+      hintChecked: question.hintChecked,
+    });
     /** Process Question based on question format */
     switch (format) {
       case CONSTANTS.MCQ:
@@ -83,9 +81,22 @@ class ExamSubmissionService {
     if (!examQuestion) {
       throw new CustomError(ERROR_CODES.EXAM_QUESTION_NOT_FOUND);
     }
-    if (examQuestion?.isAttempted) {
+    if (
+      examQuestionsObject.is_game_mode === false &&
+      examQuestion?.isAttempted
+    ) {
       throw new CustomError(ERROR_CODES.QUESTION_ALREADY_SUBMITTED);
     }
+    if (examQuestion?.isAttemptedCorrect) {
+      throw new CustomError(ERROR_CODES.QUESTION_ALREADY_SUBMITTED);
+    }
+    let isAttemptedBefore = false;
+    if (
+      examQuestionsObject.is_game_mode === true &&
+      examQuestion?.isAttempted === true
+    )
+      isAttemptedBefore = true;
+    examQuestionsObject.isAttemptedBefore = isAttemptedBefore;
     return examQuestionsObject;
   };
 
@@ -105,7 +116,7 @@ class ExamSubmissionService {
     let xp = await SubmitQuestionUtilClass.calculateXp(
       question,
       isCorrect,
-      false,
+      examQuestionsObject.isAttemptedBefore,
       hintChecked,
     );
     logger.info(
@@ -157,8 +168,8 @@ class ExamSubmissionService {
     });
 
     return {
-      isCorrect,
-      correctAnswers,
+      isCorrect: examQuestionsObject.is_game_mode ? isCorrect : null,
+      correctAnswers: examQuestionsObject.is_game_mode ? correctAnswers : null,
       streak,
       isStreakUpdated: isUpdated,
       xpAchieved: xp,
@@ -187,9 +198,15 @@ class ExamSubmissionService {
       examQuestionsObject.questions.push(question);
     }
     // questions updated
-    const answeredQuestions = examQuestionsObject.questions.filter(
-      (obj) => obj.isAttempted,
-    ).length;
+    let answeredQuestions;
+    if (examQuestionsObject.is_game_mode)
+      answeredQuestions = examQuestionsObject.questions.filter(
+        (obj) => obj.isAttemptedCorrect,
+      ).length;
+    else
+      answeredQuestions = examQuestionsObject.questions.filter(
+        (obj) => obj.isAttempted,
+      ).length;
 
     const progress =
       (answeredQuestions / examQuestionsObject.total_questions) * 100;

@@ -7,12 +7,21 @@ const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { logger } = require('../utils/logger');
 const { shuffleAndReturnList } = require('../utils/shuffle');
+const { checkMembership, checkLatestCreatedExam } = require('../utils/heart');
 
 class ExamService {
   static async createExam(params) {
     const { data, user } = params;
     const { topics, title, isGameMode, questionCount, starred, notes } = data;
     const userId = user.id;
+    let isPremium = await checkMembership({ userId });
+    if (!isPremium) {
+      const canCreateExam = await checkLatestCreatedExam({ userId });
+      if (canCreateExam === false)
+        throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR_EXAM_CREATE);
+      if (questionCount > 10)
+        throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR_EXAM_CREATE_QUESTION_COUNT);
+    }
     let starredQuestionCount = 0;
     let notesQuestionCount = 0;
     let normalQuestionCount = questionCount;

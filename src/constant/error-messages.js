@@ -330,5 +330,11 @@ module.exports = {
     FAILED_TO_DEL_USER_SUBS: 'Failed to delete user subscription',
     FAILED_TO_UPDATE_USER_SUBS: 'Failed to update user subscription',
     FAILED_TO_RENEW_DOWNGRADED_SUBS: 'Failed to renew downgrade subscription as downgrade subsId and renew event subsId doesnot match'
-  }
+  },
+  MEMBERSHIP_ERROR_EXAM_CREATE: {
+    message: 'Your cannot create more exams with your current subscription plan!'
+  },
+  MEMBERSHIP_ERROR_EXAM_CREATE_QUESTION_COUNT: {
+    message: 'Your cannot create more than 10 questions with your current subscription plan!'
+  },
 };

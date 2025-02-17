@@ -521,6 +521,24 @@ class ExamDal {
     return result;
   }
 
+  static async getLatestExam(params) {
+    const { userId } = params;
+    const query = `
+      SELECT 
+        e.id, 
+        e.title,
+        e.created_at
+      FROM exam e
+      WHERE e.user_id = $1 
+      --AND e.is_deleted = false
+      ORDER BY e.created_at DESC
+    `;
+    const result = await pool.query(query, [userId]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+
 }
 
 module.exports = { ExamDal };
