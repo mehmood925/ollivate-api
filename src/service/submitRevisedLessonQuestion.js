@@ -67,7 +67,7 @@ class RevisedLessonQuestionSubmissionClass {
     if (_existingRevisedLesson || _existingRevisedLesson?.is_lesson_complete) {
       throw new CustomError(ERROR_CODES.LESSON_ALREADY_COMPLETED);
     } else {
-      streak = await this.processStreak({ userId });
+      streak = await SubmitQuestionUtilClass.processStreak({ userId });
       logger.info(
         `API >> Save User Response >> userId: ${userId}, saving empty revised lesson with lessonId: ${lessonId}`,
       );
