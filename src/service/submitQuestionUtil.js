@@ -106,7 +106,7 @@ class SubmitQuestionUtilClass {
         */
     let user = await UserDal.getByIndex('id', params.userId);
     const userTimezone = user.timezone;
-
+    let isUpdated = false;
     const lastLessonDate =
       user.last_lesson_completed_at * 1
         ? moment(user.last_lesson_completed_at * 1)
@@ -125,6 +125,7 @@ class SubmitQuestionUtilClass {
     const now = Date.now();
 
     if (lastLessonDate !== currentLocalDate) {
+      isUpdated = true;
       logger.info(
         `API >> processing Streak  >> userId: ${params.userId}, currentLocalDate: ${currentLocalDate}`,
       );
@@ -149,7 +150,7 @@ class SubmitQuestionUtilClass {
     });
 
     await UserDal.updateById(user.id, cols);
-    return user.streak_days;
+    return { streak: user.streak_days, isUpdated };
   };
 
   static inserRecords = async (params) => {
@@ -298,12 +299,11 @@ class SubmitQuestionUtilClass {
       isCorrect,
     } = params;
     if (responseStatus === CONSTANTS.CORRECT) {
-      ({ lastState, state, nextScheduleTimeEpoc } =
-        this.handleStates(
-          lastState,
-          state,
-          nextScheduleTimeEpoc,
-        ));
+      ({ lastState, state, nextScheduleTimeEpoc } = this.handleStates(
+        lastState,
+        state,
+        nextScheduleTimeEpoc,
+      ));
     } else {
       responseStatus = CONSTANTS.INCORRECT;
       state = CONSTANTS.NEW;
