@@ -39,9 +39,9 @@ class ExamDal {
           q.rationale as rational,
           q.version AS question_version,
           jsonb_agg(
-            jsonb_build_object(
-                'optionId', qo.id,
-                'optionText', qo.option
+            DISTINCT jsonb_build_object(
+              'optionId', qo.id,
+              'optionText', qo.option
             )
           ) AS options,
           ttopic.title AS topic,
@@ -105,9 +105,9 @@ class ExamDal {
           q.rationale as rational,
           q.version AS question_version,
           jsonb_agg(
-            jsonb_build_object(
-                'optionId', qo.id,
-                'optionText', qo.option
+            DISTINCT jsonb_build_object(
+              'optionId', qo.id,
+              'optionText', qo.option
             )
           ) AS options,
           ttopic.title AS topic,
@@ -179,9 +179,9 @@ class ExamDal {
           q.rationale as rational,
           q.version AS question_version,
           jsonb_agg(
-            jsonb_build_object(
-                'optionId', qo.id,
-                'optionText', qo.option
+            DISTINCT jsonb_build_object(
+              'optionId', qo.id,
+              'optionText', qo.option
             )
           ) AS options,
           ttopic.title AS topic,
