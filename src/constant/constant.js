@@ -70,7 +70,7 @@ module.exports = {
     SCHEDULED: 'scheduled',
     PENDING: 'pending',
     TRIALING: 'trialing',
-    BILLING_RETRY: 'billing-retry',
+    BILLING_GRACE_PERIOD: 'billing-grace-period',
     INSUFFICIENT_FUNDS: 'Your payment failed due to insufficient funds. Please add funds and retry.',
     EXPIRED_CARD: 'Your card has expired. Please update your payment details.',
     DO_NOT_HONOR: 'Your bank declined the transaction. Please contact your bank.',

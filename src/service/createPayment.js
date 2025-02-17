@@ -11,6 +11,7 @@ const {
 } = require('../dal/userSubscriptionHistory');
 const { CONSTANTS } = require('../constant/constant');
 const { EmailService } = require('../utils/email');
+const { getDaysToExpire } = require('../utils/common');
 
 class StripeService {
   static async createOrRetrieveCustomer({
@@ -342,12 +343,7 @@ class StripeService {
         ? new Date(currentPeriodEndTimestamp * 1000)
         : null;
 
-      const daysToExpire = currentPeriodEndTimestamp
-        ? Math.ceil(
-            (currentPeriodEndTimestamp * 1000 - Date.now()) /
-              (1000 * 60 * 60 * 24),
-          )
-        : null;
+      const daysToExpire = getDaysToExpire(currentPeriodEndTimestamp);
 
       const data = {
         user_id,
@@ -504,7 +500,7 @@ class StripeService {
 
   static async cancelSubscriptionAtPeriodEnd(subscriptionId) {
     try {
-      await stripe.subscriptions.update(subscriptionId, {
+      return await stripe.subscriptions.update(subscriptionId, {
         cancel_at_period_end: true,
       });
     } catch (error) {
@@ -615,49 +611,61 @@ class StripeService {
   ) {
     try {
       const user_id = user.id;
-      const canceledUserSuscription =
-        await UserSubscriptionDal.cancelUserSubscription(
+
+      const userSubscription =
+        await UserSubscriptionDal.getUserSubscriptionSceduleBySubscriptionAndUserId(
           {
             user_id,
             subscription_id,
             cancel_popup,
           },
-          false,
         );
       const canceledSchedule = await this.cancelSubscription(
-        canceledUserSuscription.stripe_subscription_id,
+        userSubscription.stripe_subscription_id,
       );
-      const getFreeSubscription = await PaymentDal.getFreeSubscription();
-      const isPremium = await this.getUserPremiumSubscription(user_id);
-      await updateHearts({
-        userId: user_id,
-        isPremium,
-      });
-      await PaymentDal.updateUserSubscription(
+
+
+      const expired_date = canceledSchedule.current_period_end;
+      const auto_renew = false;
+      const auto_renewal_date = null;
+      const daysToExpire = getDaysToExpire(expired_date);
+      const subscription = await UserSubscriptionDal.updateAutoRenewStatus(
         user_id,
-        getFreeSubscription.id,
-        isPremium,
+        subscription_id,
+        expired_date,
+        auto_renew,
+        auto_renewal_date,
+        daysToExpire,
       );
-      const data = {
-        user_id,
-        subscription_id: canceledUserSuscription.subscription_id,
-        subscription_date: new Date(),
-        auto_renewal_date: canceledUserSuscription.auto_renewal_date || null,
-        days_to_expire: canceledUserSuscription.days_to_expire || 0,
-        stripe_customer_id: canceledUserSuscription.stripe_customer_id,
-        stripe_subscription_id:
-          canceledUserSuscription.stripe_subscription_id || '',
-        stripe_subscription_status: canceledSchedule.status || '',
-        stripe_payment_intent_id:
-          canceledUserSuscription.stripe_payment_intent_id || '',
-        status: canceledSchedule.status,
-        stripe_payment_invoice:
-          canceledUserSuscription.stripe_payment_invoice || '',
-      };
-      await UserSubscriptionHistoryDal.createUserSubscriptionHistory(data);
-      await UserSubscriptionDal.updateUserSubscriptionPlatform(user_id, null);
-      return { id: canceledSchedule.id };
+
+      // const getFreeSubscription = await PaymentDal.getFreeSubscription();
+      // const isPremium = await this.getUserPremiumSubscription(user_id);
+      // await updateHearts({
+      //   userId: user_id,
+      //   isPremium
+      // });
+      // await PaymentDal.updateUserSubscription(user_id, getFreeSubscription.id, isPremium);
+      // const data = {
+      //   user_id,
+      //   subscription_id: canceledUserSuscription.subscription_id,
+      //   subscription_date: new Date(),
+      //   auto_renewal_date: canceledUserSuscription.auto_renewal_date || null,
+      //   days_to_expire: canceledUserSuscription.days_to_expire || 0,
+      //   stripe_customer_id: canceledUserSuscription.stripe_customer_id,
+      //   stripe_subscription_id:
+      //     canceledUserSuscription.stripe_subscription_id || '',
+      //   stripe_subscription_status: canceledSchedule.status || '',
+      //   stripe_payment_intent_id:
+      //     canceledUserSuscription.stripe_payment_intent_id || '',
+      //   status: canceledSchedule.status,
+      //   stripe_payment_invoice:
+      //     canceledUserSuscription.stripe_payment_invoice || '',
+      // };
+      // await UserSubscriptionHistoryDal.createUserSubscriptionHistory(data);
+      // await UserSubscriptionDal.updateUserSubscriptionPlatform(user_id, null);
+      return { subscription };
     } catch (error) {
+      console.error('Subscription cancellation error:', error.message);
       throw new Error(error.message);
     }
   }
@@ -665,7 +673,7 @@ class StripeService {
   static async cancelSubscription(subscription_id) {
     try {
       const canceledSubscription =
-        await stripe.subscriptions.cancel(subscription_id);
+        await this.cancelSubscriptionAtPeriodEnd(subscription_id);
       return canceledSubscription;
     } catch (error) {
       logger.error('Error canceling subscription:', error);
@@ -744,7 +752,9 @@ class StripeService {
         let currentPeriodEndTimestamp = null;
         let status = stripeSubscription.status;
         if (stripeSubscription.schedule) {
-          const schedule = await stripe.subscriptionSchedules.retrieve(stripeSubscription.schedule);
+          const schedule = await stripe.subscriptionSchedules.retrieve(
+            stripeSubscription.schedule,
+          );
           status = 'pending';
           if (schedule?.phases && schedule.phases.length > 1) {
             currentPeriodEndTimestamp = schedule.phases[1]?.end_date;
@@ -758,12 +768,7 @@ class StripeService {
           ? new Date(currentPeriodEndTimestamp * 1000)
           : null;
 
-        const daysToExpire = currentPeriodEndTimestamp
-          ? Math.ceil(
-              (currentPeriodEndTimestamp * 1000 - Date.now()) /
-                (1000 * 60 * 60 * 24),
-            )
-          : null;
+        const daysToExpire = getDaysToExpire(currentPeriodEndTimestamp);
         await UserSubscriptionDal.updateScheduledSubscriptionInvoice(
           invoiceCreated.id,
           stripeSubscription.id,
@@ -780,7 +785,7 @@ class StripeService {
   static async handleInvoicePaymentSucceeded(successfulInvoice) {
     try {
       // For testing
-      // let successfulInvoice = {subscription: "sub_1Qp70CHwcqizzKbftunyZCPR", status: "paid"};
+      //let successfulInvoice = {subscription: "sub_1QtRCjHwcqizzKbftw91ZWGM", status: "paid"};
       if (!successfulInvoice.subscription) return;
       const subscriptionByStripeId =
         await UserSubscriptionDal.getSubscriptionByStripeId(
@@ -788,7 +793,9 @@ class StripeService {
         );
 
       if (subscriptionByStripeId) {
-        const stripeSubscription =  await stripe.subscriptions.retrieve(successfulInvoice?.subscription);
+        const stripeSubscription = await stripe.subscriptions.retrieve(
+          successfulInvoice?.subscription,
+        );
         await UserSubscriptionDal.setSubscriptionStripeStatus(
           successfulInvoice.status,
           successfulInvoice.subscription,
@@ -813,12 +820,10 @@ class StripeService {
             await this.removeSubscriptionCancellation(
               userSubscription,
               successfulInvoice,
-              stripeSubscription
+              stripeSubscription,
             );
           }
         }
-
-        
 
         if (
           subscriptionByStripeId.stripe_subscription_id &&
@@ -856,8 +861,6 @@ class StripeService {
           };
           await PaymentDal.createUserPayment(userPaymentData);
           // Update the user subscription in the payment database
-          // TODO: Refactor this - Logic will be moved to 'paid' and removed from here it's already there
-          //Will remove this
           const isPremium = await this.getUserPremiumSubscription(
             userSubscription.user_id,
           );
@@ -883,7 +886,7 @@ class StripeService {
   static async removeSubscriptionCancellation(
     userSubscription,
     successfulInvoice,
-    stripeSubscription
+    stripeSubscription,
   ) {
     const updatedSubscription = await stripe.subscriptions.update(
       successfulInvoice.subscription,
@@ -892,20 +895,34 @@ class StripeService {
       },
     );
     const currentPeriodEndTimestamp =
-    stripeSubscription?.current_period_end || null;
-      const currentPeriodEnd = currentPeriodEndTimestamp
-        ? new Date(currentPeriodEndTimestamp * 1000)
-        : null;
+      stripeSubscription?.current_period_end || null;
+    const currentPeriodEnd = currentPeriodEndTimestamp
+      ? new Date(currentPeriodEndTimestamp * 1000)
+      : null;
 
     logger.info('Subscription cancellation removed:', updatedSubscription);
     await UserSubscriptionDal.updateGracePeriodStatus(
-      userSubscription.subscriptionId,
+      userSubscription.subscription_id,
       false,
       null,
       '',
       'active',
       currentPeriodEnd || userSubscription.auto_renewal_date,
       successfulInvoice.status,
+    );
+
+    const expired_date = null;
+    const auto_renew = true;
+    const auto_renewal_date = currentPeriodEnd;
+    const daysToExpire = getDaysToExpire(currentPeriodEndTimestamp);
+
+    await UserSubscriptionDal.updateAutoRenewStatus(
+      userSubscription.user_id,
+      userSubscription.subscription_id,
+      expired_date,
+      auto_renew,
+      auto_renewal_date,
+      daysToExpire,
     );
   }
 
@@ -928,7 +945,7 @@ class StripeService {
   static async handleInvoicePaymentFailed(invoiceFailed) {
     try {
       // For testing
-      //let invoiceFailed = {subscription: "sub_1QpV6wHwcqizzKbftEMCz6IB"};
+      //let invoiceFailed = {subscription: "sub_1QtRCjHwcqizzKbftw91ZWGM"};
       const stripeSubscriptionId = invoiceFailed?.subscription;
 
       if (!stripeSubscriptionId) {
@@ -957,7 +974,7 @@ class StripeService {
         );
         return;
       }
-      //const userEmail = await UserSubscriptionDal.getUserById(subscriptionFornvoiceFailedDB.user_id);
+      
 
       await UserSubscriptionDal.updateSubscription(
         subscriptionFornvoiceFailedDB.id,
@@ -967,10 +984,10 @@ class StripeService {
         'inactive',
       );
       //For Testing
-      //await this.extendSubscriptionGracePeriod(stripeSubscriptionId, 'test', subscriptionFornvoiceFailedDB.subscription_id); For testing
+      //await this.extendSubscriptionGracePeriod(stripeSubscriptionId, 'test', subscriptionFornvoiceFailedDB);
       if (invoiceFailed.payment_intent) {
         const paymentIntent = await stripe.paymentIntents.retrieve(
-          invoiceFailed.payment_intent,
+         invoiceFailed.payment_intent,
         );
         const failureCode = paymentIntent.last_payment_error?.code;
         const failureMessage = paymentIntent.last_payment_error?.message;
@@ -1011,10 +1028,10 @@ class StripeService {
             await this.extendSubscriptionGracePeriod(
               stripeSubscriptionId,
               failureCode,
-              subscriptionFornvoiceFailedDB.subscription_id,
+              subscriptionFornvoiceFailedDB,
             );
           }
-
+          const userEmail = await UserSubscriptionDal.getUserById(subscriptionFornvoiceFailedDB.user_id);
           await EmailService.sendEmail({
             email: userEmail.email,
             subject: action.subject,
@@ -1045,7 +1062,7 @@ class StripeService {
   static async extendSubscriptionGracePeriod(
     stripeSubscriptionId,
     reason,
-    subscriptionId,
+    userSubscription,
   ) {
     try {
       const subscription =
@@ -1066,13 +1083,27 @@ class StripeService {
         updatedSubscription,
       );
       await UserSubscriptionDal.updateGracePeriodStatus(
-        subscriptionId,
+        userSubscription.subscription_id,
         true,
         newPeriodEnd,
         reason,
-        CONSTANTS.BILLING_RETRY,
+        CONSTANTS.BILLING_GRACE_PERIOD,
         null,
-        CONSTANTS.BILLING_RETRY,
+        CONSTANTS.BILLING_GRACE_PERIOD,
+      );
+
+      const daysToExpire = getDaysToExpire(newPeriodEnd);
+
+      const expired_date = newPeriodEnd;
+      const auto_renew = false;
+      const auto_renewal_date = null;
+      await UserSubscriptionDal.updateAutoRenewStatus(
+        userSubscription.user_id,
+        userSubscription.subscription_id,
+        expired_date,
+        auto_renew,
+        auto_renewal_date,
+        daysToExpire,
       );
     } catch (err) {
       logger.error(
@@ -1119,12 +1150,7 @@ class StripeService {
           ? new Date(currentPeriodEndTimestamp * 1000)
           : null;
 
-        const daysToExpire = currentPeriodEndTimestamp
-          ? Math.ceil(
-              (currentPeriodEndTimestamp * 1000 - Date.now()) /
-                (1000 * 60 * 60 * 24),
-            )
-          : null;
+        const daysToExpire = getDaysToExpire(currentPeriodEndTimestamp);
 
         await UserSubscriptionDal.updateSubscription(
           subscriptionForTrialEndDB.id,
@@ -1176,12 +1202,7 @@ class StripeService {
             ? new Date(currentPeriodEndTimestamp * 1000)
             : null;
 
-          const daysToExpire = currentPeriodEndTimestamp
-            ? Math.ceil(
-                (currentPeriodEndTimestamp * 1000 - Date.now()) /
-                  (1000 * 60 * 60 * 24),
-              )
-            : null;
+          const daysToExpire = getDaysToExpire(currentPeriodEndTimestamp);
 
           await UserSubscriptionDal.updateSubscription(
             userSubscription.id,
@@ -1197,7 +1218,11 @@ class StripeService {
             userId: userSubscription.user_id,
             isPremium,
           });
-          await PaymentDal.updateUserSubscription(userSubscription.user_id, userSubscription.subscription_id, isPremium);
+          await PaymentDal.updateUserSubscription(
+            userSubscription.user_id,
+            userSubscription.subscription_id,
+            isPremium,
+          );
           //Todo Required discussion on this
           // await UserSubscriptionDal.updateUserSubscriptionPlatform(userSubscription.user_id, 'web');
         } else {

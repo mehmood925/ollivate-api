@@ -26,9 +26,15 @@ const dateFormatNow = () => {
   return DateTime.fromMillis(Date.now()).toFormat('yyyy-MM-dd HH:mm:ss.SSS');
 };
 
+const getDaysToExpire = (expired_date) => {
+  if (!expired_date) return null;
+  return Math.ceil((expired_date * 1000 - Date.now()) / (1000 * 60 * 60 * 24));
+}
+
 module.exports = {
   readJSONFile,
   createPagination,
   dateFormat,
-  dateFormatNow
+  dateFormatNow,
+  getDaysToExpire
 }

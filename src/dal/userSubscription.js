@@ -129,7 +129,7 @@ class UserSubscriptionDal {
     const query = `
       SELECT *
 FROM public.user_subscription
-WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
+WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
 
     `;
 
@@ -179,8 +179,10 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
     `;
 
     const values = [user_id];
+
     try {
-      const result = await client.query(query, values);
+      const result = await pool.query(query, values);
+
       // If no rows are found, return null
       if (result.rows.length === 0) {
         return null;
@@ -819,6 +821,40 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-retry');
     const result = await client.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+  }
+
+  static async updateAutoRenewStatus(
+    user_id,
+    subscription_id,
+    expired_date,
+    auto_renew,
+    auto_renewal_date,
+    daysToExpire,
+  ) {
+    const query = `
+        UPDATE user_subscription
+        SET 
+            expired_date = TO_TIMESTAMP($3),
+            auto_renew = $4,
+            auto_renewal_date = $5,
+  
+            days_to_expire = $6
+            
+        WHERE user_id = $1 AND subscription_id = $2
+        RETURNING *;
+    `;
+
+    const values = [
+      user_id,
+      subscription_id,
+      expired_date,
+      auto_renew,
+      auto_renewal_date,
+      daysToExpire,
+    ];
+
+    const { rows } = await pool.query(query, values);
+    return rows[0];
   }
 }
 
