@@ -7,12 +7,21 @@ const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { logger } = require('../utils/logger');
 const { shuffleAndReturnList } = require('../utils/shuffle');
+const { checkMembership, checkLatestCreatedExam } = require('../utils/heart');
 
 class ExamService {
   static async createExam(params) {
     const { data, user } = params;
     const { topics, title, isGameMode, questionCount, starred, notes } = data;
     const userId = user.id;
+    let isPremium = await checkMembership({ userId });
+    if (!isPremium) {
+      const canCreateExam = await checkLatestCreatedExam({ userId });
+      if (canCreateExam === false)
+        throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR_EXAM_CREATE);
+      if (questionCount > 10)
+        throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR_EXAM_CREATE_QUESTION_COUNT);
+    }
     let starredQuestionCount = 0;
     let notesQuestionCount = 0;
     let normalQuestionCount = questionCount;
@@ -163,7 +172,7 @@ class ExamService {
   static async listExams(params) {
     const query = ExamDal.generateListExamsQuery(params);
     const result = await ExamDal.fetchByQuery(query);
-    return result.rows;
+    return result;
   }
 
   static async getExamById(params) {
@@ -201,11 +210,26 @@ class ExamService {
       user_note: question.notes.length > 0 ? question.notes : null,
       is_disable: false,
     }));
+    const paginated = this.paginateAndSortArray(
+      updatedQuestions,
+      params.page,
+      params.limit,
+    );
     return {
       id: response.id,
       title: response.title,
-      wrongQuestions: updatedQuestions,
+      wrongQuestions: paginated,
+      totalRows: updatedQuestions.length,
     };
+  }
+
+  static paginateAndSortArray(data, page, limit) {
+    page = page ? page : 1;
+    limit = limit ? limit : 500;
+    data.sort((a, b) => a.tag_id - b.tag_id);
+    const offset = (page - 1) * limit;
+    const paginatedData = data.slice(offset, offset + limit);
+    return paginatedData;
   }
 
   static async examSummary(params) {
@@ -252,6 +276,7 @@ class ExamService {
     });
     return Object.keys(domainStats).map((domain) => ({
       domain,
+      abbreviaiton: domainStats[domain].abbreviation,
       correct: domainStats[domain].correct,
       incorrect: domainStats[domain].incorrect,
     }));
@@ -259,7 +284,11 @@ class ExamService {
 
   static transformDomainsData(domains) {
     return domains.reduce((acc, domain) => {
-      acc[domain.title] = { correct: 0, incorrect: 0 };
+      acc[domain.title] = {
+        abbreviation: domain.abbreviation,
+        correct: 0,
+        incorrect: 0,
+      };
       return acc;
     }, {});
   }

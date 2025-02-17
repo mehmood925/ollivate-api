@@ -7,7 +7,7 @@ const { logger } = require('../utils/logger');
 const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
 class ReviewQuestionSubmissionService {
-  static saveReviewQuestionResponse = async (params) => {
+  static submitRewiewQuestion = async (params) => {
     const { user, question } = params;
     const pong = await RedisCache.ping();
     logger.info(
@@ -128,7 +128,7 @@ class ReviewQuestionSubmissionService {
     );
 
     /* Streak Calculation */
-    const streak = await SubmitQuestionUtilClass.processStreak({
+    const { streak, isUpdated } = await SubmitQuestionUtilClass.processStreak({
       userId,
     });
     logger.info(
@@ -179,6 +179,7 @@ class ReviewQuestionSubmissionService {
       isCorrect,
       correctAnswers,
       streak,
+      isStreakUpdated: isUpdated,
       xpAchieved: xp,
       isLessonCompleted: isReviewLevelComplete,
       lessonXp,

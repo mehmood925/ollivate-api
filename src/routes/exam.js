@@ -31,7 +31,7 @@ router.get(
 router.get(
   '/examSummary',
   authMiddleware([CONSTANTS.USER]),
-  validationMiddleware(examValidations.getExamById, (isGet = true)),
+  validationMiddleware(examValidations.examSummary, (isGet = true)),
   ExamController.examSummary,
 );
 

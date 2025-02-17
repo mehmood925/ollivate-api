@@ -33,13 +33,13 @@ class ExamController {
       });
       const pagination = createPagination(
         req.body.page,
-        result.length,
+        result.total_row_count,
         req.body.limit,
       );
       return responseHandler({
         response: res,
         result: {
-          exams: result,
+          exams: result.rows,
           pagination,
         },
       });
@@ -53,10 +53,21 @@ class ExamController {
       const result = await ExamService.getExamById({
         examId: req.query.examId,
         userId: req.headers.loggedUser.id,
+        page: req.query.page,
+        limit: req.query.limit,
       });
+      const pagination = createPagination(
+        req.query.page,
+        result.totalRows,
+        req.query.limit,
+      );
+      delete result.totalRows;
       return responseHandler({
         response: res,
-        result,
+        result: {
+          exam: result,
+          pagination,
+        },
       });
     } catch (error) {
       return next(error);

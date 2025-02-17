@@ -58,7 +58,7 @@ class RevisedLessonQuestionSubmissionClass {
   static processEmptyRevisedLesson = async (params) => {
     const { lessonId, user } = params;
     const userId = user.id;
-    let streak;
+    let streakObj;
     const _existingRevisedLesson = await UserTagDal.getByUserIdAndTagId({
       user_id: userId,
       tag_id: lessonId,
@@ -67,7 +67,7 @@ class RevisedLessonQuestionSubmissionClass {
     if (_existingRevisedLesson || _existingRevisedLesson?.is_lesson_complete) {
       throw new CustomError(ERROR_CODES.LESSON_ALREADY_COMPLETED);
     } else {
-      streak = await this.processStreak({ userId });
+      streakObj = await SubmitQuestionUtilClass.processStreak({ userId });
       logger.info(
         `API >> Save User Response >> userId: ${userId}, saving empty revised lesson with lessonId: ${lessonId}`,
       );
@@ -84,7 +84,8 @@ class RevisedLessonQuestionSubmissionClass {
     return {
       isCorrect: true,
       correctAnswers: [],
-      streak: streak,
+      streak: streakObj.streak,
+      isStreakUpdated: streakObj.isUpdated,
       xpAchieved: 0,
       isLessonCompleted: true,
       lessonXp: 0,
@@ -175,7 +176,7 @@ class RevisedLessonQuestionSubmissionClass {
     });
 
     /* Streak Calculation */
-    const streak = await SubmitQuestionUtilClass.processStreak({
+    const { streak, isUpdated } = await SubmitQuestionUtilClass.processStreak({
       userId,
     });
     logger.info(
@@ -211,6 +212,7 @@ class RevisedLessonQuestionSubmissionClass {
       isCorrect,
       correctAnswers,
       streak,
+      isStreakUpdated: isUpdated,
       xpAchieved: xp,
       isLessonCompleted,
       lessonXp: cacheObjResponse.lessonXp,

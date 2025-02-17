@@ -1,4 +1,5 @@
 require('dotenv').config();
+const { ExamDal } = require('../dal/exam');
 const { UserDal } = require('../dal/user');
 const { logger } = require('./logger');
 
@@ -38,4 +39,22 @@ const checkMembership = async ({ userId }) => {
   }
 };
 
-module.exports = { updateHearts, checkMembership };
+const checkLatestCreatedExam = async ({ userId }) => {
+  try {
+    const exam = await ExamDal.getLatestExam({ userId });
+    if (!exam) return true;
+    const currentDate = new Date().toISOString().split('T')[0];
+    const createdDate = new Date(exam.created_at).toISOString().split('T')[0];
+    let flag = true;
+    if (currentDate === createdDate) {
+      flag = false;
+    }
+    return flag;
+  } catch (error) {
+    logger.info(`Error getting membership ${userId}:`);
+    logger.info(error.message);
+    throw error;
+  }
+};
+
+module.exports = { updateHearts, checkMembership, checkLatestCreatedExam };
