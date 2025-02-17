@@ -28,7 +28,9 @@ class SubscriptionService {
       const userSub = userSubscription.find(
         (userSub) => userSub.subscription_id === subscription.id,
       );
-
+   
+      subscription.auto_renew = userSub?.auto_renew || false;
+      subscription.expired_date =userSub?.expired_date || null;
       if (userSub) {
         if (
           userSub.stripe_subscription_status === CONSTANTS.PAID ||
@@ -44,6 +46,8 @@ class SubscriptionService {
         }
       } else {
         subscription.status = CONSTANTS.INACIVE;
+       
+       
       }
 
       if (subscription.sub_title.toLowerCase() === 'free') {
@@ -56,6 +60,7 @@ class SubscriptionService {
       } else {
         subscription.is_subscribed = !!userSub;
       }
+     
     });
 
     const userPermissions = await getUserPermissions(user_id.id);
