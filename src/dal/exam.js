@@ -24,47 +24,49 @@ class ExamDal {
         INNER JOIN tag_tag_rel ttr ON ttr.tag_id = t.id
         INNER JOIN tag_hierarchy th ON th.id = ttr.parent_id
       )
-      
-      SELECT DISTINCT 
-        q.id AS question_id,
-        q.title AS question_title,
-        q.reference,
-        q.format as question_type,
-        q.title as statement,
-        COALESCE(q.icon, '') AS icon,
-        COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
-        COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
-        q.status as metadata_status,
-        q.hint,
-        q.rationale as rational,
-        q.version AS question_version,
-        jsonb_agg(
-          jsonb_build_object(
-              'optionId', qo.id,
-              'optionText', qo.option
-          )
-        ) AS options,
-        ttopic.title AS topic,
-        tcategory.title AS category,
-        tdomain.title AS domain
-      FROM tag q
-      INNER JOIN tag_tag_rel ttr ON ttr.tag_id = q.id
-      INNER JOIN tag_tag_rel ttrlsn ON ttrlsn.tag_id = ttr.parent_id
-      INNER JOIN tag_tag_rel ttrlvl ON ttrlvl.tag_id = ttrlsn.parent_id
-      INNER JOIN tag_tag_rel ttrtopic ON ttrtopic.tag_id = ttrlvl.parent_id
-      INNER JOIN tag ttopic ON ttopic.id = ttrtopic.tag_id
-      INNER JOIN tag_tag_rel ttrcategory ON ttrcategory.tag_id = ttrtopic.parent_id
-      INNER JOIN tag tcategory ON tcategory.id = ttrcategory.tag_id
-      INNER JOIN tag_tag_rel ttrdomain ON ttrdomain.tag_id = ttrcategory.parent_id
-      INNER JOIN tag tdomain ON tdomain.id = ttrdomain.tag_id
-      INNER JOIN question_option qo ON q.id = qo.question_id
-      INNER JOIN user_starred us ON us.tag_id = q.id AND us.user_id = ${userId}
-      INNER JOIN user_questions_backlog uqb ON uqb.question_id = q.id AND uqb.user_id = ${userId}
-      WHERE 
-      ${topicsPlaceholders ? `ttr.parent_id IN (SELECT id FROM tag_hierarchy) AND` : ''}  
-        q.type = 'question'
-      GROUP BY 
-        q.id, ttr.parent_id, ttrlvl.tag_id, ttopic.title, tcategory.title, tdomain.title
+      SELECT * FROM (
+        SELECT DISTINCT 
+          q.id AS question_id,
+          q.title AS question_title,
+          q.reference,
+          q.format as question_type,
+          q.title as statement,
+          COALESCE(q.icon, '') AS icon,
+          COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
+          COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
+          q.status as metadata_status,
+          q.hint,
+          q.rationale as rational,
+          q.version AS question_version,
+          jsonb_agg(
+            jsonb_build_object(
+                'optionId', qo.id,
+                'optionText', qo.option
+            )
+          ) AS options,
+          ttopic.title AS topic,
+          tcategory.title AS category,
+          tdomain.title AS domain
+        FROM tag q
+        INNER JOIN tag_tag_rel ttr ON ttr.tag_id = q.id
+        INNER JOIN tag_tag_rel ttrlsn ON ttrlsn.tag_id = ttr.parent_id
+        INNER JOIN tag_tag_rel ttrlvl ON ttrlvl.tag_id = ttrlsn.parent_id
+        INNER JOIN tag_tag_rel ttrtopic ON ttrtopic.tag_id = ttrlvl.parent_id
+        INNER JOIN tag ttopic ON ttopic.id = ttrtopic.tag_id
+        INNER JOIN tag_tag_rel ttrcategory ON ttrcategory.tag_id = ttrtopic.parent_id
+        INNER JOIN tag tcategory ON tcategory.id = ttrcategory.tag_id
+        INNER JOIN tag_tag_rel ttrdomain ON ttrdomain.tag_id = ttrcategory.parent_id
+        INNER JOIN tag tdomain ON tdomain.id = ttrdomain.tag_id
+        INNER JOIN question_option qo ON q.id = qo.question_id
+        INNER JOIN user_starred us ON us.tag_id = q.id AND us.user_id = ${userId}
+        INNER JOIN user_questions_backlog uqb ON uqb.question_id = q.id AND uqb.user_id = ${userId}
+        WHERE 
+        ${topicsPlaceholders ? `ttr.parent_id IN (SELECT id FROM tag_hierarchy) AND` : ''}  
+          q.type = 'question'
+        GROUP BY 
+          q.id, ttr.parent_id, ttrlvl.tag_id, ttopic.title, tcategory.title, tdomain.title
+      ) As subquery
+      ORDER BY RANDOM()
       LIMIT ${question_count}
     `;
     const finalQuery = baseQuery;
@@ -88,47 +90,49 @@ class ExamDal {
         INNER JOIN tag_tag_rel ttr ON ttr.tag_id = t.id
         INNER JOIN tag_hierarchy th ON th.id = ttr.parent_id
       )
-      
-      SELECT DISTINCT 
-        q.id AS question_id,
-        q.title AS question_title,
-        q.reference,
-        q.format as question_type,
-        q.title as statement,
-        COALESCE(q.icon, '') AS icon,
-        COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
-        COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
-        q.status as metadata_status,
-        q.hint,
-        q.rationale as rational,
-        q.version AS question_version,
-        jsonb_agg(
-          jsonb_build_object(
-              'optionId', qo.id,
-              'optionText', qo.option
-          )
-        ) AS options,
-        ttopic.title AS topic,
-        tcategory.title AS category,
-        tdomain.title AS domain
-      FROM tag q
-      INNER JOIN tag_tag_rel ttr ON ttr.tag_id = q.id
-      INNER JOIN tag_tag_rel ttrlsn ON ttrlsn.tag_id = ttr.parent_id
-      INNER JOIN tag_tag_rel ttrlvl ON ttrlvl.tag_id = ttrlsn.parent_id
-      INNER JOIN tag_tag_rel ttrtopic ON ttrtopic.tag_id = ttrlvl.parent_id
-      INNER JOIN tag ttopic ON ttopic.id = ttrtopic.tag_id
-      INNER JOIN tag_tag_rel ttrcategory ON ttrcategory.tag_id = ttrtopic.parent_id
-      INNER JOIN tag tcategory ON tcategory.id = ttrcategory.tag_id
-      INNER JOIN tag_tag_rel ttrdomain ON ttrdomain.tag_id = ttrcategory.parent_id
-      INNER JOIN tag tdomain ON tdomain.id = ttrdomain.tag_id
-      INNER JOIN question_option qo ON q.id = qo.question_id
-      INNER JOIN user_note un ON un.tag_id = q.id AND un.user_id = ${userId}
-      INNER JOIN user_questions_backlog uqb ON uqb.question_id = q.id AND uqb.user_id = ${userId}
-      WHERE 
-        ${topicsPlaceholders ? `ttr.parent_id IN (SELECT id FROM tag_hierarchy) AND` : ''}  
-        q.type = 'question'
-      GROUP BY 
-        q.id, ttr.parent_id, ttrlvl.tag_id, ttopic.title, tcategory.title, tdomain.title
+      SELECT * FROM (
+        SELECT DISTINCT 
+          q.id AS question_id,
+          q.title AS question_title,
+          q.reference,
+          q.format as question_type,
+          q.title as statement,
+          COALESCE(q.icon, '') AS icon,
+          COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
+          COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
+          q.status as metadata_status,
+          q.hint,
+          q.rationale as rational,
+          q.version AS question_version,
+          jsonb_agg(
+            jsonb_build_object(
+                'optionId', qo.id,
+                'optionText', qo.option
+            )
+          ) AS options,
+          ttopic.title AS topic,
+          tcategory.title AS category,
+          tdomain.title AS domain
+        FROM tag q
+        INNER JOIN tag_tag_rel ttr ON ttr.tag_id = q.id
+        INNER JOIN tag_tag_rel ttrlsn ON ttrlsn.tag_id = ttr.parent_id
+        INNER JOIN tag_tag_rel ttrlvl ON ttrlvl.tag_id = ttrlsn.parent_id
+        INNER JOIN tag_tag_rel ttrtopic ON ttrtopic.tag_id = ttrlvl.parent_id
+        INNER JOIN tag ttopic ON ttopic.id = ttrtopic.tag_id
+        INNER JOIN tag_tag_rel ttrcategory ON ttrcategory.tag_id = ttrtopic.parent_id
+        INNER JOIN tag tcategory ON tcategory.id = ttrcategory.tag_id
+        INNER JOIN tag_tag_rel ttrdomain ON ttrdomain.tag_id = ttrcategory.parent_id
+        INNER JOIN tag tdomain ON tdomain.id = ttrdomain.tag_id
+        INNER JOIN question_option qo ON q.id = qo.question_id
+        INNER JOIN user_note un ON un.tag_id = q.id AND un.user_id = ${userId}
+        INNER JOIN user_questions_backlog uqb ON uqb.question_id = q.id AND uqb.user_id = ${userId}
+        WHERE 
+          ${topicsPlaceholders ? `ttr.parent_id IN (SELECT id FROM tag_hierarchy) AND` : ''}  
+          q.type = 'question'
+        GROUP BY 
+          q.id, ttr.parent_id, ttrlvl.tag_id, ttopic.title, tcategory.title, tdomain.title
+      ) As subquery
+       ORDER BY RANDOM()
       LIMIT ${question_count}
     `;
     const finalQuery = baseQuery;
@@ -160,54 +164,56 @@ class ExamDal {
         INNER JOIN tag_tag_rel ttr ON ttr.tag_id = t.id
         INNER JOIN tag_hierarchy th ON th.id = ttr.parent_id
       )
-      
-      SELECT DISTINCT 
-        q.id AS question_id,
-        q.title AS question_title,
-        q.reference,
-        q.format as question_type,
-        q.title as statement,
-        COALESCE(q.icon, '') AS icon,
-        COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
-        COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
-        q.status as metadata_status,
-        q.hint,
-        q.rationale as rational,
-        q.version AS question_version,
-        jsonb_agg(
-          jsonb_build_object(
-              'optionId', qo.id,
-              'optionText', qo.option
-          )
-        ) AS options,
-        ttopic.title AS topic,
-        tcategory.title AS category,
-        tdomain.title AS domain
-      FROM tag q
-      INNER JOIN tag_tag_rel ttr ON ttr.tag_id = q.id
-      INNER JOIN tag_tag_rel ttrlsn ON ttrlsn.tag_id = ttr.parent_id
-      INNER JOIN tag_tag_rel ttrlvl ON ttrlvl.tag_id = ttrlsn.parent_id
-      INNER JOIN tag_tag_rel ttrtopic ON ttrtopic.tag_id = ttrlvl.parent_id
-      INNER JOIN tag ttopic ON ttopic.id = ttrtopic.tag_id
-      INNER JOIN tag_tag_rel ttrcategory ON ttrcategory.tag_id = ttrtopic.parent_id
-      INNER JOIN tag tcategory ON tcategory.id = ttrcategory.tag_id
-      INNER JOIN tag_tag_rel ttrdomain ON ttrdomain.tag_id = ttrcategory.parent_id
-      INNER JOIN tag tdomain ON tdomain.id = ttrdomain.tag_id
-      INNER JOIN question_option qo ON q.id = qo.question_id
-      INNER JOIN user_questions_backlog uqb ON uqb.question_id = q.id AND uqb.user_id = ${userId}
-      WHERE 
-        ${topicsPlaceholders ? `ttr.parent_id IN (SELECT id FROM tag_hierarchy) AND` : ''}  
-        q.type = 'question'
+      SELECT * FROM (
+        SELECT DISTINCT 
+          q.id AS question_id,
+          q.title AS question_title,
+          q.reference,
+          q.format as question_type,
+          q.title as statement,
+          COALESCE(q.icon, '') AS icon,
+          COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
+          COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
+          q.status as metadata_status,
+          q.hint,
+          q.rationale as rational,
+          q.version AS question_version,
+          jsonb_agg(
+            jsonb_build_object(
+                'optionId', qo.id,
+                'optionText', qo.option
+            )
+          ) AS options,
+          ttopic.title AS topic,
+          tcategory.title AS category,
+          tdomain.title AS domain
+        FROM tag q
+        INNER JOIN tag_tag_rel ttr ON ttr.tag_id = q.id
+        INNER JOIN tag_tag_rel ttrlsn ON ttrlsn.tag_id = ttr.parent_id
+        INNER JOIN tag_tag_rel ttrlvl ON ttrlvl.tag_id = ttrlsn.parent_id
+        INNER JOIN tag_tag_rel ttrtopic ON ttrtopic.tag_id = ttrlvl.parent_id
+        INNER JOIN tag ttopic ON ttopic.id = ttrtopic.tag_id
+        INNER JOIN tag_tag_rel ttrcategory ON ttrcategory.tag_id = ttrtopic.parent_id
+        INNER JOIN tag tcategory ON tcategory.id = ttrcategory.tag_id
+        INNER JOIN tag_tag_rel ttrdomain ON ttrdomain.tag_id = ttrcategory.parent_id
+        INNER JOIN tag tdomain ON tdomain.id = ttrdomain.tag_id
+        INNER JOIN question_option qo ON q.id = qo.question_id
+        INNER JOIN user_questions_backlog uqb ON uqb.question_id = q.id AND uqb.user_id = ${userId}
+        WHERE 
+          ${topicsPlaceholders ? `ttr.parent_id IN (SELECT id FROM tag_hierarchy) AND` : ''}  
+          q.type = 'question'
     `;
     if (questionPlaceholders) {
       baseQuery += `
-      AND 
-        q.id NOT IN (${questionPlaceholders})
+        AND 
+          q.id NOT IN (${questionPlaceholders})
         `;
     }
     baseQuery += `
-      GROUP BY 
-        q.id, ttr.parent_id, ttrlvl.tag_id, ttopic.title, tcategory.title, tdomain.title
+        GROUP BY 
+          q.id, ttr.parent_id, ttrlvl.tag_id, ttopic.title, tcategory.title, tdomain.title
+        ) AS subquery
+      ORDER BY RANDOM()
       LIMIT ${question_count}
     `;
     const finalQuery = baseQuery;
