@@ -179,7 +179,7 @@ class ReviewQuestionSubmissionService {
       isCorrect,
       correctAnswers,
       streak,
-      isUpdated,
+      isStreakUpdated: isUpdated,
       xpAchieved: xp,
       isLessonCompleted: isReviewLevelComplete,
       lessonXp,

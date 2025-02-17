@@ -160,7 +160,7 @@ class ExamSubmissionService {
       isCorrect,
       correctAnswers,
       streak,
-      isUpdated,
+      isStreakUpdated: isUpdated,
       xpAchieved: xp,
       isExamCompleted: isExamComplete,
       lessonXp: xpAchieved,
