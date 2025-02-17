@@ -892,6 +892,19 @@ class WebhookService{
                 //     logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_DELETED(deleteRes));
                 // }
 
+                const remainSubs = await UserSubscriptionDal.getAllByIndex(
+                    [
+                        {user_id: userId}
+                    ], client)
+                    if(remainSubs && remainSubs.length === 0) {
+                        // 9. **  Update user **
+                        const userUpdateRes = await UserDal.updateById(userId, [
+                            { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_BUYING_PLATFORM, value: null }
+                        ], client);
+                        if (!userUpdateRes) throw new Error(errorMessages?.IOS_WEBHOOK_ERRORS.FAILED_TO_UPDATE_USER);
+                        logger.info(CONSTANTS?.IOS_WEBHOOK.MESSAGE.USER_UPDATED(userId));
+            
+                    }
             }
 
             // Send Notification
