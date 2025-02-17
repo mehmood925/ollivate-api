@@ -149,101 +149,55 @@ module.exports = {
         END $$;
     `,
     down: `
-        DO $$
-        BEGIN
-            -- Drop columns from user_payment
-            IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'user_payment') THEN 
-                ALTER TABLE user_payment 
-                    DROP COLUMN IF EXISTS ios_original_transaction_id, 
-                    DROP COLUMN IF EXISTS ios_transaction_id,
-                    DROP COLUMN IF EXISTS ios_bundle_id,
-                    DROP COLUMN IF EXISTS ios_web_order_line_item_id;
-            END IF;
-            
-            -- Drop columns from user_subscription_history
-            IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'user_subscription_history') THEN 
-                ALTER TABLE user_subscription_history
-                    DROP COLUMN IF EXISTS ios_original_transaction_id, 
-                    DROP COLUMN IF EXISTS ios_transaction_id,
-                    DROP COLUMN IF EXISTS ios_bundle_id,
-                    DROP COLUMN IF EXISTS ios_web_order_line_item_id,
-                    DROP COLUMN IF EXISTS expired_date,
-                    DROP COLUMN IF EXISTS auto_renew;
-                    DROP COLUMN IF EXISTS move_at;
-                    DROP COLUMN IF EXISTS reason;
-            END IF;
+    DO $$
+    BEGIN
+        -- Drop columns from user_payment
+        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'user_payment') THEN 
+            ALTER TABLE user_payment 
+                DROP COLUMN IF EXISTS ios_original_transaction_id, 
+                DROP COLUMN IF EXISTS ios_transaction_id,
+                DROP COLUMN IF EXISTS ios_bundle_id,
+                DROP COLUMN IF EXISTS ios_web_order_line_item_id;
+        END IF;
+        
+        -- Drop columns from user_subscription_history
+        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'user_subscription_history') THEN 
+            ALTER TABLE user_subscription_history
+                DROP COLUMN IF EXISTS ios_original_transaction_id, 
+                DROP COLUMN IF EXISTS ios_transaction_id,
+                DROP COLUMN IF EXISTS ios_bundle_id,
+                DROP COLUMN IF EXISTS ios_web_order_line_item_id,
+                DROP COLUMN IF EXISTS expired_date,
+                DROP COLUMN IF EXISTS auto_renew,
+                DROP COLUMN IF EXISTS move_at,
+                DROP COLUMN IF EXISTS reason;
+        END IF;
 
-            -- Drop columns from user_subscription
-            IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'user_subscription') THEN 
-                ALTER TABLE user_subscription
-                    DROP COLUMN IF EXISTS ios_original_transaction_id, 
-                    DROP COLUMN IF EXISTS ios_transaction_id,
-                    DROP COLUMN IF EXISTS ios_bundle_id,
-                    DROP COLUMN IF EXISTS ios_web_order_line_item_id,
-                    DROP COLUMN IF EXISTS expired_date,
-                    DROP COLUMN IF EXISTS auto_renew;
-                    
-            END IF;
+        -- Drop columns from user_subscription
+        IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'user_subscription') THEN 
+            ALTER TABLE user_subscription
+                DROP COLUMN IF EXISTS ios_original_transaction_id, 
+                DROP COLUMN IF EXISTS ios_transaction_id,
+                DROP COLUMN IF EXISTS ios_bundle_id,
+                DROP COLUMN IF EXISTS ios_web_order_line_item_id,
+                DROP COLUMN IF EXISTS expired_date,
+                DROP COLUMN IF EXISTS auto_renew;
+        END IF;
 
-            -- Drop idx_ios_transaction_id index if it exists
-            IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'user') THEN 
-                IF EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'user' AND indexname = 'idx_ios_transaction_id') THEN
-                    EXECUTE 'DROP INDEX idx_ios_transaction_id';
-                END IF;
-            END IF;
+        -- Drop indexes safely
+        DROP INDEX IF EXISTS idx_ios_transaction_id;
+        DROP INDEX IF EXISTS idx_ios_subs_id;
+        DROP INDEX IF EXISTS idx_user_subscription_history_ios_transaction_id;
+        DROP INDEX IF EXISTS idx_user_subscription_history_ios_web_order_line_item_id;
+        DROP INDEX IF EXISTS idx_user_subscription_history_ios_original_transaction_id;
+        DROP INDEX IF EXISTS idx_user_subscription_ios_transaction_id;
+        DROP INDEX IF EXISTS idx_user_subscription_ios_web_order_line_item_id;
+        DROP INDEX IF EXISTS idx_user_subscription_ios_original_transaction_id;
+        DROP INDEX IF EXISTS idx_user_payment_ios_transaction_id;
+        DROP INDEX IF EXISTS idx_user_payment_ios_web_order_line_item_id;
+        DROP INDEX IF EXISTS idx_user_payment_ios_original_transaction_id;
 
-            -- Drop idx_ios_subs_id index if it exists
-            IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'subscription') THEN 
-                IF EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'subscription' AND indexname = 'idx_ios_subs_id') THEN
-                    EXECUTE 'DROP INDEX idx_ios_subs_id';
-                END IF;
-            END IF;
-
-            -- Drop indexes from user_subscription_history
-            IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'user_subscription_history') THEN
-                IF EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'user_subscription_history' AND indexname = 'idx_user_subscription_history_ios_transaction_id') THEN
-                    EXECUTE 'DROP INDEX idx_user_subscription_history_ios_transaction_id';
-                END IF;
-                
-                IF EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'user_subscription_history' AND indexname = 'idx_user_subscription_history_ios_web_order_line_item_id') THEN
-                    EXECUTE 'DROP INDEX idx_user_subscription_history_ios_web_order_line_item_id';
-                END IF;
-
-                IF EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'user_subscription_history' AND indexname = 'idx_user_subscription_history_ios_original_transaction_id') THEN
-                    EXECUTE 'DROP INDEX idx_user_subscription_history_ios_original_transaction_id';
-                END IF;
-            END IF;
-
-            -- Drop indexes from user_subscription
-            IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'user_subscription') THEN
-                IF EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'user_subscription' AND indexname = 'idx_user_subscription_ios_transaction_id') THEN
-                    EXECUTE 'DROP INDEX idx_user_subscription_ios_transaction_id';
-                END IF;
-                
-                IF EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'user_subscription' AND indexname = 'idx_user_subscription_ios_web_order_line_item_id') THEN
-                    EXECUTE 'DROP INDEX idx_user_subscription_ios_web_order_line_item_id';
-                END IF;
-
-                IF EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'user_subscription' AND indexname = 'idx_user_subscription_ios_original_transaction_id') THEN
-                    EXECUTE 'DROP INDEX idx_user_subscription_ios_original_transaction_id';
-                END IF;
-            END IF;
-
-            -- Drop indexes from user_payment
-            IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'user_payment') THEN
-                IF EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'user_payment' AND indexname = 'idx_user_payment_ios_transaction_id') THEN
-                    EXECUTE 'DROP INDEX idx_user_payment_ios_transaction_id';
-                END IF;
-                
-                IF EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'user_payment' AND indexname = 'idx_user_payment_ios_web_order_line_item_id') THEN
-                    EXECUTE 'DROP INDEX idx_user_payment_ios_web_order_line_item_id';
-                END IF;
-
-                IF EXISTS (SELECT 1 FROM pg_indexes WHERE tablename = 'user_payment' AND indexname = 'idx_user_payment_ios_original_transaction_id') THEN
-                    EXECUTE 'DROP INDEX idx_user_payment_ios_original_transaction_id';
-                END IF;
-            END IF;
-
-        END $$;
+    END $$;
+  
     `
 }
