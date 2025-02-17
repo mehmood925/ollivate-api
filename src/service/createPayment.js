@@ -785,6 +785,7 @@ class StripeService {
         );
 
       if (subscriptionByStripeId) {
+        const stripeSubscription =  await stripe.subscriptions.retrieve(successfulInvoice?.subscription);
         await UserSubscriptionDal.setSubscriptionStripeStatus(
           successfulInvoice.status,
           successfulInvoice.subscription,
@@ -809,6 +810,7 @@ class StripeService {
             await this.removeSubscriptionCancellation(
               userSubscription,
               successfulInvoice,
+              stripeSubscription
             );
           }
         }
@@ -879,6 +881,7 @@ class StripeService {
   static async removeSubscriptionCancellation(
     userSubscription,
     successfulInvoice,
+    stripeSubscription
   ) {
     const updatedSubscription = await stripe.subscriptions.update(
       successfulInvoice.subscription,
@@ -887,7 +890,7 @@ class StripeService {
       },
     );
     const currentPeriodEndTimestamp =
-    successfulInvoice?.current_period_end || null;
+    stripeSubscription?.current_period_end || null;
       const currentPeriodEnd = currentPeriodEndTimestamp
         ? new Date(currentPeriodEndTimestamp * 1000)
         : null;
