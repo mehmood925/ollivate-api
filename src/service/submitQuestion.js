@@ -155,7 +155,7 @@ class SubmitQuestionService {
     });
 
     /* Streak Calculation */
-    const streak = await SubmitQuestionUtilClass.processStreak({
+    const { streak, isUpdated } = await SubmitQuestionUtilClass.processStreak({
       userId,
     });
     logger.info(
@@ -195,6 +195,7 @@ class SubmitQuestionService {
       isCorrect,
       correctAnswers,
       streak,
+      isUpdated,
       xpAchieved: xp,
       isLessonCompleted,
       lessonXp,
