@@ -359,6 +359,7 @@ class StripeService {
         stripe_payment_invoice,
         stripe_subscription_scheduled_id: stripe_sub_sched || '',
         stripe_scheduled_start_date: stripe_sub_sched_start_date || null,
+        expired_date: currentPeriodEnd,
       };
       await UserSubscriptionDal.createUserSubscription(data);
     } catch (error) {
@@ -815,7 +816,7 @@ class StripeService {
             userSubscription.subscription_id,
             isPremium,
           );
-
+        
           if (userSubscription.grace_period_active) {
             await this.removeSubscriptionCancellation(
               userSubscription,
@@ -823,6 +824,9 @@ class StripeService {
               stripeSubscription,
             );
           }
+          //Next stripe payment invoice updates the platform and renewal expired dates
+          await UserSubscriptionDal.updateUserSubscriptionPlatform(userSubscription.user_id, 'web');
+          await this.updateSubscriptionDetails(userSubscription, stripeSubscription);   
         }
 
         if (
@@ -921,6 +925,21 @@ class StripeService {
       userSubscription.subscription_id,
       expired_date,
       auto_renew,
+      auto_renewal_date,
+      daysToExpire,
+    );
+  }
+
+  static async updateSubscriptionDetails(userSubscription, stripeSubscription) {
+    const expired_date = stripeSubscription?.current_period_end;
+    const auto_renewal_date = currentPeriodEndTimestamp ? new Date(currentPeriodEndTimestamp * 1000) : null;
+    const daysToExpire = getDaysToExpire(currentPeriodEndTimestamp);
+  
+    await UserSubscriptionDal.updateAutoRenewStatus(
+      userSubscription.user_id,
+      userSubscription.subscription_id,
+      expired_date,
+      true,
       auto_renewal_date,
       daysToExpire,
     );
@@ -1313,6 +1332,8 @@ class StripeService {
           getFreeSubscription.id,
           isPremium,
         );
+        //Make platform to null as payment deleted
+        await UserSubscriptionDal.updateUserSubscriptionPlatform(user_id, null);
       }
     } catch (err) {
       logger.error(`Error in handleSubscriptionDeleted: ${err.message}`, err);
