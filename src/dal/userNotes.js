@@ -34,19 +34,13 @@ class UserNotesDal {
             `t.title AS question_title`,
             `t.reference`,
             `t.rationale`,
-            `JSON_AGG(
-                JSON_BUILD_OBJECT(
-                    'title', th_filtered.tag_title,
-                    'type', th_filtered.tag_type
-                )
-            ) AS hierarchy_types`,
+            `th_filtered.hierarchy_types`,
             `CASE
               WHEN us.user_id IS NOT NULL THEN TRUE
               ELSE FALSE
             END AS is_starred`,
             `un.content AS content`,
-            `un.created_at`, 
-            `un.updated_at`
+            `COALESCE(th_filtered.sort_order, (SELECT MAX(sort_order) + 1 FROM "tag" WHERE type = 'domain')) AS sort_order`
     )
 
     let whereClause = `${index}=$1`;
@@ -79,7 +73,8 @@ class UserNotesDal {
                 t.id AS tag_id,
                 t.title AS tag_title,
                 t.type AS tag_type,
-                t.id AS root_id
+                t.id AS root_id,
+                t.sort_order
             FROM 
                 "tag" t
             WHERE 
@@ -91,7 +86,8 @@ class UserNotesDal {
                 t.id AS tag_id,
                 t.title AS tag_title,
                 t.type AS tag_type,
-                th.root_id
+                th.root_id,
+                t.sort_order
             FROM 
                 tag_hierarchy th
             INNER JOIN 
@@ -100,6 +96,18 @@ class UserNotesDal {
             INNER JOIN 
                 "tag" t 
                 ON ttr.parent_id = t.id
+        ),
+        pre_aggregated_hierarchy AS (
+          SELECT 
+              root_id,
+              JSONB_AGG(DISTINCT JSONB_BUILD_OBJECT(
+                  'title', tag_title,
+                  'type', tag_type
+              )) AS hierarchy_types,
+              MAX(sort_order) AS sort_order
+          FROM tag_hierarchy 
+          WHERE tag_type IN ('topic', 'domain', 'category')
+          GROUP BY root_id
         )
         SELECT 
             ${columns}
@@ -114,19 +122,13 @@ class UserNotesDal {
             "tag" AS t
             ON un.tag_id = t.id
         LEFT JOIN 
-            (
-                SELECT * 
-                FROM tag_hierarchy 
-                WHERE tag_type IN ('topic', 'domain', 'category')
-            ) th_filtered
-            ON t.id = th_filtered.root_id
-        
+          pre_aggregated_hierarchy th_filtered
+          ON t.id = th_filtered.root_id
         WHERE 
             ${whereClause} -- Apply the filtering here
-        GROUP BY 
-            un.id, t.title, un.content, un.created_at, un.updated_at, un.tag_id, us.user_id, t.reference, t.rationale
         ORDER BY 
-            un.created_at DESC
+          th_filtered.sort_order ASC,
+          un.created_at DESC
     `;
 
     if(pagination && pagination.limit > 0){
