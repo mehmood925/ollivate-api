@@ -64,6 +64,7 @@ module.exports = {
     CACHE_EXAM: 'EXAM',
     REVIEW_LESSON_COMPLETED: 'review_lesson_completed',
     REVIEW_LESSON_PROGRESS: 'review_lesson_progress',
+    FREE_USER_EXAMS_LIMIT: 1,
     FREE_USER_NOTES_LIMIT: 10,
     FREE_USER_STARRED_LIMIT: 25,
     PAID: 'paid',
