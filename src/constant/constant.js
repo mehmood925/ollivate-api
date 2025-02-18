@@ -113,6 +113,7 @@ module.exports = {
         IOS_SUBSC_ID: "ios_subs_id",
         IS_PREMIUM: 'is_premium',
         HEART: 'heart',
+        SUBSCRIPTION_BUYING_PLATFORM: 'subscription_buying_platform',
         SUBSCRIPTION_ID: 'subscription_id',
         IOS_EVENT_DESC: ((event, subtype, amount, currency) => `PAYMENT CAPTURED IN EVENT : ${event} , SUBTYPE : ${subtype} FOR AMOUNT : ${amount} IN CURRENCY : ${currency}  `),
         GRACE_PERIOD: 'grace-period',

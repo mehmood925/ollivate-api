@@ -853,44 +853,58 @@ class WebhookService{
                 logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_DELETED(deleteRes));
 
                 // ** fetch pending subscriptions **
-                const pendingSubs = await UserSubscriptionDal.getAllByIndex(
-                    [
-                        {user_id: userId},
-                        {status: CONSTANTS.PENDING},
-                    ], client)
-                if(!pendingSubs || pendingSubs.length === 0) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_SUBS_NOT_FOUND);
+                // we should not delete pending subscriptions
+                // const pendingSubs = await UserSubscriptionDal.getAllByIndex(
+                //     [
+                //         {user_id: userId},
+                //         {status: CONSTANTS.PENDING},
+                //     ], client)
+                // if(!pendingSubs || pendingSubs.length === 0) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_SUBS_NOT_FOUND);
     
-                logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_SUBS_SELECTED(pendingSubs));
+                // logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_SUBS_SELECTED(pendingSubs));
                 
-                for (const subs of pendingSubs) {
-                    const userSubsHistoryObj = {
-                        user_id: subs.user_id,
-                        subscription_id: subs.subscription_id,
-                        subscription_date: subs.subscription_date,
-                        auto_renewal_date: subs.auto_renewal_date,
-                        status: subs.status,
-                        ios_original_transaction_id: subs.ios_original_transaction_id,
-                        ios_transaction_id: subs.ios_transaction_id,
-                        ios_bundle_id: subs.ios_bundle_id,
-                        ios_web_order_line_item_id: subs.ios_web_order_line_item_id,
-                        auto_renew: subs.auto_renew,
-                        expired_date: subs.expired_date,
-                        move_at: dateFormatNow()
-                    };
+                // for (const subs of pendingSubs) {
+                //     const userSubsHistoryObj = {
+                //         user_id: subs.user_id,
+                //         subscription_id: subs.subscription_id,
+                //         subscription_date: subs.subscription_date,
+                //         auto_renewal_date: subs.auto_renewal_date,
+                //         status: subs.status,
+                //         ios_original_transaction_id: subs.ios_original_transaction_id,
+                //         ios_transaction_id: subs.ios_transaction_id,
+                //         ios_bundle_id: subs.ios_bundle_id,
+                //         ios_web_order_line_item_id: subs.ios_web_order_line_item_id,
+                //         auto_renew: subs.auto_renew,
+                //         expired_date: subs.expired_date,
+                //         move_at: dateFormatNow()
+                //     };
                 
-                    // **Create user subscription history**
-                    const historyRes = await UserSubscriptionHistoryDal.create(userSubsHistoryObj, client);
-                    if (!historyRes) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_CREATE_SUBS_HISTORY);
+                //     // **Create user subscription history**
+                //     const historyRes = await UserSubscriptionHistoryDal.create(userSubsHistoryObj, client);
+                //     if (!historyRes) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_CREATE_SUBS_HISTORY);
                 
-                    logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_HISTORY_CREATED(subs.user_id, historyRes));
+                //     logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_HISTORY_CREATED(subs.user_id, historyRes));
                 
-                    // **Delete old user subscription**
-                    const deleteRes = await UserSubscriptionDal.deleteById(subs.id, client);
-                    if (!deleteRes) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_DELETE_SUBSCRIPTION);
+                //     // **Delete old user subscription**
+                //     const deleteRes = await UserSubscriptionDal.deleteById(subs.id, client);
+                //     if (!deleteRes) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_DELETE_SUBSCRIPTION);
                 
-                    logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_DELETED(deleteRes));
-                }
+                //     logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_DELETED(deleteRes));
+                // }
 
+                const remainSubs = await UserSubscriptionDal.getAllByIndex(
+                    [
+                        {user_id: userId}
+                    ], client)
+                    if(remainSubs && remainSubs.length === 0) {
+                        // 9. **  Update user **
+                        const userUpdateRes = await UserDal.updateById(userId, [
+                            { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_BUYING_PLATFORM, value: null }
+                        ], client);
+                        if (!userUpdateRes) throw new Error(errorMessages?.IOS_WEBHOOK_ERRORS.FAILED_TO_UPDATE_USER);
+                        logger.info(CONSTANTS?.IOS_WEBHOOK.MESSAGE.USER_UPDATED(userId));
+            
+                    }
             }
 
             // Send Notification
