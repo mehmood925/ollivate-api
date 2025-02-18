@@ -190,5 +190,6 @@ async function seedSubscriptionsFromGateways({ client }) {
       console.log(error)
       console.error("Error seeding subscriptions from gateway:", error.message);
     }
-  }
+}
+
 module.exports = { seedSubscriptionsFromGateways };

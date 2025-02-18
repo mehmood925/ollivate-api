@@ -18,24 +18,26 @@ class TagDal {
   }
 
   static async getDataByParentAndType(parentId, type, role) {
+    parentId = parentId.split(",");
     let query = `
         SELECT *
         FROM tag t 
         inner join tag_tag_rel ttr 
         on t.id = ttr.tag_id 
         WHERE ttr.parent_id IS NOT NULL
-        AND ttr.parent_id = $1
-        AND t.type = $2
+        AND 
+        ${parentId.length > 1 ? `ttr.parent_id IN (${parentId.join(', ')})` : `ttr.parent_id = ${parentId}`}
+        AND t.type = $1
       `;
     if (role === CONSTANTS.USER) {
       query += `
           AND t.status = 'active'
         `;
     }
-    const result = await pool.query(query, [parentId, type]);
+    const result = await pool.query(query, [type]);
     if (result.rows.length === 0) return [];
     return result.rows;
-  }
+  }  
 
   static async getByIndex(index, value) {
     const query = `SELECT t.*, ttr.tag_search_index FROM tag t inner join tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.${index} = $1 `;
@@ -227,7 +229,7 @@ class TagDal {
   }
 
   static async updateJSONById(id, array) {
-    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', '"${array[0].value}"', true) WHERE id = ${id};`
+    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', '"${array[0].value}"', true) WHERE id = ${id};`;
     const result = await pool.query(query);
     return result;
   }
@@ -1139,9 +1141,7 @@ class TagDal {
   static async insertLevel(params) {
     const {
       title,
-      // tag_search_index,
       type,
-      // parentId,
       questionCount,
       status,
       createdAt,
@@ -1153,9 +1153,7 @@ class TagDal {
          VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
       [
         title,
-        //tag_search_index,
         type,
-        //parentId,
         questionCount,
         status,
         createdAt,
@@ -1233,12 +1231,13 @@ class TagDal {
       createdAt,
       updatedAt,
       linked_xp,
-      hint,
-      rationale,
+      images,
     } = params;
-    const res = await params.client.query(
-      `INSERT INTO "tag" (title, type, total_no_of_questions, status, format, version, code, created_at, updated_at, linked_xp, hint, rationale) 
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+   // console.log({params})
+   try{ 
+   const res = await params.client.query(
+      `INSERT INTO "tag" (title, type, total_no_of_questions, status, format, version, code, created_at, updated_at, linked_xp, icon) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
       [
         title,
         type,
@@ -1250,11 +1249,14 @@ class TagDal {
         createdAt,
         updatedAt,
         linked_xp,
-        hint,
-        rationale,
+        images,
       ],
     );
     return res.rows[0].id;
+  } catch(err) {
+    console.log({error: err.message})
+    return null
+  }
   }
 
   static async updateTagQuestionCount(params) {
@@ -1267,6 +1269,13 @@ class TagDal {
   static async updateXP(client, tagId, totalXP) {
     const query = 'UPDATE tag SET linked_xp = linked_xp + $1 WHERE id = $2';
     const values = [totalXP, tagId];
+    await client.query(query, values);
+  }
+
+  static async incrementTotalQuestions(params) {
+    const { client, tagId, questionCount } = params;
+    const query = 'UPDATE tag SET total_no_of_questions = total_no_of_questions + $1 WHERE id = $2';
+    const values = [questionCount, tagId];
     await client.query(query, values);
   }
 
@@ -1586,13 +1595,12 @@ class TagDal {
       WHERE ti.type = '${platform}'
       ORDER BY ti.title, ti.order;
     `;
-    
+
     const result = await pool.query(query);
 
     if (result.rows.length === 0) return [];
     return result.rows;
   }
-  
 
   static async getLessonXp(questionIds) {
     let query = `SELECT SUM(linked_xp) AS xp
@@ -1629,6 +1637,35 @@ class TagDal {
       ') RETURNING *;';
     const response = await pool.query(query, values);
     return response.rows[0];
+  }
+
+  static async prepareHierarchyFromTopics(topics) {
+    const topicsPlaceholders = topics === null ? null : topics.join(', ');
+    let query = `
+      WITH RECURSIVE tag_hierarchy AS (
+        SELECT t.id, t.title, t.type, ttr.parent_id
+        FROM tag t
+        LEFT JOIN tag_tag_rel ttr ON ttr.tag_id = t.id
+        ${topicsPlaceholders ? `WHERE t.id IN (${topicsPlaceholders})` : ''}
+
+        UNION ALL
+
+        SELECT t.id, t.title, t.type, ttr.parent_id
+        FROM tag t
+        LEFT JOIN tag_tag_rel ttr ON ttr.tag_id = t.id
+        INNER JOIN tag_hierarchy th ON th.parent_id = t.id
+      )
+    
+      SELECT DISTINCT 
+        th.id,
+        th.title,
+        th.type
+      FROM tag_hierarchy th
+      WHERE 
+        th.type IN ('domain', 'category', 'topic')
+    `;
+    const response = await pool.query(query);
+    return response.rows;
   }
 }
 

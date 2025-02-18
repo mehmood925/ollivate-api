@@ -1,0 +1,440 @@
+const { CONSTANTS } = require('../constant/constant');
+const { TagDal, QuestionOptionDal } = require('../dal');
+const { ExamDal } = require('../dal/exam');
+const { UserNotesDal } = require('../dal/userNotes');
+const { UserStarredDal } = require('../dal/userStarred');
+const ERROR_CODES = require('../constant/error-messages');
+const CustomError = require('../utils/error');
+const { logger } = require('../utils/logger');
+const { shuffleAndReturnList } = require('../utils/shuffle');
+const { checkMembership, currentDateCreatedExamCount } = require('../utils/heart');
+
+class ExamService {
+  static async createExam(params) {
+    const { data, user } = params;
+    const { topics, title, isGameMode, questionCount, starred, notes } = data;
+    const userId = user.id;
+    let isPremium = await checkMembership({ userId });
+    if (!isPremium) {
+      const currentDateExamCount = await currentDateCreatedExamCount({ userId });
+      if (currentDateExamCount > CONSTANTS.FREE_USER_EXAMS_LIMIT)
+        throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR_EXAM_CREATE);
+      if (questionCount > 10)
+        throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR_EXAM_CREATE_QUESTION_COUNT);
+    }
+    let starredQuestionCount = 0;
+    let notesQuestionCount = 0;
+    let normalQuestionCount = questionCount;
+    let normalQuestions = [];
+    let notesQuestions = [];
+    let starredQuestions = [];
+
+    if (topics.length > 0) {
+      await this.validateTopics(topics);
+    }
+    /* Fetch questions which are starred */
+    if (starred) {
+      starredQuestionCount = Math.floor(questionCount / 2);
+      starredQuestions = await ExamDal.FetchExamStarredQuestions(
+        topics,
+        starredQuestionCount,
+        userId,
+      );
+    }
+
+    /* Fetch questions which have notes */
+    if (notes) {
+      notesQuestionCount = Math.floor(questionCount / 2);
+      notesQuestions = await ExamDal.FetchExamNotesQuestions(
+        topics,
+        notesQuestionCount,
+        userId,
+      );
+    }
+
+    let fetchedQuestions = [...starredQuestions, ...notesQuestions];
+    fetchedQuestions = this.removeDuplicates(fetchedQuestions);
+    const fetchedQuestionIds = fetchedQuestions.map((item) => item.question_id);
+    normalQuestionCount = questionCount - fetchedQuestions.length;
+
+    normalQuestions = await ExamDal.FetchExamNormalQuestions(
+      topics,
+      normalQuestionCount,
+      userId,
+      fetchedQuestionIds,
+    );
+
+    let questions = [...fetchedQuestions, ...normalQuestions];
+    questions = this.removeDuplicates(questions);
+    if (questions.length === 0) {
+      throw new CustomError(ERROR_CODES.CANNOT_CREATE_EXAM);
+    }
+
+    if (!isGameMode)
+      questions = questions.map(
+        ({ rational, hint, hint_url, rationale_url, reference, ...rest }) =>
+          rest,
+      );
+
+    const processedQuestions = await this.processExamQuestionList(
+      questions,
+      userId,
+    );
+
+    const hierarchy = await this.prepareHierarchy(topics);
+    const examId = await ExamDal.createExam({
+      topics,
+      userId,
+      title,
+      isGameMode,
+      starred,
+      notes,
+      hierarchy,
+      questions: processedQuestions,
+    });
+
+    return examId;
+  }
+
+  static async validateTopics(topics) {
+    for (let topic of topics) {
+      const topicData = await TagDal.getByIndex('id', topic);
+      if (topicData.type !== 'topic')
+        throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
+  }
+
+  static async prepareHierarchy(data) {
+    const hierarchy = await TagDal.prepareHierarchyFromTopics(data);
+    return hierarchy.reduce((acc, { type, title }) => {
+      if (!acc[type]) acc[type] = [];
+      if (!acc[type].includes(title)) acc[type].push(title);
+      return acc;
+    }, {});
+  }
+
+  static removeDuplicates(arr) {
+    return Object.values(
+      arr.reduce(
+        (acc, obj) =>
+          acc[obj.question_id] ? acc : { ...acc, [obj.question_id]: obj },
+        {},
+      ),
+    );
+  }
+
+  static async processExamQuestionList(questions, userId) {
+    return await Promise.all(
+      questions.map(async (question) => {
+        let isStarred = false;
+        let notes = [];
+
+        const starredData = await UserStarredDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.question_id,
+        });
+        if (starredData) isStarred = true;
+
+        const questionNotes = await UserNotesDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.question_id,
+        });
+        if (questionNotes) notes = questionNotes;
+
+        return {
+          questionId: question.question_id,
+          domain: question.domain,
+          category: question.category,
+          topic: question.topic,
+          questionTitle: question.question_title,
+          reference: question.reference,
+          questionType: question.question_type,
+          statement: question.statement,
+          icon: question.icon,
+          hintUrl: question.hint_url,
+          rationaleUrl: question.rationale_url,
+          metadataStatus: question.metadata_status,
+          hint: question.hint,
+          rational: question.rational,
+          options: question.options,
+          questionImage: question.icon,
+          questionVersion: question.question_version,
+          isStarred,
+          notes,
+          isAttempted: false,
+          isAttemptedCorrect: false,
+          xp_achieved: 0,
+        };
+      }),
+    );
+  }
+
+  static async listExams(params) {
+    const query = ExamDal.generateListExamsQuery(params);
+    const result = await ExamDal.fetchByQuery(query);
+    return result;
+  }
+
+  static async getExamById(params) {
+    const response = await ExamDal.getExamById(params);
+    if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    let questions = await this.refreshExamQuestionListv2(
+      response.questions.questions,
+      response.is_game_mode,
+    );
+    questions = questions.filter(
+      (item) => item.isAttempted === true && item.isAttemptedCorrect === false,
+    );
+    const updatedQuestions = questions.map((question) => ({
+      id: response.id,
+      tag_id: question.questionId,
+      question_title: question.questionTitle,
+      hint: response.is_game_mode ? question.hint : null,
+      rationale: response.is_game_mode ? question.rational : null,
+      reference: response.is_game_mode ? question.reference : null,
+      answer: question.answer,
+      hierarchy_types: [
+        {
+          title: question.domain,
+          type: 'domain',
+        },
+        {
+          title: question.category,
+          type: 'category',
+        },
+        {
+          title: question.topic,
+          type: 'topic',
+        },
+      ],
+      user_note: question.notes.length > 0 ? question.notes : null,
+      is_disable: false,
+    }));
+    const paginated = this.paginateAndSortArray(
+      updatedQuestions,
+      params.page,
+      params.limit,
+    );
+    return {
+      id: response.id,
+      title: response.title,
+      wrongQuestions: paginated,
+      totalRows: updatedQuestions.length,
+    };
+  }
+
+  static paginateAndSortArray(data, page, limit) {
+    page = page ? page : 1;
+    limit = limit ? limit : 500;
+    data.sort((a, b) => a.tag_id - b.tag_id);
+    const offset = (page - 1) * limit;
+    const paginatedData = data.slice(offset, offset + limit);
+    return paginatedData;
+  }
+
+  static async examSummary(params) {
+    const response = await ExamDal.getExamSummary(params);
+    if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    const isComplete = response.questions.questions.every(
+      (obj) => obj.isAttempted,
+    );
+    //if (!isComplete) throw new CustomError(ERROR_CODES.EXAM_NOT_COMPLETED);
+    const questions = await this.refreshExamQuestionList(
+      response.questions.questions,
+      response.is_game_mode,
+    );
+    const { wrongQuestions } = await this.getExamById(params);
+    const correctQuestions = questions.filter(
+      (obj) => obj.isAttempted && obj.isAttemptedCorrect,
+    );
+    const stats = await this.prepareDomainStats(questions);
+    return {
+      id: response.id,
+      title: response.title,
+      progress: response.progress,
+      scoreProgress: (correctQuestions.length / questions.length) * 100,
+      xpAchieved: response.xp_achieved,
+      totalQuestions: questions.length,
+      stats,
+      wrongQuestions,
+      wrongQuestionsCount: wrongQuestions.length,
+    };
+  }
+
+  static async prepareDomainStats(questions) {
+    const domains = await TagDal.getAllByIndex('type', 'domain');
+    const domainStats = this.transformDomainsData(domains);
+    questions.forEach((question) => {
+      const { domain, isAttempted, isAttemptedCorrect } = question;
+      if (isAttempted) {
+        if (isAttemptedCorrect) {
+          domainStats[domain].correct += 1;
+        } else {
+          domainStats[domain].incorrect += 1;
+        }
+      }
+    });
+    return Object.keys(domainStats).map((domain) => ({
+      domain,
+      abbreviaiton: domainStats[domain].abbreviation,
+      correct: domainStats[domain].correct,
+      incorrect: domainStats[domain].incorrect,
+    }));
+  }
+
+  static transformDomainsData(domains) {
+    return domains.reduce((acc, domain) => {
+      acc[domain.title] = {
+        abbreviation: domain.abbreviation,
+        correct: 0,
+        incorrect: 0,
+      };
+      return acc;
+    }, {});
+  }
+
+  static async retakeExam(params) {
+    const examData = await this.getExamDataById(params);
+    if (!examData) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    const title = this.getFormattedTime();
+    const requestBody = {
+      title: `Retake Exam ${title}`,
+      isGameMode: examData.is_game_mode,
+      questionCount: examData.question_count,
+      starred: examData.starred,
+      notes: examData.notes,
+      topics: examData.topics,
+    };
+    const result = await this.createExam({
+      data: requestBody,
+      user: { id: params.userId },
+    });
+    return result;
+  }
+
+  static getFormattedTime() {
+    const now = new Date();
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const seconds = now.getSeconds().toString().padStart(2, '0');
+    const day = now.getDate().toString().padStart(2, '0');
+    const month = (now.getMonth() + 1).toString().padStart(2, '0');
+    const year = now.getFullYear();
+
+    return `${day}/${month}/${year}T${hours}:${minutes}:${seconds}`;
+  }
+
+  static async getExamDataById(params) {
+    const response = await ExamDal.getExamDataById(params);
+    return response;
+  }
+
+  static async refreshExamQuestionList(questions, isGameMode) {
+    return await Promise.all(
+      questions.map(async (question) => {
+        const _question = await TagDal.getByIndex('id', question.questionId);
+        question.questionTitle = _question.title;
+        question.statement = _question.title;
+        question.icon = _question.icon ? _question.icon : '';
+        if (isGameMode) {
+          question.hintUrl = _question.images_url?.hintUrl
+            ? _question.images_url?.hintUrl
+            : '';
+          question.rationaleUrl = _question.images_url?.rationaleUrl
+            ? _question.images_url?.rationaleUrl
+            : '';
+          question.hint = _question.hint;
+          question.rational = _question.rationale;
+          question.reference = _question.reference;
+        }
+        return question;
+      }),
+    );
+  }
+
+  static async refreshExamQuestionListv2(questions, isGameMode) {
+    return await Promise.all(
+      questions.map(async (question) => {
+        const _question = await TagDal.getByIndex('id', question.questionId);
+        let answer = await QuestionOptionDal.getAnswer(question.questionId);
+        answer = answer.map((item) => item.answer);
+        question.questionTitle = _question.title;
+        question.statement = _question.title;
+        question.answer = answer;
+        question.icon = _question.icon ? _question.icon : '';
+        if (isGameMode) {
+          question.hintUrl = _question.images_url?.hintUrl
+            ? _question.images_url?.hintUrl
+            : '';
+          question.rationaleUrl = _question.images_url?.rationaleUrl
+            ? _question.images_url?.rationaleUrl
+            : '';
+          question.hint = _question.hint;
+          question.rational = _question.rationale;
+          question.reference = _question.reference;
+        }
+        return question;
+      }),
+    );
+  }
+
+  static async deleteExam(params) {
+    const response = await ExamDal.deleteExam(params);
+    if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    return response;
+  }
+
+  static async listQuestionsByExam(params) {
+    const { examId, userId } = params;
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, ===========================================`,
+    );
+    let response = await ExamDal.listQuestionsByExam(params);
+    if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    const questions = await this.refreshExamQuestionList(
+      response.questions.questions,
+      response.is_game_mode,
+    );
+    const shuffledQuestions = shuffleAndReturnList(questions);
+    const responseObject = {
+      totalQuestions: shuffledQuestions?.length,
+      answeredQuestions: response?.answered_questions,
+      progress: response?.progress,
+      correctlyAnsweredQuestions: shuffledQuestions?.filter(
+        (obj) => obj.isAttemptedCorrect,
+      ),
+      incorrectlyAnsweredQuestions: shuffledQuestions?.filter(
+        (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+      ),
+      notAnsweredQuestions: shuffledQuestions?.filter(
+        (obj) => !obj.isAttempted,
+      ),
+      lessonXp: response?.xp_achieved,
+    };
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning totalQuestions: ${responseObject?.totalQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning answeredQuestions: ${responseObject?.answeredQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning correctlyAnsweredQuestions: ${responseObject?.correctlyAnsweredQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning incorrectlyAnsweredQuestions: ${responseObject?.incorrectlyAnsweredQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning notAnsweredQuestions: ${responseObject?.notAnsweredQuestions}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning lessonXp: ${responseObject?.lessonXp}`,
+    );
+    logger.info(
+      `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning progress: ${responseObject?.progress}`,
+    );
+    return responseObject;
+  }
+}
+module.exports = { ExamService };

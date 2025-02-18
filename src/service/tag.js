@@ -1456,7 +1456,7 @@ class TagService {
     if (!['icon', 'hintUrl', 'rationaleUrl'].includes(type))
       throw new CustomError(ERROR_CODES.INVALID_URL_TYPE);
 
-    let updatedUrl = '';
+    let updatedUrl = null;
     if (url) {
       await deleteFromS3(url);
     }
