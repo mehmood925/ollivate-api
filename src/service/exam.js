@@ -7,7 +7,7 @@ const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { logger } = require('../utils/logger');
 const { shuffleAndReturnList } = require('../utils/shuffle');
-const { checkMembership, checkLatestCreatedExam } = require('../utils/heart');
+const { checkMembership, currentDateCreatedExamCount } = require('../utils/heart');
 
 class ExamService {
   static async createExam(params) {
@@ -16,8 +16,8 @@ class ExamService {
     const userId = user.id;
     let isPremium = await checkMembership({ userId });
     if (!isPremium) {
-      const canCreateExam = await checkLatestCreatedExam({ userId });
-      if (canCreateExam === false)
+      const currentDateExamCount = await currentDateCreatedExamCount({ userId });
+      if (currentDateExamCount > CONSTANTS.FREE_USER_EXAMS_LIMIT)
         throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR_EXAM_CREATE);
       if (questionCount > 10)
         throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR_EXAM_CREATE_QUESTION_COUNT);

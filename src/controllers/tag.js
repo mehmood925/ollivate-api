@@ -284,7 +284,7 @@ class TagController {
       const result = await TagService.updateQuestionIcon(req);
       return responseHandler({
         response: res,
-        result,
+        result: result ?? true,
       });
     } catch (error) {
       return next(error);
