@@ -18,10 +18,11 @@ class UserSubscriptionDal {
         status,
         stripe_payment_invoice,
         stripe_subscription_scheduled_id,
-        stripe_scheduled_start_date
+        stripe_scheduled_start_date,
+        expired_date
       )
       VALUES (
-        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
+        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
       )
       RETURNING *;
     `;
@@ -40,15 +41,10 @@ class UserSubscriptionDal {
       data.stripe_payment_invoice || '',
       data.stripe_subscription_scheduled_id || null,
       data.stripe_scheduled_start_date || null,
+      data.expired_date || null
     ];
-
-    try {
-      const result = await pool.query(query, values);
-      return result.rows[0];
-    } catch (error) {
-      console.error('Error inserting user subscription:', error);
-      throw error;
-    }
+    const result = await pool.query(query, values);
+    return result.rows[0];
   }
   static async getUserSubscriptionByIntentIdAndUserId({
     user_id,
@@ -255,7 +251,7 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
   ) {
     const query = `
       UPDATE public.user_subscription
-      SET stripe_payment_invoice = $1, stripe_subscription_status = $3,  auto_renewal_date = $4, days_to_expire = $5, updated_at = NOW()
+      SET stripe_payment_invoice = $1, stripe_subscription_status = $3,  auto_renewal_date = $4, expired_date = $4, days_to_expire = $5, updated_at = NOW()
       WHERE stripe_subscription_id = $2
       RETURNING *;
     `;
@@ -267,14 +263,8 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
       currentPeriodEndTimestamp,
       daysToExpire,
     ];
-
-    try {
-      const result = await pool.query(query, values);
-      return result.rows[0];
-    } catch (error) {
-      console.error('Error updating subscription status:', error);
-      throw error;
-    }
+    const result = await pool.query(query, values);
+    return result.rows[0];
   }
 
   static async updateSubscriptionStatusToCancel(subscription_id) {

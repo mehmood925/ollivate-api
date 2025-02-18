@@ -1,6 +1,7 @@
 const { ExamService } = require('../service/exam');
 const { responseHandler } = require('../utils/response');
 const { createPagination } = require('../utils/common');
+const { currentDateCreatedExamCount } = require('../utils/heart');
 
 class ExamController {
   static async createExam(req, res, next) {
@@ -27,19 +28,23 @@ class ExamController {
 
   static async listExams(req, res, next) {
     try {
-      const result = await ExamService.listExams({
+      const exams = await ExamService.listExams({
         filters: req.body,
+        userId: req.headers.loggedUser.id,
+      });
+      const examsCreatedOnCurrentDate = await currentDateCreatedExamCount({
         userId: req.headers.loggedUser.id,
       });
       const pagination = createPagination(
         req.body.page,
-        result.total_row_count,
+        exams.total_row_count,
         req.body.limit,
       );
       return responseHandler({
         response: res,
         result: {
-          exams: result.rows,
+          exams: exams.rows,
+          examsCreatedOnCurrentDate,
           pagination,
         },
       });

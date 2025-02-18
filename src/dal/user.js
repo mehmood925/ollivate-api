@@ -196,7 +196,7 @@ class UserDal {
     `;
 
     const result = await pool.query(query, qParams);
-    if (result.rows.length === 0) return { users: [], pagesBefore: 0, pagesAfter: 0 };
+    if (!result.rows.length) return { totalRecords: [], pagesBefore: 0, pagesAfter: 0 };
 
     const { total_users, logged_in_rank, pages_before, pages_after } = result.rows[0];
 
