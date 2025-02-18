@@ -721,10 +721,10 @@ class StripeService {
           await this.handleInvoicePaymentFailed(event.data.object);
           break;
 
-        case 'customer.subscription.trial_will_end':
-          logger.info('Customer Subscription Trial Will End');
-          await this.handleSubscriptionTrialWillEnd(event.data.object);
-          break;
+        // case 'customer.subscription.trial_will_end':
+        //   logger.info('Customer Subscription Trial Will End');
+        //   await this.handleSubscriptionTrialWillEnd(event.data.object);
+        //   break;
         case 'subscription_schedule.updated':
           logger.info('Subscription Schedule Event');
           await this.handleSubscriptionScheduleUpdated(event.data.object);
@@ -824,7 +824,7 @@ class StripeService {
               stripeSubscription,
             );
           }
-          //Next stripe payment invoice updates the platform and renewal expired dates
+          //updates the platform and renewal expired dateson new paid payment
           await UserSubscriptionDal.updateUserSubscriptionPlatform(userSubscription.user_id, 'web');
           await this.updateSubscriptionDetails(userSubscription, stripeSubscription);   
         }
