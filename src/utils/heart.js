@@ -39,22 +39,18 @@ const checkMembership = async ({ userId }) => {
   }
 };
 
-const checkLatestCreatedExam = async ({ userId }) => {
+const currentDateCreatedExamCount = async ({ userId }) => {
   try {
-    const exam = await ExamDal.getLatestExam({ userId });
-    if (!exam) return true;
-    const currentDate = new Date().toISOString().split('T')[0];
-    const createdDate = new Date(exam.created_at).toISOString().split('T')[0];
-    let flag = true;
-    if (currentDate === createdDate) {
-      flag = false;
-    }
-    return flag;
+    const isPremium = await checkMembership({ userId });
+    if (isPremium) return -1;
+    const exams = await ExamDal.getCurrentDateExams({ userId });
+    if (!exams) return 0;
+    return exams.length;
   } catch (error) {
-    logger.info(`Error getting membership ${userId}:`);
+    logger.info(`Error getting current date exams ${userId}:`);
     logger.info(error.message);
     throw error;
   }
 };
 
-module.exports = { updateHearts, checkMembership, checkLatestCreatedExam };
+module.exports = { updateHearts, checkMembership, currentDateCreatedExamCount };
