@@ -4,6 +4,7 @@ const CustomError = require('../utils/error');
 const { UserDal } = require('../dal/index');
 const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
+const RedisCache = require('../utils/cache');
 
 class LeaderboardService {
   static async leaderboardStandings(params) {
@@ -42,6 +43,13 @@ class LeaderboardService {
       const skip = loggedInUserRank + CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS + ((page - 1) * limit);
       pagination.limit = limit;
       pagination.skip = skip;
+    }
+    
+    const loggedUserRanking = result.pagination.loggedInRank;
+    const cachedUserRanking = await RedisCache.get(CONSTANTS.USER_LEADERBOARD_RANKING, user.id);
+    if(loggedUserRanking){
+      result.loggedUserRankingUpdated = !cachedUserRanking ? false : loggedUserRanking != cachedUserRanking;
+      if(!cachedUserRanking || loggedUserRanking != cachedUserRanking) RedisCache.set(CONSTANTS.USER_LEADERBOARD_RANKING, user.id,loggedUserRanking)
     }
 
     delete result.pagination['loggedInRank'];
