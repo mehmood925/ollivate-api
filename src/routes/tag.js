@@ -37,6 +37,7 @@ tagRouter.get(
 tagRouter.get(
   '/admin/listDataByParentAndType',
   authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
+  validationMiddleware(tagValidations.listDataByParentAndType, isGet = true),
   TagController.listDataByParentAndType,
 );
 

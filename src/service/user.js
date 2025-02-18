@@ -322,7 +322,10 @@ class UserService {
       display_name: response.display_name,
       email: response.email,
       email_notifications: response.email_notifications,
-      tutorial_tour_completed: response.tutorial_tour_completed
+      tutorial_tour_completed: response.tutorial_tour_completed,
+      graduation_year: response.graduation_year,
+      state: response.state,
+      school_id: response.school_id,
     };
   }
 

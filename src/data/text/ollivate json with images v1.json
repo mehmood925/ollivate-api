@@ -1,0 +1,500 @@
+[
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.004",
+        "question": "A 48-year-old male presents for a left open reduction and fixation of the ankle. He is 5'9210'94 and weighs 131.5 kg, with a BMI of 41.6. He has a long-standing history of hypertension, controlled with diltiazem for the past five years, and no history of chest pain. No other systems provide any consequential history. He has had a previous tonsillectomy without any anesthesia complications. EKG, labs, and airway assessment are all within normal limits. Based on this information, what is the number one airway characteristic that concerns you?",
+        "correct_answer_explanation": "The correct answer is BMI. There are five key risk factors for difficult mask ventilation: a BMI greater than 26, lack of teeth, a history of snoring, age greater than 55, and a beard. In this case, the patient'92s BMI of 41.6 significantly increases the likelihood of difficulties with mask ventilation. Other factors, such as age, hypertension, or past surgery, are less relevant in predicting airway challenges in this scenario. Proper planning and preparation for potential difficulties in ventilation are essential when encountering patients with elevated BMI.",
+        "correct_answers": [
+            "BMI"
+        ],
+        "wrong_answers": [
+            "Age",
+            "Hypertension",
+            "Past surgery"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.004",
+        "question": "A 48-year-old male presents for a left open reduction and fixation of the ankle. He is 5'9210'94 and weighs 131.5 kg, with a BMI of 41.6. He has a long-standing history of hypertension, controlled with diltiazem for the past five years, and no history of chest pain. No other systems provide any consequential history. He has had a previous tonsillectomy without any anesthesia complications. EKG, labs, and airway assessment are all within normal limits. Based on this information, what is the number one airway characteristic that concerns you?",
+        "correct_answer_explanation": "The correct answer is BMI. There are five key risk factors for difficult mask ventilation: a BMI greater than 26, lack of teeth, a history of snoring, age greater than 55, and a beard. In this case, the patient'92s BMI of 41.6 significantly increases the likelihood of difficulties with mask ventilation. Other factors, such as age, hypertension, or past surgery, are less relevant in predicting airway challenges in this scenario. Proper planning and preparation for potential difficulties in ventilation are essential when encountering patients with elevated BMI.",
+        "correct_answers": [
+            "BMI"
+        ],
+        "wrong_answers": [
+            "Age",
+            "Hypertension",
+            "Past surgery"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.008",
+        "question": "What Mallampati score is represented by the image?",
+        "correct_answer_explanation": "The image represents a Class I Mallampati score. In this classification, the entire soft palate, uvula, fauces, and pillars are visible, indicating that the airway is clear and less likely to present difficulties during intubation. A Class I score is the most favorable for airway management, as it provides the best visibility of critical structures. Other classifications represent progressively reduced visibility of these structures: Class II shows the soft palate and base of the uvula, Class III shows only the soft palate, and Class IV shows only the tongue, with no visibility of the soft palate or uvula.",
+        "correct_answers": [
+            "Class I"
+        ],
+        "wrong_answers": [
+            "Class II",
+            "Class III",
+            "Class IV"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": [
+            "https://drive.google.com/file/d/102PEnvdnaFfg186jyAtESG-IYJhwPKrl/view?usp=drive_link"
+        ]
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.009",
+        "question": "What Mallampati score is represented by the image?",
+        "correct_answer_explanation": "The image represents a Class II Mallampati score. In this classification, the soft palate, base of the uvula, and fauces are visible, but the pillars are not. A Class II score indicates a slightly increased potential for difficulty during airway management compared to Class I, where all structures, including the pillars, are visible. Other classifications correspond to progressively reduced visibility: Class III shows only the soft palate, and Class IV shows only the tongue, with no visibility of the soft palate or uvula. Accurate determination of the Mallampati score is essential for anticipating challenges in airway management.",
+        "correct_answers": [
+            "Class II"
+        ],
+        "wrong_answers": [
+            "Class I",
+            "Class III",
+            "Class IV"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": [
+            "https://drive.google.com/file/d/1ag0VVv2VRhyek7uhdVv4eNv1WazMw8dW/view?usp=drive_link"
+        ]
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.011",
+        "question": "What Mallampati score is represented by the image?",
+        "correct_answer_explanation": "The image represents a Class III Mallampati score. In this classification, only the soft palate and base of the uvula are visible. This indicates a significantly increased potential for difficulty during airway management compared to Class I or II. The restricted visibility suggests that achieving a clear view of the glottis may require additional techniques or equipment for successful intubation. In contrast, a Class I score shows the entire soft palate, uvula, fauces, and pillars, while a Class II score shows the soft palate and base of the uvula. A Class IV score represents the most difficult scenario, where only the tongue is visible, with no visualization of the soft palate or uvula. Proper identification of the Mallampati score aids in anticipating and preparing for potential airway challenges.",
+        "correct_answers": [
+            "Class III"
+        ],
+        "wrong_answers": [
+            "Class II",
+            "Class I",
+            "Class IV"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": [
+            "https://drive.google.com/file/d/1IfWA7nxtaPBxyBTishwUwuu8iNl1Oshi/view?usp=drive_link"
+        ]
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.013",
+        "question": "What Mallampati score is represented by the image?",
+        "correct_answer_explanation": "The image represents a Class IV Mallampati score. In this classification, only the tongue is visible, with no visualization of the soft palate, uvula, fauces, or pillars. This score indicates the highest potential for difficulty during airway management, as the structures critical for intubation are completely obscured. By contrast, a Class I score shows the soft palate, uvula, fauces, and pillars; Class II shows the soft palate and base of the uvula; and Class III shows the soft palate and base of the uvula without the fauces or pillars. A Class IV score requires advanced airway management techniques to address the anticipated challenges effectively.",
+        "correct_answers": [
+            "Class IV"
+        ],
+        "wrong_answers": [
+            "Class II",
+            "Class III",
+            "Class I"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": [
+            "https://drive.google.com/file/d/15wko4PCbT6y_e3HbzYhA6-SPZhx1ufGV/view?usp=drive_link"
+        ]
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.014",
+        "question": "What is the thyromental distance?",
+        "correct_answer_explanation": "The thyromental distance is the distance between the mentum (chin) and the thyroid notch. This measurement is an important component of airway assessment, as it helps predict potential difficulties in intubation. A thyromental distance of less than 6 cm (or three fingerbreadths) may indicate limited space for airway instrumentation and increased difficulty in aligning the oral, pharyngeal, and laryngeal axes during intubation.",
+        "correct_answers": [
+            "The distance between the mentum and thyroid notch"
+        ],
+        "wrong_answers": [
+            "The distance between the cricoid cartilage and thyroid cartilage",
+            "The distance between the mentum and hyoid bone",
+            "The distance between the thyroid notch and sternum"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.015",
+        "question": "What is the recommended thyromental distance to minimize the risk of airway management difficulties?",
+        "correct_answer_explanation": "The recommended thyromental distance is more than three fingerbreadths. This measurement indicates adequate space between the mentum and the thyroid notch, allowing for proper alignment of the oral, pharyngeal, and laryngeal axes during intubation. A thyromental distance of less than three fingerbreadths is associated with increased difficulty in airway management and may necessitate the use of advanced airway techniques or equipment.",
+        "correct_answers": [
+            "More than three fingerbreadths"
+        ],
+        "wrong_answers": [
+            "Less than two fingerbreadths",
+            "Exactly two fingerbreadths",
+            "Equal to one fingerbreadth"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.016",
+        "question": "What is the minimum thyromental distance recommended to minimize the risk of airway management difficulties?",
+        "correct_answer_explanation": "The minimum recommended thyromental distance is at least 6.5 cm. This is roughly the equivalent of three fingerbreadths. This measurement ensures that there is sufficient space between the mentum and the thyroid notch for proper alignment of the oral, pharyngeal, and laryngeal axes during intubation. A thyromental distance shorter than 6.5 cm is associated with a higher likelihood of difficult airway management and may require advanced techniques or tools for successful intubation.",
+        "correct_answers": [
+            "At least 6.5 cm"
+        ],
+        "wrong_answers": [
+            "At least 8 cm",
+            "Less than 5 cm",
+            "At least 4.5 cm"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.017",
+        "question": "What measurement does this image represent?",
+        "correct_answer_explanation": "The image represents the thyromental distance, which is the distance between the mentum (chin) and the thyroid notch. This measurement is a key component of airway assessment and helps predict potential difficulties in intubation. A thyromental distance of at least 6.5 cm or more than three fingerbreadths is considered normal and indicates a lower risk of airway management challenges.",
+        "correct_answers": [
+            "Thyromental distance"
+        ],
+        "wrong_answers": [
+            "Sternomental distance",
+            "Cricoid-to-thyroid distance",
+            "Interincisor distance"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": [
+            "https://drive.google.com/file/d/12uld93L2sul53R3nQiHf-EFbbuuXp-br/view?usp=drive_link"
+        ]
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.018",
+        "question": "What is another name for the Mandibular Protrusion Test?",
+        "correct_answer_explanation": "Another name for the Mandibular Protrusion Test is the upper lip bite test. This test evaluates the patient'92s ability to protrude the lower jaw forward to bite the upper lip, which helps predict potential difficulties with intubation. A higher degree of mandibular protrusion is associated with easier intubation, as it indicates greater jaw mobility and airway accessibility.",
+        "correct_answers": [
+            "Upper lip bite test"
+        ],
+        "wrong_answers": [
+            "Thyromental distance test",
+            "Mallampati classification",
+            "Thyro-hyoid distance"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.019",
+        "question": "What is the primary purpose of the Mandibular Protrusion Test?",
+        "correct_answer_explanation": "The primary purpose of the Mandibular Protrusion Test is to estimate the range of motion of the temporomandibular joint (TMJ). This test evaluates the patient'92s ability to protrude their lower jaw forward relative to the upper jaw. Limited TMJ mobility may indicate challenges with mouth opening and airway instrumentation, making this test an essential part of airway assessment.",
+        "correct_answers": [
+            "To estimate the range of motion of the temporomandibular joint (TMJ)"
+        ],
+        "wrong_answers": [
+            "To measure thyromental distance",
+            "To classify airway visibility",
+            "To assess cervical spine mobility"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.020",
+        "question": "What is characteristic of a Class A result in the Mandibular Protrusion Test?",
+        "correct_answer_explanation": "A Class A result in the Mandibular Protrusion Test is characterized by the lower incisors protruding anterior to the upper incisors. This result indicates normal or excellent temporomandibular joint (TMJ) mobility and suggests that airway management, including mouth opening and instrumentation, is likely to be straightforward.",
+        "correct_answers": [
+            "The lower incisors protrude anterior to the upper incisors"
+        ],
+        "wrong_answers": [
+            "The lower incisors are aligned with the upper incisors",
+            "The lower incisors are behind the upper incisors",
+            "The lower incisors do not move"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.021",
+        "question": "What is characteristic of a Class B result in the Mandibular Protrusion Test?",
+        "correct_answer_explanation": "A Class B result in the Mandibular Protrusion Test is characterized by the lower incisors moving in line with the upper incisors. This finding indicates moderate temporomandibular joint (TMJ) mobility and suggests that airway management may be slightly more challenging than in Class A results.",
+        "correct_answers": [
+            "The lower incisors move in line with the upper incisors"
+        ],
+        "wrong_answers": [
+            "The lower incisors protrude anterior to the upper incisors",
+            "The lower incisors remain behind the upper incisors",
+            "The lower incisors do not move at all"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.022",
+        "question": "What is characteristic of a Class C result in the Mandibular Protrusion Test?",
+        "correct_answer_explanation": "A Class C result in the Mandibular Protrusion Test is characterized by the lower incisors being unable to protrude past or be brought in line with the upper incisors. This result indicates restricted temporomandibular joint (TMJ) mobility and suggests a significant likelihood of airway management challenges, including difficulties with intubation or achieving adequate mouth opening.",
+        "correct_answers": [
+            "The lower incisors cannot protrude past or be brought in line with the upper incisors"
+        ],
+        "wrong_answers": [
+            "The lower incisors move in line with the upper incisors",
+            "The lower incisors protrude anterior to the upper incisors",
+            "The lower incisors demonstrate unrestricted movement"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.024",
+        "question": "Which components are included in the Cormack-Lehane grading system? Select all that apply.",
+        "correct_answer_explanation": "The Cormack-Lehane grading system includes visualization of the glottic opening, vocal cords, and epiglottis. This system evaluates the structures seen during laryngoscopy and categorizes them into four grades, providing a standardized way to predict the difficulty of intubation.",
+        "correct_answers": [
+            "Visualization of the glottic opening",
+            "Visualization of the vocal cords",
+            "Visualization of the epiglottis"
+        ],
+        "wrong_answers": [
+            "Visualization of the uvula",
+            "Visualization of the thyroid cartilage",
+            "Visualization of the trachea"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.025",
+        "question": "What is characteristic of a Grade I view in the Cormack-Lehane grading system? Select all that apply.",
+        "correct_answer_explanation": "A Grade I view in the Cormack-Lehane grading system is characterized by a complete or nearly complete view of the glottic opening, vocal cords, and epiglottis. This represents the most favorable scenario for laryngoscopy and suggests an easy intubation.",
+        "correct_answers": [
+            "Complete or nearly complete view of the glottic opening",
+            "Visualization of the vocal cords",
+            "Visualization of the epiglottis"
+        ],
+        "wrong_answers": [
+            "Visualization of the uvula",
+            "Visualization of the thyroid cartilage",
+            "Visualization of the trachea"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.029",
+        "question": "Which Cormack-Lehane grade does this image represent?",
+        "correct_answer_explanation": "This image represents a Grade I Cormack-Lehane view. In this grade, the glottic opening, vocal cords, and epiglottis are completely or nearly completely visible. This is the most favorable view during laryngoscopy and indicates that intubation is likely to be straightforward.",
+        "correct_answers": [
+            "Grade I"
+        ],
+        "wrong_answers": [
+            "Grade II",
+            "Grade III",
+            "Grade IV"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": [
+            "https://drive.google.com/file/d/1HMlJjX3F-Va5DUQd391YChXH_92g9qgG/view?usp=drive_link"
+        ]
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.030",
+        "question": "Which Cormack-Lehane grade does this image represent?",
+        "correct_answer_explanation": "This image represents a Grade II Cormack-Lehane view. In this grade, only the posterior portion of the glottic opening is visible, along with partial visualization of the vocal cords. This view suggests moderate difficulty in intubation, as the entire glottic opening is not fully accessible.",
+        "correct_answers": [
+            "Grade II"
+        ],
+        "wrong_answers": [
+            "Grade I",
+            "Grade III",
+            "Grade IV"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": [
+            "https://drive.google.com/file/d/1NCYUZeukpJ-tTknEvHLDFWE6KWtELT6t/view?usp=drive_link"
+        ]
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.031",
+        "question": "A 38-year-old female is scheduled for an elective laparoscopic cholecystectomy. During the preoperative evaluation, the provider performs a Mallampati classification test. The patient'92s airway evaluation reveals the soft palate, base of the uvula, and fauces are visible. What Mallampati classification does this correspond to?",
+        "correct_answer_explanation": "This corresponds to a Class II Mallampati classification, where the soft palate, base of the uvula, and fauces are visible. This result indicates a moderate potential for airway difficulty, but intubation is usually manageable. Other classifications represent progressively more or less visible airway structures.",
+        "correct_answers": [
+            "Class II"
+        ],
+        "wrong_answers": [
+            "Class I",
+            "Class III",
+            "Class IV"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.032",
+        "question": "A 55-year-old male is undergoing airway evaluation as part of his pre-anesthetic assessment. The provider measures his thyromental distance. What is the minimum thyromental distance required to minimize the risk of airway management difficulties?",
+        "correct_answer_explanation": "The minimum recommended thyromental distance is at least 6.5 cm. A shorter distance may indicate limited space for airway instrumentation and increased difficulty in aligning the airway axes for intubation. Other options do not meet the standard for a safe airway assessment.",
+        "correct_answers": [
+            "At least 6.5 cm"
+        ],
+        "wrong_answers": [
+            "At least 4 cm",
+            "Less than 5 cm",
+            "Exactly 5.5 cm"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.033",
+        "question": "A patient'92s airway evaluation includes a Mandibular Protrusion Test. The lower incisors move in line with the upper incisors. What class of the Mandibular Protrusion Test does this result indicate?",
+        "correct_answer_explanation": "This indicates a Class B result in the Mandibular Protrusion Test, where the lower incisors move in line with the upper incisors. This finding suggests moderate temporomandibular joint mobility and a slightly increased potential for airway difficulty compared to Class A.",
+        "correct_answers": [
+            "Class B"
+        ],
+        "wrong_answers": [
+            "Class A",
+            "Class C",
+            "Class D"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.034",
+        "question": "A 70-year-old male is being evaluated for difficult airway predictors. The provider notes a limited range of motion in the cervical spine due to arthritis. Why is limited cervical spine mobility significant during an airway assessment?",
+        "correct_answer_explanation": "Limited cervical spine mobility is significant because it impairs the ability to position the head and neck for optimal alignment during intubation. Conditions such as arthritis or previous spinal trauma increase the likelihood of airway management challenges. The other options are unrelated to the impact of cervical spine mobility on airway assessment.",
+        "correct_answers": [
+            "It impairs the ability to position the head for intubation"
+        ],
+        "wrong_answers": [
+            "It increases the risk of tongue obstruction",
+            "It prevents effective use of supraglottic airway devices",
+            "It eliminates the need for Mallampati classification"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    },
+    {
+        "question_id": "Airway_Equipment_REFORMATTED.035",
+        "question": "A 50-year-old obese male presents for preoperative evaluation. The provider performs a Mallampati test and a thyromental distance measurement. The patient is classified as Mallampati Class III with a thyromental distance of 5.5 cm. What do these findings suggest about this patient'92s airway?",
+        "correct_answer_explanation": "A Mallampati Class III score and a thyromental distance of 5.5 cm suggest a high likelihood of difficulty with intubation. These findings indicate restricted visualization of airway structures and limited space for airway instrumentation, necessitating advanced planning for airway management. The other options do not accurately describe the implications of these assessment results.",
+        "correct_answers": [
+            "High likelihood of difficulty with intubation"
+        ],
+        "wrong_answers": [
+            "Minimal risk of airway management challenges",
+            "No need for additional airway precautions",
+            "Unrelated to intubation success"
+        ],
+        "assigned_topics": [
+            "III. D. Preoperative assessment and preparation of patient"
+        ],
+        "topic_ids": [
+            "III.D"
+        ],
+        "images": []
+    }
+]

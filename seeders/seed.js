@@ -4,6 +4,7 @@ const ERROR_CODES = require('../src/constant/error-messages');
 const CustomError = require('../src/utils/error');
 const { seedAdmin } = require('./admin');
 const { seedTag } = require('./updatedTagSeeder');
+const { seedTagv2 } = require('./tagSeederv2');
 const { seedIcons } = require('./seedIcons');
 const { seedAbbreviations } = require('./tagAbbreviation');
 const { seedRewards } = require('./rewards');
@@ -22,6 +23,7 @@ const { seedRole } = require("./role")
 const { seedRolePermission } = require('./rolePermission')
 const { seedSubsPermission } = require('./subscriptionPermission')
 const { seedSchools } = require('./schools');
+const { mobileSubscriptionsProducts } = require('./mobileSubscriptionProducts')
 
 const { logger } = require('../src/utils/logger');
 
@@ -40,7 +42,7 @@ const seedQuestions = async () => {
     await seedRole({client})
     await seedAdmin({ client });
     await seedIcons({ client, createdAt });
-    // await seedTag({ client, createdAt });
+    await seedTagv2({ client, createdAt });
     await seedAbbreviations({ client, createdAt });
     await seedRewards({ client });
     await seedQuestTypes({ client });
@@ -56,6 +58,7 @@ const seedQuestions = async () => {
     await seedSubsPermission({client})
     await seedRolePermission({client})
     await seedSchools({client})
+    await mobileSubscriptionsProducts({ client })
     client.end();
   } catch (e) {
     logger.error(e);
