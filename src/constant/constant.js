@@ -70,6 +70,13 @@ module.exports = {
     SCHEDULED: 'scheduled',
     PENDING: 'pending',
     TRIALING: 'trialing',
+    BILLING_GRACE_PERIOD: 'billing-grace-period',
+    INSUFFICIENT_FUNDS: 'Your payment failed due to insufficient funds. Please add funds and retry.',
+    EXPIRED_CARD: 'Your card has expired. Please update your payment details.',
+    DO_NOT_HONOR: 'Your bank declined the transaction. Please contact your bank.',
+    CARD_DECLINED: 'Your card was declined. Please check your card details or contact your bank.',
+
+    
     IOS: 'ios',
     ANDROID: 'android',
     WEB: 'web',
@@ -105,6 +112,7 @@ module.exports = {
         IOS_SUBSC_ID: "ios_subs_id",
         IS_PREMIUM: 'is_premium',
         HEART: 'heart',
+        SUBSCRIPTION_BUYING_PLATFORM: 'subscription_buying_platform',
         SUBSCRIPTION_ID: 'subscription_id',
         IOS_EVENT_DESC: ((event, subtype, amount, currency) => `PAYMENT CAPTURED IN EVENT : ${event} , SUBTYPE : ${subtype} FOR AMOUNT : ${amount} IN CURRENCY : ${currency}  `),
         GRACE_PERIOD: 'grace-period',
@@ -140,7 +148,6 @@ module.exports = {
       }
       },
       
-    },
-    LEADER_BOARD_STANDING_SURROUNDING_USERS: 10
+    }
   },
 };
