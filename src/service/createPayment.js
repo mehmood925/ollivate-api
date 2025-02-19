@@ -641,7 +641,7 @@ class StripeService {
         return { subscription };
       }
       await this.cancelIncompleteSubscription(userSubscription.stripe_subscription_id);
-      const canceledUserIncompleteSuscription = await UserSubscriptionDal.deleteIncompleteSubscription(userSubscription.id, userSubscription.stripe_subscription_id);
+      const canceledUserIncompleteSuscription = await UserSubscriptionDal.deleteSubscription(userSubscription.id, userSubscription.stripe_subscription_id);
       const data = {
         user_id,
         subscription_id: canceledUserIncompleteSuscription.subscription_id,
@@ -805,18 +805,7 @@ class StripeService {
         const userSubscription = subscriptionByStripeId;
 
         if (successfulInvoice.status === 'paid') {
-          //Update to premium when user paid for the subscription
-          logger.info('USER:::', userSubscription);
-          const isPremium = await this.getUserPremiumSubscription(
-            userSubscription.user_id,
-          );
-          logger.info('USER PREMIUM:::', isPremium);
-          await updateHearts({ userId: userSubscription.user_id, isPremium });
-          await PaymentDal.updateUserSubscription(
-            userSubscription.user_id,
-            userSubscription.subscription_id,
-            isPremium,
-          );
+         
 
           if (userSubscription.grace_period_active) {
             await this.removeSubscriptionCancellation(
@@ -828,12 +817,6 @@ class StripeService {
           //updates the platform and renewal expired dateson new paid payment
           await UserSubscriptionDal.updateUserSubscriptionPlatform(userSubscription.user_id, 'web');
           await this.updateSubscriptionDetails(userSubscription, stripeSubscription);
-        }
-
-        if (
-          subscriptionByStripeId.stripe_subscription_id &&
-          subscriptionByStripeId.stripe_subscription_status !== 'incomplete'
-        ) {
           const userPaymentMethod = await PaymentDal.getUserPaymentMethods(
             userSubscription.user_id,
           );
@@ -933,8 +916,8 @@ class StripeService {
 
   static async updateSubscriptionDetails(userSubscription, stripeSubscription) {
     const expired_date = stripeSubscription?.current_period_end;
-    const auto_renewal_date = currentPeriodEndTimestamp ? new Date(currentPeriodEndTimestamp * 1000) : null;
-    const daysToExpire = getDaysToExpire(currentPeriodEndTimestamp);
+    const auto_renewal_date = expired_date ? new Date(expired_date * 1000) : null;
+    const daysToExpire = getDaysToExpire(expired_date);
 
     await UserSubscriptionDal.updateAutoRenewStatus(
       userSubscription.user_id,

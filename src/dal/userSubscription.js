@@ -286,14 +286,14 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
     }
   }
 
-  static async deleteIncompleteSubscription(
+  static async deleteSubscription(
     subscription_id,
     stripe_subscription_id,
     stripe_subscription_scheduled_id,
   ) {
     const query = `
       DELETE FROM public.user_subscription
-      WHERE id = $1 AND stripe_subscription_status='incomplete' stripe_subscription_id = $2 OR stripe_subscription_scheduled_id = $3
+      WHERE id = $1 AND stripe_subscription_id = $2 OR stripe_subscription_scheduled_id = $3
       RETURNING *;
     `;
 
@@ -302,8 +302,9 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
       stripe_subscription_id,
       stripe_subscription_scheduled_id,
     ];
-    const result = await pool.query(query, values);
-    return result.rows[0]; // Returns the deleted row if needed
+      const result = await pool.query(query, values);
+      return result.rows[0]; // Returns the deleted row if needed
+    
   }
 
   static async activateUserSubscription({ user_id, payment_intent_id }) {
