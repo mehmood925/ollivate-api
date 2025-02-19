@@ -1,3 +1,5 @@
+const { logger } = require("../src/utils/logger");
+
 require("dotenv").config();
 const stripe = require('stripe')(process.env.STRIPE_TEST_KEY);
 
@@ -34,7 +36,7 @@ async function seedGateways({ client }) {
     // Fetch prices for all products in parallel
     const productsWithPrices = await Promise.all(
       products.data.map(async (product) => {
-        const prices = await stripe.prices.list({ product: product.id });
+        const prices = await stripe.prices.list({ product: product.id, active: true });
         return {
           id: product.id,
           name: product.name,
@@ -65,6 +67,8 @@ async function seedGateways({ client }) {
       })),
     };
 
+    logger.info("META DATA:::", JSON.stringify(metadata.products))
+
     // Check if the gateway already exists in the database
     const gatewayExists = await fetchRecord(client, {
       table: "gateway",
@@ -80,9 +84,9 @@ async function seedGateways({ client }) {
       };
 
       await createRecord(client, { table: "Gateway", record });
-      console.log(`Inserted gateway: ${metadata.title}`);
+      logger.info(`Inserted gateway: ${metadata.title}`);
     } else {
-      console.log(`Gateway already exists: ${metadata.title}`);
+      logger.info(`Gateway already exists: ${metadata.title}`);
     }
   } catch (error) {
     console.error("Error seeding gateways:", error.message);
