@@ -14,7 +14,6 @@ pipelines:
           name: Deploy to DEV
           deployment: development
           image: node:latest
-          timeout: 2
           script:
             - pipe: atlassian/ssh-run:0.2.8
               variables:
@@ -234,6 +233,8 @@ pipelines:
             - echo "TWILIO_PHONE_NUMBER=$TWILIO_PHONE_NUMBER" >> .env
             - echo "STRIPE_WEBHOOK_SECRET=$STRIPE_WEBHOOK_SECRET_UAT" >> .env
             - echo "STRIPE_TEST_KEY=$STRIPE_TEST_KEY" >> .env
+            - echo "APPLE_SHARED_SECRET=$APPLE_SHARED_SECRET" >>.env
+            - echo "APPLE_RECEIPT_VALIDATION_URL=$APPLE_RECEIPT_VALIDATION_URL" >> .env
             - cat .env
             - npm install
             - apt-get update && apt-get install -y zip
