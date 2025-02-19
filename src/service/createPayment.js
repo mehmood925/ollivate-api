@@ -621,7 +621,7 @@ class StripeService {
             cancel_popup,
           },
         );
-      if(userSubscription.stripe_subscription_status === 'paid'){
+      if(userSubscription.stripe_subscription_status === CONSTANTS.PAID){
         const canceledSchedule = await this.cancelSubscription(
           userSubscription.stripe_subscription_id,
         );
@@ -804,7 +804,7 @@ class StripeService {
         );
         const userSubscription = subscriptionByStripeId;
 
-        if (successfulInvoice.status === 'paid') {
+        if (successfulInvoice.status === CONSTANTS.PAID) {
          
 
           if (userSubscription.grace_period_active) {
