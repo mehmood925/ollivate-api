@@ -621,55 +621,56 @@ class StripeService {
             cancel_popup,
           },
         );
-      const canceledSchedule = await this.cancelSubscription(
-        userSubscription.stripe_subscription_id,
-      );
-
-
-      const expired_date = canceledSchedule.current_period_end;
-      const auto_renew = false;
-      const auto_renewal_date = null;
-      const daysToExpire = getDaysToExpire(expired_date);
-      const subscription = await UserSubscriptionDal.updateAutoRenewStatus(
+      if(userSubscription.stripe_subscription_status === 'paid'){
+        const canceledSchedule = await this.cancelSubscription(
+          userSubscription.stripe_subscription_id,
+        );
+  
+        const expired_date = canceledSchedule.current_period_end;
+        const auto_renew = false;
+        const auto_renewal_date = null;
+        const daysToExpire = getDaysToExpire(expired_date);
+        const subscription = await UserSubscriptionDal.updateAutoRenewStatus(
+          user_id,
+          subscription_id,
+          expired_date,
+          auto_renew,
+          auto_renewal_date,
+          daysToExpire,
+        );        
+        return { subscription };
+      }
+      await this.cancelIncompleteSubscription(userSubscription.stripe_subscription_id);
+      const canceledUserIncompleteSuscription = await UserSubscriptionDal.deleteIncompleteSubscription(userSubscription.id, userSubscription.stripe_subscription_id);
+      const data = {
         user_id,
-        subscription_id,
-        expired_date,
-        auto_renew,
-        auto_renewal_date,
-        daysToExpire,
-      );
-
-      // const getFreeSubscription = await PaymentDal.getFreeSubscription();
-      // const isPremium = await this.getUserPremiumSubscription(user_id);
-      // await updateHearts({
-      //   userId: user_id,
-      //   isPremium
-      // });
-      // await PaymentDal.updateUserSubscription(user_id, getFreeSubscription.id, isPremium);
-      // const data = {
-      //   user_id,
-      //   subscription_id: canceledUserSuscription.subscription_id,
-      //   subscription_date: new Date(),
-      //   auto_renewal_date: canceledUserSuscription.auto_renewal_date || null,
-      //   days_to_expire: canceledUserSuscription.days_to_expire || 0,
-      //   stripe_customer_id: canceledUserSuscription.stripe_customer_id,
-      //   stripe_subscription_id:
-      //     canceledUserSuscription.stripe_subscription_id || '',
-      //   stripe_subscription_status: canceledSchedule.status || '',
-      //   stripe_payment_intent_id:
-      //     canceledUserSuscription.stripe_payment_intent_id || '',
-      //   status: canceledSchedule.status,
-      //   stripe_payment_invoice:
-      //     canceledUserSuscription.stripe_payment_invoice || '',
-      // };
-      // await UserSubscriptionHistoryDal.createUserSubscriptionHistory(data);
+        subscription_id: canceledUserIncompleteSuscription.subscription_id,
+        subscription_date: new Date(),
+        auto_renewal_date: canceledUserIncompleteSuscription.auto_renewal_date || null,
+        days_to_expire: canceledUserIncompleteSuscription.days_to_expire || 0,
+        stripe_customer_id: canceledUserIncompleteSuscription.stripe_customer_id,
+        stripe_subscription_id:
+        canceledUserIncompleteSuscription.stripe_subscription_id || '',
+        stripe_subscription_status: canceledUserIncompleteSuscription.status || '',
+        stripe_payment_intent_id:
+        canceledUserIncompleteSuscription.stripe_payment_intent_id || '',
+        status: canceledUserIncompleteSuscription.status,
+        stripe_payment_invoice:
+        canceledUserIncompleteSuscription.stripe_payment_invoice || '',
+      };
+      await UserSubscriptionHistoryDal.createUserSubscriptionHistory(data);
       // await UserSubscriptionDal.updateUserSubscriptionPlatform(user_id, null);
-      return { subscription };
+     
     } catch (error) {
       console.error('Subscription cancellation error:', error.message);
       throw new Error(error.message);
     }
   }
+
+  static async cancelIncompleteSubscription(subscription_id) {
+   return  await stripe.subscriptions.cancel(subscription_id);
+  }
+
 
   static async cancelSubscription(subscription_id) {
     try {
@@ -816,7 +817,7 @@ class StripeService {
             userSubscription.subscription_id,
             isPremium,
           );
-        
+
           if (userSubscription.grace_period_active) {
             await this.removeSubscriptionCancellation(
               userSubscription,
@@ -826,7 +827,7 @@ class StripeService {
           }
           //updates the platform and renewal expired dateson new paid payment
           await UserSubscriptionDal.updateUserSubscriptionPlatform(userSubscription.user_id, 'web');
-          await this.updateSubscriptionDetails(userSubscription, stripeSubscription);   
+          await this.updateSubscriptionDetails(userSubscription, stripeSubscription);
         }
 
         if (
@@ -934,7 +935,7 @@ class StripeService {
     const expired_date = stripeSubscription?.current_period_end;
     const auto_renewal_date = currentPeriodEndTimestamp ? new Date(currentPeriodEndTimestamp * 1000) : null;
     const daysToExpire = getDaysToExpire(currentPeriodEndTimestamp);
-  
+
     await UserSubscriptionDal.updateAutoRenewStatus(
       userSubscription.user_id,
       userSubscription.subscription_id,
@@ -993,7 +994,7 @@ class StripeService {
         );
         return;
       }
-      
+
 
       await UserSubscriptionDal.updateSubscription(
         subscriptionFornvoiceFailedDB.id,
@@ -1006,7 +1007,7 @@ class StripeService {
       //await this.extendSubscriptionGracePeriod(stripeSubscriptionId, 'test', subscriptionFornvoiceFailedDB);
       if (invoiceFailed.payment_intent) {
         const paymentIntent = await stripe.paymentIntents.retrieve(
-         invoiceFailed.payment_intent,
+          invoiceFailed.payment_intent,
         );
         const failureCode = paymentIntent.last_payment_error?.code;
         const failureMessage = paymentIntent.last_payment_error?.message;
