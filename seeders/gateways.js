@@ -1,3 +1,5 @@
+const { logger } = require("../src/utils/logger");
+
 require("dotenv").config();
 const stripe = require('stripe')(process.env.STRIPE_TEST_KEY);
 
@@ -65,7 +67,7 @@ async function seedGateways({ client }) {
       })),
     };
 
-    console.log("META DATA:::", JSON.stringify(metadata.products))
+    logger.info("META DATA:::", JSON.stringify(metadata.products))
 
     // Check if the gateway already exists in the database
     const gatewayExists = await fetchRecord(client, {
@@ -82,9 +84,9 @@ async function seedGateways({ client }) {
       };
 
       await createRecord(client, { table: "Gateway", record });
-      console.log(`Inserted gateway: ${metadata.title}`);
+      logger.info(`Inserted gateway: ${metadata.title}`);
     } else {
-      console.log(`Gateway already exists: ${metadata.title}`);
+      logger.info(`Gateway already exists: ${metadata.title}`);
     }
   } catch (error) {
     console.error("Error seeding gateways:", error.message);

@@ -1,5 +1,7 @@
 require("dotenv").config();
+const { CONSTANTS } = require("../src/constant/constant");
 const { subscriptionFeatures } = require('../src/data/text/subscriptionFeatures');
+const { logger } = require("../src/utils/logger");
 
 // Fetch a record by table, column, and value
 async function fetchRecord(client, params) {
@@ -75,18 +77,18 @@ async function seedSubscriptionsFromGateways({ client }) {
     const gatewayRecord = await fetchRecord(client, {
       table: "Gateway",
       column: "title",
-      value: "Stripe",
+      value: CONSTANTS.STRIPE,
     });
 
     if (!gatewayRecord) {
-      console.log("Stripe gateway record not found.");
+      logger.info("Stripe gateway record not found.");
       return;
     }
 
     // Parse the metadata to get product and pricing information
     const metadata = gatewayRecord.metadata;
     const products = metadata.products;
-    console.log("PRODUCTS:::", JSON.stringify(products));
+    logger.info("PRODUCTS:::", JSON.stringify(products));
 
     let count = 2;
     let newProducts = [];
@@ -102,7 +104,7 @@ async function seedSubscriptionsFromGateways({ client }) {
       newProducts.push(newProduct);
 
       for (const price of newProduct.prices) {
-        console.log(price);
+        logger.info(price);
         // Check if the subscription already exists
         const subscriptionExists = await fetchRecord(client, {
           table: "subscription",
@@ -115,15 +117,15 @@ async function seedSubscriptionsFromGateways({ client }) {
         let subscriptionOrder = null;
 
         if (price.recurring === null) {
-          console.log('inside free plan');
+          logger.info('inside free plan');
           features = subscriptionFeatures['free'].features;
           subscriptionOrder = 1;
         } else if (price.recurring === "week") {
-          console.log('inside monthly plan');
+          logger.info('inside monthly plan');
           features = subscriptionFeatures['monthly'].features;
           subscriptionOrder = 2;
         } else if (price.recurring === "month") {
-          console.log('inside yearly plan');
+          logger.info('inside yearly plan');
           features = subscriptionFeatures['monthly'].features;
           subscriptionOrder = 3;
         }
@@ -140,15 +142,15 @@ async function seedSubscriptionsFromGateways({ client }) {
           });
 
           if (orderExist) {
-            console.log(`Updating existing subscription for order ID: ${subscriptionOrder}`);
+            logger.info(`Updating existing subscription for order ID: ${subscriptionOrder}`);
             await updateRecord(client, { table: "subscription", record: subscriptionRecord, id: orderExist.id });
           } else {
             await createRecord(client, { table: "subscription", record: subscriptionRecord });
-            console.log(`Inserted subscription for product: ${newProduct.product_name}`);
+            logger.info(`Inserted subscription for product: ${newProduct.product_name}`);
           }
         } else {
           // Update the existing subscription
-          console.log(`Subscription already exists for product: ${newProduct.product_name}`);
+          logger.info(`Subscription already exists for product: ${newProduct.product_name}`);
           await updateRecord(client, { table: "subscription", record: subscriptionRecord, id: subscriptionExists.id });
         }
       }

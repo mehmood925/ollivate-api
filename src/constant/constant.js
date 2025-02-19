@@ -150,6 +150,7 @@ module.exports = {
       }
       },
       
-    }
+    },
+    STRIPE: "Stripe",
   },
 };
