@@ -35,7 +35,6 @@ async function seedGateways({ client }) {
     const productsWithPrices = await Promise.all(
       products.data.map(async (product) => {
         const prices = await stripe.prices.list({ product: product.id, active: true });
-        console.log("ACTIVE PRICES:::", prices);
         return {
           id: product.id,
           name: product.name,

@@ -43,7 +43,7 @@ async function updateRecord(client, params) {
 
   const query = `UPDATE ${table} SET ${keys.join(", ")} WHERE id = $${values.length + 1} RETURNING *;`;
 
-  values.push(id); // Append ID to the values array for the WHERE clause
+  values.push(id);
 
   const response = await client.query(query, values);
   return response.rows[0];
