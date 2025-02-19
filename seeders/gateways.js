@@ -34,7 +34,7 @@ async function seedGateways({ client }) {
     // Fetch prices for all products in parallel
     const productsWithPrices = await Promise.all(
       products.data.map(async (product) => {
-        const prices = await stripe.prices.list({ product: product.id });
+        const prices = await stripe.prices.list({ product: product.id, active: true });
         return {
           id: product.id,
           name: product.name,
@@ -64,6 +64,8 @@ async function seedGateways({ client }) {
         }))
       })),
     };
+
+    console.log("META DATA:::", JSON.stringify(metadata.products))
 
     // Check if the gateway already exists in the database
     const gatewayExists = await fetchRecord(client, {
