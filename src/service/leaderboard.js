@@ -35,7 +35,7 @@ class LeaderboardService {
       const skip = loggedInUserRank - CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS - (page * limit) - 1;
     
       const totalRecords = result.pagination.totalRecords;
-      pagination.limit = loggedInUserRank - (page * limit) > limit ? limit : ((loggedInUserRank - limit) % 10) - 1;
+      pagination.limit = loggedInUserRank - (page * limit) >= limit ? limit : ((loggedInUserRank - limit) % 10) - 1;
       pagination.skip = skip > 0 ? skip : 0;
     }
 
