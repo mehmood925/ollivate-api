@@ -302,14 +302,9 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
       stripe_subscription_id,
       stripe_subscription_scheduled_id,
     ];
-
-    try {
       const result = await pool.query(query, values);
       return result.rows[0]; // Returns the deleted row if needed
-    } catch (error) {
-      console.error('Error deleting subscription:', error);
-      throw error;
-    }
+    
   }
 
   static async activateUserSubscription({ user_id, payment_intent_id }) {
