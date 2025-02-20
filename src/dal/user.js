@@ -416,9 +416,10 @@ static async deductHearts({ userId }) {
 }
 
   static async getBestFilterForUser(user) {
-    const dateFilters = ['date', 'month_to_date', 'year_to_date'];
     const mainFilters = ['state', 'school', 'graduation_year', 'all'];
-    const filters = [...dateFilters, 'all'];
+    // const dateFilters = ['date', 'month_to_date', 'year_to_date'];
+    // const filters = [...dateFilters, 'all'];
+    const filters = ['all'];
 
     if(user['graduation_year']) filters.push('graduation_year');
     if(user['state']) filters.push('state');
