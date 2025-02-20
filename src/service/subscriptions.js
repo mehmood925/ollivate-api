@@ -35,7 +35,7 @@ class SubscriptionService {
         subscription.expired_date =userSub?.expired_date || null;
         if (
           userSub.stripe_subscription_status === CONSTANTS.PAID ||
-          userSub.stripe_subscription_status === CONSTANTS.TRIALING || 
+          userSub.stripe_subscription_status === CONSTANTS.BILLING_GRACE_PERIOD ||
           (userSub.ios_original_transaction_id && subscription.sub_title.toLowerCase() !== 'free' &&  userSub.status === CONSTANTS.ACTIVE)
         ) {
           subscription.status = CONSTANTS.ACTIVE;
