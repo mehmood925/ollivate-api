@@ -11,6 +11,7 @@ const { logger } = require('../utils/logger');
 const { UserResponseDal } = require('../dal/index');
 const RedisCache = require('../utils/cache');
 const { EpocCalculation } = require('../utils/epocCalculation');
+const { StreakHistoryDal } = require('../dal/streakHistory');
 
 class SubmitQuestionUtilClass {
   static bruteForceCheck = async (userId) => {
@@ -138,6 +139,9 @@ class SubmitQuestionUtilClass {
         column: 'streak_updated_at',
         value: now,
       });
+
+      /* Adding streak record into streak_history table to maintain streak history of user */
+      StreakHistoryDal.create({ user_id: params.userId });
     }
 
     cols.push({

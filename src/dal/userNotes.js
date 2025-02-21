@@ -144,17 +144,15 @@ class UserNotesDal {
 
 
   static async updateById(id, array) {
-    let columns = '';
+    const qParams = [id];
+    let query = `UPDATE "user_note" SET`;
     array.forEach((element) => {
-      if (typeof element.value !== 'string')
-        columns += `"${element.column}" = ${element.value},`;
-      else columns += `"${element.column}" = '${element.value}',`;
+      query += ` ${element.column}= $${qParams.length + 1}`;
+      qParams.push(element.value);
     });
-    columns += `"updated_at" = '${DateTime.now().toFormat(
-      'yyyy-MM-dd HH:mm:ss.SSS',
-    )}'`;
-    const query = `UPDATE "user_note" SET ${columns} WHERE id = ${id}`;
-    const result = await pool.query(query);
+   
+    query += ` WHERE id = $1`;
+    const result = await pool.query(query, qParams);
     return result;
   }
 
