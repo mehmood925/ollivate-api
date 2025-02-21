@@ -151,6 +151,11 @@ module.exports = {
       },
       
     },
+
+    STREAK_HISTORY_RECORDS_GET_LIMIT: 30,
+    DATE_RESPONSE_FORMAT: 'yyyy-MM-dd',
+ 
+
     STRIPE: "Stripe",
     
     SUBSCRIPTION_PAID: "SUBSCRIPTION_PAID",
