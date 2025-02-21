@@ -56,8 +56,11 @@ class SubscriptionService {
           subscription.status = CONSTANTS.ACTIVE;
         } else {
           subscription.status = CONSTANTS.INACIVE;
+          
         }
         subscription.is_subscribed = false;
+        subscription.auto_renew = true;
+        subscription.expired_date = null;
       } else {
         subscription.is_subscribed = !!userSub;
       }
