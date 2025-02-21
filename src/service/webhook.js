@@ -22,14 +22,14 @@ class WebhookService{
             if(payload.data?.signedRenewalInfo) {
                 payload.data.signedRenewalInfo = jwt.decode(payload.data?.signedRenewalInfo);
             }
-            logger.info(`Received Notification payload: ${JSON.stringify(payload)}`);
+            console.log(`Received Notification payload: ${JSON.stringify(payload)}`);
 
             const notificationType = payload?.notificationType;
             const subtype = payload?.subtype;
             
             switch (notificationType) {
                 case CONSTANTS?.IOS_WEBHOOK.EVENT.CONSUMPTION_REQUEST:
-                    logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.UNKNOWN_SUBTYPE(notificationType, subtype));
+                    console.log(CONSTANTS.IOS_WEBHOOK.COMMON.UNKNOWN_SUBTYPE(notificationType, subtype));
                     break;
                 case CONSTANTS?.IOS_WEBHOOK.EVENT.SUBSCRIBED:
                     switch (subtype) {
@@ -40,7 +40,7 @@ class WebhookService{
                             await this.handleSubscribedEvent(payload?.data, subtype, notificationType, signedTransInfo)
                             break
                         default:
-                            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.UNKNOWN_SUBTYPE(notificationType, subtype));
+                            console.log(CONSTANTS.IOS_WEBHOOK.COMMON.UNKNOWN_SUBTYPE(notificationType, subtype));
                             break
                     }
                     break;
@@ -120,7 +120,7 @@ class WebhookService{
     }
 
     static async handleSubscribedEvent(transData, subtype, eventType, signedTransInfo) {
-        logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_STARTED(CONSTANTS.IOS_WEBHOOK.EVENT.SUBSCRIBED, subtype));
+        console.log(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_STARTED(CONSTANTS.IOS_WEBHOOK.EVENT.SUBSCRIBED, subtype));
         const client = await BaseTransactionDal.beginTransaction();
         let userId;
     
@@ -133,7 +133,7 @@ class WebhookService{
             );
             if (!userData) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_NOT_FOUND_BY_IOS_TRANS_ID);
             
-            logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_SELECTED(userData));
+            console.log(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_SELECTED(userData));
             userId = userData?.id;
     
             // 2. **Get Subscription Data**
@@ -144,7 +144,7 @@ class WebhookService{
             );
             if (!subscription) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.SUBSCRIPTION_NOT_FOUND);
             
-            logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBS_SELECTED(subscription));
+            console.log(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBS_SELECTED(subscription));
     
             // 3. **Prepare Subscription Object**
             const userSubsObj = {
