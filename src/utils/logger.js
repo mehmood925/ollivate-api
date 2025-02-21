@@ -3,7 +3,7 @@ const DailyRotateFile = require('winston-daily-rotate-file');
 const path = require('path');
 const fs = require('fs');
 
-const logDirectory = path.join(__dirname, '../../logs');
+const logDirectory = path.join('/var/log/ollivate-api');
 if (!fs.existsSync(logDirectory)) {
   fs.mkdirSync(logDirectory);
 }

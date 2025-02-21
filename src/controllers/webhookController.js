@@ -20,8 +20,8 @@ class WebhookController {
   }
  
   static async handleAppleIAPNotifications(req, res, next){
-    console.log('Testing')
-    console.log('inside handle apple iap notifications at: ' + new Date())
+    logger.info('Testing')
+    logger.info('inside handle apple iap notifications at: ' + new Date())
     const {body} = req
     const notification = body;
     try {
