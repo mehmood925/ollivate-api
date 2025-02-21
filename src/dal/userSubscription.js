@@ -4,7 +4,7 @@ const { DateTime } = require('luxon');
 
 class UserSubscriptionDal {
   static async createUserSubscription(data) {
-    const query = `
+      const query = `
       INSERT INTO public.user_subscription (
         user_id,
         subscription_id,
@@ -19,10 +19,11 @@ class UserSubscriptionDal {
         stripe_payment_invoice,
         stripe_subscription_scheduled_id,
         stripe_scheduled_start_date,
-        expired_date
+        expired_date,
+        stripe_subscription_current_id
       )
       VALUES (
-        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
+        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15
       )
       RETURNING *;
     `;
@@ -41,10 +42,12 @@ class UserSubscriptionDal {
       data.stripe_payment_invoice || '',
       data.stripe_subscription_scheduled_id || null,
       data.stripe_scheduled_start_date || null,
-      data.expired_date || null
+      data.expired_date || null,
+      data.stripe_subscription_current_id || null,
     ];
     const result = await pool.query(query, values);
     return result.rows[0];
+   
   }
   static async getUserSubscriptionByIntentIdAndUserId({
     user_id,
@@ -148,11 +151,10 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
     AND (stripe_subscription_status = 'paid' OR stripe_subscription_status = 'billing-grace-period');
 `;
 
-
     const values = [user_id];
     const result = await pool.query(query, values);
-      logger.info('QUERY RESULT:::', result.rows);
-      return result.rows.length > 0;
+    logger.info('QUERY RESULT:::', result.rows);
+    return result.rows.length > 0;
   }
 
   static async getUserSubscription(user_id) {
@@ -298,9 +300,20 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
       stripe_subscription_id,
       stripe_subscription_scheduled_id,
     ];
-      const result = await pool.query(query, values);
-      return result.rows[0]; // Returns the deleted row if needed
-    
+    const result = await pool.query(query, values);
+    return result.rows[0]; // Returns the deleted row if needed
+  }
+
+  static async deletePreviousSubscription(stripe_subscription_id) {
+    const query = `
+      DELETE FROM public.user_subscription
+      WHERE stripe_subscription_id = $1
+      RETURNING *;
+    `;
+
+    const values = [stripe_subscription_id];
+    const result = await pool.query(query, values);
+    return result.rows[0]; // Returns the deleted row if needed
   }
 
   static async activateUserSubscription({ user_id, payment_intent_id }) {
