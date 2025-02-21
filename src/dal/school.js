@@ -4,10 +4,38 @@ const CustomError = require('../utils/error');
 const pool = require('../utils/database');
 
 class SchoolDal {
+  static PREFIXES = ['school of', 'university of'];
+
+   // Normalize: Remove prefix, replace dashes with spaces, lowercase
+   static #normalizeName = (name) => {
+    let cleanName = name.toLowerCase().trim();
+
+    // Remove any defined prefix
+    this.PREFIXES.forEach(prefix => {
+        if (cleanName.startsWith(prefix)) {
+            cleanName = cleanName.replace(prefix, '').trim();
+        }
+    });
+
+    // Replace dashes with spaces & vice versa (so both match)
+    return cleanName.replace(/[-\s]+/g, ' '); // Treat `-` and ` ` as the same
+  };
+
   static async isSchoolNameUnique(schoolName) {
-    const query = `SELECT * FROM "school" WHERE LOWER("name") = LOWER($1)`;
-    const result = await pool.query(query, [schoolName]);
-    return result.rows.length === 0; // No rows found, means the name is unique
+
+    const normalizedInput = this.#normalizeName(schoolName);
+
+    // Query all school names
+    const query = `SELECT name FROM "school"`;
+    const result = await pool.query(query);
+    
+    // Check if any school name matches the input
+    const exists = result.rows.some(row => {
+        const dbName = this.#normalizeName(row.name);
+        return dbName === normalizedInput; // Compare normalized names
+    });
+
+    return !exists; // If a match is found, the name is NOT unique
   }
   
   static async create(params) {
