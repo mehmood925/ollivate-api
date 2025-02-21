@@ -142,21 +142,17 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
 
   static async getUserPremiumSubscription(user_id) {
     const query = `
-      SELECT *
-      FROM public.user_subscription
-      WHERE user_id = $1 AND stripe_subscription_status = 'paid';
-    `;
+    SELECT *
+    FROM public.user_subscription
+    WHERE user_id = $1 
+    AND (stripe_subscription_status = 'paid' OR stripe_subscription_status = 'billing-grace-period');
+`;
+
 
     const values = [user_id];
-
-    try {
-      const result = await pool.query(query, values);
+    const result = await pool.query(query, values);
       logger.info('QUERY RESULT:::', result.rows);
       return result.rows.length > 0;
-    } catch (error) {
-      console.error('Error fetching user subscription:', error);
-      throw error;
-    }
   }
 
   static async getUserSubscription(user_id) {

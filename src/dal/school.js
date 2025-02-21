@@ -83,7 +83,7 @@ class SchoolDal {
       qParams.push(val);
     });
 
-    let query = `SELECT * FROM "school" WHERE ${whereClause} ORDER BY created_at DESC`;
+    let query = `SELECT * FROM "school" WHERE ${whereClause} ORDER BY name ASC`;
     if(pagination) query += ` OFFSET ${pagination.skip} LIMIT ${pagination.limit}`
     const result = await pool.query(query, qParams);
     console.log("query", query)

@@ -1,8 +1,7 @@
-const bcrypt = require('bcrypt');
-const { getAdminUsers } = require('../src/data/text/adminUser');
 const path = require('path');
 const { uploadToS3 } = require('../src/utils/s3BucketConfig');
 const fs = require('fs');
+const { logger } = require('../src/utils/logger');
 
 const seedIcons = async (params) => {
   try {
@@ -18,6 +17,7 @@ const seedIcons = async (params) => {
         const filePath = path.join(folderPath, file);
         try {
           const url = await uploadToS3(filePath, file);
+          logger.info(`uploaded file ${file}`)
           const query = `INSERT INTO "icons" ("tag_search_index", "url") VALUES ('${file}', '${url}') RETURNING *;`;
           await client.query(query);
         } catch (error) {
