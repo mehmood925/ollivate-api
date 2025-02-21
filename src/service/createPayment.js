@@ -12,6 +12,9 @@ const {
 const { CONSTANTS } = require('../constant/constant');
 const { EmailService } = require('../utils/email');
 const { getDaysToExpire } = require('../utils/common');
+const {
+  sendEmailNotification,
+} = require('../utils/userSubscriptionEmailNotifications');
 
 class StripeService {
   static async createOrRetrieveCustomer({
@@ -548,7 +551,7 @@ class StripeService {
           },
         ],
       });
-
+      
       return schedule;
     } catch (error) {
       logger.error('Error creating subscription schedule:', error);
@@ -621,11 +624,11 @@ class StripeService {
             cancel_popup,
           },
         );
-      if(userSubscription.stripe_subscription_status === CONSTANTS.PAID){
+      if (userSubscription.stripe_subscription_status === CONSTANTS.PAID) {
         const canceledSchedule = await this.cancelSubscription(
           userSubscription.stripe_subscription_id,
         );
-  
+
         const expired_date = canceledSchedule.current_period_end;
         const auto_renew = false;
         const auto_renewal_date = null;
@@ -637,11 +640,11 @@ class StripeService {
           auto_renew,
           auto_renewal_date,
           daysToExpire,
-        );        
+        );
         return { subscription };
       }
       await this.cancelIncompleteSubscription(userSubscription.stripe_subscription_id);
-      const canceledUserIncompleteSuscription = await UserSubscriptionDal.deleteSubscription(userSubscription.id, userSubscription.stripe_subscription_id);
+      const canceledUserIncompleteSuscription = await UserSubscriptionDal.deleteSubscription(userSubscription.id,userSubscription.stripe_subscription_id);
       const data = {
         user_id,
         subscription_id: canceledUserIncompleteSuscription.subscription_id,
@@ -649,26 +652,25 @@ class StripeService {
         auto_renewal_date: canceledUserIncompleteSuscription.auto_renewal_date || null,
         days_to_expire: canceledUserIncompleteSuscription.days_to_expire || 0,
         stripe_customer_id: canceledUserIncompleteSuscription.stripe_customer_id,
-        stripe_subscription_id:
-        canceledUserIncompleteSuscription.stripe_subscription_id || '',
+        stripe_subscription_id: canceledUserIncompleteSuscription.stripe_subscription_id || '',
         stripe_subscription_status: canceledUserIncompleteSuscription.status || '',
         stripe_payment_intent_id:
-        canceledUserIncompleteSuscription.stripe_payment_intent_id || '',
+          canceledUserIncompleteSuscription.stripe_payment_intent_id || '',
         status: canceledUserIncompleteSuscription.status,
         stripe_payment_invoice:
-        canceledUserIncompleteSuscription.stripe_payment_invoice || '',
+          canceledUserIncompleteSuscription.stripe_payment_invoice || '',
       };
       await UserSubscriptionHistoryDal.createUserSubscriptionHistory(data);
       // await UserSubscriptionDal.updateUserSubscriptionPlatform(user_id, null);
-     
+
     } catch (error) {
-      console.error('Subscription cancellation error:', error.message);
+      logger.error('Subscription cancellation error:', error.message);
       throw new Error(error.message);
     }
   }
 
   static async cancelIncompleteSubscription(subscription_id) {
-   return  await stripe.subscriptions.cancel(subscription_id);
+    return await stripe.subscriptions.cancel(subscription_id);
   }
 
 
@@ -712,7 +714,7 @@ class StripeService {
 
           break;
 
-        case 'invoice.payment_succeeded':
+          case 'invoice.payment_succeeded':
           logger.info('Invoice Payment Succeded Event');
           await this.handleInvoicePaymentSucceeded(event.data.object);
           break;
@@ -787,7 +789,7 @@ class StripeService {
   static async handleInvoicePaymentSucceeded(successfulInvoice) {
     try {
       // For testing
-      //let successfulInvoice = {subscription: "sub_1QtRCjHwcqizzKbftw91ZWGM", status: "paid"};
+     // let successfulInvoice = {subscription: "sub_1QuVMgHwcqizzKbfJPoZypRt", status: "paid"};
       if (!successfulInvoice.subscription) return;
       const subscriptionByStripeId =
         await UserSubscriptionDal.getSubscriptionByStripeId(
@@ -805,7 +807,11 @@ class StripeService {
         const userSubscription = subscriptionByStripeId;
 
         if (successfulInvoice.status === CONSTANTS.PAID) {
-         
+          //updates the platform and renewal expired dateson new paid payment
+          await UserSubscriptionDal.updateUserSubscriptionPlatform(
+            userSubscription.user_id,
+            'web',
+          );
 
           if (userSubscription.grace_period_active) {
             await this.removeSubscriptionCancellation(
@@ -813,10 +819,13 @@ class StripeService {
               successfulInvoice,
               stripeSubscription,
             );
+          } else{
+            await this.updateSubscriptionDetails(
+              userSubscription,
+              stripeSubscription,
+            );
           }
-          //updates the platform and renewal expired dateson new paid payment
-          await UserSubscriptionDal.updateUserSubscriptionPlatform(userSubscription.user_id, 'web');
-          await this.updateSubscriptionDetails(userSubscription, stripeSubscription);
+
           const userPaymentMethod = await PaymentDal.getUserPaymentMethods(
             userSubscription.user_id,
           );
@@ -861,6 +870,26 @@ class StripeService {
             userSubscription.subscription_id,
             isPremium,
           );
+          const userData = await UserSubscriptionDal.getUserById(
+            userSubscription.user_id,
+          );
+          if (successfulInvoice.billing_reason === 'subscription_create') {
+            logger.info('Send Email of subscription buy');
+            await sendEmailNotification(
+              userSubscription,
+              userData,
+              CONSTANTS.SUBSCRIPTION_PAID
+            );
+          } else if (
+            successfulInvoice.billing_reason === 'subscription_cycle'
+          ) {
+            logger.info('Send Email of subscription renew');
+            await sendEmailNotification(
+              userSubscription,
+              userData,
+              CONSTANTS.SUBSCRIPTION_RENEW
+            );
+          }
         }
       }
     } catch (err) {
@@ -947,8 +976,8 @@ class StripeService {
 
   static async handleInvoicePaymentFailed(invoiceFailed) {
     try {
-      // For testing
-      //let invoiceFailed = {subscription: "sub_1QtRCjHwcqizzKbftw91ZWGM"};
+       // For testing
+      //let invoiceFailed = {subscription: "sub_1QuTOzHwcqizzKbf7lu6xnFL", payment_intent: invoiceFailed_.payment_intent};
       const stripeSubscriptionId = invoiceFailed?.subscription;
 
       if (!stripeSubscriptionId) {
@@ -959,104 +988,131 @@ class StripeService {
         await stripe.subscriptions.retrieve(stripeSubscriptionId);
 
       if (!subscriptionForInvoiceFailed) {
-        logger.error(
-          'Subscription not found for invoice Failed:',
-          invoiceFailed.subscription,
-        );
+        logger.error(`Subscription not found for invoice failed: ${stripeSubscriptionId}` );
         return;
       }
-      const subscriptionFornvoiceFailedDB =
+
+      const subscriptionInDB =
         await UserSubscriptionDal.getSubscriptionByStripeId(
           stripeSubscriptionId,
         );
-
-      if (!subscriptionFornvoiceFailedDB) {
-        logger.error(
-          'Subscription not found for invoice Failed In DB:',
-          stripeSubscriptionId,
-        );
+      if (!subscriptionInDB) {
+        logger.error(`Subscription not found in DB: ${stripeSubscriptionId}`);
         return;
       }
+      const userData = await UserSubscriptionDal.getUserById(subscriptionInDB.user_id);
 
+      //** Stripe retries the payment and we already in grace period 
+      if(subscriptionInDB.grace_period_active){
+          
+        logger.info('Send Email for grace period expration');
+        await sendEmailNotification(
+          subscriptionInDB,
+          userData,
+          CONSTANTS.SUBSCRIPTION_GRACE_PERIOD_EXPIRATION
+        );
+      }
 
       await UserSubscriptionDal.updateSubscription(
-        subscriptionFornvoiceFailedDB.id,
-        subscriptionFornvoiceFailedDB?.auto_renewal_date,
-        subscriptionFornvoiceFailedDB?.days_to_expire,
+        subscriptionInDB.id,
+        subscriptionInDB.auto_renewal_date,
+        subscriptionInDB.days_to_expire,
         invoiceFailed.status || 'failed',
         'inactive',
       );
-      //For Testing
-      //await this.extendSubscriptionGracePeriod(stripeSubscriptionId, 'test', subscriptionFornvoiceFailedDB);
-      if (invoiceFailed.payment_intent) {
-        const paymentIntent = await stripe.paymentIntents.retrieve(
-          invoiceFailed.payment_intent,
-        );
-        const failureCode = paymentIntent.last_payment_error?.code;
-        const failureMessage = paymentIntent.last_payment_error?.message;
-        if (failureCode) {
-          logger.info(`Payment failed with failure code: ${failureCode}`);
-          logger.info(`Failure message: ${failureMessage}`);
 
-          const failureActions = {
-            insufficient_funds: {
-              extendGrace: true,
-              emailMessage: `${CONSTANTS.INSUFFICIENT_FUNDS} ${failureMessage}`,
-              subject: 'Payment Failed: Insufficient Funds',
-            },
-            expired_card: {
-              extendGrace: true,
-              emailMessage: `${CONSTANTS.EXPIRED_CARD} ${failureMessage}`,
-              subject: 'Payment Failed: Expired Card',
-            },
-            do_not_honor: {
-              extendGrace: true,
-              emailMessage: `${CONSTANTS.DO_NOT_HONOR} ${failureMessage}`,
-              subject: 'Payment Failed: Transaction Declined',
-            },
-            card_declined: {
-              extendGrace: false,
-              emailMessage: `${CONSTANTS.CARD_DECLINED} ${failureMessage}`,
-              subject: 'Payment Failed: Card Declined',
-            },
-          };
+      if (!invoiceFailed.payment_intent) {
+        logger.warn('No payment intent found, skipping retry logic.');
+        return;
+      }
 
-          const action = failureActions[failureCode] || {
+      const paymentIntent = await stripe.paymentIntents.retrieve(
+        invoiceFailed.payment_intent,
+      );
+      const failureCode = paymentIntent.last_payment_error?.code;
+      const failureMessage = paymentIntent.last_payment_error?.message;
+      if (failureCode) {
+        logger.info(`Payment failed with failure code: ${failureCode}`);
+        logger.info(`Failure message: ${failureMessage}`);
+
+        const failureActions = {
+          insufficient_funds: {
+            extendGrace: true,
+            emailMessage: `Your payment failed due to insufficient funds. ${failureMessage}`,
+            subject: 'Payment Failed: Insufficient Funds',
+          },
+          expired_card: {
+            extendGrace: true,
+            emailMessage: `Your payment failed due to . ${failureMessage}`,
+            subject: 'Payment Failed: Expired Card',
+          },
+          card_declined: {
             extendGrace: false,
-            emailMessage: `Your payment failed due to: ${failureCode}. Please check your payment details.`,
-            subject: `Payment Failed: ${failureCode}`,
-          };
+            emailMessage: `${failureMessage}`,
+            subject: 'Payment Failed: Card Declined',
+          },
+          incorrect_cvc: {
+            extendGrace: false,
+            emailMessage: `${failureMessage}`,
+            subject: 'Payment Failed: Incorrect CVC',
+          },
+          authentication_required: {
+            extendGrace: false,
+            emailMessage: `${failureMessage}`,
+            subject: 'Payment Failed: Authentication Required',
+          },
+          processing_error: {
+            extendGrace: false,
+            emailMessage: `${failureMessage}`,
+            subject: 'Payment Failed: Processing Error',
+          },
+        };
 
-          if (action.extendGrace) {
-            await this.extendSubscriptionGracePeriod(
-              stripeSubscriptionId,
-              failureCode,
-              subscriptionFornvoiceFailedDB,
-            );
-          }
-          const userEmail = await UserSubscriptionDal.getUserById(subscriptionFornvoiceFailedDB.user_id);
-          await EmailService.sendEmail({
-            email: userEmail.email,
-            subject: action.subject,
-            body: action.emailMessage,
-          });
+        const action = failureActions[failureCode] || {
+          extendGrace: false,
+          emailMessage: `Your payment failed due to an unknown issue: ${failureCode}. Please check your payment details.`,
+          subject: `Payment Failed: ${failureCode}`,
+        };
+       
+        if (action.extendGrace && !subscriptionInDB.grace_period_active) {
+          await this.extendSubscriptionGracePeriod(
+            stripeSubscriptionId,
+            failureCode,
+            subscriptionInDB,
+          );
+          logger.info('Send Email for grace period start');
+          await sendEmailNotification(
+            subscriptionInDB,
+            userData,
+            CONSTANTS.SUBSCRIPTION_GRACE_PERIOD_STARTED
+          );
         }
+
+        //Send Emails for oher failures
+        await EmailService.sendEmail({
+          email: userData.email,
+          subject: action.subject,
+          body: action.emailMessage,
+        });
+      } else {
+        logger.warn(
+          `Unrecognized failure code: ${failureCode}. Manual review may be required.`,
+        );
       }
 
       const isPremium = await this.getUserPremiumSubscription(
-        subscriptionFornvoiceFailedDB.user_id,
+        subscriptionInDB.user_id,
       );
       await updateHearts({
-        userId: subscriptionFornvoiceFailedDB.user_id,
+        userId: subscriptionInDB.user_id,
         isPremium,
       });
+
       await PaymentDal.updateUserSubscription(
-        subscriptionFornvoiceFailedDB.user_id,
-        subscriptionFornvoiceFailedDB.subscription_id,
+        subscriptionInDB.user_id,
+        subscriptionInDB.subscription_id,
         isPremium,
       );
-
-      // Optionally, send email notifications based on the failure code
     } catch (err) {
       logger.error(`Error in handleInvoicePaymentFailed: ${err.message}`, err);
     }
@@ -1070,21 +1126,19 @@ class StripeService {
     try {
       const subscription =
         await stripe.subscriptions.retrieve(stripeSubscriptionId);
-
       const gracePeriod = 16 * 24 * 60 * 60; // 16 days in seconds
       const newPeriodEnd = subscription.current_period_end + gracePeriod;
 
-      const updatedSubscription = await stripe.subscriptions.update(
-        subscription.id,
-        {
-          cancel_at: newPeriodEnd, // This schedules cancellation after 16 days
-        },
+      //**** */ Extend billing cycle instead of using *****//
+      const updatedSubscription = await stripe.subscriptions.update(subscription.id, {
+        cancel_at: newPeriodEnd
+    });
+
+      logger.info(`Extended Subscription:`, updatedSubscription);
+      logger.info(
+        `Extended cancellation for subscription ${subscription.id} until ${new Date(newPeriodEnd * 1000)}`,
       );
 
-      console.log(
-        'Subscription updated with grace period:',
-        updatedSubscription,
-      );
       await UserSubscriptionDal.updateGracePeriodStatus(
         userSubscription.subscription_id,
         true,
@@ -1096,16 +1150,12 @@ class StripeService {
       );
 
       const daysToExpire = getDaysToExpire(newPeriodEnd);
-
-      const expired_date = newPeriodEnd;
-      const auto_renew = false;
-      const auto_renewal_date = null;
       await UserSubscriptionDal.updateAutoRenewStatus(
         userSubscription.user_id,
         userSubscription.subscription_id,
-        expired_date,
-        auto_renew,
-        auto_renewal_date,
+        newPeriodEnd,
+        false,
+        null,
         daysToExpire,
       );
     } catch (err) {
@@ -1214,18 +1264,18 @@ class StripeService {
             schedule.status,
             'active',
           );
-          const isPremium = await this.getUserPremiumSubscription(
-            userSubscription.user_id,
-          );
-          await updateHearts({
-            userId: userSubscription.user_id,
-            isPremium,
-          });
-          await PaymentDal.updateUserSubscription(
-            userSubscription.user_id,
-            userSubscription.subscription_id,
-            isPremium,
-          );
+          // const isPremium = await this.getUserPremiumSubscription(
+          //   userSubscription.user_id,
+          // );
+          // await updateHearts({
+          //   userId: userSubscription.user_id,
+          //   isPremium,
+          // });
+          // await PaymentDal.updateUserSubscription(
+          //   userSubscription.user_id,
+          //   userSubscription.subscription_id,
+          //   isPremium,
+          // );
           //Todo Required discussion on this
           // await UserSubscriptionDal.updateUserSubscriptionPlatform(userSubscription.user_id, 'web');
         } else {
@@ -1256,6 +1306,14 @@ class StripeService {
       if (!subscriptionDeletedDB) {
         logger.error('Subscription not found in DB:', subscriptionDeletedDB);
         return;
+      }
+      const userData = await UserSubscriptionDal.getUserById(subscriptionDeletedDB.user_id);
+      if(subscriptionDeletedDB.grace_period_active){
+        await sendEmailNotification(
+          subscriptionDeletedDB,
+          userData,
+          CONSTANTS.SUBSCRIPTION_GRACE_PERIOD_ENDED
+        );
       }
 
       const { user_id, subscription_id } = subscriptionDeletedDB;
@@ -1318,6 +1376,11 @@ class StripeService {
         );
         //Make platform to null as payment deleted
         await UserSubscriptionDal.updateUserSubscriptionPlatform(user_id, null);
+        await sendEmailNotification(
+          subscriptionDeletedDB,
+          userData,
+          CONSTANTS.SUBSCRIPTION_EXPIRED
+        );
       }
     } catch (err) {
       logger.error(`Error in handleSubscriptionDeleted: ${err.message}`, err);
