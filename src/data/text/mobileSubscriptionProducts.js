@@ -1,12 +1,14 @@
 exports.iosProducts = [
     {
-        "price": 0.99,
-        "ios_subs_id": "app.ollivate.com.monthlyDev",
+        "price": 17.99,
+        "ios_subs_id": "ollivate.monthly.prod",
         "product_name": "Olli Super",
+        "plan": "Month"
     },
     {
-        "price": 1.99,
-        "ios_subs_id": "app.ollivate.com.yearlyDev",
+        "price": 14.99,
+        "ios_subs_id": "ollivate.yearly",
         "product_name": "Olli Super Saver",
+        "plan": "Year"
     }
 ];

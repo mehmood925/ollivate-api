@@ -16,6 +16,7 @@ const examRouter = require("./exam");
 const roleRouter = require('./role');
 const schoolRouter = require('./school')
 const webhookRouter = require('./webHook');
+const streakHistoryRouter = require('./streakHistory');
 
 const router = express.Router();
 const setRouter = (app) => {
@@ -39,6 +40,7 @@ const setRouter = (app) => {
   router.use('/role', roleRouter)
   router.use('/school', schoolRouter)
   router.use('/webhook', webhookRouter);
+  router.use('/streakHistory', streakHistoryRouter);
 
   app.use('/api/v1', router);
 
