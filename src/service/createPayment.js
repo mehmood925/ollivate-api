@@ -528,31 +528,55 @@ class StripeService {
   ) {
     try {
       //const newStartDate = subscription.current_period_end - 2 * 60 * 60;
+      // const schedule = await stripe.subscriptionSchedules.create({
+      //   customer: subscription.customer, // Link the schedule to the customer
+      //   start_date: 'now', // Start the schedule before 2 hours
+      //   end_behavior: 'release', // Keep the subscription active after the schedule ends
+      //   phases: [
+      //     {
+      //       // Phase 1: Continue the current monthly subscription
+      //       items: [
+      //         {
+      //           price: subscription.items.data[0].price.id, // Current plan price ID
+      //           quantity: subscription.items.data[0].quantity, // Same quantity as the current subscription
+      //         },
+      //       ],
+      //       end_date: subscription.current_period_end, // End of the plan (e.g., Dec 30)
+      //     },
+      //     {
+      //       // Phase 2: Transition to the upgraded plan
+      //       items: [
+      //         {
+      //           price: upgradeDownGradePriceId, // upgraded plan price ID
+      //           quantity: subscription.items.data[0].quantity, // Same quantity
+      //         },
+      //       ],
+      //     },
+      //   ],
+      // });
       const schedule = await stripe.subscriptionSchedules.create({
-        customer: subscription.customer, // Link the schedule to the customer
-        start_date: 'now', // Start the schedule before 2 hours
-        end_behavior: 'release', // Keep the subscription active after the schedule ends
+        customer: subscription.customer,
+        start_date: 'now',
+        end_behavior: 'release',
         phases: [
           {
-            // Phase 1: Continue the current monthly subscription
             items: [
               {
-                price: subscription.items.data[0].price.id, // Current plan price ID
-                quantity: subscription.items.data[0].quantity, // Same quantity as the current subscription
+                price: subscription.items.data[0].price.id,
+                quantity: subscription.items.data[0].quantity,
               },
             ],
-            end_date: subscription.current_period_end, // End of the plan (e.g., Dec 30)
+            end_date: subscription.current_period_end,
           },
           {
-            // Phase 2: Transition to the upgraded plan
             items: [
               {
-                price: upgradeDownGradePriceId, // upgraded plan price ID
-                quantity: subscription.items.data[0].quantity, // Same quantity
+                price: upgradeDownGradePriceId,
+                quantity: subscription.items.data[0].quantity,
               },
             ],
           },
-        ],
+        ]
       });
       
       return schedule;
@@ -763,6 +787,7 @@ class StripeService {
         if (stripeSubscription.schedule) {
             logger.info('Subscription has a schedule. Retrieving schedule:', JSON.stringify(stripeSubscription.schedule));
             const schedule = await stripe.subscriptionSchedules.retrieve(stripeSubscription.schedule);
+        
             
             logger.info('Subscription schedule retrieved:', schedule);
             status = 'pending';
@@ -791,7 +816,7 @@ class StripeService {
             daysToExpire,
         );
 
-        logger.info('Successfully updated scheduled subscription invoice.');
+        logger.info('subscription invoice.');
     }
 }
 
