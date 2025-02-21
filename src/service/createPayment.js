@@ -551,7 +551,7 @@ class StripeService {
           },
         ],
       });
-
+      
       return schedule;
     } catch (error) {
       logger.error('Error creating subscription schedule:', error);
@@ -714,7 +714,7 @@ class StripeService {
 
           break;
 
-        case 'invoice.payment_succeeded':
+          case 'invoice.payment_succeeded':
           logger.info('Invoice Payment Succeded Event');
           await this.handleInvoicePaymentSucceeded(event.data.object);
           break;
@@ -1264,18 +1264,18 @@ class StripeService {
             schedule.status,
             'active',
           );
-          const isPremium = await this.getUserPremiumSubscription(
-            userSubscription.user_id,
-          );
-          await updateHearts({
-            userId: userSubscription.user_id,
-            isPremium,
-          });
-          await PaymentDal.updateUserSubscription(
-            userSubscription.user_id,
-            userSubscription.subscription_id,
-            isPremium,
-          );
+          // const isPremium = await this.getUserPremiumSubscription(
+          //   userSubscription.user_id,
+          // );
+          // await updateHearts({
+          //   userId: userSubscription.user_id,
+          //   isPremium,
+          // });
+          // await PaymentDal.updateUserSubscription(
+          //   userSubscription.user_id,
+          //   userSubscription.subscription_id,
+          //   isPremium,
+          // );
           //Todo Required discussion on this
           // await UserSubscriptionDal.updateUserSubscriptionPlatform(userSubscription.user_id, 'web');
         } else {
