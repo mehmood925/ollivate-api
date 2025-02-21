@@ -1,5 +1,6 @@
 const { UserService } = require('../service/user');
 const { getUserPermissions } = require('../utils/authorization');
+const { logger } = require('../utils/logger');
 const { responseHandler } = require('../utils/response');
 const { QuestController } = require('./quest');
 
@@ -27,6 +28,7 @@ class UserController {
 
   static async login(req, res, next) {
     try {
+      logger.info('testing in login api')
       const result = await UserService.login(req.body);
       const permissions = await getUserPermissions(result?.userId)
       result['permissions'] = permissions
