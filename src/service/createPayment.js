@@ -556,9 +556,16 @@ class StripeService {
       // });
       
       const schedule = await stripe.subscriptionSchedules.create({
+        // from_subscription: subscription.id,
         customer: subscription.customer,
         start_date: 'now', // Start immediately
         end_behavior: 'release', // Convert to normal subscription after phases
+        // current_phase: {
+        //   start_date: subscription.current_period_start,
+        //   end_date: subscription.current_period_end,
+        // },
+        // status: 'active',
+        // livemode: false,
         phases: [
           {
             items: [
@@ -567,7 +574,11 @@ class StripeService {
                 quantity: subscription.items.data[0].quantity,
               },
             ],
+            // end_date: subscription.current_period_end,
             iterations: 1, // Runs for exactly 1 billing cycle (1 month)
+            // billing_cycle_anchor: "automatic",
+            proration_behavior: 'none',
+            // billing_behavior: "unchanged",
           },
           {
             items: [
@@ -576,6 +587,9 @@ class StripeService {
                 quantity: subscription.items.data[0].quantity,
               },
             ],
+            // billing_cycle_anchor: "phase_start",
+            proration_behavior: 'none',
+            // billing_behavior: "unchanged",
             // iterations: null, // Runs indefinitely (until canceled)
           },
         ],
