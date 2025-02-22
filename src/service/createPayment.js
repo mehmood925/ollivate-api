@@ -554,29 +554,31 @@ class StripeService {
       //     },
       //   ],
       // });
+      
       const schedule = await stripe.subscriptionSchedules.create({
         customer: subscription.customer,
-        start_date: 'now',
-        end_behavior: 'release',
+        start_date: 'now', // Start immediately
+        end_behavior: 'release', // Convert to normal subscription after phases
         phases: [
           {
             items: [
               {
-                price: subscription.items.data[0].price.id,
+                price: subscription.items.data[0].price.id, // Monthly plan
                 quantity: subscription.items.data[0].quantity,
               },
             ],
-            end_date: subscription.current_period_end,
+            iterations: 1, // Runs for exactly 1 billing cycle (1 month)
           },
           {
             items: [
               {
-                price: upgradeDownGradePriceId,
+                price: upgradeDownGradePriceId, // Upgrade to yearly plan
                 quantity: subscription.items.data[0].quantity,
               },
             ],
+            // iterations: null, // Runs indefinitely (until canceled)
           },
-        ]
+        ],
       });
       
       return schedule;
