@@ -2,9 +2,15 @@ const { createLogger, format, transports } = require('winston');
 const DailyRotateFile = require('winston-daily-rotate-file');
 const path = require('path');
 const fs = require('fs');
+const { CONSTANTS } = require('../constant/constant');
 
 // const logDirectory = path.join('/var/log/ollivate-api');
-const logDirectory = '/var/log/ollivate-api';
+let logDirectory = ''
+if(process.env.ENV === CONSTANTS.PRODUCTION) {
+  logDirectory = '/var/log/ollivate-api'
+} else if(process.env.ENV === CONSTANTS.DEVELOPMENT) {
+  logDirectory = path.join(__dirname, '../../logs')
+}
 if (!fs.existsSync(logDirectory)) {
   fs.mkdirSync(logDirectory);
 }

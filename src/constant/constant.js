@@ -77,8 +77,6 @@ module.exports = {
     DO_NOT_HONOR: 'Your bank declined the transaction. Please contact your bank.',
     CARD_DECLINED: 'Your card was declined. Please check your card details or contact your bank.',
     USER_LEADERBOARD_RANKING: 'USER_LEADERBOARD_RANKING',
-
-    
     IOS: 'ios',
     ANDROID: 'android',
     WEB: 'web',
@@ -154,10 +152,9 @@ module.exports = {
 
     STREAK_HISTORY_RECORDS_GET_LIMIT: 30,
     DATE_RESPONSE_FORMAT: 'yyyy-MM-dd',
- 
-
     STRIPE: "Stripe",
-    
+    PRODUCTION: "production",
+    DEVELOPMENT: "development",
     SUBSCRIPTION_PAID: "SUBSCRIPTION_PAID",
     SUBSCRIPTION_RENEW: "SUBSCRIPTION_RENEW",
     SUBSCRIPTION_EXPIRED:"SUBSCRIPTION_EXPIRED",
