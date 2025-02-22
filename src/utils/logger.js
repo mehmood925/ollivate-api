@@ -4,7 +4,6 @@ const path = require('path');
 const fs = require('fs');
 const { CONSTANTS } = require('../constant/constant');
 
-// const logDirectory = path.join('/var/log/ollivate-api');
 let logDirectory = ''
 if(process.env.ENV === CONSTANTS.PRODUCTION) {
   logDirectory = '/var/log/ollivate-api'
