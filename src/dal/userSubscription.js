@@ -867,6 +867,34 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
     const { rows } = await pool.query(query, values);
     return rows[0];
   }
+  static async getPendingSubscription(stripe_subscription_id) {
+    const query = `
+      SELECT *
+      FROM public.user_subscription
+      WHERE stripe_subscription_id = $1
+        AND status = 'pending'
+      LIMIT 1;
+    `;
+
+    const values = [stripe_subscription_id];
+    const result = await pool.query(query, values);
+
+    return result.rows[0]; // Return the first matching record, or undefined if no match
+  }
+
+  static async removeActiveSubscription(stripe_subscription_id) {
+    const query = `
+      DELETE FROM public.user_subscription 
+      WHERE stripe_subscription_id = $1 
+      AND status = 'active'
+      RETURNING *;
+    `;
+
+    const values = [stripe_subscription_id];
+    const result = await pool.query(query, values);
+
+    return result.rows[0]; // Return the deleted record
+  }
 }
 
 module.exports = { UserSubscriptionDal };
