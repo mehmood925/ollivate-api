@@ -835,10 +835,10 @@ class StripeService {
           logger.info('Invoice Payment Failed Event');
           await this.handleInvoicePaymentFailed(event.data.object);
           break;
-        case 'subscription_schedule.updated':
-          logger.info('Subscription Schedule Event');
-          await this.handleSubscriptionScheduleUpdated(event.data.object, event.data.previous_attributes.phases);
-          break;
+        // case 'subscription_schedule.updated':
+        //   logger.info('Subscription Schedule Event');
+        //   await this.handleSubscriptionScheduleUpdated(event.data.object, event.data.previous_attributes.phases);
+        //   break;
         case 'customer.subscription.trial_will_end':
           logger.info('Subscription Trial Event Ended');
           // await this.handleSubscriptionTrialEnd(event.data.object);
