@@ -316,6 +316,23 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
     return result.rows[0]; // Returns the deleted row if needed
   }
 
+
+  static async deleteSubscriptionsWithoutSchedule(userId) {
+    const query = `
+      DELETE FROM public.user_subscription
+      WHERE stripe_subscription_scheduled_id IS NULL
+      AND user_id = $1
+      RETURNING *;
+    `;
+
+    const values = [userId];
+    const result = await pool.query(query, values);
+    return result.rows; // Returns deleted rows if needed
+}
+
+
+
+
   static async activateUserSubscription({ user_id, payment_intent_id }) {
     try {
       const subscription = await this.getUserSubscriptionByIntentIdAndUserId({
