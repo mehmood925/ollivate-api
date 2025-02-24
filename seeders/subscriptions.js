@@ -120,14 +120,14 @@ async function seedSubscriptionsFromGateways({ client }) {
           logger.info('inside free plan');
           features = subscriptionFeatures['free'].features;
           subscriptionOrder = 1;
-        } else if (price.recurring === "week") {
+        } else if (price.recurring === "year") {
+          logger.info('inside yearly plan');
+          features = subscriptionFeatures['yearly'].features;
+          subscriptionOrder = 3;
+        } else if (price.recurring === "month") {
           logger.info('inside monthly plan');
           features = subscriptionFeatures['monthly'].features;
           subscriptionOrder = 2;
-        } else if (price.recurring === "month") {
-          logger.info('inside yearly plan');
-          features = subscriptionFeatures['monthly'].features;
-          subscriptionOrder = 3;
         }
 
         // Build the subscription record before checking if it exists
