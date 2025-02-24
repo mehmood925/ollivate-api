@@ -340,7 +340,6 @@ class StripeService {
     stripe_payment_invoice,
     stripe_sub_sched,
     stripe_sub_sched_start_date,
-    stripe_subscription_current_id,
   }) {
     try {
       const currentPeriodEndTimestamp =
@@ -365,8 +364,7 @@ class StripeService {
         stripe_payment_invoice,
         stripe_subscription_scheduled_id: stripe_sub_sched || '',
         stripe_scheduled_start_date: stripe_sub_sched_start_date || null,
-        expired_date: currentPeriodEnd,
-        stripe_subscription_current_id,
+        expired_date: currentPeriodEnd
       };
       await UserSubscriptionDal.createUserSubscription(data);
     } catch (error) {

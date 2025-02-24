@@ -19,11 +19,10 @@ class UserSubscriptionDal {
         stripe_payment_invoice,
         stripe_subscription_scheduled_id,
         stripe_scheduled_start_date,
-        expired_date,
-        stripe_subscription_current_id
+        expired_date
       )
       VALUES (
-        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15
+        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
       )
       RETURNING *;
     `;
@@ -43,7 +42,6 @@ class UserSubscriptionDal {
       data.stripe_subscription_scheduled_id || null,
       data.stripe_scheduled_start_date || null,
       data.expired_date || null,
-      data.stripe_subscription_current_id || null,
     ];
     const result = await pool.query(query, values);
     return result.rows[0];
