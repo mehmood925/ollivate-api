@@ -54,14 +54,14 @@ const seedQuestions = async () => {
     // await seedNotifications({ client });
     // await seedNotificationsData({ client });
     // await seedDomainOrder({ client });
-    await seedGateways({client});
-    await seedSubscriptionsFromGateways({client});
+    // await seedGateways({client});
+    // await seedSubscriptionsFromGateways({client});
     // await seedTutorialImages({client});
     // await seedSubsPermission({client})
     // await seedRolePermission({client})
     // await seedSchools({client})
-    // await mobileSubscriptionsProducts({ client })
-    await userUUIDs({ client });
+    await mobileSubscriptionsProducts({ client })
+    // await userUUIDs({ client });
     client.end();
   } catch (e) {
     logger.error(e);
