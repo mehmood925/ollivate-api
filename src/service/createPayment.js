@@ -303,27 +303,8 @@ class StripeService {
         );
       }
 
-      //No need of this
-
-      const userPaymentData = {
-        user_id,
-        subscription_id,
-        amount,
-        currency,
-        description: '',
-        status: 'inactive',
-        failed_reason: '',
-        user_payment_method_id:
-          getActiveCardPayment?.id || userPaymentMethod.id,
-        stripe_payment_method_id:
-          getActiveCardPayment?.stripe_payment_method_id || payment_method_id, //Replace it with stripe payment id
-        stripe_payment_invoice,
-        stripe_payment_intent_id,
-        stripe_payment_customer_id,
-        stripe_payment_subscription_id,
-      };
-      const userPayment = await PaymentDal.createUserPayment(userPaymentData);
-      return userPayment;
+    
+      return userPaymentMethod
     } catch (error) {
       logger.error('Error persisting payment method details:', error);
       throw new Error('Failed to save payment method details.');
