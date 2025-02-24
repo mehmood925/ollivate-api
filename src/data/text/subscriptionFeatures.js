@@ -39,10 +39,12 @@ const subscriptionFeatures = {
       "Personalized Progress Tracking",
       "Access to >6000 questions",
       "Unlimited Hearts",
+      "Olli Super",
       "Unlimited note taking",
       "Unlimited starring of questions",
-      "Unlimited quizzes and tests",
       "Review previous lessons at any time",
+      "Unlimited quizzes and tests",
+      "Best chance for success!",
     ],
     recurring: 'yearly',
   }

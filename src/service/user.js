@@ -22,6 +22,7 @@ const { CONSTANTS } = require('../constant/constant');
 const { UserTagDal } = require('../dal/userTag');
 const { logger } = require('../utils/logger');
 const moment = require('moment-timezone');
+const { v4: uuidv4 } = require('uuid');
 const complexityOptions = {
   min: 8,
   max: 26,
@@ -87,6 +88,7 @@ class UserService {
       subscription_id: 1,
       tutorial_tour_completed: params.tutorial_tour_completed ?? false,
       heart: 5,
+      uuid: uuidv4()
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
@@ -162,6 +164,7 @@ class UserService {
       categoryId,
       topicId,
       userId: profile.id,
+      userUUID: profile?.uuid
     };
   }
 
