@@ -365,13 +365,6 @@ class StripeService {
           user_id,
           payment_intent_id,
         });
-      await PaymentDal.updateUserPaymentStatus({
-        status: 'active',
-        failed_reason: '',
-        user_id,
-        stripe_payment_intent_id:
-          activatedUserSuscription.stripe_payment_intent_id,
-      });
       return activatedUserSuscription;
     } catch (error) {
       throw new Error(error.message);
