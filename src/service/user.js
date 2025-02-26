@@ -339,7 +339,10 @@ class UserService {
     }
     
     delete params['loggedUser'];
-    await UserDal.updateById(profile.id, Object.entries(params).map(([key, value]) => ({ column: key, value })));
+    await UserDal.updateById(profile.id, Object.entries(params).map(([key, value]) => ({ 
+      column: key, 
+      value: key !== "state" && value === "other" ? null : value })
+    ));
 
     return true;
   }
