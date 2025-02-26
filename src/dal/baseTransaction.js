@@ -17,9 +17,9 @@ class BaseTransactionDal {
         try {
             await client.query("COMMIT");
         } catch (err) {
-            throw err; // Ensure the error is propagated
+            throw err;
         } finally {
-            if (client) client.release();
+            if (!client._ending) client.release();  // Ensure client is not already released
         }
     }
 
@@ -27,9 +27,9 @@ class BaseTransactionDal {
         try {
             await client.query("ROLLBACK");
         } catch (err) {
-            throw err; // Ensure the error is propagated
+            throw err;
         } finally {
-            if (client) client.release();
+            if (!client._ending) client.release();  // Ensure client is not already released
         }
     }
 }
