@@ -224,8 +224,8 @@ class ExamService {
   }
 
   static paginateAndSortArray(data, page, limit) {
-    page = page ? page : 1;
-    limit = limit ? limit : 500;
+    page = page ? page * 1 : 1;
+    limit = limit ? limit * 1 : 500;
     data.sort((a, b) => a.tag_id - b.tag_id);
     const offset = (page - 1) * limit;
     const paginatedData = data.slice(offset, offset + limit);
