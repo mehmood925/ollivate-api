@@ -1,5 +1,5 @@
 const path = require('path');
-const { uploadJpgToS3, deleteFromS3 } = require('../src/utils/s3BucketConfig');
+const { uploadJpgToS3 } = require('../src/utils/s3BucketConfig');
 const fs = require('fs');
 
 const seedTutorialImages = async (params) => {
