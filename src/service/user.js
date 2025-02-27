@@ -341,7 +341,7 @@ class UserService {
     delete params['loggedUser'];
     await UserDal.updateById(profile.id, Object.entries(params).map(([key, value]) => ({ 
       column: key, 
-      value: key !== "state" && value === "other" ? null : value })
+      value: key !== "state" && String(value).toLowerCase() === "other" ? null : value })
     ));
 
     return true;
