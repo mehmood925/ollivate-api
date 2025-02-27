@@ -739,7 +739,7 @@ class TagDal {
     if(hasImage) {
       whereClauses.push(`
           ${hasImage === "true" 
-            ? "(th.rationale_url <> '' AND th.hint_url AND '' OR th.icon <> '')" 
+            ? "(th.rationale_url <> '' OR th.hint_url <> '' OR th.icon <> '')" 
             : "(th.rationale_url = '' OR th.hint_url = '' OR th.icon = '')"}
       `)
     }
