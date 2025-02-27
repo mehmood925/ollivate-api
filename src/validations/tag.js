@@ -177,6 +177,9 @@ module.exports.listConsoleQuestions = Joi.object({
       .required(),
     fromDate: Joi.date().iso().allow(null).required(),
     toDate: Joi.date().iso().allow(null).required(),
+    hasImage: safeString.string()
+    .valid('true', 'false')
+    .allow(null)
   }).required(),
 });
 

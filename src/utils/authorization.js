@@ -1,5 +1,6 @@
 const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
+const { UserService } = require('../service/user');
 const pool = require('./database');
 
 const userPermByRoleSubscription = async (roleId, subscriptionId) => {
@@ -134,5 +135,23 @@ const getUserStarRemainingCount = async (userId) => {
     }
 }
 
-module.exports = { getUserPermissions, getUserNotesRemainingCount, 
-    getUserStarRemainingCount, getUserNotesCount, getUserStarCount }
+const getUnclaimedQuestsCount = async(user) => {
+    try {
+       const quests = await UserService.activeQuests(user);
+       return quests.reduce((acc, item) => {
+        if(!item.reward_claimed) ++acc;
+        return acc;
+       }, 0)
+    } catch (error) {
+        throw new Error('error in getUserStarCount ' + error?.message)
+    }
+}
+
+module.exports = { 
+    getUserPermissions, 
+    getUserNotesRemainingCount, 
+    getUserStarRemainingCount, 
+    getUserNotesCount, 
+    getUserStarCount, 
+    getUnclaimedQuestsCount 
+}
