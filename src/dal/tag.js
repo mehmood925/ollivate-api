@@ -229,8 +229,10 @@ class TagDal {
   }
 
   static async updateJSONById(id, array) {
-    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', '"${array[0].value}"', true) WHERE id = ${id};`;
-    const result = await pool.query(query);
+    let value = array[0].value === 'null' ? 'null' : `$1::jsonb`;
+    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', ${value}, true) WHERE id = ${id};`;
+    const params = array[0].value === 'null' ? [] : [JSON.stringify(array[0].value)];
+    const result = await pool.query(query, params);
     return result;
   }
 
