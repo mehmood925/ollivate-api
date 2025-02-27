@@ -642,7 +642,7 @@ class TagDal {
 
   static generateListQuestionsQuery(params) {
     const { page, limit, filters } = params;
-    let { name, status, fromDate, toDate, topicId, type, flagged } = filters;
+    let { name, status, fromDate, toDate, topicId, type, flagged, hasImage } = filters;
     const offset = (page - 1) * limit;
     let baseQuery = `
     WITH RECURSIVE tag_hierarchy AS (
@@ -735,6 +735,15 @@ class TagDal {
       const topicIdList = topicId.join(', ');
       whereClauses.push(`t.id IN (${topicIdList})`);
     }
+
+    if(hasImage) {
+      whereClauses.push(`
+          ${hasImage === "true" 
+            ? "(th.rationale_url <> '' OR th.hint_url <> '' OR th.icon <> '')" 
+            : "(th.rationale_url = '' OR th.hint_url = '' OR th.icon = '')"}
+      `)
+    }
+
 
     if (fromDate) {
       fromDate = new Date(fromDate);
