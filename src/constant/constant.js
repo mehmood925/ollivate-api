@@ -164,21 +164,35 @@ module.exports = {
 
     EMAIL_NOTIFICATIONS: {
       SUBSCRIPTION_PAID: {
-        BODY: (user, data) => `Hi ${user?.first_name} ${user?.last_name}, Your ${data?.plan_title} subscription ${data?.sub_title} is active for $${Number(data?.price).toFixed(2)}`,
-        SUBJECT: 'Your Premium Journey Begins!'
+        BODY: (user, data) => {
+          const planMap = { month: "monthly", week: "weekly", year: "yearly" };
+          const planTitle = planMap[data?.plan_title?.toLowerCase()] || data?.plan_title;
+    
+          return `Hi ${user?.first_name} ${user?.last_name}, Your ${planTitle} subscription ${data?.sub_title} is active for $${Number(data?.price).toFixed(2)}`;
+        },
+        SUBJECT: "Your Premium Journey Begins!",
       },
       SUBSCRIPTION_RENEW: {
-        BODY: (user) => `Hi ${user?.first_name} ${user?.last_name}, Your subscription plan has been successfully auto-renewed, and your premium benefits continue without interruption. Let’s keep progressing on your learning journey!`,
-        SUBJECT: 'Renewal of Premium Package'
+        BODY: (user) =>
+          `Hi ${user?.first_name} ${user?.last_name}, Your subscription plan has been successfully auto-renewed, and your premium benefits continue without interruption. Let’s keep progressing on your learning journey!`,
+        SUBJECT: "Renewal of Premium Package",
       },
       SUBSCRIPTION_EXPIRED: {
-        BODY: (user, data) =>
-          `Your ${data?.plan_title} subscription ${data.sub_title} has expired.`,
+        BODY: (user, data) => {
+          const planMap = { month: "monthly", week: "weekly", year: "yearly" };
+          const planTitle = planMap[data?.plan_title?.toLowerCase()] || data?.plan_title;
+    
+          return `Your ${planTitle} subscription ${data?.sub_title} has expired.`;
+        },
         SUBJECT: "Subscription Expired",
       },
       SUBSCRIPTION_GRACE_PERIOD_STARTED: {
-        BODY: (user, data) =>
-          `Hi ${user?.first_name} ${user?.last_name}, Your grace period for the ${data.plan_title} subscription ${data?.sub_title} has started. You have 16 days remaining to update your payment details and restore your package. You can reactivate your premium benefits within this time. Please make the necessary updates to continue enjoying your premium features.`,
+        BODY: (user, data) => {
+          const planMap = { month: "monthly", week: "weekly", year: "yearly" };
+          const planTitle = planMap[data?.plan_title?.toLowerCase()] || data?.plan_title;
+    
+          return `Hi ${user?.first_name} ${user?.last_name}, Your grace period for the ${planTitle} subscription ${data?.sub_title} has started. You have 16 days remaining to update your payment details and restore your package. You can reactivate your premium benefits within this time. Please make the necessary updates to continue enjoying your premium features.`;
+        },
         SUBJECT: "Payment Issue: Subscription Renewal",
       },
       SUBSCRIPTION_GRACE_PERIOD_ENDED: {
@@ -191,7 +205,7 @@ module.exports = {
           `Hi ${user?.first_name} ${user?.last_name},\n\nYour grace period for premium access is almost over! To avoid interruption in your exclusive benefits, renew your subscription today. Without renewal, you’ll lose:\n\n- Unlimited hearts to keep learning.\n- Access to the Exam Builder for smarter preparation.\n- The ability to star and make notes on questions.\n\nStay ahead in your learning journey and secure your subscription now!`,
         SUBJECT: "Your Premium Benefits Are About to Expire!",
       },
-     
     }
+    
   },
 };
