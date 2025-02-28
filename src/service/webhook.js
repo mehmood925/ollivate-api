@@ -125,12 +125,14 @@ class WebhookService{
         let userId;
     
         try {
+
+            // Ensure client is active before proceeding
+            if (!client) throw new Error("Database client is not available.");
+
             // 1. **Get User Data**
             const userData = await UserDal.getByIndex(
                 "uuid",
                 transData?.signedRenewalInfo.appAccountToken,
-                // CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
-                // transData?.signedTransactionInfo?.originalTransactionId, 
                 client
             );
             if (!userData) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_NOT_FOUND_BY_IOS_TRANS_ID);
@@ -203,17 +205,18 @@ class WebhookService{
     
             // 8. **Commit Transaction**
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
     
         } catch (error) {
              // Rollback in case of any failure
+            console.log('inside catch before release client ')
             await BaseTransactionDal.rollbackTransaction(client);
             logger.error(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ERROR(
                 eventType, subtype, transData?.signedTransactionInfo?.originalTransactionId, error?.message
             ));
         } finally {
-            // Ensure client is released only if it's still open
-            if (client) {
+            logger.info("Releasing client in finally...");
+            if (client && !client._ending) {
                 client.release();
             }
         }
@@ -302,14 +305,20 @@ class WebhookService{
     
             //  **Commit Transaction**
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
 
         } catch (error) {
+            console.log('inside catch before release client ')
             //  **Rollback in case of failure**
             await BaseTransactionDal.rollbackTransaction(client);
             logger.error(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ERROR(eventType, subtype, 
                 transData?.signedTransactionInfo?.originalTransactionId, error?.message));
             throw error;
+        } finally {
+            logger.info("Releasing client in finally...");
+            if (client && !client._ending) {
+                client.release();
+            }
         }
     }
 
@@ -428,14 +437,20 @@ class WebhookService{
     
             // ** Commit Transaction **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
     
         } catch (error) {
+            console.log('inside catch before release client ')
             //  **  Rollback transaction in case of failure **
             await BaseTransactionDal.rollbackTransaction(client);
             logger.error(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ERROR(eventType, subtype, 
             transData?.signedTransactionInfo?.originalTransactionId, error?.message));
             throw error;
+        } finally {
+            logger.info("Releasing client in finally...");
+            if (client && !client._ending) {
+                client.release();
+            }
         }
     }
 
@@ -507,14 +522,20 @@ class WebhookService{
             
             //  ** Commit transaction **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
 
         } catch (error) {
+            console.log('inside catch before release client ')
             //  **  Rollback transaction **
             await BaseTransactionDal.rollbackTransaction(client);
             logger.error(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ERROR(eventType, subtype, 
             transData?.signedTransactionInfo?.originalTransactionId, error?.message));
             throw error;
+        } finally {
+            logger.info("Releasing client in finally...");
+            if (client && !client._ending) {
+                client.release();
+            }
         }
 
     }
@@ -557,14 +578,20 @@ class WebhookService{
             
             // **  Commit transction **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
 
         } catch (error) {
+            console.log('inside catch before release client ')
             // **  Rollback transaction **
             await BaseTransactionDal.rollbackTransaction(client);
             logger.error(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ERROR(eventType, subtype, 
             transData?.signedTransactionInfo?.originalTransactionId, error?.message));
             throw error;
+        } finally {
+            logger.info("Releasing client in finally...");
+            if (client && !client._ending) {
+                client.release();
+            }
         }
     }
 
@@ -617,14 +644,20 @@ class WebhookService{
             
             // **  Commit transaction **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
             
         } catch (error) {
+            console.log('inside catch before release client ')
             //  **  Rollback transaction **
             await BaseTransactionDal.rollbackTransaction(client);
             logger.error(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ERROR(eventType, subtype, 
             transData?.signedTransactionInfo?.originalTransactionId, error?.message));
             throw error;
+        } finally {
+            logger.info("Releasing client in finally...");
+            if (client && !client._ending) {
+                client.release();
+            }
         }
     }
 
@@ -740,17 +773,18 @@ class WebhookService{
     
             // **  Transaction commit  **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
 
         } catch (error) {
+            console.log('inside catch before release client ')
             //  **  Transaction rollback **
             await BaseTransactionDal.rollbackTransaction(client);
             logger.error(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ERROR(eventType, subtype, 
             transData?.signedTransactionInfo?.originalTransactionId, error?.message));
             throw error;
         } finally {
-            // Ensure client is released only if it's still open
-            if (client) {
+            logger.info("Releasing client in finally...");
+            if (client && !client._ending) {
                 client.release();
             }
         }
@@ -836,14 +870,20 @@ class WebhookService{
 
             // ** commit transaction **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
              
         } catch (error) {
+            console.log('inside catch before release client ')
             // **  Rollback transaction **
             await BaseTransactionDal.rollbackTransaction(client);
             logger.error(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ERROR(eventType, subtype, 
             transData?.signedTransactionInfo?.originalTransactionId, error?.message));
             throw error;
+        }  finally {
+            logger.info("Releasing client in finally...");
+            if (client && !client._ending) {
+                client.release();
+            }
         }
     }
 
@@ -969,17 +1009,18 @@ class WebhookService{
 
             // **  Commit transaction **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
              
         } catch (error) {
+            console.log('inside catch before release client ')
             // **  Rollback transaction **
             await BaseTransactionDal.rollbackTransaction(client);
             logger.error(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ERROR(eventType, subtype, 
             transData?.signedTransactionInfo?.originalTransactionId, error?.message));
             throw error;
-        } finally {
-            // Ensure client is released only if it's still open
-            if (client) {
+        }  finally {
+            logger.info("Releasing client in finally...");
+            if (client && !client._ending) {
                 client.release();
             }
         }

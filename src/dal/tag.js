@@ -229,8 +229,10 @@ class TagDal {
   }
 
   static async updateJSONById(id, array) {
-    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', '"${array[0].value}"', true) WHERE id = ${id};`;
-    const result = await pool.query(query);
+    let value = array[0].value === 'null' ? 'null' : `$1::jsonb`;
+    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', ${value}, true) WHERE id = ${id};`;
+    const params = array[0].value === 'null' ? [] : [JSON.stringify(array[0].value)];
+    const result = await pool.query(query, params);
     return result;
   }
 
@@ -642,7 +644,7 @@ class TagDal {
 
   static generateListQuestionsQuery(params) {
     const { page, limit, filters } = params;
-    let { name, status, fromDate, toDate, topicId, type, flagged } = filters;
+    let { name, status, fromDate, toDate, topicId, type, flagged, hasImage } = filters;
     const offset = (page - 1) * limit;
     let baseQuery = `
     WITH RECURSIVE tag_hierarchy AS (
@@ -735,6 +737,15 @@ class TagDal {
       const topicIdList = topicId.join(', ');
       whereClauses.push(`t.id IN (${topicIdList})`);
     }
+
+    if(hasImage) {
+      whereClauses.push(`
+          ${hasImage
+            ? "(th.rationale_url <> '' OR th.hint_url <> '' OR th.icon <> '')" 
+            : "(th.rationale_url = '' OR th.hint_url = '' OR th.icon = '')"}
+      `)
+    }
+
 
     if (fromDate) {
       fromDate = new Date(fromDate);

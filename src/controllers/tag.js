@@ -1,7 +1,7 @@
 const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
 const { TagService } = require('../service/tag');
-const { getUserPermissions, getUserNotesRemainingCount, getUserStarRemainingCount } = require('../utils/authorization');
+const { getUserPermissions, getUserNotesRemainingCount, getUserStarRemainingCount, getUnclaimedQuestsCount } = require('../utils/authorization');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 
@@ -59,9 +59,10 @@ class TagController {
       const userPermissions = await getUserPermissions(user.id)
       const remainingNoteCount = await getUserNotesRemainingCount(user.id)
       const remainingStarCount = await getUserStarRemainingCount(user.id)
+      const unClaimedQuestsCount = await getUnclaimedQuestsCount({ user })
       return responseHandler({
         response: res,
-        result : {...result, userPermissions, remainingNoteCount, remainingStarCount}
+        result : {...result, userPermissions, remainingNoteCount, remainingStarCount, unClaimedQuestsCount }
       });
     } catch (error) {
       return next(error);
