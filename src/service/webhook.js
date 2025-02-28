@@ -205,7 +205,7 @@ class WebhookService{
     
             // 8. **Commit Transaction**
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
     
         } catch (error) {
              // Rollback in case of any failure
@@ -305,7 +305,7 @@ class WebhookService{
     
             //  **Commit Transaction**
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
 
         } catch (error) {
             console.log('inside catch before release client ')
@@ -437,7 +437,7 @@ class WebhookService{
     
             // ** Commit Transaction **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
     
         } catch (error) {
             console.log('inside catch before release client ')
@@ -522,7 +522,7 @@ class WebhookService{
             
             //  ** Commit transaction **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
 
         } catch (error) {
             console.log('inside catch before release client ')
@@ -578,7 +578,7 @@ class WebhookService{
             
             // **  Commit transction **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
 
         } catch (error) {
             console.log('inside catch before release client ')
@@ -644,7 +644,7 @@ class WebhookService{
             
             // **  Commit transaction **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
             
         } catch (error) {
             console.log('inside catch before release client ')
@@ -773,7 +773,7 @@ class WebhookService{
     
             // **  Transaction commit  **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
 
         } catch (error) {
             console.log('inside catch before release client ')
@@ -870,7 +870,7 @@ class WebhookService{
 
             // ** commit transaction **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
              
         } catch (error) {
             console.log('inside catch before release client ')
@@ -1009,7 +1009,7 @@ class WebhookService{
 
             // **  Commit transaction **
             await BaseTransactionDal.commitTransaction(client);
-            logger.info(CONSTANTS.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
+            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
              
         } catch (error) {
             console.log('inside catch before release client ')

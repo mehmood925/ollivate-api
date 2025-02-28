@@ -8,7 +8,6 @@ class BaseTransactionDal {
             await client.query("BEGIN");
             return client;
         } catch (err) {
-            client.release();
             throw err;
         }
     }
@@ -18,9 +17,7 @@ class BaseTransactionDal {
             await client.query("COMMIT");
         } catch (err) {
             throw err;
-        } finally {
-            if (!client._ending) client.release();  // Ensure client is not already released
-        }
+        } 
     }
 
     static async rollbackTransaction(client) {
@@ -28,8 +25,6 @@ class BaseTransactionDal {
             await client.query("ROLLBACK");
         } catch (err) {
             throw err;
-        } finally {
-            if (!client._ending) client.release();  // Ensure client is not already released
         }
     }
 }
