@@ -54,8 +54,8 @@ const seedQuestions = async () => {
     // await seedNotifications({ client });
     // await seedNotificationsData({ client });
     // await seedDomainOrder({ client });
-    // await seedGateways({client});
-    // await seedSubscriptionsFromGateways({client});
+    await seedGateways({client});
+    await seedSubscriptionsFromGateways({client});
     await seedTutorialImages({client});
     // await seedSubsPermission({client})
     // await seedRolePermission({client})
