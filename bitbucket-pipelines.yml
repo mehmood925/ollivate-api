@@ -203,6 +203,7 @@ pipelines:
     uat:
       - step:
           name: build
+          deployment: uat
           script:
             - echo "ENV=production" >> .env
             - echo "DB_HOST=$DB_HOST_UAT" >> .env
