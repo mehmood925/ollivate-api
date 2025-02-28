@@ -241,7 +241,7 @@ pipelines:
             - echo "STRIPE_TEST_KEY=$STRIPE_TEST_KEY" >> .env
             - echo "APPLE_SHARED_SECRET=$APPLE_SHARED_SECRET" >>.env
             - echo "APPLE_RECEIPT_VALIDATION_URL=$APPLE_RECEIPT_VALIDATION_URL" >> .env
-            - echo "ALLOW_SEEDER_TO_REWRITE=$ALLOW_SEEDER_TO_REWRITE" >> .env
+            - echo "ALLOW_SEEDER_TO_REWRITE"=$ALLOW_SEEDER_TO_REWRITE >> .env
             - cat .env
             - npm install
             - apt-get update && apt-get install -y zip
