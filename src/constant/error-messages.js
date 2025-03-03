@@ -14,10 +14,6 @@ module.exports = {
   USER_ALREADY_EXISTS: {
     message: 'An account with this email already exists!',
   },
-  PASS_RULES_ERROR: {
-    message:
-      'Password Should Be Betweem 8 - 64 Characters And Must Include Atleast One Numeric Character',
-  },
   INVALID_EMAIL_PASSWORD: {
     message: 'Invalid email or password provided!',
   },
