@@ -16,7 +16,7 @@ module.exports = {
   },
   PASS_RULES_ERROR: {
     message:
-      'Password Should Be Betweem 8 - 26 Characters And Must Include Atleast One Lower Case, Upper Case, Numeric And Symbol',
+      'Password Should Be Betweem 8 - 64 Characters And Must Include Atleast One Numeric Character',
   },
   INVALID_EMAIL_PASSWORD: {
     message: 'Invalid email or password provided!',
