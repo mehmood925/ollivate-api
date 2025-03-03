@@ -25,11 +25,8 @@ const moment = require('moment-timezone');
 const { v4: uuidv4 } = require('uuid');
 const complexityOptions = {
   min: 8,
-  max: 26,
-  lowerCase: 1,
-  upperCase: 1,
+  max: 64,
   numeric: 1,
-  symbol: 1,
 };
 
 class UserService {
