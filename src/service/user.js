@@ -23,11 +23,6 @@ const { UserTagDal } = require('../dal/userTag');
 const { logger } = require('../utils/logger');
 const moment = require('moment-timezone');
 const { v4: uuidv4 } = require('uuid');
-const complexityOptions = {
-  min: 8,
-  max: 64,
-  numeric: 1,
-};
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
@@ -42,10 +37,6 @@ class UserService {
     const existingPhone = await UserDal.getByIndex('phone', params.phone);
     if (existingPhone) {
       throw new CustomError(ERROR_CODES.PHONE_ALREADY_EXISTS);
-    }
-    const pass = passCom(complexityOptions).validate(params.password); // password validation
-    if (pass.error) {
-      throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
     }
     const verificationCode = generateRandomCode();
     const verificationExpiry = new Date(
@@ -362,10 +353,6 @@ class UserService {
     if (params.password === params.newPassword) {
       throw new CustomError(ERROR_CODES.CANNOT_USE_OLD_PASSWORD);
     }
-    const pass = passCom(complexityOptions).validate(params.newPassword); // password validation
-    if (pass.error) {
-      throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
-    }
     await UserDal.updateById(profile.id, [
       {
         column: 'password',
@@ -474,10 +461,6 @@ class UserService {
     const profile = await UserDal.getByIndex('email', params.email);
     if (!profile) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    }
-    const pass = passCom(complexityOptions).validate(params.password); // password validation
-    if (pass.error) {
-      throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
     }
     const currentTime = new Date(Date.now()).getTime();
     if (!profile.reset_password_expiry) {
@@ -798,7 +781,7 @@ class UserService {
     const userId = params.id;
     const user = await UserDal.getByIndex('id', userId);
     if (!user) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    
+
     return UserDal.deleteById(userId);
   }
 }
