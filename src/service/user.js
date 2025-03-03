@@ -28,6 +28,7 @@ const complexityOptions = {
   max: 64,
   numeric: 1,
 };
+const SECONDS_IN_DAY = 86400;
 
 class UserService {
   static async register(params) {
@@ -85,7 +86,7 @@ class UserService {
       subscription_id: 1,
       tutorial_tour_completed: params.tutorial_tour_completed ?? false,
       heart: 5,
-      uuid: uuidv4()
+      uuid: uuidv4(),
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
@@ -106,7 +107,7 @@ class UserService {
       CONSTANTS.USER_REFRESH_TOKENS,
       user.id,
       refreshToken,
-      CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
+      CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
     );
     return {
       accessToken,
@@ -139,7 +140,7 @@ class UserService {
       CONSTANTS.USER_REFRESH_TOKENS,
       profile.id,
       refreshToken,
-      CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
+      CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
     );
     const userTagsData = await UserTagDal.getAllByIndex('user_id', profile.id);
     const topicId = [];
@@ -161,7 +162,7 @@ class UserService {
       categoryId,
       topicId,
       userId: profile.id,
-      userUUID: profile?.uuid
+      userUUID: profile?.uuid,
     };
   }
 
@@ -187,7 +188,7 @@ class UserService {
       CONSTANTS.USER_REFRESH_TOKENS,
       profile.id,
       refreshToken,
-      CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
+      CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
     );
     return {
       name: profile.display_name,
@@ -334,12 +335,18 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_PASSWORD);
     }
-    
+
     delete params['loggedUser'];
-    await UserDal.updateById(profile.id, Object.entries(params).map(([key, value]) => ({ 
-      column: key, 
-      value: key !== "state" && String(value).toLowerCase() === "other" ? null : value })
-    ));
+    await UserDal.updateById(
+      profile.id,
+      Object.entries(params).map(([key, value]) => ({
+        column: key,
+        value:
+          key !== 'state' && String(value).toLowerCase() === 'other'
+            ? null
+            : value,
+      })),
+    );
 
     return true;
   }
@@ -515,7 +522,7 @@ class UserService {
           CONSTANTS.USER_REFRESH_TOKENS,
           user.id,
           newRefreshToken,
-          CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60,
+          CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
         );
         await UserTokensDal.create({
           user_id: user.id,
