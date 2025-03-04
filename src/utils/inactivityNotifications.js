@@ -1,6 +1,6 @@
 const { NotificationsDal, UserDal } = require('../dal');
 const { sendSnsSms } = require('./sms');
-const { EmailService } = require('./email');
+// const { EmailService } = require('./email');
 const { logger } = require('./logger');
 const RedisCache = require('../utils/cache');
 const { CONSTANTS } = require('../constant/constant');
@@ -139,11 +139,12 @@ async function sendNotifications(params) {
               `      SYSTEM ALREADY SEND THIS EMAIL NOTIFICAITON TO THIS USER ${isEmailSent}`,
             );
             if (!isEmailSent) {
-              EmailService.sendEmail({
-                email: user.email,
-                subject: emailRanges[index].subject,
-                body: template,
-              });
+              /**** Commented this for now */
+              // EmailService.sendEmail({
+              //   email: user.email,
+              //   subject: emailRanges[index].subject,
+              //   body: template,
+              // });
               logger.info(
                 `      SENDING INACTIVITY EMAIL NOTIFICAITON TO USER ${user.email}`,
               );
