@@ -31,6 +31,10 @@ async function createRecord(client, params) {
 // Insert gateway records if they don't exist
 async function seedGateways({ client }) {
   try {
+    logger.info('***** Stripe Environment Variable Starts here *****');
+    logger.info(typeof process.env.STRIPE_TEST_KEY);
+    logger.info(process.env.STRIPE_TEST_KEY);
+    logger.info('***** Stripe Environment Variable Ends here *****');
     // Fetch active products from Stripe
     const products = await stripe.products.list({ active: true });
     // Fetch prices for all products in parallel
@@ -86,7 +90,11 @@ async function seedGateways({ client }) {
       await createRecord(client, { table: "Gateway", record });
       logger.info(`Inserted gateway: ${metadata.title}`);
     } else {
-      logger.info(`Gateway already exists: ${metadata.title}`);
+      logger.info(`Gateway already exists: ${metadata.title} Updating here`);
+      //****Updates the gateway if it's already exist...****//
+      const updateQuery = `UPDATE gateway SET metadata = $1 WHERE title = $2 RETURNING *`;
+      const response = await client.query(updateQuery, [JSON.stringify(metadata), metadata.title]);
+      logger.info(`Updated gateway: ${metadata.title}`, response.rows[0]);
     }
   } catch (error) {
     console.error("Error seeding gateways:", error.message);
