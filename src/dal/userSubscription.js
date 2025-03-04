@@ -447,7 +447,7 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
       ON 
         up.subscription_id = s.id
       WHERE 
-        up.user_id = $1 AND up.status = 'active'; 
+        up.user_id = $1 AND (up.status = 'active' OR up.status = 'paid'); 
     `;
 
     const values = [user_id]; // Pass user_id as a parameter

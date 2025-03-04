@@ -38,7 +38,7 @@ module.exports.register = Joi.object({
     .withoutEquals()
     .trim()
     .min(8)
-    .max(16)
+    .max(64)
     .required(),
   phone: Joi.string()
     .pattern(/^\+([1-9]{1}[0-9]{0,2})\d{6,14}$/)
@@ -72,7 +72,7 @@ module.exports.login = Joi.object({
     .withoutEquals()
     .trim()
     .min(8)
-    .max(16)
+    .max(64)
     .required(),
 });
 
@@ -83,7 +83,7 @@ module.exports.updatePassword = Joi.object({
     .withoutEquals()
     .trim()
     .min(8)
-    .max(16)
+    .max(64)
     .required(),
   newPassword: safeString
     .string()
@@ -91,7 +91,7 @@ module.exports.updatePassword = Joi.object({
     .withoutEquals()
     .trim()
     .min(8)
-    .max(16)
+    .max(64)
     .required(),
 });
 
@@ -157,7 +157,7 @@ module.exports.resetPassword = Joi.object({
     .withoutEquals()
     .trim()
     .min(8)
-    .max(16)
+    .max(64)
     .required(),
   email: Joi.string()
     .max(324)
