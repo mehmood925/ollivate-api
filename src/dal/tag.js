@@ -738,11 +738,11 @@ class TagDal {
       whereClauses.push(`t.id IN (${topicIdList})`);
     }
 
-    if(hasImage) {
+    if(typeof hasImage === "boolean") {
       whereClauses.push(`
           ${hasImage
             ? "(th.rationale_url <> '' OR th.hint_url <> '' OR th.icon <> '')" 
-            : "(th.rationale_url = '' OR th.hint_url = '' OR th.icon = '')"}
+            : "(th.rationale_url = '' AND th.hint_url = '' AND th.icon = '')"}
       `)
     }
 
