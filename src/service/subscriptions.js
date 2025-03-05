@@ -32,7 +32,7 @@ class SubscriptionService {
         subscription.old_price = CONSTANTS.NEW_YEARLY_PRICE;
       }
       else {
-        subscription.old_price = subscription.price === CONSTANTS.FREE_PRICE ? null : subscription.price;
+        subscription.old_price = null;
       }
    
       
