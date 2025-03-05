@@ -58,7 +58,7 @@ const seedQuestions = async () => {
     await seedTutorialImages({client});
     // await seedSubsPermission({client})
     // await seedRolePermission({client})
-    // await seedSchools({client})
+    await seedSchools({client})
     await mobileSubscriptionsProducts({ client })
     // await userUUIDs({ client });
     client.end();
