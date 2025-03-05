@@ -209,8 +209,9 @@ module.exports = {
         SUBJECT: "Your Premium Benefits Are About to Expire!",
       },
     },
-    NEW_YEARLY_PRICE: 'Was $149.99, Now $97.99',
-    CURRENCY_SYMBOL_US: '$'
+    NEW_YEARLY_PRICE: '149.99',
+    CURRENCY_SYMBOL_US: '$',
+    FREE_PRICE: '0.00'
     
   },
 };
