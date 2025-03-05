@@ -28,6 +28,12 @@ class SubscriptionService {
       const userSub = userSubscription.find(
         (userSub) => userSub.subscription_id === subscription.id,
       );
+      if (subscription && subscription.plan_title && subscription.plan_title.toLowerCase() === 'year') {
+        subscription.new_price_text = CONSTANTS.NEW_YEARLY_PRICE;
+      }
+      else {
+        subscription.new_price_text = `${CONSTANTS.CURRENCY_SYMBOL_US}${subscription.price}`
+      }
    
       
       if (userSub) {
