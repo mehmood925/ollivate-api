@@ -46,7 +46,7 @@ const seedQuestions = async () => {
     // await seedAdmin({ client });
     // await seedIcons({ client, createdAt });
     // await seedTag({ client, createdAt })
-    // await seedTagv2({ client, createdAt });
+    await seedTagv2({ client, createdAt });
     // await seedAbbreviations({ client, createdAt });
     // await seedRewards({ client });
     // await seedQuestTypes({ client });
@@ -65,7 +65,7 @@ const seedQuestions = async () => {
     // await mobileSubscriptionsProducts({ client })
     // await userUUIDs({ client });
     // await wikimediaImages({ client })
-    await resetDefaultUserSubscriptions({ client })
+    // await resetDefaultUserSubscriptions({ client })
     client.end();
   } catch (e) {
     logger.error(e);
