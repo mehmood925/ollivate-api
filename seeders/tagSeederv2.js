@@ -169,6 +169,9 @@ const seedTagv2 = async (params) => {
               updatedAt: createdAt,
               linked_xp: 20,
               images: '',
+              rationale: question.correct_answer_explanation,
+              hint: question.hints.length > 0 ? question.hints[0] : '',
+
             });
             console.log({ questionId });
             const tagtagRelQuestion = {
