@@ -46,6 +46,13 @@ class TagDal {
     return result.rows[0];
   }
 
+  static async getTopicByIndex(index, value) {
+    const query = `SELECT t.*, ttr.tag_search_index FROM tag t inner join tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.${index} = $1 and t.type = 'topic'`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
   static async getTagAndTagTagRel(id) {
     const query = `SELECT t.*, ttr.tag_search_index, ttr.parent_id, ttr.id as tag_tag_id  FROM "tag" t 
     INNER JOIN tag_tag_rel ttr on (t.id = ttr.tag_id) 

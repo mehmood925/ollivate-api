@@ -26,6 +26,7 @@ const { seedSchools } = require('./schools');
 const { mobileSubscriptionsProducts } = require('./mobileSubscriptionProducts')
 const { userUUIDs } = require('./userUUIDs');
 const { wikimediaImages } = require('./wikimediaImagesSeeder')
+const { resetDefaultUserSubscriptions } = require('./resetDefaultUserSubscriptions');
 
 const { logger } = require('../src/utils/logger');
 
@@ -45,6 +46,7 @@ const seedQuestions = async () => {
     // await seedRole({client})
     // await seedAdmin({ client });
     // await seedIcons({ client, createdAt });
+    // await seedTag({ client, createdAt })
     // await seedTagv2({ client, createdAt });
     // await seedAbbreviations({ client, createdAt });
     // await seedRewards({ client });
@@ -55,15 +57,16 @@ const seedQuestions = async () => {
     // await seedNotifications({ client });
     // await seedNotificationsData({ client });
     // await seedDomainOrder({ client });
-    await seedGateways({client});
-    await seedSubscriptionsFromGateways({client});
-    await seedTutorialImages({client});
+    // await seedGateways({client});
+    // await seedSubscriptionsFromGateways({client});
+    // await seedTutorialImages({client});
     // await seedSubsPermission({client})
     // await seedRolePermission({client})
-    await seedSchools({client})
-    await mobileSubscriptionsProducts({ client })
+    // await seedSchools({client})
+    // await mobileSubscriptionsProducts({ client })
     // await userUUIDs({ client });
-    await wikimediaImages({ client })
+    // await wikimediaImages({ client })
+    await resetDefaultUserSubscriptions({ client })
     client.end();
   } catch (e) {
     logger.error(e);
