@@ -146,6 +146,7 @@ tagRouter.post(
   '/admin/updateQuestionIcon',
   authMiddleware([CONSTANTS.ADMIN]),
   uploads.single('file'),
+  validationMiddleware(tagValidations.updateQuestionIcon),
   TagController.updateQuestionIcon,
 );
 
