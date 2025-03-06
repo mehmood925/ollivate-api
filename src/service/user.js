@@ -23,6 +23,7 @@ const { UserTagDal } = require('../dal/userTag');
 const { logger } = require('../utils/logger');
 const moment = require('moment-timezone');
 const { v4: uuidv4 } = require('uuid');
+const { resetUserSubscriptionForUDMercyUsers } = require('../utils/resetDefaultUserSubscription');
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
@@ -100,6 +101,10 @@ class UserService {
       refreshToken,
       CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
     );
+    if (user.email.includes("@udmercy.edu")) {
+      logger.info(`Run seeder here for this user to create subscription`);
+      await resetUserSubscriptionForUDMercyUsers(user.id);
+    }  
     return {
       accessToken,
       refreshToken,
