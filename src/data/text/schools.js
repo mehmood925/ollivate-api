@@ -138,7 +138,8 @@ const schools = [
     "West Virginia University",
     "Franciscan",
     "Marquette University",
-    "University of Wisconsin-Oshkosh"
+    "University of Wisconsin-Oshkosh",
+    "Other"
   ];
   
   module.exports = schools;  

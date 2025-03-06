@@ -305,3 +305,34 @@ module.exports.listDataByParentAndType = Joi.object({
     .required(),
   parentId: Joi.string().min(1).max(1000000).required(),
 });
+
+module.exports.updateQuestionIcon = Joi.object({
+  questionId: Joi.string().required(),
+  action: Joi.string().valid("create", "update", "delete").required(),
+  url: Joi.alternatives().conditional("action", {
+     is: "create",
+    then: Joi.valid(null).required(), // Must be null for creation
+    otherwise: Joi.string().trim().required(), // Required as a string for update & delete
+  }),
+  file: Joi.alternatives().conditional("action", {
+    is: Joi.valid("create", "update"),
+    then: Joi.object({
+      fieldname: Joi.string().required(),
+      originalname: Joi.string().required(),
+      encoding: Joi.string().required(),
+      mimetype: Joi.string().required(),
+      buffer: Joi.binary().required(),
+      size: Joi.number().positive().required(),
+    }).required().messages({
+      "any.required": "File is required for create and update actions.",
+      "object.base": "File must be a valid file object.",
+    }),
+    otherwise: Joi.valid(null).required().messages({
+      "any.only": "File must be null for delete action.",
+    }),
+  }),
+  type: Joi.string().valid('icon', 'hintUrl', 'rationaleUrl').required(), // Always required
+});
+
+
+
