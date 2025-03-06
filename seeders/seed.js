@@ -4,7 +4,7 @@ const ERROR_CODES = require('../src/constant/error-messages');
 const CustomError = require('../src/utils/error');
 const { seedAdmin } = require('./admin');
 //const { seedTag } = require('./updatedTagSeeder');
-//const { seedTagv2 } = require('./tagSeederv2');
+const { seedTagv2 } = require('./tagSeederv2');
 const { seedIcons } = require('./seedIcons');
 const { seedAbbreviations } = require('./tagAbbreviation');
 const { seedRewards } = require('./rewards');
@@ -26,7 +26,7 @@ const { seedSchools } = require('./schools');
 const { mobileSubscriptionsProducts } = require('./mobileSubscriptionProducts')
 const { userUUIDs } = require('./userUUIDs');
 const { wikimediaImages } = require('./wikimediaImagesSeeder')
-//const { resetDefaultUserSubscriptions } = require('./resetDefaultUserSubscriptions');
+const { resetDefaultUserSubscriptions } = require('./resetDefaultUserSubscriptions');
 
 const { logger } = require('../src/utils/logger');
 
