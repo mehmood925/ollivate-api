@@ -48,7 +48,6 @@ const uploadFileToS3 = async (file) => {
     Body: file.buffer,
     ContentType: file.mimetype,
   };
-
   try {
     const command = new PutObjectCommand(params);
     await s3Client.send(command);
