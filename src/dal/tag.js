@@ -1250,12 +1250,14 @@ class TagDal {
       updatedAt,
       linked_xp,
       images,
+      rationale,
+      hint
     } = params;
    // console.log({params})
    try{ 
    const res = await params.client.query(
-      `INSERT INTO "tag" (title, type, total_no_of_questions, status, format, version, code, created_at, updated_at, linked_xp, icon) 
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+      `INSERT INTO "tag" (title, type, total_no_of_questions, status, format, version, code, created_at, updated_at, linked_xp, icon, rationale, hint) 
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id`,
       [
         title,
         type,
@@ -1268,6 +1270,8 @@ class TagDal {
         updatedAt,
         linked_xp,
         images,
+        rationale,
+        hint
       ],
     );
     return res.rows[0].id;
