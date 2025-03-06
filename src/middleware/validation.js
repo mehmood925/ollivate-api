@@ -1,3 +1,4 @@
+
 const validationMiddleware =
   (validationObject, isGet = false) =>
   (req, res, next) => {
@@ -21,7 +22,7 @@ const validationMiddleware =
         } else if (req.files) {
           body.file = req.files; // Multiple files (array)
         } else {
-          if(body.file === '') body.file = null
+          if(body.file === '' || body.file === 'null') body.file = null
         }
     }
     
