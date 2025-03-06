@@ -332,10 +332,7 @@ class UserService {
       profile.id,
       Object.entries(params).map(([key, value]) => ({
         column: key,
-        value:
-          key !== 'state' && String(value).toLowerCase() === 'other'
-            ? null
-            : value,
+        value
       })),
     );
 

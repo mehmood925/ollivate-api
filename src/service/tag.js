@@ -1452,10 +1452,10 @@ class TagService {
   }
 
   static async updateQuestionIcon(req) {
-    const { type, questionId, url } = req.query;
-    if (!['icon', 'hintUrl', 'rationaleUrl'].includes(type))
-      throw new CustomError(ERROR_CODES.INVALID_URL_TYPE);
-
+    const queryParams = Object.fromEntries(
+      Object.entries(req.query).map(([key, value]) => [key, value === "null" ? null : value])
+    );
+    const { type, questionId, url } = queryParams;
     let updatedUrl = null;
     if (url) {
       await deleteFromS3(url);

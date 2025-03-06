@@ -25,6 +25,7 @@ const { seedSubsPermission } = require('./subscriptionPermission')
 const { seedSchools } = require('./schools');
 const { mobileSubscriptionsProducts } = require('./mobileSubscriptionProducts')
 const { userUUIDs } = require('./userUUIDs');
+const { wikimediaImages } = require('./wikimediaImagesSeeder')
 
 const { logger } = require('../src/utils/logger');
 
@@ -59,9 +60,10 @@ const seedQuestions = async () => {
     await seedTutorialImages({client});
     // await seedSubsPermission({client})
     // await seedRolePermission({client})
-    // await seedSchools({client})
+    await seedSchools({client})
     await mobileSubscriptionsProducts({ client })
     // await userUUIDs({ client });
+    await wikimediaImages({ client })
     client.end();
   } catch (e) {
     logger.error(e);
