@@ -41,30 +41,30 @@ const seedQuestions = async () => {
       port: 5432,
     });
     const createdAt = new Date();
-    await seedPermission({client})
-    await seedRole({client})
-    await seedAdmin({ client });
-    await seedIcons({ client, createdAt });
-    await seedTag({ client, createdAt })
+    // await seedPermission({client})
+    // await seedRole({client})
+    // await seedAdmin({ client });
+    // await seedIcons({ client, createdAt });
+    // await seedTag({ client, createdAt })
     // await seedTagv2({ client, createdAt });
-    await seedAbbreviations({ client, createdAt });
-    await seedRewards({ client });
-    await seedQuestTypes({ client });
-    await seedQuests({ client });
-    await seedQuestStages({ client });
-    await seedStageValues({ client });
-    await seedNotifications({ client });
-    await seedNotificationsData({ client });
-    await seedDomainOrder({ client });
-    await seedGateways({client});
-    await seedSubscriptionsFromGateways({client});
-    await seedTutorialImages({client});
-    await seedSubsPermission({client})
-    await seedRolePermission({client})
-    await seedSchools({client})
-    await mobileSubscriptionsProducts({ client })
-    await userUUIDs({ client });
-    await wikimediaImages({ client })
+    // await seedAbbreviations({ client, createdAt });
+    // await seedRewards({ client });
+    // await seedQuestTypes({ client });
+    // await seedQuests({ client });
+    // await seedQuestStages({ client });
+    // await seedStageValues({ client });
+    // await seedNotifications({ client });
+    // await seedNotificationsData({ client });
+    // await seedDomainOrder({ client });
+    // await seedGateways({client});
+    // await seedSubscriptionsFromGateways({client});
+    // await seedTutorialImages({client});
+    // await seedSubsPermission({client})
+    // await seedRolePermission({client})
+    // await seedSchools({client})
+    // await mobileSubscriptionsProducts({ client })
+    // await userUUIDs({ client });
+    // await wikimediaImages({ client })
     await resetDefaultUserSubscriptions({ client })
     client.end();
   } catch (e) {
