@@ -208,8 +208,9 @@ class ExamSubmissionService {
         (obj) => obj.isAttempted,
       ).length;
 
-    const progress =
-      (answeredQuestions / examQuestionsObject.total_questions) * 100;
+    const progress = (examQuestionsObject.is_game_mode && examQuestionsObject.isAttemptedBefore)
+      ? (examQuestionsObject.progress)
+      : (answeredQuestions / examQuestionsObject.total_questions) * 100;
 
     const xpAchieved = examQuestionsObject.questions
       .filter((obj) => obj.isAttemptedCorrect)
