@@ -45,8 +45,8 @@ const seedQuestions = async () => {
     // await seedRole({client})
     // await seedAdmin({ client });
     // await seedIcons({ client, createdAt });
-    // await seedTag({ client, createdAt })
-    await seedTagv2({ client, createdAt });
+    // await seedTag({ client, createdAt }) // always comment it
+    // await seedTagv2({ client, createdAt }); // always comment it
     // await seedAbbreviations({ client, createdAt });
     // await seedRewards({ client });
     // await seedQuestTypes({ client });

@@ -211,7 +211,8 @@ module.exports = {
     },
     NEW_YEARLY_PRICE: '149.99',
     CURRENCY_SYMBOL_US: '$',
-    FREE_PRICE: '0.00'
+    FREE_PRICE: '0.00',
+    DEFAULT_PREMIUM_USER_REGEX: /@udmercy\.(edu|com)$/
     
   },
 };
