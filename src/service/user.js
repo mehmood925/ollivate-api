@@ -97,7 +97,7 @@ class UserService {
     });
     RedisCache.setWithExpiry(
       CONSTANTS.USER_REFRESH_TOKENS,
-      user.id,
+      `${user.id}${Date.now()}`,
       refreshToken,
       CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
     );
@@ -134,7 +134,7 @@ class UserService {
     });
     RedisCache.setWithExpiry(
       CONSTANTS.USER_REFRESH_TOKENS,
-      profile.id,
+      `${profile.id}${Date.now()}`,
       refreshToken,
       CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
     );
@@ -492,11 +492,11 @@ class UserService {
       process.env.JWT_REFRESH_SECRET,
       async (err, user) => {
         if (err) throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
-        const refreshTokenCheck = await RedisCache.get(
-          CONSTANTS.USER_REFRESH_TOKENS,
-          user.id,
+        const refreshTokenCheck = await RedisCache.getListWithModuleStart(
+          CONSTANTS.USER_REFRESH_TOKENS + user.id,
         );
-        if (refreshTokenCheck !== refreshToken)
+        
+        if (!refreshTokenCheck.includes(refreshToken))
           throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
         const { accessToken, refreshToken: newRefreshToken } = generateTokens({
           id: user.id,
@@ -505,7 +505,7 @@ class UserService {
         });
         RedisCache.setWithExpiry(
           CONSTANTS.USER_REFRESH_TOKENS,
-          user.id,
+          `${user.id}${Date.now()}`,
           newRefreshToken,
           CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
         );
