@@ -103,7 +103,6 @@ async function resetUserSubscriptionForUDMercyUsers(userId) {
   await postCleanupActions({ id: userId });
 
   logger.info(`Successfully reset subscription for UD Mercy user ID: ${userId}`);
-  client.end();
 }
 
 module.exports = {

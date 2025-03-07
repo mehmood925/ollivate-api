@@ -251,8 +251,8 @@ class ExamService {
     return {
       id: response.id,
       title: response.title,
-      progress: response.progress,
-      scoreProgress: (correctQuestions.length / questions.length) * 100,
+      scoreProgress: response.progress,
+      progress: (correctQuestions.length / questions.length) * 100,
       xpAchieved: response.xp_achieved,
       totalQuestions: questions.length,
       stats,

@@ -101,7 +101,7 @@ class UserService {
       refreshToken,
       CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
     );
-    if (user.email.includes("@udmercy.edu")) {
+    if (CONSTANTS.DEFAULT_PREMIUM_USER_REGEX.test(user.email)){
       logger.info(`Run seeder here for this user to create subscription`);
       await resetUserSubscriptionForUDMercyUsers(user.id);
     }  

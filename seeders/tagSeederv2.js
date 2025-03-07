@@ -80,7 +80,7 @@ const seedTagv2 = async (params) => {
       topic.questions = topic.questions.sort(
         (a, b) => a.question_id - b.question_id,
       );
-      const dbTopic = await TagDal.getByIndex('title', topic.title);
+      const dbTopic = await TagDal.getTopicByIndex('title', topic.title);
       if (!dbTopic) {
         throw new Error(`Unable to read topic from database`);
       }
@@ -169,6 +169,9 @@ const seedTagv2 = async (params) => {
               updatedAt: createdAt,
               linked_xp: 20,
               images: '',
+              rationale: question.correct_answer_explanation,
+              hint: question.hints.length > 0 ? question.hints[0] : '',
+
             });
             console.log({ questionId });
             const tagtagRelQuestion = {
