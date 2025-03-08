@@ -198,6 +198,9 @@ class ExamSubmissionService {
       examQuestionsObject.questions.push(question);
     }
     // questions updated
+    const withXp = examQuestionsObject.questions.filter(
+      (obj) => obj.xp_achieved > 0,
+    ).length;
     let answeredQuestions;
     if (examQuestionsObject.is_game_mode)
       answeredQuestions = examQuestionsObject.questions.filter(
@@ -208,14 +211,16 @@ class ExamSubmissionService {
         (obj) => obj.isAttempted,
       ).length;
 
-    const progress = (examQuestionsObject.is_game_mode && examQuestionsObject.isAttemptedBefore)
-      ? (examQuestionsObject.progress)
-      : (answeredQuestions / examQuestionsObject.total_questions) * 100;
+    const progress =
+      examQuestionsObject.is_game_mode && examQuestionsObject.isAttemptedBefore
+        ? examQuestionsObject.progress
+        : examQuestionsObject.is_game_mode
+          ? (withXp / examQuestionsObject.total_questions) * 100
+          : (answeredQuestions / examQuestionsObject.total_questions) * 100;
 
     const xpAchieved = examQuestionsObject.questions
       .filter((obj) => obj.isAttemptedCorrect)
       .reduce((sum, obj) => sum + obj.xp_achieved, 0);
-
     await ExamDal.updateUserExamProgress({
       id: examQuestionsObject.id,
       questions: examQuestionsObject.questions,
@@ -228,7 +233,7 @@ class ExamSubmissionService {
       `API >> Save Exam Response >> userId: ${userId}, questionId: ${questionId}, examId: ${examId}, updated the data in db: progress: ${progress}`,
     );
     logger.info(
-      `API >> Save Exam Response >> userId: ${userId}, questionId: ${questionId}, examId: ${examId}, updated the data in db: totalQuestions: ${examQuestionsObject.totalQuestions}`,
+      `API >> Save Exam Response >> userId: ${userId}, questionId: ${questionId}, examId: ${examId}, updated the data in db: totalQuestions: ${examQuestionsObject.total_questions}`,
     );
     logger.info(
       `API >> Save Exam Response >> userId: ${userId}, questionId: ${questionId}, examId: ${examId}, updated the data in db: answeredQuestions: ${answeredQuestions}`,
