@@ -66,7 +66,7 @@ const seedQuestions = async () => {
     // await mobileSubscriptionsProducts({ client })
     // await userUUIDs({ client });
     // await wikimediaImages({ client })
-    // await resetDefaultUserSubscriptions({ client })
+    await resetDefaultUserSubscriptions({ client })
     client.end();
   } catch (e) {
     logger.error(e);

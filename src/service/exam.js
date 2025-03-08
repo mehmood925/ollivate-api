@@ -7,7 +7,10 @@ const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { logger } = require('../utils/logger');
 const { shuffleAndReturnList } = require('../utils/shuffle');
-const { checkMembership, currentDateCreatedExamCount } = require('../utils/heart');
+const {
+  checkMembership,
+  currentDateCreatedExamCount,
+} = require('../utils/heart');
 
 class ExamService {
   static async createExam(params) {
@@ -16,11 +19,15 @@ class ExamService {
     const userId = user.id;
     let isPremium = await checkMembership({ userId });
     if (!isPremium) {
-      const currentDateExamCount = await currentDateCreatedExamCount({ userId });
+      const currentDateExamCount = await currentDateCreatedExamCount({
+        userId,
+      });
       if (currentDateExamCount > CONSTANTS.FREE_USER_EXAMS_LIMIT)
         throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR_EXAM_CREATE);
       if (questionCount > 10)
-        throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR_EXAM_CREATE_QUESTION_COUNT);
+        throw new CustomError(
+          ERROR_CODES.MEMBERSHIP_ERROR_EXAM_CREATE_QUESTION_COUNT,
+        );
     }
     let starredQuestionCount = 0;
     let notesQuestionCount = 0;
@@ -183,7 +190,8 @@ class ExamService {
       response.is_game_mode,
     );
     questions = questions.filter(
-      (item) => item.isAttempted === true && item.isAttemptedCorrect === false,
+      (item) => item.isAttempted === true && item.xp_achieved === 0,
+      // (item) => item.isAttempted === true && item.isAttemptedCorrect === false,
     );
     const updatedQuestions = questions.map((question) => ({
       id: response.id,
@@ -243,31 +251,46 @@ class ExamService {
       response.questions.questions,
       response.is_game_mode,
     );
-    const { wrongQuestions } = await this.getExamById(params);
+    const { wrongQuestions } =  await this.getExamById(params);;
     const correctQuestions = questions.filter(
-      (obj) => obj.isAttempted && obj.isAttemptedCorrect,
+      (obj) => ((obj.isAttempted && obj.isAttemptedCorrect) && obj.xp_achieved > 0),
     );
+
     const stats = await this.prepareDomainStats(questions);
-    return {
-      id: response.id,
-      title: response.title,
-      scoreProgress: response.progress,
-      progress: (correctQuestions.length / questions.length) * 100,
-      xpAchieved: response.xp_achieved,
-      totalQuestions: questions.length,
-      stats,
-      wrongQuestions,
-      wrongQuestionsCount: wrongQuestions.length,
-    };
+    let returnObj;
+    response.is_game_mode
+      ? (returnObj = {
+          id: response.id,
+          title: response.title,
+          scoreProgress: response.progress,
+          progress: (correctQuestions.length / questions.length) * 100,
+          xpAchieved: response.xp_achieved,
+          totalQuestions: questions.length,
+          stats,
+          wrongQuestions,
+          wrongQuestionsCount: wrongQuestions.length,
+        })
+      : (returnObj = {
+          id: response.id,
+          title: response.title,
+          progress: response.progress,
+          scoreProgress: (correctQuestions.length / questions.length) * 100,
+          xpAchieved: response.xp_achieved,
+          totalQuestions: questions.length,
+          stats,
+          wrongQuestions,
+          wrongQuestionsCount: wrongQuestions.length,
+        });
+    return returnObj;
   }
 
   static async prepareDomainStats(questions) {
     const domains = await TagDal.getAllByIndex('type', 'domain');
     const domainStats = this.transformDomainsData(domains);
     questions.forEach((question) => {
-      const { domain, isAttempted, isAttemptedCorrect } = question;
+      const { domain, isAttempted, isAttemptedCorrect, xp_achieved } = question;
       if (isAttempted) {
-        if (isAttemptedCorrect) {
+        if (isAttemptedCorrect && xp_achieved > 0) {
           domainStats[domain].correct += 1;
         } else {
           domainStats[domain].incorrect += 1;
@@ -401,7 +424,13 @@ class ExamService {
     const responseObject = {
       totalQuestions: shuffledQuestions?.length,
       answeredQuestions: response?.answered_questions,
-      progress: response?.progress,
+      progress: response.is_game_mode
+        ? (shuffledQuestions?.filter((obj) => obj.isAttemptedCorrect).length /
+            shuffledQuestions?.length) *
+          100
+        : (shuffledQuestions?.filter((obj) => obj.isAttempted).length /
+            shuffledQuestions?.length) *
+          100,
       correctlyAnsweredQuestions: shuffledQuestions?.filter(
         (obj) => obj.isAttemptedCorrect,
       ),
