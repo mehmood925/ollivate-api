@@ -250,7 +250,7 @@ class ExamService {
       response.questions.questions,
       response.is_game_mode,
     );
-    const { wrongQuestions } =  response.questions.questions.every(
+    const { wrongQuestions } =  response.questions.questions.filter(
       (obj) => obj.xp_achieved === 0,
     );
     //await this.getExamById(params);
