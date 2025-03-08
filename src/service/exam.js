@@ -190,7 +190,8 @@ class ExamService {
       response.is_game_mode,
     );
     questions = questions.filter(
-      (item) => item.isAttempted === true && item.isAttemptedCorrect === false,
+      (item) => item.isAttempted === true && item.xp_achieved === 0,
+      // (item) => item.isAttempted === true && item.isAttemptedCorrect === false,
     );
     const updatedQuestions = questions.map((question) => ({
       id: response.id,
@@ -250,13 +251,11 @@ class ExamService {
       response.questions.questions,
       response.is_game_mode,
     );
-    const { wrongQuestions } =  response.questions.questions.filter(
-      (obj) => obj.xp_achieved === 0,
-    );
-    //await this.getExamById(params);
+    const { wrongQuestions } =  await this.getExamById(params);;
     const correctQuestions = questions.filter(
-      (obj) => obj.isAttempted && obj.isAttemptedCorrect,
+      (obj) => ((obj.isAttempted && obj.isAttemptedCorrect) && obj.xp_achieved > 0),
     );
+
     const stats = await this.prepareDomainStats(questions);
     let returnObj;
     response.is_game_mode
@@ -289,9 +288,9 @@ class ExamService {
     const domains = await TagDal.getAllByIndex('type', 'domain');
     const domainStats = this.transformDomainsData(domains);
     questions.forEach((question) => {
-      const { domain, isAttempted, isAttemptedCorrect } = question;
+      const { domain, isAttempted, isAttemptedCorrect, xp_achieved } = question;
       if (isAttempted) {
-        if (isAttemptedCorrect) {
+        if (isAttemptedCorrect && xp_achieved > 0) {
           domainStats[domain].correct += 1;
         } else {
           domainStats[domain].incorrect += 1;
