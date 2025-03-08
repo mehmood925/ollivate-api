@@ -14,7 +14,12 @@ const emailAddresses = [
   "dykeska@udmercy.edu",
   "renee.pb96@gmail.com",
   "burmeska@udmercy.edu",
-  "driscoll194@gmail.com"
+  "driscoll194@gmail.com",
+  "danieltw1@udmercy.edu",
+  "smholloman0@gmail.com",
+  "lancasmi@udmercy.edu",
+  "camajja@udmercy.edu",
+  "richarmr@udmercy.edu"
 ];
 
 
