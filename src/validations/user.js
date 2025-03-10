@@ -30,7 +30,7 @@ module.exports.register = Joi.object({
     .max(324)
     .trim()
     .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
-    .message("Please provide a valid email address")
+    .message('Please provide a valid email address')
     .required(),
   password: safeString
     .string()
@@ -43,9 +43,8 @@ module.exports.register = Joi.object({
   phone: Joi.string()
     .pattern(/^\+([1-9]{1}[0-9]{0,2})\d{6,14}$/)
     .messages({
-      'string.pattern.base':
-        'Invalid phone number'
-        // 'Phone number must be in international format, starting with + and followed by the country code and subscriber number.',
+      'string.pattern.base': 'Invalid phone number',
+      // 'Phone number must be in international format, starting with + and followed by the country code and subscriber number.',
     })
     .required(),
   terms_and_conditions_accepted: Joi.boolean().valid(true).required(),
@@ -130,7 +129,7 @@ module.exports.updateProfile = Joi.object({
     .trim()
     .min(3)
     .max(80)
-    .allow(null)
+    .allow(null),
 });
 
 module.exports.forgetPassword = Joi.object({
@@ -169,6 +168,15 @@ module.exports.resetPassword = Joi.object({
 module.exports.listAllAdmins = Joi.object({
   page: Joi.number().min(1).max(10000).required(),
   limit: Joi.number().min(1).max(100).required(),
+});
+
+module.exports.verifyEmail = Joi.object({
+  email: Joi.string()
+    .max(324)
+    .trim()
+    .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
+    .required(),
+  code: Joi.string().min(4).max(4).required(),
 });
 
 module.exports.listConsoleUsers = Joi.object({
