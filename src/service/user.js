@@ -129,7 +129,7 @@ class UserService {
       profile,
     );
     if (emailNotVerified) {
-      return { emailNotVerified };
+      return { isEmailVerified: false };
     }
     const { accessToken, refreshToken } = generateTokens({
       id: profile.id,
@@ -156,6 +156,7 @@ class UserService {
       else if (data.tag_type === 'topic') topicId.push(data.tag_id);
     });
     return {
+      isEmailVerified: true,
       accessToken,
       refreshToken,
       onboardingStatus: profile.onboarding_status,
