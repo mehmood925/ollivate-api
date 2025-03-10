@@ -16,7 +16,11 @@ adminRouter.post(
   validationMiddleware(userValidations.login),
   UserController.login,
 );
-adminRouter.post('/verifyEmail', UserController.verifyEmail);
+adminRouter.post(
+  '/verifyEmail',
+  validationMiddleware(userValidations.verifyEmail, (isGet = true)),
+  UserController.verifyEmail,
+);
 adminRouter.post('/resendCode', UserController.resendCode);
 adminRouter.post(
   '/logout',
