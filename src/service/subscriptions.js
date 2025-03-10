@@ -107,13 +107,25 @@ class SubscriptionService {
 
   static async validateReceipt(params) {
     const { platform, receipt, userId } = params;
+    logger.info("USER ID => " + userId + " PLATFORM "+ platform )
+
     if(platform === CONSTANTS.IOS) {
+      // update platform
+      await UserDal.updateById(userId, [
+        { column: 'subscription_buying_platform', value: CONSTANTS.IOS }
+      ])
+      logger.info("USER ID => " + userId + " PLATFORM UPDATED ")
+
       const receiptValidated = await this.#validateIosReceipt(receipt);
+
+      logger.info(receiptValidated)
       if(receiptValidated?.receipt?.in_app?.length){
         const latestTransaction = receiptValidated?.receipt?.in_app?.[0];
+        
+        logger.info("USER ID " + userId + "ORIGINAL TRANSACTION ID " + latestTransaction?.original_transaction_id)
+
         await UserDal.updateById(userId, [
-          { column: 'ios_transaction_id', value: latestTransaction?.original_transaction_id },
-          { column: 'subscription_buying_platform', value: CONSTANTS.IOS }
+          { column: 'ios_transaction_id', value: latestTransaction?.original_transaction_id }
         ])
       }
       return receiptValidated;

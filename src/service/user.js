@@ -113,6 +113,7 @@ class UserService {
       verificationExpiry,
       userId: user.id,
       timezone: user.timezone,
+      userUUID: user.uuid
     };
   }
 
