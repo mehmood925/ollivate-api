@@ -60,6 +60,7 @@ class UserController {
 
   static async verifyEmail(req, res, next) {
     try {
+      logger.info('INSIDE VERIFY EMAIL QUERY PARAMS : ' + JSON.stringify(req.query))
       const result = await UserService.verifyEmail({
         email: req.query.email,
         code: req.query.code,
