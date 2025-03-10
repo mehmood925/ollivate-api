@@ -1,5 +1,6 @@
 const { UserService } = require('../service/user');
 const { getUserPermissions } = require('../utils/authorization');
+const { logger } = require('../utils/logger');
 const { responseHandler } = require('../utils/response');
 const { QuestController } = require('./quest');
 
@@ -58,6 +59,7 @@ class UserController {
 
   static async verifyEmail(req, res, next) {
     try {
+      logger.info('INSIDE VERIFY EMAIL QUERY PARAMS : ' + JSON.stringify(req.query))
       const result = await UserService.verifyEmail({
         email: req.query.email,
         code: req.query.code,
