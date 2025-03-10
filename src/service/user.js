@@ -328,7 +328,7 @@ class UserService {
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} SUCCESS`,
     );
-    return { accessToken, refreshToken };
+    return { accessToken, refreshToken, userUUID: user?.uuid };
   }
 
   static async resendCode(params) {
