@@ -23,7 +23,9 @@ const { UserTagDal } = require('../dal/userTag');
 const { logger } = require('../utils/logger');
 const moment = require('moment-timezone');
 const { v4: uuidv4 } = require('uuid');
-const { resetUserSubscriptionForUDMercyUsers } = require('../utils/resetDefaultUserSubscription');
+const {
+  resetUserSubscriptionForUDMercyUsers,
+} = require('../utils/resetDefaultUserSubscription');
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
@@ -101,10 +103,10 @@ class UserService {
       refreshToken,
       CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
     );
-    if (CONSTANTS.DEFAULT_PREMIUM_USER_REGEX.test(user.email)){
+    if (CONSTANTS.DEFAULT_PREMIUM_USER_REGEX.test(user.email)) {
       logger.info(`Run seeder here for this user to create subscription`);
       await resetUserSubscriptionForUDMercyUsers(user.id);
-    }  
+    }
     return {
       accessToken,
       refreshToken,
@@ -122,7 +124,13 @@ class UserService {
     if (profile.role !== CONSTANTS.USER) {
       throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
     }
-    await UserService.processLoginValidations(params, profile);
+    const emailNotVerified = await UserService.processLoginValidations(
+      params,
+      profile,
+    );
+    if (emailNotVerified) {
+      return { emailNotVerified };
+    }
     const { accessToken, refreshToken } = generateTokens({
       id: profile.id,
       email: profile.email,
@@ -199,7 +207,25 @@ class UserService {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
     if (!profile.email_verified) {
-      throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
+      const blockedUser = await RedisCache.get(
+        CONSTANTS.BLOCKED_USERS,
+        profile.id,
+      );
+      if (blockedUser) {
+        throw new CustomError(ERROR_CODES.BLOCK_USER);
+      }
+      // await UserService.validateAttempts(profile);
+      RedisCache.incrementWithOriginalExpiry(
+        CONSTANTS.USER_EMAIL_OTP_ATTEMPTS,
+        profile.id,
+      );
+      const { verificationCode, verificationExpiry } =
+        await UserService.handleUserOtpUpdation(profile);
+      UserService.sendEmailVerificationCode({
+        email: profile.email,
+        verificationCode,
+      });
+      return { verificationExpiry };
     }
     // if (!profile.is_active) {
     //   throw new CustomError(ERROR_CODES.ACCOUNT_DEACTIVATED);
@@ -211,6 +237,10 @@ class UserService {
   }
 
   static async verifyEmail(params) {
+    logger.info(`API VERIFY EMAIL ADDRESS`);
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code}`,
+    );
     const duplicateCheck = await RedisCache.get(
       CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
       params.email,
@@ -218,13 +248,22 @@ class UserService {
     if (duplicateCheck != null) {
       throw new CustomError(ERROR_CODES.BRUTE_FORCE_PREVENTION);
     }
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} BRUTE FORCE CHECK PASSED`,
+    );
     RedisCache.setWithExpiry(
       CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
       params.email,
       true,
       10,
     );
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} BRUTE FORCE ENTRY ADDED`,
+    );
     const user = await UserDal.getByIndex('email', params.email);
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} USER FETCHED: email: ${user.email}`,
+    );
     if (!user) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
@@ -232,18 +271,33 @@ class UserService {
       throw new CustomError(ERROR_CODES.ALREADY_VERIFIED_EMAIL);
     }
     const blockedUser = await RedisCache.get(CONSTANTS.BLOCKED_USERS, user.id);
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} BLOACKED USER FETCHED: ${blockedUser}`,
+    );
     if (blockedUser) {
       throw new CustomError(ERROR_CODES.BLOCK_USER);
     }
     const otpExpiryTime = user.email_verification_otp_expiry;
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} OTP EXPIRY TIME: ${otpExpiryTime}`,
+    );
     const currentTime = new Date(Date.now()).getTime();
     if (currentTime > otpExpiryTime) {
       throw new CustomError(ERROR_CODES.RESEND_CODE);
     }
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} COMPARING CODE WITH SAVED CODE ${user.email_verification_otp}`,
+    );
     if (user.email_verification_otp !== params.code) {
       throw new CustomError(ERROR_CODES.AUTH_CODE_INVALID);
     }
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} DELETING ATTEMPTS FROM CACHE`,
+    );
     await RedisCache.del(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id);
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} UPDATING THE USER IN DATABASE`,
+    );
     await UserDal.updateById(user.id, [
       {
         column: 'email_verified',
@@ -254,15 +308,24 @@ class UserService {
         value: 1,
       },
     ]);
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} GENERATING TOKENS`,
+    );
     const { accessToken, refreshToken } = generateTokens({
       id: user.id,
       email: user.email,
       role: user.role,
     });
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} CREATING TOKENS ENTRY`,
+    );
     await UserTokensDal.create({
       user_id: user.id,
       token: accessToken,
     });
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} SUCCESS`,
+    );
     return { accessToken, refreshToken };
   }
 
@@ -337,7 +400,7 @@ class UserService {
       profile.id,
       Object.entries(params).map(([key, value]) => ({
         column: key,
-        value
+        value,
       })),
     );
 
@@ -495,7 +558,7 @@ class UserService {
         const refreshTokenCheck = await RedisCache.getListWithModuleStart(
           CONSTANTS.USER_REFRESH_TOKENS + user.id,
         );
-        
+
         if (!refreshTokenCheck.includes(refreshToken))
           throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
         const { accessToken, refreshToken: newRefreshToken } = generateTokens({
