@@ -22,7 +22,7 @@ async function fetchRoleIds(client) {
 
 async function assignHeartsAndSubscriptionId(client) {
   const query = `UPDATE "user"
-  SET "heart" = 5, subscription_id = 1
+  SET "heart" = 10, subscription_id = 1
   WHERE "role" = 'user';`;
   const response = await client.query(query);
   return response.rows;
