@@ -7,7 +7,9 @@ const { QuestController } = require('./quest');
 class UserController {
   static async register(req, res, next) {
     try {
+      logger.info('testing in regiser api')
       const result = await UserService.register(req.body);
+      logger.info(result)
       const {accessToken, refreshToken, verificationExpiry, userId, timezone, userUUID} = result
       await QuestController.assignQuestAtRegisteration(userId, timezone)
       const permissions = await getUserPermissions(userId)
