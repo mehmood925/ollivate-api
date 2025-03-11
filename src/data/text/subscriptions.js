@@ -1,7 +1,7 @@
 const subscriptions = [
     {
       name: 'Free',
-      description: 'Free subscription plan with limited feature access including 5 hearts, 10 notes, and 25 starred questions.',
+      description: 'Free subscription plan with limited feature access including 10 hearts, 10 notes, and 25 starred questions.',
     },
     {
       name: 'Olli Super',
