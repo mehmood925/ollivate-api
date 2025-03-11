@@ -243,7 +243,7 @@ class UserService {
       CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS,
       user.id
     );
-    console.log("attempts", attempts, user.id)
+    
     if(attempts >= CONSTANTS.WRONG_OTP_ATTEMPTS_ALLOWED) throw new CustomError(ERROR_CODES.REACHED_MAX_WRONG_OTP_ATTEMPTS);
     if(attempts) RedisCache.incrementWithOriginalExpiry(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id)
     else RedisCache.set(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id, 1);
