@@ -1689,6 +1689,28 @@ class TagDal {
     const response = await pool.query(query);
     return response.rows;
   }
+
+  static async getByIndexWithOptions(index, value) {
+    const query = `
+        SELECT 
+          t.*, 
+          ttr.tag_search_index,
+          JSON_AGG(
+          JSONB_BUILD_OBJECT(
+            'optionId', qo.id,
+            'optionText', qo.option
+          )
+        ) AS options
+        FROM tag t
+        JOIN tag_tag_rel ttr ON t.id = ttr.tag_id 
+        LEFT JOIN question_option qo ON qo.question_id = t.id
+        WHERE t.${index} = $1 
+        GROUP BY t.id, ttr.tag_search_index
+    `;
+    const result = await pool.query(query, [value]);
+    if (!result.rows.length) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { TagDal };
