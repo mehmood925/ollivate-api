@@ -3,6 +3,13 @@ const path = require('path');
 const { seedQuestionData } = require('./questionData');
 const { TagDal } = require('../src/dal/tag');
 const { readJSONFile } = require('../src/utils/common');
+const { uploadJpgToS3 } = require('../src/utils/s3BucketConfig');
+const fs = require('fs');
+const { logger } = require('../src/utils/logger');
+
+const folderPath = path.join(__dirname, '../src/data/questionSeederIcons');
+const fileNames = fs.readdirSync(folderPath); // Read all files in the folder
+const jpgFiles = fileNames.filter((file) => path.extname(file) === '.jpg'); // Filter SVG files
 
 const questionsFilePath = path.join(
   __dirname,
@@ -84,8 +91,8 @@ const seedTagv2 = async (params) => {
       if (!dbTopic) {
         throw new Error(`Unable to read topic from database`);
       }
+
       const lastLevel = await TagDal.getLastLevelByTopicId(dbTopic.id);
-      console.log({ lastLevel: lastLevel.title });
       const newLevelIndex = lastLevel.title.split(' ')[1] * 1 + 1;
       const { levelCount } = calculateLessonsAndLevels({
         questionCount: topic.questions.length,
@@ -93,108 +100,122 @@ const seedTagv2 = async (params) => {
       const maxLevelIndex = newLevelIndex + levelCount - 1;
       const totalQuestionCount = topic.questions.length;
       let remainingQuestionCount = totalQuestionCount;
-      for (let i = newLevelIndex; i <= maxLevelIndex; i++) {
-        const levelQuestionCount = Math.min(remainingQuestionCount, 24);
-        remainingQuestionCount -= levelQuestionCount;
-        const levelTitle = `Level ${i}`;
-        const levelObject = {
-          client,
-          title: levelTitle,
-          type: 'level',
-          questionCount: levelQuestionCount,
-          status: 'active',
-          createdAt,
-          updatedAt: createdAt,
-          linkedXp: levelQuestionCount * 20,
-        };
-        const levelId = await TagDal.insertLevel(levelObject);
-        const tagtagRelLevel = {
-          client,
-          tagId: levelId,
-          parentId: dbTopic.id,
-          tagSearchIndex: `${dbTopic.tag_search_index}-${levelTitle}`,
-          type: 'level',
-        };
-        await TagDal.insertTagTagRel(tagtagRelLevel);
-        const startingLessonindex = 1;
-        const maxLessonIndex = Math.ceil(levelQuestionCount / 8);
-        let remainingQuestionCountForLesson = levelQuestionCount;
-        for (
-          let lessonIndex = startingLessonindex;
-          lessonIndex <= maxLessonIndex;
-          lessonIndex++
-        ) {
-          const lessonQuestionCount = Math.min(
-            remainingQuestionCountForLesson,
-            8,
-          );
-          remainingQuestionCountForLesson -= lessonQuestionCount;
-          const lessonTitle = `Lesson ${lessonIndex}`;
-          const lessonObject = {
+      const existingQuestion = await TagDal.getByIndex(
+        'code',
+        topic.questions[0].question_id,
+      );
+      if (!existingQuestion) {
+        for (let i = newLevelIndex; i <= maxLevelIndex; i++) {
+          const levelQuestionCount = Math.min(remainingQuestionCount, 24);
+          remainingQuestionCount -= levelQuestionCount;
+          const levelTitle = `Level ${i}`;
+          const levelObject = {
             client,
-            title: lessonTitle,
-            type: 'lesson',
-            questionCount: lessonQuestionCount,
+            title: levelTitle,
+            type: 'level',
+            questionCount: levelQuestionCount,
             status: 'active',
             createdAt,
             updatedAt: createdAt,
-            version: 'new',
+            linkedXp: levelQuestionCount * 20,
           };
-          const lessonId = await TagDal.insertLesson(lessonObject);
-          const tagtagRelLesson = {
+          const levelId = await TagDal.insertLevel(levelObject);
+          const tagtagRelLevel = {
             client,
-            tag_search_index: `${dbTopic.tag_search_index}-${levelTitle}-${lessonTitle}`,
-            tagId: lessonId,
-            parentId: levelId,
-            type: 'lesson',
+            tagId: levelId,
+            parentId: dbTopic.id,
+            tagSearchIndex: `${dbTopic.tag_search_index}-${levelTitle}`,
+            type: 'level',
           };
-          await TagDal.insertTagTagRel(tagtagRelLesson);
-          const questionChunk = topic.questions.splice(0, lessonQuestionCount);
+          await TagDal.insertTagTagRel(tagtagRelLevel);
+          const startingLessonindex = 1;
+          const maxLessonIndex = Math.ceil(levelQuestionCount / 8);
+          let remainingQuestionCountForLesson = levelQuestionCount;
           for (
-            let questionIndex = 0;
-            questionIndex < questionChunk.length;
-            questionIndex++
+            let lessonIndex = startingLessonindex;
+            lessonIndex <= maxLessonIndex;
+            lessonIndex++
           ) {
-            const question = questionChunk[questionIndex];
-            const questionId = await TagDal.insertQuestion({
+            const lessonQuestionCount = Math.min(
+              remainingQuestionCountForLesson,
+              8,
+            );
+            remainingQuestionCountForLesson -= lessonQuestionCount;
+            const lessonTitle = `Lesson ${lessonIndex}`;
+            const lessonObject = {
               client,
-              title: question.question.replace(/-/g, ' '),
-              type: 'question',
-              questionCount: 0,
+              title: lessonTitle,
+              type: 'lesson',
+              questionCount: lessonQuestionCount,
               status: 'active',
-              format: 'M.C.Q',
-              version: 'new',
-              code: question.question_id,
               createdAt,
               updatedAt: createdAt,
-              linked_xp: 20,
-              images: '',
-              rationale: question.correct_answer_explanation,
-              hint: question.hints.length > 0 ? question.hints[0] : '',
-
-            });
-            console.log({ questionId });
-            const tagtagRelQuestion = {
-              client,
-              tagId: questionId,
-              parentId: lessonId,
-              tagSearchIndex: `${dbTopic.tag_search_index}-${levelTitle}-${lessonTitle}-${question.question_id}`,
-              type: 'question',
+              version: 'new',
             };
-            await TagDal.insertTagTagRel(tagtagRelQuestion);
-            question.id = questionId;
-            question.format = 'M.C.Q';
-            await seedQuestionData({
+            const lessonId = await TagDal.insertLesson(lessonObject);
+            const tagtagRelLesson = {
               client,
-              createdAt,
-              question,
-            });
+              tag_search_index: `${dbTopic.tag_search_index}-${levelTitle}-${lessonTitle}`,
+              tagId: lessonId,
+              parentId: levelId,
+              type: 'lesson',
+            };
+            await TagDal.insertTagTagRel(tagtagRelLesson);
+            const questionChunk = topic.questions.splice(
+              0,
+              lessonQuestionCount,
+            );
+            for (
+              let questionIndex = 0;
+              questionIndex < questionChunk.length;
+              questionIndex++
+            ) {
+              let question = questionChunk[questionIndex];
+              //
+              if (jpgFiles.includes(question.question_id + '.jpg')) {
+                const index = jpgFiles.indexOf(question.question_id + '.jpg');
+                const file = jpgFiles[index];
+                const filePath = path.join(folderPath, file);
+                const url = await uploadJpgToS3(filePath, file);
+                question.icon = url;
+              }
+              const questionId = await TagDal.insertQuestion({
+                client,
+                title: question.question.replace(/-/g, ' '),
+                type: 'question',
+                questionCount: 0,
+                status: 'active',
+                format: 'M.C.Q',
+                version: 'new',
+                code: question.question_id,
+                createdAt,
+                updatedAt: createdAt,
+                linked_xp: 20,
+                images: question.icon ?? '',
+                rationale: question.correct_answer_explanation,
+                hint: question.hints.length > 0 ? question.hints[0] : '',
+              });
+              const tagtagRelQuestion = {
+                client,
+                tagId: questionId,
+                parentId: lessonId,
+                tagSearchIndex: `${dbTopic.tag_search_index}-${levelTitle}-${lessonTitle}-${question.question_id}`,
+                type: 'question',
+              };
+              await TagDal.insertTagTagRel(tagtagRelQuestion);
+              question.id = questionId;
+              question.format = 'M.C.Q';
+              await seedQuestionData({
+                client,
+                createdAt,
+                question,
+              });
+            }
           }
         }
       }
     }
   } catch (error) {
-    console.log('error inside line 149');
     console.log({ error });
   }
 };
