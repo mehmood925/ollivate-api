@@ -33,6 +33,7 @@ class UserController {
     try {
       logger.info('testing in login api')
       const result = await UserService.login(req.body);
+      logger.info(result)
       const permissions = await getUserPermissions(result?.userId)
       result['permissions'] = permissions
       delete result?.userId
