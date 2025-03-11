@@ -5,7 +5,7 @@ const { logger } = require('./logger');
 
 const updateHearts = async ({ userId, isPremium }) => {
   try {
-    let heart = 5;
+    let heart = 10;
     let is_premium = false;
     if (isPremium) {
       heart = -1;
