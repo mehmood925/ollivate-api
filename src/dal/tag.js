@@ -1708,7 +1708,7 @@ class TagDal {
         GROUP BY t.id, ttr.tag_search_index
     `;
     const result = await pool.query(query, [value]);
-    if (result.rows.length === 0) return null;
+    if (!result.rows.length) return null;
     return result.rows[0];
   }
 }
