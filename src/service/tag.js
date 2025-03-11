@@ -467,7 +467,7 @@ class TagService {
   static async refreshQuestionList(questions, userId) {
     return await Promise.all(
       questions.map(async (question) => {
-        const _question = await TagDal.getByIndex('id', question.questionId);
+        const _question = await TagDal.getByIndexWithOptions('id', question.questionId);
         const starredData = await UserStarredDal.getByUserIdAndTagId({
           user_id: userId,
           tag_id: question.questionId,
@@ -490,6 +490,7 @@ class TagService {
         question.isStarred = starredData ? true : false;
         question.notes = questionNotes ? questionNotes : [];
         question.reference = _question.reference;
+        question.options = _question.options;
         return question;
       }),
     );
