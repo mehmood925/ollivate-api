@@ -7,7 +7,7 @@ module.exports.register = Joi.object({
     .htmlStrip()
     .withoutEquals()
     .trim()
-    .min(3)
+    .min(2)
     .max(80)
     .required(),
   last_name: safeString
@@ -15,7 +15,7 @@ module.exports.register = Joi.object({
     .htmlStrip()
     .withoutEquals()
     .trim()
-    .min(3)
+    .min(2)
     .max(80)
     .required(),
   display_name: safeString
@@ -23,7 +23,7 @@ module.exports.register = Joi.object({
     .htmlStrip()
     .withoutEquals()
     .trim()
-    .min(3)
+    .min(2)
     .max(80)
     .required(),
   email: Joi.string()
@@ -100,7 +100,7 @@ module.exports.updateProfile = Joi.object({
     .htmlStrip()
     .withoutEquals()
     .trim()
-    .min(3)
+    .min(2)
     .max(80)
     .required(),
   last_name: safeString
@@ -108,7 +108,7 @@ module.exports.updateProfile = Joi.object({
     .htmlStrip()
     .withoutEquals()
     .trim()
-    .min(3)
+    .min(2)
     .max(80)
     .required(),
   display_name: safeString
@@ -116,7 +116,7 @@ module.exports.updateProfile = Joi.object({
     .htmlStrip()
     .withoutEquals()
     .trim()
-    .min(3)
+    .min(2)
     .max(80)
     .required(),
   email_notifications: Joi.boolean().required(),
@@ -215,7 +215,7 @@ module.exports.updateUser = Joi.object({
     .htmlStrip()
     .withoutEquals()
     .trim()
-    .min(3)
+    .min(2)
     .max(80)
     .allow(null)
     .required(),
@@ -227,7 +227,7 @@ module.exports.updateUser = Joi.object({
     .htmlStrip()
     .withoutEquals()
     .trim()
-    .min(3)
+    .min(2)
     .max(80)
     .allow(null)
     .required(),
@@ -236,7 +236,7 @@ module.exports.updateUser = Joi.object({
     .htmlStrip()
     .withoutEquals()
     .trim()
-    .min(3)
+    .min(2)
     .max(80)
     .allow(null)
     .required(),
