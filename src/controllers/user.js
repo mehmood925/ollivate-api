@@ -1,5 +1,6 @@
 const { UserService } = require('../service/user');
 const { getUserPermissions } = require('../utils/authorization');
+const { logger } = require('../utils/logger');
 const { responseHandler } = require('../utils/response');
 const { QuestController } = require('./quest');
 
@@ -7,7 +8,7 @@ class UserController {
   static async register(req, res, next) {
     try {
       const result = await UserService.register(req.body);
-      const {accessToken, refreshToken, verificationExpiry, userId, timezone} = result
+      const {accessToken, refreshToken, verificationExpiry, userId, timezone, userUUID} = result
       await QuestController.assignQuestAtRegisteration(userId, timezone)
       const permissions = await getUserPermissions(userId)
       delete result?.userId
@@ -17,7 +18,8 @@ class UserController {
           accessToken, 
           refreshToken, 
           verificationExpiry,
-          permissions
+          permissions,
+          userUUID
         },
       });
     } catch (error) {
@@ -57,6 +59,7 @@ class UserController {
 
   static async verifyEmail(req, res, next) {
     try {
+      logger.info('INSIDE VERIFY EMAIL QUERY PARAMS : ' + JSON.stringify(req.query))
       const result = await UserService.verifyEmail({
         email: req.query.email,
         code: req.query.code,
