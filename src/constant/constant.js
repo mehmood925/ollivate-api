@@ -209,7 +209,8 @@ module.exports = {
     NEW_YEARLY_PRICE: '149.99',
     CURRENCY_SYMBOL_US: '$',
     FREE_PRICE: '0.00',
-    DEFAULT_PREMIUM_USER_REGEX: /@udmercy\.(edu|com)$/
-    
+    DEFAULT_PREMIUM_USER_REGEX: /@udmercy\.(edu|com)$/,
+    USER_WRONG_EMAIL_OTP_ATTEMPTS: 'USER_WRONG_EMAIL_OTP_ATTEMPTS',
+    WRONG_OTP_ATTEMPTS_ALLOWED: 3,
   },
 };
