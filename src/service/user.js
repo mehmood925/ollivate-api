@@ -256,22 +256,22 @@ class UserService {
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code}`,
     );
-    // const duplicateCheck = await RedisCache.get(
-    //   CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
-    //   params.email,
-    // );
-    // if (duplicateCheck != null) {
-    //   throw new CustomError(ERROR_CODES.BRUTE_FORCE_PREVENTION);
-    // }
+    const duplicateCheck = await RedisCache.get(
+      CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
+      params.email,
+    );
+    if (duplicateCheck != null) {
+      throw new CustomError(ERROR_CODES.WAIT_3_SECONDS_BEFORE_NEXT_REQUEST);
+    }
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} BRUTE FORCE CHECK PASSED`,
     );
-    // RedisCache.setWithExpiry(
-    //   CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
-    //   params.email,
-    //   true,
-    //   10,
-    // );
+    RedisCache.setWithExpiry(
+      CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
+      params.email,
+      true,
+      3,
+    );
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} BRUTE FORCE ENTRY ADDED`,
     );
