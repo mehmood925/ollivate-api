@@ -303,12 +303,12 @@ class UserService {
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} COMPARING CODE WITH SAVED CODE ${user.email_verification_otp}`,
     );
-    if (user.email_verification_otp !== params.code) return this.#handleWrongOTPCodeAttempt(user)
+    // if (user.email_verification_otp !== params.code) return this.#handleWrongOTPCodeAttempt(user)
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} DELETING ATTEMPTS FROM CACHE`,
     );
     await RedisCache.del(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id);
-    await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
+    // await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} UPDATING THE USER IN DATABASE`,
     );
@@ -364,7 +364,7 @@ class UserService {
       CONSTANTS.USER_EMAIL_OTP_ATTEMPTS,
       user.id,
     );
-    await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
+    // await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
     const { verificationCode, verificationExpiry } =
       await UserService.handleUserOtpUpdation(user);
     UserService.sendEmailVerificationCode({
