@@ -336,4 +336,7 @@ module.exports = {
   REACHED_MAX_WRONG_OTP_ATTEMPTS: {
     message: "You've reached maximum wrong OTP code attempts. Please try again with a new OTP code",
   },
+  WAIT_3_SECONDS_BEFORE_NEXT_REQUEST: {
+    message: 'Please wait for 3 seconds and then try again.',
+  }
 };
