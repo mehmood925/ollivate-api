@@ -171,10 +171,10 @@ module.exports.listAllAdmins = Joi.object({
 });
 
 module.exports.verifyEmail = Joi.object({
-  email: Joi.string()
+  email: safeString.string()
     .max(324)
     .trim()
-    .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
+    .email()
     .required(),
   code: Joi.string().min(4).max(4).required(),
 });
