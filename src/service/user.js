@@ -303,7 +303,7 @@ class UserService {
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} COMPARING CODE WITH SAVED CODE ${user.email_verification_otp}`,
     );
-    // if (user.email_verification_otp !== params.code) return this.#handleWrongOTPCodeAttempt(user)
+    if (user.email_verification_otp !== params.code) throw new CustomError(ERROR_CODES.AUTH_CODE_INVALID);
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} DELETING ATTEMPTS FROM CACHE`,
     );
