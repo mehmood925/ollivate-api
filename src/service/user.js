@@ -276,12 +276,12 @@ class UserService {
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} BRUTE FORCE ENTRY ADDED`,
     );
     const user = await UserDal.getByIndex('email', params.email);
-    logger.info(
-      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} USER FETCHED: email: ${user.email}`,
-    );
     if (!user) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} USER FETCHED: email: ${user.email}`,
+    );
     if (user.email_verified === true) {
       throw new CustomError(ERROR_CODES.ALREADY_VERIFIED_EMAIL);
     }
