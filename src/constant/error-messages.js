@@ -333,4 +333,7 @@ module.exports = {
   MEMBERSHIP_ERROR_EXAM_CREATE_QUESTION_COUNT: {
     message: 'Your cannot create more than 10 questions with your current subscription plan!'
   },
+  REACHED_MAX_WRONG_OTP_ATTEMPTS: {
+    message: "You've reached maximum wrong OTP code attempts. Please try again with a new OTP code",
+  },
 };
