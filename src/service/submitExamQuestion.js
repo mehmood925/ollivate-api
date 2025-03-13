@@ -124,9 +124,10 @@ class ExamSubmissionService {
     );
 
     /* Streak Calculation */
-    const { streak, isUpdated } = await SubmitQuestionUtilClass.processStreak({
-      userId,
-    });
+    const { streak, isUpdated, streakPopup } =
+      await SubmitQuestionUtilClass.processStreak({
+        userId,
+      });
     logger.info(
       `API >> Save Exam Response >> userId: ${userId}, questionId: ${question.questionId}, examId: ${examId}, streak: ${streak}`,
     );
@@ -167,6 +168,16 @@ class ExamSubmissionService {
       userId,
     });
 
+    if (isExamComplete && streakPopup) {
+      // update the streak popup to false in database
+      await UserDal.updateById(userId, [
+        {
+          column: 'streak_popup',
+          value: false,
+        },
+      ]);
+    }
+
     return {
       isCorrect: examQuestionsObject.is_game_mode ? isCorrect : null,
       correctAnswers: examQuestionsObject.is_game_mode ? correctAnswers : null,
@@ -175,6 +186,7 @@ class ExamSubmissionService {
       xpAchieved: xp,
       isExamCompleted: isExamComplete,
       lessonXp: xpAchieved,
+      isFirstLesson: isExamComplete ? streakPopup : false,
     };
   };
 

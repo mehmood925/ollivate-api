@@ -128,14 +128,15 @@ class ReviewQuestionSubmissionService {
     );
 
     /* Streak Calculation */
-    const { streak, isUpdated } = await SubmitQuestionUtilClass.processStreak({
-      userId,
-    });
+    const { streak, isUpdated, streakPopup } =
+      await SubmitQuestionUtilClass.processStreak({
+        userId,
+      });
     logger.info(
       `API >> Save Revw Response >> userId: ${userId}, questionId: ${question.questionId}, levelId: ${levelId}, streak: ${streak}`,
     );
 
-    const isReviewLevelComplete = await this.updateReviewQuestionsInCache({
+    const isLessonCompleted = await this.updateReviewQuestionsInCache({
       questionId: question.questionId,
       userId,
       levelId,
@@ -144,7 +145,7 @@ class ReviewQuestionSubmissionService {
       xp,
     });
     logger.info(
-      `API >> Save Revw Response >> userId: ${userId}, questionId: ${question.questionId}, levelId: ${levelId}, isReviewLevelComplete: ${isReviewLevelComplete}`,
+      `API >> Save Revw Response >> userId: ${userId}, questionId: ${question.questionId}, levelId: ${levelId}, isReviewLevelComplete: ${isLessonCompleted}`,
     );
     /* Database records preparation */
     await SubmitQuestionUtilClass.inserRecords({
@@ -175,14 +176,25 @@ class ReviewQuestionSubmissionService {
       .filter((obj) => obj.isAttemptedCorrect)
       .reduce((sum, obj) => sum + obj.xp_achieved, 0);
 
+    if (isLessonCompleted && streakPopup) {
+      // update the streak popup to false in database
+      await UserDal.updateById(userId, [
+        {
+          column: 'streak_popup',
+          value: false,
+        },
+      ]);
+    }
+
     return {
       isCorrect,
       correctAnswers,
       streak,
       isStreakUpdated: isUpdated,
       xpAchieved: xp,
-      isLessonCompleted: isReviewLevelComplete,
+      isLessonCompleted,
       lessonXp,
+      isFirstLesson: isLessonCompleted ? streakPopup : false,
     };
   };
 

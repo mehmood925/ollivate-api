@@ -251,10 +251,16 @@ class ExamService {
       response.questions.questions,
       response.is_game_mode,
     );
-    const { wrongQuestions } =  await this.getExamById(params);;
-    const correctQuestions = questions.filter(
-      (obj) => ((obj.isAttempted && obj.isAttemptedCorrect) && obj.xp_achieved > 0),
-    );
+    const { wrongQuestions } = await this.getExamById(params);
+    const correctQuestions = response.is_game_mode
+      ? questions.filter(
+          (obj) =>
+            obj.isAttempted,
+        )
+      : questions.filter(
+          (obj) =>
+            obj.isAttempted && obj.isAttemptedCorrect && obj.xp_achieved > 0,
+        );
 
     const stats = await this.prepareDomainStats(questions);
     let returnObj;

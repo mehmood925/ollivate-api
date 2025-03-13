@@ -10,6 +10,7 @@ const {
 const { logger } = require('../utils/logger');
 const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
+const { UserDal } = require('../dal');
 
 class SubmitQuestionService {
   static submitQuestionResponse = async (params) => {
@@ -155,9 +156,10 @@ class SubmitQuestionService {
     });
 
     /* Streak Calculation */
-    const { streak, isUpdated } = await SubmitQuestionUtilClass.processStreak({
-      userId,
-    });
+    const { streak, isUpdated, streakPopup } =
+      await SubmitQuestionUtilClass.processStreak({
+        userId,
+      });
     logger.info(
       `API >> Save User Response >> userId: ${userId}, currentStreak: ${streak}`,
     );
@@ -191,6 +193,15 @@ class SubmitQuestionService {
       .filter((obj) => obj.isAttemptedCorrect)
       .reduce((sum, obj) => sum + obj.xp_achieved, 0);
 
+    if (isLessonCompleted && streakPopup) {
+      // update the streak popup to false in database
+      await UserDal.updateById(userId, [
+        {
+          column: 'streak_popup',
+          value: false,
+        },
+      ]);
+    }
     return {
       isCorrect,
       correctAnswers,
@@ -199,6 +210,7 @@ class SubmitQuestionService {
       xpAchieved: xp,
       isLessonCompleted,
       lessonXp,
+      isFirstLesson: isLessonCompleted ? streakPopup : false,
     };
   };
 
