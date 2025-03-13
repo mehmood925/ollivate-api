@@ -238,15 +238,23 @@ class UserService {
     // }
   }
 
-  static async #handleWrongOTPCodeAttempt(user){
+  static async #handleWrongOTPCodeAttempt(user, email){
     const attempts = await RedisCache.get(
       CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS,
       user.id
     );
     
-    if(attempts >= CONSTANTS.WRONG_OTP_ATTEMPTS_ALLOWED) throw new CustomError(ERROR_CODES.REACHED_MAX_WRONG_OTP_ATTEMPTS);
     if(attempts) RedisCache.incrementWithOriginalExpiry(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id)
     else RedisCache.set(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id, 1);
+
+    if(Number(attempts) + 1 >= CONSTANTS.WRONG_OTP_ATTEMPTS_ALLOWED){
+      RedisCache.setWithExpiry(
+        CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
+        email,
+        true,
+        10,
+      );
+    }
 
     throw new CustomError(ERROR_CODES.AUTH_CODE_INVALID);
   }
@@ -261,16 +269,12 @@ class UserService {
       params.email,
     );
     if (duplicateCheck != null) {
-      throw new CustomError(ERROR_CODES.WAIT_3_SECONDS_BEFORE_NEXT_REQUEST);
+      const user = await UserDal.getByIndex('email', params.email);
+      await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
+      throw new CustomError(ERROR_CODES.BRUTE_FORCE_PREVENTION);
     }
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} BRUTE FORCE CHECK PASSED`,
-    );
-    RedisCache.setWithExpiry(
-      CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
-      params.email,
-      true,
-      3,
     );
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} BRUTE FORCE ENTRY ADDED`,
@@ -303,12 +307,12 @@ class UserService {
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} COMPARING CODE WITH SAVED CODE ${user.email_verification_otp}`,
     );
-    if (user.email_verification_otp !== params.code) throw new CustomError(ERROR_CODES.AUTH_CODE_INVALID);
+    if (user.email_verification_otp !== params.code) return this.#handleWrongOTPCodeAttempt(user, params.email);
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} DELETING ATTEMPTS FROM CACHE`,
     );
     await RedisCache.del(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id);
-    // await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
+    await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} UPDATING THE USER IN DATABASE`,
     );
@@ -364,7 +368,7 @@ class UserService {
       CONSTANTS.USER_EMAIL_OTP_ATTEMPTS,
       user.id,
     );
-    // await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
+    await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
     const { verificationCode, verificationExpiry } =
       await UserService.handleUserOtpUpdation(user);
     UserService.sendEmailVerificationCode({
