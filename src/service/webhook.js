@@ -332,10 +332,8 @@ class WebhookService{
             // 1. ** Get user **
             // const userData = await UserDal.getByIndex(CONSTANTS?.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, transData?.signedTransactionInfo?.originalTransactionId, client);
             const userData = await UserDal.getByIndex(
-                "uuid",
-                transData?.signedRenewalInfo.appAccountToken,
-                // CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
-                // transData?.signedTransactionInfo?.originalTransactionId, 
+                CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
+                transData?.signedTransactionInfo?.originalTransactionId, 
                 client
             );
             if (!userData) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_NOT_FOUND_BY_IOS_TRANS_ID);
@@ -464,10 +462,8 @@ class WebhookService{
             // 1. **  Get user buy original transaction id **
             // const userData = await UserDal.getByIndex(CONSTANTS?.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, transData?.signedTransactionInfo?.originalTransactionId, client);
             const userData = await UserDal.getByIndex(
-                "uuid",
-                transData?.signedRenewalInfo.appAccountToken,
-                // CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
-                // transData?.signedTransactionInfo?.originalTransactionId, 
+                CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
+                transData?.signedTransactionInfo?.originalTransactionId, 
                 client
             );
             if (!userData) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_NOT_FOUND_BY_IOS_TRANS_ID);
@@ -550,10 +546,8 @@ class WebhookService{
             // 1. **  Get User **
             // const userData = await UserDal.getByIndex(CONSTANTS?.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, transData?.signedTransactionInfo?.originalTransactionId,client);
             const userData = await UserDal.getByIndex(
-                "uuid",
-                transData?.signedRenewalInfo.appAccountToken,
-                // CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
-                // transData?.signedTransactionInfo?.originalTransactionId, 
+                CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
+                transData?.signedTransactionInfo?.originalTransactionId, 
                 client
             );
             if (!userData) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_NOT_FOUND_BY_IOS_TRANS_ID);
@@ -605,10 +599,8 @@ class WebhookService{
             // 1. **  Get User **
             // const userData = await UserDal.getByIndex(CONSTANTS?.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, transData?.signedTransactionInfo?.originalTransactionId, client);
             const userData = await UserDal.getByIndex(
-                "uuid",
-                transData?.signedRenewalInfo.appAccountToken,
-                // CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
-                // transData?.signedTransactionInfo?.originalTransactionId, 
+                CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
+                transData?.signedTransactionInfo?.originalTransactionId, 
                 client
             );
            if (!userData) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_NOT_FOUND_BY_IOS_TRANS_ID);
@@ -671,10 +663,8 @@ class WebhookService{
             // 1. **  Get user **
             // const userData = await UserDal.getByIndex(CONSTANTS?.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, transData?.signedTransactionInfo?.originalTransactionId,client);
             const userData = await UserDal.getByIndex(
-                "uuid",
-                transData?.signedRenewalInfo.appAccountToken,
-                // CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
-                // transData?.signedTransactionInfo?.originalTransactionId, 
+                CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
+                transData?.signedTransactionInfo?.originalTransactionId, 
                 client
             );
            if (!userData) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_NOT_FOUND_BY_IOS_TRANS_ID);
@@ -800,10 +790,8 @@ class WebhookService{
             // 1. ** Get User **
             // const userData = await UserDal.getByIndex(CONSTANTS?.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, transData?.signedTransactionInfo?.originalTransactionId, client);
             const userData = await UserDal.getByIndex(
-                "uuid",
-                transData?.signedRenewalInfo.appAccountToken,
-                // CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
-                // transData?.signedTransactionInfo?.originalTransactionId, 
+                CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
+                transData?.signedTransactionInfo?.originalTransactionId, 
                 client
             );
            if (!userData) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_NOT_FOUND_BY_IOS_TRANS_ID);
@@ -895,10 +883,8 @@ class WebhookService{
             // 1. **  Get user  **
             // const userData = await UserDal.getByIndex(CONSTANTS?.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, transData?.signedTransactionInfo?.originalTransactionId, client);
             const userData = await UserDal.getByIndex(
-                "uuid",
-                transData?.signedRenewalInfo.appAccountToken,
-                // CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
-                // transData?.signedTransactionInfo?.originalTransactionId, 
+                CONSTANTS.IOS_WEBHOOK.COMMON.IOS_TRANSACTION_ID, 
+                transData?.signedTransactionInfo?.originalTransactionId, 
                 client
             );
             if (!userData) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_NOT_FOUND_BY_IOS_TRANS_ID);
