@@ -139,7 +139,11 @@ class SubmitQuestionUtilClass {
         column: 'streak_updated_at',
         value: now,
       });
-
+      cols.push({
+        column: 'streak_popup',
+        value: true,
+      });
+      user.streak_popup = true;
       /* Adding streak record into streak_history table to maintain streak history of user */
       StreakHistoryDal.create({ user_id: params.userId });
     }
@@ -154,7 +158,7 @@ class SubmitQuestionUtilClass {
     });
 
     await UserDal.updateById(user.id, cols);
-    return { streak: user.streak_days, isUpdated };
+    return { streak: user.streak_days, isUpdated, streakPopup: user.streak_popup };
   };
 
   static inserRecords = async (params) => {
