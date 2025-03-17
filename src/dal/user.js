@@ -367,9 +367,17 @@ class UserDal {
       u.display_name,
       u.created_by,
       u.xp_achieved,
-      CONCAT(creator.first_name, ' ', creator.last_name) AS created_by_name
+      CONCAT(creator.first_name, ' ', creator.last_name) AS created_by_name,
+      u.subscription_buying_platform,
+      us.status AS subscription_status,
+      us.subscription_date AS subscription_start_date,
+      us.expired_date AS subscription_expire_date,
+      s.sub_title,
+      s.plan_title
     FROM "user" u
     LEFT JOIN "user" creator ON u.created_by = creator.id
+    LEFT JOIN user_subscription us ON u.id = us.user_id 
+    LEFT JOIN "subscription" s ON s.id = u.subscription_id
   `;
   const whereClauses = [];
 
