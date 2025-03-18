@@ -3,6 +3,7 @@ const csv = require('csv-parser');
 const { parse } = require('json2csv');
 const { Document, Packer, Paragraph, PageBreak, TextRun } = require('docx');
 const path = require('path');
+const { logger } = require('../logger');
 
 // Function to sanitize file names (remove spaces, special characters)
 function sanitizeFileName(name) {
@@ -26,7 +27,7 @@ async function splitCSVByDomainCategoryTopic(csvFilePath, outputFolder) {
     const csvData = await readCSV(csvFilePath);
     
     if (!csvData || csvData.length === 0) {
-        console.log("No data found in CSV.");
+        logger.info("No data found in CSV.");
         return {};
     }
 
@@ -55,7 +56,7 @@ async function splitCSVByDomainCategoryTopic(csvFilePath, outputFolder) {
         const outputFilePath = path.join(folderPath, sanitizedFileName); // Fixed filename issues
         const csvContent = parse(questions);
         fs.writeFileSync(outputFilePath, csvContent);
-        console.log(`CSV File Created: ${outputFilePath}`);
+        logger.info(`CSV File Created: ${outputFilePath}`);
     }
 
     return domainCategoryTopicGroups;
@@ -64,7 +65,7 @@ async function splitCSVByDomainCategoryTopic(csvFilePath, outputFolder) {
 // Function to create DOCX from CSV data
 async function createDocFromCSV(domain, category, topic, questions, outputFolder) {
     if (!questions || questions.length === 0) {
-        console.log(`No questions for: ${domain} → ${category} → ${topic}`);
+        logger.info(`No questions for: ${domain} → ${category} → ${topic}`);
         return;
     }
 
@@ -161,13 +162,21 @@ async function createDocFromCSV(domain, category, topic, questions, outputFolder
     const docFilePath = path.join(folderPath, sanitizedFileName);
     const buffer = await Packer.toBuffer(doc);
     fs.writeFileSync(docFilePath, buffer);
-    console.log(`DOCX File Created: ${docFilePath}`);
+    logger.info(`DOCX File Created: ${docFilePath}`);
 }
 
 // Main Execution
 (async () => {
-    const csvFilePath = '/Users/tk-lpt-1033/Desktop/ollivate/ollivate BE/ollivate-api/src/data/text/db_questions_data.csv';  // Update with actual path
-    const outputFolder = '/Users/tk-lpt-1033/Desktop/ollivate/ollivate BE/ollivate-api/src/data/output_parts'; // Folder for CSV & DOCX files
+    const csvFilePath = path.join(
+        __dirname,
+        '../../../',
+        'src/data/text/db_questions_data.csv',
+      );
+    const outputFolder = path.join(
+        __dirname,
+        '../../../',
+        'src/data/output_parts',
+      );
 
     if (!fs.existsSync(outputFolder)) {
         fs.mkdirSync(outputFolder, { recursive: true });
