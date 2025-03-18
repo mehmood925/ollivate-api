@@ -139,7 +139,8 @@ const getUnclaimedQuestsCount = async(user) => {
     try {
        const quests = await UserService.activeQuests(user);
        return quests.reduce((acc, item) => {
-        if(item.is_complete && !item.reward_claimed) ++acc;
+        // if(item.is_complete && !item.reward_claimed) ++acc;
+        if(!item.reward_claimed) ++acc;
         return acc;
        }, 0)
     } catch (error) {
