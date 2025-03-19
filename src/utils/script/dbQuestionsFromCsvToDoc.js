@@ -22,7 +22,7 @@ async function readCSV(filePath) {
     });
 }
 
-// Function to split CSV by Domain → Category → Topic
+// Function to split CSV by Domain → Category → Topic and create JSON
 async function splitCSVByDomainCategoryTopic(csvFilePath, outputFolder) {
     const csvData = await readCSV(csvFilePath);
     
@@ -31,13 +31,12 @@ async function splitCSVByDomainCategoryTopic(csvFilePath, outputFolder) {
         return {};
     }
 
-    // Group questions by Domain → Category → Topic
     const domainCategoryTopicGroups = {};
     csvData.forEach(row => {
         const domain = sanitizeFileName(row.question_domain || 'Unknown_Domain');
         const category = sanitizeFileName(row.question_category || 'Unknown_Category');
         const topic = sanitizeFileName(row.question_topic || 'Unknown_Topic');
-        const key = `${domain}/${category}/${topic}`; // Group by "Domain/Category/Topic"
+        const key = `${domain}/${category}/${topic}`;
 
         if (!domainCategoryTopicGroups[key]) {
             domainCategoryTopicGroups[key] = [];
@@ -45,19 +44,24 @@ async function splitCSVByDomainCategoryTopic(csvFilePath, outputFolder) {
         domainCategoryTopicGroups[key].push(row);
     });
 
-    // Save each domain-category-topic's questions to a separate CSV file
+    // Save each group as CSV
     for (const [key, questions] of Object.entries(domainCategoryTopicGroups)) {
         const folderPath = path.join(outputFolder, key);
         if (!fs.existsSync(folderPath)) {
-            fs.mkdirSync(folderPath, { recursive: true }); // Ensure directory exists
+            fs.mkdirSync(folderPath, { recursive: true });
         }
 
         const sanitizedFileName = `${sanitizeFileName(key.replace(/\//g, '_'))}.csv`;
-        const outputFilePath = path.join(folderPath, sanitizedFileName); // Fixed filename issues
+        const outputFilePath = path.join(folderPath, sanitizedFileName);
         const csvContent = parse(questions);
         fs.writeFileSync(outputFilePath, csvContent);
         logger.info(`CSV File Created: ${outputFilePath}`);
     }
+
+    // Save full JSON file
+    const jsonFilePath = path.join(outputFolder, 'db_all_questions_v1.json');
+    fs.writeFileSync(jsonFilePath, JSON.stringify(domainCategoryTopicGroups, null, 2));
+    logger.info(`JSON File Created: ${jsonFilePath}`);
 
     return domainCategoryTopicGroups;
 }
@@ -71,20 +75,20 @@ async function createDocFromCSV(domain, category, topic, questions, outputFolder
 
     const folderPath = path.join(outputFolder, domain, category, topic);
     if (!fs.existsSync(folderPath)) {
-        fs.mkdirSync(folderPath, { recursive: true }); // Ensure directory exists
+        fs.mkdirSync(folderPath, { recursive: true });
     }
 
     let allParagraphs = [
         new Paragraph({
-            children: [new TextRun({ text: `Domain: ${domain}`, bold: true, color: "FF0000", size: 32 })], // Red
+            children: [new TextRun({ text: `Domain: ${domain}`, bold: true, color: "FF0000", size: 32 })],
         }),
         new Paragraph({
-            children: [new TextRun({ text: `Category: ${category}`, bold: true, color: "0000FF", size: 28 })], // Blue
+            children: [new TextRun({ text: `Category: ${category}`, bold: true, color: "0000FF", size: 28 })],
         }),
         new Paragraph({
-            children: [new TextRun({ text: `Topic: ${topic}`, bold: true, color: "008000", size: 24 })], // Green
+            children: [new TextRun({ text: `Topic: ${topic}`, bold: true, color: "008000", size: 24 })],
         }),
-        new Paragraph("\n"), // Add space after topic
+        new Paragraph("\n"), // Space after topic
     ];
 
     questions.forEach((q) => {
@@ -149,11 +153,11 @@ async function createDocFromCSV(domain, category, topic, questions, outputFolder
                     new TextRun({ text: q.rationale_image || "N/A", size: 22 }),
                 ],
             }),
-            new Paragraph(new PageBreak()), // Add page break after topic
+            
+            new Paragraph(new PageBreak()), // Page break after topic
         );
     });
 
-    // Initialize `doc` before using it
     const doc = new Document({
         sections: [{ properties: {}, children: allParagraphs }],
     });
@@ -167,22 +171,14 @@ async function createDocFromCSV(domain, category, topic, questions, outputFolder
 
 // Main Execution
 (async () => {
-    const csvFilePath = path.join(
-        __dirname,
-        '../../../',
-        'src/data/text/db_questions_data.csv',
-      );
-    const outputFolder = path.join(
-        __dirname,
-        '../../../',
-        'src/data/output_parts',
-      );
+    const csvFilePath = path.join(__dirname, '../../../', 'src/data/text/db_questions_data.csv');
+    const outputFolder = path.join(__dirname, '../../../', 'src/data/output_parts');
 
     if (!fs.existsSync(outputFolder)) {
         fs.mkdirSync(outputFolder, { recursive: true });
     }
 
-    // Split CSV by Domain → Category → Topic and generate CSV files
+    // Split CSV by Domain → Category → Topic and generate CSV & JSON files
     const domainCategoryTopicGroups = await splitCSVByDomainCategoryTopic(csvFilePath, outputFolder);
 
     // Generate DOCX for each Domain → Category → Topic
@@ -191,3 +187,4 @@ async function createDocFromCSV(domain, category, topic, questions, outputFolder
         await createDocFromCSV(domain, category, topic, questions, outputFolder);
     }
 })();
+
