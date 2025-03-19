@@ -6,9 +6,10 @@ const { logger } = require('../utils/logger');
 class TransactionDal {
   static async assignRewards(params) {
     const client = await pool.connect();
+    const { rewardId, userId, rewardValue, stageId, questId } = params;
     try {
-      const { rewardId, userId, rewardValue, stageId, questId } = params;
-
+      logger.info(`ASSIGN REWARDS TRANSACTION =============== userId: ${userId},,, questId: ${questId},,, stageId: ${stageId},,,rewardValue: ${rewardValue}`)
+      
       await client.query('BEGIN');
 
       const reward = {
@@ -30,10 +31,10 @@ class TransactionDal {
       const assignRewardsQuery = `UPDATE "user"
         SET xp_achieved = xp_achieved + ${rewardValue}
         WHERE id = ${userId};`;
-
-      const updateUserQuestQuery = `UPDATE "user_quest"
+        logger.info(`ASSIGN REWARDS TRANSACTION =============== userId: ${userId},,, questId: ${questId},,, stageId: ${stageId},,,rewardValue: ${rewardValue},,, updating reward_claimed = true`)
+        const updateUserQuestQuery = `UPDATE "user_quest"
         SET reward_claimed = true
-        WHERE quest_id = ${questId} AND stage_id = ${stageId};`;
+        WHERE quest_id = ${questId} AND stage_id = ${stageId} AND user_id = ${userId};`;
 
       await client.query(assignRewardsQuery);
       await client.query(rewardLogQuery, values);
@@ -43,7 +44,7 @@ class TransactionDal {
       return true;
     } catch (error) {
       await client.query('ROLLBACK');
-      logger.info(`Rewards failed for user userId`);
+      logger.info(`Rewards failed for user userId ${userId}`);
       logger.error(error.message);
       throw new CustomError(ERROR_CODES.COULD_NOT_SAVE_DATA_IN_DB);
     } finally {
