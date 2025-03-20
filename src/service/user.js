@@ -721,7 +721,7 @@ class UserService {
   }
 
   static async activeQuests(params) {
-    const activeQuests = await UserQuestDal.getActiveQuestsByUserId({
+    let activeQuests = await UserQuestDal.getActiveQuestsByUserId({
       userId: params.user.id,
     });
     if (!activeQuests) {
@@ -729,6 +729,21 @@ class UserService {
     }
     let response = [];
     const currentTime = new Date(Date.now()).getTime();
+    await Promise.all(
+      activeQuests.map(async (quest) => {
+        if ((quest.is_complete === false || quest.progress < 100)) {
+          if (quest.reward_claimed === true) {
+            await UserQuestDal.updateById(quest.id, [
+              { column: 'reward_claimed', value: false },
+            ]);
+          }
+        }
+        else return;
+      }),
+    );
+    activeQuests = await UserQuestDal.getActiveQuestsByUserId({
+      userId: params.user.id,
+    });
     await Promise.all(
       activeQuests.map(async (quest) => {
         if (quest.expires_on > currentTime) {
@@ -743,71 +758,6 @@ class UserService {
           quest.timezone = params.user.timezone;
           response.push(quest);
         }
-        // else if (quest.next_expired_on) {
-        //   if (
-        //     quest.next_expired_on > currentTime &&
-        //     quest.next_expired_on !== quest.expires_on
-        //   ) {
-        //     let updatedQuest = {
-        //       id: quest.id,
-        //       user_id: quest.user_id,
-        //       quest_id: quest.next_quest_id,
-        //       stage_id: quest.next_stage_id,
-        //       assigned_on: quest.next_assigned_on,
-        //       expires_on: quest.next_expired_on,
-        //       progress: 0,
-        //       is_complete: false,
-        //       reward_claimed: false,
-        //       next_quest_id: quest.next_quest_id,
-        //       next_stage_id: quest.next_stage_id,
-        //       next_assigned_on: quest.next_assigned_on,
-        //       next_expired_on: quest.next_expired_on,
-        //     };
-        //     await TransactionDal.resetUserQuest({
-        //       quest: {
-        //         user_id: quest.user_id,
-        //         quest_id: quest.quest_id,
-        //         stage_id: quest.stage_id,
-        //         assigned_on: quest.assigned_on,
-        //         expired_on: quest.expires_on,
-        //         progress: quest.progress,
-        //         completed: quest.is_complete,
-        //       },
-        //       updatedQuest,
-        //     });
-        //     updatedQuest.assigned_on = this.convertTimeToLocal({
-        //       time: updatedQuest.assigned_on,
-        //       timezone: params.user.timezone,
-        //     });
-        //     updatedQuest.expires_on = this.convertTimeToLocal({
-        //       time: updatedQuest.expires_on,
-        //       timezone: params.user.timezone,
-        //     });
-        //     response.push({
-        //       id: updatedQuest.id,
-        //       user_id: updatedQuest.user_id,
-        //       quest_id: updatedQuest.quest_id,
-        //       stage_id: updatedQuest.stage_id,
-        //       reward_claimed: updatedQuest.reward_claimed,
-        //       assigned_on: updatedQuest.assigned_on,
-        //       expires_on: updatedQuest.expires_on,
-        //       progress: updatedQuest.progress,
-        //       is_complete: updatedQuest.is_complete,
-        //       next_quest_id: updatedQuest.next_quest_id,
-        //       next_stage_id: updatedQuest.next_stage_id,
-        //       next_assigned_on: updatedQuest.next_assigned_on,
-        //       next_expired_on: updatedQuest.next_expired_on,
-        //       title: quest.title,
-        //       label: quest.label,
-        //       icon: quest.icon,
-        //       quest_type: quest.quest_type,
-        //       stage_title: quest.stage_title,
-        //       stage_criteria: quest.stage_criteria,
-        //       reward_value: quest.reward_value,
-        //       reward_title: quest.reward_title,
-        //     });
-        //   } else return;
-        // }
         else return;
       }),
     );
