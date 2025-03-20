@@ -361,7 +361,12 @@ class TagService {
         answeredQuestions: revisedLesson.questions.filter(
           (obj) => obj.isAttemptedCorrect,
         ).length,
-        progress:
+        progress: revisedLesson?.isSync ? 
+        100
+        :
+        revisedLesson.questions.length === 0 ?
+          100
+          : 
           (revisedLesson.questions.filter((obj) => obj.isAttemptedCorrect)
             .length /
             revisedLesson.questions.length) *
