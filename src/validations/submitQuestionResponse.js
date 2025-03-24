@@ -29,5 +29,6 @@ module.exports.submitExamQuestion = Joi.object({
     selectedOptions: Joi.array().items(Joi.number().integer()).min(1).allow(null).required(),
     timeSpent: Joi.number().integer().min(0).allow(null).required(),
     hintChecked: Joi.boolean().allow(null).required(),
+    isTimerUp: Joi.boolean().required()
   }),
 });

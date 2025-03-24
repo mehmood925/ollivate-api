@@ -231,6 +231,7 @@ class ExamDal {
         isGameMode,
         starred,
         notes,
+        timer,
         hierarchy,
         questions,
       } = params;
@@ -242,6 +243,7 @@ class ExamDal {
         title,
         is_game_mode: isGameMode,
         question_count: questions.length,
+        timer,
         hierarchy,
         starred,
         notes,
@@ -369,6 +371,7 @@ class ExamDal {
         e.is_game_mode,
         e.question_count,
         e.hierarchy,
+        e.timer,
         e.created_at, 
         CASE 
           WHEN utp.progress = 0 THEN 'open'
@@ -413,6 +416,7 @@ class ExamDal {
         e.id, 
         e.title,
         utp.questions,
+        timer,
         e.is_game_mode
       FROM exam e
       INNER JOIN user_tag_progress utp on e.id = utp.tag_id
@@ -451,6 +455,7 @@ class ExamDal {
         e.question_count,
         e.starred,
         e.notes,
+        e.timer,
         CASE 
           WHEN COUNT(et.topic_id) = 0 THEN NULL 
           ELSE ARRAY_AGG(et.topic_id) 
@@ -492,6 +497,7 @@ class ExamDal {
         e.id, 
         e.title,
         e.is_game_mode,
+        e.timer,
         utp.total_questions,
         utp.answered_questions,
         utp.progress,
