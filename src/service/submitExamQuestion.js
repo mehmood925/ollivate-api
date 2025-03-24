@@ -106,13 +106,26 @@ class ExamSubmissionService {
     const userId = user.id;
 
     /* Answer validation */
-    const { isCorrect, hintChecked, correctAnswers } =
+    let { isCorrect, hintChecked, correctAnswers } =
       await SubmitQuestionUtilClass.validateResponse(question, user);
     logger.info(
       `API >> Save Exam Response >> userId: ${userId}, questionId: ${question.questionId}, examId: ${examId},  processExamMCQQuestion, isCorrect: ${isCorrect}, hintChecked: ${hintChecked}`,
     );
-
+    
+    // TIMER CHECK
+    let timerCheck = false;
+    const _exam = await ExamDal.getExamById({ examId, userId });
+    if (_exam.timer) {  
+    timerCheck = question.isTimerUp
+        ? false
+        : _exam.timer > question.timeSpent / 1000
+          ? isCorrect
+          : false;
+    }
+    isCorrect = timerCheck ? isCorrect : false;
+    
     /* Question reward calculation */
+
     let xp = await SubmitQuestionUtilClass.calculateXp(
       question,
       isCorrect,
