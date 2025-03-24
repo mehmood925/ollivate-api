@@ -8,21 +8,21 @@ const { CONSTANTS } = require('../constant/constant');
 const userResponseRouter = express.Router();
 userResponseRouter.post(
   '/saveUserResponse',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(questionSubmissionValidation.submitQuestionResponse),
   UserResponseController.submitQuestionResponse,
 );
 
 userResponseRouter.post(
   '/saveReviewQuestionResponse',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(questionSubmissionValidation.submitRewiewQuestion),
   UserResponseController.submitRewiewQuestion,
 );
 
 userResponseRouter.post(
   '/saveExamQuestionResponse',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(questionSubmissionValidation.submitExamQuestion),
   UserResponseController.submitExamQuestion,
 );

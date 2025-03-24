@@ -10,45 +10,45 @@ const validationMiddleware = require('../middleware/validation');
 const paymentValidations = require('../validations/payments');
 paymentsRouter.post(
   '/createUserPayment',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(paymentValidations.createPaymentSchema),
   PaymentController.createUserPayment
 );
 paymentsRouter.post(
   '/confirmUserPayment',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(paymentValidations.confirmPaymentSchema),
   PaymentController.confirmUserPayment,
 );
 
 paymentsRouter.post(
   '/updateUserSubscription',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   PaymentController.updatePayment,
 );
 
 paymentsRouter.put(
   '/cancelSubscriptionSchedule',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   PaymentController.cancelSubscriptionSchedule,
 );
 
 paymentsRouter.put(
   '/cancelSubscription',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   PaymentController.cancelSubscription,
 );
 
 
 paymentsRouter.post(
   '/cancelSubscription',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   PaymentController.cancelSubscription,
 );
 
 paymentsRouter.get(
   '/listUserPaymentHistory',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   PaymentController.listUserPaymentHistory,
 
 )
@@ -58,18 +58,18 @@ paymentsRouter.get(
 
 paymentsRouter.post(
   '/addUserPaymentMethod',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   PaymentController.addUserPaymentMethod,
 )
 
 paymentsRouter.put(
   '/updateUserPaymentMethod',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   PaymentController.updateUserPaymentMethod,
 )
 paymentsRouter.delete(
   '/removeUserPaymentMethod',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   PaymentController.removeUserPaymentMethod,
 )
 
@@ -77,7 +77,7 @@ paymentsRouter.delete(
 
 paymentsRouter.get(
   '/listUserPaymentMethodHistory',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   PaymentController.listUserPaymentMethodHistory,
 
 )

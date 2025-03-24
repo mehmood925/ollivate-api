@@ -11,13 +11,13 @@ const tagRouter = express.Router();
 
 tagRouter.get(
   '/listQuestionsByLesson',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   TagController.listQuestionsByLesson,
 );
 
 tagRouter.get(
   '/userStats',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   TagController.userStats,
 );
 
@@ -30,13 +30,13 @@ tagRouter.post(
 
 tagRouter.get(
   '/admin/listDomains',
-  authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ADMIN, CONSTANTS.ROLE_SRNA]),
   TagController.listDomains,
 );
 
 tagRouter.get(
   '/admin/listDataByParentAndType',
-  authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ADMIN, CONSTANTS.ROLE_SRNA]),
   validationMiddleware(tagValidations.listDataByParentAndType, isGet = true),
   TagController.listDataByParentAndType,
 );
@@ -166,39 +166,39 @@ tagRouter.post(
 
 tagRouter.get(
   '/listMapscreenHierarchy',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   TagController.listMapscreenHierarchy,
 );
 
 tagRouter.get(
   '/listMapscreenHierarchyByDomain',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   TagController.listMapscreenHierarchy,
 );
 
 tagRouter.patch(
   '/:id/report',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(tagValidations.reportQuestion),
   TagController.reportQuestion,
 );
 
 tagRouter.get(
   '/listReviewQuestionsByLevel',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   TagController.listReviewQuestionsByLevel,
 );
 
 tagRouter.get(
   '/tutorial',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(tagValidations.tutorial, true),
   TagController.tutorial,
 );
 
 tagRouter.post(
   '/tutorial',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(tagValidations.saveTutorialProgress),
   TagController.saveTutorialProgress,
 );

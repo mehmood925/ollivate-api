@@ -8,27 +8,27 @@ const { UserNotesController } = require('../controllers/userNotes');
 const router = express.Router();
 router.post(
   '/',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(userNotesValidations.saveUserNotes),
   UserNotesController.saveUserNotes,
 );
 
 router.patch(
     '/:id',
-    authMiddleware([CONSTANTS.USER]),
+    authMiddleware([CONSTANTS.ROLE_SRNA]),
     validationMiddleware(userNotesValidations.updateUserNotes),
     UserNotesController.updateUserNotes,
 );
 
 router.delete(
     '/:id',
-    authMiddleware([CONSTANTS.USER]),
+    authMiddleware([CONSTANTS.ROLE_SRNA]),
     UserNotesController.deleteUserNotes,
 );
 
 router.get(
     '/',
-    authMiddleware([CONSTANTS.USER]),
+    authMiddleware([CONSTANTS.ROLE_SRNA]),
     validationMiddleware(userNotesValidations.getAllUserNotes, true),
     UserNotesController.getAllUserNotes,
 );

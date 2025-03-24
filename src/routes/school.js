@@ -8,13 +8,13 @@ const schoolValidation = require('../validations/school');
 const router = express.Router();
 router.get(
   '/',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   SchoolController.listSchools,
 );
 
 router.post(
     '/',
-    authMiddleware([CONSTANTS.USER]),
+    authMiddleware([CONSTANTS.ROLE_SRNA]),
     validationMiddleware(schoolValidation.saveSchool),
     SchoolController.saveSchool,
 );

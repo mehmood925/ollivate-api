@@ -8,7 +8,7 @@ const examValidations = require('../validations/exam');
 const router = express.Router();
 router.post(
   '/create',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(examValidations.createExamSchema),
   // canUserCreateExam,
   ExamController.createExam,
@@ -16,28 +16,28 @@ router.post(
 
 router.post(
   '/listExams',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(examValidations.ListExamsSchema),
   ExamController.listExams,
 );
 
 router.get(
   '/getExamById',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(examValidations.getExamById, (isGet = true)),
   ExamController.getExamById,
 );
 
 router.get(
   '/examSummary',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(examValidations.examSummary, (isGet = true)),
   ExamController.examSummary,
 );
 
 router.post(
   '/retakeExam',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(examValidations.retakeExam),
   // canUserCreateExam,
   ExamController.retakeExam,
@@ -45,14 +45,14 @@ router.post(
 
 router.delete(
   '/deleteExam',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(examValidations.deleteExam, (isGet = true)),
   ExamController.deleteExam,
 );
 
 router.get(
   '/listQuestionsByExam',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   ExamController.listQuestionsByExam,
 );
 
