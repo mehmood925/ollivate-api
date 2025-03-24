@@ -215,5 +215,9 @@ module.exports = {
     DEFAULT_PREMIUM_USER_REGEX: /@udmercy\.(edu|com)$/,
     USER_WRONG_EMAIL_OTP_ATTEMPTS: 'USER_WRONG_EMAIL_OTP_ATTEMPTS',
     WRONG_OTP_ATTEMPTS_ALLOWED: 3,
+    ROLE_USER: "user",
+    ROLE_ADMIN: "admin",
+    ROLE_SRNA: "srna",
+    ROLE_CRNA: "crna"
   },
 };

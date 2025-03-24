@@ -12,6 +12,7 @@ const {
   RewardDal,
   TransactionDal,
   StageValueDal,
+  RoleDal,
 } = require('../dal/index');
 const RedisCache = require('../utils/cache');
 const CONST_VARS = require('../constant/constant');
@@ -31,9 +32,9 @@ const SECONDS_IN_DAY = 86400;
 class UserService {
   static async register(params) {
     const existingProfile = await UserDal.getByIndex('email', params.email);
-    if (params.registration_code !== process.env.REGISTRATION_CODE) {
-      throw new CustomError(ERROR_CODES.INVALID_REGISTRATION_CODE);
-    }
+    // if (params.registration_code !== process.env.REGISTRATION_CODE) {
+    //   throw new CustomError(ERROR_CODES.INVALID_REGISTRATION_CODE);
+    // }
     if (existingProfile) {
       throw new CustomError(ERROR_CODES.USER_ALREADY_EXISTS);
     }
@@ -69,7 +70,7 @@ class UserService {
       onboarding_stage: 0,
       terms_and_conditions_accepted: params.terms_and_conditions_accepted,
       is_active: true,
-      role: CONSTANTS.USER,
+      role_id: params.role_id,
       created_by: null,
       updated_by: null,
       phone: params.phone,
@@ -122,7 +123,9 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-    if (profile.role !== CONSTANTS.USER) {
+
+    const adminRole = await RoleDal.getByIndex('title', CONSTANTS.ROLE_ADMIN)
+    if (profile.role_id == adminRole.id) {
       throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
     }
     const emailNotVerified = await UserService.processLoginValidations(
@@ -135,7 +138,7 @@ class UserService {
     const { accessToken, refreshToken } = generateTokens({
       id: profile.id,
       email: profile.email,
-      role: profile.role,
+      role_id: profile.role_id,
     });
     await UserTokensDal.create({
       user_id: profile.id,
