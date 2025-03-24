@@ -158,6 +158,8 @@ class UserService {
       else if (data.tag_type === 'category') categoryId.push(data.tag_id);
       else if (data.tag_type === 'topic') topicId.push(data.tag_id);
     });
+
+    const role = await RoleDal.getByIndex('id', profile.role_id);
     return {
       isEmailVerified: true,
       accessToken,
@@ -170,6 +172,7 @@ class UserService {
       categoryId,
       topicId,
       userId: profile.id,
+      userRole: role?.title,
       userUUID: profile?.uuid,
     };
   }
@@ -346,7 +349,8 @@ class UserService {
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} SUCCESS`,
     );
-    return { accessToken, refreshToken, userUUID: user?.uuid };
+    const role = await RoleDal.getByIndex('id', user.role_id);
+    return { accessToken, refreshToken, userUUID: user?.uuid, userRole: role?.title };
   }
 
   static async resendCode(params) {
