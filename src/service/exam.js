@@ -15,7 +15,7 @@ const {
 class ExamService {
   static async createExam(params) {
     const { data, user } = params;
-    const { topics, title, isGameMode, questionCount, starred, notes } = data;
+    const { topics, title, isGameMode, questionCount, starred, notes, timer } = data;
     const userId = user.id;
     let isPremium = await checkMembership({ userId });
     if (!isPremium) {
@@ -94,6 +94,7 @@ class ExamService {
       userId,
       title,
       isGameMode,
+      timer,
       starred,
       notes,
       hierarchy,
@@ -335,6 +336,7 @@ class ExamService {
       starred: examData.starred,
       notes: examData.notes,
       topics: examData.topics,
+      timer: examData.timer,
     };
     const result = await this.createExam({
       data: requestBody,
@@ -430,6 +432,7 @@ class ExamService {
     const responseObject = {
       totalQuestions: shuffledQuestions?.length,
       answeredQuestions: response?.answered_questions,
+      timer: response.timer,
       progress: response.is_game_mode
         ? (shuffledQuestions?.filter((obj) => obj.isAttemptedCorrect).length /
             shuffledQuestions?.length) *
