@@ -77,7 +77,6 @@ class UserService {
       last_lesson_completed_at: null,
       is_streak_notification_sent: false,
       timezone: params.timezone,
-      role_id: 2,
       subscription_id: 1,
       tutorial_tour_completed: params.tutorial_tour_completed ?? false,
       heart: 10,
