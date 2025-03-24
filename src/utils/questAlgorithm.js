@@ -24,28 +24,31 @@ async function processDailyQuests(params) {
 }
 
 async function dailyExplorer(params) {
+  const { userId } = params;
   try {
-    const { userId } = params;
     let response = await fetchQuestData({
       userId,
       questTitle: 'Daily Explorer',
     });
     if (!response) return false;
     const { userActiveQuest, actionValue } = response;
-
+    logger.info(`PROCESSING DAILY QUEST:============== Daily Explorer userId: ${userId}, currentProgress: ${userActiveQuest.progress}`)
     let startLimit = new Date(Date.now());
     const userProgress = await UserTagDal.findCurrentDayProgress({
       userId,
       startLimit,
     });
+    logger.info(`PROCESSING DAILY QUEST:============== Daily Explorer userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}`)
     if (!userProgress) return false;
 
     let questProgress = (userProgress / actionValue) * 100;
+    logger.info(`PROCESSING DAILY QUEST:============== Daily Explorer userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}, questProgress: ${questProgress}`)
     if (questProgress === userActiveQuest.progress) return false;
     updateQuestStatus({
       questProgress,
       userActiveQuestId: userActiveQuest.id,
     });
+    logger.info(`PROCESSING DAILY QUEST:============== Daily Explorer userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}, questProgress: ${questProgress}, MARKED QUEST COMPLETED`)
     return true;
   } catch (error) {
     logger.error(`Daily Explorer Quest Error against user ${userId}`);
@@ -54,20 +57,22 @@ async function dailyExplorer(params) {
 }
 
 async function streakMaster(params) {
+  const { userId } = params;
   try {
-    const { userId } = params;
     let response = await fetchQuestData({
       userId,
       questTitle: 'Streak Master',
     });
     if (!response) return false;
     const { userActiveQuest, actionValue } = response;
-
+    logger.info(`PROCESSING DAILY QUEST:============== Streak Master userId: ${userId}, currentProgress: ${userActiveQuest.progress}`)
+    
     let startLimit = new Date(userActiveQuest.assigned_on * 1);
     let userProgress = await UserResponseDal.findUserResponse({
       userId,
       startLimit,
     });
+    logger.info(`PROCESSING DAILY QUEST:============== Streak Master userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}`)
     if (!userProgress) return false;
 
     /* Process user response to check the streak whether it is continuous or broken, and what is achieved */
@@ -78,16 +83,20 @@ async function streakMaster(params) {
     userResponseTimes.sort((a, b) => a - b);
 
     const streak = checkDates(userResponseTimes);
+    logger.info(`PROCESSING DAILY QUEST:============== Streak Master userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}, streak: ${streak}`)
     if (!streak) return false;
 
     let questProgress = (100 / actionValue) * streak;
-
+    logger.info(`PROCESSING DAILY QUEST:============== Streak Master userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}, streak: ${streak}, questProgress: ${questProgress}`)
+    
     if (Math.floor(questProgress) === Math.floor(userActiveQuest.progress))
       return false;
     updateQuestStatus({
       questProgress,
       userActiveQuestId: userActiveQuest.id,
     });
+    logger.info(`PROCESSING DAILY QUEST:============== Streak Master userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}, streak: ${streak}, questProgress: ${questProgress}, MARKED QUEST COMPLETED`)
+    
     return true;
   } catch (error) {
     logger.error(`Streak Master Quest Error against user ${userId}`);
@@ -104,21 +113,26 @@ async function flawlessVitory(params) {
     });
     if (!response) return false;
     const { userActiveQuest, actionValue } = response;
-
+    logger.info(`PROCESSING DAILY QUEST:============== Flawless Victory userId: ${userId}, currentProgress: ${userActiveQuest.progress}`)
+    
     let startLimit = new Date(userActiveQuest.assigned_on * 1);
     let userProgress = await UserTagDal.findFlawlessResponse({
       userId,
       startLimit,
     });
+    logger.info(`PROCESSING DAILY QUEST:============== Flawless Victory userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}`)
     if (!userProgress) return false;
 
     let questProgress = (userProgress / actionValue) * 100;
-
+    logger.info(`PROCESSING DAILY QUEST:============== Flawless Victory userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}, questProgress: ${questProgress}`)
+    
     if (questProgress === userActiveQuest.progress) return false;
     updateQuestStatus({
       questProgress,
       userActiveQuestId: userActiveQuest.id,
     });
+    logger.info(`PROCESSING DAILY QUEST:============== Flawless Victory userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}, questProgress: ${questProgress}, MARKED QUEST COMPLETED`)
+
     return true;
   } catch (error) {
     logger.error(`Flawless Victory Quest Error against user ${userId}`);
@@ -127,28 +141,33 @@ async function flawlessVitory(params) {
 }
 
 async function focusedLearner(params) {
+  const { userId } = params;
   try {
-    const { userId } = params;
     let response = await fetchQuestData({
       userId,
       questTitle: 'Focused Learner',
     });
     if (!response) return false;
     const { userActiveQuest, actionValue } = response;
+    logger.info(`PROCESSING DAILY QUEST:============== Focused Learner userId: ${userId}, currentProgress: ${userActiveQuest.progress}`)
 
     let startLimit = new Date(userActiveQuest.assigned_on * 1);
     let userSpentTime = await UserQuestionTimelineDal.getUserSpentTime({
       userId,
       startLimit,
     });
+    logger.info(`PROCESSING DAILY QUEST:============== Focused Learner userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, userSpentTime: ${userSpentTime}`)
     if (!userSpentTime || userSpentTime === 0) return false;
     userSpentTime = userSpentTime / 1000 / 60;
+    logger.info(`PROCESSING DAILY QUEST:============== Focused Learner userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, userSpentTime: ${userSpentTime}`)
     let questProgress = (userSpentTime / actionValue) * 100;
+    logger.info(`PROCESSING DAILY QUEST:============== Focused Learner userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, userSpentTime: ${userSpentTime}, questProgress" ${questProgress}`)
     if (questProgress === userActiveQuest.progress) return false;
     updateQuestStatus({
       questProgress,
       userActiveQuestId: userActiveQuest.id,
     });
+    logger.info(`PROCESSING DAILY QUEST:============== Focused Learner userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, userSpentTime: ${userSpentTime}, questProgress" ${questProgress}, MARKED QUEST COMPLETED`)
     return true;
   } catch (error) {
     logger.error(`Flawless Victory Quest Error against user ${userId}`);
@@ -167,12 +186,14 @@ async function masterOfDiversity(params) {
     const { userActiveQuest, actionValue } = response;
     const requiredLessonCount = actionValue[0].value;
     const requiredTopicCount = actionValue[1].value;
+    logger.info(`PROCESSING DAILY QUEST:============== Master of Diversity userId: ${userId}, currentProgress: ${userActiveQuest.progress}, requiredLessonCount: ${requiredLessonCount}, requiredTopicCount: ${requiredTopicCount}`)
 
     let startLimit = new Date(userActiveQuest.assigned_on * 1);
     let userProgress = await UserTagDal.findUserCompletedLessonsData({
       userId,
       startLimit,
     });
+    logger.info(`PROCESSING DAILY QUEST:============== Master of Diversity userId: ${userId}, currentProgress: ${userActiveQuest.progress}, requiredLessonCount: ${requiredLessonCount}, requiredTopicCount: ${requiredTopicCount}, userProgress:${userProgress}`)
     if (!userProgress) return false;
 
     const userCompletedTopics = await getTopicCountFromLessons(userProgress);
@@ -182,12 +203,14 @@ async function masterOfDiversity(params) {
       requiredLessonCount,
       userCompletedTopics,
     );
+    logger.info(`PROCESSING DAILY QUEST:============== Master of Diversity userId: ${userId}, currentProgress: ${userActiveQuest.progress}, requiredLessonCount: ${requiredLessonCount}, requiredTopicCount: ${requiredTopicCount}, userProgress:${userProgress}, questProgress:${questProgress}`)
 
     if (questProgress === userActiveQuest.progress) return false;
     updateQuestStatus({
       questProgress,
       userActiveQuestId: userActiveQuest.id,
     });
+    logger.info(`PROCESSING DAILY QUEST:============== Master of Diversity userId: ${userId}, currentProgress: ${userActiveQuest.progress}, requiredLessonCount: ${requiredLessonCount}, requiredTopicCount: ${requiredTopicCount}, userProgress:${userProgress}, questProgress:${questProgress}, MARKED QUEST COMPLETED`)
     return true;
   } catch (error) {
     logger.error(`Master of Diversity Quest Error against user ${userId}`);
