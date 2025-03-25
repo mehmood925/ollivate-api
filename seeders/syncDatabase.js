@@ -2,8 +2,14 @@ const { CONSTANTS } = require('../src/constant/constant');
 const RedisCache = require('../src/utils/cache');
 const { logger } = require('../src/utils/logger');
 
-async function fetchUsers(client) {
-  const query = `SELECT * FROM "user" WHERE "role" = 'user' order by id`;
+async function fetchSRNARoleId(client) {
+  const query = `SELECT id FROM "role" WHERE title='${CONSTANTS.ROLE_SRNA}'`;
+  const response = await client.query(query);
+  return response.rows.pop();
+}
+
+async function fetchUsers(client, roleId) {
+  const query = `SELECT * FROM "user" WHERE "role_id" = '${roleId}' order by id`;
   const response = await client.query(query);
   return response.rows;
 }
@@ -20,10 +26,10 @@ async function fetchRoleIds(client) {
   return response.rows;
 }
 
-async function assignHeartsAndSubscriptionId(client) {
+async function assignHeartsAndSubscriptionId(client, roleId) {
   const query = `UPDATE "user"
   SET "heart" = 10, subscription_id = 1
-  WHERE "role" = 'user';`;
+  WHERE "role_id" = '${roleId}';`;
   const response = await client.query(query);
   return response.rows;
 }
@@ -32,7 +38,7 @@ async function assignRoleId(roleMap, client) {
   const query = `UPDATE "user"
   SET "role_id" = CASE
           WHEN "role" = 'admin' THEN ${roleMap['admin']}
-          WHEN "role" = 'user' THEN ${roleMap['user']}
+          WHEN "role" = 'user' THEN ${roleMap[CONSTANTS.ROLE_SRNA]}
       END
   ;`;
   const response = await client.query(query);
@@ -56,9 +62,9 @@ async function fetchUserTagData(user, client) {
   return response.rows;
 }
 
-async function syncUser(user, roleMap, client) {
+async function syncUser(user, roleMap, roleId, client) {
   await markLessonComplete(client);
-  await assignHeartsAndSubscriptionId(client);
+  await assignHeartsAndSubscriptionId(client, roleId);
   await assignRoleId(roleMap, client);
   logger.info(
     `user ${user.id} all previous lessons marked is_lesson_complete = true`,
@@ -103,7 +109,9 @@ const syncDatabase = async (params) => {
   if (!pong) {
     throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
   }
-  const users = await fetchUsers(client);
+  const srnaRole = await fetchSRNARoleId(client);
+  const srnaRoleId = srnaRole?.id;
+  const users = await fetchUsers(client, srnaRoleId);
   const roleIds = await fetchRoleIds(client);
   const roleMap = roleIds.reduce((acc, role) => {
     acc[role.title] = role.id;
@@ -111,7 +119,7 @@ const syncDatabase = async (params) => {
   }, {});
   for (let user of users) {
     logger.info(`processing user ${user.id}`);
-    await syncUser(user, roleMap, client);
+    await syncUser(user, roleMap, srnaRoleId, client);
     logger.info(`user ${user.id} data processed`);
   }
 };
