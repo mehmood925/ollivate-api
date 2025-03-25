@@ -17,7 +17,7 @@ router.post('/',
 )
 
 router.get('/',
-    authMiddleware([CONSTANTS.ADMIN, CONSTANTS.ROLE_SRNA]),
+    // authMiddleware([CONSTANTS.ADMIN, CONSTANTS.ROLE_SRNA]),
     validationMiddleware(listRole, true),
     RoleController.listRole 
 )
