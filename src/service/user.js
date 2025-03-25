@@ -12,6 +12,7 @@ const {
   RewardDal,
   TransactionDal,
   StageValueDal,
+  RoleDal,
 } = require('../dal/index');
 const RedisCache = require('../utils/cache');
 const CONST_VARS = require('../constant/constant');
@@ -31,9 +32,9 @@ const SECONDS_IN_DAY = 86400;
 class UserService {
   static async register(params) {
     const existingProfile = await UserDal.getByIndex('email', params.email);
-    if (params.registration_code !== process.env.REGISTRATION_CODE) {
-      throw new CustomError(ERROR_CODES.INVALID_REGISTRATION_CODE);
-    }
+    // if (params.registration_code !== process.env.REGISTRATION_CODE) {
+    //   throw new CustomError(ERROR_CODES.INVALID_REGISTRATION_CODE);
+    // }
     if (existingProfile) {
       throw new CustomError(ERROR_CODES.USER_ALREADY_EXISTS);
     }
@@ -69,14 +70,13 @@ class UserService {
       onboarding_stage: 0,
       terms_and_conditions_accepted: params.terms_and_conditions_accepted,
       is_active: true,
-      role: CONSTANTS.USER,
+      role_id: params.role_id,
       created_by: null,
       updated_by: null,
       phone: params.phone,
       last_lesson_completed_at: null,
       is_streak_notification_sent: false,
       timezone: params.timezone,
-      role_id: 2,
       subscription_id: 1,
       tutorial_tour_completed: params.tutorial_tour_completed ?? false,
       heart: 10,
@@ -122,7 +122,9 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-    if (profile.role !== CONSTANTS.USER) {
+
+    const adminRole = await RoleDal.getByIndex('title', CONSTANTS.ROLE_ADMIN)
+    if (profile.role_id == adminRole.id) {
       throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
     }
     const emailNotVerified = await UserService.processLoginValidations(
@@ -135,7 +137,7 @@ class UserService {
     const { accessToken, refreshToken } = generateTokens({
       id: profile.id,
       email: profile.email,
-      role: profile.role,
+      role_id: profile.role_id,
     });
     await UserTokensDal.create({
       user_id: profile.id,
@@ -156,6 +158,8 @@ class UserService {
       else if (data.tag_type === 'category') categoryId.push(data.tag_id);
       else if (data.tag_type === 'topic') topicId.push(data.tag_id);
     });
+
+    const role = await RoleDal.getByIndex('id', profile.role_id);
     return {
       isEmailVerified: true,
       accessToken,
@@ -168,6 +172,7 @@ class UserService {
       categoryId,
       topicId,
       userId: profile.id,
+      userRole: role?.title,
       userUUID: profile?.uuid,
     };
   }
@@ -344,7 +349,8 @@ class UserService {
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} SUCCESS`,
     );
-    return { accessToken, refreshToken, userUUID: user?.uuid };
+    const role = await RoleDal.getByIndex('id', user.role_id);
+    return { accessToken, refreshToken, userUUID: user?.uuid, userRole: role?.title };
   }
 
   static async resendCode(params) {

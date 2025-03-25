@@ -17,13 +17,13 @@ router.post('/',
 )
 
 router.get('/',
-    authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
+    authMiddleware([CONSTANTS.ADMIN, CONSTANTS.ROLE_SRNA]),
     validationMiddleware(getPermission, true),
     PermissionController.getPermission 
 )
 
 router.get('/:id', 
-    authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
+    authMiddleware([CONSTANTS.ADMIN, CONSTANTS.ROLE_SRNA]),
     validationMiddleware(getPermissionById, true),
     PermissionController.getPermissionById
 )

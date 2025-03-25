@@ -8,21 +8,21 @@ const { UserStarredController } = require('../controllers/userStarred');
 const router = express.Router();
 router.post(
   '/',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(userStarredValidations.starQuestion),
   UserStarredController.starQuestion,
 );
 
 router.get(
   '/',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(userStarredValidations.getAllUserStarred, true),
   UserStarredController.getAllUserStarred,
 );
 
 router.delete(
   '/:id',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   UserStarredController.deleteUserStarred,
 );
 module.exports = router;

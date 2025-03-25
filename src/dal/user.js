@@ -157,8 +157,8 @@ class UserDal {
 
   static async getLeaderBoardPaginationParams(user, filter) {
 
-    let whereClause = 'role=$2';
-    const qParams = [user.id, CONSTANTS.USER, CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS];
+    let whereClause = 'role_id=$2';
+    const qParams = [user.id, user.role_id, CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS];
 
     const { where } = this.#accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter, user);
     whereClause = where;
@@ -209,8 +209,8 @@ class UserDal {
   }
 
   static async getLeaderboardStats(user, filter, pagination={}) {
-    let whereClause = 'role=$2';
-    const qParams = [user.id, CONSTANTS.USER];
+    let whereClause = 'role_id=$2';
+    const qParams = [user.id, user.role_id];
     const surroundingUsersLimit = CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS;
     const { where } = this.#accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter, user);
     whereClause = where;

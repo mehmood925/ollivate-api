@@ -40,21 +40,11 @@ module.exports.register = Joi.object({
     .min(8)
     .max(64)
     .required(),
-  phone: Joi.string()
-    .pattern(/^\+([1-9]{1}[0-9]{0,2})\d{6,14}$/)
-    .messages({
-      'string.pattern.base': 'Invalid phone number',
-      // 'Phone number must be in international format, starting with + and followed by the country code and subscriber number.',
-    })
-    .required(),
   terms_and_conditions_accepted: Joi.boolean().valid(true).required(),
-  registration_code: safeString
-    .string()
-    .htmlStrip()
-    .withoutEquals()
-    .trim()
-    .min(3)
-    .max(80)
+  role_id: Joi
+    .number()
+    .strict()
+    .min(1)
     .required(),
   timezone: Joi.string().required(),
 });

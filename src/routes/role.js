@@ -17,13 +17,13 @@ router.post('/',
 )
 
 router.get('/',
-    authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
+    authMiddleware([CONSTANTS.ADMIN, CONSTANTS.ROLE_SRNA]),
     validationMiddleware(listRole, true),
     RoleController.listRole 
 )
 
 router.get('/:id', 
-    authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
+    authMiddleware([CONSTANTS.ADMIN, CONSTANTS.ROLE_SRNA]),
     validationMiddleware(getRoleById, true),
     RoleController.getRoleById
 )

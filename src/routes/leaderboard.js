@@ -8,7 +8,7 @@ const leaderboardValidation = require('../validations/leaderboard');
 const router = express.Router();
 router.get(
   '/leaderboardStandings',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.ROLE_SRNA]),
   validationMiddleware(leaderboardValidation.leaderboardStandings, true),
   LeaderboardController.leaderboardStandings,
 );
