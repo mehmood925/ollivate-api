@@ -1,12 +1,11 @@
 const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
-const { UserService } = require('../service/user');
 const pool = require('./database');
 
 const userPermByRoleSubscription = async (roleId, subscriptionId) => {
     try {
         const query = `
-            SELECT DISTINCT p.id, p.title 
+            SELECT DISTINCT p.id, p.title, p.api_endpoint
             FROM permission p
             LEFT JOIN role_permission rp ON p.id = rp.permission_id 
             LEFT JOIN subscription_permission sp ON p.id = sp.permission_id 
@@ -38,12 +37,12 @@ const getUserRoleAndSubscription = async (userId) => {
     }
 }
 
-const getUserPermissions = async (userId) => {
+const getUserPermissions = async (userId, field='title') => {
    try {
     const user = await getUserRoleAndSubscription(userId)
     if(user) {
         const permissions = await userPermByRoleSubscription(user?.role_id, user?.subscription_id)
-        const permissionStr = permissions.map(obj => obj.title)
+        const permissionStr = permissions.map(obj => obj[field])
         return permissionStr
     }
     return []
@@ -137,6 +136,7 @@ const getUserStarRemainingCount = async (userId) => {
 
 const getUnclaimedQuestsCount = async(user) => {
     try {
+       const { UserService } = require('../service/user');
        const quests = await UserService.activeQuests(user);
        return quests.reduce((acc, item) => {
         // if(item.is_complete && !item.reward_claimed) ++acc;

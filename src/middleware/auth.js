@@ -3,6 +3,7 @@ const jwt = require('jsonwebtoken');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { UserDal, UserTokensDal, RoleDal } = require('../dal/index');
+const { getUserPermissions } = require('../utils/authorization');
 
 const verifyAuthToken = async (token) => {
   try {
@@ -41,10 +42,9 @@ const authMiddleware = (roles) => async (req, res, next) => {
       throw new Error('Authorization header is invalid');
 
     const user = await UserDal.getByIndex('id', verifiedToken.id);
-    const role = await RoleDal.getByIndex('id', user.role_id)
-    
-    if (!user?.is_active || !roles.includes(role?.title))
-      throw new Error('User is not authorised');
+    const permissions = await getUserPermissions(user.id, 'api_endpoint')
+    if (!user?.is_active || !permissions.includes(req.url))
+      throw new Error('User is not authorized');
     if (!user.email_verified) throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     delete user.password;
     req.headers.loggedUser = user;
