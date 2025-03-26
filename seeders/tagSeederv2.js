@@ -16,7 +16,7 @@ const domainsFilePath = path.join(
 const questionsFilePath = path.join(
   __dirname,
   '../',
-  'src/data/text/questions_23_march.json',
+  'src/data/text/questions_23_march_V2.json',
 );
 
 const calculateLessonsAndLevels = (params) => {
