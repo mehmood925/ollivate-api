@@ -42,7 +42,6 @@ const authMiddleware = (roles) => async (req, res, next) => {
       throw new Error('Authorization header is invalid');
 
     const user = await UserDal.getByIndex('id', verifiedToken.id);
-    const role = await RoleDal.getByIndex('id', user.role_id)
     const permissions = await getUserPermissions(user.id, 'api_endpoint')
     if (!user?.is_active || !permissions.includes(req.url))
       throw new Error('User is not authorized');
