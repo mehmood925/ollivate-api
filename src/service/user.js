@@ -411,6 +411,7 @@ class UserService {
       graduation_year: response.graduation_year,
       state: response.state,
       school_id: response.school_id,
+      phone: response.phone
     };
   }
 

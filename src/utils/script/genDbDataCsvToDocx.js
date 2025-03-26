@@ -172,7 +172,7 @@ async function createDocFromCSV(domain, category, topic, questions, outputFolder
 // Main Execution
 (async () => {
     const csvFilePath = path.join(__dirname, '../../../', 'src/data/text/db_questions_data.csv');
-    const outputFolder = path.join(__dirname, '../../../', 'src/data/output_parts');
+    const outputFolder = path.join(__dirname, '../../../', 'src/data/output_uat_data');
 
     if (!fs.existsSync(outputFolder)) {
         fs.mkdirSync(outputFolder, { recursive: true });
