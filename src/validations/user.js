@@ -120,6 +120,13 @@ module.exports.updateProfile = Joi.object({
     .min(3)
     .max(80)
     .allow(null),
+  phone: Joi.string()
+    .pattern(/^\+([1-9]{1}[0-9]{0,2})\d{6,14}$/)
+    .messages({
+      'string.pattern.base': 'Invalid phone number',
+      // 'Phone number must be in international format, starting with + and followed by the country code and subscriber number.',
+    })
+    .allow(''),
 });
 
 module.exports.forgetPassword = Joi.object({
