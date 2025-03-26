@@ -19,10 +19,9 @@
     "format": "prettier --write 'src/**/*.{js,ts}' './seeders/**/*.{js,ts}'",
     "build": "webpack --config webpack.config.js",
     "execute-script": "node ./src/utils/script",
-    "csvToDoc": "node ./src/utils/script/generateFromCsvToDoc_Json.js",
-    "docToJson": "node ./src/utils/script/generateDocToJson.js",
-    "docxToJson": "node ./src/utils/script/generateDocxToJson.js",
-    "pdfToDocx": "node ./src/utils/script/generatePdfToDocx.js"
+    "uatDataCsvToDocx": "node ./src/utils/script/genDbDataCsvToDocx.js",
+    "preExamDocxToJson": "node ./src/utils/script/genPreExamDocxToJson.js",
+    "preExamPdfToDocx": "node ./src/utils/script/genPreExamPdfToDocx.js"
   },
   "author": "Tkxel",
   "license": "MIT",

@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const mammoth = require("mammoth");
+const { logger } = require('../logger');
 
 // Function to extract text from a DOCX file
 async function extractTextFromDocx(docxFilePath) {
@@ -9,7 +10,7 @@ async function extractTextFromDocx(docxFilePath) {
         const { value } = await mammoth.extractRawText({ buffer });
         return value;
     } catch (error) {
-        console.error(`❌ Error reading DOCX file: ${docxFilePath}`, error);
+        logger.info(`Error reading DOCX file: ${docxFilePath}`, error);
         return "";
     }
 }
@@ -90,7 +91,7 @@ function parseTextToJSON(text) {
                 collectingHint = true;
 
             } else if(line.startsWith("Correct Options:")) {
-                collectingReference = false;  // ✅ Properly reset flag before processing "Hint:"
+                collectingReference = false; 
                 currentQuestion.reference = referenceBuffer; 
 
                 collectingCorrectOptions = true;
@@ -122,7 +123,7 @@ function parseTextToJSON(text) {
 
             }
             else {
-                referenceBuffer += " " + line.trim();  // ✅ Keep appending reference lines
+                referenceBuffer += " " + line.trim(); 
             }
         } 
 
@@ -163,7 +164,7 @@ function parseTextToJSON(text) {
                 rationaleBuffer = line.replace("Rationale:", "").trim();
             }
             else {
-                hintBuffer += " " + line.trim();  // ✅ Keep appending reference lines
+                hintBuffer += " " + line.trim();  
             }
         }
 
@@ -244,7 +245,6 @@ function parseTextToJSON(text) {
         else if (collectingQuestionImgUrl) {
             if (line.startsWith("Rationale Image URL:")  
             ) {  
-                console.log('rationale images inside question img url')
                 collectingQuestionImgUrl = false 
                 currentQuestion.question_img_url = questionImageUrlBuffer
                 
@@ -271,33 +271,39 @@ function parseTextToJSON(text) {
     if (Object.keys(currentQuestion).length > 0) {
         questions.push(currentQuestion);
     }
-
     return { questions };
 }
 
 
-// ✅ Helper function: Safe JSON Parsing
+// Helper function: Safe JSON Parsing
 function safeParseJSON(jsonString) {
     try {
         return JSON.parse(jsonString);
     } catch (error) {
-        console.error(`❌ JSON Parse Error: ${jsonString}`);
+        logger.info(`JSON Parse Error: ${jsonString}`);
         return jsonString.replace(/[\[\]"]/g, "").split(",").map(opt => opt.trim());
     }
 }
 
 // Function to process a single DOCX file and save JSON
-async function processDocxToJson(docxFilePath, jsonFilePath) {
-    console.log(`🔄 Processing: ${docxFilePath}`);
-    const extractedText = await extractTextFromDocx(docxFilePath);
-    const jsonData = parseTextToJSON(extractedText);
-    fs.writeFileSync(jsonFilePath, JSON.stringify(jsonData, null, 2));
-    console.log(`✅ JSON Created: ${jsonFilePath}`);
+async function processDocxToJson(inputFolder, outputFolder) {
+    if (!fs.existsSync(outputFolder)) {
+        fs.mkdirSync(outputFolder, { recursive: true });
+    }
+    const files = fs.readdirSync(inputFolder).filter(file => file.endsWith(".docx"));
+    for (const file of files) {
+        const docxFilePath = path.join(inputFolder, file);
+        const jsonFilePath = path.join(outputFolder, file.replace(".docx", ".json"));
+        const extractedText = await extractTextFromDocx(docxFilePath);
+        const jsonData = parseTextToJSON(extractedText);
+        fs.writeFileSync(jsonFilePath, JSON.stringify(jsonData, null, 2));
+        logger.info(`JSON Created: ${jsonFilePath}`);
+    }
 }
 
 
 // Run the function
-const docxFilePath = path.resolve(__dirname, "../../../src/data/docx/NCE_Exam_1.docx"); // Update with your DOCX file path
-const jsonFilePath = path.resolve(__dirname, "../../../src/data/json/NCE_Exam_1.json");
+const inputFolder = path.resolve(__dirname, "../../../src/data/docx/preExam"); // Update with your DOCX file path
+const outputFolder = path.resolve(__dirname, "../../../src/data/json/preExam");
 
-(async () => await processDocxToJson(docxFilePath, jsonFilePath))();
+(async () => await processDocxToJson(inputFolder, outputFolder))();
