@@ -864,11 +864,7 @@
       "question_id": "Airway_Equipment_REFORMATTED.MAOI_001",
       "correct_answer_explanation": "Monoamine oxidase inhibitors (MAOIs) can impair autonomic blood pressure regulation, leading to orthostatic hypotension, which increases the risk of dizziness, falls, and syncope.\nMonoamine oxidase inhibitors (MAOIs) are antidepressants that work by inhibiting the enzyme monoamine oxidase, responsible for breaking down neurotransmitters such as serotonin, dopamine, and norepinephrine. By preventing norepinephrine metabolism, MAOIs increase its levels, affecting vascular tone and autonomic nervous system control.\nA key side effect of MAOIs is orthostatic hypotension, a drop in blood pressure when moving from a seated or lying position to standing. This occurs due to impaired autonomic compensation, which normally maintains blood pressure stability through vasoconstriction. Without proper autonomic regulation, patients experience dizziness, lightheadedness, and an increased risk of falls, especially in older adults or those taking other antihypertensive medications.\n\u2022 Decreased myocardial contractility: MAOIs do not significantly depress myocardial contractility. In fact, by increasing norepinephrine levels, they may have mild sympathomimetic effects, but this does not directly contribute to orthostatic hypotension.\n\u2022 Suppressed baroreceptor reflexes: While MAOIs affect autonomic function, they do not primarily suppress baroreceptor reflexes. The primary mechanism of orthostatic hypotension is norepinephrine dysregulation rather than direct impairment of baroreceptor function.\n\u2022 Reduced vascular compliance: MAOIs do not reduce vascular compliance. Instead, they interfere with normal sympathetic-mediated vasoconstriction, which is necessary to maintain blood pressure upon standing.\nClinical Implications: Orthostatic hypotension from MAOIs requires careful patient education. Patients should be advised to change positions slowly, stay hydrated, and avoid alcohol or other medications that can exacerbate hypotension. Regular blood pressure monitoring and dose adjustments may also help manage this side effect.\nIn summary, the impaired autonomic regulation of blood pressure caused by MAOIs is the primary reason for the increased risk of dizziness and falls, making this effect one of the most clinically relevant adverse reactions of this drug class.\n",
       "assigned_topics": [
-<<<<<<< HEAD
         "I.C.16. Psychopharmacologic Therapy"
-=======
-        "I.C.16. Psychopharmacologic therapy"
->>>>>>> development
       ],
       "topic_ids": [
         "I.C"
@@ -906,11 +902,7 @@
       "question_id": "Airway_Equipment_REFORMATTED.MAOI_002",
       "correct_answer_explanation": "Tyramine-containing foods can cause a hypertensive crisis in patients taking monoamine oxidase inhibitors (MAOIs) due to excessive norepinephrine accumulation, leading to dangerous elevations in blood pressure.\nMonoamine oxidase inhibitors (MAOIs) are a class of antidepressants that block the enzyme monoamine oxidase, which is responsible for breaking down neurotransmitters like serotonin, dopamine, and norepinephrine. This inhibition increases the availability of these neurotransmitters, improving mood in patients with depression. However, MAOIs also prevent the breakdown of dietary tyramine, a compound found in aged cheeses, cured meats, fermented products, and certain alcoholic beverages.\nTyramine is normally metabolized by monoamine oxidase in the gastrointestinal tract and liver before entering systemic circulation. When MAOIs inhibit this process, tyramine accumulates and is absorbed into the bloodstream, where it triggers the excessive release of norepinephrine. This results in uncontrolled vasoconstriction and a hypertensive crisis, characterized by severe hypertension, headache, palpitations, nausea, and, in extreme cases, stroke or death.\n\u2022 Increased risk of serotonin syndrome: While MAOIs can contribute to serotonin syndrome when combined with serotonergic medications, this reaction is unrelated to tyramine ingestion. Serotonin syndrome is caused by excessive serotonin accumulation, whereas hypertensive crises result from excess norepinephrine.\n\u2022 Severe gastrointestinal distress: Although some MAOIs can cause nausea, dietary tyramine does not typically lead to severe gastrointestinal distress. The primary concern with tyramine ingestion is its hypertensive effect rather than digestive symptoms.\n\u2022 Worsening depressive symptoms: MAOIs are highly effective antidepressants, particularly for atypical depression. Tyramine intake does not directly worsen depression, though hypertensive crises may cause significant distress and necessitate stopping the medication.\nClinical Implications: Patients taking MAOIs must follow strict dietary restrictions to avoid hypertensive crises. Educating patients on avoiding high-tyramine foods and recognizing early symptoms of a hypertensive reaction is essential for safe MAOI use. If a hypertensive crisis occurs, immediate treatment with antihypertensive agents such as phentolamine or nifedipine may be required.\nIn summary, MAOIs impair tyramine metabolism, leading to dangerous norepinephrine accumulation and severe hypertension. Patients prescribed these medications must adhere to dietary restrictions to prevent life-threatening complications.\n",
       "assigned_topics": [
-<<<<<<< HEAD
         "I.C.16. Psychopharmacologic Therapy"
-=======
-        "I.C.16. Psychopharmacologic therapy"
->>>>>>> development
       ],
       "topic_ids": [
         "I.C"
@@ -948,11 +940,7 @@
       "question_id": "Airway_Equipment_REFORMATTED.MAOI_003",
       "correct_answer_explanation": "Serotonin syndrome presents with altered mental status, autonomic instability, and neuromuscular hyperactivity, typically due to excessive serotonergic activity from medication interactions or overdose.\nSerotonin syndrome is a life-threatening condition caused by excessive serotonergic activity in the central nervous system. It most commonly occurs due to the use of multiple serotonergic agents, overdose of serotonergic medications, or interactions between drugs such as monoamine oxidase inhibitors (MAOIs), selective serotonin reuptake inhibitors (SSRIs), serotonin-norepinephrine reuptake inhibitors (SNRIs), tricyclic antidepressants, and certain analgesics like tramadol.\nThe syndrome is characterized by a triad of symptoms: 1. Altered Mental Status \u2013 Confusion, agitation, delirium, or even coma in severe cases. 2. Autonomic Instability \u2013 Hypertension, tachycardia, hyperthermia, and diaphoresis. 3. Neuromuscular Hyperactivity \u2013 Hyperreflexia, myoclonus, clonus, and tremors. Severe cases may present with rigidity and seizures.\nThis hyperactive state differentiates serotonin syndrome from other neurotoxic conditions such as neuroleptic malignant syndrome (NMS), which typically presents with hyporeflexia and bradykinesia. Serotonin syndrome progresses rapidly and requires prompt recognition and intervention, including discontinuation of the offending agent, supportive care, and in severe cases, administration of cyproheptadine, a serotonin antagonist.\n\u2022 Profound bradycardia with respiratory depression: Serotonin syndrome typically causes tachycardia and hyperthermia, not bradycardia or respiratory depression. Severe serotonin toxicity can lead to multiorgan dysfunction, but the initial presentation is usually one of increased autonomic activity rather than suppression.\n\u2022 Severe hypothermia with depressed deep tendon reflexes: Hypothermia and depressed reflexes are more consistent with opioid toxicity or neuroleptic malignant syndrome (NMS). Serotonin syndrome, by contrast, features hyperthermia and exaggerated reflexes.\n\u2022 Progressive muscle weakness without hyperreflexia: While serotonin syndrome can lead to neuromuscular impairment, it is characterized by hyperreflexia and clonus rather than progressive muscle weakness without reflex involvement. Conditions such as myasthenia gravis or Guillain-Barr\u00e9 syndrome are more likely to present with progressive weakness and absent reflexes.\nClinical Implications: Serotonin syndrome requires rapid identification and management. Clinicians should be cautious when prescribing serotonergic drugs together and educate patients about potential interactions. If serotonin syndrome is suspected, discontinuing the causative agent immediately and providing supportive care is critical. In severe cases, cyproheptadine can help mitigate serotonin excess.\nIn summary, serotonin syndrome is primarily recognized by the triad of altered mental status, autonomic instability, and neuromuscular hyperactivity. Understanding these key features is essential for early diagnosis and effective treatment.\n",
       "assigned_topics": [
-<<<<<<< HEAD
         "I.C.16. Psychopharmacologic Therapy"
-=======
-        "I.C.16. Psychopharmacologic therapy"
->>>>>>> development
       ],
       "topic_ids": [
         "I.C"
@@ -1000,11 +988,7 @@
       "question_id": "Airway_Equipment_REFORMATTED.SSRI_001",
       "correct_answer_explanation": "Selective serotonin reuptake inhibitors (SSRIs) are preferred due to their favorable safety profile, particularly in patients with cardiovascular disease, and their minimal anticholinergic and sedative effects.\nSSRIs are among the most commonly prescribed antidepressants due to their efficacy, tolerability, and relatively mild side effect profile compared to older classes like MAOIs and TCAs. They work by selectively inhibiting serotonin reuptake, increasing its synaptic availability and enhancing neurotransmission in mood-regulating circuits.\nUnlike TCAs, which have cardiotoxic effects (e.g., QT prolongation, arrhythmias), SSRIs are safer in overdose and cause fewer cardiac conduction issues. They also lack strong anticholinergic and antihistaminergic effects, reducing the risk of side effects like sedation, dry mouth, and urinary retention.\n\u2022 They significantly enhance norepinephrine transmission: SSRIs primarily affect serotonin; SNRIs enhance both serotonin and norepinephrine.\n\u2022 They exert strong sedative and antihistaminergic effects: SSRIs have mild to no antihistaminergic effects, unlike TCAs or mirtazapine.\n\u2022 They are the most effective antidepressants available: SSRIs are effective but not necessarily more so than other classes; their advantage lies in safety and tolerability.\nClinical Implications: Due to these benefits, SSRIs are often first-line treatments for depression and anxiety disorders. Their lower toxicity profile and ease of use make them suitable for many patients, including older adults.\n",
       "assigned_topics": [
-<<<<<<< HEAD
         "I.C.16. Psychopharmacologic Therapy"
-=======
-        "I.C.16. Psychopharmacologic therapy"
->>>>>>> development
       ],
       "topic_ids": [
         "I.C"
@@ -1042,11 +1026,7 @@
       "question_id": "Airway_Equipment_REFORMATTED.SJW_001",
       "correct_answer_explanation": "St. John\u2019s Wort (Hypericum perforatum) primarily exerts its antidepressant effects by inhibiting serotonin reuptake, increasing serotonin levels in the synaptic cleft and enhancing mood regulation.\nThis mechanism is similar to SSRIs. While St. John\u2019s Wort may also have mild effects on norepinephrine and dopamine, its primary influence is serotonergic. However, because it's a natural product, its potency and active ingredient concentration can vary widely between preparations.\n\u2022 Direct stimulation of dopamine receptors: St. John\u2019s Wort may mildly influence dopamine but does not directly stimulate dopamine receptors.\n\u2022 Enhancement of gamma-aminobutyric acid (GABA) transmission: St. John\u2019s Wort does not act on the GABA system like benzodiazepines or barbiturates.\n\u2022 Suppression of norepinephrine release: It may slightly increase norepinephrine levels, not suppress them.\nClinical Implications: Although it is considered effective for mild to moderate depression, St. John\u2019s Wort can interact with many medications via CYP450 enzyme induction. It should be used cautiously and under medical supervision.\n",
       "assigned_topics": [
-<<<<<<< HEAD
         "I.C.16. Psychopharmacologic Therapy"
-=======
-        "I.C.16. Psychopharmacologic therapy"
->>>>>>> development
       ],
       "topic_ids": [
         "I.C"
@@ -1084,11 +1064,7 @@
       "question_id": "Airway_Equipment_REFORMATTED.TCA_001",
       "correct_answer_explanation": "TCAs increase the effect of indirect-acting sympathomimetics like ephedrine by preventing norepinephrine reuptake, leading to an exaggerated pressor response. Conversely, chronic TCA use can lead to downregulation of adrenergic receptors, reducing responsiveness to direct-acting agents like phenylephrine.\n\u2022 TCAs blunt both types: Incorrect because they enhance indirect responses.\n\u2022 TCAs increase baroreceptor sensitivity: TCAs actually impair baroreceptor reflexes, promoting hypotension.\n\u2022 TCAs inhibit catecholamine metabolism: They inhibit reuptake, not metabolism, and do not eliminate vasopressor needs.\nClinical Implications: Clinicians should adjust vasopressor choices and doses in patients on TCAs due to these altered pharmacodynamics.\n",
       "assigned_topics": [
-<<<<<<< HEAD
         "I.C.16. Psychopharmacologic Therapy"
-=======
-        "I.C.16. Psychopharmacologic therapy"
->>>>>>> development
       ],
       "topic_ids": [
         "I.C"
@@ -1126,11 +1102,7 @@
       "question_id": "Airway_Equipment_REFORMATTED.TCA_002",
       "correct_answer_explanation": "TCAs cause anticholinergic effects and inhibit norepinephrine reuptake, both of which elevate sympathetic tone. Glycopyrrolate, an anticholinergic, further reduces vagal tone, compounding tachycardia.\n\u2022 Histamine release: Not a known effect of TCAs; more typical of some muscle relaxants.\n\u2022 Bradycardia: TCAs increase norepinephrine, promoting tachycardia, not bradycardia.\n\u2022 Depressed myocardial function: While TCAs can reduce contractility slightly, they still allow strong sympathetic responses.\nClinical Implications: Anesthesiologists should anticipate heightened heart rate responses in patients on TCAs when administering vagolytic agents.\n",
       "assigned_topics": [
-<<<<<<< HEAD
         "I.C.16. Psychopharmacologic Therapy"
-=======
-        "I.C.16. Psychopharmacologic therapy"
->>>>>>> development
       ],
       "topic_ids": [
         "I.C"
@@ -1168,11 +1140,7 @@
       "question_id": "Airway_Equipment_REFORMATTED.TCA_003",
       "correct_answer_explanation": "Tricyclic antidepressants (TCAs) exert their antidepressant effects by inhibiting the reuptake of norepinephrine and serotonin at presynaptic nerve terminals, increasing neurotransmitter availability.\nTCAs are an older class of antidepressants that work by blocking the reuptake of norepinephrine and serotonin. This increases their synaptic concentration and enhances neurotransmission, improving mood regulation.\nTCAs also interact with histaminergic, muscarinic, and alpha-adrenergic receptors, which explains their anticholinergic, antihistaminergic, and hypotensive side effects.\n\u2022 Selective serotonin reuptake inhibition: This describes SSRIs, which primarily affect serotonin reuptake and have fewer side effects than TCAs.\n\u2022 Irreversible inhibition of monoamine oxidase enzymes: This mechanism applies to MAOIs, which carry dietary restrictions and differ significantly from TCAs in action and side effects.\n\u2022 Dopamine receptor blockade: This is typical of antipsychotics, not TCAs.\nClinical Implications: TCAs may still be used in treatment-resistant depression and chronic pain syndromes, but due to their broader side effect profile and overdose risk, they are typically not first-line antidepressants.\n",
       "assigned_topics": [
-<<<<<<< HEAD
         "I.C.16. Psychopharmacologic Therapy"
-=======
-        "I.C.16. Psychopharmacologic therapy"
->>>>>>> development
       ],
       "topic_ids": [
         "I.C"
