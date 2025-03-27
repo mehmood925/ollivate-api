@@ -8,13 +8,13 @@ const subscriptionValidation = require('../validations/subscription');
 
 subscriptionsRouter.get(
   '/listSubscriptions',
-  authMiddleware([CONSTANTS.ROLE_SRNA]),
+  authMiddleware('list-subscription'),
   SubscriptionController.listSubscriptions,
 );
 
 subscriptionsRouter.post(
   '/receipt/validate',
-  authMiddleware([CONSTANTS.ROLE_SRNA]),
+  authMiddleware('subscription:receipt_validation'),
   validationMiddleware(subscriptionValidation.validateReceipt),
   SubscriptionController.validateReceipt,
 );
