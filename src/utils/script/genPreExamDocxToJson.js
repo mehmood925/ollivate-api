@@ -62,14 +62,14 @@ function parseTextToJSON(text) {
         //     return; // Skip if question ID is not set
         // } 
         else if (line.startsWith("Question:")) {
-            collectingQuestion = true
-            questionBuffer = line.replace("Question:", "").trim();
-
             /** Handle Rationale  */
             if(colletingRationaleImgUrl) {
                 colletingRationaleImgUrl = false
                 currentQuestion.rationale_img_url = rationaleImageUrlBuffer; 
             }
+            collectingQuestion = true
+            questionBuffer = line.replace("Question:", "").trim();
+
         }  
         else if (collectingQuestion) {
             questionBuffer += " " + line.trim(); 
@@ -274,7 +274,6 @@ function parseTextToJSON(text) {
     return { questions };
 }
 
-
 // Helper function: Safe JSON Parsing
 function safeParseJSON(jsonString) {
     try {
@@ -285,7 +284,7 @@ function safeParseJSON(jsonString) {
     }
 }
 
-// Function to process a single DOCX file and save JSON
+// Function to process DOCX files and save JSON files
 async function processDocxToJson(inputFolder, outputFolder) {
     if (!fs.existsSync(outputFolder)) {
         fs.mkdirSync(outputFolder, { recursive: true });
@@ -303,7 +302,7 @@ async function processDocxToJson(inputFolder, outputFolder) {
 
 
 // Run the function
-const inputFolder = path.resolve(__dirname, "../../../src/data/docx/preExam"); // Update with your DOCX file path
-const outputFolder = path.resolve(__dirname, "../../../src/data/json/preExam");
+const inputFolder = path.resolve(__dirname, "../../../src/data/srna/docx/preExam"); // Update with your DOCX file path
+const outputFolder = path.resolve(__dirname, "../../../src/data/srna/json/preExam");
 
 (async () => await processDocxToJson(inputFolder, outputFolder))();

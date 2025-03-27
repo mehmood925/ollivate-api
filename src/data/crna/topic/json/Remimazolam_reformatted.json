@@ -1,0 +1,1312 @@
+{
+  "questions": [
+    {
+      "question_id": "11-01a",
+      "correct_options": [
+        "Ultra-short-acting benzodiazepine"
+      ],
+      "wrong_options": [
+        "Intermediate-acting benzodiazepine",
+        "Barbiturate",
+        "Non-benzodiazepine sedative"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "What classification of medication is remimazolam?",
+      "correct_answer_explanation": "Remimazolam belongs to the class of ultra-short-acting benzodiazepines. It is designed to have a rapid onset and short duration of action due to its unique pharmacokinetic profile, making it suitable for procedures requiring brief sedation. Unlike intermediate or long-acting benzodiazepines, remimazolam allows for quick recovery and is advantageous in settings where patients need to be awake and responsive shortly after the procedure. It is not a non-benzodiazepine sedative, as its mechanism of action and structure align with the benzodiazepine class."
+    },
+    {
+      "question_id": "11-02a",
+      "correct_options": [
+        "Rapid hydrolysis to inactive metabolites by non-specific tissue esterases"
+      ],
+      "wrong_options": [
+        "Oxidation in the liver by cytochrome P450 enzymes",
+        "Glucuronidation in the liver",
+        "Renal excretion without metabolic alteration"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "How is remimazolam metabolized?",
+      "correct_answer_explanation": "Remimazolam is metabolized through rapid hydrolysis to inactive metabolites by non-specific tissue esterases, rather than through the cytochrome P450 system or glucuronidation pathways common to many other drugs. This mode of metabolism contributes to its ultra-short-acting profile, as the drug can be quickly broken down and eliminated, reducing the risk of prolonged sedative effects. Unlike some other medications that may be excreted unchanged by the kidneys, remimazolam's rapid inactivation through hydrolysis ensures that its effects are brief and recovery times are short, making it suitable for procedures requiring quick recovery times."
+    },
+    {
+      "question_id": "11-03a",
+      "correct_options": [
+        "Procedures 30 minutes or less"
+      ],
+      "wrong_options": [
+        "Long-term sedation in intensive care units",
+        "Chronic anxiety management",
+        "Seizure control in chronic epilepsy"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "For what situations is remimazolam approved?",
+      "correct_answer_explanation": "Remimazolam is specifically approved for procedures that are 30 minutes or less, capitalizing on its ultra-short-acting pharmacological profile. It provides rapid onset and short duration of sedation, which is ideal for brief medical procedures where fast patient recovery and turnover are beneficial. This medication is not intended for long-term sedation in intensive care units (B), chronic anxiety management (C), or seizure control in chronic epilepsy (D), as its pharmacokinetic properties do not support prolonged or continuous use."
+    },
+    {
+      "question_id": "11-04a",
+      "correct_options": [
+        "Ultra-short-acting benzodiazepine"
+      ],
+      "wrong_options": [
+        "Intermediate-acting benzodiazepine",
+        "Barbiturate",
+        "Non-benzodiazepine sedative"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "What classification of medication is remimazolam?",
+      "correct_answer_explanation": "Remimazolam belongs to the class of ultra-short-acting benzodiazepines. It is designed to have a rapid onset and short duration of action due to its unique pharmacokinetic profile, making it suitable for procedures requiring brief sedation. Unlike intermediate or long-acting benzodiazepines, remimazolam allows for quick recovery and is advantageous in settings where patients need to be awake and responsive shortly after the procedure. It is not a non-benzodiazepine sedative, as its mechanism of action and structure align with the benzodiazepine class."
+    },
+    {
+      "question_id": "11-05a",
+      "correct_options": [
+        "3.0-3.5 minutes"
+      ],
+      "wrong_options": [
+        "1-2 minutes",
+        "5-10 minutes",
+        "Less than 1 minute"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "What is the median time to peak sedation for remimazolam?",
+      "correct_answer_explanation": "The median time to peak sedation for remimazolam is typically 3.0-3.5 minutes. This rapid time to peak effect is beneficial in clinical settings where quick sedation is necessary, and it allows for better control and predictability of the sedation depth, which is particularly useful in procedural sedation. The other options represent different time frames that do not accurately reflect the pharmacokinetic properties of remimazolam, which is designed for its ultra-short acting effects."
+    },
+    {
+      "question_id": "11-06a",
+      "correct_options": [
+        "Rapid hydrolysis to inactive metabolites by non-specific tissue esterases"
+      ],
+      "wrong_options": [
+        "Oxidation in the liver by cytochrome P450 enzymes",
+        "Glucuronidation in the liver",
+        "Renal excretion without metabolic alteration"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "How is remimazolam metabolized?",
+      "correct_answer_explanation": "Remimazolam is metabolized through rapid hydrolysis to inactive metabolites by non-specific tissue esterases, rather than through the cytochrome P450 system or glucuronidation pathways common to many other drugs. This mode of metabolism contributes to its ultra-short-acting profile, as the drug can be quickly broken down and eliminated, reducing the risk of prolonged sedative effects. Unlike some other medications that may be excreted unchanged by the kidneys, remimazolam's rapid inactivation through hydrolysis ensures that its effects are brief and recovery times are short, making it suitable for procedures requiring quick recovery times."
+    },
+    {
+      "question_id": "11-07a",
+      "correct_options": [
+        "Procedures 30 minutes or less"
+      ],
+      "wrong_options": [
+        "Long-term sedation in intensive care units",
+        "Chronic anxiety management",
+        "Seizure control in chronic epilepsy"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "For what situations is remimazolam approved?",
+      "correct_answer_explanation": "Remimazolam is specifically approved for procedures that are 30 minutes or less, capitalizing on its ultra-short-acting pharmacological profile. It provides rapid onset and short duration of sedation, which is ideal for brief medical procedures where fast patient recovery and turnover are beneficial. This medication is not intended for long-term sedation in intensive care units (B), chronic anxiety management (C), or seizure control in chronic epilepsy (D), as its pharmacokinetic properties do not support prolonged or continuous use."
+    },
+    {
+      "question_id": "11-08a",
+      "correct_options": [
+        "3.0-3.5 minutes"
+      ],
+      "wrong_options": [
+        "1-2 minutes",
+        "5-10 minutes",
+        "Less than 1 minute"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "What is the median time to peak sedation for remimazolam?",
+      "correct_answer_explanation": "The median time to peak sedation for remimazolam is typically 3.0-3.5 minutes. This rapid time to peak effect is beneficial in clinical settings where quick sedation is necessary, and it allows for better control and predictability of the sedation depth, which is particularly useful in procedural sedation. The other options represent different time frames that do not accurately reflect the pharmacokinetic properties of remimazolam, which is designed for its ultra-short acting effects."
+    },
+    {
+      "question_id": "11-09a",
+      "correct_options": [
+        "11.0-14.0 minutes"
+      ],
+      "wrong_options": [
+        "5-10 minutes",
+        "15-20 minutes",
+        "20-25 minutes"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "What is the median time to become fully alert after the last dose of remimazolam?",
+      "correct_answer_explanation": "The median time for a patient to become fully alert after the last dose of remimazolam is typically between 11.0 to 14.0 minutes. This relatively quick recovery time is one of the advantages of using remimazolam for procedural sedation, as it allows for rapid patient turnover and shorter recovery times compared to longer-acting sedatives. The drug's fast metabolism and clearance are designed to provide effective sedation with a quick return to baseline alertness, which is particularly beneficial in outpatient or ambulatory settings."
+    },
+    {
+      "question_id": "11-10a",
+      "correct_options": [
+        "5 mg over 1 minute"
+      ],
+      "wrong_options": [
+        "2.5 mg over 1 minute",
+        "10 mg over 1 minute",
+        "7.5 mg over 1 minute"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "What is the initial dose of remimazolam for an adult patient with ASA 1 or 2 status?",
+      "correct_answer_explanation": "The initial dose of remimazolam for patients classified as ASA 1 or 2 is typically 5 mg administered over 1 minute. This dosing is calibrated to achieve the desired sedative effect while minimizing the risk of adverse outcomes, especially in patients with relatively low anesthetic risk as indicated by their ASA status. The dose can be adjusted based on patient response, procedure type, and duration. Lower doses, like 2.5 mg, may be insufficient for achieving adequate sedation in some patients, while higher doses, such as 10 mg or 7.5 mg, might increase the risk of oversedation and related complications without offering additional benefits in the typical ASA 1 or 2 patient. The administration over 1 minute allows for a controlled onset of sedation, facilitating monitoring and adjustment of the dose if necessary."
+    },
+    {
+      "question_id": "11-11a",
+      "correct_options": [
+        "2.5-5 mg over 1 minute"
+      ],
+      "wrong_options": [
+        "1-2 mg over 1 minute",
+        "10 mg over 1 minute",
+        "7.5 mg over 1 minute"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "What is the initial dose of remimazolam for an adult patient with ASA 3 or 4 status?",
+      "correct_answer_explanation": "For adult patients classified as ASA 3 or 4, indicating more severe systemic disease, a more conservative initial dosing approach is typically adopted. The initial dose of remimazolam for these patients is often lower, such as 2.5-5 mg administered over 1 minute, to account for their increased sensitivity to sedatives and potential for reduced physiological reserve. While 5 mg is a standard initial dose for healthier adults (ASA 1 or 2), patients with higher ASA statuses may have an increased risk of adverse effects from such dosing. Higher doses like 10 mg and 7.5 mg could lead to significant complications in ASA 3 or 4 patients due to their underlying health conditions. The goal is to achieve effective sedation while minimizing the risk of oversedation, respiratory depression, or hemodynamic instability in a population already at higher risk for such events."
+    },
+    {
+      "question_id": "11-12a",
+      "correct_options": [
+        "2 minutes"
+      ],
+      "wrong_options": [
+        "1 minute",
+        "5 minutes",
+        "No wait needed"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "How long after the initial dose of remimazolam must elapse before administering a maintenance dose?",
+      "correct_answer_explanation": "After administering the initial dose of remimazolam, a waiting period of 2 minutes is recommended before administering a maintenance dose. This interval allows the clinician to assess the patient's response to the initial dose, ensuring that additional medication is only given if necessary and reducing the risk of over-sedation. Administering a maintenance dose too soon, such as within 1 minute, might not provide adequate time to assess the full effect of the initial dose. Waiting longer than necessary, as suggested in options (5 minutes) and (No wait needed), could lead to insufficient sedation during the procedure if more medication is indeed needed. The 2-minute interval strikes a balance between allowing the drug to take effect and maintaining the desired level of sedation."
+    },
+    {
+      "question_id": "11-13a",
+      "correct_options": [
+        "2.5 mg intravenously over 15 seconds"
+      ],
+      "wrong_options": [
+        "1.25 mg intravenously over 15 seconds",
+        "5 mg intravenously over 30 seconds",
+        "1 mg intravenously over 10 seconds"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "If needed, what is the maintenance dose of remimazolam for a patient of ASA 1 or 2 status?",
+      "correct_answer_explanation": "For ASA 1 or 2 patients requiring additional sedation after the initial dose of remimazolam, a maintenance dose of 2.5 mg given intravenously over 15 seconds is typically recommended. This dose can be adjusted based on the patient's response and the procedural requirements. The specific rate and amount are designed to enhance patient safety while providing adequate sedation and allowing for dose titration based on individual patient needs and responses. The other dosing options are either too low, too high, or not aligned with the standard administration protocols for remimazolam in this patient group."
+    },
+    {
+      "question_id": "11-14a",
+      "correct_options": [
+        "1.25 mg to 2.5 mg intravenously over 15 seconds"
+      ],
+      "wrong_options": [
+        "0.5 mg intravenously over 15 seconds",
+        "1 mg intravenously over 10 seconds",
+        "5 mg intravenously over 30 seconds"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "If needed, what is the maintenance dose of remimazolam for a patient of ASA 3 or 4 status?",
+      "correct_answer_explanation": "For patients classified as ASA 3 or 4, indicating more severe systemic disease, the maintenance dose of remimazolam should be adjusted carefully. The recommended maintenance dose ranges from 1.25 mg to 2.5 mg administered intravenously over 15 seconds. This dosing range allows for careful titration of the sedative effect while minimizing the risk of adverse effects associated with deeper sedation levels in patients with significant comorbidities. The precise dose within this range can be tailored based on the patient's response to the initial dose and their ongoing sedation needs, with careful monitoring to ensure safety and efficacy."
+    },
+    {
+      "question_id": "11-15a",
+      "correct_options": [
+        "No adjustment needed"
+      ],
+      "wrong_options": [
+        "Increased dose for higher BMI",
+        "Decreased dose for higher BMI",
+        "Dosed by Ideal Body Weight (IBW)"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "How is dosing for remimazolam adjusted based on a patient's BMI?",
+      "correct_answer_explanation": "Dosing for remimazolam does not require adjustment based on a patient's BMI. The pharmacokinetic profile of remimazolam allows for a standard dosing approach regardless of body mass index. This is particularly advantageous in clinical settings as it simplifies the dosing regimen and minimizes the risk of dosing errors associated with weight-based adjustments. While many drugs require dose adjustments based on a patient's weight or BMI to ensure efficacy and reduce toxicity, remimazolam's dosing simplicity aids in its ease of use during procedural sedation, ensuring consistent outcomes across a diverse patient population."
+    },
+    {
+      "question_id": "11-16a",
+      "correct_options": [
+        "8.2 mL"
+      ],
+      "wrong_options": [
+        "10 mL",
+        "5 mL",
+        "20 mL"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "One vial of remimazolam is mixed with how much 0.9% normal saline (NS)?",
+      "correct_answer_explanation": "One vial of remimazolam is typically mixed with 8.2 mL of 0.9% normal saline. This specific volume ensures the drug is diluted appropriately for intravenous administration, facilitating accurate dosing and ease of administration. The choice of 8.2 mL is based on the manufacturer's guidelines to achieve the desired concentration, allowing for precise titration of the dose during procedures. The other volumes listed do not correspond to the standard dilution protocol for remimazolam, which is designed to optimize both the drug's stability and its pharmacodynamic properties."
+    },
+    {
+      "question_id": "11-17a",
+      "correct_options": [
+        "2.5 mg/mL"
+      ],
+      "wrong_options": [
+        "1 mg/mL",
+        "5 mg/mL",
+        "10 mg/mL"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "When mixed according to the recommended guidelines, what is the concentration of remimazolam?",
+      "correct_answer_explanation": "When remimazolam is mixed according to the recommended guidelines, the resulting concentration is 2.5 mg/mL. This concentration allows for precise dosing and ease of administration, particularly important in settings where varying doses may be required based on patient response and procedural needs. The concentration of 2.5 mg/mL is specific to ensure that clinicians can administer the drug effectively while maintaining the ability to titrate the dose as needed during sedation or anesthesia procedures. The other concentrations listed do not match the standard preparation for remimazolam when diluted as per the recommended guidelines."
+    },
+    {
+      "question_id": "11-18a",
+      "correct_options": [
+        "Severe hypersensitivity reaction to dextran 40"
+      ],
+      "wrong_options": [
+        "Mild allergy to penicillin",
+        "Lactose intolerance",
+        "Gluten sensitivity"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "What is a contraindication to remimazolam use?",
+      "correct_answer_explanation": "A severe hypersensitivity reaction to dextran 40 is a contraindication to the use of remimazolam. This is because the formulation of remimazolam for injection contains dextran 40, which can cause severe allergic reactions in patients with a known hypersensitivity to it. Understanding the excipients in drug formulations is crucial to avoid potential adverse reactions in sensitive patients. The other options, such as a mild allergy to penicillin, lactose intolerance, and gluten sensitivity, are not directly related to remimazolam use since these conditions are not affected by the drug or its commonly used excipients."
+    },
+    {
+      "question_id": "11-19a",
+      "correct_options": [
+        "Not approved for pediatrics"
+      ],
+      "wrong_options": [
+        "0.01 mg/kg",
+        "0.05 mg/kg",
+        "Based on adult dosing with adjustments"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "What is the dosing of remimazolam for pediatric patients?",
+      "correct_answer_explanation": "Remimazolam is not approved for use in pediatric patients. Drug approvals and dosing recommendations are based on clinical trial data, which for remimazolam, do not currently support its use in children. Therefore, there is no established dosing regimen for pediatric patients. Clinicians must exercise caution and rely on approved medications with established pediatric dosages for sedation or anesthesia in this population. The other options suggesting specific dosages are incorrect since there is no recommended pediatric dosing for remimazolam due to the lack of approval for such use."
+    },
+    {
+      "question_id": "11-20a",
+      "correct_options": [
+        "Reposition the head"
+      ],
+      "wrong_options": [
+        "Administer an additional dose of remimazolam",
+        "Administer flumazenil",
+        "Intubate"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "Shortly after administering your initial dose of remimazolam, if your patient begins to obstruct, what is your first intervention?",
+      "correct_answer_explanation": "If a patient begins to show signs of airway obstruction shortly after receiving remimazolam, the first and often most effective intervention is to reposition the head. This action can help open the airway by aligning the oral, pharyngeal, and laryngeal structures more favorably. Proper head positioning, such as the sniffing position or head tilt-chin lift maneuver, can relieve obstruction in many cases without the need for more invasive interventions. Administering an additional dose of remimazolam (incorrect option) would be contraindicated in this situation as it could exacerbate the airway obstruction. While a jaw thrust maneuver or inserting an oropharyngeal airway might be necessary if repositioning the head does not relieve the obstruction, these are subsequent steps if the initial head repositioning is ineffective."
+    },
+    {
+      "question_id": "11-21a",
+      "correct_options": [
+        "Corner of the mouth to the angle of the mandible."
+      ],
+      "wrong_options": [
+        "Nose tip to the earlobe.",
+        "Corner of the eye to the tip of the chin.",
+        "Top of the head to the chin."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "Your patient, who is on a GLP-1 agonist, is obstructing after your initial dose of remimazolam and you decide to insert an oral airway. What is one acceptable way of selecting the correctly sized oropharyngeal airway?",
+      "correct_answer_explanation": "The correct method for selecting an appropriately sized oropharyngeal airway is to measure from the corner of the mouth to the angle of the mandible. This measurement helps ensure that the airway, once inserted, will not be too long (potentially causing trauma to the larynx or epiglottis) or too short (failing to relieve airway obstruction). The other options provided do not correspond to the proper measurement for an oropharyngeal airway. Measuring from the nose tip to the earlobe is a method used for selecting nasopharyngeal airways, not oropharyngeal. Other options do not correspond to standard methods for airway selection and would not provide accurate guidance for oropharyngeal airway sizing."
+    },
+    {
+      "question_id": "11-22a",
+      "correct_options": [
+        "Flumazenil"
+      ],
+      "wrong_options": [
+        "Naloxone",
+        "Atropine",
+        "Activated charcoal"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "What is an effective medication for treating a patient with a suspected benzodiazepine overdose?",
+      "correct_answer_explanation": "Flumazenil is an effective medication for treating a patient with a suspected benzodiazepine overdose. It acts as a benzodiazepine receptor antagonist and can reverse the central sedative effects of benzodiazepines. In cases of overdose, flumazenil can rapidly reverse sedation and mitigate the risks associated with excessive benzodiazepine exposure, such as respiratory depression. It should be used cautiously, considering the potential risks of precipitating withdrawal seizures in patients with long-term benzodiazepine use or in those with co-ingestion of seizure threshold-lowering substances. Naloxone is an opioid antagonist and not effective against benzodiazepines. Atropine is used for anticholinergic crises and would not be effective in benzodiazepine overdose. Activated charcoal can absorb ingested substances in the gastrointestinal tract but would not reverse the effects of benzodiazepines already absorbed into the system."
+    },
+    {
+      "question_id": "11-23a",
+      "correct_options": [
+        "Administer adenosine 6mg IV"
+      ],
+      "wrong_options": [
+        "Synchronized cardioversion",
+        "Administer adenosine 12mg IV",
+        "Initiate amiodarone infusion"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3 TRUE OR FALSE"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "I.C.5. Benzodiazepines and benzodiazepine antagonists"
+      ],
+      "question": "After giving the initial dose of remimazolam, your patient goes into stable supraventricular tachycardia (SVT). Vagal maneuvers have been ineffective, what is the likely next step in management?",
+      "correct_answer_explanation": "For a patient in stable SVT where vagal maneuvers have failed, the next step is often the administration of adenosine 6 mg IV. Adenosine is effective in terminating certain types of SVT by temporarily blocking the AV node, which can help reset the heart's rhythm. Further doses of adenosine would be 12mg each, but the initial dose is 6mg. It is a preferred initial pharmacologic intervention due to its rapid onset and short half-life, minimizing potential side effects. Other treatments like synchronized cardioversion or administering other antiarrhythmics might be considered in different contexts or if adenosine is ineffective or contraindicated."
+    },
+    {
+      "question_id": "11-01b",
+      "correct_options": [
+        "Remimazolam is classified as an ultra-short-acting benzodiazepine."
+      ],
+      "wrong_options": [
+        "Remimazolam is classified as a barbiturate."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepines",
+        "Pharmacology"
+      ],
+      "question": "Which of the following statements about remimazolam is true?",
+      "correct_answer_explanation": "Remimazolam is an ultra-short-acting benzodiazepine due to its rapid metabolism by tissue esterases, distinguishing it from barbiturates."
+    },
+    {
+      "question_id": "11-02b",
+      "correct_options": [
+        "Remimazolam is metabolized through rapid hydrolysis to inactive metabolites by non-specific tissue esterases."
+      ],
+      "wrong_options": [
+        "Remimazolam is metabolized through oxidation in the liver by cytochrome P450 enzymes."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepines",
+        "Drug Metabolism"
+      ],
+      "question": "Which of the following statements regarding the metabolism of remimazolam is true?",
+      "correct_answer_explanation": "Unlike many other benzodiazepines, remimazolam is rapidly metabolized by non-specific tissue esterases rather than the hepatic cytochrome P450 system, leading to a shorter duration of action."
+    },
+    {
+      "question_id": "11-03b",
+      "correct_options": [
+        "Remimazolam is approved for procedures 30 minutes or less."
+      ],
+      "wrong_options": [
+        "Remimazolam is approved for long-term sedation in intensive care units."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepines",
+        "Sedation Techniques"
+      ],
+      "question": "For what duration of procedures is remimazolam approved?",
+      "correct_answer_explanation": "Remimazolam is primarily indicated for short procedures (30 minutes or less) due to its rapid onset and short half-life, making it unsuitable for long-term sedation in ICUs."
+    },
+    {
+      "question_id": "11-04b",
+      "correct_options": [
+        "The onset of action for remimazolam is 60-90 seconds."
+      ],
+      "wrong_options": [
+        "The onset of action for remimazolam is 10-15 minutes."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepines",
+        "Pharmacokinetics"
+      ],
+      "question": "What is the onset of action for remimazolam?",
+      "correct_answer_explanation": "Remimazolam has a rapid onset of action of 60-90 seconds, making it highly effective for short procedural sedation."
+    },
+    {
+      "question_id": "11-05b",
+      "correct_options": [
+        "The median time to peak sedation for remimazolam is 3.0-3.5 minutes."
+      ],
+      "wrong_options": [
+        "The median time to peak sedation for remimazolam is 5-10 minutes."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepines",
+        "Sedation Techniques"
+      ],
+      "question": "What is the median time to peak sedation for remimazolam?",
+      "correct_answer_explanation": "The median time to peak sedation for remimazolam is approximately 3.0-3.5 minutes, allowing for efficient sedation with predictable pharmacokinetics."
+    },
+    {
+      "question_id": "11-06b",
+      "correct_options": [
+        "Remimazolam works on GABA receptors."
+      ],
+      "wrong_options": [
+        "Remimazolam works on opioid receptors."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "GABA receptors",
+        "Pharmacodynamics of remimazolam"
+      ],
+      "question": "Which of the following statements about remimazolam is true?",
+      "correct_answer_explanation": "Remimazolam is a benzodiazepine that exerts its effects by enhancing the activity of gamma-aminobutyric acid (GABA) at the GABA-A receptor, leading to sedation. It does not act on opioid receptors."
+    },
+    {
+      "question_id": "11-07b",
+      "correct_options": [
+        "The carboxylic ester linkage."
+      ],
+      "wrong_options": [
+        "An additional benzene ring."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Pharmacokinetics of remimazolam",
+        "Drug metabolism"
+      ],
+      "question": "Which chemical modification allows remimazolam to have a faster onset and clearance compared to midazolam?",
+      "correct_answer_explanation": "Remimazolam has a carboxylic ester linkage that allows it to be rapidly hydrolyzed by tissue esterases, leading to a faster onset and clearance compared to midazolam. The presence of an additional benzene ring does not contribute to these properties."
+    },
+    {
+      "question_id": "11-08b",
+      "correct_options": [
+        "The soft drug approach."
+      ],
+      "wrong_options": [
+        "The prodrug strategy."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Drug design principles",
+        "Biotransformation of drugs"
+      ],
+      "question": "What is the strategy where compounds are specifically designed to be vulnerable to rapid biotransformation into inactive metabolites?",
+      "correct_answer_explanation": "The soft drug approach involves designing active compounds that are rapidly metabolized into inactive metabolites to enhance safety and minimize prolonged effects. In contrast, the prodrug strategy involves designing inactive compounds that are metabolized into active drugs."
+    },
+    {
+      "question_id": "11-09b",
+      "correct_options": [
+        "11.0-14.0 minutes."
+      ],
+      "wrong_options": [
+        "15-20 minutes."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Recovery from sedation",
+        "Pharmacokinetics of remimazolam"
+      ],
+      "question": "What is the median time to become fully alert after the last dose of remimazolam?",
+      "correct_answer_explanation": "The median time for full recovery after the last dose of remimazolam is reported to be 11.0-14.0 minutes, making it a suitable sedative for procedures requiring rapid patient recovery."
+    },
+    {
+      "question_id": "11-10b",
+      "correct_options": [
+        "5 mg over 1 minute."
+      ],
+      "wrong_options": [
+        "10 mg over 1 minute."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dosing guidelines for remimazolam",
+        "Anesthesia pharmacology"
+      ],
+      "question": "What is the initial dose of remimazolam for an adult patient with ASA 1 or 2 status?",
+      "correct_answer_explanation": "The recommended initial dose of remimazolam for an adult patient classified as ASA 1 or 2 is 5 mg administered over 1 minute. A higher dose may not be necessary and could increase the risk of adverse effects."
+    },
+    {
+      "question_id": "11-11b",
+      "correct_options": [
+        "2.5-5 mg over 1 minute"
+      ],
+      "wrong_options": [
+        "10 mg over 1 minute"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Dosing"
+      ],
+      "question": "What is the initial dose of remimazolam for an adult patient with ASA 3 or 4 status?",
+      "correct_answer_explanation": "The initial dose of remimazolam for an adult patient with ASA 3 or 4 status is 2.5-5 mg over 1 minute. A higher dose could lead to excessive sedation and respiratory depression."
+    },
+    {
+      "question_id": "11-12b",
+      "correct_options": [
+        "Two minutes"
+      ],
+      "wrong_options": [
+        "Five minutes"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Administration Timing"
+      ],
+      "question": "How long must elapse after the initial dose of remimazolam before administering a maintenance dose?",
+      "correct_answer_explanation": "Two minutes must elapse after the initial dose of remimazolam before administering a maintenance dose to allow for initial sedation assessment."
+    },
+    {
+      "question_id": "11-13b",
+      "correct_options": [
+        "2.5 mg intravenously over 15 seconds"
+      ],
+      "wrong_options": [
+        "5 mg intravenously over 30 seconds"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Maintenance Dosing"
+      ],
+      "question": "What is the maintenance dose of remimazolam for a patient of ASA 1 or 2 status?",
+      "correct_answer_explanation": "The correct maintenance dose of remimazolam for a patient of ASA 1 or 2 status is 2.5 mg intravenously over 15 seconds. A higher dose or longer administration time could lead to over-sedation."
+    },
+    {
+      "question_id": "11-14b",
+      "correct_options": [
+        "1.25 mg to 2.5 mg intravenously over 15 seconds"
+      ],
+      "wrong_options": [
+        "5 mg intravenously over 30 seconds"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Maintenance Dosing"
+      ],
+      "question": "What is the maintenance dose of remimazolam for a patient of ASA 3 or 4 status?",
+      "correct_answer_explanation": "For patients with ASA 3 or 4 status, the recommended maintenance dose of remimazolam is 1.25 mg to 2.5 mg intravenously over 15 seconds to ensure appropriate sedation while minimizing risks of respiratory depression."
+    },
+    {
+      "question_id": "11-15b",
+      "correct_options": [
+        "No adjustment is needed"
+      ],
+      "wrong_options": [
+        "Dosing is adjusted by Ideal Body Weight (IBW) based on a patient's BMI"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Dosing Considerations"
+      ],
+      "question": "Does remimazolam dosing require adjustment based on a patient's BMI?",
+      "correct_answer_explanation": "Remimazolam dosing does not require adjustment based on a patient's BMI, as its pharmacokinetics remain consistent across different body compositions."
+    },
+    {
+      "question_id": "11-16b",
+      "correct_options": [
+        "One vial of remimazolam is mixed with 8.2 mL of 0.9% normal saline (NS)."
+      ],
+      "wrong_options": [
+        "One vial of remimazolam is mixed with 5 mL of 0.9% normal saline (NS)."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Preparation"
+      ],
+      "question": "Which of the following is the correct preparation of remimazolam?",
+      "correct_answer_explanation": "The correct preparation of remimazolam involves mixing one vial with 8.2 mL of 0.9% NS to achieve the appropriate concentration. Using a different volume can alter the concentration and efficacy of the drug."
+    },
+    {
+      "question_id": "11-17b",
+      "correct_options": [
+        "2.5 mg/mL"
+      ],
+      "wrong_options": [
+        "1 mg/mL"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Concentration"
+      ],
+      "question": "What is the concentration of remimazolam when mixed according to the recommended guidelines?",
+      "correct_answer_explanation": "When remimazolam is mixed according to the recommended guidelines, its concentration is 2.5 mg/mL. This ensures proper dosing and therapeutic effects."
+    },
+    {
+      "question_id": "11-18b",
+      "correct_options": [
+        "Severe hypersensitivity reaction to dextran 40."
+      ],
+      "wrong_options": [
+        "Mild allergy to penicillin."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Contraindications"
+      ],
+      "question": "Which of the following is a contraindication to remimazolam use?",
+      "correct_answer_explanation": "A severe hypersensitivity reaction to dextran 40 is a contraindication to remimazolam use. A mild allergy to penicillin does not typically preclude its administration."
+    },
+    {
+      "question_id": "11-19b",
+      "correct_options": [
+        "Remimazolam is not approved for pediatric patients."
+      ],
+      "wrong_options": [
+        "The dosing of remimazolam for pediatric patients is 0.01 mg/kg."
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3 FITB"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam in Pediatrics"
+      ],
+      "question": "Which statement about remimazolam use in pediatric patients is correct?",
+      "correct_answer_explanation": "Remimazolam is not approved for pediatric patients, meaning it should not be used in individuals under the approved age range due to lack of safety and efficacy data."
+    },
+    {
+      "question_id": "11-01c",
+      "correct_options": [
+        "ultra-short-acting"
+      ],
+      "wrong_options": [
+        "intermediate-acting",
+        "long-acting",
+        "short-acting"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepine Classification"
+      ],
+      "question": "Remimazolam is classified as an _____ benzodiazepine.",
+      "correct_answer_explanation": "Remimazolam is an ultra-short-acting benzodiazepine due to its rapid metabolism and clearance."
+    },
+    {
+      "question_id": "11-02c",
+      "correct_options": [
+        "esterases"
+      ],
+      "wrong_options": [
+        "lipases",
+        "proteases",
+        "kinases"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepine Metabolism"
+      ],
+      "question": "Remimazolam is metabolized through rapid hydrolysis to inactive metabolites by non-specific tissue _____.",
+      "correct_answer_explanation": "Remimazolam undergoes rapid hydrolysis by non-specific tissue esterases, leading to its short duration of action."
+    },
+    {
+      "question_id": "11-03c",
+      "correct_options": [
+        "30"
+      ],
+      "wrong_options": [
+        "60",
+        "15",
+        "90"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepine Clinical Use"
+      ],
+      "question": "Remimazolam is approved for procedures _____ minutes or less.",
+      "correct_answer_explanation": "Remimazolam is indicated for procedural sedation lasting 30 minutes or less."
+    },
+    {
+      "question_id": "11-04c",
+      "correct_options": [
+        "60-90"
+      ],
+      "wrong_options": [
+        "120-150",
+        "30-45",
+        "180-210"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepine Pharmacokinetics"
+      ],
+      "question": "The onset of action for remimazolam is _____ seconds.",
+      "correct_answer_explanation": "Remimazolam has a rapid onset of action, occurring within 60-90 seconds after administration."
+    },
+    {
+      "question_id": "11-05c",
+      "correct_options": [
+        "3.0-3.5"
+      ],
+      "wrong_options": [
+        "5.0-5.5",
+        "1.0-1.5",
+        "7.0-7.5"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepine Pharmacokinetics"
+      ],
+      "question": "The median time to peak sedation for remimazolam is _____ minutes.",
+      "correct_answer_explanation": "Peak sedation occurs within 3.0-3.5 minutes, making remimazolam highly suitable for short procedures."
+    },
+    {
+      "question_id": "11-06c",
+      "correct_options": [
+        "GABA"
+      ],
+      "wrong_options": [
+        "NMDA",
+        "Serotonin",
+        "Dopamine"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepine Mechanism of Action"
+      ],
+      "question": "Remimazolam works on _____ receptors.",
+      "correct_answer_explanation": "Remimazolam enhances the activity of GABA receptors, leading to its sedative effects."
+    },
+    {
+      "question_id": "11-07c",
+      "correct_options": [
+        "carboxylic ester"
+      ],
+      "wrong_options": [
+        "sulfonic acid",
+        "amide",
+        "phosphate"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepine Chemistry"
+      ],
+      "question": "The chemical modification that allows remimazolam to have a faster onset and clearance compared to midazolam is the _____ linkage.",
+      "correct_answer_explanation": "The carboxylic ester linkage in remimazolam facilitates its rapid metabolism and clearance."
+    },
+    {
+      "question_id": "11-08c",
+      "correct_options": [
+        "soft drug"
+      ],
+      "wrong_options": [
+        "prodrug",
+        "hard drug",
+        "active metabolite"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Pharmacological Strategies"
+      ],
+      "question": "The strategy where compounds are specifically designed to be vulnerable to rapid biotransformation into inactive metabolites is known as the _____ approach.",
+      "correct_answer_explanation": "Soft drugs are designed for rapid metabolism into inactive metabolites, as seen with remimazolam."
+    },
+    {
+      "question_id": "11-09c",
+      "correct_options": [
+        "11.0-14.0"
+      ],
+      "wrong_options": [
+        "20.0-23.0",
+        "5.0-8.0",
+        "30.0-33.0"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepine Recovery"
+      ],
+      "question": "The median time to become fully alert after the last dose of remimazolam is _____ minutes.",
+      "correct_answer_explanation": "Patients typically recover full alertness within 11.0-14.0 minutes after remimazolam administration."
+    },
+    {
+      "question_id": "11-10c",
+      "correct_options": [
+        "5"
+      ],
+      "wrong_options": [
+        "10",
+        "2",
+        "7"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Benzodiazepine Dosing"
+      ],
+      "question": "The initial dose of remimazolam for an adult patient with ASA 1 or 2 status is _____ mg over 1 minute.",
+      "correct_answer_explanation": "The recommended initial dose for ASA 1 or 2 patients is 5 mg over 1 minute."
+    },
+    {
+      "question_id": "11-11c",
+      "correct_options": [
+        "2.5-5"
+      ],
+      "wrong_options": [
+        "1-2",
+        "6-7",
+        "10-12"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Dosing"
+      ],
+      "question": "The initial dose of remimazolam for an adult patient with ASA 3 or 4 status is _____ mg over 1 minute.",
+      "correct_answer_explanation": "For ASA 3 or 4 patients, the recommended initial dose of remimazolam is 2.5-5 mg administered over 1 minute to ensure appropriate sedation while minimizing risk."
+    },
+    {
+      "question_id": "11-12c",
+      "correct_options": [
+        "Two"
+      ],
+      "wrong_options": [
+        "Three",
+        "Five",
+        "Ten"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Maintenance Interval"
+      ],
+      "question": "_____ minutes must elapse after the initial dose of remimazolam before administering a maintenance dose.",
+      "correct_answer_explanation": "A minimum of two minutes must elapse before a maintenance dose of remimazolam is administered to ensure proper drug absorption and effect monitoring."
+    },
+    {
+      "question_id": "11-13c",
+      "correct_options": [
+        "2.5"
+      ],
+      "wrong_options": [
+        "1.25",
+        "0.75",
+        "5"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Maintenance Dosing"
+      ],
+      "question": "The maintenance dose of remimazolam for a patient of ASA 1 or 2 status is _____ mg intravenously over 15 seconds.",
+      "correct_answer_explanation": "For ASA 1 or 2 patients, a maintenance dose of 2.5 mg IV over 15 seconds is recommended for effective sedation."
+    },
+    {
+      "question_id": "11-14c",
+      "correct_options": [
+        "1.25 to 2.5"
+      ],
+      "wrong_options": [
+        "0.5 to 1.0",
+        "3.0 to 3.5",
+        "2.0 to 4.0"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Maintenance Dosing"
+      ],
+      "question": "The maintenance dose of remimazolam for a patient of ASA 3 or 4 status is _____ mg intravenously over 15 seconds.",
+      "correct_answer_explanation": "For ASA 3 or 4 patients, the maintenance dose should be reduced to 1.25 to 2.5 mg IV over 15 seconds to avoid excessive sedation."
+    },
+    {
+      "question_id": "11-15c",
+      "correct_options": [
+        "No"
+      ],
+      "wrong_options": [
+        "Minor",
+        "Significant",
+        "Moderate"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Dosing Adjustments"
+      ],
+      "question": "_____ adjustment is needed for the dosing of remimazolam based on a patient's BMI.",
+      "correct_answer_explanation": "Remimazolam dosing does not require adjustment based on BMI, making it a standardized sedation option."
+    },
+    {
+      "question_id": "11-16c",
+      "correct_options": [
+        "8.2"
+      ],
+      "wrong_options": [
+        "10.0",
+        "5.5",
+        "6.7"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Preparation"
+      ],
+      "question": "One vial of remimazolam is mixed with _____ mL of 0.9% normal saline (NS).",
+      "correct_answer_explanation": "Each vial of remimazolam should be reconstituted with 8.2 mL of 0.9% normal saline to achieve the correct concentration."
+    },
+    {
+      "question_id": "11-17c",
+      "correct_options": [
+        "2.5"
+      ],
+      "wrong_options": [
+        "1.0",
+        "5.0",
+        "3.5"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Concentration"
+      ],
+      "question": "When mixed according to the recommended guidelines, the concentration of remimazolam is _____ mg/mL.",
+      "correct_answer_explanation": "When properly mixed, remimazolam reaches a concentration of 2.5 mg/mL, ensuring accurate dosing."
+    },
+    {
+      "question_id": "11-18c",
+      "correct_options": [
+        "dextran 40"
+      ],
+      "wrong_options": [
+        "lidocaine",
+        "propofol",
+        "benzyl alcohol"
+      ],
+      "reference": [
+        "Acacia Pharma Group. (n.d.). Byfavo: Dosing and administration. Retrieved January 24, 2025, from https://byfavo.com/dosing-and-administration",
+        "Cullen, B. F., Stock, M. C., Sharar, S. R., Ortega, R., Holt, N. F., & C, C. W. (2023). Barash, Cullen, and Stoelting's Clinical Anesthesia (9th ed.). Wolters Kluwer Health. https://bookshelf.vitalsource.com/books/9781975199098",
+        "Zhang, J., Cairen, Z., Shi, L., Pang, S., Shao, Y., Wang, Y., & Lu, Z. (2022). Remimazolam versus propofol for procedural sedation and anesthesia: a systemic review and meta-analysis. Minerva anestesiologica, 88(12), 1035–1042. https://doi.org/10.23736/S0375-9393.22.16817-3"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Contraindications"
+      ],
+      "question": "A contraindication to remimazolam use is a severe hypersensitivity reaction to _____.",
+      "correct_answer_explanation": "Patients with severe hypersensitivity to dextran 40 should avoid remimazolam due to potential adverse reactions."
+    },
+    {
+      "question_id": "11-19c",
+      "correct_options": [
+        "pediatric"
+      ],
+      "wrong_options": [
+        "elderly",
+        "adult",
+        "gastroenterology"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Remimazolam Approval"
+      ],
+      "question": "Remimazolam is not approved for _____ patients.",
+      "correct_answer_explanation": "Remimazolam has not been approved for use in pediatric patients, limiting its application to adult populations."
+    }
+  ]
+}
