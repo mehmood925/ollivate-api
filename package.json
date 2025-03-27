@@ -21,7 +21,8 @@
     "execute-script": "node ./src/utils/script",
     "uatDataCsvToDocx": "node ./src/utils/script/genDbDataCsvToDocx.js",
     "preExamDocxToJson": "node ./src/utils/script/genPreExamDocxToJson.js",
-    "preExamPdfToDocx": "node ./src/utils/script/genPreExamPdfToDocx.js"
+    "preExamPdfToDocx": "node ./src/utils/script/genPreExamPdfToDocx.js",
+    "crnaTopicDataDocxToJson": "node ./src/utils/script/genCrnaTopicsDocxToJson.js"
   },
   "author": "Tkxel",
   "license": "MIT",
