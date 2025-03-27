@@ -77,7 +77,7 @@
     {"id": 77, "role_id": 2, "permission_id": 1, "allowed": true},
     {"id": 78, "role_id": 2, "permission_id": 2, "allowed": true},
     {"id": 79, "role_id": 2, "permission_id": 3, "allowed": false},
-    {"id": 80, "role_id": 2, "permission_id": 4, "allowed": false},
+    {"id": 80, "role_id": 2, "permission_id": 4, "allowed": true},
     {"id": 81, "role_id": 2, "permission_id": 5, "allowed": false},
     {"id": 82, "role_id": 2, "permission_id": 6, "allowed": false},
     {"id": 83, "role_id": 2, "permission_id": 7, "allowed": false},
