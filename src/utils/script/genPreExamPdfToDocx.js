@@ -48,8 +48,8 @@ async function convertPdfToDocx(inputFolder, outputFolder) {
 }
 
 // Run the function
-const inputFolder = path.resolve(__dirname, "../../../src/data/pdf/preExam"); // Update with your file path
-const outputFolder = path.resolve(__dirname, "../../../src/data/docx/preExam");
+const inputFolder = path.resolve(__dirname, "../../../src/data/srna/pdf/preExam"); // Update with your file path
+const outputFolder = path.resolve(__dirname, "../../../src/data/srna/docx/preExam");
 
 
 (async () => await convertPdfToDocx(inputFolder, outputFolder))();
