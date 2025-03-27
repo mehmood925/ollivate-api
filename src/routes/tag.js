@@ -11,140 +11,140 @@ const tagRouter = express.Router();
 
 tagRouter.get(
   '/listQuestionsByLesson',
-  authMiddleware([CONSTANTS.ROLE_SRNA]),
+  authMiddleware('questions-by-lesson'),
   TagController.listQuestionsByLesson,
 );
 
 tagRouter.get(
   '/userStats',
-  authMiddleware([CONSTANTS.ROLE_SRNA]),
+  authMiddleware('user-stats'),
   TagController.userStats,
 );
 
 tagRouter.post(
   '/admin/createDomain',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('create-domain'),
   uploads.single('file'),
   TagController.createDomain,
 );
 
 tagRouter.get(
   '/admin/listDomains',
-  authMiddleware([CONSTANTS.ADMIN, CONSTANTS.ROLE_SRNA]),
+  authMiddleware('list-domain'),
   TagController.listDomains,
 );
 
 tagRouter.get(
   '/admin/listDataByParentAndType',
-  authMiddleware([CONSTANTS.ADMIN, CONSTANTS.ROLE_SRNA]),
+  authMiddleware('list-data-by-parent-type'),
   validationMiddleware(tagValidations.listDataByParentAndType, isGet = true),
   TagController.listDataByParentAndType,
 );
 
 tagRouter.post(
   '/admin/listConsoleDomains',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('list-console-domains'),
   validationMiddleware(tagValidations.listConsoleDomains),
   TagController.listConsoleDomains,
 );
 
 tagRouter.post(
   '/admin/updateDomain',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('update-domain'),
   uploads.single('file'),
   TagController.updateDomain,
 );
 
 tagRouter.post(
   '/admin/createCategory',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('create-category'),
   validationMiddleware(tagValidations.createCategory),
   TagController.createCategory,
 );
 
 tagRouter.post(
   '/admin/listConsoleCategories',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('list-console-category'),
   validationMiddleware(tagValidations.listConsoleCategories),
   TagController.listConsoleCategories,
 );
 
 tagRouter.get(
   '/admin/getFilterDropdownData',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('get-filter-dropdown-data'),
   TagController.getFilterDropdownData,
 );
 
 tagRouter.post(
   '/admin/updateCategory',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('update-category'),
   validationMiddleware(tagValidations.updateCategory),
   TagController.updateCategory,
 );
 
 tagRouter.post(
   '/admin/createTopic',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('create-topic'),
   validationMiddleware(tagValidations.createTopic),
   TagController.createTopic,
 );
 
 tagRouter.post(
   '/admin/listConsoleTopics',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('list-console-topic'),
   validationMiddleware(tagValidations.listConsoleTopics),
   TagController.listConsoleTopics,
 );
 
 tagRouter.get(
   '/admin/getTopicById',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('get-topic-by-id'),
   TagController.getTopicById,
 );
 
 tagRouter.post(
   '/admin/updateTopic',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('update-topic'),
   validationMiddleware(tagValidations.updateTopic),
   TagController.updateTopic,
 );
 
 tagRouter.post(
   '/admin/listConsoleQuestions',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('list-console-questions'),
   validationMiddleware(tagValidations.listConsoleQuestions),
   TagController.listConsoleQuestions,
 );
 
 tagRouter.get(
   '/admin/getQuestionsFilterDropDownData',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('get-question-filter-dropdown-data'),
   TagController.getQuestionsFilterDropdownData,
 );
 
 tagRouter.get(
   '/admin/getQuestionById',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('get-question-by-id'),
   TagController.getQuestionById,
 );
 
 tagRouter.post(
   '/admin/createQuestion',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('create-question'),
   validationMiddleware(tagValidations.createQuestion),
   TagController.createQuestion,
 );
 
 tagRouter.post(
   '/admin/uploadQuestionIcon',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('upload-question-icon'),
   uploads.single('file'),
   TagController.uploadQuestionIcon,
 );
 
 tagRouter.post(
   '/admin/updateQuestionIcon',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('update-question-icon'),
   uploads.single('file'),
   validationMiddleware(tagValidations.updateQuestionIcon),
   TagController.updateQuestionIcon,
@@ -152,53 +152,53 @@ tagRouter.post(
 
 tagRouter.post(
   '/admin/listFlaggedQuestions',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('list-flagged-questions'),
   validationMiddleware(tagValidations.listFlaggedQuestions),
   TagController.listFlaggedQuestions,
 );
 
 tagRouter.post(
   '/admin/updateQuestion',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('update-question'),
   validationMiddleware(tagValidations.updateQuestion),
   TagController.updateQuestion,
 );
 
 tagRouter.get(
   '/listMapscreenHierarchy',
-  authMiddleware([CONSTANTS.ROLE_SRNA]),
+  authMiddleware("list-mapscreen"),
   TagController.listMapscreenHierarchy,
 );
 
 tagRouter.get(
   '/listMapscreenHierarchyByDomain',
-  authMiddleware([CONSTANTS.ROLE_SRNA]),
+  authMiddleware('list-mapscreen-by-domain'),
   TagController.listMapscreenHierarchy,
 );
 
 tagRouter.patch(
   '/:id/report',
-  authMiddleware([CONSTANTS.ROLE_SRNA]),
+  authMiddleware('report-question'),
   validationMiddleware(tagValidations.reportQuestion),
   TagController.reportQuestion,
 );
 
 tagRouter.get(
   '/listReviewQuestionsByLevel',
-  authMiddleware([CONSTANTS.ROLE_SRNA]),
+  authMiddleware('list-review-questions-by-level'),
   TagController.listReviewQuestionsByLevel,
 );
 
 tagRouter.get(
   '/tutorial',
-  authMiddleware([CONSTANTS.ROLE_SRNA]),
+  authMiddleware('tutorial:list'),
   validationMiddleware(tagValidations.tutorial, true),
   TagController.tutorial,
 );
 
 tagRouter.post(
   '/tutorial',
-  authMiddleware([CONSTANTS.ROLE_SRNA]),
+  authMiddleware('tutorial:save_progress'),
   validationMiddleware(tagValidations.saveTutorialProgress),
   TagController.saveTutorialProgress,
 );

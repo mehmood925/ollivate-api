@@ -8,31 +8,31 @@ const dashboardValidations = require('../validations/dashboard');
 const router = express.Router();
 router.get(
   '/admin/userCount',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('admin-user-count'),
   DashboardController.userCount,
 );
 router.get(
   '/admin/userBreakdown',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('admin-user-breakdown'),
   DashboardController.userBreakdown,
 );
 
 router.get(
   '/admin/questionStats',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('admin-question-stats'),
   DashboardController.questionStats,
 );
 
 router.post(
   '/admin/questionStatistics',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('admin-question-statistics'),
   validationMiddleware(dashboardValidations.questionStatistics),
   DashboardController.questionStatistics,
 );
 
 router.get(
   '/admin/dropdownCategories',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('admin-dropdown-categories'),
   // validationMiddleware(dashboardValidations.dropdownCategories, (isGet = true)),
   DashboardController.dropdownCategories,
 );
