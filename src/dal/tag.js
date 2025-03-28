@@ -1711,6 +1711,48 @@ class TagDal {
     if (!result.rows.length) return null;
     return result.rows[0];
   }
+
+  static async getTopicByTitle(value) {
+    const query = `
+    SELECT t.*, ttr.tag_search_index 
+    FROM tag t 
+    INNER JOIN tag_tag_rel ttr ON t.id = ttr.tag_id 
+    WHERE t.title ILIKE $1 AND t.type = 'topic'
+  `;
+  const result = await pool.query(query, [`%${value}%`]);
+  
+  if (result.rows.length === 0) return null;
+  return result.rows[0];
+  }
+
+  static async getQuestionByTitle(value) {
+    const query = `
+    SELECT t.*, ttr.tag_search_index 
+    FROM tag t 
+    INNER JOIN tag_tag_rel ttr ON t.id = ttr.tag_id 
+    WHERE t.title ILIKE $1 AND t.type = 'question'
+  `;
+  
+  const result = await pool.query(query, [`%${value}%`]);
+  
+  if (result.rows.length === 0) return null;
+  return result.rows[0];
+  }
+
+  static async getCategoryByNameTagTagRel(name) {
+    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'category'`;
+    const result = await pool.query(query, [name]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getDomainByNameTagTagRel(name) {
+    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'domain'`;
+    const result = await pool.query(query, [name]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
 }
 
 module.exports = { TagDal };
