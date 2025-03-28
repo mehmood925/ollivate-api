@@ -17,6 +17,7 @@ const { seedNotificationsData } = require('./notificationsData');
 const { seedDomainOrder } = require('./domainOrder');
 const { seedGateways } = require("./gateways");
 const { seedSubscriptionsFromGateways } = require("./subscriptions");
+const { seedPackagesFromGateways } = require("./packages");
 const { seedTutorialImages } = require("./tutorialImages");
 const { seedPermission } = require("./permission")
 const { seedRole } = require("./role")
@@ -65,7 +66,9 @@ const seedQuestions = async () => {
     // await mobileSubscriptionsProducts({ client })
     // await userUUIDs({ client });
     // await wikimediaImages({ client })
-    await resetDefaultUserSubscriptions({ client })
+    // await resetDefaultUserSubscriptions({ client });
+    // await resetUserSubscriptionByCardLast4Digits({ client });
+    await seedPackagesFromGateways({client});
     client.end();
   } catch (e) {
     logger.error(e);

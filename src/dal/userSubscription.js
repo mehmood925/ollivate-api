@@ -417,37 +417,47 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
   static async listUserPaymentHistoryData({ user_id }) {
     const query = `
       SELECT 
-        up.id AS payment_id,
-        up.subscription_id,
-        up.amount,
-        up.currency,
-        up.description,
-        up.date,
-        up.status AS payment_status,
-        up.user_payment_method_id,
-        up.stripe_payment_method_id AS payment_stripe_method_id,
-        up.stripe_payment_invoice,
-        up.stripe_payment_intent_id,
-        up.stripe_payment_customer_id,
-        up.stripe_payment_subscription_id,
-        up.created_at AS payment_created_at,
-        upm.id AS payment_method_id,
-        upm.metadata,
-        upm.type AS method_type,
-        s.sub_title AS subscription_sub_title,
-        s.plan_title AS subscription_plan_title
-      FROM 
-        public.user_payment up
-      LEFT JOIN 
-        public.user_payment_method upm
-      ON 
-        up.user_payment_method_id = upm.id
-      LEFT JOIN 
-        public.subscription s
-      ON 
-        up.subscription_id = s.id
-      WHERE 
-        up.user_id = $1 AND (up.status = 'active' OR up.status = 'paid'); 
+    up.id AS payment_id,
+    COALESCE(up.subscription_id, up.package_id) AS plan_id, -- Unified ID column
+    CASE 
+        WHEN up.subscription_id IS NOT NULL THEN 'subscription' 
+        WHEN up.package_id IS NOT NULL THEN 'package' 
+        ELSE NULL 
+    END AS id_type, -- Identify whether it's a subscription or package
+    up.amount,
+    up.currency,
+    up.description,
+    up.date,
+    up.status AS payment_status,
+    up.user_payment_method_id,
+    up.stripe_payment_method_id AS payment_stripe_method_id,
+    up.stripe_payment_invoice,
+    up.stripe_payment_intent_id,
+    up.stripe_payment_customer_id,
+    up.stripe_payment_subscription_id,
+    up.created_at AS payment_created_at,
+    upm.id AS payment_method_id,
+    upm.metadata,
+    upm.type AS method_type,
+    COALESCE(s.sub_title, p.sub_title) AS sub_title,  -- Get from subscription or package
+    COALESCE(s.plan_title, p.plan_title) AS plan_title -- Get from subscription or package
+FROM 
+    public.user_payment up
+LEFT JOIN 
+    public.user_payment_method upm
+ON 
+    up.user_payment_method_id = upm.id
+LEFT JOIN 
+    public.subscription s
+ON 
+    up.subscription_id = s.id
+LEFT JOIN 
+    public.package p
+ON 
+    up.package_id = p.id
+WHERE 
+    up.user_id = $1 
+    AND (up.status = 'active' OR up.status = 'paid');
     `;
 
     const values = [user_id]; // Pass user_id as a parameter
@@ -915,6 +925,21 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
     const result = await pool.query(query, values);
 
     return result.rows[0]; // Return the deleted record
+  }
+
+  static async incrementUserCredit(userId, credits, packageId) {
+    const query = `
+      UPDATE public.user
+      SET user_credit = COALESCE(user_credit, 0) + $1,
+          package_id = $2
+      WHERE id = $3
+      RETURNING *;
+    `;
+
+    const values = [credits, packageId, userId];
+    const result = await pool.query(query, values);
+
+    return result.rows[0];
   }
 }
 
