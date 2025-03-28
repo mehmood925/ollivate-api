@@ -6,7 +6,7 @@ const { StreakHistoryController } = require('../controllers/streakHistory');
 const router = express.Router();
 router.get(
   '/',
-  authMiddleware([CONSTANTS.ROLE_SRNA]),
+  authMiddleware('streak_history:list'),
   StreakHistoryController.listUserStreaks,
 );
 

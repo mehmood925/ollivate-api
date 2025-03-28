@@ -338,5 +338,17 @@ module.exports = {
   },
   WAIT_3_SECONDS_BEFORE_NEXT_REQUEST: {
     message: 'Please wait for 3 seconds and then try again.',
-  }
+  },
+  USER_NOT_AUTHORIZED: {
+    message: "User is not authorized",
+    code: 401
+  },
+  LACK_OF_PERMISSIONS: {
+    message: "You do not have permission to access this resource",
+    code: 403
+  },
+  INVALID_AUTHORIZATION_HEADER: {
+    message: 'Authorization header is invalid',
+    code: 401
+  },
 };

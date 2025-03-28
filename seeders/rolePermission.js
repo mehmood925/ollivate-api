@@ -13,7 +13,9 @@ const insertMultipleRolePermission = async (client) => {
         values.join(',');
         const query = `INSERT INTO "role_permission" (id, role_id, permission_id, allowed) 
         VALUES ${values} 
-        ON CONFLICT (role_id, permission_id) DO NOTHING  
+        ON CONFLICT (role_id, permission_id) 
+        DO UPDATE SET allowed = EXCLUDED.allowed
+        WHERE role_permission.allowed IS DISTINCT FROM EXCLUDED.allowed
         RETURNING *`;
 
         const response = await client.query(query)
