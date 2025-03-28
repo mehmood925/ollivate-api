@@ -218,6 +218,9 @@ module.exports = {
     ROLE_USER: "user",
     ROLE_ADMIN: "admin",
     ROLE_SRNA: "srna",
-    ROLE_CRNA: "crna"
+    ROLE_CRNA: "crna",
+    FREE_SUBSCRIPTION: 'free',
+    SUCCESS_COINS: 'succeeded'
+    
   },
 };
