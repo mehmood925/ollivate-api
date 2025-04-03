@@ -351,4 +351,7 @@ module.exports = {
     message: 'Authorization header is invalid',
     code: 401
   },
+  SOAP_CLIENT_INITIALIZATION_ERROR: {
+    message: 'Error initializing SOAP client',
+  }
 };
