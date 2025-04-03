@@ -10,7 +10,7 @@ module.exports.listConsoleDomains = Joi.object({
         safeString
           .string()
           .htmlStrip()
-          .withoutEquals()
+          // .withoutEquals()
           .trim()
           .max(80)
           .required(),
@@ -39,7 +39,7 @@ module.exports.listConsoleCategories = Joi.object({
         safeString
           .string()
           .htmlStrip()
-          .withoutEquals()
+          // .withoutEquals()
           .trim()
           .max(80)
           .required(),
@@ -67,7 +67,7 @@ module.exports.createCategory = Joi.object({
   name: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
     .max(80)
     .required(),
@@ -79,7 +79,7 @@ module.exports.updateCategory = Joi.object({
   name: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .max(80)
     .trim()
     .allow(null)
@@ -92,7 +92,7 @@ module.exports.createTopic = Joi.object({
   name: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
     .max(80)
     .required(),
@@ -108,7 +108,7 @@ module.exports.listConsoleTopics = Joi.object({
         safeString
           .string()
           .htmlStrip()
-          .withoutEquals()
+          // .withoutEquals()
           .trim()
           .max(80)
           .required(),
@@ -137,7 +137,7 @@ module.exports.updateTopic = Joi.object({
   name: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .max(80)
     .trim()
     .allow(null)
@@ -155,9 +155,9 @@ module.exports.listConsoleQuestions = Joi.object({
         safeString
           .string()
           .htmlStrip()
-          .withoutEquals()
+          // .withoutEquals()
           .trim()
-          .max(2500)
+          .max(100000)
           .required(),
       )
       .allow(null)
@@ -170,12 +170,16 @@ module.exports.listConsoleQuestions = Joi.object({
       .items(Joi.string().valid('M.C.Q').required())
       .allow(null)
       .required(),
+    flagged: Joi.boolean().allow(null).required(),
     topicId: Joi.array()
       .items(Joi.number().integer().max(100000).required())
       .allow(null)
       .required(),
     fromDate: Joi.date().iso().allow(null).required(),
     toDate: Joi.date().iso().allow(null).required(),
+    hasImage: safeString.string()
+    .valid(true, false)
+    .allow(null)
   }).required(),
 });
 
@@ -183,9 +187,9 @@ module.exports.createQuestion = Joi.object({
   title: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
-    .max(5000)
+    .max(100000)
     .required(),
   topicId: Joi.number().min(1).max(100000).required(),
   categoryId: Joi.number().min(1).max(100000).required(),
@@ -193,20 +197,23 @@ module.exports.createQuestion = Joi.object({
   hint: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
-    .max(5000)
+    .max(100000)
     .required(),
   rational: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
-    .max(5000)
+    .max(100000)
     .required(),
-  url: safeString.string().htmlStrip().allow(null).required(),
+  icon: safeString.string().htmlStrip().allow(null).required(),
   correctOptions: Joi.array().items(Joi.string()).min(1).required(),
   otherOptions: Joi.array().items(Joi.string()).min(1).required(),
+  reference: safeString.string().htmlStrip().allow(null, '').required(),
+  hintUrl: safeString.string().htmlStrip().allow(null).required(),
+  rationaleUrl: safeString.string().htmlStrip().allow(null).required(),
 });
 
 module.exports.updateQuestion = Joi.object({
@@ -214,32 +221,32 @@ module.exports.updateQuestion = Joi.object({
   hint: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
-    .max(5000)
+    .max(100000)
     .required()
     .allow(null),
   rational: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
-    .max(5000)
+    .max(100000)
     .required()
     .allow(null),
   title: safeString
     .string()
     .htmlStrip()
-    .withoutEquals()
+    // .withoutEquals()
     .trim()
-    .max(5000)
+    .max(100000)
     .required()
     .allow(null),
   correctOptions: Joi.array()
     .items(
       Joi.object({
-        id: Joi.number().min(1).max(100000).allow(null),
-        title: safeString.string().htmlStrip().withoutEquals().required(),
+        id: Joi.number().min(1).max(1000000).allow(null),
+        title: safeString.string().htmlStrip().max(100000).required(),
       }),
     )
     .required()
@@ -248,11 +255,12 @@ module.exports.updateQuestion = Joi.object({
     .items(
       Joi.object({
         id: Joi.number().min(1).max(100000).allow(null),
-        title: safeString.string().htmlStrip().withoutEquals().required(),
+        title: safeString.string().htmlStrip().max(100000).required(),
       }),
     )
     .required()
     .allow(null),
+  flagged: Joi.number().integer().min(0).max(1000000).required(),
   status: Joi.string().valid('active', 'inactive').required().allow(null),
   format: Joi.string().valid('M.C.Q').required(),
   updatedTopicId: Joi.number().min(1).max(100000).required().allow(null),
@@ -265,4 +273,66 @@ module.exports.updateQuestion = Joi.object({
     .items(Joi.number().min(1).max(1000000))
     .required()
     .allow(null),
+  reference: safeString.string().htmlStrip().allow(null, '').required(),
 });
+
+module.exports.listFlaggedQuestions = Joi.object({
+  page: Joi.number().min(1).max(1000).required(),
+  limit: Joi.number().min(1).max(30).required(),
+});
+
+module.exports.reportQuestion = Joi.object({
+  reason: safeString.string().min(1).max(1000).required(),
+});
+
+module.exports.tutorial = Joi.object({
+  platform: safeString.string().valid('mobile', 'web').required(),
+});
+
+module.exports.saveTutorialProgress = Joi.object({
+  sectionTitle: safeString.string().min(1).max(255).required(),
+  sectionCompleted: Joi.boolean().valid(true, false).required(),
+  tourCompleted: Joi.boolean().valid(true, false).required(),
+});
+
+module.exports.listDataByParentAndType = Joi.object({
+  type: safeString
+    .string()
+    .htmlStrip()
+    // .withoutEquals()
+    .trim()
+    .max(80)
+    .required(),
+  parentId: Joi.string().min(1).max(1000000).required(),
+});
+
+module.exports.updateQuestionIcon = Joi.object({
+  questionId: Joi.string().required(),
+  action: Joi.string().valid("create", "update", "delete").required(),
+  url: Joi.alternatives().conditional("action", {
+     is: "create",
+    then: Joi.valid(null).required(), // Must be null for creation
+    otherwise: Joi.string().trim().required(), // Required as a string for update & delete
+  }),
+  file: Joi.alternatives().conditional("action", {
+    is: Joi.valid("create", "update"),
+    then: Joi.object({
+      fieldname: Joi.string().required(),
+      originalname: Joi.string().required(),
+      encoding: Joi.string().required(),
+      mimetype: Joi.string().required(),
+      buffer: Joi.binary().required(),
+      size: Joi.number().positive().required(),
+    }).required().messages({
+      "any.required": "File is required for create and update actions.",
+      "object.base": "File must be a valid file object.",
+    }),
+    otherwise: Joi.valid(null).required().messages({
+      "any.only": "File must be null for delete action.",
+    }),
+  }),
+  type: Joi.string().valid('icon', 'hintUrl', 'rationaleUrl').required(), // Always required
+});
+
+
+

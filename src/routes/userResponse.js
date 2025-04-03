@@ -2,14 +2,29 @@ const express = require('express');
 const { UserResponseController } = require('../controllers/userResponse');
 const validationMiddleware = require('../middleware/validation');
 const { authMiddleware } = require('../middleware/auth');
-const userResponseValidations = require('../validations/userResponse');
+const questionSubmissionValidation = require('../validations/submitQuestionResponse');
 const { CONSTANTS } = require('../constant/constant');
 
 const userResponseRouter = express.Router();
 userResponseRouter.post(
   '/saveUserResponse',
-  authMiddleware([CONSTANTS.USER]),
-  validationMiddleware(userResponseValidations.saveUserResponse),
-  UserResponseController.saveUserResponse,
+  authMiddleware('save-user-response'),
+  validationMiddleware(questionSubmissionValidation.submitQuestionResponse),
+  UserResponseController.submitQuestionResponse,
 );
+
+userResponseRouter.post(
+  '/saveReviewQuestionResponse',
+  authMiddleware('save-review-question-response'),
+  validationMiddleware(questionSubmissionValidation.submitRewiewQuestion),
+  UserResponseController.submitRewiewQuestion,
+);
+
+userResponseRouter.post(
+  '/saveExamQuestionResponse',
+  authMiddleware('user_response:save_exam_question_response'),
+  validationMiddleware(questionSubmissionValidation.submitExamQuestion),
+  UserResponseController.submitExamQuestion,
+);
+
 module.exports = userResponseRouter;

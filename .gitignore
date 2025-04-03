@@ -63,3 +63,7 @@ package-lock.json
 
 # Sonar Qube Scaner
 .scannerwork
+
+test.js
+
+logs/

@@ -5,7 +5,15 @@ const passCom = require('joi-password-complexity');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { EmailService } = require('../utils/email');
-const { UserDal, UserTokensDal } = require('../dal/index');
+const {
+  UserDal,
+  UserTokensDal,
+  UserQuestDal,
+  RewardDal,
+  TransactionDal,
+  StageValueDal,
+  RoleDal,
+} = require('../dal/index');
 const RedisCache = require('../utils/cache');
 const CONST_VARS = require('../constant/constant');
 const EmailTemplate = require('../utils/emailTemplate');
@@ -13,28 +21,26 @@ const { generateRandomCode } = require('../utils/randomNumberGeneration');
 const { generateTokens } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
 const { UserTagDal } = require('../dal/userTag');
-
-const complexityOptions = {
-  min: 8,
-  max: 26,
-  lowerCase: 1,
-  upperCase: 1,
-  numeric: 1,
-  symbol: 1,
-};
+const { logger } = require('../utils/logger');
+const moment = require('moment-timezone');
+const { v4: uuidv4 } = require('uuid');
+const {
+  resetUserSubscriptionForUDMercyUsers,
+} = require('../utils/resetDefaultUserSubscription');
+const SECONDS_IN_DAY = 86400;
 
 class UserService {
   static async register(params) {
     const existingProfile = await UserDal.getByIndex('email', params.email);
-    if (params.registration_code !== process.env.REGISTRATION_CODE) {
-      throw new CustomError(ERROR_CODES.INVALID_REGISTRATION_CODE);
-    }
+    // if (params.registration_code !== process.env.REGISTRATION_CODE) {
+    //   throw new CustomError(ERROR_CODES.INVALID_REGISTRATION_CODE);
+    // }
     if (existingProfile) {
       throw new CustomError(ERROR_CODES.USER_ALREADY_EXISTS);
     }
-    const pass = passCom(complexityOptions).validate(params.password); // password validation
-    if (pass.error) {
-      throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
+    const existingPhone = await UserDal.getByIndex('phone', params.phone);
+    if (existingPhone) {
+      throw new CustomError(ERROR_CODES.PHONE_ALREADY_EXISTS);
     }
     const verificationCode = generateRandomCode();
     const verificationExpiry = new Date(
@@ -58,16 +64,23 @@ class UserService {
       forget_password_otp_expiry: null,
       forget_password_otp_verified: false,
       email_notifications: true,
+      sms_notifications: true,
       reset_password_expiry: null,
       onboarding_status: 'in-progress',
       onboarding_stage: 0,
       terms_and_conditions_accepted: params.terms_and_conditions_accepted,
       is_active: true,
-      role: CONSTANTS.USER,
+      role_id: params.role_id,
       created_by: null,
       updated_by: null,
+      phone: params.phone,
       last_lesson_completed_at: null,
       is_streak_notification_sent: false,
+      timezone: params.timezone,
+      subscription_id: 1,
+      tutorial_tour_completed: params.tutorial_tour_completed ?? false,
+      heart: 10,
+      uuid: uuidv4(),
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
@@ -86,11 +99,22 @@ class UserService {
     });
     RedisCache.setWithExpiry(
       CONSTANTS.USER_REFRESH_TOKENS,
-      user.id,
+      `${user.id}${Date.now()}`,
       refreshToken,
-      CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
+      CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
     );
-    return { accessToken, refreshToken, verificationExpiry };
+    if (CONSTANTS.DEFAULT_PREMIUM_USER_REGEX.test(user.email)) {
+      logger.info(`Run seeder here for this user to create subscription`);
+      await resetUserSubscriptionForUDMercyUsers(user.id);
+    }
+    return {
+      accessToken,
+      refreshToken,
+      verificationExpiry,
+      userId: user.id,
+      timezone: user.timezone,
+      userUUID: user.uuid
+    };
   }
 
   static async login(params) {
@@ -98,14 +122,22 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-    if (profile.role !== CONSTANTS.USER) {
+
+    const adminRole = await RoleDal.getByIndex('title', CONSTANTS.ROLE_ADMIN)
+    if (profile.role_id == adminRole.id) {
       throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
     }
-    await UserService.processLoginValidations(params, profile);
+    const emailNotVerified = await UserService.processLoginValidations(
+      params,
+      profile,
+    );
+    if (emailNotVerified) {
+      return { isEmailVerified: false };
+    }
     const { accessToken, refreshToken } = generateTokens({
       id: profile.id,
       email: profile.email,
-      role: profile.role,
+      role_id: profile.role_id,
     });
     await UserTokensDal.create({
       user_id: profile.id,
@@ -113,9 +145,9 @@ class UserService {
     });
     RedisCache.setWithExpiry(
       CONSTANTS.USER_REFRESH_TOKENS,
-      profile.id,
+      `${profile.id}${Date.now()}`,
       refreshToken,
-      CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
+      CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
     );
     const userTagsData = await UserTagDal.getAllByIndex('user_id', profile.id);
     const topicId = [];
@@ -126,14 +158,22 @@ class UserService {
       else if (data.tag_type === 'category') categoryId.push(data.tag_id);
       else if (data.tag_type === 'topic') topicId.push(data.tag_id);
     });
+
+    const role = await RoleDal.getByIndex('id', profile.role_id);
     return {
+      isEmailVerified: true,
       accessToken,
       refreshToken,
       onboardingStatus: profile.onboarding_status,
       onboardingStage: profile.onboarding_stage,
+      heart: profile.heart,
+      isPremium: profile.is_premium,
       domainId,
       categoryId,
       topicId,
+      userId: profile.id,
+      userRole: role?.title,
+      userUUID: profile?.uuid,
     };
   }
 
@@ -159,12 +199,13 @@ class UserService {
       CONSTANTS.USER_REFRESH_TOKENS,
       profile.id,
       refreshToken,
-      CONSTANTS.USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS,
+      CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
     );
     return {
       name: profile.display_name,
       accessToken,
       refreshToken,
+      userId: profile.id,
     };
   }
 
@@ -173,38 +214,113 @@ class UserService {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
     if (!profile.email_verified) {
-      throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
+      const blockedUser = await RedisCache.get(
+        CONSTANTS.BLOCKED_USERS,
+        profile.id,
+      );
+      if (blockedUser) {
+        throw new CustomError(ERROR_CODES.BLOCK_USER);
+      }
+      // await UserService.validateAttempts(profile);
+      RedisCache.incrementWithOriginalExpiry(
+        CONSTANTS.USER_EMAIL_OTP_ATTEMPTS,
+        profile.id,
+      );
+      const { verificationCode, verificationExpiry } =
+        await UserService.handleUserOtpUpdation(profile);
+      UserService.sendEmailVerificationCode({
+        email: profile.email,
+        verificationCode,
+      });
+      return { verificationExpiry };
     }
-    if (!profile.is_active) {
-      throw new CustomError(ERROR_CODES.ACCOUNT_DEACTIVATED);
+    // if (!profile.is_active) {
+    //   throw new CustomError(ERROR_CODES.ACCOUNT_DEACTIVATED);
+    // }
+    // const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
+    // if (isBlocked) {
+    //   throw new CustomError(ERROR_CODES.BLOCK_USER);
+    // }
+  }
+
+  static async #handleWrongOTPCodeAttempt(user, email){
+    const attempts = await RedisCache.get(
+      CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS,
+      user.id
+    );
+    
+    if(attempts) RedisCache.incrementWithOriginalExpiry(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id)
+    else RedisCache.set(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id, 1);
+
+    if(Number(attempts) + 1 >= CONSTANTS.WRONG_OTP_ATTEMPTS_ALLOWED){
+      RedisCache.setWithExpiry(
+        CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
+        email,
+        true,
+        10,
+      );
     }
-    const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
-    if (isBlocked) {
-      throw new CustomError(ERROR_CODES.BLOCK_USER);
-    }
+
+    throw new CustomError(ERROR_CODES.AUTH_CODE_INVALID);
   }
 
   static async verifyEmail(params) {
+    logger.info(`API VERIFY EMAIL ADDRESS`);
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code}`,
+    );
+    const duplicateCheck = await RedisCache.get(
+      CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
+      params.email,
+    );
+    if (duplicateCheck != null) {
+      const user = await UserDal.getByIndex('email', params.email);
+      await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
+      throw new CustomError(ERROR_CODES.BRUTE_FORCE_PREVENTION);
+    }
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} BRUTE FORCE CHECK PASSED`,
+    );
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} BRUTE FORCE ENTRY ADDED`,
+    );
     const user = await UserDal.getByIndex('email', params.email);
     if (!user) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} USER FETCHED: email: ${user.email}`,
+    );
     if (user.email_verified === true) {
       throw new CustomError(ERROR_CODES.ALREADY_VERIFIED_EMAIL);
     }
     const blockedUser = await RedisCache.get(CONSTANTS.BLOCKED_USERS, user.id);
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} BLOACKED USER FETCHED: ${blockedUser}`,
+    );
     if (blockedUser) {
       throw new CustomError(ERROR_CODES.BLOCK_USER);
     }
     const otpExpiryTime = user.email_verification_otp_expiry;
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} OTP EXPIRY TIME: ${otpExpiryTime}`,
+    );
     const currentTime = new Date(Date.now()).getTime();
     if (currentTime > otpExpiryTime) {
       throw new CustomError(ERROR_CODES.RESEND_CODE);
     }
-    if (user.email_verification_otp !== params.code) {
-      throw new CustomError(ERROR_CODES.AUTH_CODE_INVALID);
-    }
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} COMPARING CODE WITH SAVED CODE ${user.email_verification_otp}`,
+    );
+    if (user.email_verification_otp !== params.code) return this.#handleWrongOTPCodeAttempt(user, params.email);
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} DELETING ATTEMPTS FROM CACHE`,
+    );
     await RedisCache.del(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id);
+    await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} UPDATING THE USER IN DATABASE`,
+    );
     await UserDal.updateById(user.id, [
       {
         column: 'email_verified',
@@ -215,16 +331,26 @@ class UserService {
         value: 1,
       },
     ]);
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} GENERATING TOKENS`,
+    );
     const { accessToken, refreshToken } = generateTokens({
       id: user.id,
       email: user.email,
       role: user.role,
     });
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} CREATING TOKENS ENTRY`,
+    );
     await UserTokensDal.create({
       user_id: user.id,
       token: accessToken,
     });
-    return { accessToken, refreshToken };
+    logger.info(
+      `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} SUCCESS`,
+    );
+    const role = await RoleDal.getByIndex('id', user.role_id);
+    return { accessToken, refreshToken, userUUID: user?.uuid, userRole: role?.title };
   }
 
   static async resendCode(params) {
@@ -248,6 +374,7 @@ class UserService {
       CONSTANTS.USER_EMAIL_OTP_ATTEMPTS,
       user.id,
     );
+    await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
     const { verificationCode, verificationExpiry } =
       await UserService.handleUserOtpUpdation(user);
     UserService.sendEmailVerificationCode({
@@ -262,7 +389,9 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
-    await UserTokensDal.deleteByIndex('user_id', profile.id);
+    const _token = await UserTokensDal.getByIndex('token', params.token);
+    if (!_token) return true;
+    await UserTokensDal.deleteByIndex('id', _token.id);
     return true;
   }
 
@@ -278,6 +407,11 @@ class UserService {
       display_name: response.display_name,
       email: response.email,
       email_notifications: response.email_notifications,
+      tutorial_tour_completed: response.tutorial_tour_completed,
+      graduation_year: response.graduation_year,
+      state: response.state,
+      school_id: response.school_id,
+      phone: response.phone
     };
   }
 
@@ -286,24 +420,16 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_PASSWORD);
     }
-    await UserDal.updateById(profile.id, [
-      {
-        column: 'first_name',
-        value: params.first_name,
-      },
-      {
-        column: 'last_name',
-        value: params.last_name,
-      },
-      {
-        column: 'display_name',
-        value: params.display_name,
-      },
-      {
-        column: 'email_notifications',
-        value: params.email_notifications,
-      },
-    ]);
+
+    delete params['loggedUser'];
+    await UserDal.updateById(
+      profile.id,
+      Object.entries(params).map(([key, value]) => ({
+        column: key,
+        value,
+      })),
+    );
+
     return true;
   }
 
@@ -318,10 +444,6 @@ class UserService {
     if (params.password === params.newPassword) {
       throw new CustomError(ERROR_CODES.CANNOT_USE_OLD_PASSWORD);
     }
-    const pass = passCom(complexityOptions).validate(params.newPassword); // password validation
-    if (pass.error) {
-      throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
-    }
     await UserDal.updateById(profile.id, [
       {
         column: 'password',
@@ -334,10 +456,10 @@ class UserService {
   static async forgetPassword(params) {
     const profile = await UserDal.getByIndex('email', params.email);
     if (!profile) {
-      return true;
+      throw new CustomError(ERROR_CODES.EMAIL_NOT_FOUND);
     }
     if (!profile.email_verified) {
-      return true;
+      throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     }
     const isBlocked = await RedisCache.get(CONSTANTS.BLOCKED_USERS, profile.id);
     if (isBlocked) {
@@ -431,10 +553,6 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
-    const pass = passCom(complexityOptions).validate(params.password); // password validation
-    if (pass.error) {
-      throw new CustomError(ERROR_CODES.PASS_RULES_ERROR);
-    }
     const currentTime = new Date(Date.now()).getTime();
     if (!profile.reset_password_expiry) {
       throw new CustomError(ERROR_CODES.CANNOT_RESET);
@@ -463,11 +581,11 @@ class UserService {
       process.env.JWT_REFRESH_SECRET,
       async (err, user) => {
         if (err) throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
-        const refreshTokenCheck = await RedisCache.get(
-          CONSTANTS.USER_REFRESH_TOKENS,
-          user.id,
+        const refreshTokenCheck = await RedisCache.getListWithModuleStart(
+          CONSTANTS.USER_REFRESH_TOKENS + user.id,
         );
-        if (refreshTokenCheck !== refreshToken)
+
+        if (!refreshTokenCheck.includes(refreshToken))
           throw new CustomError(ERROR_CODES.AUTH_TOKEN_EXPIRED);
         const { accessToken, refreshToken: newRefreshToken } = generateTokens({
           id: user.id,
@@ -476,9 +594,9 @@ class UserService {
         });
         RedisCache.setWithExpiry(
           CONSTANTS.USER_REFRESH_TOKENS,
-          user.id,
+          `${user.id}${Date.now()}`,
           newRefreshToken,
-          CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * 24 * 60 * 60,
+          CONSTANTS.REFRESH_TOKEN_EXPIRY_DAYS * SECONDS_IN_DAY,
         );
         await UserTokensDal.create({
           user_id: user.id,
@@ -567,6 +685,7 @@ class UserService {
     if (!user) {
       throw new CustomError(ERROR_CODES.USER_NOT_FOUND);
     }
+
     const userUpdates = [];
     UserService.handleUserUpdation(params, userUpdates);
     if (userUpdates.length > 0) {
@@ -610,6 +729,101 @@ class UserService {
         value: params.lastName,
       });
     }
+  }
+
+  static async activeQuests(params) {
+    let activeQuests = await UserQuestDal.getActiveQuestsByUserId({
+      userId: params.user.id,
+    });
+    if (!activeQuests) {
+      return [];
+    }
+    let response = [];
+    const currentTime = new Date(Date.now()).getTime();
+    await Promise.all(
+      activeQuests.map(async (quest) => {
+        if ((quest.is_complete === false || quest.progress < 100)) {
+          if (quest.reward_claimed === true) {
+            await UserQuestDal.updateById(quest.id, [
+              { column: 'reward_claimed', value: false },
+            ]);
+          }
+        }
+        else return;
+      }),
+    );
+    activeQuests = await UserQuestDal.getActiveQuestsByUserId({
+      userId: params.user.id,
+    });
+    await Promise.all(
+      activeQuests.map(async (quest) => {
+        if (quest.expires_on > currentTime) {
+          quest.assigned_on = this.convertTimeToLocal({
+            time: quest.assigned_on,
+            timezone: params.user.timezone,
+          });
+          quest.expires_on = this.convertTimeToLocal({
+            time: quest.expires_on,
+            timezone: params.user.timezone,
+          });
+          quest.timezone = params.user.timezone;
+          response.push(quest);
+        }
+        else return;
+      }),
+    );
+    await Promise.all(
+      response.map(async (userQuest) => {
+        let stageValues = await StageValueDal.getAllByIndex(
+          'stage_id',
+          userQuest.stage_id,
+        );
+        userQuest.total = stageValues.reduce(
+          (product, obj) => product * obj.value,
+          1,
+        );
+        return userQuest;
+      }),
+    );
+    return response;
+  }
+
+  static convertTimeToLocal(params) {
+    return moment
+      .tz(params.time * 1, 'UTC')
+      .tz(params.timezone)
+      .format('YYYY-MM-DD HH:mm:ss');
+  }
+
+  static async assignRewards(params) {
+    const reward = await RewardDal.getRewardsToAssign(params);
+    if (!reward) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    const userQuest =
+      await UserQuestDal.getActiveQuestByQuestIdAndStageId(params);
+    if (!userQuest) {
+      throw new CustomError(ERROR_CODES.NOT_ELIGIBLE);
+    }
+    if (userQuest.reward_claimed)
+      throw new CustomError(ERROR_CODES.REWARD_ALREADY_CLAIMED);
+
+    await TransactionDal.assignRewards({
+      rewardId: reward.reward_id,
+      userId: params.userId,
+      rewardValue: reward.reward_value,
+      stageId: params.stageId,
+      questId: params.questId,
+    });
+    return true;
+  }
+
+  static async deleteUser(params) {
+    const userId = params.id;
+    const user = await UserDal.getByIndex('id', userId);
+    if (!user) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+
+    return UserDal.deleteById(userId);
   }
 }
 module.exports = { UserService };

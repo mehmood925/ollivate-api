@@ -2,6 +2,8 @@ const fs = require('fs');
 const path = require('path');
 const { CONSTANTS } = require('../src/constant/constant');
 const { seedQuestionData } = require('./questionData');
+const { TagDal } = require('../src/dal/tag');
+const { uploadSvgToS3 } = require('../src/utils/s3BucketConfig');
 
 const domainsFilePath = path.join(
   __dirname,
@@ -119,84 +121,85 @@ const prepareStrucutredQuestions = (params) => {
   return structuredQuestions;
 };
 
-const processQuestionsArray = async (params) => {
-  let {
-    client,
-    createdAt,
-    domainIds,
-    categoryIds,
-    topicIds,
-    levelIds,
-    lessonIds,
-    question,
-    questionCounts,
-  } = params;
-  let [key, value] = question;
+const processTags = async (params) => {
+  let [key, value] = params.question;
+  params.key = key;
+  params.value = value;
   const questionCount = value.questions.length;
   const { levelCount, lessonCount } = calculateLessonsAndLevels({
     questionCount,
   });
+  params.lessonCount = lessonCount;
   for (let levelIndex = 1; levelIndex <= levelCount; levelIndex++) {
-    let { topicId, levelId } =
-      await insertTagsData({
-        client,
-        domainIds,
-        categoryIds,
-        topicIds,
-        levelIds,
-        value,
-        key,
-        questionCounts,
-        createdAt,
-        levelIndex,
-      });
-    
-    let levelQuestionCount = 0;
-    for (
-      let lessonIndex = 1;
-      lessonIndex <= Math.min(lessonCount - (levelIndex - 1) * 3, 3);
-      lessonIndex++
-    ) {
-      const lessonTitle = `Lesson ${lessonIndex}`;
-      let lessonXp = 0;
-      let lessonQuestionCount = 0;
-      const lessonId = await insertLesson({
-        client,
-        title: lessonTitle,
-        type: 'lesson',
-        parentId: levelId,
-        questionCount: 0,
-        status: 'active',
-        lessonVersion: 'new',
-        createdAt,
-        updatedAt: createdAt,
-      });
-      let {
-        resQuestions,
-        resresLevelQuestionCount,
-      } = await processQuestions({
-        key,
-        levelIndex,
-        lessonIndex,
-        questions: value.questions,
-        lessonIds,
-        client,
-        lessonId,
-        topicId,
-        createdAt,
-        lessonQuestionCount,
-        levelQuestionCount,
-        lessonXp,
-      });
-      (value.questions = resQuestions);
-      (levelQuestionCount = resresLevelQuestionCount);
-    }
-    await insertRevisedLesson({ client, levelId, createdAt });
-    await updateTagQuestionCount(client, levelId, levelQuestionCount);
+    params.levelIndex = levelIndex;
+    await processHierarchy(params);
   }
 };
 
-const insertTagsData = async (params) => {
+const processHierarchy = async (params) => {
+  let { topicId, levelId, levelTitle, value } = await insertTags(params);
+
+  let levelQuestionCount = 0;
+  params.topicId = topicId;
+  params.levelId = levelId;
+  params.levelQuestionCount = levelQuestionCount;
+  params.levelTitle = levelTitle;
+  params.value = value;
+  for (
+    let lessonIndex = 1;
+    lessonIndex <=
+    Math.min(params.lessonCount - (params.levelIndex - 1) * 3, 3);
+    lessonIndex++
+  ) {
+    params.lessonIndex = lessonIndex;
+    params = await processLessons(params);
+  }
+  await insertRevisedLesson(params);
+  await TagDal.updateTagQuestionCount({
+    client: params.client,
+    tagId: levelId,
+    questionCount: params.levelQuestionCount,
+  });
+};
+
+const processLessons = async (params) => {
+  const lessonTitle = `Lesson ${params.lessonIndex}`;
+  let lessonXp = 0;
+  let lessonQuestionCount = 0;
+  let lessonId;
+  const existingLesson = await TagDal.fetchByTypeAndPath({
+    client: params.client,
+    tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${lessonTitle}`,
+    type: 'lesson',
+  });
+  if (!existingLesson) {
+    lessonId = await TagDal.insertLesson({
+      client: params.client,
+      title: lessonTitle,
+      tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${lessonTitle}`,
+      type: 'lesson',
+      parentId: params.levelId,
+      questionCount: lessonQuestionCount,
+      status: 'active',
+      lessonVersion: 'new',
+      createdAt: params.createdAt,
+      updatedAt: params.createdAt,
+    });
+    params.lessonId = lessonId;
+  } else {
+    params.lessonId = existingLesson.id;
+    lessonQuestionCount = existingLesson.total_no_of_questions;
+  }
+  params.questions = params.value.questions;
+  params.lessonId = lessonId;
+  params.lessonQuestionCount = lessonQuestionCount;
+  params.lessonXp = lessonXp;
+  params.lessonTitle = lessonTitle;
+  params = await processQuestions(params);
+  return params;
+};
+
+const insertTags = async (params) => {
   let {
     client,
     domainIds,
@@ -209,197 +212,170 @@ const insertTagsData = async (params) => {
     createdAt,
     levelIndex,
   } = params;
+  let domainId;
   if (!domainIds[value.domain]) {
-    const domainId = await insertDomain({
+    const existingDomain = await TagDal.fetchByTypeAndPath({
       client,
-      title: value.domain,
+      tag_search_index: value.domain,
       type: 'domain',
-      questionCount: questionCounts.domain[value.domain],
-      status: 'active',
-      createdAt,
-      updatedAt: createdAt,
     });
-    domainIds[value.domain] = domainId;
+    if (!existingDomain) {
+      const iconSearchIndex = `${value.domain.replace(/\s+/g, '').toLowerCase()}.svg`;
+      let url = undefined
+      const result = await checkIcon({ client, iconSearchIndex });
+      if(result !== undefined) {
+        url = result?.url
+      }
+      if (!url) {
+        url = await saveIcon({ client, iconSearchIndex });
+      }
+      domainId = await TagDal.insertDomain({
+        client,
+        title: value.domain,
+        tag_search_index: value.domain,
+        icon: url,
+        type: 'domain',
+        questionCount: questionCounts.domain[value.domain],
+        status: 'active',
+        createdAt,
+        updatedAt: createdAt,
+      });
+      domainIds[value.domain] = domainId;
+    } else {
+      domainIds[value.domain] = existingDomain.id;
+    }
   }
-  const domainId = domainIds[value.domain];
+  domainId = domainIds[value.domain];
+  let categoryId;
   if (!categoryIds[value.category]) {
-    const categoryId = await insertCategoryOrTopicOrLevel({
+    const existingCategory = await TagDal.fetchByTypeAndPath({
       client,
-      title: value.category,
+      tag_search_index: `${value.domain}-${value.category}`,
       type: 'category',
-      parentId: domainId,
-      questionCount: questionCounts.category[value.category],
-      status: 'active',
-      createdAt,
-      updatedAt: createdAt,
     });
-    categoryIds[value.category] = categoryId;
+    if (!existingCategory) {
+      let iconSearchIndex =
+        `${value.domain}${value.category}`.replace(/\s+/g, '').toLowerCase() +
+        '.svg';
+      if (iconSearchIndex.includes('/')) {
+        iconSearchIndex = iconSearchIndex.replace('/', ':');
+      }
+      let url = undefined
+      const result = await checkIcon({ client, iconSearchIndex });
+      if(result !== undefined) {
+        url = result?.url
+      }
+      if (!url) {
+        url = await saveIcon({ client, iconSearchIndex });
+      }
+      categoryId = await TagDal.insertCategoryOrTopic({
+        client,
+        title: value.category,
+        tag_search_index: `${value.domain}-${value.category}`,
+        icon: url,
+        type: 'category',
+        parentId: domainId,
+        questionCount: questionCounts.category[value.category],
+        status: 'active',
+        createdAt,
+        updatedAt: createdAt,
+      });
+      categoryIds[value.category] = categoryId;
+    } else {
+      categoryIds[value.category] = existingCategory.id;
+    }
   }
-  const categoryId = categoryIds[value.category];
-
+  categoryId = categoryIds[value.category];
+  let topicId;
   if (!topicIds[key]) {
-    const topicId = await insertCategoryOrTopicOrLevel({
+    const existingTopic = await TagDal.fetchByTypeAndPath({
       client,
-      title: value.topic,
+      tag_search_index: `${value.domain}-${value.category}-${value.topic}`,
       type: 'topic',
-      parentId: categoryId,
-      questionCount: questionCounts.topic[key],
+    });
+    if (!existingTopic) {
+      const iconSearchIndex = `topic.svg`;
+      let url = undefined
+      const result = await checkIcon({ client, iconSearchIndex });
+      if(result !== undefined) {
+         url  = result?.url
+      }
+      if (!url) {
+        url = await saveIcon({ client, iconSearchIndex });
+      }
+      topicId = await TagDal.insertCategoryOrTopic({
+        client,
+        title: value.topic,
+        tag_search_index: `${value.domain}-${value.category}-${value.topic}`,
+        icon: url,
+        type: 'topic',
+        parentId: categoryId,
+        questionCount: questionCounts.topic[key],
+        status: 'active',
+        createdAt,
+        updatedAt: createdAt,
+      });
+      topicIds[key] = topicId;
+    } else {
+      topicIds[key] = existingTopic.id;
+    }
+  }
+  topicId = topicIds[key];
+  let levelId;
+  const levelTitle = `Level ${levelIndex}`;
+  const existingLevel = await TagDal.fetchByTypeAndPath({
+    client,
+    tag_search_index: `${value.domain}-${value.category}-${value.topic}-${levelTitle}`,
+    type: 'level',
+  });
+  if (!existingLevel) {
+    levelId = await TagDal.insertLevel({
+      client,
+      title: levelTitle,
+      tag_search_index: `${value.domain}-${value.category}-${value.topic}-${levelTitle}`,
+      type: 'level',
+      parentId: topicId,
+      questionCount: 0,
       status: 'active',
       createdAt,
       updatedAt: createdAt,
     });
-    topicIds[key] = topicId;
+    levelIds[`${key}-level${levelIndex}`] = levelId;
+  } else {
+    levelIds[`${key}-level${levelIndex}`] = existingLevel.id;
   }
-  const topicId = topicIds[key];
-  const levelTitle = `Level ${levelIndex}`;
-  const levelId = await insertCategoryOrTopicOrLevel({
-    client,
-    title: levelTitle,
-    type: 'level',
-    parentId: topicId,
-    questionCount: 0,
-    status: 'active',
-    createdAt,
-    updatedAt: createdAt,
-  });
-  levelIds[`${key}-level${levelIndex}`] = levelId;
   return {
     domainId,
     categoryId,
     topicId,
     levelId,
     levelTitle,
+    value,
   };
-};
-
-const insertDomain = async (params) => {
-  const { title, type, questionCount, status, createdAt, updatedAt } = params;
-  const res = await params.client.query(
-    `INSERT INTO "tag" (title, type, total_no_of_questions, status, created_at, updated_at, tag_search_index) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-    [
-      title,
-      type,
-      questionCount,
-      status,
-      createdAt,
-      updatedAt,
-      'tagSearchIndex',
-    ],
-  );
-  return res.rows[0].id;
-};
-
-const insertCategoryOrTopicOrLevel = async (params) => {
-  const { title, type, parentId, questionCount, status, createdAt, updatedAt } =
-    params;
-  const res = await params.client.query(
-    `INSERT INTO "tag" (title, type, parent_id, total_no_of_questions, status, created_at, updated_at, tag_search_index) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
-    [
-      title,
-      type,
-      parentId,
-      questionCount,
-      status,
-      createdAt,
-      updatedAt,
-      'tagSearchIndex',
-    ],
-  );
-  return res.rows[0].id;
-};
-
-const insertLesson = async (params) => {
-  const {
-    title,
-    type,
-    parentId,
-    questionCount,
-    lessonVersion,
-    status,
-    createdAt,
-    updatedAt,
-  } = params;
-  const res = await params.client.query(
-    `INSERT INTO "tag" (title, type, parent_id, total_no_of_questions, lesson_version, status, created_at, updated_at, tag_search_index) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
-    [
-      title,
-      type,
-      parentId,
-      questionCount,
-      lessonVersion,
-      status,
-      createdAt,
-      updatedAt,
-      'tagSearchIndex',
-    ],
-  );
-  return res.rows[0].id;
-};
-
-const insertQuestion = async (params) => {
-  const {
-    title,
-    type,
-    parentId,
-    questionCount,
-    status,
-    questionType,
-    questionVersion,
-    questionTopicId,
-    questionCode,
-    createdAt,
-    updatedAt,
-  } = params;
-  const res = await params.client.query(
-    `INSERT INTO "tag" (title, type, parent_id, total_no_of_questions, status, format, question_version, question_topic_id, question_code, created_at, updated_at, tag_search_index) 
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
-    [
-      title,
-      type,
-      parentId,
-      questionCount,
-      status,
-      questionType,
-      questionVersion,
-      questionTopicId,
-      questionCode,
-      createdAt,
-      updatedAt,
-      'tagSearchIndex',
-    ],
-  );
-  return res.rows[0].id;
 };
 
 const insertRevisedLesson = async (params) => {
   const { client, levelId, createdAt } = params;
-  await insertLesson({
+  const existingLesson = await TagDal.fetchByTypeAndPath({
     client,
-    title: CONSTANTS.REVISED_LESSON,
+    tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${CONSTANTS.REVISED_LESSON}`,
     type: 'lesson',
-    parentId: levelId,
-    questionCount: 0,
-    status: 'active',
-    lessonVersion: 'new',
-    createdAt,
-    updatedAt: createdAt,
   });
+  if (!existingLesson) {
+    await TagDal.insertLesson({
+      client,
+      title: CONSTANTS.REVISED_LESSON,
+      tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${CONSTANTS.REVISED_LESSON}`,
+      type: 'lesson',
+      parentId: levelId,
+      questionCount: 0,
+      status: 'active',
+      lessonVersion: 'revised',
+      createdAt,
+      updatedAt: createdAt,
+    });
+  }
 };
-
-async function updateTagQuestionCount(client, tagId, questionCount) {
-  const query = 'UPDATE tag SET total_no_of_questions = $1 WHERE id = $2';
-  const values = [questionCount, tagId];
-  await client.query(query, values);
-}
-
-async function updateLessonXP(client, tagId, totalXP) {
-  const query = 'UPDATE tag SET lesson_xp = $1 WHERE id = $2';
-  const values = [totalXP, tagId];
-  await client.query(query, values);
-}
 
 const calculateLessonsAndLevels = (params) => {
   const { questionCount } = params;
@@ -409,97 +385,98 @@ const calculateLessonsAndLevels = (params) => {
 };
 
 const processQuestions = async (params) => {
-  let {
-    key,
-    levelIndex,
-    lessonIndex,
-    questions,
-    lessonIds,
-    client,
-    lessonId,
-    topicId,
-    createdAt,
-    lessonQuestionCount,
-    levelQuestionCount,
-    lessonXp,
-  } = params;
-  lessonIds[`${key}-level${levelIndex}-lesson${lessonIndex}`] = lessonId;
-  const questionChunkSize = Math.min(8, questions.length);
-  const chunk = questions.splice(0, questionChunkSize);
+  params.lessonIds[
+    `${params.key}-level${params.levelIndex}-lesson${params.lessonIndex}`
+  ] = params.lessonId;
+  const questionChunkSize = Math.min(8, params.questions.length);
+  const chunk = params.questions.splice(0, questionChunkSize);
   for (let questionIndex = 0; questionIndex < chunk.length; questionIndex++) {
-    await saveQuestion({
-      client,
-      question: chunk[questionIndex],
-      lessonId,
-      topicId,
-      createdAt,
-    });
-    lessonQuestionCount++;
-    levelQuestionCount++;
-    lessonXp += 20;
+    params.question = chunk[questionIndex];
+    await saveQuestion(params);
+    params.lessonQuestionCount++;
+    params.levelQuestionCount++;
+    params.lessonXp += 20;
   }
-  await updateTagQuestionCount(client, lessonId, lessonQuestionCount);
-  await updateLessonXP(client, lessonId, lessonXp);
-  return {
-    resQuestions: questions,
-    resresLevelQuestionCount: levelQuestionCount,
-  };
+  params.questionCount = params.lessonQuestionCount;
+  await TagDal.updateTagQuestionCount({
+    client: params.client,
+    questionCount: params.lessonQuestionCount,
+    tagId: params.lessonId,
+  });
+  await TagDal.updateLessonXP(params.client, params.lessonId, params.lessonXp);
+  params.value.questions = params.questions;
+  return params;
 };
 
 const saveQuestion = async (params) => {
   let { client, question, lessonId, topicId, createdAt } = params;
-  const questionId = await insertQuestion({
+  const existingQuestion = await TagDal.fetchByTypeAndPath({
     client,
-    title: question.question,
+    tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${params.lessonTitle}-${question.question_id}`,
     type: 'question',
-    parentId: lessonId,
-    questionCount: 0,
-    status: 'active',
-    questionType: 'M.C.Q',
-    questionVersion: 'new',
-    questionTopicId: topicId,
-    questionCode: question.question_id,
-    createdAt,
-    updatedAt: createdAt,
   });
-  question.id = questionId;
-  question.format = 'M.C.Q';
-  await seedQuestionData({
-    client,
-    createdAt,
-    question,
-  });
+  if (!existingQuestion) {
+    const questionId = await TagDal.insertQuestion({
+      client,
+      title: question.question,
+      tag_search_index: `${params.value.domain}-${params.value.category}-${params.value.topic}-${params.levelTitle}-${params.lessonTitle}-${question.question_id}`,
+      type: 'question',
+      parentId: lessonId,
+      questionCount: 0,
+      status: 'active',
+      questionType: 'M.C.Q',
+      questionVersion: 'new',
+      questionTopicId: topicId,
+      questionCode: question.question_id,
+      createdAt,
+      updatedAt: createdAt,
+    });
+    question.id = questionId;
+    question.format = 'M.C.Q';
+    await seedQuestionData({
+      client,
+      createdAt,
+      question,
+    });
+  }
 };
 
 const seedTag = async (params) => {
-  const { client, createdAt } = params;
-  const lookupObject = readJSONFile(domainsFilePath);
-  if (!lookupObject) {
-    throw new Error(`Unable to read domains JSON file at '${domainsFilePath}'`);
-  }
+  try {
+    const { client, createdAt } = params;
+    const lookupObject = readJSONFile(domainsFilePath);
 
-  const rawQuestions = readJSONFile(questionsFilePath);
-  if (!rawQuestions) {
-    throw new Error(
-      `Unable to read questions JSON file at '${questionsFilePath}'`,
-    );
-  }
+    if (!lookupObject) {
+      throw new Error(
+        `Unable to read domains JSON file at '${domainsFilePath}'`,
+      );
+    }
 
-  const lookupTopics = prepareLookupTopics({ lookupObject });
-  let questions = prepareQuestions({ rawQuestions, lookupTopics });
-  const questionCounts = prepareTagQuestionCounts({ questions, lookupTopics });
-  let structuredQuestions = prepareStrucutredQuestions({
-    questions,
-    lookupTopics,
-  });
-  const structuredQuestionsArray = Object.entries(structuredQuestions);
-  let domainIds = {};
-  let categoryIds = {};
-  let topicIds = {};
-  let levelIds = {};
-  let lessonIds = {};
-  for (let i = 0; i < structuredQuestionsArray.length; i++) {
-    await processQuestionsArray({
+    const rawQuestions = readJSONFile(questionsFilePath);
+    if (!rawQuestions) {
+      throw new Error(
+        `Unable to read questions JSON file at '${questionsFilePath}'`,
+      );
+    }
+
+    const lookupTopics = prepareLookupTopics({ lookupObject });
+    let questions = prepareQuestions({ rawQuestions, lookupTopics });
+    const questionCounts = prepareTagQuestionCounts({
+      questions,
+      lookupTopics,
+    });
+    let structuredQuestions = prepareStrucutredQuestions({
+      questions,
+      lookupTopics,
+    });
+
+    const structuredQuestionsArray = Object.entries(structuredQuestions);
+    let domainIds = {};
+    let categoryIds = {};
+    let topicIds = {};
+    let levelIds = {};
+    let lessonIds = {};
+    const param = {
       client,
       createdAt,
       domainIds,
@@ -507,12 +484,28 @@ const seedTag = async (params) => {
       topicIds,
       levelIds,
       lessonIds,
-      question: structuredQuestionsArray[i],
       questionCounts,
-    });
+    };
+    for (let i = 0; i < structuredQuestionsArray.length; i++) {
+      param.question = structuredQuestionsArray[i];
+      await processTags(param);
+    }
+  } catch (err) {
+    console.log({ err });
   }
+};
 
-  console.log('Data insertion complete');
+const checkIcon = async (params) => {
+  const { iconSearchIndex, client } = params;
+  const query = `SELECT * FROM "icons" WHERE tag_search_index = '${iconSearchIndex}'`;
+  const response = await client.query(query);
+  return response.rows[0];
+};
+const saveIcon = async (params) => {
+  const { iconSearchIndex, client } = params;
+  const url = await uploadSvgToS3({ title: iconSearchIndex });
+  const query = `INSERT INTO "icons" ("tag_search_index", "url") VALUES ('${iconSearchIndex}', '${url}') RETURNING *;`;
+  await client.query(query);
 };
 
 module.exports = { seedTag };

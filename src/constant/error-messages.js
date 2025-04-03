@@ -14,10 +14,6 @@ module.exports = {
   USER_ALREADY_EXISTS: {
     message: 'An account with this email already exists!',
   },
-  PASS_RULES_ERROR: {
-    message:
-      'Password Should Be Betweem 8 - 26 Characters And Must Include Atleast One Lower Case, Upper Case, Numeric And Symbol',
-  },
   INVALID_EMAIL_PASSWORD: {
     message: 'Invalid email or password provided!',
   },
@@ -41,6 +37,9 @@ module.exports = {
   },
   RECORD_NOT_FOUND: {
     message: 'Record not found.',
+  },
+  BRUTE_FORCE_PREVENTION: {
+    message: 'Please wait for 10 seconds and then try again.',
   },
   AUTH_CODE_INVALID: {
     message: 'Incorrect code. Please try again.',
@@ -130,8 +129,227 @@ module.exports = {
   DASHBOARD_CRON_ERROR: {
     message: 'Dashboard Cron Job Error',
   },
+  INACTIVITY_NOTIFICATION_CRON_ERROR: {
+    message: 'Inavtivity Notification Cron Job Error',
+  },
   INVALID_REGISTRATION_CODE: {
     message: 'Incorrect regiatration code. Please try again.',
+  },
+  RECORD_ALREADY_EXISTS_IN_REL: {
+    message: 'Please use a different name as this one is already taken',
+  },
+  COULD_NOT_SAVE_DATA_IN_DB: {
+    message: 'System could not save the data in database',
+  },
+  INVALID_DATA: {
+    message: 'Invalid data'
+  },
+  EMAIL_NOT_FOUND: {
+    message: 'Email not found'
+  },
+  NOT_ELIGIBLE: {
+    message: 'You are currently not eligible for this reward.',
+  },
+  REWARD_ALREADY_CLAIMED: {
+    message: 'You already have claimed this reward.',
+  },
+  PHONE_ALREADY_EXISTS: {
+    message: 'This phone number is already associated with an account!',
+  },
+  LESSON_ALREADY_SUBMITTED: {
+    message: 'You already have submitted this lesson.',
+  },
+  INVALID_FILE_TYPE: {
+    message: 'Only .jpeg, .jpg, .png, and .svg files are allowed!',
+  },
+  INVALID_URL_TYPE: {
+    message: 'Invalid url type',
+  },
+  QUESTION_ALREADY_SUBMITTED: {
+    message: 'You already have submitted this question.',
+  },
+  QUESTIONID_MUST_BE_NULL: {
+    message: 'Question Id must be null for resived lesson without questions',
+  },
+  INVALID_QUESTION: {
+    message: 'Invalid question'
+  },
+  DEPENDENT_EXCEEDED: {
+    message: 'Tag dependents exceeded from original value'
+  },
+  ANSWER_COUNT_EXCEEDED: {
+    message: 'Tag answer count exceeded from original value'
+  },
+  NOTES_NOT_FOUND: {
+    code: 404,
+    message: 'Notes not found!',
+  },
+  WRONG_QUESTION_ID: {
+    message: 'Wrong question id provided!',
+  },
+  NOTE_ALREADY_EXISTS: {
+    message: 'A note already exist against this question!',
+  },
+  PERMISSION_NOT_FOUND: {
+    message: 'Permission not found'
+  },
+  PERMISSION_NO_COLUMN_TOUPDATE: {
+    message: 'No valid column to update'
+  },
+  PERMISSION_INVALID_INPUT: {
+    message: 'Input is not valid'
+  },
+  ROUTE_NOT_FOUND: {
+    message: 'Route not found'
+  },
+  REVIEW_QUESTION_NOT_FOUND: {
+    message: 'Review question not found'
+  },
+  NO_REVIEW_QUESTION: {
+    message: 'There are no review questions in the system for you at the moment. Please try some other day'
+  },
+  LESSON_ALREADY_COMPLETED: {
+    message: 'You already have completed this lesson.',
+  },
+  REVIESED_LESSON_NOT_FOUND: {
+    message: 'Revised lesson not found'
+  },
+  REVIESED_QUESTION_NOT_FOUND: {
+    message: 'Question not found'
+  },
+  INSUFFICIENT_HEARTS: {
+    message: 'Insufficient Hearts'
+  },
+  ROUTE_NOT_FOUND: 'Route not found',
+
+  ROLE_NOT_FOUND: {
+    message: 'Role not found'
+  },
+  ROLE_NO_COLUMN_TOUPDATE: {
+    message: 'No valid column to update'
+  },
+  ROLE_INVALID_INPUT: {
+    message: 'Input is not valid'
+  },
+  LEVEL_NOT_COMPLETED: {
+    message: 'Level is not completed yet!'
+  },
+  REDIS_CONNECTION_ERROR: {
+    message: 'Redis connection error!'
+  },
+  ERROR_SYNC: {
+    message: 'Error in synchronization!'
+  },
+  CANT_ADD_MORE_NOTES_UPGRADE_SUBSCRIPTION: {
+    message: "You're not allowed to add more notes, please upgrade your subscription to add more",
+    code: 403
+  },
+  CANT_STAR_MORE_QUESTIONS_UPGRADE_SUBSCRIPTION: {
+    message: "You're not allowed to star this question, please upgrade your subscription to star more",
+    code: 403
+  },
+  MEMBERSHIP_ERROR: {
+    message: 'Your cannot use this feature with your current subscription plan!'
+  },
+  SCHOOL_NAME_ALREADY_EXISTS: {
+    message: "Same school already exists, can't add duplicate",
+    code: 403
+  },
+  FIELD_NOT_ADDED: (field) => ({
+    message: `You'vent added any ${field} yet, can't use this filter`,
+    code: 403
+  }),
+  QUESTION_ALREADY_STARRED: {
+    message: "You've already starred this question!",
+  },
+  SERVICE_UNAVAILABLE:{
+    message: "Service unavailable, try again later",
+    code: 503
+  },
+  ERROR_PROCESSING_IAP_NOTIFICATIONS:{
+    message: 'Error processing notification',
+    code: 500
+  },
+  FAILED_TO_DECODE_IAP_NOTIFICATIONS_PAYLOAD:{
+    message: 'Failed to decode signed Payload',
+    code: 403
+  },
+  EXAM_NOT_COMPLETED: {
+    message: 'Exam is not completed yet!'
+  },
+  EXAM_QUESTION_NOT_FOUND: {
+    message: 'Exam question not found'
+  },
+  CANNOT_USE_HINT: {
+    message: 'Cannot use hint'
+  },
+  INVALID_PAGE:{
+    message: "You've provided invalid page, no data for given page"
+  },
+  CANNOT_CREATE_EXAM: {
+    message: 'There are no questions in your backlog!'
+  },
+  IOS_WEBHOOK_ERRORS: {
+    USER_NOT_FOUND_BY_IOS_TRANS_ID: "Failed to fetch user by original transaction id",
+    FAILED_TO_CREATE_USER_SUBSC: "Failed to create user subscription",
+    FAILED_TO_CREATE_USER_PAYMENT: "Failed to create user payment",
+    FAILED_TO_UPDATE_USER: "Failed to update user",
+    SUBSCRIPTION_NOT_FOUND: "Subscription not found",
+    FAILED_TO_CREATE_SUBS_HISTORY: "Failed to create subscription history",
+    FAILED_TO_DELETE_SUBSCRIPTION: "Failed to delete old subscription",
+    USER_SUBS_NOT_FOUND: 'User subscriptions not found',
+    FAILED_TO_DEL_USER_SUBS: 'Failed to delete user subscription',
+    FAILED_TO_UPDATE_USER_SUBS: 'Failed to update user subscription',
+    FAILED_TO_RENEW_DOWNGRADED_SUBS: 'Failed to renew downgrade subscription as downgrade subsId and renew event subsId doesnot match'
+  },
+  EXAM_QUESTION_NOT_FOUND: {
+    message: 'Exam question not found'
+  },
+  CANNOT_USE_HINT: {
+    message: 'Cannot use hint'
+  },
+  INVALID_PAGE:{
+    message: "You've provided invalid page, no data for given page"
+  },
+  CANNOT_CREATE_EXAM: {
+    message: 'There are no questions in your backlog!'
+  },
+  IOS_WEBHOOK_ERRORS: {
+    USER_NOT_FOUND_BY_IOS_TRANS_ID: "Failed to fetch user by original transaction id",
+    FAILED_TO_CREATE_USER_SUBSC: "Failed to create user subscription",
+    FAILED_TO_CREATE_USER_PAYMENT: "Failed to create user payment",
+    FAILED_TO_UPDATE_USER: "Failed to update user",
+    SUBSCRIPTION_NOT_FOUND: "Subscription not found",
+    FAILED_TO_CREATE_SUBS_HISTORY: "Failed to create subscription history",
+    FAILED_TO_DELETE_SUBSCRIPTION: "Failed to delete old subscription",
+    USER_SUBS_NOT_FOUND: 'User subscriptions not found',
+    FAILED_TO_DEL_USER_SUBS: 'Failed to delete user subscription',
+    FAILED_TO_UPDATE_USER_SUBS: 'Failed to update user subscription',
+    FAILED_TO_RENEW_DOWNGRADED_SUBS: 'Failed to renew downgrade subscription as downgrade subsId and renew event subsId doesnot match'
+  },
+  MEMBERSHIP_ERROR_EXAM_CREATE: {
+    message: 'Your cannot create more exams with your current subscription plan!'
+  },
+  MEMBERSHIP_ERROR_EXAM_CREATE_QUESTION_COUNT: {
+    message: 'Your cannot create more than 10 questions with your current subscription plan!'
+  },
+  REACHED_MAX_WRONG_OTP_ATTEMPTS: {
+    message: "You've reached maximum wrong OTP code attempts. Please try again with a new OTP code",
+  },
+  WAIT_3_SECONDS_BEFORE_NEXT_REQUEST: {
+    message: 'Please wait for 3 seconds and then try again.',
+  },
+  USER_NOT_AUTHORIZED: {
+    message: "User is not authorized",
+    code: 401
+  },
+  LACK_OF_PERMISSIONS: {
+    message: "You do not have permission to access this resource",
+    code: 403
+  },
+  INVALID_AUTHORIZATION_HEADER: {
+    message: 'Authorization header is invalid',
+    code: 401
   },
   SOAP_CLIENT_INITIALIZATION_ERROR: {
     message: 'Error initializing SOAP client',

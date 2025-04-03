@@ -6,7 +6,7 @@ const { CONSTANTS } = require('../constant/constant');
 const uploadHistoryRouter = express.Router();
 uploadHistoryRouter.get(
   '/fetchFileProgress',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('fetch-file-progress'),
   UploadHistoryController.fetchFileProgress,
 );
 

@@ -1,7 +1,9 @@
-FROM node:16 AS build
+FROM node:16 as build
 WORKDIR /app
-ENV PATH /app/node_modules/.bin:$PATH
 COPY ./package*.json ./
 RUN npm install
 COPY . .
-CMD ["npm", "run", "start"]
+RUN npm run migrate
+RUN npm run seed
+EXPOSE 3000
+CMD ["npm", "run", "dev"]

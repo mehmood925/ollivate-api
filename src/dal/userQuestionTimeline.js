@@ -31,46 +31,18 @@ class UserQuestionTimelineDal {
 
   static async generateReportQueryWithDomainId(params) {
     const { startDate, endDate } = params.range;
-    const { domainId } = params;
+    const { domain } = params;
     const query = `
-    WITH RECURSIVE hierarchy AS (
       SELECT 
-        id,
-        title,
-        type,
-        parent_id
-      FROM 
-        tag
+        uqt.question_id AS id,
+        uqt.status
+        FROM
+        user_question_timeline uqt
+      INNER JOIN tag t on uqt.question_id = t.id
+      INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id
       WHERE 
-        id = ${domainId}
-
-      UNION ALL
-
-      SELECT 
-        t.id,
-        t.title,
-        t.type,
-        t.parent_id
-      FROM 
-        tag t
-      INNER JOIN 
-        hierarchy h ON t.parent_id = h.id
-    )
-    SELECT 
-      question_id AS id, status
-    FROM 
-      user_question_timeline u
-    INNER JOIN 
-      hierarchy h ON u.question_id = h.id
-    WHERE 
-      h.type = 'question'
-      AND h.id IN (
-        SELECT 
-          id 
-        FROM 
-          hierarchy
-      )
-      AND u.created_at BETWEEN '${startDate}' AND '${endDate}'
+      split_part(ttr.tag_search_index, '-', 1) = '${domain}'
+      AND uqt.created_at BETWEEN '${startDate}' AND '${endDate}'
     `;
     const result = await pool.query(query);
     return result.rows;
@@ -88,6 +60,21 @@ class UserQuestionTimelineDal {
     `;
     const result = await pool.query(query);
     return result.rows;
+  }
+
+  static async getUserSpentTime(params) {
+    const { userId, startLimit } = params;
+    startLimit.setUTCHours(0, 0, 0, 0);
+    const formattedDate = startLimit
+      .toISOString()
+      .slice(0, 19)
+      .replace('T', ' ');
+
+    const query = `SELECT SUM(total_time_spent) AS time FROM user_question_timeline WHERE user_id = ${userId} AND created_at >= '${formattedDate}';`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    if (result.rows[0].time === 0) return null;
+    return result.rows[0].time;
   }
 }
 

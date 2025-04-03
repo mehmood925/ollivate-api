@@ -1,0 +1,202 @@
+{
+  "questions": [
+    {
+      "question_id": "eras_q001",
+      "correct_options": [
+        "Setting expectations for recovery and patient participation"
+      ],
+      "wrong_options": [
+        "Restricting oral intake 12 hours before surgery",
+        "Encouraging bed rest before the procedure",
+        "Advising opioid use as the primary method of pain control"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "ERAS Protocols"
+      ],
+      "question": "Which factor is a key component of preoperative patient education in ERAS protocols?",
+      "correct_answer_explanation": ">\nPatient education in ERAS includes setting expectations for recovery, involving the patient in their care, and explaining perioperative strategies to enhance outcomes and reduce complications.\nPreoperative education is a cornerstone of ERAS protocols, aiming to empower patients with knowledge about their surgery, expected recovery, and role in optimizing outcomes. This includes discussions on perioperative nutrition, pain management strategies, early ambulation, and minimizing opioid use. Engaging patients in their care improves adherence to ERAS principles and enhances postoperative recovery.\n• Restricting oral intake 12 hours before surgery: ERAS allows clear liquids up to two hours preoperatively.\n• Encouraging bed rest before the procedure: ERAS supports prehabilitation, not inactivity.\n• Advising opioid use as primary pain control: ERAS promotes opioid-sparing, multimodal pain management.\nComprehensive patient education enhances compliance, reduces anxiety, and improves surgical outcomes by encouraging active patient participation."
+    },
+    {
+      "question_id": "eras_q002",
+      "correct_options": [
+        "Allowing clear liquids up to two hours before surgery"
+      ],
+      "wrong_options": [
+        "Requiring complete fasting from midnight before surgery",
+        "Restricting all oral intake for at least 12 hours preoperatively",
+        "Avoiding carbohydrate-rich drinks to prevent hyperglycemia"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "ERAS Protocols"
+      ],
+      "question": "What is the recommended approach to preoperative fasting in ERAS protocols?",
+      "correct_answer_explanation": ">\nERAS protocols advocate for limited fasting, allowing clear liquids up to two hours preoperatively to maintain hydration, reduce insulin resistance, and improve patient comfort.\nTraditional prolonged fasting contributes to dehydration, electrolyte imbalance, and insulin resistance. ERAS allows clear fluids (e.g., water, tea, black coffee, carbohydrate drinks) up to two hours before anesthesia to mitigate these effects.\n• Midnight fasting is outdated and contributes to unnecessary catabolic stress.\n• Avoiding carbs increases insulin resistance; ERAS includes carbohydrate drinks except in diabetics.\n• Extended fasting worsens recovery and patient experience.\nMinimizing fasting periods improves comfort, metabolic stability, and postoperative outcomes."
+    },
+    {
+      "question_id": "eras_q003",
+      "correct_options": [
+        "Multimodal analgesia incorporating non-opioid medications"
+      ],
+      "wrong_options": [
+        "Exclusive reliance on opioids for pain control",
+        "Routine use of patient-controlled opioid analgesia (PCA)",
+        "Avoidance of all analgesics to limit side effects"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "ERAS Protocols"
+      ],
+      "question": "Which analgesic strategy aligns with ERAS principles?",
+      "correct_answer_explanation": ">\nERAS protocols emphasize multimodal analgesia, using non-opioid agents such as NSAIDs, acetaminophen, and regional anesthesia to optimize pain control while minimizing opioid-related side effects.\nMultimodal analgesia improves recovery and reduces opioid-associated complications like ileus, nausea, and respiratory depression. By combining medications with different mechanisms, pain control is optimized with fewer side effects.\n• Exclusive opioid use leads to higher complication rates.\n• PCA, while effective in some cases, is not first-line in ERAS.\n• Avoiding all analgesics results in poor pain control, increasing stress and delaying recovery.\nMultimodal analgesia enhances comfort, shortens hospital stay, and aligns with ERAS goals."
+    },
+    {
+      "question_id": "eras_q004",
+      "correct_options": [
+        "Goal-directed fluid therapy to maintain euvolemia"
+      ],
+      "wrong_options": [
+        "Liberal fluid administration to ensure adequate hydration",
+        "Avoidance of IV fluids intraoperatively",
+        "Empirical colloid boluses for all surgical patients"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "ERAS Protocols"
+      ],
+      "question": "Which intraoperative fluid management strategy is preferred in ERAS protocols?",
+      "correct_answer_explanation": ">\nERAS promotes goal-directed fluid therapy to maintain euvolemia, preventing fluid overload and related complications while ensuring adequate perfusion and hemodynamic stability.\nGDFT uses dynamic monitoring (e.g., stroke volume variation) to tailor fluid management. Overhydration leads to edema, impaired healing, and delayed GI recovery. Underhydration causes hypotension and organ hypoperfusion.\n• Liberal fluids increase risk of edema and prolonged recovery.\n• Avoiding fluids may cause hypovolemia and poor perfusion.\n• Empirical colloid boluses are not individualized and may not be necessary.\nTailored fluid therapy enhances perfusion, reduces complications, and supports faster recovery."
+    },
+    {
+      "question_id": "eras_q005",
+      "correct_options": [
+        "Encouraging early ambulation within hours after surgery"
+      ],
+      "wrong_options": [
+        "Keeping the patient on strict bed rest for the first 24 hours",
+        "Delaying physical activity until the patient reports no pain",
+        "Restricting movement to prevent stress on surgical incisions"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "ERAS Protocols"
+      ],
+      "question": "Which postoperative strategy aligns best with ERAS principles for early recovery?",
+      "correct_answer_explanation": ">\nERAS emphasizes early ambulation within hours after surgery to enhance recovery, reduce complications such as deep vein thrombosis (DVT) and pneumonia, and promote overall well-being.\nEarly mobilization improves circulation, pulmonary function, GI motility, and reduces muscle deconditioning. Even mild discomfort is managed through multimodal analgesia to support movement.\n• Bed rest increases complications and delays recovery.\n• Delaying movement until pain-free is unnecessary and detrimental.\n• Excessive movement restriction isn’t needed with modern surgical techniques and dressings.\nStructured mobilization protocols should be in place to optimize recovery and reduce hospital stays."
+    },
+    {
+      "question_id": "eras_q006",
+      "correct_options": [
+        "Encouraging oral intake within a few hours after surgery"
+      ],
+      "wrong_options": [
+        "Withholding all food and fluids until bowel sounds return",
+        "Providing only IV fluids for the first 24 hours postoperatively",
+        "Restricting solid foods for at least 48 hours after surgery"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "ERAS Protocols"
+      ],
+      "question": "Which postoperative nutritional strategy is recommended under ERAS protocols?",
+      "correct_answer_explanation": ">\nERAS promotes early oral intake within a few hours postoperatively to accelerate recovery, improve gut function, and reduce complications such as postoperative ileus and prolonged hospitalization.\nEarly feeding improves gut motility, prevents ileus, supports metabolic homeostasis, and maintains lean body mass. Traditional delays in feeding are outdated and counterproductive.\n• Waiting for bowel sounds is unnecessary.\n• IV fluids do not provide nutrition.\n• Solid food restrictions delay healing.\nEarly intake enhances recovery and reduces hospital stays."
+    },
+    {
+      "question_id": "eras_q007",
+      "correct_options": [
+        "Using short-acting anesthetics to facilitate early recovery"
+      ],
+      "wrong_options": [
+        "Administering long-acting opioids to ensure prolonged pain relief",
+        "Routinely using benzodiazepines to reduce intraoperative anxiety",
+        "Avoiding neuromuscular blockade reversal to prevent residual weakness"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "ERAS Protocols"
+      ],
+      "question": "Which intraoperative anesthetic technique best aligns with ERAS principles?",
+      "correct_answer_explanation": ">\nERAS recommends using short-acting anesthetics to allow for rapid emergence from anesthesia, reduce postoperative complications, and facilitate early ambulation and discharge.\nShort-acting agents like propofol and sevoflurane support early recovery, while avoiding long-acting opioids and benzodiazepines reduces side effects. Reversing neuromuscular blockade is essential to prevent respiratory issues."
+    },
+    {
+      "question_id": "eras_q008",
+      "correct_options": [
+        "Discontinuing IV fluids as soon as the patient can tolerate oral intake"
+      ],
+      "wrong_options": [
+        "Maintaining liberal IV fluid administration for at least 24 hours postoperatively",
+        "Using only colloid fluids to ensure intravascular volume expansion",
+        "Avoiding any oral fluids for the first 12 hours postoperatively to prevent aspiration"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "ERAS Protocols"
+      ],
+      "question": "Which factor is a key principle of ERAS postoperative fluid management?",
+      "correct_answer_explanation": ">\nERAS protocols advocate early discontinuation of IV fluids once the patient tolerates oral intake, minimizing fluid overload and optimizing recovery.\nOverhydration causes complications; oral fluids improve GI function, reduce electrolyte imbalance, and promote discharge."
+    },
+    {
+      "question_id": "eras_q009",
+      "correct_options": [
+        "Early postoperative ambulation combined with mechanical and/or pharmacologic prophylaxis"
+      ],
+      "wrong_options": [
+        "Postponing ambulation until full recovery to reduce stress on surgical incisions",
+        "Using mechanical compression devices only, without pharmacologic intervention",
+        "Administering pharmacologic prophylaxis without encouraging ambulation"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "ERAS Protocols"
+      ],
+      "question": "Which venous thromboembolism (VTE) prophylaxis measure is included in ERAS protocols?",
+      "correct_answer_explanation": ">\nERAS protocols combine early ambulation with mechanical and/or pharmacologic VTE prophylaxis to reduce the risk of DVT and pulmonary embolism (PE).\nImmobility increases clot risk; combining movement with anticoagulants and compression devices offers optimal prevention."
+    },
+    {
+      "question_id": "eras_q010",
+      "correct_options": [
+        "Multimodal prophylaxis including dexamethasone and a 5-HT3 antagonist"
+      ],
+      "wrong_options": [
+        "Routine administration of opioids for pain relief regardless of nausea risk",
+        "Delaying antiemetic administration until the patient experiences nausea",
+        "Using a single antiemetic agent as the primary prophylactic strategy"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "ERAS Protocols"
+      ],
+      "question": "Which approach to postoperative nausea and vomiting (PONV) prevention is recommended in ERAS protocols?",
+      "correct_answer_explanation": ">\nERAS protocols advocate for multimodal PONV prophylaxis, combining agents like dexamethasone and a 5-HT3 antagonist to reduce nausea risk, improve recovery, and minimize opioid use.\nPreventive antiemetic strategies reduce recovery delays and improve comfort."
+    },
+    {
+      "question_id": "eras_q011",
+      "correct_options": [
+        "Multimodal analgesia using non-opioid medications and regional anesthesia"
+      ],
+      "wrong_options": [
+        "Routine use of long-acting opioids for all patients",
+        "Patient-controlled analgesia (PCA) with opioids as the first-line approach",
+        "Avoiding all pain medications to prevent side effects"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "ERAS Protocols"
+      ],
+      "question": "Which postoperative pain management strategy is most consistent with ERAS principles?",
+      "correct_answer_explanation": ">\nERAS promotes multimodal analgesia, combining non-opioid medications (NSAIDs, acetaminophen, COX-2 inhibitors) and regional anesthesia to optimize pain control while minimizing opioid use and complications.\nReducing opioid reliance improves recovery speed, reduces side effects, and supports early mobilization."
+    }
+  ]
+}

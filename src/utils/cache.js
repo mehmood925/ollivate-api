@@ -1,18 +1,18 @@
 require('dotenv').config();
 const cacheClient = require('async-redis');
+const { logger } = require('./logger');
 
 const redisHost = process.env.REDIS_HOST;
 const redisPassword = process.env.REDIS_PASSWORD;
 const redisPort = process.env.REDIS_PORT;
 
-console.info(`> Redis Host: ${redisHost}`);
+logger.info(`> Redis Host: ${redisHost}`);
 
-console.info('* Using only host and port to connect to redis...');
+logger.info('* Using only host and port to connect to redis...');
 const clientOptions = {
   host: redisHost,
-  port: redisPort,
+  port: redisPort
 };
-
 if (process.env.ENV === 'development') {
   clientOptions.password = redisPassword;
 }
@@ -20,11 +20,11 @@ if (process.env.ENV === 'development') {
 const client = cacheClient.createClient(clientOptions);
 
 client.on('error', (err) => {
-  console.error(`Redis Error : ${err}`);
+  logger.error(err.message);
 });
 
 client.on('ready', () => {
-  console.info('Redis connection successful');
+  logger.info('Redis connection successful');
 });
 
 class RedisCache {
@@ -112,6 +112,33 @@ class RedisCache {
   static async getList(moduleName, key) {
     try {
       return await client.lrange(moduleName + key, 0, -1);
+    } catch (error) {
+      return false;
+    }
+  }
+
+  static async getListWithModuleStart(moduleName, key = '') {
+    try {
+      if (key) {
+        return await client.get(moduleName + key);
+      }
+
+      const pattern = `${moduleName}*`;
+      const keys = [];
+      let cursor = '0';
+
+      do {
+        const reply = await client.scan(cursor, 'MATCH', pattern, 'COUNT', 100);
+        cursor = reply[0];
+        keys.push(...reply[1]);
+      } while (cursor !== '0');
+
+      if (keys.length > 0) {
+        const values = await client.mget(keys); 
+        return values;
+      } else {
+        return [];
+      }
     } catch (error) {
       return false;
     }

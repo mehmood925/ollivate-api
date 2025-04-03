@@ -8,11 +8,16 @@ const swaggerDocument = require('./swagger.json');
 const { setRouter } = require('./routes/api');
 const { globalErrorHandler } = require('./utils/response');
 const { DashboardCron } = require('./crons/dashboard');
+const { InactivityNotifications } = require('./crons/inactivityNotifications');
+const { logger } = require('./utils/logger');
+const { WebhookController } = require('./controllers/webhookController')
 
 // require('../src/utils/cache');
 // EXPRESS APP
 const app = express();
 app.server = http.createServer(app);
+
+app.post('/api/v1/payment/webhook', bodyParser.raw({ type: 'application/json' }), WebhookController.handleStripeWebhook )
 
 // BODY PARSER
 app.use(bodyParser.urlencoded({ extended: false }));
@@ -23,6 +28,8 @@ app.use(
     limit: `${process.env.BODYPARSER_LIMIT}kb`,
   }),
 );
+
+
 
 // CORS
 app.use(
@@ -44,14 +51,15 @@ app.use((err, req, res, next) => globalErrorHandler(err, req, res, next));
 
 // CRON JOBS
 DashboardCron.updateDashboardData();
+InactivityNotifications.processInactivityNotifications();
 
 // EXPRESS APP SERVER
 app.server.listen(process.env.PORT || 3000, () => {
   /* eslint-disable no-console */
-  console.info(
+  logger.info(
     `Started server on => http://localhost:${app.server.address().port}`,
   );
-  console.info(
+  logger.info(
     `Docs available on => http://localhost:${
       app.server.address().port
     }/api-docs`,

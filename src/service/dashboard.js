@@ -39,7 +39,7 @@ class DashboardService {
         monthlyRanges.map(async (range) => {
           const data =
             await UserQuestionTimelineDal.generateReportQueryWithDomainId({
-              domainId,
+              domain: domain.title,
               range,
             });
           return { month: range.month, ...this.processStatusData(data) };
@@ -60,99 +60,45 @@ class DashboardService {
   }
 
   static async questionStatistics(params) {
-    const { page, limit, filters } = params;
-    const { name, categoryId, sortBy, sortByTime } = filters;
-    const totalCount =
-      await DashboardQuestionStatisticsDal.countQuestionStatisticsQueryWithCategory(
-        {
-          name,
-          categoryId,
-        },
-      );
-    const response =
+    const query =
       await DashboardQuestionStatisticsDal.generateQuestionStatisticsQueryWithCategory(
-        {
-          page,
-          limit,
-          name,
-          categoryId,
-          sortBy,
-          sortByTime,
-        },
+        params,
       );
-
-    return {
-      row_count: response.length,
-      total_row_count: totalCount,
-      rows: response,
-    };
+    const result = await DashboardQuestionStatisticsDal.fetchByQuery(query);
+    return result;
   }
 
   static async questionStatisticsCron() {
     const response = await TagDal.prepareQuestionStatisticsDashboardData();
-    response.map((question) => {
-      if (question.total_attempts > 0) {
-        question.correct_attempts_percentage =
-          (question.correct_attempts / question.total_attempts) * 100;
-        question.incorrect_attempts_percentage =
-          (question.incorrect_attempts / question.total_attempts) * 100;
-        question.option_1_percentage =
-          (question.option_1_count / question.total_attempts) * 100;
-        question.option_2_percentage =
-          (question.option_2_count / question.total_attempts) * 100;
-        question.option_3_percentage =
-          (question.option_3_count / question.total_attempts) * 100;
-        question.option_4_percentage =
-          (question.option_4_count / question.total_attempts) * 100;
-        question.hint_percentage =
-          (question.hint_count / question.total_attempts) * 100;
-        question.avg_time_spent = Math.ceil(
-          question.total_time_spent / question.total_attempts,
-        );
-      } else {
-        question.correct_attempts_percentage = 0;
-        question.incorrect_attempts_percentage = 0;
-        question.option_1_percentage = 0;
-        question.option_2_percentage = 0;
-        question.option_3_percentage = 0;
-        question.option_4_percentage = 0;
-        question.hint_percentage = 0;
-        question.avg_time_spent = 0;
-      }
-      question.report_count *= 1;
-      question.category_id = question.path;
-      delete question.path;
-      delete question.parent_id;
-      delete question.total_attempts;
-      delete question.option_1_count;
-      delete question.option_2_count;
-      delete question.option_3_count;
-      delete question.option_4_count;
-      delete question.hint_count;
-      delete question.total_time_spent;
-      return true;
-    });
     response.sort((a, b) => a.id - b.id);
     await Promise.all(
       response.map(async (question) => {
-        const qtn = await DashboardQuestionStatisticsDal.getByIndex(
-          'question_id',
-          question.id,
-        );
-        if (!qtn) {
-          question.question_id = question.id;
-          delete question.id;
-          await DashboardQuestionStatisticsDal.create(question);
-        } else {
-          delete question.id;
-          const columns = Object.keys(question);
-          let values = Object.values(question);
-          values = values.map((index) => this.sanitizeInput(index));
-          await DashboardQuestionStatisticsDal.updateById(
-            qtn.id,
-            columns,
-            values,
+        try {
+          const category = await TagDal.getCategoryByName(
+            question.category_title,
           );
+          question.category_id = category.id;
+          const qtn = await DashboardQuestionStatisticsDal.getByIndex(
+            'question_id',
+            question.id,
+          );
+          if (!qtn) {
+            question.question_id = question.id;
+            delete question.id;
+            await DashboardQuestionStatisticsDal.create(question);
+          } else {
+            delete question.id;
+            const columns = Object.keys(question);
+            let values = Object.values(question);
+            values = values.map((index) => this.sanitizeInput(index));
+            await DashboardQuestionStatisticsDal.updateById(
+              qtn.id,
+              columns,
+              values,
+            );
+          }
+        } catch (error) {
+          console.log(error.message);
         }
       }),
     );

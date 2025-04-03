@@ -589,336 +589,6 @@
         }
       }
     },
-    "/api/v1/tag/listDomains": {
-      "get": {
-        "operationId": "list-domains",
-        "tags": ["Tag"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "schema": {
-              "type": "object",
-              "properties": {
-                "code": {
-                  "type": "integer"
-                },
-                "message": {
-                  "type": "string"
-                },
-                "result": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer"
-                      },
-                      "title": {
-                        "type": "string"
-                      },
-                      "tag_search_index": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "string"
-                      },
-                      "parent_id": {
-                        "type": ["integer", "null"]
-                      },
-                      "total_no_of_questions": {
-                        "type": "integer"
-                      },
-                      "format": {
-                        "type": ["string", "null"]
-                      },
-                      "status": {
-                        "type": "string"
-                      },
-                      "icon": {
-                        "type": ["string", "null"]
-                      },
-                      "created_by": {
-                        "type": ["integer", "null"]
-                      },
-                      "updated_by": {
-                        "type": ["integer", "null"]
-                      },
-                      "created_at": {
-                        "type": "string",
-                        "format": "date-time"
-                      },
-                      "updated_at": {
-                        "type": "string",
-                        "format": "date-time"
-                      },
-                      "question_version": {
-                        "type": ["string", "null"]
-                      },
-                      "question_code": {
-                        "type": ["integer", "null"]
-                      },
-                      "lesson_version": {
-                        "type": ["string", "null"]
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/tag/listDataByParentAndType": {
-      "get": {
-        "operationId": "list-categories-topics-by-parent-and-type",
-        "tags": ["Tag"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          },
-          {
-            "name": "parentId",
-            "in": "query",
-            "description": "parent id of entity",
-            "required": true
-          },
-          {
-            "name": "type",
-            "in": "query",
-            "description": "Type of entity need to be fetched",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "schema": {
-              "type": "object",
-              "properties": {
-                "code": {
-                  "type": "integer"
-                },
-                "message": {
-                  "type": "string"
-                },
-                "result": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer"
-                      },
-                      "title": {
-                        "type": "string"
-                      },
-                      "tag_search_index": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "string"
-                      },
-                      "parent_id": {
-                        "type": ["integer"]
-                      },
-                      "total_no_of_questions": {
-                        "type": "integer"
-                      },
-                      "format": {
-                        "type": ["string", "null"]
-                      },
-                      "status": {
-                        "type": "string"
-                      },
-                      "icon": {
-                        "type": ["string", "null"]
-                      },
-                      "created_by": {
-                        "type": ["integer", "null"]
-                      },
-                      "updated_by": {
-                        "type": ["integer", "null"]
-                      },
-                      "created_at": {
-                        "type": "string",
-                        "format": "date-time"
-                      },
-                      "updated_at": {
-                        "type": "string",
-                        "format": "date-time"
-                      },
-                      "question_version": {
-                        "type": ["string", "null"]
-                      },
-                      "question_code": {
-                        "type": ["integer", "null"]
-                      },
-                      "lesson_version": {
-                        "type": ["string", "null"]
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/tag/listLevelsAndLessons": {
-      "get": {
-        "operationId": "list-levels-and-lessons",
-        "tags": ["Tag"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          },
-          {
-            "name": "topicId",
-            "in": "query",
-            "description": "topic id",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "schema": {
-              "type": "object",
-              "properties": {
-                "code": {
-                  "type": "integer"
-                },
-                "message": {
-                  "type": "string"
-                },
-                "result": {
-                  "type": "object",
-                  "properties": {
-                    "levelsWithLessons": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "tag_id": {
-                            "type": "integer"
-                          },
-                          "tag_title": {
-                            "type": "string"
-                          },
-                          "tag_type": {
-                            "type": "string"
-                          },
-                          "parent_id": {
-                            "type": "integer"
-                          },
-                          "total_questions": {
-                            "type": "integer"
-                          },
-                          "tag_search_index": {
-                            "type": "string"
-                          },
-                          "status": {
-                            "type": "string"
-                          },
-                          "user_tag_status": {
-                            "type": "string"
-                          },
-                          "lessons": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "tag_id": {
-                                  "type": "integer"
-                                },
-                                "tag_title": {
-                                  "type": "string"
-                                },
-                                "tag_type": {
-                                  "type": "string"
-                                },
-                                "parent_id": {
-                                  "type": "integer"
-                                },
-                                "total_questions": {
-                                  "type": "integer"
-                                },
-                                "tag_search_index": {
-                                  "type": "string"
-                                },
-                                "status": {
-                                  "type": "string"
-                                },
-                                "lesson_version": {
-                                  "type": "string"
-                                },
-                                "lesson_xp": {
-                                  "type": "integer"
-                                },
-                                "user_tag_status": {
-                                  "type": "string"
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    },
-                    "dashboardStats": {
-                      "type": "object",
-                      "properties": {
-                        "topicTitle": {
-                          "type": "string"
-                        },
-                        "categoryTitle": {
-                          "type": "string"
-                        },
-                        "domainTitle": {
-                          "type": "string"
-                        },
-                        "completionPercentage": {
-                          "type": "number"
-                        }
-                      }
-                    },
-                    "userStats": {
-                      "type": "object",
-                      "properties": {
-                        "streakDays": {
-                          "type": "integer"
-                        },
-                        "xpAchieved": {
-                          "type": "integer"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/tag/listQuestionsByLesson": {
       "get": {
         "operationId": "list-questions-of-lesson",
@@ -1001,10 +671,10 @@
         }
       }
     },
-    "/api/v1/userTag/saveUserTag": {
-      "post": {
-        "operationId": "save-user-tag",
-        "tags": ["User Tag"],
+    "/api/v1/tag/listMapscreenHierarchy": {
+      "get": {
+        "operationId": "list-map-screen",
+        "tags": ["Tag"],
         "parameters": [
           {
             "name": "Authorization",
@@ -1015,40 +685,10 @@
             "required": true
           },
           {
-            "name": "payload",
-            "in": "body",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "tagId": {
-                  "example": 1,
-                  "required": true
-                },
-                "tagType": {
-                  "example": "domain"
-                },
-                "parentId": {
-                  "example": null
-                },
-                "totalQuestions": {
-                  "example": 75,
-                  "required": true
-                },
-                "status": {
-                  "example": "in-progress",
-                  "required": true
-                },
-                "userAnswerCount": {
-                  "example": 0
-                },
-                "onboardingStatus": {
-                  "example": "in-progress"
-                },
-                "onboardingStage": {
-                  "example": 2
-                }
-              }
-            }
+            "name": "domainId",
+            "in": "query",
+            "description": "domain id",
+            "required": false
           }
         ],
         "responses": {
@@ -1061,6 +701,86 @@
                 },
                 "message": {
                   "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "example": {
+                    "items": [
+                      {
+                        "id": 0,
+                        "title": "abc",
+                        "type": "domain",
+                        "parent_id": null,
+                        "total_no_of_questions": 67,
+                        "abbreviation": null,
+                        "icon": "https://abc.svg",
+                        "user_answer_count": 0,
+                        "direct_children": 10,
+                        "status": "start",
+                        "progress": 0,
+                        "categories": [
+                          {
+                            "id": 1,
+                            "title": "cde",
+                            "type": "category",
+                            "parent_id": 2,
+                            "total_no_of_questions": 15,
+                            "abbreviation": "cde",
+                            "icon": "https://cde.svg",
+                            "user_answer_count": 0,
+                            "status": "start",
+                            "direct_children": 1,
+                            "progress": 0,
+                            "topics": [
+                              {
+                                "id": 1,
+                                "title": "cde",
+                                "type": "topic",
+                                "parent_id": 2,
+                                "total_no_of_questions": 15,
+                                "abbreviation": "cde",
+                                "icon": "https://cde.svg",
+                                "user_answer_count": 0,
+                                "status": "start",
+                                "direct_children": 1,
+                                "progress": 0,
+                                "level": [
+                                  {
+                                    "id": 1,
+                                    "title": "cde",
+                                    "type": "level",
+                                    "parent_id": 2,
+                                    "total_no_of_questions": 15,
+                                    "abbreviation": "cde",
+                                    "icon": "https://cde.svg",
+                                    "user_answer_count": 0,
+                                    "status": "start",
+                                    "direct_children": 1,
+                                    "progress": 0,
+                                    "lesson": [
+                                      {
+                                        "id": 1,
+                                        "title": "cde",
+                                        "type": "lesson",
+                                        "parent_id": 2,
+                                        "total_no_of_questions": 15,
+                                        "abbreviation": "cde",
+                                        "icon": "https://cde.svg",
+                                        "user_answer_count": 0,
+                                        "status": "start",
+                                        "direct_children": 1,
+                                        "progress": 0
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
                 }
               }
             }
@@ -1068,6 +788,7 @@
         }
       }
     },
+
     "/api/v1/userResponse/saveUserResponse": {
       "post": {
         "operationId": "save-user-response",
@@ -1085,38 +806,49 @@
             "name": "payload",
             "in": "body",
             "schema": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "questionId": { "type": "integer", "required": true },
-                  "parentId": { "type": "integer", "required": true },
-                  "questionType": { "type": "string", "required": true },
-                  "questionVersion": { "type": "string", "required": true },
-                  "xpLinked": { "type": "integer", "required": true },
-                  "hintChecked": { "type": "boolean", "required": true },
-                  "reportCount": { "type": "integer", "required": true },
-                  "timeSpent": { "type": "integer", "required": true },
-                  "levelId": { "type": "integer", "required": true },
-                  "isLevelCompleted": { "type": "boolean" },
-                  "options": {
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "optionIds": {
-                          "type": "array",
-                          "items": {
-                            "type": "integer"
-                          }
-                        },
-                        "isCorrect": {
-                          "type": "boolean"
+              "type": "object",
+              "properties": {
+                "questions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "questionId": { "type": "integer", "required": true },
+                      "parentId": { "type": "integer", "required": true },
+                      "questionType": { "type": "string", "required": true },
+                      "questionVersion": { "type": "string", "required": true },
+                      "xpLinked": { "type": "integer", "required": true },
+                      "hintChecked": { "type": "boolean", "required": true },
+                      "reportCount": { "type": "integer", "required": true },
+                      "timeSpent": { "type": "integer", "required": true },
+                      "levelId": { "type": "integer", "required": true },
+                      "isLevelCompleted": { "type": "boolean" },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "optionIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer"
+                              }
+                            },
+                            "isCorrect": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["optionIds", "isCorrect"]
                         }
-                      },
-                      "required": ["optionIds", "isCorrect"]
+                      }
                     }
                   }
+                },
+                "levelId": {
+                  "type": "integer"
+                },
+                "lessonId": {
+                  "type": "integer"
                 }
               }
             }
@@ -1583,7 +1315,7 @@
                 "filters": {
                   "example": {
                     "name": ["domain"],
-                    "status": "active",
+                    "status": ["active"],
                     "createdBy": [1, 2],
                     "fromDate": "2024-05-10",
                     "toDate": "2024-05-12"
@@ -1701,58 +1433,6 @@
                       "lesson_xp": null
                     }
                   ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/tag/admin/getDomainById": {
-      "get": {
-        "operationId": "list-console-domain",
-        "tags": ["Web Console - Domain Management"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          },
-          {
-            "name": "id",
-            "in": "query",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "schema": {
-              "type": "object",
-              "example": {
-                "code": 200,
-                "message": "success",
-                "result": {
-                  "id": 152,
-                  "title": "domain1up",
-                  "tag_search_index": "domain1up",
-                  "type": "domain",
-                  "parent_id": null,
-                  "total_no_of_questions": 0,
-                  "format": null,
-                  "status": "active",
-                  "icon": "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/1721021882211_9e550abf5adb_aaaaaaa.png",
-                  "created_by": 1,
-                  "updated_by": 1,
-                  "created_at": "2024-07-15T05:38:05.253Z",
-                  "updated_at": "2024-07-15T05:46:36.941Z",
-                  "question_version": null,
-                  "question_code": null,
-                  "lesson_version": null,
-                  "lesson_xp": null,
-                  "file_name": "aaaaaaa.png"
                 }
               }
             }
@@ -1902,7 +1582,7 @@
                 "filters": {
                   "example": {
                     "name": ["category"],
-                    "status": "active",
+                    "status": ["active"],
                     "createdBy": [1, 2],
                     "domainId": null,
                     "fromDate": "2024-05-10",
@@ -1968,57 +1648,6 @@
                       "parent": "Basic Sciences"
                     }
                   ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/tag/admin/getCategoryById": {
-      "get": {
-        "operationId": "get-category-by-id",
-        "tags": ["Web Console - Category Management"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          },
-          {
-            "name": "id",
-            "in": "query",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "schema": {
-              "type": "object",
-              "example": {
-                "code": 200,
-                "message": "success",
-                "result": {
-                  "id": 505,
-                  "title": "mountain",
-                  "tag_search_index": "newcategory",
-                  "type": "category",
-                  "parent_id": 504,
-                  "total_no_of_questions": 0,
-                  "format": null,
-                  "status": "active",
-                  "icon": null,
-                  "created_by": 1,
-                  "updated_by": 1,
-                  "created_at": "2024-07-15T13:02:18.043Z",
-                  "updated_at": "2024-07-18T07:39:53.388Z",
-                  "question_version": null,
-                  "question_code": null,
-                  "lesson_version": null,
-                  "lesson_xp": null
                 }
               }
             }
@@ -2172,9 +1801,9 @@
                 "filters": {
                   "example": {
                     "name": ["category"],
-                    "status": "active",
+                    "status": ["active"],
                     "createdBy": [1, 2],
-                    "categoryId": null,
+                    "categoryId": [1],
                     "fromDate": "2024-05-10",
                     "toDate": "2024-05-12"
                   },
@@ -2365,7 +1994,7 @@
                       "What effect does propofol have on postoperative nausea and vomiting (PONV)?"
                     ],
                     "status": ["active"],
-                    "createdBy": [1, 2],
+                    "type": ["M.C.Q"],
                     "topicId": null,
                     "fromDate": "2024-05-10",
                     "toDate": "2024-05-12"
@@ -2638,10 +2267,100 @@
         }
       }
     },
-    "/api/v1/tag/admin/uploadQuestionIcon": {
-      "post": {
-        "operationId": "upload-question-icon",
-        "tags": ["Web Console - Question Management"],
+
+    "/api/v1/tag/admin/listDomains": {
+      "get": {
+        "operationId": "list-domains",
+        "tags": ["Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "tag_search_index": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "parent_id": {
+                        "type": ["integer", "null"]
+                      },
+                      "total_no_of_questions": {
+                        "type": "integer"
+                      },
+                      "format": {
+                        "type": ["string", "null"]
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": ["string", "null"]
+                      },
+                      "created_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "updated_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "question_version": {
+                        "type": ["string", "null"]
+                      },
+                      "question_code": {
+                        "type": ["integer", "null"]
+                      },
+                      "lesson_version": {
+                        "type": ["string", "null"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/listDataByParentAndType": {
+      "get": {
+        "operationId": "list-categories-topics-by-parent-and-type",
+        "tags": ["Tag"],
         "parameters": [
           {
             "name": "Authorization",
@@ -2652,10 +2371,15 @@
             "required": true
           },
           {
-            "name": "file",
-            "in": "formData",
-            "description": "File upload",
-            "type": "file",
+            "name": "parentId",
+            "in": "query",
+            "description": "parent id of entity",
+            "required": true
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Type of entity need to be fetched",
             "required": true
           }
         ],
@@ -2663,11 +2387,70 @@
           "200": {
             "schema": {
               "type": "object",
-              "example": {
-                "code": 200,
-                "message": "success",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
                 "result": {
-                  "url": "url string"
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "tag_search_index": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "parent_id": {
+                        "type": ["integer"]
+                      },
+                      "total_no_of_questions": {
+                        "type": "integer"
+                      },
+                      "format": {
+                        "type": ["string", "null"]
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": ["string", "null"]
+                      },
+                      "created_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "updated_by": {
+                        "type": ["integer", "null"]
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "question_version": {
+                        "type": ["string", "null"]
+                      },
+                      "question_code": {
+                        "type": ["integer", "null"]
+                      },
+                      "lesson_version": {
+                        "type": ["string", "null"]
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -2675,50 +2458,7 @@
         }
       }
     },
-    "/api/v1/tag/admin/updateQuestionIcon": {
-      "post": {
-        "operationId": "update-question-icon",
-        "tags": ["Web Console - Question Management"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          },
-          {
-            "name": "file",
-            "in": "formData",
-            "description": "File upload",
-            "type": "file"
-          },
-          {
-            "name": "url",
-            "in": "query"
-          },
-          {
-            "name": "questionId",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "schema": {
-              "type": "object",
-              "example": {
-                "code": 200,
-                "message": "success",
-                "result": {
-                  "url": "url string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
+
     "/api/v1/tag/admin/updateQuestion": {
       "post": {
         "operationId": "update-question",
@@ -2815,6 +2555,18 @@
                       "title": "new other op"
                     }
                   ]
+                },
+                "deletedCorrectOptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "deletedOtherOptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
                 },
                 "status": {
                   "type": "string",
@@ -3019,6 +2771,683 @@
                 "code": 200,
                 "message": "success",
                 "result": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/userNote": {
+      "post": {
+        "tags": ["User Notes"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "example": {
+                "content": "This is my first note",
+                "tag_id": 1
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": 9,
+                  "user_id": 15,
+                  "tag_id": 123,
+                  "content": "This notes belongs to ali 123",
+                  "created_at": "2024-12-17T13:37:04.574Z",
+                  "updated_at": "2024-12-17T13:37:04.574Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/userNote/{userNoteId}": {
+      "patch": {
+        "tags": ["User Notes"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "userNoteId",
+            "in": "path",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "example": {
+                "content": "This is my updated note"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": null
+              }
+            }
+          },
+          "404": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 404,
+                "message": "Notes not found!",
+                "result": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/userStarred": {
+      "post": {
+        "tags": ["User Starred Questions"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "example": {
+                "tag_id": 1,
+                "isStarred": true
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": 8,
+                  "user_id": 15,
+                  "tag_id": 123,
+                  "created_at": "2024-12-18T08:05:04.932Z",
+                  "updated_at": "2024-12-18T08:05:04.932Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/subscrtiptions/listSubscriptions": {
+      "get": {
+        "operationId": "user-list-subscriptions",
+        "tags": ["Subscriptions"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "example": 200
+                },
+                "message": {
+                  "type": "string",
+                  "example": "success"
+                },
+                "result": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "example": 1
+                      },
+                      "sub_title": {
+                        "type": "string",
+                        "example": "Oiliver Plan (Free)"
+                      },
+                      "plan_title": {
+                        "type": "string",
+                        "example": "Free"
+                      },
+                      "price": {
+                        "type": "string",
+                        "example": "0.00"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "example": "usd"
+                      },
+                      "stripe_product_id": {
+                        "type": "string",
+                        "example": "prod_RQUyXRyILz1VLV"
+                      },
+                      "stripe_price_id": {
+                        "type": "string",
+                        "example": "price_1QXdyEHwcqizzKbfqmfVzVYd"
+                      },
+                      "features": {
+                        "type": "object",
+                        "properties": {
+                          "data": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "example": [
+                              "Spaced Repetition of Questions",
+                              "Responsive Question Design",
+                              "Personalized Progress Tracking",
+                              "Access to >6000 questions",
+                              "5 Hearts a day",
+                              "10 notes",
+                              "25 starred questions",
+                              "Practice Quizzes/Exams capped at 10 questions"
+                            ]
+                          }
+                        }
+                      },
+                      "is_active": {
+                        "type": "boolean",
+                        "example": true
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-12-19T13:49:15.619Z"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-12-19T13:49:15.619Z"
+                      }
+                    },
+                    "example": {
+                      "id": 1,
+                      "sub_title": "Oiliver Plan (Free)",
+                      "plan_title": "Free",
+                      "price": "0.00",
+                      "currency": "usd",
+                      "stripe_product_id": "prod_RQUyXRyILz1VLV",
+                      "stripe_price_id": "price_1QXdyEHwcqizzKbfqmfVzVYd",
+                      "features": {
+                        "data": [
+                          "Spaced Repetition of Questions",
+                          "Responsive Question Design",
+                          "Personalized Progress Tracking",
+                          "Access to >6000 questions",
+                          "5 Hearts a day",
+                          "10 notes",
+                          "25 starred questions",
+                          "Practice Quizzes/Exams capped at 10 questions"
+                        ]
+                      },
+                      "is_active": true,
+                      "created_at": "2024-12-19T13:49:15.619Z",
+                      "updated_at": "2024-12-19T13:49:15.619Z"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": [
+                  {
+                    "id": 1,
+                    "sub_title": "Oiliver Plan (Free)",
+                    "plan_title": "Free",
+                    "price": "0.00",
+                    "currency": "usd",
+                    "stripe_product_id": "prod_RQUyXRyILz1VLV",
+                    "stripe_price_id": "price_1QXdyEHwcqizzKbfqmfVzVYd",
+                    "features": {
+                      "data": [
+                        "Spaced Repetition of Questions",
+                        "Responsive Question Design",
+                        "Personalized Progress Tracking",
+                        "Access to >6000 questions",
+                        "5 Hearts a day",
+                        "10 notes",
+                        "25 starred questions",
+                        "Practice Quizzes/Exams capped at 10 questions"
+                      ]
+                    },
+                    "is_active": true,
+                    "created_at": "2024-12-19T13:49:15.619Z",
+                    "updated_at": "2024-12-19T13:49:15.619Z"
+                  },
+                  {
+                    "id": 2,
+                    "sub_title": "Oiliver Plan (Year)",
+                    "plan_title": "Year",
+                    "price": "149.00",
+                    "currency": "usd",
+                    "stripe_product_id": "prod_RQUsZyakpjIIao",
+                    "stripe_price_id": "price_1QXdsPHwcqizzKbfYeDhs6qt",
+                    "features": {
+                      "data": [
+                        "Spaced Repetition of Questions",
+                        "Responsive Question Design",
+                        "Personalized Progress Tracking",
+                        "Access to >6000 questions",
+                        "Unlimited Hearts",
+                        "Unlimited note taking",
+                        "Unlimited starring of questions",
+                        "Unlimited quizzes and tests",
+                        "Review previous lessons at any time"
+                      ]
+                    },
+                    "is_active": true,
+                    "created_at": "2024-12-19T13:49:15.622Z",
+                    "updated_at": "2024-12-19T13:49:15.622Z"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments/createPayment": {
+      "post": {
+        "operationId": "create-payment",
+        "tags": ["Payments"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "loggedUser",
+            "in": "header",
+            "description": "User information from the token.",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "example": 10
+                }
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "user@example.com",
+                    "description": "User's email address."
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "John Doe",
+                    "description": "User's full name."
+                  },
+                  "payment_method_id": {
+                    "type": "string",
+                    "example": "pm_1Example",
+                    "description": "Stripe payment method ID."
+                  },
+                  "price_id": {
+                    "type": "string",
+                    "example": "price_1Example",
+                    "description": "Stripe price ID."
+                  },
+                  "product_id": {
+                    "type": "string",
+                    "example": "prod_1Example",
+                    "description": "Stripe product ID."
+                  },
+                  "meta_data": {
+                    "type": "object",
+                    "properties": {
+                      "card_type": {
+                        "type": "string",
+                        "example": "Visa"
+                      },
+                      "card_last4": {
+                        "type": "string",
+                        "example": "4242"
+                      },
+                      "exp_month": {
+                        "type": "string",
+                        "example": "12"
+                      },
+                      "exp_year": {
+                        "type": "string",
+                        "example": "2025"
+                      }
+                    },
+                    "description": "Metadata containing card details."
+                  }
+                },
+                "required": [
+                  "email",
+                  "name",
+                  "payment_method_id",
+                  "price_id",
+                  "product_id",
+                  "meta_data"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "client_secret": {
+                  "type": "string",
+                  "example": "sk_test_4eC39HqLyjWDarjtT1zdp7dc",
+                  "description": "Stripe client secret for the payment."
+                },
+                "stripe_subscription": {
+                  "type": "string",
+                  "example": "sub_1Example",
+                  "description": "Stripe subscription ID."
+                },
+                "customer_id": {
+                  "type": "string",
+                  "example": "cus_1Example",
+                  "description": "Stripe customer ID."
+                },
+                "invoice_id": {
+                  "type": "string",
+                  "example": "in_1Example",
+                  "description": "Invoice ID for the payment."
+                },
+                "payment_intent": {
+                  "type": "string",
+                  "example": "pi_1Example",
+                  "description": "Payment intent ID."
+                },
+                "subscription_id": {
+                  "type": "string",
+                  "example": "sub_1Example",
+                  "description": "Subscription ID in the database."
+                }
+              },
+              "example": {
+                "client_secret": "sk_test_4eC39HqLyjWDarjtT1zdp7dc",
+                "stripe_subscription": "sub_1Example",
+                "customer_id": "cus_1Example",
+                "invoice_id": "in_1Example",
+                "payment_intent": "pi_1Example",
+                "subscription_id": "sub_1Example"
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request - Invalid input or subscription already active.",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "example": "You already have an active subscription to this plan."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "example": "Internal server error occurred."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments/confirmUserPayment": {
+      "post": {
+        "operationId": "confirm-payment",
+        "tags": ["Payments"],
+        "summary": "Confirm payment and activate user subscription.",
+        "description": "This endpoint confirms a payment using the provided confirmation ID, activates the user's subscription, and updates the payment status.",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token (Bearer {token}).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "loggedUser",
+            "in": "header",
+            "description": "User information from the token.",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "example": 10
+                }
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "confirmation_id": {
+                    "type": "string",
+                    "example": "pi_3QZIAXHwcqizzKbf1M0euUwx",
+                    "description": "Stripe payment intent ID used to confirm payment."
+                  }
+                },
+                "required": ["confirmation_id"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment confirmed successfully and subscription activated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "example": 1
+                        },
+                        "user_id": {
+                          "type": "integer",
+                          "example": 10
+                        },
+                        "subscription_id": {
+                          "type": "integer",
+                          "example": 3
+                        },
+                        "subscription_date": {
+                          "type": "string",
+                          "format": "date-time",
+                          "example": "2024-12-23T20:24:09.711Z"
+                        },
+                        "auto_renewal_date": {
+                          "type": "string",
+                          "format": "date-time",
+                          "example": "2025-01-23T20:24:01.000Z"
+                        },
+                        "status": {
+                          "type": "string",
+                          "example": "active"
+                        },
+                        "days_to_expire": {
+                          "type": "integer",
+                          "example": 31
+                        },
+                        "stripe_customer_id": {
+                          "type": "string",
+                          "example": "cus_RS5zozu1GAHClb"
+                        },
+                        "stripe_subscription_id": {
+                          "type": "string",
+                          "example": "sub_1QZIAXHwcqizzKbf64S5XQl1"
+                        },
+                        "stripe_payment_invoice": {
+                          "type": "string",
+                          "example": "in_1QZIAXHwcqizzKbfYOLGMQBL"
+                        },
+                        "stripe_subscription_status": {
+                          "type": "string",
+                          "example": "active"
+                        },
+                        "stripe_payment_intent_id": {
+                          "type": "string",
+                          "example": "pi_3QZIAXHwcqizzKbf1M0euUwx"
+                        },
+                        "created_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "example": "2024-12-23T20:24:09.723Z"
+                        },
+                        "updated_at": {
+                          "type": "string",
+                          "format": "date-time",
+                          "example": "2024-12-23T20:27:16.633Z"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "result": {
+                    "id": 1,
+                    "user_id": 10,
+                    "subscription_id": 3,
+                    "subscription_date": "2024-12-23T20:24:09.711Z",
+                    "auto_renewal_date": "2025-01-23T20:24:01.000Z",
+                    "status": "active",
+                    "days_to_expire": 31,
+                    "stripe_customer_id": "cus_RS5zozu1GAHClb",
+                    "stripe_subscription_id": "sub_1QZIAXHwcqizzKbf64S5XQl1",
+                    "stripe_payment_invoice": "in_1QZIAXHwcqizzKbfYOLGMQBL",
+                    "stripe_subscription_status": "active",
+                    "stripe_payment_intent_id": "pi_3QZIAXHwcqizzKbf1M0euUwx",
+                    "created_at": "2024-12-23T20:24:09.723Z",
+                    "updated_at": "2024-12-23T20:27:16.633Z"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request - Invalid or missing confirmation ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid confirmation ID."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "An error occurred while confirming the payment."
+                    }
+                  }
+                }
               }
             }
           }

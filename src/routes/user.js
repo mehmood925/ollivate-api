@@ -17,27 +17,31 @@ adminRouter.post(
   validationMiddleware(userValidations.login),
   UserController.login,
 );
-adminRouter.post('/verifyEmail', UserController.verifyEmail);
+adminRouter.post(
+  '/verifyEmail',
+  validationMiddleware(userValidations.verifyEmail, (isGet = true)),
+  UserController.verifyEmail,
+);
 adminRouter.post('/resendCode', UserController.resendCode);
 adminRouter.post(
   '/logout',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware('logout'),
   UserController.logout,
 );
 adminRouter.get(
   '/getProfile',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware('get-profile'),
   UserController.getProfile,
 );
 adminRouter.patch(
   '/updateProfile',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware('update-profile'),
   validationMiddleware(userValidations.updateProfile),
   UserController.updateProfile,
 );
 adminRouter.patch(
   '/updatePassword',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware('update-password'),
   validationMiddleware(userValidations.updatePassword),
   UserController.updatePassword,
 );
@@ -65,26 +69,26 @@ adminRouter.post(
 
 adminRouter.post(
   '/admin/logout',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('admin-logout'),
   UserController.logout,
 );
 
 adminRouter.get(
   '/admin/listFilterDropDownData',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('admin-list-filter-dropdown-data'),
   UserController.listFilterDropDownData,
 );
 
 adminRouter.post(
   '/admin/listConsoleUsers',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('admin-list-console-user'),
   validationMiddleware(userValidations.listConsoleUsers),
   UserController.listConsoleUsers,
 );
 
 adminRouter.post(
   '/admin/updateUser',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware('update-user'),
   validationMiddleware(userValidations.updateUser),
   UserController.updateUser,
 );
@@ -99,6 +103,25 @@ adminRouter.post(
   authMiddleware([CONSTANTS.ADMIN]),
   validationMiddleware(userValidations.submitCeCredits),
   AnaCreditController.submitReport,
+);
+
+adminRouter.get(
+  '/activeQuests',
+  authMiddleware('active-quests'),
+  UserController.activeQuests,
+);
+
+adminRouter.post(
+  '/assignRewards',
+  authMiddleware('assign-rewards'),
+  validationMiddleware(userValidations.assignRewards),
+  UserController.assignRewards,
+);
+
+adminRouter.delete(
+  '/',
+  authMiddleware('user:delete'),
+  UserController.deleteUser,
 );
 
 module.exports = adminRouter;

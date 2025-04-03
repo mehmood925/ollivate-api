@@ -2,6 +2,8 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
+const { CONSTANTS } = require('../constant/constant');
+const errorMessages = require('../constant/error-messages');
 
 class UserDal {
   static async create(params) {
@@ -18,21 +20,24 @@ class UserDal {
     return response.rows[0];
   }
 
-  static async getByIndex(index, value) {
+  static async getByIndex(index, value, client) {
+    if(!client) client = pool
     const query = `SELECT * FROM "user" WHERE "${index}" = $1`;
-    const result = await pool.query(query, [value]);
+    const result = await client.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
 
-  static async getAllByIndex(index, value) {
+  static async getAllByIndex(index, value, client) {
+    if(!client) client = pool
     const query = `SELECT * FROM "user" WHERE "${index}" = $1`;
-    const result = await pool.query(query, [value]);
+    const result = await client.query(query, [value]);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
 
-  static async updateById(id, array) {
+  static async updateById(id, array, client) {
+    if(!client) client = pool
     let columns = '';
     array.forEach((element) => {
       if (typeof element.value !== 'string')
@@ -42,8 +47,8 @@ class UserDal {
     columns += `"updated_at" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS',
     )}'`;
-    const query = `UPDATE "user" SET ${columns} WHERE id = ${id}`;
-    const result = await pool.query(query);
+    const query = `UPDATE "user" SET ${columns} WHERE id = ${id} `;
+    const result = await client.query(query);
     return result;
   }
 
@@ -72,8 +77,8 @@ class UserDal {
   static async getUserRank(id) {
     const query = `
       WITH RankedScores AS (
-      SELECT id, display_name, xp_achieved, RANK() OVER (ORDER BY xp_achieved DESC) AS rank FROM "user")
-      SELECT id, display_name, xp_achieved, rank FROM RankedScores
+      SELECT id, display_name, xp_achieved, graduation_year, school_id, state, RANK() OVER (ORDER BY xp_achieved DESC) AS rank FROM "user")
+      SELECT * FROM RankedScores
       WHERE id = ${id};
       `;
     const result = await pool.query(query);
@@ -81,21 +86,178 @@ class UserDal {
     return result.rows[0];
   }
 
-  static async getleaderboardStats() {
+  static filterMapping = {
+    state: 'state',
+    school: 'school_id',
+    graduation_year: 'graduation_year'
+  }
+  
+  static #accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter={}, user){
+    if(filter.main && filter.main !== 'all') {
+      const filterVal = this.filterMapping[filter.main]
+      if(!user[filterVal]) throw new CustomError(errorMessages.FIELD_NOT_ADDED(filter.main))
+      whereClause += ` AND ${filterVal} = $${qParams.length + 1}`;
+      qParams.push(user[filterVal])
+    };
+
+    if(filter.school) {
+      const schoolIds = filter.school.split(',').map(id => Number(id));
+      const placeholders = schoolIds.map((_, index) => `$${qParams.length + index + 1}`).join(', ');
+  
+      const filterVal = this.filterMapping['school']
+      whereClause += ` AND ${filterVal} IN (${placeholders})`;
+      qParams.push(...schoolIds)
+    };
+
+    if (filter.date) {
+      
+      const timezone = user.timezone || 'UTC'; // Default to UTC if user timezone is not provided
+      const currentDate = DateTime.now().setZone(timezone);
+  
+      let startDate, endDate;
+  
+      switch (filter.date) {
+          case 'date':
+              // Start of the current day (midnight UTC)
+              startDate = DateTime.utc().startOf('day').toJSDate();
+              // End of the current day (based on user's timezone)
+              endDate = currentDate.endOf('day').toJSDate();
+              break;
+  
+          case 'month_to_date':
+              // Start of the current month (midnight UTC)
+              startDate = DateTime.utc().startOf('month').toJSDate();
+              // End of the current day (based on user's timezone)
+              endDate = currentDate.endOf('day').toJSDate();
+              break;
+  
+          case 'year_to_date':
+              // Start of the current year (midnight UTC)
+              startDate = DateTime.utc().startOf('year').toJSDate();
+              // End of the current day (based on user's timezone)
+              endDate = currentDate.endOf('day').toJSDate();
+              break;
+      }
+  
+      // Add date filter to the WHERE clause
+      whereClause += ` AND EXISTS (
+          SELECT 1 
+          FROM user_response ur
+          WHERE ur.user_id = u.id
+            AND ur.created_at BETWEEN $${qParams.length + 1} AND $${qParams.length + 2}
+      )`;
+      qParams.push(startDate, endDate);
+    }
+    
+    return{
+      where: whereClause,
+      qParams
+    }
+  }
+
+  static async getLeaderBoardPaginationParams(user, filter) {
+
+    let whereClause = 'role_id=$2';
+    const qParams = [user.id, user.role_id, CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS];
+
+    const { where } = this.#accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter, user);
+    whereClause = where;
+
     const query = `
-      WITH RankedScores AS
-      (SELECT id, display_name, xp_achieved,
-      ROW_NUMBER() OVER (ORDER BY xp_achieved DESC, id) AS rank
-      FROM "user" WHERE role = 'user')
-      SELECT id, display_name, xp_achieved, rank
-      FROM RankedScores
-      LIMIT 20
+      WITH RankedUsers AS (
+          SELECT 
+              u.id,
+              u.display_name, 
+              u.xp_achieved,
+              u.graduation_year,
+              s.name AS school,
+              u.state,
+              ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS rank
+          FROM "user" AS u
+          LEFT JOIN "school" AS s
+            ON s.id = u.school_id
+          WHERE ${whereClause}
+      ),
+      LoggedInUserPosition AS (
+          SELECT rank AS logged_in_rank
+          FROM RankedUsers
+          WHERE id = $1
+      ),
+      TotalUsers AS (
+          SELECT COUNT(*) AS total_users FROM RankedUsers
+      )
+      SELECT 
+          t.total_users,
+          l.logged_in_rank,
+          CEIL((l.logged_in_rank - 1) / $3) AS pages_before,
+          CEIL((t.total_users - l.logged_in_rank - $3) / CAST($3 AS FLOAT)) AS pages_after
+      FROM LoggedInUserPosition l
+      CROSS JOIN TotalUsers t;
     `;
-    const result = await pool.query(query);
+
+    const result = await pool.query(query, qParams);
+    if (!result.rows.length) return { totalRecords: [], pagesBefore: 0, pagesAfter: 0 };
+
+    const { total_users, logged_in_rank, pages_before, pages_after } = result.rows[0];
+
+    return {
+        totalRecords: Number(total_users),
+        loggedInRank: Number(logged_in_rank ?? 0),
+        pagesBefore: pages_before,
+        pagesAfter: pages_after
+    };
+  }
+
+  static async getLeaderboardStats(user, filter, pagination={}) {
+    let whereClause = 'role_id=$2';
+    const qParams = [user.id, user.role_id];
+    const surroundingUsersLimit = CONSTANTS.LEADER_BOARD_STANDING_SURROUNDING_USERS;
+    const { where } = this.#accommodateFiltersInLeaderBoardStatsQuery(whereClause, qParams, filter, user);
+    whereClause = where;
+
+    const { limit, skip } = pagination;
+    let surroundingWhereClause = "1=1";
+    if(!limit){
+      surroundingWhereClause += ` AND ru.rank BETWEEN GREATEST(1, lup.logged_in_rank - ${surroundingUsersLimit}) AND lup.logged_in_rank + ${surroundingUsersLimit}`
+    }
+    let query = `
+      WITH RankedUsers AS (
+        SELECT 
+            u.id,
+            u.display_name, 
+            u.xp_achieved,
+            u.graduation_year,
+            s.name AS school,
+            u.state,
+            ROW_NUMBER() OVER (ORDER BY u.xp_achieved DESC, u.id) AS rank
+        FROM "user" AS u
+        LEFT JOIN "school" AS s
+          ON s.id = u.school_id
+        WHERE ${whereClause}
+      ),
+      LoggedInUserPosition AS (
+        SELECT 
+            rank AS logged_in_rank
+        FROM RankedUsers
+        WHERE id = $1
+      ),
+      SurroundingUsers AS (
+        SELECT ru.*
+        FROM RankedUsers ru
+        CROSS JOIN LoggedInUserPosition lup
+        WHERE ${surroundingWhereClause}
+      )
+      SELECT *
+      FROM SurroundingUsers
+      ORDER BY rank
+    `;
+    if(limit)query += ` OFFSET ${skip} LIMIT ${limit}`
+    
+    const result = await pool.query(query, qParams);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
-
+  
   static async listAllAdmins(params) {
     const offset = (params.page - 1) * params.limit;
     const query = `
@@ -179,62 +341,116 @@ class UserDal {
     };
   }
 
-  static generateUserListingQuery(params) {
-    const { page, limit } = params;
-    const { name, isActive, role, fromDate, toDate } = params.filters;
-    const offset = (page - 1) * limit;
-    let baseQuery = `
-      SELECT
-        u.id,
-        CONCAT(u.first_name, ' ', u.last_name) AS name,
-        u.email,
-        u.role,
-        u.created_at,
-        u.is_active,
-        u.display_name,
-        u.created_by,
-        u.xp_achieved,
-        CONCAT(creator.first_name, ' ', creator.last_name) AS created_by_name
-      FROM "user" u
-      LEFT JOIN "user" creator ON u.created_by = creator.id
-    `;
-    const whereClauses = [];
+ static generateUserListingQuery(params) {
+  const { page, limit } = params;
+  let { name, isActive, role, fromDate, toDate } = params.filters;
 
-    if (Array.isArray(name) && name.length > 0) {
-      const nameConditions = name.map(
-        (n) => `(u.first_name || ' ' || u.last_name) ILIKE '%${n}%'`,
-      );
-      whereClauses.push(`(${nameConditions.join(' OR ')})`);
-    }
-    if (Array.isArray(isActive) && isActive.length > 0) {
-      const isActiveList = isActive
-        .map((s) => (s ? 'true' : 'false'))
-        .join(', ');
-      whereClauses.push(`u.is_active IN (${isActiveList})`);
-    }
-    if (Array.isArray(role) && role.length > 0) {
-      const roleList = role.map((r) => `'${r}'`).join(', ');
-      whereClauses.push(`u.role IN (${roleList})`);
-    }
-    if (fromDate && toDate) {
-      whereClauses.push(
-        `DATE(u.created_at) BETWEEN DATE('${fromDate}') AND DATE('${toDate}')`,
-      );
-    } else if (fromDate) {
-      whereClauses.push(`DATE(u.created_at) >= DATE('${fromDate}')`);
-    } else if (toDate) {
-      whereClauses.push(`DATE(u.created_at) <= DATE('${toDate}')`);
-    }
-
-    let countQuery = 'SELECT COUNT(*) AS total_row_count FROM "user" u';
-    if (whereClauses.length > 0) {
-      const whereClause = ' WHERE ' + whereClauses.join(' AND '); // eslint-disable-line prefer-template
-      baseQuery += whereClause;
-      countQuery += whereClause;
-    }
-
-    const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
-    return { paginatedQuery, countQuery };
+  if (fromDate) {
+    fromDate = new Date(fromDate);
+    fromDate = fromDate.toISOString().slice(0, 19).replace('T', ' ');
   }
+
+  if (toDate) {
+    toDate = new Date(toDate);
+    toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
+  }
+
+  const offset = (page - 1) * limit;
+  let baseQuery = `
+    SELECT
+      u.id,
+      CONCAT(u.first_name, ' ', u.last_name) AS name,
+      u.email,
+      u.role,
+      u.created_at,
+      u.is_active,
+      u.display_name,
+      u.created_by,
+      u.xp_achieved,
+      CONCAT(creator.first_name, ' ', creator.last_name) AS created_by_name,
+      u.subscription_buying_platform,
+      us.status AS subscription_status,
+      us.subscription_date AS subscription_start_date,
+      us.expired_date AS subscription_expire_date,
+      s.sub_title,
+      s.plan_title
+    FROM "user" u
+    LEFT JOIN "user" creator ON u.created_by = creator.id
+    LEFT JOIN user_subscription us ON u.id = us.user_id 
+    LEFT JOIN "subscription" s ON s.id = u.subscription_id
+  `;
+  const whereClauses = [];
+
+  if (Array.isArray(name) && name.length > 0) {
+    const nameConditions = name.map(
+      (n) => `(u.first_name || ' ' || u.last_name) ILIKE '%${n}%'`,
+    );
+    whereClauses.push(`(${nameConditions.join(' OR ')})`);
+  }
+  if (Array.isArray(isActive) && isActive.length > 0) {
+    const isActiveList = isActive
+      .map((s) => (s ? 'true' : 'false'))
+      .join(', ');
+    whereClauses.push(`u.is_active IN (${isActiveList})`);
+  }
+  if (Array.isArray(role) && role.length > 0) {
+    const roleList = role.map((r) => `'${r}'`).join(', ');
+    whereClauses.push(`u.role IN (${roleList})`);
+  }
+  
+  if (fromDate && toDate) {
+    whereClauses.push(`u.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+  } else if (fromDate) {
+    whereClauses.push(`u.created_at >= '${fromDate}'`);
+  } else if (toDate) {
+    whereClauses.push(`u.created_at <= '${toDate}'`);
+  }
+
+  let countQuery = 'SELECT COUNT(*) AS total_row_count FROM "user" u';
+  if (whereClauses.length > 0) {
+    const whereClause = ' WHERE ' + whereClauses.join(' AND ');
+    baseQuery += whereClause;
+    countQuery += whereClause;
+  }
+
+  const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
+  return { paginatedQuery, countQuery };
+}
+
+static async deductHearts({ userId }) {
+  const query = `UPDATE "user" SET "heart" = "heart" - 1 WHERE id = ${userId}`;
+  const result = await pool.query(query);
+  return result.rows[0];
+}
+
+  static async getBestFilterForUser(user) {
+    const mainFilters = ['state', 'school', 'graduation_year', 'all'];
+    // const dateFilters = ['date', 'month_to_date', 'year_to_date'];
+    // const filters = [...dateFilters, 'all'];
+    const filters = ['all'];
+
+    if(user['graduation_year']) filters.push('graduation_year');
+    if(user['state']) filters.push('state');
+    if(user['school_id']) filters.push('school');
+
+    let bestFilter = null;
+    let bestRank = Infinity;
+
+    for (const filter of filters) {
+      const filterQuery = { [ mainFilters.includes(filter) ? 'main' : 'date' ]: filter }; // Apply individual filter
+      const leaderboard = await this.getLeaderboardStats(user, filterQuery);
+      
+      // Find the user's rank in this filter
+      const userRank = Number(leaderboard.find(row => row.id === user.id)?.rank || Infinity);
+
+      if (userRank < bestRank) {
+          bestRank = userRank;
+          bestFilter = filter;
+      }
+
+    }
+    return bestFilter;
+  }
+
 }
 module.exports = { UserDal };

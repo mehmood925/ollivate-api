@@ -3,7 +3,33 @@ const { Pool } = require('pg');
 const ERROR_CODES = require('../src/constant/error-messages');
 const CustomError = require('../src/utils/error');
 const { seedAdmin } = require('./admin');
-const { seedTag } = require('./tag');
+const { seedTag } = require('./updatedTagSeeder');
+const { seedTagv2 } = require('./tagSeederv2');
+const { seedIcons } = require('./seedIcons');
+const { seedAbbreviations } = require('./tagAbbreviation');
+const { seedRewards } = require('./rewards');
+const { seedQuestTypes } = require('./questTypes');
+const { seedQuests } = require('./quests');
+const { seedQuestStages } = require('./questStages');
+const { seedStageValues } = require('./stageValues');
+const { seedNotifications } = require('./notifications');
+const { seedNotificationsData } = require('./notificationsData');
+const { seedDomainOrder } = require('./domainOrder');
+const { seedGateways } = require("./gateways");
+const { seedSubscriptionsFromGateways } = require("./subscriptions");
+const { seedPackagesFromGateways } = require("./packages");
+const { seedTutorialImages } = require("./tutorialImages");
+const { seedPermission } = require("./permission")
+const { seedRole } = require("./role")
+const { seedRolePermission } = require('./rolePermission')
+const { seedSubsPermission } = require('./subscriptionPermission')
+const { seedSchools } = require('./schools');
+const { mobileSubscriptionsProducts } = require('./mobileSubscriptionProducts')
+const { userUUIDs } = require('./userUUIDs');
+const { wikimediaImages } = require('./wikimediaImagesSeeder')
+const { resetDefaultUserSubscriptions } = require('./resetDefaultUserSubscriptions');
+
+const { logger } = require('../src/utils/logger');
 
 const seedQuestions = async () => {
   try {
@@ -16,9 +42,37 @@ const seedQuestions = async () => {
       port: 5432,
     });
     const createdAt = new Date();
+    await seedPermission({client})
+    await seedRole({client})
     await seedAdmin({ client });
-    await seedTag({ client, createdAt });
+    await seedIcons({ client, createdAt });
+    await seedTag({ client, createdAt }) // always comment it
+    await seedTagv2({ client, createdAt }); // always comment it
+    await seedAbbreviations({ client, createdAt });
+    await seedRewards({ client });
+    await seedQuestTypes({ client });
+    await seedQuests({ client });
+    await seedQuestStages({ client });
+    await seedStageValues({ client });
+    await seedNotifications({ client });
+    await seedNotificationsData({ client });
+    await seedDomainOrder({ client });
+    await seedGateways({client});
+    await seedSubscriptionsFromGateways({client});
+    await seedTutorialImages({client});
+    await seedSubsPermission({client})
+    await seedRolePermission({client})
+    await seedSchools({client})
+    await mobileSubscriptionsProducts({ client })
+    await userUUIDs({ client });
+    await wikimediaImages({ client })
+    await resetDefaultUserSubscriptions({ client })
+
+    await seedPackagesFromGateways({client});
+    client.end();
   } catch (e) {
+    logger.error(e);
+    logger.error(e.message);
     throw new CustomError(ERROR_CODES.ERROR_SEEDING_DATA);
   }
 };

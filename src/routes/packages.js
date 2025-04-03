@@ -1,0 +1,17 @@
+const express = require('express');
+const { PackagesController } = require('../controllers/packages');
+const { authMiddleware } = require('../middleware/auth');
+const { CONSTANTS } = require('../constant/constant');
+const packagesRouter = express.Router();
+
+packagesRouter.get(
+  '/list-package',
+  authMiddleware('package:list'),
+  PackagesController.listPackages);
+
+packagesRouter.post('/buy-package',
+  authMiddleware('package:buy'),
+   PackagesController.buyCoins);
+
+
+module.exports = packagesRouter;

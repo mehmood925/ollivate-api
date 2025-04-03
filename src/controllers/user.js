@@ -1,13 +1,26 @@
 const { UserService } = require('../service/user');
+const { getUserPermissions } = require('../utils/authorization');
+const { logger } = require('../utils/logger');
 const { responseHandler } = require('../utils/response');
+const { QuestController } = require('./quest');
 
 class UserController {
   static async register(req, res, next) {
     try {
       const result = await UserService.register(req.body);
+      const {accessToken, refreshToken, verificationExpiry, userId, timezone, userUUID} = result
+      await QuestController.assignQuestAtRegisteration(userId, timezone)
+      const permissions = await getUserPermissions(userId)
+      delete result?.userId
       return responseHandler({
         response: res,
-        result,
+        result: {
+          accessToken, 
+          refreshToken, 
+          verificationExpiry,
+          permissions,
+          userUUID
+        },
       });
     } catch (error) {
       return next(error);
@@ -17,6 +30,9 @@ class UserController {
   static async login(req, res, next) {
     try {
       const result = await UserService.login(req.body);
+      const permissions = await getUserPermissions(result?.userId)
+      result['permissions'] = permissions
+      delete result?.userId
       return responseHandler({
         response: res,
         result,
@@ -29,6 +45,9 @@ class UserController {
   static async adminLogin(req, res, next) {
     try {
       const result = await UserService.adminLogin(req.body);
+      const permissions = await getUserPermissions(result?.userId)
+      result['permissions'] = permissions
+      delete result?.userId
       return responseHandler({
         response: res,
         result,
@@ -40,6 +59,7 @@ class UserController {
 
   static async verifyEmail(req, res, next) {
     try {
+      logger.info('INSIDE VERIFY EMAIL QUERY PARAMS : ' + JSON.stringify(req.query))
       const result = await UserService.verifyEmail({
         email: req.query.email,
         code: req.query.code,
@@ -72,6 +92,7 @@ class UserController {
     try {
       const result = await UserService.logout({
         user: req.headers.loggedUser,
+        token: req.headers.token
       });
       return responseHandler({
         response: res,
@@ -198,6 +219,46 @@ class UserController {
         req.body,
         req.headers.loggedUser,
       );
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async activeQuests(req, res, next) {
+    try {
+      const result = await UserService.activeQuests({
+        user: req.headers.loggedUser,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async assignRewards(req, res, next) {
+    try {
+      req.body.userId = req.headers.loggedUser.id;
+      const result = await UserService.assignRewards(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async deleteUser(req, res, next) {
+    try {
+      const loggedUser = req.headers.loggedUser;
+      const result = await UserService.deleteUser(loggedUser);
       return responseHandler({
         response: res,
         result,

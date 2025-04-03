@@ -1,19 +1,28 @@
 const { TagDal } = require('../dal/tag');
 const { CONSTANTS } = require('../constant/constant');
 const { getSpacedRepetitionQuestions } = require('../utils/spaceRepitition');
-const { shuffleList } = require('../utils/shuffle');
+const {
+  shuffleList,
+  shuffleLevel,
+  shuffleAndReturnList,
+} = require('../utils/shuffle');
 const { uploadFileToS3, deleteFromS3 } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
-const { UserDal } = require('../dal');
+const { UserDal, UserQuestionBacklogDal } = require('../dal');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { QuestionAnswerDal } = require('../dal/questionAnswer');
-const { QuestionMetaDataDal } = require('../dal/questionMetaData');
+const { validateFile } = require('../utils/s3BucketConfig');
 const {
   QuestionResponseSummaryDal,
 } = require('../dal/questionResponseSummary');
 const { OptionResponseSummaryDal } = require('../dal/optionResponseSummary');
 const { UserTagDal } = require('../dal/userTag');
+const { logger } = require('../utils/logger');
+const { UserStarredDal } = require('../dal/userStarred');
+const { UserNotesDal } = require('../dal/userNotes');
+const RedisCache = require('../utils/cache');
+const { checkMembership } = require('../utils/heart');
 
 class TagService {
   static async listDomains(loggedUser) {
@@ -30,97 +39,515 @@ class TagService {
 
   static async listQuestionsByLesson(params) {
     const { lessonId, userId } = params;
-    const lesson = await TagDal.getByIndex('id', lessonId);
-    let spacedRepititionLimit = 0;
-    if (lesson.title !== 'Lesson 1') spacedRepititionLimit = 2;
-    if (lesson.lesson_version === 'revised') spacedRepititionLimit = 10;
-    const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
-    const { spacedRepititionQuestions, length } =
-      await getSpacedRepetitionQuestions(userId, spacedRepititionLimit);
-    if (lesson.lesson_version === 'revised') {
-      await TagDal.updateById(lessonId, [
-        {
-          column: 'total_no_of_questions',
-          value: length,
-        },
-        {
-          column: 'lesson_xp',
-          value: length * 20,
-        },
-      ]);
+    const pong = await RedisCache.ping();
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, ===========================================`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, pong: ${pong}`,
+    );
+    if (!pong) {
+      throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
     }
-    const result = [...newQuestions, ...spacedRepititionQuestions];
-    const questions = {};
+    const response = await TagDal.verifyTagExistance([
+      { id: lessonId, type: CONSTANTS.LESSON },
+    ]);
+    if (!response) {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
+    const lesson = await TagDal.getTagAndTagTagRel(lessonId);
+    if (lesson.version === 'revised') {
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, processing revised lesson`,
+      );
+      return await this.listRevisedLesson(userId, lessonId);
+    }
 
-    result.forEach((row) => {
-      if (!questions[row.question_id]) {
-        questions[row.question_id] = {
-          questionId: row.question_id,
-          questionTitle: row.question_title,
-          metadataId: row.metadata_id,
-          questionType: row.question_type,
-          statement: row.statement,
-          xpLinked: row.xp_linked,
-          imageUrl: row.image_url,
-          metadataStatus: row.metadata_status,
-          hint: row.hint,
-          rational: row.rational,
-          questionVersion: row.question_version,
-          options: [],
-          answers: [],
-        };
-      }
+    let cacheQuestions = await RedisCache.get(
+      CONSTANTS.CACHE_LESSON,
+      `${userId}:${lessonId}`,
+    );
+    let questions = [];
+    let parsedObj;
+    if (!cacheQuestions) {
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions not found in cache`,
+      );
+      const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fretched new questions length: ${newQuestions.length}`,
+      );
+      const processedNewQuestions = await this.processQuestionList(
+        newQuestions,
+        userId,
+      );
+      let processedRevisedQuestions = [];
 
-      if (row.option_id) {
-        questions[row.question_id].options.push({
-          optionId: row.option_id,
-          optionText: row.option_text,
+      const { spacedRepititionQuestions, length } =
+        await getSpacedRepetitionQuestions({
+          userId,
+          spacedRepititionLimit: 2,
         });
-        shuffleList(questions[row.question_id].options);
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
+      );
+      if (length > 0) {
+        processedRevisedQuestions = await this.processQuestionList(
+          spacedRepititionQuestions,
+          userId,
+        );
       }
-
-      if (row.answer_id) {
-        questions[row.question_id].answers.push({
-          answerId: row.answer_id,
-          answerOptionId: row.answer_option_id,
-          answerText: row.answer_option_text,
-        });
+      questions = [...processedNewQuestions, ...processedRevisedQuestions];
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, combined questions length: ${questions.length}`,
+      );
+      questions = questions.filter((obj, index, self) => {
+        const duplicates = self.filter(
+          (item) => item.questionId === obj.questionId,
+        );
+        if (duplicates.length > 1) {
+          return obj.questionVersion !== 'revised';
+        }
+        return true;
+      });
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, finalised questions length after removing duplicates: ${questions.length}`,
+      );
+      RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
+        totalQuestions: questions.length,
+        answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
+          .length,
+        progress:
+          (questions.filter((obj) => obj.isAttemptedCorrect).length /
+            questions.length) *
+          100,
+        questions,
+      });
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions saved in cache`,
+      );
+    } else {
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions exist in cache`,
+      );
+      parsedObj = JSON.parse(cacheQuestions);
+      if (!parsedObj.isSync) {
+        cacheQuestions = parsedObj.questions;
+        logger.info(
+          `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions length: ${cacheQuestions.length}`,
+        );
+        if (cacheQuestions.some((q) => q.questionVersion === 'revised')) {
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions contain revised questions`,
+          );
+          questions = [...cacheQuestions];
+          questions = await this.refreshQuestionList(questions, userId);
+          RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
+            totalQuestions: questions.length,
+            answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
+              .length,
+            progress:
+              (questions.filter((obj) => obj.isAttemptedCorrect).length /
+                questions.length) *
+              100,
+            questions,
+          });
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions updated in cache`,
+          );
+        } else {
+          //if (!parsedObj.isSync) {
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions does not contain revised questions`,
+          );
+          let processedRevisedQuestions = [];
+          const { spacedRepititionQuestions, length } =
+            await getSpacedRepetitionQuestions({
+              userId,
+              spacedRepititionLimit: 2,
+            });
+            logger.info(
+              `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
+            );
+            if (length > 0) {
+            processedRevisedQuestions = await this.processQuestionList(
+              spacedRepititionQuestions,
+              userId,
+            );
+          }
+          questions = [...cacheQuestions, ...processedRevisedQuestions];
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, combined questions length: ${questions.length}`,
+          );
+          questions = questions.filter((obj, index, self) => {
+            const duplicates = self.filter(
+              (item) => item.questionId === obj.questionId,
+            );
+            if (duplicates.length > 1) {
+              return obj.questionVersion !== 'revised';
+            }
+            return true;
+          });
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, finalised questions length after removing duplicates: ${questions.length}`,
+          );
+          questions = await this.refreshQuestionList(questions, userId);
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, questions refreshed`,
+          );
+          RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
+            totalQuestions: questions.length,
+            answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
+              .length,
+            progress:
+              (questions.filter((obj) => obj.isAttemptedCorrect).length /
+                questions.length) *
+              100,
+            questions,
+          });
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, questions updated in cache`,
+          );
+          //}
+        }
       }
-    });
-
-    const sortedQuestions = Object.values(questions).sort((a, b) => {
-      if (a.questionVersion === 'new' && b.questionVersion !== 'new') {
-        return -1;
-      }
-      if (a.questionVersion !== 'new' && b.questionVersion === 'new') {
-        return 1;
-      }
-      return 0;
-    });
-
-    return sortedQuestions;
+    }
+    const shuffledQuestions = shuffleAndReturnList(questions);
+    const responseObject = {
+      totalQuestions: parsedObj?.isSync ? 8 : questions.length,
+      answeredQuestions: parsedObj?.isSync
+        ? 8
+        : questions.filter((obj) => obj.isAttemptedCorrect).length,
+      progress: parsedObj?.isSync
+        ? 100
+        : (questions.filter((obj) => obj.isAttemptedCorrect).length /
+            questions.length) *
+          100,
+      correctlyAnsweredQuestions: shuffledQuestions.filter(
+        (obj) => obj.isAttemptedCorrect,
+      ),
+      incorrectlyAnsweredQuestions: shuffledQuestions.filter(
+        (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+      ),
+      notAnsweredQuestions: shuffledQuestions.filter((obj) => !obj.isAttempted),
+      lessonXp: parsedObj?.isSync
+        ? 160
+        : shuffledQuestions
+            .filter((obj) => obj.isAttemptedCorrect)
+            .reduce((sum, obj) => sum + obj.xp_achieved, 0),
+    };
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning totalQuestions: ${responseObject.totalQuestions}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning answeredQuestions: ${responseObject.answeredQuestions}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning correctlyAnsweredQuestions: ${responseObject.correctlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning incorrectlyAnsweredQuestions: ${responseObject.incorrectlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning notAnsweredQuestions: ${responseObject.notAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning progress: ${responseObject.progress}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, returning lessonXp: ${responseObject.lessonXp}`,
+    );
+    return responseObject;
   }
 
-  static async listLevelsAndLessons(params) {
-    const levels = await TagDal.getLevelsWithStatus(
-      params.topicId,
-      params.user.id,
+  static async listRevisedLesson(userId, lessonId) {
+    let processedRevisedLesson = [];
+    let revisedLesson = await RedisCache.get(
+      CONSTANTS.CACHE_REVISED_LESSON,
+      `${userId}:${lessonId}`,
     );
-    const lessons = await TagService.getLessonsByLevels(levels, params);
-
-    const levelsWithLessons = TagService.processLevelsAndLessons(
-      lessons,
-      levels,
+    if (!revisedLesson) {
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised cache questions not found in cache`,
+      );
+      const { spacedRepititionQuestions } = await getSpacedRepetitionQuestions({
+        userId,
+        spacedRepititionLimit: 10,
+      });
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised questions length: ${spacedRepititionQuestions.length}`,
+      );
+      if (spacedRepititionQuestions.length > 0) {
+        processedRevisedLesson = await this.processQuestionList(
+          spacedRepititionQuestions,
+          userId,
+        );
+        processedRevisedLesson = await this.refreshQuestionList(
+          processedRevisedLesson,
+          userId,
+        );
+      }
+      const cacheObj = {
+        totalQuestions: processedRevisedLesson.length,
+        answeredQuestions: 0,
+        progress: processedRevisedLesson.length === 0 ? 100 : 0,
+        questions: processedRevisedLesson,
+      };
+      RedisCache.set(
+        CONSTANTS.CACHE_REVISED_LESSON,
+        `${userId}:${lessonId}`,
+        cacheObj,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised cache questions saved in cache`,
+      );
+      const responseObject = {
+        totalQuestions: cacheObj.totalQuestions,
+        answeredQuestions: cacheObj.answeredQuestions,
+        progress: cacheObj.progress,
+        correctlyAnsweredQuestions: cacheObj.questions.filter(
+          (obj) => obj.isAttemptedCorrect,
+        ),
+        incorrectlyAnsweredQuestions: cacheObj.questions.filter(
+          (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+        ),
+        notAnsweredQuestions: cacheObj.questions.filter(
+          (obj) => !obj.isAttempted,
+        ),
+        lessonXp: cacheObj.questions
+          .filter((obj) => obj.isAttemptedCorrect)
+          .reduce((sum, obj) => sum + obj.xp_achieved, 0),
+      };
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning totalQuestions: ${responseObject.totalQuestions}`,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning answeredQuestions: ${responseObject.answeredQuestions}`,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning correctlyAnsweredQuestions: ${responseObject.correctlyAnsweredQuestions.length}`,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning incorrectlyAnsweredQuestions: ${responseObject.incorrectlyAnsweredQuestions.length}`,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning notAnsweredQuestions: ${responseObject.notAnsweredQuestions.length}`,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning progress: ${responseObject.progress}`,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning lessonXp: ${responseObject.lessonXp}`,
+      );
+      return responseObject;
+    }
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised cache questions exist in cache`,
     );
-    const dashboardStats = await TagService.processDomainProgress(params);
-    const userStats = {
-      streakDays: params.user.streak_days,
-      xpAchieved: params.user.xp_achieved,
+    revisedLesson = JSON.parse(revisedLesson);
+    if (!revisedLesson.isSync) {
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised cache questions length: ${revisedLesson.questions.length}`,
+      );
+      revisedLesson.questions = await this.refreshQuestionList(
+        revisedLesson.questions,
+        userId,
+      );
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised cache questions refreshed`,
+      );
+      RedisCache.set(CONSTANTS.CACHE_REVISED_LESSON, `${userId}:${lessonId}`, {
+        totalQuestions: revisedLesson.questions.length,
+        answeredQuestions: revisedLesson.questions.filter(
+          (obj) => obj.isAttemptedCorrect,
+        ).length,
+        progress: revisedLesson?.isSync ? 
+        100
+        :
+        revisedLesson.questions.length === 0 ?
+          100
+          : 
+          (revisedLesson.questions.filter((obj) => obj.isAttemptedCorrect)
+            .length /
+            revisedLesson.questions.length) *
+          100,
+        questions: revisedLesson.questions,
+      });
+      logger.info(
+        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised cache questions updated in cache`,
+      );
+    }
+    const responseObject = {
+      totalQuestions: revisedLesson?.isSync ? 10 : revisedLesson.totalQuestions,
+      answeredQuestions: revisedLesson?.isSync
+        ? 10
+        : revisedLesson.answeredQuestions,
+      progress: revisedLesson?.isSync
+        ? 100
+        : revisedLesson.totalQuestions === 0
+          ? 100
+          : revisedLesson.progress,
+      correctlyAnsweredQuestions: revisedLesson.questions.filter(
+        (obj) => obj.isAttemptedCorrect,
+      ),
+      incorrectlyAnsweredQuestions: revisedLesson.questions.filter(
+        (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+      ),
+      notAnsweredQuestions: revisedLesson.questions.filter(
+        (obj) => !obj.isAttempted,
+      ),
+      lessonXp: revisedLesson?.isSync
+        ? 200
+        : revisedLesson.questions
+            .filter((obj) => obj.isAttemptedCorrect)
+            .reduce((sum, obj) => sum + obj.xp_achieved, 0),
     };
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning totalQuestions: ${responseObject.totalQuestions}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning answeredQuestions: ${responseObject.answeredQuestions}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning correctlyAnsweredQuestions: ${responseObject.correctlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning incorrectlyAnsweredQuestions: ${responseObject.incorrectlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning notAnsweredQuestions: ${responseObject.notAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning progress: ${responseObject.progress}`,
+    );
+    logger.info(
+      `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, revised returning lessonXp: ${responseObject.lessonXp}`,
+    );
+    return responseObject;
+  }
+
+  static async processQuestionList(questions, userId) {
+    return await Promise.all(
+      questions.map(async (question) => {
+        let isStarred = false;
+        let notes = [];
+
+        const starredData = await UserStarredDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.question_id,
+        });
+        if (starredData) isStarred = true;
+
+        const questionNotes = await UserNotesDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.question_id,
+        });
+        if (questionNotes) notes = questionNotes;
+
+        return {
+          questionId: question.question_id,
+          questionTitle: question.question_title,
+          reference: question.reference,
+          questionType: question.question_type,
+          statement: question.statement,
+          icon: question.icon,
+          hintUrl: question.hint_url,
+          rationaleUrl: question.rationale_url,
+          metadataStatus: question.metadata_status,
+          hint: question.hint,
+          rational: question.rational,
+          options: question.options,
+          questionImage: question.icon,
+          questionVersion: question.question_version,
+          isStarred,
+          notes,
+          isAttempted: false,
+          isAttemptedCorrect: false,
+          xp_achieved: 0,
+        };
+      }),
+    );
+  }
+
+  static async refreshQuestionList(questions, userId) {
+    return await Promise.all(
+      questions.map(async (question) => {
+        const _question = await TagDal.getByIndexWithOptions('id', question.questionId);
+        const starredData = await UserStarredDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.questionId,
+        });
+        const questionNotes = await UserNotesDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.questionId,
+        });
+        question.questionTitle = _question.title;
+        question.statement = _question.title;
+        question.icon = _question.icon ? _question.icon : '';
+        question.hintUrl = _question.images_url?.hintUrl
+          ? _question.images_url?.hintUrl
+          : '';
+        question.rationaleUrl = _question.images_url?.rationaleUrl
+          ? _question.images_url?.rationaleUrl
+          : '';
+        question.hint = _question.hint;
+        question.rational = _question.rationale;
+        question.isStarred = starredData ? true : false;
+        question.notes = questionNotes ? questionNotes : [];
+        question.reference = _question.reference;
+        question.options = _question.options;
+        return question;
+      }),
+    );
+  }
+
+  static async processCacheQuestionList(questions, userId) {
+    return await Promise.all(
+      questions.map(async (question) => {
+        let isStarred = false;
+        let notes = [];
+
+        const starredData = await UserStarredDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.questionId,
+        });
+        if (starredData) isStarred = true;
+
+        const questionNotes = await UserNotesDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: question.questionId,
+        });
+        if (questionNotes) notes = questionNotes;
+
+        return {
+          questionId: question.questionId,
+          questionTitle: question.questionTitle,
+          reference: question.reference,
+          questionType: question.questionType,
+          statement: question.statement,
+          imageUrl: question.imageUrl,
+          metadataStatus: question.metadataStatus,
+          hint: question.hint,
+          rational: question.rational,
+          options: question.options,
+          questionImage: question.questionImage,
+          questionVersion: question.questionVersion,
+          isStarred,
+          notes,
+          isAttempted: question.isAttempted,
+          isAttemptedCorrect: question.isAttemptedCorrect,
+        };
+      }),
+    );
+  }
+
+  static async userStats(params) {
+    const _user = await UserDal.getByIndex('id', params.user.id);
     return {
-      levelsWithLessons,
-      dashboardStats,
-      userStats,
+      streakDays: _user.streak_days,
+      xpAchieved: _user.xp_achieved,
+      heart: _user.heart,
+      isPremium: _user.is_premium,
     };
   }
 
@@ -129,7 +556,6 @@ class TagService {
       params.topicId,
       params.user.id,
     );
-    /* eslint-disable camelcase */
     const {
       topic_title,
       category_title,
@@ -149,7 +575,6 @@ class TagService {
       domainTitle: domain_title,
       completionPercentage,
     };
-    /* eslint-enable camelcase */
     return dashboardStats;
   }
 
@@ -177,50 +602,60 @@ class TagService {
     return levelsWithSortedLessons;
   }
 
-  static async getLessonsByLevels(levels, params) {
-    const levelIds = levels.map((level) => level.tag_id);
-    const lessons = await TagDal.getLessonsByLevel(levelIds, params.user.id);
-    return lessons;
-  }
+  // static async getLessonsByLevels(levels, params) {
+  //   const levelIds = levels.map((level) => level.tag_id);
+  //   const lessons = await TagDal.getLessonsByLevel(levelIds, params.user.id);
+  //   return lessons;
+  // }
 
   static async createDomain(req) {
     const { name } = req.query;
     const { loggedUser } = req.headers;
+
     const existingDomain = await TagDal.getDomainByName(name);
     if (existingDomain) {
       throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
     }
+
+    const existingDomainRel = await TagDal.fetchRelByPathAndType({
+      path: name,
+      type: CONSTANTS.DOMAIN,
+    });
+    if (existingDomainRel) {
+      throw new CustomError(ERROR_CODES.RECORD_ALREADY_EXISTS_IN_REL);
+    }
+
     let domainObj = {
       title: name,
-      tag_search_index: name,
       type: CONSTANTS.DOMAIN,
-      parent_id: null,
       total_no_of_questions: 0,
-      format: null,
       status: CONSTANTS.ACTIVE,
       icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: null,
-      lesson_xp: null,
+      linked_xp: 0,
       created_by: loggedUser.id,
       updated_by: loggedUser.id,
     };
-    if (req.file) domainObj.icon = await uploadFileToS3(req.file);
-    const domain = await TagDal.create(domainObj);
+    if (req.file) {
+      if (validateFile(req.file.buffer)) {
+        domainObj.icon = await uploadFileToS3(req.file);
+      } else {
+        throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+      }
+    }
+    const domain = await TagDal.createDomain(domainObj);
     return domain;
   }
 
   static async listConsoleDomains(params) {
     params.type = CONSTANTS.DOMAIN;
-    const query = TagDal.generateListConsoleTagsQuery(params);
+    const query = TagDal.generateListConsoleDomainsQuery(params);
     const result = await TagDal.fetchByQuery(query);
     result.rows = await Promise.all(
       result.rows.map(async (tag) => {
         if (tag.type === CONSTANTS.DOMAIN) {
           if (tag.icon) {
             const res = tag.icon?.split('_9e550abf5adb_');
-            tag.file_name = res[1]; // eslint-disable-line prefer-destructuring
+            tag.file_name = res[1];
           } else {
             tag.file_name = null;
           }
@@ -238,15 +673,6 @@ class TagService {
     return result;
   }
 
-  static async getDomainById(params) {
-    const result = await TagDal.getDomainById(params.id);
-    if (result) {
-      const res = result.icon?.split('_9e550abf5adb_');
-      result.file_name = res ? res[1] : null; // eslint-disable-line prefer-destructuring
-    }
-    return result;
-  }
-
   static async updateDomain(req) {
     const { loggedUser } = req.headers;
     const { id, name, status } = req.query;
@@ -257,8 +683,10 @@ class TagService {
     }
     let url = domain.icon;
     if (req.file) {
-      if (url) await deleteFromS3(url);
-      url = await uploadFileToS3(req.file);
+      if (validateFile(req.file.buffer)) {
+        if (url) await deleteFromS3(url);
+        url = await uploadFileToS3(req.file);
+      } else throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
     }
     await TagDal.updateById(id, [
       {
@@ -291,21 +719,19 @@ class TagService {
     if (!domain) {
       throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
     }
-    const category = await TagDal.create({
-      title: name,
-      tag_search_index: name,
-      type: CONSTANTS.CATEGORY,
-      parent_id: domainId,
-      total_no_of_questions: 0,
-      format: null,
-      status: CONSTANTS.ACTIVE,
-      icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: null,
-      lesson_xp: null,
-      created_by: loggedUser.id,
-      updated_by: loggedUser.id,
+    const category = await TagDal.createCategory({
+      category: {
+        title: name,
+        type: CONSTANTS.CATEGORY,
+        total_no_of_questions: 0,
+        status: CONSTANTS.ACTIVE,
+        icon: null,
+        abbreviation: name,
+        linked_xp: 0,
+        created_by: loggedUser.id,
+        updated_by: loggedUser.id,
+      },
+      domain,
     });
     return category;
   }
@@ -334,175 +760,240 @@ class TagService {
     params.limit = 100;
     let domainsDropdown = null;
     let categoryDropdown = null;
-    const adminList = await UserDal.listAllAdmins(params);
-    const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
-    const creationTimeRange = await TagDal.getFirstAndLastEntry(params);
-    const titles = await TagDal.getDropdownTitles(params);
-    if (params.type === CONSTANTS.CATEGORY) {
-      domainsDropdown = await TagDal.getDropdownTitles({
-        ...params,
-        type: CONSTANTS.DOMAIN,
-      });
+    if (
+      params.type === CONSTANTS.DOMAIN ||
+      params.type === CONSTANTS.CATEGORY ||
+      params.type === CONSTANTS.TOPIC ||
+      params.type === CONSTANTS.QUESTION
+    ) {
+      const adminList = await UserDal.listAllAdmins(params);
+      const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
+      const creationTimeRange = await TagDal.getFirstAndLastEntry(params);
+      const titles = await TagDal.getDropdownTitles(params);
+      if (params.type === CONSTANTS.CATEGORY) {
+        domainsDropdown = await TagDal.getDropdownTitles({
+          ...params,
+          type: CONSTANTS.DOMAIN,
+        });
+      }
+      if (params.type === CONSTANTS.TOPIC) {
+        categoryDropdown = await TagDal.getDropdownTitles({
+          ...params,
+          type: CONSTANTS.CATEGORY,
+        });
+      }
+      return {
+        consoleManagementType: params.type,
+        titles,
+        status,
+        domainsDropdown,
+        categoryDropdown,
+        adminList,
+        creationTimeRange,
+      };
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
-    if (params.type === CONSTANTS.TOPIC) {
-      categoryDropdown = await TagDal.getDropdownTitles({
-        ...params,
-        type: CONSTANTS.CATEGORY,
-      });
-    }
-    return {
-      consoleManagementType: params.type,
-      titles,
-      status,
-      domainsDropdown,
-      categoryDropdown,
-      adminList,
-      creationTimeRange,
-    };
-  }
-
-  static async getCategoryById(params) {
-    const result = await TagDal.getCategoryById(params.id);
-    return result;
   }
 
   static async updateCategory(params) {
     const { id, name, status, domainId, loggedUser } = params;
     const category = await TagDal.getCategoryById(id);
-    if (category.title !== name) {
-      const existingCategory = await TagDal.getCategoryByName(name);
-      if (existingCategory)
-        throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
-    }
-    if (domainId !== category.parent_id) {
-      const toDomain = await TagDal.getDomainById(domainId);
-      if (!toDomain) {
-        throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+    if (category) {
+      category.record_id = category.id;
+      category.id = category.tag_id;
+
+      let tagSearchIndex = category.tag_search_index;
+
+      if (category.title !== name) {
+        const existingCategory = await TagDal.getCategoryByName(name);
+        if (existingCategory)
+          throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
       }
-      const fromDomain = await TagDal.getDomainById(category.parent_id);
-      if (!fromDomain) {
-        throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+
+      if (domainId !== category.parent_id) {
+        const toDomain = await TagDal.getDomainById(domainId);
+        if (!toDomain) {
+          throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+        }
+
+        const fromDomain = await TagDal.getDomainById(category.parent_id);
+        if (!fromDomain) {
+          throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+        }
+
+        await TagDal.updateById(toDomain.id, [
+          {
+            column: 'total_no_of_questions',
+            value:
+              toDomain.total_no_of_questions + category.total_no_of_questions,
+          },
+        ]);
+        await TagDal.updateById(fromDomain.id, [
+          {
+            column: 'total_no_of_questions',
+            value:
+              fromDomain.total_no_of_questions - category.total_no_of_questions,
+          },
+        ]);
       }
-      await TagDal.updateById(toDomain.id, [
+
+      await TagDal.updateById(id, [
         {
-          column: 'total_no_of_questions',
-          value:
-            toDomain.total_no_of_questions + category.total_no_of_questions,
+          column: 'title',
+          value: name,
+        },
+        {
+          column: 'status',
+          value: status,
+        },
+        {
+          column: 'updated_by',
+          value: loggedUser.id,
         },
       ]);
-      await TagDal.updateById(fromDomain.id, [
+
+      await TagDal.updateTagRelById(category.record_id, [
         {
-          column: 'total_no_of_questions',
-          value:
-            fromDomain.total_no_of_questions - category.total_no_of_questions,
+          column: 'parent_id',
+          value: domainId,
+        },
+        {
+          column: 'tag_search_index',
+          value: tagSearchIndex,
         },
       ]);
+      return true;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
-    await TagDal.updateById(id, [
-      {
-        column: 'title',
-        value: name,
-      },
-      {
-        column: 'status',
-        value: status,
-      },
-      {
-        column: 'parent_id',
-        value: domainId,
-      },
-      {
-        column: 'updated_by',
-        value: loggedUser.id,
-      },
-    ]);
-    return true;
   }
 
   static async createTopic(params) {
     const { name, categoryId, loggedUser } = params;
-    const existingTopic = await TagDal.getTopicByName(name);
-    if (existingTopic) {
-      throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
+    const existance = await TagDal.verifyTagExistance([
+      { id: categoryId, type: 'category' },
+    ]);
+    if (existance) {
+      const existingTopic = await TagDal.getTopicByName(name);
+      if (existingTopic) {
+        throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
+      }
+      const category = await TagDal.getCategoryById(categoryId);
+      if (!category) {
+        throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+      }
+
+      const domain = await TagDal.getDomainById(category.parent_id);
+      if (!domain) {
+        throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+      }
+
+      const topic = await TagDal.createTopic({
+        topic: {
+          title: name,
+          type: CONSTANTS.TOPIC,
+          total_no_of_questions: 0,
+          status: CONSTANTS.ACTIVE,
+          icon: null,
+          abbreviation: name,
+          linked_xp: 0,
+          created_by: loggedUser.id,
+          updated_by: loggedUser.id,
+        },
+        category,
+        domain,
+      });
+      return topic;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
-    const category = await TagDal.getCategoryById(categoryId);
-    if (!category) {
-      throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
-    }
-    const topic = await TagDal.create({
-      title: name,
-      tag_search_index: name,
-      type: CONSTANTS.TOPIC,
-      parent_id: categoryId,
-      total_no_of_questions: 0,
-      format: null,
-      status: CONSTANTS.ACTIVE,
-      icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: null,
-      lesson_xp: null,
-      created_by: loggedUser.id,
-      updated_by: loggedUser.id,
-    });
-    return topic;
   }
 
   static async listConsoleTopics(params) {
     params.type = CONSTANTS.TOPIC;
-    const query = TagDal.generateListConsoleTagsQuery(params);
-    const result = await TagDal.fetchByQuery(query);
-    result.rows = await Promise.all(
-      result.rows.map(async (tag) => {
-        if (tag.created_by) {
-          tag.created_by = await UserDal.getNameById(tag.created_by);
-        }
-        if (tag.updated_by) {
-          tag.updated_by = await UserDal.getNameById(tag.updated_by);
-        }
-        tag.parent = await TagDal.getNameById(tag.parent_id);
-        return tag;
-      }),
-    );
-    return result;
+    const { categoryId } = params.filters;
+    let categories = [];
+
+    if (categoryId !== null) {
+      categories =
+        categoryId &&
+        categoryId.map((category) => {
+          return { id: category, type: 'category' };
+        });
+    }
+
+    const existance = await TagDal.verifyTagExistance(categories);
+    if (existance) {
+      const query = TagDal.generateListConsoleTagsQuery(params);
+      const result = await TagDal.fetchByQuery(query);
+      result.rows = await Promise.all(
+        result.rows.map(async (tag) => {
+          if (tag.created_by !== null && tag.created_by !== undefined) {
+            tag.created_by = await UserDal.getNameById(tag.created_by);
+          }
+          if (tag.updated_by !== null && tag.updated_by !== undefined) {
+            tag.updated_by = await UserDal.getNameById(tag.updated_by);
+          }
+          tag.parent = await TagDal.getNameById(tag.parent_id);
+          return tag;
+        }),
+      );
+      return result;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
   }
 
   static async getTopicById(params) {
-    const result = await TagDal.getTopicById(params.id);
-    const topicAncestors = await TagDal.getTopicAncestors(result.parent_id);
-    return { ...result, ...topicAncestors };
-  }
-
-  static async checkTopicTitle(params) {
-    const { name } = params;
-    if (topic.title !== name) {
-      const existingTopic = await TagDal.getTopicByName(name);
-      if (existingTopic) throw new CustomError(ERROR_CODES.USE_DIFFERENT_NAME);
+    const existance = await TagDal.verifyTagExistance([
+      { id: params.id, type: 'topic' },
+    ]);
+    if (existance) {
+      let result = await TagDal.getTopicById(params.id);
+      const tags = result.tag_search_index.split('-');
+      const domain = await TagDal.getDomainByName(tags[0]);
+      const category = await TagDal.getCategoryById(result?.parent_id);
+      result.domain_title = domain.title;
+      result.domain_id = domain.id;
+      result.category_title = category.title;
+      result.category_id = category.tag_id;
+      return result;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
   }
 
   static async updateTopicScenario(params) {
     const { categoryId } = params;
     const toCategory = await TagDal.getCategoryById(categoryId);
+
     if (!toCategory) {
       throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
     }
-    const fromCategory = await TagDal.getCategoryById(topic.parent_id);
+
+    const fromCategory = await TagDal.getCategoryById(params.topic.parent_id);
     if (!fromCategory) {
       throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
     }
-    await TagDal.updateById(toCategory.id, [
+
+    await TagDal.updateById(toCategory.tag_id, [
       {
         column: 'total_no_of_questions',
-        value: toCategory.total_no_of_questions + topic.total_no_of_questions,
+        value:
+          toCategory.total_no_of_questions + params.topic.total_no_of_questions,
       },
     ]);
-    await TagDal.updateById(fromCategory.id, [
+
+    await TagDal.updateById(fromCategory.tag_id, [
       {
         column: 'total_no_of_questions',
-        value: fromCategory.total_no_of_questions - topic.total_no_of_questions,
+        value:
+          fromCategory.total_no_of_questions -
+          params.topic.total_no_of_questions,
       },
     ]);
+
     return { toCategory, fromCategory };
   }
 
@@ -532,37 +1023,68 @@ class TagService {
 
   static async updateTopic(params) {
     const { id, name, status, categoryId, loggedUser } = params;
-    const topic = await TagDal.getTopicById(id);
-    if (categoryId !== topic.parent_id) {
-      const { toCategory, fromCategory } =
-        await this.updateTopicScenario(params);
-      if (fromCategory.parent_id !== toCategory.parent_id) {
-        await this.updateTopicCrossScenario({
-          toCategory,
-          fromCategory,
-          topic,
-        });
-      }
-    }
-    await TagDal.updateById(id, [
-      {
-        column: 'title',
-        value: name,
-      },
-      {
-        column: 'status',
-        value: status,
-      },
-      {
-        column: 'parent_id',
-        value: categoryId,
-      },
-      {
-        column: 'updated_by',
-        value: loggedUser.id,
-      },
+    const existance = await TagDal.verifyTagExistance([
+      { id: categoryId, type: 'category' },
+      { id: id, type: 'topic' },
     ]);
-    return true;
+
+    if (existance) {
+      const topic = await TagDal.getTopicById(id);
+      topic.record_id = topic.id;
+      topic.id = id;
+      params.topic = topic;
+
+      const category = await TagDal.getCategoryById(categoryId);
+      if (!category) {
+        throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+      }
+      const domain = await TagDal.getDomainById(category.parent_id);
+      if (!domain) {
+        throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
+      }
+
+      let tagSearchIndex = topic.tag_search_index;
+      if (categoryId !== topic.parent_id) {
+        tagSearchIndex = `${domain.title}-${category.title}-${name}`;
+        const { toCategory, fromCategory } =
+          await this.updateTopicScenario(params);
+        if (fromCategory.parent_id !== toCategory.parent_id) {
+          await this.updateTopicCrossScenario({
+            toCategory,
+            fromCategory,
+            topic,
+          });
+        }
+      }
+      await TagDal.updateById(id, [
+        {
+          column: 'title',
+          value: name,
+        },
+        {
+          column: 'status',
+          value: status,
+        },
+        {
+          column: 'updated_by',
+          value: loggedUser.id,
+        },
+      ]);
+
+      await TagDal.updateTagRelById(topic.record_id, [
+        {
+          column: 'tag_search_index',
+          value: tagSearchIndex,
+        },
+        {
+          column: 'parent_id',
+          value: categoryId,
+        },
+      ]);
+      return true;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
   }
 
   static async listConsoleQuestions(params) {
@@ -592,34 +1114,59 @@ class TagService {
   }
 
   static async getQuestionById(params) {
-    const questionDetails = await TagDal.getQuestionById(params.id);
-    if (questionDetails) {
-      if (questionDetails.icon) {
-        const res = questionDetails.icon?.split('_9e550abf5adb_');
-        questionDetails.file_name = res[1];
+    const existance = await TagDal.verifyTagExistance([
+      { id: params.id, type: 'question' },
+    ]);
+    if (existance) {
+      const questionWithSearchIndex = await TagDal.getTagAndTagTagRel(
+        params.id,
+      );
+      const tagSearchIndex =
+        questionWithSearchIndex.tag_search_index.split('-');
+      const topicTitle = tagSearchIndex[2];
+      const topic = await TagDal.getTopicByName(
+        topicTitle,
+        `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}`,
+      );
+      const questionDetails = await TagDal.getQuestionById(params.id, topic.id);
+      if (questionDetails) {
+        if (questionDetails.icon) {
+          const res = questionDetails.icon?.split('_9e550abf5adb_');
+          questionDetails.file_name = res[1];
+        }
+        const optionsResult = await QuestionOptionDal.getOptions(params.id);
+        const answerResult = await QuestionOptionDal.getCorrectOptions(
+          params.id,
+        );
+        questionDetails.options = optionsResult;
+        questionDetails.answers = answerResult;
       }
-      const optionsResult = await QuestionOptionDal.getOptions(params.id);
-      const answerResult = await QuestionAnswerDal.getAnswers(params.id);
-      questionDetails.options = optionsResult;
-      questionDetails.answers = answerResult;
+      return questionDetails;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
-    return questionDetails;
   }
 
   static async createQuestion(params, loggedUser) {
-    await TagService.validateQuestionExistance(params);
-    const lastLevel = await TagDal.getLastLevelByTopicId(params.topicId);
-    const lessonId = await TagService.finalizeLevelAndLesson(lastLevel, params);
-    const question = await TagService.handleTag(params, lessonId, loggedUser);
-    TagService.handleQuestionMetaData(question, params);
-    const optionsData = await TagService.handleAllOptions(params, question);
-
-    TagService.handleQuestionResponseSummary(question);
-
-    await TagService.handleOptionResponseSummary(optionsData, question);
-    await TagDal.updateQuestionCount(lessonId);
-    TagDal.updateLessonXP(lessonId);
-    return question;
+    const existance = await TagDal.verifyTagExistance([
+      { id: params.topicId, type: 'topic' },
+      { id: params.categoryId, type: 'category' },
+    ]);
+    if (existance) {
+      await TagService.validateQuestionExistance(params);
+      const lastLevel = await TagDal.getLastLevelByTopicId(params.topicId);
+      const lessonId = await TagService.finalizeLevelAndLesson(
+        lastLevel,
+        params,
+      );
+      const question = await TagService.handleTag(params, lessonId, loggedUser);
+      await TagService.handleAllOptions(params, question);
+      await TagDal.updateQuestionCount(lessonId);
+      await TagDal.updateLessonXP(lessonId);
+      return question;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
   }
 
   static async finalizeLevelAndLesson(lastLevel, params) {
@@ -645,9 +1192,9 @@ class TagService {
           ));
           await TagService.createRevisedLesson(levelId);
         }
-        lessonId = lessons[0].id;
+        lessonId = lessons[0].tag_id;
       } else if (newLessonCount < 3 && lessons[0].total_no_of_questions < 8) {
-        lessonId = lessons[0].id;
+        lessonId = lessons[0].tag_id;
       } else {
         const previousLesson = lessons[0];
         const lessonTitle = TagService.createLevelAndLessonTitle(
@@ -677,35 +1224,58 @@ class TagService {
     });
   }
 
-  static handleQuestionMetaData(question, params) {
-    QuestionMetaDataDal.create({
-      question_id: question.id,
-      question_type: question.format,
-      statement: question.title,
-      xp_linked: 20,
-      image_url: question.icon || null,
-      status: CONSTANTS.ACTIVE,
-      hint: params.hint,
-      rational: params.rational,
-      question_version: CONSTANTS.NEW,
-      question_code: null,
-    });
-  }
+  // static handleQuestionMetaData(question, params) {
+  //   QuestionMetaDataDal.create({
+  //     question_id: question.id,
+  //     question_type: question.format,
+  //     statement: question.title,
+  //     xp_linked: 20,
+  //     image_url: question.icon || null,
+  //     status: CONSTANTS.ACTIVE,
+  //     hint: params.hint,
+  //     rational: params.rational,
+  //     question_version: CONSTANTS.NEW,
+  //     code: null,
+  //   });
+  // }
 
   static async handleTag(params, lessonId, loggedUser) {
-    return TagDal.create({
+    const tag = await TagDal.create({
       title: params.title,
-      tag_search_index: params.title,
       type: CONSTANTS.QUESTION,
-      parent_id: lessonId,
       format: params.format,
       status: CONSTANTS.ACTIVE,
-      icon: params?.url,
-      question_version: CONSTANTS.NEW,
+      icon: params?.icon,
+      version: CONSTANTS.NEW,
       created_by: loggedUser.id,
-      question_topic_id: params.topicId,
       total_no_of_questions: 0,
+      linked_xp: 20,
+      images_url: {
+        hintUrl: params.hintUrl,
+        rationaleUrl: params.rationaleUrl,
+      },
+      hint: params.hint,
+      rationale: params.rational,
+      reference: params?.reference,
     });
+    const tag_search_index =
+      await this.createTagSearchIndexFromLessonId(lessonId);
+    await TagDal.createTagTagRel({
+      tag_id: tag.id,
+      parent_id: lessonId,
+      tag_search_index: `${tag_search_index}-${params.title}`,
+      type: CONSTANTS.QUESTION,
+    });
+    return tag;
+  }
+
+  static async createTagSearchIndexFromLessonId(lessonId) {
+    const lesson = await TagDal.getTagAndTagTagRel(lessonId);
+    const level = await TagDal.getTagAndTagTagRel(lesson.parent_id);
+    const topic = await TagDal.getTagAndTagTagRel(level.parent_id);
+    const category = await TagDal.getTagAndTagTagRel(topic.parent_id);
+    const domain = await TagDal.getTagAndTagTagRel(category.parent_id);
+    return `${domain.title}-${category.title}-${topic.title}-${level.title}-${lesson.title}`;
   }
 
   static async handleOptionResponseSummary(optionsData, question) {
@@ -721,20 +1291,9 @@ class TagService {
   }
 
   static async handleAllOptions(params, question) {
-    const correctOptions = Array.isArray(params.correctOptions)
-      ? params.correctOptions
-      : [];
-    const otherOptions = Array.isArray(params.otherOptions)
-      ? params.otherOptions
-      : [];
-    const options = [...correctOptions, ...otherOptions];
     const optionsData = await TagService.handleOptionsInsertion(
-      options,
-      question,
-    );
-    await TagService.handleCorrectOptionsInsertion(
-      params,
-      optionsData,
+      params.correctOptions,
+      params.otherOptions,
       question,
     );
     return optionsData;
@@ -757,15 +1316,34 @@ class TagService {
     await Promise.all(answerInsertPromises);
   }
 
-  static async handleOptionsInsertion(options, question) {
-    const optionInsertPromises = options.map((option) =>
+  static async handleOptionsInsertion(
+    correctOptions,
+    incorrectOptions,
+    question,
+  ) {
+    const correctOptionInsertPromises = correctOptions.map((option) =>
       QuestionOptionDal.create({
         question_id: question.id,
         question_type: question.format,
         option,
         option_selected_count: 0,
+        option_status: CONSTANTS?.CORRECT,
       }),
     );
+    const incorrectOptionInsertPromises = incorrectOptions.map((option) =>
+      QuestionOptionDal.create({
+        question_id: question.id,
+        question_type: question.format,
+        option,
+        option_selected_count: 0,
+        option_status: CONSTANTS?.INCORRECT,
+      }),
+    );
+    // Combine both correct and incorrect promises
+    const optionInsertPromises = [
+      ...correctOptionInsertPromises,
+      ...incorrectOptionInsertPromises,
+    ];
     const optionsData = await Promise.all(optionInsertPromises);
     return optionsData;
   }
@@ -776,21 +1354,26 @@ class TagService {
   }
 
   static async createLesson(lessonTitle, levelId) {
-    return TagDal.create({
+    const lessonTag = await TagDal.create({
       title: lessonTitle,
-      tag_search_index: lessonTitle,
+      //tag_search_index: lessonTitle,
       type: CONSTANTS.LESSON,
-      parent_id: levelId,
+      // parent_id: levelId,
       status: CONSTANTS.ACTIVE,
       total_no_of_questions: 0,
       icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: CONSTANTS.NEW,
-      lesson_xp: 0,
+      version: CONSTANTS.NEW,
+      code: null,
+      linked_xp: 0,
       format: null,
-      question_topic_id: null,
     });
+    await TagDal.createTagTagRel({
+      tag_id: lessonTag.id,
+      parent_id: levelId,
+      tag_search_index: lessonTitle,
+      type: 'lesson',
+    });
+    return lessonTag;
   }
 
   static async createNextLevelAndLesson(levelTitle, params) {
@@ -800,38 +1383,46 @@ class TagService {
   }
 
   static async createLevel(levelTitle, params) {
-    return TagDal.create({
+    const levelTag = await TagDal.create({
       title: levelTitle,
-      tag_search_index: levelTitle,
+      // tag_search_index: levelTitle,
       type: CONSTANTS.LEVEL,
-      parent_id: params.topicId,
+      // parent_id: params.topicId,
       status: CONSTANTS.ACTIVE,
       total_no_of_questions: 0,
       icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: null,
-      lesson_xp: null,
+      version: null,
+      code: null,
+      linked_xp: null,
       format: null,
-      question_topic_id: null,
     });
+    await TagDal.createTagTagRel({
+      tag_id: levelTag.id,
+      parent_id: params.topicId,
+      tag_search_index: levelTitle,
+      type: 'level',
+    });
+    return levelTag;
   }
 
   static async createRevisedLesson(levelId) {
-    await TagDal.create({
+    const lessonTag = await TagDal.create({
       title: CONSTANTS.REVISED_LESSON,
-      tag_search_index: CONSTANTS.REVISED_LESSON,
       type: CONSTANTS.LESSON,
-      parent_id: levelId,
       status: CONSTANTS.ACTIVE,
       total_no_of_questions: 0,
       icon: null,
-      question_version: null,
-      question_code: null,
-      lesson_version: CONSTANTS.REVISED,
-      lesson_xp: 0,
+      code: null,
+      version: CONSTANTS.REVISED,
+      linked_xp: 0,
       format: null,
-      question_topic_id: null,
+    });
+
+    await TagDal.createTagTagRel({
+      tag_id: lessonTag.id,
+      parent_id: levelId,
+      tag_search_index: CONSTANTS.REVISED_LESSON,
+      type: 'lesson',
     });
   }
 
@@ -858,58 +1449,130 @@ class TagService {
     if (!req.file) {
       throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
     }
-    const url = await uploadFileToS3(req.file);
-    return url;
+    if (validateFile(req.file.buffer)) {
+      const url = await uploadFileToS3(req.file);
+      return url;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+    }
   }
 
   static async updateQuestionIcon(req) {
-    const { questionId, url } = req.query;
-    let updatedUrl = '';
+    const queryParams = Object.fromEntries(
+      Object.entries(req.query).map(([key, value]) => [key, value === "null" ? null : value])
+    );
+    const { type, questionId, url } = queryParams;
+    let updatedUrl = null;
     if (url) {
       await deleteFromS3(url);
     }
     if (req.file) {
-      updatedUrl = await uploadFileToS3(req.file);
+      if (validateFile(req.file.buffer)) {
+        updatedUrl = await uploadFileToS3(req.file);
+      } else {
+        throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+      }
     }
-    await TagDal.updateById(questionId, [
-      {
-        column: 'icon',
-        value: updatedUrl,
-      },
-    ]);
+    if (type === 'icon') {
+      await TagDal.updateById(questionId, [
+        {
+          column: type,
+          value: updatedUrl,
+        },
+      ]);
+    } else {
+      await TagDal.updateJSONById(questionId, [
+        {
+          column: 'images_url',
+          nested: type,
+          value: updatedUrl,
+        },
+      ]);
+    }
     return updatedUrl;
   }
 
+  static async listFlaggedQuestions(params) {
+    const query = TagDal.generateListFlaggedQuestionsQuery(params);
+    const result = await TagDal.fetchByQuery(query);
+    return result;
+  }
+
   static async updateQuestion(params, loggedUser) {
-    await TagService.validateQuestionExistance(params);
-    const tagUpdates = [];
-    const metaDataUpdates = [];
-    TagService.updateQuestionTagAndMetaData(
-      params,
-      loggedUser,
-      tagUpdates,
-      metaDataUpdates,
-    );
-    if (tagUpdates.length > 0) {
-      await TagDal.updateById(params.questionId, tagUpdates);
+    const existance = await TagDal.verifyTagExistance([
+      {
+        id: params.questionId,
+        type: 'question',
+      },
+
+      {
+        id: params.lessonId,
+        type: 'lesson',
+      },
+    ]);
+    const _exists = await TagDal.getByIndex('title', params.title);
+    if (_exists)
+      throw new CustomError(ERROR_CODES.RECORD_ALREADY_EXISTS_IN_REL);
+    // if (params.updatedTopicId) {
+    //   existance.push({
+    //     id: params.updatedTopicId,
+    //     type: 'topic',
+    //   });
+    // }
+
+    let options = [];
+    if (params?.deletedCorrectOptions) {
+      options.push(...params?.deletedCorrectOptions);
     }
-    if (metaDataUpdates.length > 0) {
-      await QuestionMetaDataDal.updateByQuestionId(
-        params.questionId,
-        metaDataUpdates,
-      );
+    if (params?.deletedOtherOptions) {
+      options.push(...params?.deletedOtherOptions);
     }
-    await TagService.updateOtherOptions(params);
 
-    await TagService.updateCorrectOptions(params);
+    const obj = options.map((option) => {
+      return { id: option, question_id: params.questionId };
+    });
 
-    await TagService.updateQuestionTopic(params);
-
-    await TagService.deleteOtherOptions(params);
-
-    await TagService.deleteCorrectOptions(params);
-
-    return true;
+    const optionExist = await QuestionOptionDal.verifyOptionExistance(obj);
+    if (existance && optionExist) {
+      // await TagService.validateQuestionExistance(params);
+      const tagUpdates = [];
+      if (params?.updatedTopicId) {
+        const topic = await TagDal.getByIndex('id', params.updatedTopicId);
+        const topicSearchIndex = topic.tag_search_index.split('-');
+        const question = await TagDal.getTagAndTagTagRel(params.questionId);
+        const tagSearchIndex = question?.tag_search_index.split('-');
+        const updatedTagSearchIndex = `${topicSearchIndex[0]}-${topicSearchIndex[1]}-${topic.title}-${tagSearchIndex[3]}-${tagSearchIndex[4]}-${tagSearchIndex[5]}`;
+        await TagDal.updateTagRelById(question?.tag_tag_id, [
+          {
+            column: 'tag_search_index',
+            value: updatedTagSearchIndex,
+          },
+        ]);
+      }
+      TagService.updateQuestionTag(params, loggedUser, tagUpdates);
+      if (tagUpdates.length > 0) {
+        await TagDal.updateById(params.questionId, tagUpdates);
+        if (params?.tagTagId) {
+          await TagDal.updateTagRelById(params?.tagTagId, [
+            {
+              column: 'tag_search_index',
+              value: params?.tagSearchIndex,
+            },
+          ]);
+        }
+      }
+      await TagService.updateOtherOptions(params);
+      await TagService.updateCorrectOptions(params);
+      await TagService.updateQuestionTopic(params);
+      await TagService.deleteOtherOptions(params);
+      await TagService.deleteCorrectOptions(params);
+      if (params.flagged === 0) {
+        await TagDal.resetReasonById(params.questionId);
+      }
+      return true;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
   }
 
   static async deleteCorrectOptions(params) {
@@ -918,11 +1581,7 @@ class TagService {
       params.deletedCorrectOptions !== null
     ) {
       const deletedCorrectOptions = params.deletedCorrectOptions.map((id) =>
-        Promise.all([
-          QuestionAnswerDal.deleteByIndex('option_id', id),
-          OptionResponseSummaryDal.deleteByIndex('option_id', id),
-          QuestionOptionDal.deleteById(id),
-        ]),
+        QuestionOptionDal.deleteById(id),
       );
       await Promise.all(deletedCorrectOptions);
     }
@@ -934,10 +1593,7 @@ class TagService {
       params.deletedOtherOptions !== null
     ) {
       const deletedOtherOptions = params.deletedOtherOptions.map((id) =>
-        Promise.all([
-          OptionResponseSummaryDal.deleteByIndex('option_id', id),
-          QuestionOptionDal.deleteById(id),
-        ]),
+        QuestionOptionDal.deleteById(id),
       );
       await Promise.all(deletedOtherOptions);
     }
@@ -956,14 +1612,11 @@ class TagService {
       const lessonId = await TagService.finalizeLevelAndLesson(lastLevel, {
         topicId: params.updatedTopicId,
       });
-      await TagDal.updateById(params.questionId, [
+
+      await TagDal.updateTagTagRelByTagId(params.questionId, [
         {
           column: 'parent_id',
           value: lessonId,
-        },
-        {
-          column: 'question_topic_id',
-          value: params.updatedTopicId,
         },
       ]);
       TagDal.updateQuestionCount(lessonId);
@@ -971,32 +1624,27 @@ class TagService {
     }
   }
 
-  static updateQuestionTagAndMetaData(
-    params,
-    loggedUser,
-    tagUpdates,
-    metaDataUpdates,
-  ) {
+  static updateQuestionTag(params, loggedUser, tagUpdates) {
     if (params.hint !== undefined && params.hint !== null) {
-      metaDataUpdates.push({
+      tagUpdates.push({
         column: 'hint',
-        value: params.hint,
+        value: params.hint.replace(/'/g, "''"),
       });
     }
+    tagUpdates.push({
+      column: 'report_count',
+      value: params.flagged,
+    });
     if (params.rational !== undefined && params.rational !== null) {
-      metaDataUpdates.push({
-        column: 'rational',
-        value: params.rational,
+      tagUpdates.push({
+        column: 'rationale',
+        value: params.rational.replace(/'/g, "''"),
       });
     }
     if (params.title !== undefined && params.title !== null) {
       tagUpdates.push({
         column: 'title',
-        value: params.title,
-      });
-      metaDataUpdates.push({
-        column: 'statement',
-        value: params.title,
+        value: params.title.replace(/'/g, "''"),
       });
     }
     if (params.status !== undefined && params.status !== null) {
@@ -1004,16 +1652,20 @@ class TagService {
         column: 'status',
         value: params.status,
       });
-      metaDataUpdates.push({
-        column: 'status',
-        value: params.status,
+    }
+
+    if (params.reference !== undefined && params.reference !== null) {
+      tagUpdates.push({
+        column: 'reference',
+        value: params.reference.replace(/'/g, "''"),
       });
     }
+
     tagUpdates.push({
       column: 'updated_by',
       value: loggedUser.id,
     });
-    return { tagUpdates, metaDataUpdates };
+    return { tagUpdates };
   }
 
   static async updateCorrectOptions(params) {
@@ -1023,28 +1675,20 @@ class TagService {
           ? QuestionOptionDal.updateById(option.id, [
               {
                 column: 'option',
-                value: option.title,
+                value: option.title.replace(/'/g, "''"),
+              },
+              {
+                column: 'option_status',
+                value: CONSTANTS.CORRECT,
               },
             ])
           : QuestionOptionDal.create({
               question_id: params.questionId,
-              option: option.title,
+              option: option.title.replace(/'/g, "''"),
               question_type: params.format,
               option_selected_count: 0,
-            }).then((createdOption) => {
-              Promise.all([
-                OptionResponseSummaryDal.create({
-                  question_id: params.questionId,
-                  option_selected_count: 0,
-                  question_type: params.format,
-                  option_id: createdOption.id,
-                }),
-                QuestionAnswerDal.create({
-                  question_id: params.questionId,
-                  question_type: params.format,
-                  option_id: createdOption.id,
-                }),
-              ]);
+              option_status: CONSTANTS.CORRECT,
+              option_selected_count: 0,
             }),
       );
       await Promise.all(correctOptionsPromises);
@@ -1056,21 +1700,16 @@ class TagService {
       const otherOptionsPromises = params.otherOptions.map((option) =>
         option.id !== null && option.id !== undefined
           ? QuestionOptionDal.updateById(option.id, [
-              { column: 'option', value: option.title },
+              { column: 'option', value: option.title.replace(/'/g, "''") },
+              { column: 'option_status', value: CONSTANTS.INCORRECT },
             ])
           : QuestionOptionDal.create({
               question_id: params.questionId,
-              option: option.title,
+              option: option.title.replace(/'/g, "''"),
               question_type: params.format,
               option_selected_count: 0,
-            }).then((createdOption) =>
-              OptionResponseSummaryDal.create({
-                question_id: params.questionId,
-                option_selected_count: 0,
-                question_type: params.format,
-                option_id: createdOption.id,
-              }),
-            ),
+              option_status: CONSTANTS.INCORRECT,
+            }),
       );
 
       await Promise.all(otherOptionsPromises);
@@ -1078,103 +1717,487 @@ class TagService {
   }
 
   static async listMapscreenHierarchy(params) {
-    const { userId } = params;
-    const tagHierarchy = await TagDal.getDomains();
-    const userTagsData = await UserTagDal.getUserTagsByUserId(userId);
-    const mapscreen = await this.mapProgressOnHierarchy({
-      domains: tagHierarchy,
-      userTagsData,
-    });
-    return mapscreen;
+    const { userId, domainId } = params;
+    const pong = await RedisCache.ping();
+    if (!pong) {
+      throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
+    }
+    let data = [];
+    let domains = [];
+    if (!domainId) {
+      domains = await TagDal.getDomains();
+    } else {
+      const response = await TagDal.verifyTagExistance([
+        { id: domainId, type: 'domain' },
+      ]);
+      if (!response) {
+        throw new CustomError(ERROR_CODES.INVALID_DATA);
+      }
+      domains = await TagDal.getDomainByIdForMapscreen(domainId);
+    }
+    if (domains.length > 0) {
+      data = this.mapScreenAndCalculation({
+        domains,
+        userId,
+      });
+    }
+    return data;
   }
 
-  static async mapProgressOnHierarchy(params) {
-    let { domains, userTagsData } = params;
-    await Promise.all(
+  static async mapScreenAndCalculation(params) {
+    const { domains, userId } = params;
+    const finalResult = await Promise.all(
       domains.map(async (domain) => {
-        const domainProgress = userTagsData.find(
-          (item) => item.tag_id === domain.id,
+        const domainData = await UserTagDal.getTagUserTag(domain.id, userId);
+        const result = await this.calculateProgressRecursive(
+          domainData,
+          userId,
         );
-        if (domainProgress) {
-          domain.progress = parseFloat(
-            (
-              (domainProgress.user_answer_count /
-                domain.total_no_of_questions) *
-              100
-            ).toFixed(2),
-          );
-        }
-        domain.categories = await TagDal.getTagByParentId(domain.id);
-        await Promise.all(
-          domain.categories.map(async (category) => {
-            const categoryProgress = userTagsData.find(
-              (item) => item.tag_id === category.id,
-            );
-            if (categoryProgress) {
-              category.progress = parseFloat(
-                (
-                  (categoryProgress.user_answer_count /
-                    category.total_no_of_questions) *
-                  100
-                ).toFixed(2),
-              );
-            }
-            category.topics = await TagDal.getTagByParentId(category.id);
-            await Promise.all(
-              category.topics.map(async (topic) => {
-                const topicProgress = userTagsData.find(
-                  (item) => item.tag_id === topic.id,
-                );
-                if (topicProgress) {
-                  topic.progress = parseFloat(
-                    (
-                      (topicProgress.user_answer_count /
-                        topic.total_no_of_questions) *
-                      100
-                    ).toFixed(2),
-                  );
-                }
-                topic.levels = await TagDal.getTagByParentId(topic.id);
-                await Promise.all(
-                  topic.levels.map(async (level) => {
-                    const levelProgress = userTagsData.find(
-                      (item) => item.tag_id === level.id,
-                    );
-                    if (levelProgress) {
-                      level.progress = parseFloat(
-                        (
-                          (levelProgress.user_answer_count /
-                            level.total_no_of_questions) *
-                          100
-                        ).toFixed(2),
-                      );
-                    }
-                    level.lessons = await TagDal.getTagByParentId(level.id);
-                    await Promise.all(
-                      level.lessons.map(async (lesson) => {
-                        const lessonProgress = userTagsData.find(
-                          (item) => item.tag_id === lesson.id,
-                        );
-                        if (lessonProgress) {
-                          lesson.progress = parseFloat(
-                            (
-                              (lessonProgress.user_answer_count /
-                                lesson.total_no_of_questions) *
-                              100
-                            ).toFixed(2),
-                          );
-                        }
-                      }),
-                    );
-                  }),
-                );
-              }),
-            );
-          }),
-        );
+        result.sort_order = domain.sort_order;
+        result[CONSTANTS.STATUS] =
+          result?.progress === 0
+            ? CONSTANTS.START
+            : result?.progress > 0 && result?.progress < 100
+              ? CONSTANTS.INPROGRESS
+              : CONSTANTS.COMPLETED;
+        return result;
       }),
     );
-    return domains;
+    return finalResult;
+  }
+
+  static async calculateProgressRecursive(
+    tag,
+    userId,
+    visitedTags = new Set(),
+  ) {
+    // Check if the tag has already been visited to prevent circular references
+    if (visitedTags.has(tag.id)) {
+      return tag; // Return the tag as-is without further processing
+    }
+    // Mark the tag as visited
+    visitedTags.add(tag.id);
+
+    /* this block calculates review lesson progress. No need to update this for sync */
+    if (tag?.type === CONSTANTS.LEVEL) {
+      tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = false;
+      tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = 0;
+      let reviewLesson = await RedisCache.get(
+        CONSTANTS.CACHE_REVIEW_LESSON,
+        `${userId}:${tag.id}`,
+      );
+      if (reviewLesson) {
+        const questions = JSON.parse(reviewLesson);
+        tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = questions.progress;
+        if (questions.progress === 100) {
+          tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = true;
+        }
+      }
+    }
+    if (tag?.type === CONSTANTS.LESSON) {
+      let lesson;
+      let cacheObj;
+      if (tag.title === 'Revised Lesson') {
+        lesson = await RedisCache.get(
+          CONSTANTS.CACHE_REVISED_LESSON,
+          `${userId}:${tag.id}`,
+        );
+      } else {
+        lesson = await RedisCache.get(
+          CONSTANTS.CACHE_LESSON,
+          `${userId}:${tag.id}`,
+        );
+      }
+      if (!lesson) {
+        tag[CONSTANTS.PROGRESS] = 0;
+      } else {
+        cacheObj = JSON.parse(lesson);
+        tag[CONSTANTS.PROGRESS] = cacheObj.progress;
+      }
+      tag[CONSTANTS.STATUS] =
+        tag[CONSTANTS.PROGRESS] === 100
+          ? CONSTANTS.COMPLETED
+          : tag[CONSTANTS.PROGRESS] > 0
+            ? CONSTANTS.INPROGRESS
+            : CONSTANTS.START;
+      return tag;
+    } else {
+      let tagProgressSum = 0;
+      let finalProgress = 0;
+      let childrenWithProgress = [];
+
+      const children = await TagDal.getDirectDescendents(tag.id, userId);
+      if (children !== null) {
+        // Recursively calculate children's progress
+        childrenWithProgress = await Promise.all(
+          children.map((child) => {
+            return this.calculateProgressRecursive(child, userId, visitedTags);
+          }),
+        );
+        if (childrenWithProgress && childrenWithProgress.length > 0) {
+          childrenWithProgress.forEach((child) => {
+            tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
+          });
+          finalProgress = Math.ceil(
+            tagProgressSum / childrenWithProgress.length,
+          );
+        }
+      }
+
+      tag[CONSTANTS.PROGRESS] = finalProgress;
+      tag[CONSTANTS.STATUS] =
+        finalProgress === 100
+          ? CONSTANTS.COMPLETED
+          : finalProgress > 0
+            ? CONSTANTS.INPROGRESS
+            : CONSTANTS.START;
+
+      switch (tag?.type) {
+        case CONSTANTS.LEVEL:
+          tag[CONSTANTS.LESSONS] = childrenWithProgress;
+          break;
+        case CONSTANTS.TOPIC:
+          tag[CONSTANTS.LEVELS] = childrenWithProgress;
+          break;
+        case CONSTANTS.CATEGORY:
+          tag[CONSTANTS.TOPICS] = childrenWithProgress;
+          break;
+        case CONSTANTS.DOMAIN:
+          tag[CONSTANTS.CATEGORIES] = childrenWithProgress;
+          break;
+      }
+      return tag;
+    }
+  }
+
+  static isTagQuestion(params) {
+    return TagDal.isTagQuestion(params.id);
+  }
+
+  static async reportQuestion(params) {
+    const { reason, user, id } = params;
+    const userBacklogQuestion =
+      await UserQuestionBacklogDal.findByQuestionIdAndUserId(id, user.id);
+    if (userBacklogQuestion)
+      await UserQuestionBacklogDal.updateById(userBacklogQuestion.id, [
+        { column: 'report_count', value: userBacklogQuestion.report_count + 1 },
+      ]);
+
+    await TagDal.addReasonAndIncrementReportCountById(id, {
+      user_id: user.id,
+      username: user.display_name,
+      reason,
+    });
+
+    return true;
+  }
+
+  static async listReviewQuestionsByLevel(params) {
+    const { levelId, userId } = params;
+    let isPremium = await checkMembership({ userId });
+    if (!isPremium) {
+      throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR);
+    }
+    const pong = await RedisCache.ping();
+    logger.info(
+      `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, ==================================`,
+    );
+    logger.info(
+      `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, pong: ${pong}`,
+    );
+    if (!pong) {
+      throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
+    }
+    const level = await TagDal.getByIndex('id', levelId);
+    if (!level || level?.type !== CONSTANTS.LEVEL) {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
+    const lessons = await TagDal.getAllLessonsByLevelId(levelId);
+    for (let x of lessons) {
+      let lesson = await RedisCache.get(
+        CONSTANTS.CACHE_LESSON,
+        `${userId}:${x.tag_id}`,
+      );
+      if (!lesson) throw new CustomError(ERROR_CODES.LEVEL_NOT_COMPLETED);
+      lesson = JSON.parse(lesson);
+      if (lesson.progress < 100)
+        throw new CustomError(ERROR_CODES.LEVEL_NOT_COMPLETED);
+    }
+    const [revisedLesson] = await TagDal.getRevisedLessonByLevelId(levelId);
+    let lesson = await RedisCache.get(
+      CONSTANTS.CACHE_REVISED_LESSON,
+      `${userId}:${revisedLesson.tag_id}`,
+    );
+    if (!lesson) throw new CustomError(ERROR_CODES.LEVEL_NOT_COMPLETED);
+    lesson = JSON.parse(lesson);
+    if (lesson.progress < 100)
+      throw new CustomError(ERROR_CODES.LEVEL_NOT_COMPLETED);
+    // check if this level is completed by the user with all lessons as completed in user_tag
+    let reviewQuestions = await RedisCache.get(
+      CONSTANTS.CACHE_REVIEW_LESSON,
+      `${userId}:${levelId}`,
+    );
+    if (!reviewQuestions) {
+      logger.info(
+        `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, review level not found in cache`,
+      );
+      let result;
+      let limit = 20;
+      result = await this.getReviewQuestions({
+        userId,
+        limit,
+      });
+      let questions = [];
+      logger.info(
+        `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, fetched review questions length: ${result.length}`,
+      );
+      if (result.length === 0) {
+        logger.info(
+          `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, fetching review questions directly from backlog without filters`,
+        );
+        result = await this.getBacklogQuestions({
+          userId,
+          limit,
+        });
+        logger.info(
+          `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, fetched review questions length: ${result.length}`,
+        );  
+      }
+      questions = await Promise.all(
+        result.map(async (question) => {
+          let isAttempted = false;
+          let isAttemptedCorrect = false;
+          let isStarred = false;
+          let notes = [];
+
+          const starredData = await UserStarredDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.question_id,
+          });
+          if (starredData) isStarred = true;
+
+          const questionNotes = await UserNotesDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.question_id,
+          });
+          if (questionNotes) notes = questionNotes;
+
+          return {
+            questionId: question.question_id,
+            questionTitle: question.question_title,
+            reference: question.reference,
+            questionType: question.question_type,
+            statement: question.statement,
+            icon: question.icon,
+            hintUrl: question.hint_url,
+            rationaleUrl: question.rationale_url,
+            metadataStatus: question.metadata_status,
+            hint: question.hint,
+            rational: question.rational,
+            options: question.options,
+            questionImage: question.icon,
+            questionVersion: question.question_version,
+            isStarred,
+            notes,
+            isAttempted,
+            isAttemptedCorrect,
+          };
+        }),
+      );
+      const returnObject = {
+        totalQuestions: questions.length,
+        answeredQuestions: 0,
+        progress: 0,
+        questions,
+      };
+      RedisCache.set(
+        CONSTANTS.CACHE_REVIEW_LESSON,
+        `${userId}:${levelId}`,
+        returnObject,
+      );
+      logger.info(
+        `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, review level saved in cache`,
+      );
+      const responseObject = {
+        totalQuestions: returnObject.totalQuestions,
+        answeredQuestions: returnObject.answeredQuestions,
+        progress: returnObject.progress,
+        correctlyAnsweredQuestions: returnObject.questions.filter(
+          (obj) => obj.isAttemptedCorrect,
+        ),
+        incorrectlyAnsweredQuestions: returnObject.questions.filter(
+          (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+        ),
+        notAnsweredQuestions: returnObject.questions.filter(
+          (obj) => !obj.isAttempted,
+        ),
+        lessonXp: returnObject.questions
+          .filter((obj) => obj.isAttemptedCorrect)
+          .reduce((sum, obj) => sum + obj.xp_achieved, 0),
+      };
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning totalQuestions: ${responseObject.totalQuestions}`,
+      );
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning answeredQuestions: ${responseObject.answeredQuestions}`,
+      );
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning correctlyAnsweredQuestions: ${responseObject.correctlyAnsweredQuestions.length}`,
+      );
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning incorrectlyAnsweredQuestions: ${responseObject.incorrectlyAnsweredQuestions.length}`,
+      );
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning notAnsweredQuestions: ${responseObject.notAnsweredQuestions.length}`,
+      );
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning progress: ${responseObject.progress}`,
+      );
+      logger.info(
+        `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning lessonXp: ${responseObject.lessonXp}`,
+      );
+      return responseObject;
+    }
+    logger.info(
+      `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, review level exists in cache`,
+    );
+    reviewQuestions = JSON.parse(reviewQuestions);
+    logger.info(
+      `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, review level questions length in cache: ${reviewQuestions.questions.length}`,
+    );
+    reviewQuestions.questions = await this.refreshQuestionList(
+      reviewQuestions.questions,
+      userId,
+    );
+    logger.info(
+      `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, review level refreshed`,
+    );
+    RedisCache.set(CONSTANTS.CACHE_REVIEW_LESSON, `${userId}:${levelId}`, {
+      totalQuestions: reviewQuestions.questions.length,
+      answeredQuestions: reviewQuestions.questions.filter(
+        (obj) => obj.isAttemptedCorrect,
+      ).length,
+      progress:
+        (reviewQuestions.questions.filter((obj) => obj.isAttemptedCorrect)
+          .length /
+          reviewQuestions.questions.length) *
+        100,
+      questions: reviewQuestions.questions,
+    });
+    logger.info(
+      `API >> List Review Questions >> userId: ${userId}, lessonId: ${levelId}, cache questions updated in cache`,
+    );
+    const responseObject = {
+      totalQuestions: reviewQuestions.totalQuestions,
+      answeredQuestions: reviewQuestions.answeredQuestions,
+      progress: reviewQuestions.progress,
+      correctlyAnsweredQuestions: reviewQuestions.questions.filter(
+        (obj) => obj.isAttemptedCorrect,
+      ),
+      incorrectlyAnsweredQuestions: reviewQuestions.questions.filter(
+        (obj) => obj.isAttempted && !obj.isAttemptedCorrect,
+      ),
+      notAnsweredQuestions: reviewQuestions.questions.filter(
+        (obj) => !obj.isAttempted,
+      ),
+      lessonXp: reviewQuestions.questions
+        .filter((obj) => obj.isAttemptedCorrect)
+        .reduce((sum, obj) => sum + obj.xp_achieved, 0),
+    };
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning totalQuestions: ${responseObject.totalQuestions}`,
+    );
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning answeredQuestions: ${responseObject.answeredQuestions}`,
+    );
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning correctlyAnsweredQuestions: ${responseObject.correctlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning incorrectlyAnsweredQuestions: ${responseObject.incorrectlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning notAnsweredQuestions: ${responseObject.notAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning progress: ${responseObject.progress}`,
+    );
+    logger.info(
+      `API >> List Rview Questions >> userId: ${userId}, lessonId: ${levelId}, returning lessonXp: ${responseObject.lessonXp}`,
+    );
+
+    return responseObject;
+  }
+
+  static async getReviewQuestions(params) {
+    const { userId, limit } = params;
+    const currentTime = Date.now();
+    const userQuestionsBacklog =
+      await UserQuestionBacklogDal.fetchUserQuestions({
+        userId,
+        currentTime,
+        limit,
+      });
+    const questionRecords = userQuestionsBacklog;
+    let questions = await Promise.all(
+      questionRecords.map(async (question) => {
+        const response = await TagDal.getQuestionByQuestionId(question);
+        return response;
+      }),
+    );
+    questions = questions.filter((subArray) => subArray.length > 0);
+    const reviewQuestions = questions.flat().map((question) => ({
+      ...question,
+      question_version: CONSTANTS.REVISED,
+    }));
+    return reviewQuestions;
+  }
+
+  static async getBacklogQuestions(params) {
+    const { userId, limit } = params;
+    const userQuestionsBacklog =
+      await UserQuestionBacklogDal.fetchUserQuestionsWithoutTimeFilter({
+        userId,
+        limit,
+      });
+    const questionRecords = userQuestionsBacklog;
+    let questions = await Promise.all(
+      questionRecords.map(async (question) => {
+        const response = await TagDal.getQuestionByQuestionId(question);
+        return response;
+      }),
+    );
+    questions = questions.filter((subArray) => subArray.length > 0);
+    const reviewQuestions = questions.flat().map((question) => ({
+      ...question,
+      question_version: CONSTANTS.REVISED,
+    }));
+    return reviewQuestions;
+  }
+
+  static async tutorial(params) {
+    const { platform, userId } = params;
+    let tutorialImages = await TagDal.getTutorialImages(platform, userId);
+    const formattedObject = tutorialImages.reduce((acc, record) => {
+      const { title, url } = record;
+      if (!acc[title])
+        acc[title] = { images: [], hasCompleted: record?.is_completed };
+      acc[title].images.push(url);
+      if (!acc[title].hasOwnProperty('hasCompleted'))
+        acc[title].hasCompleted = record?.is_completed;
+      return acc;
+    }, {});
+    return formattedObject;
+  }
+
+  static async saveTutorialProgress(params) {
+    const { tutorial_tour_completed, userId, ...restParams } = params;
+    if (tutorial_tour_completed) {
+      UserDal.updateById(userId, [
+        { column: 'tutorial_tour_completed', value: tutorial_tour_completed },
+      ]);
+    }
+    return TagDal.saveTutorialProgress({ ...restParams, user_id: userId });
   }
 }
 

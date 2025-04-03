@@ -7,10 +7,23 @@ const userResponseRouter = require('./userResponse');
 const leaderboardRouter = require('./leaderboard');
 const uploadHistoryRouter = require('./uploadHistory');
 const dashboardRouter = require('./dashboard');
+const userNotesRouter = require('./userNotes');
+const userStarredRouter = require('./userStarred');
+const subscriptionRouter = require('./subscriptions');
+const paymentsRouter = require('./paymentCreation');
+const permissionRouter = require('./permission');
+const examRouter = require("./exam");
+const roleRouter = require('./role');
+const schoolRouter = require('./school')
+const webhookRouter = require('./webHook');
+const streakHistoryRouter = require('./streakHistory');
+const packageRouter = require('./packages');
 
 const router = express.Router();
 const setRouter = (app) => {
-  app.use('/api/v1', router);
+  router.get('/health', (req, res) => res.status(200).send('OK'));
+  app.get('/health', (req, res) => res.status(200).send('OK'));
+  
   router.use(`/`, refreshTokenRouter);
   router.use(`/user`, userRouter);
   router.use('/tag', tagRouter);
@@ -19,7 +32,23 @@ const setRouter = (app) => {
   router.use('/leaderboard', leaderboardRouter);
   router.use('/uploadHistory', uploadHistoryRouter);
   router.use('/dashboard', dashboardRouter);
-  app.use('/', (req, res) => res.send('OK'));
+  router.use('/userNote', userNotesRouter);
+  router.use('/userStarred', userStarredRouter);
+  router.use('/subscrtiptions', subscriptionRouter);
+  router.use('/payment', paymentsRouter);
+  router.use('/examBuilder', examRouter);
+  router.use('/permission', permissionRouter)
+  router.use('/role', roleRouter)
+  router.use('/school', schoolRouter)
+  router.use('/webhook', webhookRouter);
+  router.use('/streakHistory', streakHistoryRouter);
+  router.use('/package', packageRouter);
+
+  app.use('/api/v1', router);
+
+  app.get('/', (req, res) => res.send('ok'));
+
+
 };
 
 module.exports = { setRouter };

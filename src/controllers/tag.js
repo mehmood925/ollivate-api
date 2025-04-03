@@ -1,8 +1,26 @@
 const { CONSTANTS } = require('../constant/constant');
+const errorMessages = require('../constant/error-messages');
 const { TagService } = require('../service/tag');
+const { getUserPermissions, getUserNotesRemainingCount, getUserStarRemainingCount, getUnclaimedQuestsCount } = require('../utils/authorization');
+const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 
 class TagController {
+  static async listQuestionsByLesson(req, res, next) {
+    try {
+      const result = await TagService.listQuestionsByLesson({
+        lessonId: req.query.lessonId,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   static async listDomains(req, res, next) {
     try {
       const result = await TagService.listDomains(req.headers.loggedUser);
@@ -31,30 +49,20 @@ class TagController {
     }
   }
 
-  static async listQuestionsByLesson(req, res, next) {
+  static async userStats(req, res, next) {
     try {
-      const result = await TagService.listQuestionsByLesson({
-        lessonId: req.query.lessonId,
-        userId: req.headers.loggedUser.id,
-      });
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
-  static async listLevelsAndLessons(req, res, next) {
-    try {
-      const result = await TagService.listLevelsAndLessons({
-        topicId: req.query.topicId,
+      const user = req.headers.loggedUser
+      const result = await TagService.userStats({
         user: req.headers.loggedUser,
       });
+      // get user permissions
+      const userPermissions = await getUserPermissions(user.id)
+      const remainingNoteCount = await getUserNotesRemainingCount(user.id)
+      const remainingStarCount = await getUserStarRemainingCount(user.id)
+      const unClaimedQuestsCount = await getUnclaimedQuestsCount({ user })
       return responseHandler({
         response: res,
-        result,
+        result : {...result, userPermissions, remainingNoteCount, remainingStarCount, unClaimedQuestsCount }
       });
     } catch (error) {
       return next(error);
@@ -77,19 +85,6 @@ class TagController {
     try {
       req.body.loggedUser = req.headers.loggedUser;
       const result = await TagService.listConsoleDomains(req.body);
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
-  static async getDomainById(req, res, next) {
-    try {
-      req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getDomainById({ id: req.query.id });
       return responseHandler({
         response: res,
         result,
@@ -152,22 +147,10 @@ class TagController {
     }
   }
 
-  static async getCategoryById(req, res, next) {
-    try {
-      req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getCategoryById({ id: req.query.id });
-      return responseHandler({
-        response: res,
-        result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
-
   static async updateCategory(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
+
       const result = await TagService.updateCategory(req.body);
       return responseHandler({
         response: res,
@@ -292,6 +275,7 @@ class TagController {
         result,
       });
     } catch (error) {
+      console.log(error);
       return next(error);
     }
   }
@@ -299,6 +283,21 @@ class TagController {
   static async updateQuestionIcon(req, res, next) {
     try {
       const result = await TagService.updateQuestionIcon(req);
+      return responseHandler({
+        response: res,
+        result: result ?? true,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async listFlaggedQuestions(req, res, next) {
+    try {
+      const result = await TagService.listFlaggedQuestions(
+        req.body,
+        req.headers.loggedUser,
+      );
       return responseHandler({
         response: res,
         result,
@@ -325,8 +324,81 @@ class TagController {
 
   static async listMapscreenHierarchy(req, res, next) {
     try {
-      const result = await TagService.listMapscreenHierarchy({
+      let result = await TagService.listMapscreenHierarchy({
         userId: req.headers.loggedUser.id,
+        domainId: req.query.domainId,
+      });
+      result = result.sort((a, b) => a.sort_order - b.sort_order);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async reportQuestion(req, res, next) {
+    try {
+      const { body, headers, params } = req;
+      body.user = headers.loggedUser;
+      body.id = params.id;
+
+      const isTagQuestion = await TagService.isTagQuestion(body);
+      if (!isTagQuestion)
+        throw new CustomError(errorMessages.WRONG_QUESTION_ID);
+      let result = await TagService.reportQuestion(body);
+
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async listReviewQuestionsByLevel(req, res, next) {
+    try {
+      const result = await TagService.listReviewQuestionsByLevel({
+        levelId: req.query.levelId,
+        userId: req.headers.loggedUser.id,
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async tutorial(req, res, next) {
+    try {
+      const { loggedUser } = req.headers;
+      const result = await TagService.tutorial({
+        platform: req.query.platform,
+        userId: loggedUser.id
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async saveTutorialProgress(req, res, next) {
+    try {
+      const { body, headers } = req;
+      const { sectionTitle: title, sectionCompleted: is_completed, tourCompleted: tutorial_tour_completed } = body;
+      const { id: userId } = headers.loggedUser;
+      const result = await TagService.saveTutorialProgress({
+        title,
+        is_completed,
+        tutorial_tour_completed,
+        userId
       });
       return responseHandler({
         response: res,
