@@ -1,0 +1,34 @@
+const soap = require('soap');
+const ERROR_CODES = require('../constant/error-messages');
+
+class SoapClient {
+  constructor(wsdlUrl, options = {}) {
+    this.wsdlUrl = wsdlUrl;
+    this.options = options;
+    this.client = null;
+  }
+
+  async initialize() {
+    try {
+      this.client = await soap.createClientAsync(this.wsdlUrl, this.options);
+      return this.client;
+    } catch (error) {
+      throw new CustomError(ERROR_CODES.SOAP_CLIENT_INITIALIZATION_ERROR);
+    }
+  }
+
+  async callMethod(methodName, args) {
+    if (!this.client) {
+      await this.initialize();
+    }
+    
+    try {
+      const result = await this.client[methodName + 'Async'](args);
+      return result[0];
+    } catch (error) {
+      console.log(error);
+    }
+  }
+}
+
+module.exports = SoapClient;

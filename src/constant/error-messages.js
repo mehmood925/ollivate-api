@@ -133,4 +133,7 @@ module.exports = {
   INVALID_REGISTRATION_CODE: {
     message: 'Incorrect regiatration code. Please try again.',
   },
+  SOAP_CLIENT_INITIALIZATION_ERROR: {
+    message: 'Error initializing SOAP client',
+  }
 };
