@@ -94,13 +94,13 @@ adminRouter.post(
 );
 adminRouter.post(
   '/admin/AanaMember',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware([CONSTANTS.USER]),
   validationMiddleware(userValidations.validateAanaMember),
   AnaCreditController.verfiyAanaMember,
 );
 adminRouter.post(
   '/admin/submitReport',
-  authMiddleware([CONSTANTS.ADMIN]),
+  authMiddleware([CONSTANTS.USER]),
   validationMiddleware(userValidations.submitCeCredits),
   AnaCreditController.submitReport,
 );
