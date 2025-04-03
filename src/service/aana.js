@@ -1,6 +1,6 @@
 const SoapClient = require('../utils/soapClient');
 
-class AnaCreditService {
+class AanaService {
   static async getClient() {
     const client = new SoapClient(process.env.ANA_WSDL_URL, {
       disableCache: true,
@@ -46,4 +46,4 @@ class AnaCreditService {
   }
 }
 
-module.exports = AnaCreditService;
+module.exports = AanaService;

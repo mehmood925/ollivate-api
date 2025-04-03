@@ -4,7 +4,6 @@ const validationMiddleware = require('../middleware/validation');
 const userValidations = require('../validations/user');
 const { authMiddleware } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
-const AnaCreditController = require('../controllers/ana');
 
 const adminRouter = express.Router();
 adminRouter.post(
@@ -91,18 +90,6 @@ adminRouter.post(
   authMiddleware('update-user'),
   validationMiddleware(userValidations.updateUser),
   UserController.updateUser,
-);
-adminRouter.post(
-  '/admin/AanaMember',
-  authMiddleware([CONSTANTS.USER]),
-  validationMiddleware(userValidations.validateAanaMember),
-  AnaCreditController.verfiyAanaMember,
-);
-adminRouter.post(
-  '/admin/submitReport',
-  authMiddleware([CONSTANTS.USER]),
-  validationMiddleware(userValidations.submitCeCredits),
-  AnaCreditController.submitReport,
 );
 
 adminRouter.get(
