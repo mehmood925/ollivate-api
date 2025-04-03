@@ -28,6 +28,7 @@ const { mobileSubscriptionsProducts } = require('./mobileSubscriptionProducts')
 const { userUUIDs } = require('./userUUIDs');
 const { wikimediaImages } = require('./wikimediaImagesSeeder')
 const { resetDefaultUserSubscriptions } = require('./resetDefaultUserSubscriptions');
+const { seedIosPackageIds } = require('./mobilePackage');
 
 const { logger } = require('../src/utils/logger');
 
@@ -65,10 +66,10 @@ const seedQuestions = async () => {
     await seedSchools({client})
     await mobileSubscriptionsProducts({ client })
     await userUUIDs({ client });
-    await wikimediaImages({ client })
-    await resetDefaultUserSubscriptions({ client })
-
+    await wikimediaImages({ client });
+    await resetDefaultUserSubscriptions({ client });
     await seedPackagesFromGateways({client});
+    await seedIosPackageIds( { client } );
     client.end();
   } catch (e) {
     logger.error(e);
