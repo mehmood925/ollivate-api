@@ -1,5 +1,6 @@
 const soap = require('soap');
 const ERROR_CODES = require('../constant/error-messages');
+const CustomError = require('./error');
 
 class SoapClient {
   constructor(wsdlUrl, options = {}) {
@@ -13,6 +14,7 @@ class SoapClient {
       this.client = await soap.createClientAsync(this.wsdlUrl, this.options);
       return this.client;
     } catch (error) {
+      console.log(error);
       throw new CustomError(ERROR_CODES.SOAP_CLIENT_INITIALIZATION_ERROR);
     }
   }
