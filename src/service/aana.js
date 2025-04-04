@@ -15,7 +15,7 @@ class AanaService {
   static async verfiyAanaMember(params) {
     try {
       const client = await this.getClient();
-      const result = await client.callMethod('verfiyAanaMemberAsync', params);
+      const result = await client.callMethod('verifyAanaMemberAsync', params);
       return this.processResponse(result);
     } catch (error) {
       console.log(error);
