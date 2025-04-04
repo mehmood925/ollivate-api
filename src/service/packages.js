@@ -79,7 +79,7 @@ class PackagesService {
 
         const userPaymentData = {
           user_id,
-          subscription_id: null,
+          subscription_id: 1,
           amount: amountInCoins,
           currency: price.currency || '',
           description: paymentIntent?.description || 'successfully bought coins',
