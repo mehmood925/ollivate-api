@@ -5,9 +5,15 @@ class AanaController {
     try {
       const params = req.body;
       const result = await AanaService.verfiyAanaMember(params);
-      return res.status(200).json({
-        success: true,
-        data: result,
+      if (result) {
+        return res.status(200).json({
+          success: true,
+          data: result,
+        });
+      }
+      return res.status(400).json({
+        success: false,
+        data: null,
       });
     } catch (error) {
       next(error);
