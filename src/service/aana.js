@@ -1,3 +1,4 @@
+require('dotenv').config();
 const SoapClient = require('../utils/soapClient');
 
 class AanaService {
