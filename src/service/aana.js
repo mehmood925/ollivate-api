@@ -42,7 +42,8 @@ class AanaService {
     return {
       status: response.status,
       data: response.data,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
+      response: response,
     };
   }
 }
