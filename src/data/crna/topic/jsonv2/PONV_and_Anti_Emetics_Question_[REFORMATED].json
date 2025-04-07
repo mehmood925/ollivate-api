@@ -1,0 +1,422 @@
+{
+  "questions": [
+    {
+      "question_id": "ponv_001",
+      "correct_options": [
+        "Female sex"
+      ],
+      "wrong_options": [
+        "Advanced age",
+        "History of gastroesophageal reflux disease",
+        "Current smoking status"
+      ],
+      "reference": [
+        "Clinical research on PONV risk factors; gender-based studies"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which patient characteristic is the strongest predictor of postoperative nausea and vomiting (PONV)?",
+      "correct_answer_explanation": "Female sex is the strongest predictor of PONV, as hormonal and physiologic differences contribute significantly to increased susceptibility to nausea and vomiting after surgery.\\n\\nPONV occurs due to complex interactions between neurotransmitters in the brainstem, gastrointestinal system, and vestibular apparatus. Among multiple risk factors, female sex has been consistently identified as the strongest predictor. Studies have shown that women have nearly 2.5 times the risk of experiencing PONV compared to men. The increased prevalence is thought to be due to hormonal influences, particularly estrogen and progesterone, which affect serotonergic and dopaminergic pathways involved in nausea and vomiting. Additionally, fluctuations in these hormones, such as during pregnancy or the menstrual cycle, further support the association between female sex and PONV."
+    },
+    {
+      "question_id": "ponv_002",
+      "correct_options": [
+        "Inhalational anesthesia with volatile agents"
+      ],
+      "wrong_options": [
+        "Total intravenous anesthesia (TIVA) with propofol",
+        "Regional anesthesia without sedation",
+        "Monitored anesthesia care (MAC) with midazolam"
+      ],
+      "reference": [
+        "PONV guidelines; anesthetic technique comparison studies"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which anesthetic technique is associated with the highest risk of PONV?",
+      "correct_answer_explanation": "Inhalational anesthesia with volatile agents significantly increases PONV risk due to their emetogenic properties, particularly in the early postoperative period.\\n\\nVolatile anesthetics, including sevoflurane, desflurane, and isoflurane, have a well-documented association with PONV. These agents act on the chemoreceptor trigger zone (CTZ) and vomiting center in the brainstem, stimulating emesis pathways. The risk of PONV increases proportionally with the duration of anesthesia exposure, with dose-dependent effects.\\n\\nIn contrast, TIVA with propofol has antiemetic properties, reducing PONV risk by approximately 50% compared to inhaled anesthetics. This is attributed to GABAergic modulation and decreased serotonin release in the central nervous system."
+    },
+    {
+      "question_id": "ponv_003",
+      "correct_options": [
+        "5-HT3 receptors"
+      ],
+      "wrong_options": [
+        "Dopamine D2 receptors",
+        "Histamine H1 receptors",
+        "Muscarinic M1 receptors"
+      ],
+      "reference": [
+        "Pharmacology of antiemetics; serotonin pathways in PONV"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which neurotransmitter receptor is the primary target of serotonin antagonists used for PONV prevention?",
+      "correct_answer_explanation": "Serotonin (5-HT3) receptor antagonists, such as ondansetron, effectively reduce PONV by blocking serotonin release in the gut and brainstem.\\n\\nSerotonin (5-hydroxytryptamine, 5-HT3) receptors play a central role in triggering nausea and vomiting. These receptors are located in both the gastrointestinal tract (vagal afferents) and the brainstem (chemoreceptor trigger zone and vomiting center). During surgery and anesthesia, serotonin is released from enterochromaffin cells in the gut, activating vagal afferents, which then transmit signals to the brainstem, initiating the vomiting reflex.\\n\\n5-HT3 antagonists like ondansetron, granisetron, dolasetron, and palonosetron block this pathway, reducing the emetic response without causing sedation. These drugs are particularly useful for patients at moderate to high risk for PONV, as they decrease nausea incidence by approximately 25% per agent used."
+    },
+    {
+      "question_id": "ponv_004",
+      "correct_options": [
+        "Increased blood glucose levels"
+      ],
+      "wrong_options": [
+        "QT interval prolongation",
+        "Excessive sedation",
+        "Severe hypotension"
+      ],
+      "reference": [
+        "Anesthesia practice guidelines; corticosteroid side effects"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which of the following is a known side effect of dexamethasone when used for PONV prophylaxis?",
+      "correct_answer_explanation": "Dexamethasone is a corticosteroid widely used for PONV prophylaxis. Its most significant side effect in perioperative settings is elevated blood glucose levels, particularly in diabetic patients.\\n\\nDexamethasone is commonly administered at doses of 4–8 mg IV during surgery to reduce PONV incidence. Its antiemetic mechanism is not fully understood, but it may act by reducing inflammatory mediators in the gut and stabilizing neurotransmitter pathways in the central nervous system. However, glucose elevation is a well-recognized side effect. In non-diabetic patients, this may be clinically insignificant, but in diabetics, the increase in blood glucose can be substantial, requiring perioperative monitoring."
+    },
+    {
+      "question_id": "ponv_005",
+      "correct_options": [
+        "Aprepitant"
+      ],
+      "wrong_options": [
+        "Ondansetron",
+        "Metoclopramide",
+        "Dimenhydrinate"
+      ],
+      "reference": [
+        "PDNV prevention studies; NK1 antagonist pharmacokinetics"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which antiemetic is most effective for preventing post-discharge nausea and vomiting (PDNV)?",
+      "correct_answer_explanation": "Aprepitant, an NK1 receptor antagonist, is the most effective agent for long-lasting PONV and PDNV prevention due to its prolonged half-life and central inhibition of substance P.\\n\\nPost discharge nausea and vomiting (PDNV) refers to nausea and vomiting that occurs after a patient has left the hospital, typically within 48 hours postoperatively. This is a significant concern in outpatient surgery, where prolonged nausea can lead to dehydration, delayed recovery, and the need for medical intervention. Since standard 5-HT3 antagonists (like ondansetron) last only 4–6 hours, they may not provide adequate prophylaxis for PDNV, which is why longer-acting agents are preferred.\\n\\nAprepitant is a neurokinin-1 (NK1) receptor antagonist, blocking the action of substance P in the brainstem’s vomiting center. Its half-life is approximately 40 hours, making it significantly longer-lasting than serotonin antagonists. Studies have demonstrated that aprepitant is superior to ondansetron in reducing postdischarge vomiting, making it the preferred choice for PDNV prevention, particularly in high-risk patients. Additionally, it does not cause QT prolongation, making it a safer choice for patients with cardiac risk factors."
+    },
+    {
+      "question_id": "ponv_006",
+      "correct_options": [
+        "Total intravenous anesthesia (TIVA) with propofol"
+      ],
+      "wrong_options": [
+        "Intravenous fentanyl boluses",
+        "Patient-controlled opioid analgesia",
+        "Increased volatile anesthetic concentrations"
+      ],
+      "reference": [
+        "Multimodal PONV prevention; opioid-sparing anesthesia techniques"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which opioid-sparing technique is most effective in reducing PONV risk?",
+      "correct_answer_explanation": "TIVA with propofol is the most effective opioid-sparing technique for reducing PONV, as propofol has intrinsic antiemetic properties and avoids the emetogenic effects of volatile anesthetics.\\n\\nOpioid use is a well-established dose-dependent risk factor for PONV. Opioids contribute to nausea and vomiting by directly stimulating the chemoreceptor trigger zone (CTZ) in the brainstem and slowing gastric motility, leading to gastroparesis. Multimodal strategies aimed at reducing intraoperative and postoperative opioid use are key to minimizing PONV.\\n\\nAmong the opioid-sparing techniques, TIVA with propofol is the most effective method for reducing PONV risk. Propofol has direct antiemetic properties, likely due to its modulation of GABA receptors and serotonin release in the brainstem. Additionally, TIVA eliminates the need for volatile anesthetics, which are among the strongest triggers for early postoperative nausea. Studies have shown that TIVA with propofol reduces PONV incidence by up to 50% compared to inhalational anesthesia."
+    },
+    {
+      "question_id": "ponv_007",
+      "correct_options": [
+        "Droperidol"
+      ],
+      "wrong_options": [
+        "Dexamethasone",
+        "Scopolamine",
+        "Aprepitant"
+      ],
+      "reference": [
+        "FDA black-box warning on droperidol; QT prolongation risk data"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which of the following antiemetics is contraindicated in a patient with prolonged QT syndrome?",
+      "correct_answer_explanation": "Droperidol is contraindicated in prolonged QT syndrome, as it significantly prolongs the QT interval and increases the risk of torsades de pointes and fatal arrhythmias.\\n\\nThe QT interval represents the time taken for the heart’s ventricles to depolarize and repolarize. A prolonged QT interval increases the risk of torsades de pointes, a potentially fatal ventricular arrhythmia. Many commonly used antiemetics have QT-prolonging effects, making them contraindicated in patients with congenital or acquired long QT syndrome.\\n\\nDroperidol, a dopamine (D2) receptor antagonist, has been associated with dose-dependent QT prolongation. In 2001, the FDA issued a black-box warning on droperidol due to reports of sudden cardiac death from QT prolongation and torsades de pointes. While later studies suggested that low doses (<1 mg IV) are safe, many institutions still avoid droperidol in patients at risk for arrhythmias."
+    },
+    {
+      "question_id": "ponv_008",
+      "correct_options": [
+        "A 32-year-old female non-smoker with a history of motion sickness undergoing laparoscopic cholecystectomy"
+      ],
+      "wrong_options": [
+        "A 50-year-old male smoker undergoing knee arthroscopy under spinal anesthesia",
+        "A 65-year-old male with diabetes undergoing coronary artery bypass grafting (CABG) under general anesthesia",
+        "A 40-year-old female smoker undergoing breast augmentation with total intravenous anesthesia (TIVA)"
+      ],
+      "reference": [
+        "Apfel risk score for PONV; high-risk surgery data"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which patient is at the highest risk for experiencing PONV?",
+      "correct_answer_explanation": "A young, female, non-smoker with a history of motion sickness undergoing laparoscopic surgery has the highest risk for PONV due to multiple independent risk factors.\\n\\nPONV risk is influenced by patient factors, anesthetic techniques, and surgical procedures. The Apfel risk score includes"
+    },
+    {
+      "question_id": "ponv_009",
+      "correct_options": [
+        "Inhibition of muscarinic M1 receptors in the vestibular system"
+      ],
+      "wrong_options": [
+        "Blockade of serotonin 5-HT3 receptors in the gastrointestinal tract",
+        "Antagonism of dopamine D2 receptors in the chemoreceptor trigger zone",
+        "Inhibition of neurokinin-1 (NK1) receptors in the brainstem"
+      ],
+      "reference": [
+        "Pharmacology of scopolamine; vestibular system role in PONV"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "What is the primary mechanism of action of scopolamine in preventing PONV?",
+      "correct_answer_explanation": "Scopolamine prevents PONV primarily by blocking muscarinic M1 receptors in the vestibular system, reducing nausea associated with motion and vestibular stimulation.\\n\\nScopolamine is an anticholinergic agent that exerts its antiemetic effect through M1 receptor blockade in the vestibular system and vomiting center. It is commonly administered as a transdermal patch and provides up to 72 hours of protection. It is especially effective for surgeries involving the head, neck, or inner ear and in patients with a history of motion sickness.\\n\\nIt does not act on serotonin, dopamine, or NK1 receptors, which are targets of other antiemetic classes."
+    },
+    {
+      "question_id": "ponv_010",
+      "correct_options": [
+        "Prochlorperazine"
+      ],
+      "wrong_options": [
+        "Palonosetron",
+        "Scopolamine",
+        "Dimenhydrinate"
+      ],
+      "reference": [
+        "Dopamine antagonist treatment of opioid-induced nausea; prochlorperazine efficacy"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which antiemetic is most appropriate for treating opioid-induced nausea?",
+      "correct_answer_explanation": "Prochlorperazine, a phenothiazine, is highly effective for treating opioid-induced nausea due to its dopamine D2 receptor antagonism in the chemoreceptor trigger zone (CTZ).\\n\\nOpioid-induced nausea is primarily dopamine-mediated. Opioids activate D2 receptors in the CTZ, which triggers the vomiting reflex. Prochlorperazine effectively blocks these receptors, reducing nausea.\\n\\nOther agents such as palonosetron (5-HT3 antagonist), scopolamine (M1 antagonist), and dimenhydrinate (H1 antagonist) are less effective for opioid-related nausea because they act on different pathways."
+    },
+    {
+      "question_id": "ponv_011",
+      "correct_options": [
+        "Total intravenous anesthesia (TIVA) with propofol and multimodal antiemetic prophylaxis"
+      ],
+      "wrong_options": [
+        "Inhalational anesthesia with sevoflurane and a single dose of ondansetron",
+        "Regional anesthesia with a postoperative opioid infusion",
+        "Nitrous oxide-based anesthesia with metoclopramide prophylaxis"
+      ],
+      "reference": [
+        "Guidelines for PONV prevention in high-risk surgical patients"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which strategy is most effective for preventing PONV in a high-risk patient undergoing laparoscopic surgery?",
+      "correct_answer_explanation": "TIVA with propofol and multimodal antiemetic prophylaxis is the most effective strategy to reduce PONV risk in high-risk patients, as propofol is inherently antiemetic and avoids volatile anesthetics.\\n\\nLaparoscopic surgery increases PONV risk due to peritoneal irritation and CO2 insufflation. TIVA avoids volatile anesthetics, and propofol has antiemetic effects. Multimodal prophylaxis—using agents such as 5-HT3 antagonists, dexamethasone, and scopolamine—targets multiple emetogenic pathways, offering superior protection compared to single-agent regimens or emetogenic anesthetics."
+    },
+    {
+      "question_id": "ponv_012",
+      "correct_options": [
+        "Ondansetron and dexamethasone"
+      ],
+      "wrong_options": [
+        "Metoclopramide and droperidol",
+        "Dimenhydrinate and scopolamine",
+        "Haloperidol and aprepitant"
+      ],
+      "reference": [
+        "Pediatric PONV management; antiemetic guidelines for strabismus surgery"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which of the following is the most appropriate antiemetic regimen for a child undergoing strabismus surgery?",
+      "correct_answer_explanation": "A combination of ondansetron and dexamethasone is the most evidence-based regimen for reducing PONV in pediatric patients undergoing strabismus surgery, a high-risk procedure.\\n\\nOndansetron (a 5-HT3 antagonist) and dexamethasone (a corticosteroid) together offer synergistic antiemetic effects with minimal side effects in children. Metoclopramide and droperidol are associated with extrapyramidal symptoms. Dimenhydrinate and scopolamine target vestibular nausea and are ineffective for surgical PONV. Haloperidol is generally avoided in pediatrics, and aprepitant lacks sufficient data for routine pediatric use."
+    },
+    {
+      "question_id": "ponv_013",
+      "correct_options": [
+        "Metoclopramide"
+      ],
+      "wrong_options": [
+        "Ondansetron",
+        "Aprepitant",
+        "Dexamethasone"
+      ],
+      "reference": [
+        "Parkinson’s disease pharmacology and antiemetic guidelines"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which antiemetic should be avoided in a patient with Parkinson’s disease?",
+      "correct_answer_explanation": "Metoclopramide should be avoided in Parkinson’s disease because it blocks dopamine D2 receptors, exacerbating bradykinesia, rigidity, and tremors.\\n\\nParkinson’s disease results from dopaminergic neuron degeneration in the substantia nigra. Metoclopramide, a dopamine antagonist, worsens Parkinsonian symptoms and can cause extrapyramidal side effects such as dystonia, akathisia, and tardive dyskinesia. It crosses the blood-brain barrier, further aggravating motor symptoms. Safer options for PONV in Parkinson’s patients include ondansetron, aprepitant, and dexamethasone, which do not act on dopamine receptors."
+    },
+    {
+      "question_id": "ponv_014",
+      "correct_options": [
+        "Palonosetron"
+      ],
+      "wrong_options": [
+        "Ondansetron",
+        "Metoclopramide",
+        "Scopolamine"
+      ],
+      "reference": [
+        "Clinical studies comparing efficacy of 5-HT3 antagonists for delayed PONV"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which of the following antiemetics is most effective for delayed PONV prevention?",
+      "correct_answer_explanation": "Palonosetron is the most effective agent for delayed PONV, as it has a long half-life (~40 hours) and high 5-HT3 receptor affinity, providing extended nausea prevention.\\n\\nDelayed PONV occurs after 24 hours postoperatively and requires long-acting antiemetics. Palonosetron’s high receptor binding and long duration make it superior to other 5-HT3 antagonists like ondansetron. It is especially beneficial in high-risk patients undergoing outpatient or major surgeries where delayed nausea is a concern."
+    },
+    {
+      "question_id": "ponv_015",
+      "correct_options": [
+        "TIVA with propofol, dexamethasone, ondansetron, and a scopolamine patch"
+      ],
+      "wrong_options": [
+        "Inhalational anesthesia with sevoflurane and a single dose of ondansetron",
+        "General anesthesia with nitrous oxide and metoclopramide prophylaxis",
+        "Regional anesthesia with a postoperative morphine PCA for pain control"
+      ],
+      "reference": [
+        "PONV management in high-risk surgical patients"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "What is the most appropriate perioperative PONV prophylaxis plan for a high-risk outpatient laparoscopic hysterectomy?",
+      "correct_answer_explanation": "The most effective strategy for this high-risk patient is TIVA with propofol and multimodal antiemetic prophylaxis, including dexamethasone, ondansetron, and a scopolamine patch. This targets multiple emetogenic pathways and significantly reduces the risk of PONV. TIVA avoids volatile agents, dexamethasone and ondansetron block inflammatory and serotonergic pathways, and scopolamine prevents vestibular-mediated nausea."
+    },
+    {
+      "question_id": "ponv_016",
+      "correct_options": [
+        "Aprepitant"
+      ],
+      "wrong_options": [
+        "Ondansetron",
+        "Droperidol",
+        "Granisetron"
+      ],
+      "reference": [
+        "PONV prevention in patients with cardiac arrhythmia risk"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "Which antiemetic is the safest choice for a patient with long QT syndrome undergoing major abdominal surgery?",
+      "correct_answer_explanation": "Aprepitant is the safest antiemetic for patients with long QT syndrome because it does not prolong the QT interval, unlike serotonin and dopamine antagonists.\\n\\nAprepitant blocks NK1 receptors without affecting cardiac repolarization, making it ideal for patients at risk of arrhythmias. It is effective for both early and delayed PONV and can be safely combined with dexamethasone."
+    },
+    {
+      "question_id": "ponv_017",
+      "correct_options": [
+        "Dexamethasone, ondansetron, and a scopolamine patch"
+      ],
+      "wrong_options": [
+        "Metoclopramide, droperidol, and haloperidol",
+        "Lorazepam, dimenhydrinate, and promethazine",
+        "Diphenhydramine, meclizine, and opioid-free anesthesia"
+      ],
+      "reference": [
+        "Multimodal PONV prevention guidelines"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "What is the best PONV prophylaxis strategy for a non-smoking female undergoing breast reconstruction with a history of PONV?",
+      "correct_answer_explanation": "The best approach is a combination of dexamethasone, ondansetron, and a scopolamine patch, which together provide effective, non-sedating, multimodal prophylaxis. Each drug targets a different pathway, reducing the risk of PONV in high-risk patients undergoing emetogenic procedures like breast surgery. Other regimens listed either cause excessive sedation or are less effective."
+    },
+    {
+      "question_id": "ponv_018",
+      "correct_options": [
+        "Dexamethasone, ondansetron, and aprepitant"
+      ],
+      "wrong_options": [
+        "Metoclopramide, droperidol, and dimenhydrinate",
+        "Promethazine, diphenhydramine, and haloperidol",
+        "Prochlorperazine, granisetron, and renally adjusted ondansetron"
+      ],
+      "reference": [
+        "Safe antiemetics for patients with renal insufficiency"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "What is the optimal antiemetic regimen for a dialysis patient undergoing abdominal surgery?",
+      "correct_answer_explanation": "The best choice is dexamethasone, ondansetron, and aprepitant, as they provide multimodal PONV prevention without relying on renal clearance. This is crucial in end-stage renal disease to avoid drug accumulation and side effects. Ondansetron and aprepitant are metabolized hepatically, and dexamethasone does not require renal dosing adjustment."
+    },
+    {
+      "question_id": "ponv_019",
+      "correct_options": [
+        "Dexamethasone, ondansetron, and regional anesthesia without opioids"
+      ],
+      "wrong_options": [
+        "Droperidol, metoclopramide, and general anesthesia with opioid-sparing analgesia",
+        "Scopolamine patch, haloperidol, and PCA morphine postoperatively",
+        "Nitrous oxide-based anesthesia with ondansetron"
+      ],
+      "reference": [
+        "PONV management in patients with respiratory disease"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "What is the best PONV prevention strategy in a COPD patient undergoing spinal anesthesia?",
+      "correct_answer_explanation": "The best approach is a combination of dexamethasone, ondansetron, and regional anesthesia with opioid avoidance. This minimizes both PONV and the risk of postoperative respiratory depression. General anesthesia, QT-prolonging drugs, or sedating agents should be avoided in patients with severe COPD."
+    },
+    {
+      "question_id": "ponv_020",
+      "correct_options": [
+        "Ondansetron, dexamethasone, and total intravenous anesthesia (TIVA) with propofol"
+      ],
+      "wrong_options": [
+        "Metoclopramide, scopolamine, and inhalational anesthesia with sevoflurane",
+        "Haloperidol, promethazine, and opioid-based pain control",
+        "Droperidol, lorazepam, and nitrous oxide-based anesthesia"
+      ],
+      "reference": [
+        "PONV management in diabetic and GERD patients"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "What is the best PONV prophylaxis in a diabetic patient with GERD undergoing inguinal hernia repair?",
+      "correct_answer_explanation": "The best approach is ondansetron, dexamethasone, and TIVA with propofol, which minimizes PONV risk while avoiding delayed gastric emptying and minimizing hyperglycemia. Metoclopramide should be avoided in diabetics due to the risk of gastroparesis, and volatile agents or sedating drugs are not ideal in GERD patients."
+    },
+    {
+      "question_id": "ponv_021",
+      "correct_options": [
+        "Ondansetron and diphenhydramine"
+      ],
+      "wrong_options": [
+        "Metoclopramide and droperidol",
+        "Scopolamine and dexamethasone",
+        "Haloperidol and lorazepam"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "PONV and antiemetics"
+      ],
+      "question": "What is the safest and most effective PONV prophylaxis for a pregnant woman in her first trimester undergoing surgery?",
+      "correct_answer_explanation": "Ondansetron and diphenhydramine are the safest and most effective antiemetics for pregnant patients undergoing surgery. They provide effective nausea control without significant teratogenic risk. Dexamethasone is avoided due to concerns about fetal development, and dopamine antagonists carry risks of sedation and extrapyramidal effects."
+    }
+  ]
+}

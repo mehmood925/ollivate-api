@@ -42,20 +42,21 @@ const authMiddleware = (requiredPermission) => async (req, res, next) => {
     if (!userTokens.some((item) => item.token === token))
       throw new CustomError(errorMessages.INVALID_AUTHORIZATION_HEADER);
 
-    const user = await UserDal.getByIndex('id', verifiedToken.id);
-    const permissions = await getUserPermissions(user.id)
-    if (!user?.is_active )
+    let user = await UserDal.getByIndex('id', verifiedToken.id);
+    const permissions = await getUserPermissions(user.id);
+    if (!user?.is_active)
       throw new CustomError(errorMessages.USER_NOT_AUTHORIZED);
     if (!permissions.includes(requiredPermission))
       throw new CustomError(errorMessages.LACK_OF_PERMISSIONS);
-    
+    let roleTitle = await RoleDal.getByIndex('id', user.role_id);
+    user.role_title = roleTitle.title;
     if (!user.email_verified) throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     delete user.password;
     req.headers.loggedUser = user;
     req.headers.token = token;
     return next();
   } catch (error) {
-    return next(error)
+    return next(error);
   }
 };
 
