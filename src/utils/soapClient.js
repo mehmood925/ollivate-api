@@ -25,7 +25,7 @@ class SoapClient {
     }
     
     try {
-      const result = await this.client[methodName + 'Async'](args);
+      const result = await this.client[methodName](args);
       return result[0];
     } catch (error) {
       console.log(error);
