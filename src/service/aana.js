@@ -15,7 +15,7 @@ class AanaService {
   static async verfiyAanaMember(params) {
     try {
       const client = await this.getClient();
-      const result = await client.callMethod('verifyAanaMemberAsync', params);
+      const result = await client.callMethod('IsValidAanaMemberAsync', params);
       return this.processResponse(result);
     } catch (error) {
       console.log(error);
@@ -25,7 +25,7 @@ class AanaService {
   static async submitReport(params) {
     try {
       const client = await this.getClient();
-      const result = await client.callMethod('submitReportAsync', params);
+      const result = await client.callMethod('SubmitCeCreditsAsync', params);
       return this.processResponse(result);
     } catch (error) {
       console.log(error);
