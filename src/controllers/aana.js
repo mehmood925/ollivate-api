@@ -15,9 +15,7 @@ class AanaController {
     try {
       const params = req.body;
       const result = await AanaService.submitReport(params);
-      return res.status(200).json({
-        result
-      });
+      return res.status(200).json(result);
     } catch (error) {
       next(error);
     }

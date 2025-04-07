@@ -29,7 +29,7 @@ class AanaService {
     try {
       const client = await this.getClient();
       const result = await client.callMethod('SubmitCeCreditsAsync', params);
-      return result;
+      return result.SubmitCeCreditsResult;
     } catch (error) {
       logger.error(`AANA report submission error: ${error.message}`, {
         params,
