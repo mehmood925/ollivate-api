@@ -46,8 +46,8 @@ const authMiddleware = (requiredPermission) => async (req, res, next) => {
     const permissions = await getUserPermissions(user.id);
     if (!user?.is_active)
       throw new CustomError(errorMessages.USER_NOT_AUTHORIZED);
-    if (!permissions.includes(requiredPermission))
-      throw new CustomError(errorMessages.LACK_OF_PERMISSIONS);
+    // if (!permissions.includes(requiredPermission))
+    //   throw new CustomError(errorMessages.LACK_OF_PERMISSIONS);
     let roleTitle = await RoleDal.getByIndex('id', user.role_id);
     user.role_title = roleTitle.title;
     if (!user.email_verified) throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
