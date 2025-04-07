@@ -1,5 +1,7 @@
 require('dotenv').config();
 const SoapClient = require('../utils/soapClient');
+const logger = require('../utils/logger');
+const ERROR_CODES = require('../constant/error-messages');
 
 class AanaService {
   static async getClient() {
@@ -16,9 +18,10 @@ class AanaService {
     try {
       const client = await this.getClient();
       const result = await client.callMethod('IsValidAanaMemberAsync', params);
-      return this.processResponse(result);
+      return result.IsValidAanaMemberResult;
     } catch (error) {
-      console.log(error);
+      logger.error(`AANA verification error: ${error.message}`, { params });
+      throw new Error(ERROR_CODES.FAILED_TO_VERIFY_AANA_MEMBERSHIP);
     }
   }
 
@@ -26,25 +29,13 @@ class AanaService {
     try {
       const client = await this.getClient();
       const result = await client.callMethod('SubmitCeCreditsAsync', params);
-      return this.processResponse(result);
+      return result.IsSubmissionSuccessful;
     } catch (error) {
-      console.log(error);
+      logger.error(`AANA report submission error: ${error.message}`, {
+        params,
+      });
+      throw new Error(ERROR_CODES.FAILED_TO_SUBMIT_CE_CREDITS);
     }
-  }
-  
-  
-  static processResponse(response) {
-    // Process and transform the SOAP response as needed
-    if (!response || response.error) {
-      console.log('Error occurred:', response.error);
-    }
-    
-    return {
-      status: response.status,
-      data: response.data,
-      timestamp: new Date().toISOString(),
-      response: response,
-    };
   }
 }
 

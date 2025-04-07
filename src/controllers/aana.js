@@ -5,16 +5,7 @@ class AanaController {
     try {
       const params = req.body;
       const result = await AanaService.verfiyAanaMember(params);
-      if (result) {
-        return res.status(200).json({
-          success: true,
-          data: result,
-        });
-      }
-      return res.status(400).json({
-        success: false,
-        data: null,
-      });
+      return res.status(200).json(result);
     } catch (error) {
       next(error);
     }
@@ -24,10 +15,7 @@ class AanaController {
     try {
       const params = req.body;
       const result = await AanaService.submitReport(params);
-      return res.status(200).json({
-        success: true,
-        data: result,
-      });
+      return res.status(200).json(result);
     } catch (error) {
       next(error);
     }
