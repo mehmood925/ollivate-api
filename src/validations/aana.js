@@ -18,14 +18,13 @@ module.exports.validateAanaMember = Joi.object({
     aanaCourseID: Joi.number().integer().min(1).max(10_000_000).required(),
     aanaClassID: Joi.number().integer().min(1).max(10_000_000).required(),
     apRecordID: Joi.number().integer().min(1).max(10_000_000).required(),
-  
     beginDate: Joi.date().iso().required(),
-    earnedDate: Joi.date()
+    dateEarned: Joi.date()
       .iso()
       .max('now')
       .greater(Joi.ref('beginDate'))
       .required()
-      .messages({ 'date.greater': 'Earned Date must be after Begin Date' }),
+      .messages({ 'date.greater': 'Date Earned must be after Begin Date' }),
   
     ceCreditsEarned: Joi.number()
       .precision(2)
