@@ -18,6 +18,32 @@ class CrnaUserTagDal {
     const response = await pool.query(query, values);
     return response.rows[0];
   }
+
+  static async getTagUserTag(tagId, userId) {
+    const query = `
+      SELECT 
+        t.id, t.title, t.type, ttr.parent_id,
+        t.abbreviation, t.icon,
+        t.status, 0 as progress, t.reference, t.total_no_of_questions, ut.user_answer_count 
+        from crna_tag t inner join crna_tag_tag_rel ttr on (t.id = ttr.tag_id) 
+        left join crna_user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
+        where t.id = $1 
+    `;
+    const result = await pool.query(query, [tagId, userId]);
+    return result.rows[0];
+  }
+
+  static async getLessonUserTag(tagId, userId) {
+    const query = `
+      SELECT 
+        ut.user_answer_count  
+        from crna_tag t inner join crna_tag_tag_rel ttr on (t.id = ttr.tag_id) 
+        inner join crna_user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
+        where t.id = $1 and ut.tag_type = 'topic'
+    `;
+    const result = await pool.query(query, [tagId, userId]);
+    return result.rows[0];
+  }
 }
 
 module.exports = { CrnaUserTagDal };
