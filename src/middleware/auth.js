@@ -19,7 +19,7 @@ const verifyAuthToken = async (token) => {
     }
     return verifiedToken;
   } catch (error) {
-    throw new Error(error.message);
+    throw new CustomError(ERROR_CODES.JWT_EXPIRED);
   }
 };
 
