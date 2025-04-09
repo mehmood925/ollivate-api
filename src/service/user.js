@@ -27,6 +27,7 @@ const { v4: uuidv4 } = require('uuid');
 const {
   resetUserSubscriptionForUDMercyUsers,
 } = require('../utils/resetDefaultUserSubscription');
+const { getUserPermissions } = require('../utils/authorization');
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
@@ -350,7 +351,8 @@ class UserService {
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} SUCCESS`,
     );
     const role = await RoleDal.getByIndex('id', user.role_id);
-    return { accessToken, refreshToken, userUUID: user?.uuid, userRole: role?.title };
+    const permissions = await getUserPermissions(user?.id)
+    return { accessToken, refreshToken, userUUID: user?.uuid, userRole: role?.title, permissions };
   }
 
   static async resendCode(params) {
