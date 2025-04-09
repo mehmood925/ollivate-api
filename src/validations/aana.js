@@ -2,7 +2,7 @@ const Joi = require(`joi`);
 const { safeString } = require('./customValidation');
 
 module.exports.validateAanaMember = Joi.object({
-    aanaMemberID: Joi.number().min(1).max(10000000).required(),
+    aanaMemberID: Joi.number().min(1).required(),
     lastName: safeString
       .string()
       .htmlStrip()
@@ -14,17 +14,17 @@ module.exports.validateAanaMember = Joi.object({
   });
   
   module.exports.submitCeCredits = Joi.object({
-    aanaMemberID: Joi.number().integer().min(1).max(10_000_000).required(),
-    aanaCourseID: Joi.number().integer().min(1).max(10_000_000).required(),
-    aanaClassID: Joi.number().integer().min(1).max(10_000_000).required(),
-    apRecordID: Joi.number().integer().min(1).max(10_000_000).required(),
+    aanaMemberID: Joi.number().integer().min(1).required(),
+    aanaCourseID: Joi.number().integer().min(1).required(),
+    aanaClassID: Joi.number().integer().min(1).required(),
+    apRecordID: Joi.number().integer().min(1).required(),
     beginDate: Joi.date().iso().required(),
-    dateEarned: Joi.date()
+    earnedDate: Joi.date()
       .iso()
       .max('now')
       .greater(Joi.ref('beginDate'))
       .required()
-      .messages({ 'date.greater': 'Date Earned must be after Begin Date' }),
+      .messages({ 'date.greater': 'Earned Date must be after Begin Date' }),
   
     ceCreditsEarned: Joi.number()
       .precision(2)
