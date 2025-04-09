@@ -11,7 +11,7 @@ const {
 const { CONSTANTS } = require('../constant/constant');
 const { getDaysToExpire } = require('../utils/common');
 class StripeService {
-  static async createOrRetrieveCustomer({
+static async createOrRetrieveCustomer({
     email,
     name,
     meta_data,

@@ -110,7 +110,7 @@ class PaymentDal {
       data.status || 'inactive',
       data.user_payment_method_id || '',
       data.failed_reason || null,
-      data.stripe_payment_method_id,
+      data.stripe_payment_method_id || null,
       data.stripe_payment_invoice || null,
       data.stripe_payment_intent_id || null,
       data.stripe_payment_customer_id || null,
