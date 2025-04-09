@@ -8,7 +8,7 @@ const { CONSTANTS } = require('../constant/constant');
 const userResponseRouter = express.Router();
 userResponseRouter.post(
   '/saveUserResponse',
-  authMiddleware('save-user-response"'),
+  authMiddleware('save-user-response'),
   validationMiddleware(questionSubmissionValidation.submitQuestionResponse),
   UserResponseController.submitQuestionResponse,
 );

@@ -9,7 +9,12 @@ const {
 const { uploadFileToS3, deleteFromS3 } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
-const { UserDal, UserQuestionBacklogDal } = require('../dal');
+const {
+  UserDal,
+  UserQuestionBacklogDal,
+  CrnaTagDal,
+  CrnaUserTagDal,
+} = require('../dal');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { QuestionAnswerDal } = require('../dal/questionAnswer');
 const { validateFile } = require('../utils/s3BucketConfig');
@@ -166,10 +171,10 @@ class TagService {
               userId,
               spacedRepititionLimit: 2,
             });
-            logger.info(
-              `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
-            );
-            if (length > 0) {
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
+          );
+          if (length > 0) {
             processedRevisedQuestions = await this.processQuestionList(
               spacedRepititionQuestions,
               userId,
@@ -361,16 +366,14 @@ class TagService {
         answeredQuestions: revisedLesson.questions.filter(
           (obj) => obj.isAttemptedCorrect,
         ).length,
-        progress: revisedLesson?.isSync ? 
-        100
-        :
-        revisedLesson.questions.length === 0 ?
-          100
-          : 
-          (revisedLesson.questions.filter((obj) => obj.isAttemptedCorrect)
-            .length /
-            revisedLesson.questions.length) *
-          100,
+        progress: revisedLesson?.isSync
+          ? 100
+          : revisedLesson.questions.length === 0
+            ? 100
+            : (revisedLesson.questions.filter((obj) => obj.isAttemptedCorrect)
+                .length /
+                revisedLesson.questions.length) *
+              100,
         questions: revisedLesson.questions,
       });
       logger.info(
@@ -472,7 +475,10 @@ class TagService {
   static async refreshQuestionList(questions, userId) {
     return await Promise.all(
       questions.map(async (question) => {
-        const _question = await TagDal.getByIndexWithOptions('id', question.questionId);
+        const _question = await TagDal.getByIndexWithOptions(
+          'id',
+          question.questionId,
+        );
         const starredData = await UserStarredDal.getByUserIdAndTagId({
           user_id: userId,
           tag_id: question.questionId,
@@ -1459,7 +1465,10 @@ class TagService {
 
   static async updateQuestionIcon(req) {
     const queryParams = Object.fromEntries(
-      Object.entries(req.query).map(([key, value]) => [key, value === "null" ? null : value])
+      Object.entries(req.query).map(([key, value]) => [
+        key,
+        value === 'null' ? null : value,
+      ]),
     );
     const { type, questionId, url } = queryParams;
     let updatedUrl = null;
@@ -1870,6 +1879,96 @@ class TagService {
     }
   }
 
+  static async crnaListMapscreenHierarchy(params) {
+    const { userId, topicId } = params;
+
+    let data = [];
+    let topics = [];
+    if (!topicId) {
+      topics = await CrnaTagDal.getTopics();
+    } else {
+      const response = await CrnaTagDal.verifyTagExistance([
+        { id: topicId, type: 'topic' },
+      ]);
+      if (!response) {
+        throw new CustomError(ERROR_CODES.INVALID_DATA);
+      }
+      topics = await CrnaTagDal.getTopicByIdForMapscreen(topicId);
+    }
+    if (topics.length > 0) {
+      data = this.crnaMapScreenAndCalculation({
+        topics,
+        userId,
+      });
+    }
+    return data;
+  }
+
+  static async crnaMapScreenAndCalculation(params) {
+    const { topics, userId } = params;
+    const finalResult = await Promise.all(
+      topics.map(async (topic) => {
+        const topicData = await CrnaUserTagDal.getTagUserTag(topic.id, userId);
+        const result = await this.crnaCalculateProgressRecursive(
+          topicData,
+          userId,
+        );
+        // result.sort_order = topic.sort_order;
+        result[CONSTANTS.STATUS] =
+          result?.progress === 0
+            ? CONSTANTS.START
+            : result?.progress > 0 && result?.progress < 100
+              ? CONSTANTS.INPROGRESS
+              : CONSTANTS.COMPLETED;
+        return result;
+      }),
+    );
+    return finalResult;
+  }
+
+  static async crnaCalculateProgressRecursive(
+    tag,
+    userId,
+    visitedTags = new Set(),
+  ) {
+    // Check if the tag has already been visited to prevent circular references
+    if (visitedTags.has(tag.id)) {
+      return tag; // Return the tag as-is without further processing
+    }
+    // Mark the tag as visited
+    visitedTags.add(tag.id);
+    let childrenWithProgress = [];
+      const children = await CrnaTagDal.getDirectDescendents(tag.id, userId);
+      if (children !== null) {
+        childrenWithProgress = await Promise.all(
+          children.map((child) => {
+            return this.crnaCalculateProgressRecursive(child, userId, visitedTags);
+          }),
+        );
+      }
+
+      const tagProgress = tag.type === 'question' ? 100 : tag.user_answer_count ? (tag.user_answer_count / tag.total_no_of_questions * 100) : 0;
+      tag[CONSTANTS.PROGRESS] = tagProgress;
+      tag[CONSTANTS.STATUS] =
+        tagProgress === 100
+          ? CONSTANTS.COMPLETED
+          : tagProgress > 0
+            ? CONSTANTS.INPROGRESS
+            : CONSTANTS.START;
+      delete tag.user_answer_count;
+      delete tag.total_no_of_questions;
+        switch (tag?.type) {
+        case CONSTANTS.LEVEL:
+          tag[CONSTANTS.LESSONS] = childrenWithProgress;
+          break;
+        case CONSTANTS.TOPIC:
+          tag[CONSTANTS.LEVELS] = childrenWithProgress;
+          break;
+      }
+      return tag;
+    //}
+  }
+
   static isTagQuestion(params) {
     return TagDal.isTagQuestion(params.id);
   }
@@ -1961,7 +2060,7 @@ class TagService {
         });
         logger.info(
           `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, fetched review questions length: ${result.length}`,
-        );  
+        );
       }
       questions = await Promise.all(
         result.map(async (question) => {

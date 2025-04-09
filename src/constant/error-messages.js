@@ -351,4 +351,13 @@ module.exports = {
     message: 'Authorization header is invalid',
     code: 401
   },
+  SOAP_CLIENT_INITIALIZATION_ERROR: {
+    message: 'Error initializing SOAP client',
+  },
+  FAILED_TO_VERIFY_AANA_MEMBERSHIP: {
+    message: 'Failed to verify AANA membership',
+  },
+  FAILED_TO_SUBMIT_CE_CREDITS: {
+    message: 'Failed to submit CE credits to AANA',
+  },
 };

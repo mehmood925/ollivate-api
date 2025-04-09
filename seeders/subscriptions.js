@@ -25,7 +25,7 @@ async function createRecord(client, params) {
     placeholders.join(", ") +
     ") RETURNING *;";
 
-    const response = await client.query(query, values);
+  const response = await client.query(query, values);
   return response.rows[0];
 }
 
@@ -81,9 +81,28 @@ async function seedSubscriptionsFromGateways({ client }) {
       return;
     }
 
+
     // Parse the metadata to get product and pricing information
     const metadata = gatewayRecord.metadata;
-    const products = metadata.products;
+    const products = metadata.products
+      .map((product) => {
+        const validPrices = product.prices.filter(
+          (price) => price.recurring !== null || (product.product_name.toLowerCase() === CONSTANTS.FREE_SUBSCRIPTION && price.amount === 0)
+        );
+
+        return validPrices.length > 0
+          ? {
+            product_id: product.product_id,
+            product_name: product.product_name,
+            product_description: product.product_description,
+            prices: validPrices,
+          }
+          : null;
+      })
+      .filter(Boolean);
+
+   
+
     logger.info("PRODUCTS:::", JSON.stringify(products));
 
     const subscriptionIdMap = { free: 1, year: 2, month: 3 };
@@ -92,9 +111,9 @@ async function seedSubscriptionsFromGateways({ client }) {
       for (const price of product.prices) {
         const recurringType = price.recurring || "free";
         const { features, order: subscriptionOrder } = getSubscriptionDetails(price.recurring);
-        
+
         const assignedId = subscriptionIdMap[recurringType];
-        if(assignedId){
+        if (assignedId) {
           const subscriptionRecord = {
             ...buildSubscriptionRecord(product, price, features, subscriptionOrder),
             id: assignedId,
@@ -104,7 +123,7 @@ async function seedSubscriptionsFromGateways({ client }) {
             column: "id",
             value: assignedId,
           });
-  
+
           if (!subscriptionExists) {
             // Insert new record
             await createRecord(client, { table: "subscription", record: subscriptionRecord });
@@ -112,7 +131,8 @@ async function seedSubscriptionsFromGateways({ client }) {
           } else {
             // Update the existing subscription
             logger.info(`Updated subscription for product: ${product.product_name}`);
-            await updateRecord(client, { table: "subscription", record: subscriptionRecord, id: assignedId });}
+            await updateRecord(client, { table: "subscription", record: subscriptionRecord, id: assignedId });
+          }
         }
       }
     }

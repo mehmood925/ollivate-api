@@ -13,7 +13,9 @@ const insertMultipleSubsPermission = async (client) => {
         values.join(',');
         const query = `INSERT INTO "subscription_permission" (id, subscription_id, permission_id, allowed) 
         VALUES ${values} 
-        ON CONFLICT (subscription_id, permission_id) DO NOTHING  
+        ON CONFLICT (subscription_id, permission_id) 
+        DO UPDATE SET allowed = EXCLUDED.allowed
+        WHERE subscription_permission.allowed IS DISTINCT FROM EXCLUDED.allowed
         RETURNING *`;
 
         const response = await client.query(query)

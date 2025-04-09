@@ -1,0 +1,52 @@
+const Joi = require(`joi`);
+const { safeString } = require('./customValidation');
+
+module.exports.validateAanaMember = Joi.object({
+    aanaMemberID: Joi.number().min(1).max(10000000).required(),
+    lastName: safeString
+      .string()
+      .htmlStrip()
+      .withoutEquals()
+      .trim()
+      .min(2)
+      .max(80)
+      .required(),
+  });
+  
+  module.exports.submitCeCredits = Joi.object({
+    aanaMemberID: Joi.number().integer().min(1).max(10_000_000).required(),
+    aanaCourseID: Joi.number().integer().min(1).max(10_000_000).required(),
+    aanaClassID: Joi.number().integer().min(1).max(10_000_000).required(),
+    apRecordID: Joi.number().integer().min(1).max(10_000_000).required(),
+    beginDate: Joi.date().iso().required(),
+    dateEarned: Joi.date()
+      .iso()
+      .max('now')
+      .greater(Joi.ref('beginDate'))
+      .required()
+      .messages({ 'date.greater': 'Date Earned must be after Begin Date' }),
+  
+    ceCreditsEarned: Joi.number()
+      .precision(2)
+      .positive()
+      .multiple(0.25)
+      .required(),
+    pharmacologyCreditsEarned: Joi.number()
+      .precision(2)
+      .min(0)
+      .multiple(0.25)
+      .max(Joi.ref('ceCreditsEarned'))
+      .required()
+      .messages({
+        'number.max': 'Pharmacology Credits cannot exceed total CE Credits',
+      }),
+  
+    painCreditsEarned: Joi.number()
+      .precision(2)
+      .min(0)
+      .multiple(0.25)
+      .max(Joi.ref('ceCreditsEarned'))
+      .required()
+      .messages({ 'number.max': 'Pain Credits cannot exceed total CE Credits' }),
+  });
+  

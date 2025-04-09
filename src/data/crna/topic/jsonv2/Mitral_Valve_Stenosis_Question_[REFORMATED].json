@@ -1,0 +1,402 @@
+{
+  "questions": [
+    {
+      "question_id": "mitral_001",
+      "correct_options": [
+        "Maintaining a slow and controlled heart rate"
+      ],
+      "wrong_options": [
+        "Inducing tachycardia to increase cardiac output",
+        "Reducing systemic vascular resistance aggressively",
+        "Using ketamine to maintain blood pressure"
+      ],
+      "reference": [
+        "Clinical Anesthesia, Barash et al."
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "Which intraoperative goal is most critical when anesthetizing a patient with mitral stenosis?",
+      "correct_answer_explanation": "A slow and controlled heart rate is crucial in mitral stenosis because tachycardia shortens diastolic filling time, exacerbating pulmonary congestion and reducing cardiac output. Mitral stenosis (MS) is characterized by a narrowed mitral valve, impeding blood flow from the left atrium (LA) to the left ventricle (LV). This leads to increased LA pressure, pulmonary congestion, and eventual right-sided heart failure if left unmanaged. The key to anesthetic management in these patients is heart rate control, as tachycardia worsens hemodynamics by reducing the time available for diastolic filling. A slow and controlled heart rate (ideally 60-70 beats per minute) allows for adequate ventricular filling while avoiding excessive atrial pressure buildup. Beta-blockers or calcium channel blockers are commonly used to achieve this goal."
+    },
+    {
+      "question_id": "mitral_002",
+      "correct_options": [
+        "Administering a vasodilator to reduce afterload"
+      ],
+      "wrong_options": [
+        "Increasing systemic vascular resistance with phenylephrine",
+        "Decreasing preload with aggressive diuresis",
+        "Slowing the heart rate with a beta-blocker"
+      ],
+      "reference": [
+        "Miller’s Anesthesia, 9th Edition"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "Which intervention should be prioritized when managing hypotension in a patient with mitral regurgitation during surgery?",
+      "correct_answer_explanation": "Vasodilators reduce afterload, improving forward flow and reducing regurgitant volume in mitral regurgitation. Increasing systemic vascular resistance worsens regurgitation and should be avoided. Mitral regurgitation (MR) results in backflow of blood into the left atrium during systole, leading to left atrial enlargement, pulmonary congestion, and progressive left ventricular (LV) volume overload. Intraoperatively, reducing afterload is a key goal, as it enhances forward stroke volume while minimizing regurgitant volume. Administering a vasodilator (e.g., nitroprusside) lowers systemic vascular resistance (SVR), which allows more blood to exit the LV into the aorta rather than regurgitating back into the LA. This improves cardiac output and reduces pulmonary congestion."
+    },
+    {
+      "question_id": "mitral_003",
+      "correct_options": [
+        "Maintaining preload to ensure adequate left ventricular filling"
+      ],
+      "wrong_options": [
+        "Using nitrous oxide to enhance anesthesia depth",
+        "Inducing rapid changes in systemic vascular resistance",
+        "Encouraging hyperventilation to reduce CO₂ levels aggressively"
+      ],
+      "reference": [
+        "Kaplan’s Cardiac Anesthesia"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "Which anesthetic consideration is most appropriate for a patient with severe mitral stenosis?",
+      "correct_answer_explanation": "Maintaining preload is critical in mitral stenosis because left ventricular filling is impaired. Excessive preload reduction can compromise cardiac output and worsen hemodynamics. Mitral stenosis (MS) restricts blood flow from the left atrium (LA) to the left ventricle (LV), leading to increased left atrial pressure, pulmonary hypertension, and potential right-sided heart failure. Preload maintenance is vital to ensure adequate LV filling and sustained cardiac output. Preload reduction (e.g., excessive diuresis or aggressive vasodilation) can worsen hypotension and decrease stroke volume, exacerbating symptoms. Fluid overload should also be avoided since increased left atrial pressure can lead to pulmonary edema."
+    },
+    {
+      "question_id": "mitral_004",
+      "correct_options": [
+        "A sudden increase in systemic vascular resistance"
+      ],
+      "wrong_options": [
+        "Mild afterload reduction with vasodilators",
+        "Maintaining a heart rate of 90 beats per minute",
+        "Preventing fluid overload with careful volume management"
+      ],
+      "reference": [
+        "Morgan & Mikhail’s Clinical Anesthesiology"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "Which intraoperative factor is most likely to worsen mitral regurgitation?",
+      "correct_answer_explanation": "A sudden increase in systemic vascular resistance (SVR) worsens mitral regurgitation by increasing the resistance against forward flow, leading to a larger regurgitant fraction into the left atrium. Mitral regurgitation (MR) is characterized by backflow of blood into the left atrium during systole, leading to left atrial enlargement, pulmonary congestion, and left ventricular volume overload. One of the primary goals in anesthetic management of MR is to prevent increases in afterload (SVR). A sudden increase in SVR forces more blood to regurgitate into the left atrium, worsening pulmonary congestion and reducing effective cardiac output. Mild afterload reduction with vasodilators (e.g., nitroprusside) improves forward flow and reduces regurgitant volume, making it beneficial in MR. Maintaining a heart rate of 90 bpm shortens systole duration, reducing regurgitation time and helping cardiac output. Preventing fluid overload is crucial, but adequate preload must be maintained to ensure effective forward stroke volume."
+    },
+    {
+      "question_id": "mitral_005",
+      "correct_options": [
+        "A sudden increase in pulmonary vascular resistance"
+      ],
+      "wrong_options": [
+        "Maintaining left atrial pressure within normal limits",
+        "Keeping heart rate between 60-70 beats per minute",
+        "Using etomidate for induction in hemodynamically unstable patients"
+      ],
+      "reference": [
+        "Stoelting's Anesthesia and Co-Existing Disease"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "Which hemodynamic change should be avoided in a patient with mitral stenosis?",
+      "correct_answer_explanation": "A sudden increase in pulmonary vascular resistance (PVR) worsens mitral stenosis by increasing right ventricular workload, leading to right heart failure and pulmonary congestion. Mitral stenosis (MS) results in elevated left atrial pressure, pulmonary hypertension, and right ventricular strain. Patients with MS are highly sensitive to increases in pulmonary vascular resistance (PVR), which exacerbates pulmonary congestion and right heart failure. Avoiding factors that increase PVR (e.g., hypoxemia, hypercarbia, acidosis, nitrous oxide) is crucial to maintaining pulmonary circulation and oxygenation. Maintaining a controlled heart rate (60-70 bpm) ensures adequate diastolic filling and prevents worsening of LA pressure and pulmonary congestion. Etomidate is preferred for induction in unstable patients because it minimizes hemodynamic fluctuations."
+    },
+    {
+      "question_id": "mitral_006",
+      "correct_options": [
+        "Maintaining a slightly elevated heart rate to shorten systolic regurgitation time"
+      ],
+      "wrong_options": [
+        "Inducing bradycardia to allow for increased ventricular filling",
+        "Increasing systemic vascular resistance to enhance cardiac output",
+        "Restricting preload to minimize left atrial overload"
+      ],
+      "reference": [
+        "Miller’s Anesthesia, 9th Edition"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "Which intraoperative strategy is most appropriate for managing a patient with mitral regurgitation?",
+      "correct_answer_explanation": "A slightly elevated heart rate reduces the duration of systolic regurgitation, minimizing backward flow into the left atrium and optimizing forward cardiac output. Mitral regurgitation (MR) results in backflow of blood from the left ventricle (LV) to the left atrium (LA) during systole, leading to volume overload, pulmonary congestion, and left atrial enlargement. Proper intraoperative management aims to optimize forward flow and minimize regurgitant volume. A slightly increased heart rate (80-100 bpm) is beneficial as it shortens the duration of systole, thereby reducing regurgitant volume per beat. Bradycardia prolongs systole, increasing the duration of regurgitation and worsening pulmonary congestion. Increasing systemic vascular resistance (SVR) exacerbates MR by forcing more blood backward into the left atrium instead of forward into systemic circulation. Restricting preload is detrimental, as adequate LV volume is needed to maintain cardiac output. Moderate preload is preferred, avoiding both volume overload and hypovolemia."
+    },
+    {
+      "question_id": "mitral_007",
+      "correct_options": [
+        "Etomidate"
+      ],
+      "wrong_options": [
+        "Ketamine",
+        "High-dose propofol",
+        "Sevoflurane without opioid adjuncts"
+      ],
+      "reference": [
+        "Kaplan’s Cardiac Anesthesia"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "Which induction agent is the best choice for a patient with severe mitral stenosis undergoing general anesthesia?",
+      "correct_answer_explanation": "Etomidate is the preferred induction agent in mitral stenosis because it preserves hemodynamic stability, avoiding tachycardia and hypotension, which can worsen pulmonary congestion and right heart failure. Mitral stenosis (MS) is characterized by a fixed obstruction of blood flow from the left atrium (LA) to the left ventricle (LV). This increases left atrial pressure, causing pulmonary congestion and right ventricular strain. Anesthetic induction must avoid hypotension (which reduces preload) and tachycardia (which shortens diastolic filling time and worsens pulmonary hypertension). Etomidate is ideal because it maintains stable blood pressure and heart rate, ensuring adequate diastolic filling without increasing pulmonary vascular resistance (PVR). Ketamine is contraindicated as it increases sympathetic tone, leading to tachycardia and increased PVR, which can precipitate right heart failure. High-dose propofol can cause severe vasodilation and hypotension, leading to decreased preload and poor cardiac output. Sevoflurane without opioid adjuncts can cause reflex tachycardia, exacerbating MS hemodynamics."
+    },
+    {
+      "question_id": "mitral_008",
+      "correct_options": [
+        "A sudden increase in afterload"
+      ],
+      "wrong_options": [
+        "Maintaining preload with judicious fluid administration",
+        "Keeping a heart rate between 80-100 bpm",
+        "Using a volatile anesthetic with opioid adjuncts"
+      ],
+      "reference": [
+        "Morgan & Mikhail’s Clinical Anesthesiology"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "Which perioperative factor should be avoided in a patient with mitral regurgitation?",
+      "correct_answer_explanation": "A sudden increase in afterload worsens mitral regurgitation by increasing left ventricular pressure, leading to a larger regurgitant fraction and worsening pulmonary congestion. Mitral regurgitation (MR) results in backflow of blood from the left ventricle (LV) into the left atrium (LA) during systole, causing left atrial dilation, pulmonary congestion, and progressive left ventricular volume overload. The primary anesthetic goal is to optimize forward flow and reduce regurgitation. A sudden increase in afterload (SVR) worsens regurgitation because higher resistance against the aorta forces more blood backward into the LA instead of forward into systemic circulation. Maintaining preload with judicious fluid administration ensures adequate LV filling, preventing hypovolemia and worsening cardiac output. Keeping a heart rate between 80-100 bpm shortens systole, reducing the duration of regurgitant flow. Using a volatile anesthetic with opioid adjuncts provides smooth induction and maintenance without excessive vasodilation or myocardial depression."
+    },
+    {
+      "question_id": "mitral_009",
+      "correct_options": [
+        "A sudden onset of atrial fibrillation with rapid ventricular response"
+      ],
+      "wrong_options": [
+        "Maintaining a low-normal heart rate with beta-blockers",
+        "Using a balanced anesthetic with a low concentration of volatile agents",
+        "Administering small, titrated fluid boluses to maintain preload"
+      ],
+      "reference": [
+        "Clinical Anesthesia, Barash et al."
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "Which intraoperative event is most detrimental for a patient with severe mitral stenosis?",
+      "correct_answer_explanation": "Atrial fibrillation with rapid ventricular response is dangerous in mitral stenosis because it eliminates atrial contraction, reducing diastolic filling time and exacerbating pulmonary congestion. Mitral stenosis (MS) causes restricted blood flow from the left atrium (LA) to the left ventricle (LV), leading to increased LA pressure, pulmonary hypertension, and right heart strain. Atrial contraction is crucial for ventricular filling, as up to 30% of LV preload is dependent on atrial kick in these patients. Atrial fibrillation with rapid ventricular response (RVR) is catastrophic because it eliminates atrial contraction, significantly reducing LV filling and causing hemodynamic collapse. Tachycardia shortens diastolic filling time, increasing pulmonary congestion and right ventricular strain. Beta-blockers or calcium channel blockers are often used to control heart rate in these patients. A low concentration of volatile anesthetics, combined with opioids and adjunct agents, prevents excessive vasodilation while maintaining hemodynamic stability. Titrated fluid boluses help maintain preload, preventing excessive volume shifts that could worsen pulmonary congestion."
+    },
+    {
+      "question_id": "mitral_010",
+      "correct_options": [
+        "Phenylephrine"
+      ],
+      "wrong_options": [
+        "Ephedrine",
+        "Dopamine",
+        "Epinephrine"
+      ],
+      "reference": [
+        "Miller’s Anesthesia, 9th Edition"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "Which vasopressor is most appropriate for treating hypotension in a patient with mitral stenosis?",
+      "correct_answer_explanation": "Phenylephrine is preferred in mitral stenosis because it increases systemic vascular resistance (SVR) without causing tachycardia, preserving diastolic filling time and cardiac output. Mitral stenosis (MS) results in fixed obstruction to left ventricular (LV) filling, leading to pulmonary congestion and right heart strain. Maintaining adequate SVR is crucial to preserve coronary and cerebral perfusion without triggering reflex tachycardia. Phenylephrine is ideal because it raises blood pressure without increasing heart rate, maintaining stable diastolic filling and cardiac output. Ephedrine increases heart rate, which can exacerbate pulmonary congestion and shorten diastolic filling time, worsening MS hemodynamics. Dopamine and epinephrine increase contractility and heart rate, leading to excessive myocardial oxygen demand and worsening right heart strain."
+    },
+    {
+      "question_id": "mitral_011",
+      "correct_options": [
+        "Avoiding excessive histamine release and associated vasodilation"
+      ],
+      "wrong_options": [
+        "Selecting a depolarizing agent to enhance myocardial contractility",
+        "Using a long-acting agent to maintain stable muscle relaxation",
+        "Administering a high dose to minimize postoperative pain"
+      ],
+      "reference": [
+        "Stoelting’s Anesthesia and Co-Existing Disease"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "Which factor is most critical when selecting a neuromuscular blocking agent in a patient with mitral regurgitation?",
+      "correct_answer_explanation": "Avoiding excessive histamine release is crucial in mitral regurgitation, as it can cause significant vasodilation, reduce afterload too aggressively, and lead to hypotension. Mitral regurgitation (MR) results in backflow of blood into the left atrium during systole, leading to left atrial enlargement, pulmonary congestion, and progressive left ventricular volume overload. The anesthetic goal in MR is to maintain forward cardiac output while minimizing regurgitant flow. Histamine release (e.g., with atracurium and mivacurium) causes vasodilation, which may excessively decrease systemic vascular resistance (SVR), leading to hypotension and inadequate coronary perfusion. Succinylcholine, a depolarizing agent, does not enhance myocardial contractility and is generally avoided in patients with pre-existing cardiac conditions unless rapid sequence intubation is required. Long-acting agents (e.g., pancuronium) can prolong neuromuscular blockade, leading to delayed extubation and respiratory complications, which should be avoided in patients with significant cardiovascular compromise. Administering a high dose of neuromuscular blockers does not influence pain management and may increase postoperative respiratory depression."
+    },
+    {
+      "question_id": "mitral_012",
+      "correct_options": [
+        "Avoiding tachycardia and excessive sympathetic stimulation"
+      ],
+      "wrong_options": [
+        "Ensuring rapid awakening to prevent pulmonary complications",
+        "Using minimal analgesia to maintain spontaneous ventilation",
+        "Increasing preload aggressively to support cardiac output"
+      ],
+      "reference": [
+        "Miller’s Anesthesia, 9th Edition"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "What is the primary concern when extubating a patient with mitral stenosis?",
+      "correct_answer_explanation": "Avoiding tachycardia during extubation is critical in mitral stenosis, as increased heart rate reduces diastolic filling time, worsening pulmonary congestion and right heart strain. Mitral stenosis (MS) impairs left ventricular filling, causing increased left atrial pressure, pulmonary hypertension, and potential right-sided heart failure. Extubation can trigger sympathetic stimulation, leading to tachycardia, which significantly worsens MS hemodynamics. A slow, controlled emergence with adequate analgesia is necessary to avoid hypertension, tachycardia, and increased pulmonary vascular resistance (PVR). Rapid awakening should be avoided, as excessive coughing or straining can increase pulmonary congestion and precipitate cardiovascular instability. Using minimal analgesia is inappropriate, as pain can trigger sympathetic stimulation, leading to reflex tachycardia. Aggressively increasing preload can worsen pulmonary edema, exacerbating respiratory distress."
+    },
+    {
+      "question_id": "mitral_013",
+      "correct_options": [
+        "Maintaining normocapnia and avoiding excessive positive pressure ventilation"
+      ],
+      "wrong_options": [
+        "Using high tidal volumes to promote lung expansion",
+        "Inducing mild hypercapnia to reduce systemic vascular resistance",
+        "Applying aggressive positive end-expiratory pressure (PEEP) to minimize atelectasis"
+      ],
+      "reference": [
+        "Kaplan’s Cardiac Anesthesia"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "Which intraoperative ventilation strategy is most appropriate for a patient with mitral stenosis?",
+      "correct_answer_explanation": "Normocapnia and avoiding excessive positive pressure ventilation are crucial in mitral stenosis to prevent increases in pulmonary vascular resistance and right ventricular workload. Mitral stenosis (MS) impairs left ventricular filling, leading to elevated left atrial (LA) pressure, pulmonary hypertension, and right ventricular (RV) strain. Ventilation strategies should aim to minimize pulmonary vascular resistance (PVR) while ensuring adequate oxygenation. Normocapnia (PaCO₂ 35-40 mmHg) is preferred because hypercapnia (PaCO₂ >45 mmHg) increases PVR, worsening pulmonary hypertension. Excessive positive pressure ventilation (high tidal volumes or excessive PEEP) reduces venous return, leading to decreased preload and cardiac output. Hypercapnia (mild or severe) is detrimental, as it causes pulmonary vasoconstriction, exacerbating right heart strain. Aggressive PEEP (>10 cm H₂O) increases intrathoracic pressure, decreasing preload and worsening hemodynamics in MS."
+    },
+    {
+      "question_id": "mitral_014",
+      "correct_options": [
+        "Reducing afterload to optimize forward cardiac output"
+      ],
+      "wrong_options": [
+        "Inducing bradycardia to allow complete ventricular filling",
+        "Increasing preload aggressively to prevent hypotension",
+        "Raising systemic vascular resistance to maintain perfusion pressure"
+      ],
+      "reference": [
+        "Morgan & Mikhail’s Clinical Anesthesiology"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "What is the primary goal of anesthetic management in mitral regurgitation?",
+      "correct_answer_explanation": "Reducing afterload improves forward cardiac output and minimizes regurgitant volume in mitral regurgitation, preventing left atrial overload and pulmonary congestion. Mitral regurgitation (MR) results in backflow of blood into the left atrium during systole, causing left atrial dilation, pulmonary congestion, and left ventricular volume overload. Anesthetic goals focus on enhancing forward flow while minimizing regurgitation. Reducing afterload (e.g., with nitroprusside or vasodilators) improves forward stroke volume, decreasing regurgitant fraction. Bradycardia worsens regurgitation by prolonging systole, increasing the time for blood to backflow into the LA. Aggressive preload increases pulmonary congestion, leading to exacerbated respiratory symptoms. Increasing systemic vascular resistance (SVR) forces more blood back into the LA, worsening MR."
+    },
+    {
+      "question_id": "mitral_015",
+      "correct_options": [
+        "Maintaining a slow, steady heart rate with adequate preload"
+      ],
+      "wrong_options": [
+        "Increasing heart rate to improve cardiac output",
+        "Lowering systemic vascular resistance aggressively",
+        "Using high-dose volatile anesthetics to provide hemodynamic stability"
+      ],
+      "reference": [
+        "Clinical Anesthesia, Barash et al."
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "Which hemodynamic goal is most appropriate for a patient with mitral stenosis during noncardiac surgery?",
+      "correct_answer_explanation": "Maintaining a slow, steady heart rate with adequate preload is crucial in mitral stenosis to allow optimal diastolic filling and prevent pulmonary congestion. Mitral stenosis (MS) is characterized by restricted blood flow from the left atrium (LA) to the left ventricle (LV), leading to elevated LA pressure, pulmonary hypertension, and potential right heart failure. Proper intraoperative management focuses on heart rate control and preload maintenance. A slow, steady heart rate (60-70 bpm) allows optimal diastolic filling, reducing LA pressure and pulmonary congestion. Tachycardia worsens MS by shortening diastolic filling time, increasing LA pressure and pulmonary edema. Lowering SVR aggressively does not improve MS symptoms and may cause severe hypotension, compromising coronary and cerebral perfusion. High-dose volatile anesthetics can cause excessive vasodilation, leading to hypotension and reflex tachycardia, which worsens MS."
+    },
+    {
+      "question_id": "mitral_016",
+      "correct_options": [
+        "Administer an intravenous beta-blocker to slow her heart rate"
+      ],
+      "wrong_options": [
+        "Administer a rapid fluid bolus to improve preload",
+        "Start a phenylephrine infusion to increase systemic vascular resistance",
+        "Proceed with induction using ketamine to maintain cardiac output"
+      ],
+      "reference": [
+        "Kaplan’s Cardiac Anesthesia"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "A 65-year-old woman with severe mitral stenosis is scheduled for an urgent laparoscopic cholecystectomy. She has a history of atrial fibrillation with a ventricular rate of 120 bpm, pulmonary hypertension, and dyspnea on exertion. Her blood pressure is 110/70 mmHg, heart rate is 122 bpm, and oxygen saturation is 95% on room air. Which of the following is the most appropriate immediate intervention?",
+      "correct_answer_explanation": "Slowing the heart rate with a beta-blocker is the most critical intervention in mitral stenosis, as tachycardia reduces diastolic filling time, worsening pulmonary congestion and hemodynamics. Mitral stenosis (MS) restricts blood flow from the left atrium (LA) to the left ventricle (LV), leading to increased LA pressure, pulmonary congestion, and potential right heart failure. In this case, the patient’s atrial fibrillation with a ventricular rate of 122 bpm is particularly dangerous, as tachycardia significantly reduces diastolic filling time, worsening hemodynamics. Administering a beta-blocker (e.g., esmolol or metoprolol) slows the ventricular rate, prolonging diastole and improving LV filling and cardiac output. Rate control is the first-line treatment in atrial fibrillation with rapid ventricular response (RVR) in MS, as maintaining sinus rhythm or controlled AF is critical for hemodynamic stability."
+    },
+    {
+      "question_id": "mitral_017",
+      "correct_options": [
+        "Give a fluid bolus and consider an inotrope if needed"
+      ],
+      "wrong_options": [
+        "Administer a vasodilator to reduce afterload",
+        "Increase systemic vascular resistance with phenylephrine",
+        "Further reduce the volatile anesthetic concentration"
+      ],
+      "reference": [
+        "Miller’s Anesthesia, 9th Edition"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "A 72-year-old man with chronic mitral regurgitation presents for an elective right hip replacement. His echocardiogram shows an ejection fraction of 40%, moderate left atrial enlargement, and mild pulmonary hypertension. Preoperative vitals are BP 115/65 mmHg, HR 95 bpm, and SpO₂ 98%. During the case, the patient’s blood pressure drops to 85/50 mmHg, and his heart rate decreases to 60 bpm. Cardiac output appears reduced on transesophageal echocardiography. Which of the following is the most appropriate initial intervention?",
+      "correct_answer_explanation": "A fluid bolus and inotropes, if needed, will improve preload and maintain cardiac output in mitral regurgitation. Maintaining adequate forward flow is key to preventing hemodynamic deterioration. Mitral regurgitation (MR) leads to left atrial volume overload, left ventricular dilation, and progressive heart failure. The goal of intraoperative management is to maintain forward cardiac output by reducing afterload and avoiding bradycardia. A drop in heart rate to 60 bpm increases systolic duration, worsening regurgitation by allowing more blood to flow back into the LA. A fluid bolus is beneficial to optimize preload and sustain stroke volume. If hypotension persists, an inotrope (e.g., dobutamine) can be added to improve contractility and forward flow."
+    },
+    {
+      "question_id": "mitral_018",
+      "correct_options": [
+        "Administer phenylephrine to restore systemic vascular resistance"
+      ],
+      "wrong_options": [
+        "Start a rapid fluid bolus to increase preload",
+        "Administer ephedrine to increase heart rate and cardiac output",
+        "Place the patient in Trendelenburg position to increase venous return"
+      ],
+      "reference": [
+        "Miller’s Anesthesia, 9th Edition"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "A 68-year-old woman with severe mitral stenosis is undergoing an emergency laparotomy for a perforated bowel. She has a history of atrial fibrillation, right heart failure, and pulmonary hypertension. Her preoperative BP is 100/60 mmHg, HR 70 bpm, and SpO₂ 94% on 2L oxygen. Shortly after induction with propofol, fentanyl, and rocuronium, her blood pressure drops to 70/40 mmHg. What is the most appropriate immediate intervention?",
+      "correct_answer_explanation": "Phenylephrine is the best initial treatment for hypotension in mitral stenosis, as it increases systemic vascular resistance without causing tachycardia, preserving diastolic filling time. Mitral stenosis (MS) limits left ventricular (LV) filling, making cardiac output highly dependent on preload and adequate systemic vascular resistance (SVR). The patient’s hypotension after induction is likely due to propofol-induced vasodilation, leading to decreased venous return and cardiac output. Phenylephrine is ideal because it restores SVR without increasing heart rate, maintaining diastolic filling time and coronary perfusion. Rapid fluid boluses can worsen pulmonary congestion, leading to respiratory distress in MS patients. Ephedrine increases heart rate, which is detrimental in MS because it shortens diastolic filling time, exacerbating pulmonary congestion and right heart strain. Trendelenburg positioning is not recommended, as it increases pulmonary congestion and right heart workload."
+    },
+    {
+      "question_id": "mitral_019",
+      "correct_options": [
+        "Administer a vasodilator to reduce afterload"
+      ],
+      "wrong_options": [
+        "Give atropine to increase heart rate",
+        "Increase preload with a rapid fluid bolus",
+        "Treat hypertension with phenylephrine to maintain coronary perfusion"
+      ],
+      "reference": [
+        "Kaplan’s Cardiac Anesthesia"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "A 70-year-old man with severe mitral regurgitation and an ejection fraction of 35% is undergoing carotid endarterectomy. His BP is 125/75 mmHg, HR 88 bpm, and SpO₂ 97%. During surgery, his blood pressure rises to 180/100 mmHg, and his heart rate decreases to 55 bpm. What is the most appropriate initial intervention?",
+      "correct_answer_explanation": "Administering a vasodilator is the best intervention to reduce afterload, improve forward flow, and minimize mitral regurgitation volume. Mitral regurgitation (MR) results in backflow of blood into the left atrium, leading to volume overload and left ventricular dilation. Management focuses on reducing afterload and maintaining an adequate heart rate to optimize forward cardiac output. A sudden increase in blood pressure (afterload) worsens MR, as it forces more blood backward into the LA instead of forward into systemic circulation. Vasodilators (e.g., nitroprusside or nicardipine) decrease SVR, improving forward stroke volume and reducing left atrial overload. Giving atropine to increase heart rate"
+    },
+    {
+      "question_id": "mitral_020",
+      "correct_options": [
+        "Administer IV esmolol to slow the heart rate"
+      ],
+      "wrong_options": [
+        "Extubate immediately to minimize airway stimulation",
+        "Start a phenylephrine infusion to maintain blood pressure",
+        "Give a fluid bolus to stabilize hemodynamics"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Mitral Valve Lesions"
+      ],
+      "question": "A 62-year-old woman with moderate mitral stenosis is undergoing a laparoscopic hysterectomy. She is stable intraoperatively, but upon emergence, she starts coughing and bucking on the endotracheal tube. Her BP rises to 180/90 mmHg, and her HR increases to 115 bpm. Which of the following is the best intervention?",
+      "correct_answer_explanation": "Esmolol is the best choice to reduce heart rate and prevent tachycardia-induced worsening of pulmonary congestion in mitral stenosis. Mitral stenosis (MS) patients are highly sensitive to tachycardia, as it shortens diastolic filling time, increasing left atrial pressure and pulmonary congestion. Emergence is a high-risk period for MS patients due to sympathetic stimulation, which can trigger hypertension, tachycardia, and acute decompensation. Esmolol is ideal because it provides short-acting heart rate control without excessive hypotension. Rapid extubation may not be safe if the patient is still agitated or hypertensive, as straining can worsen pulmonary congestion. Phenylephrine increases systemic vascular resistance (SVR), worsening LA pressure and pulmonary congestion. A fluid bolus is unnecessary, as volume overload worsens MS hemodynamics."
+    }
+  ]
+}

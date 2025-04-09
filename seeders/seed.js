@@ -17,6 +17,7 @@ const { seedNotificationsData } = require('./notificationsData');
 const { seedDomainOrder } = require('./domainOrder');
 const { seedGateways } = require("./gateways");
 const { seedSubscriptionsFromGateways } = require("./subscriptions");
+const { seedPackagesFromGateways } = require("./packages");
 const { seedTutorialImages } = require("./tutorialImages");
 const { seedPermission } = require("./permission")
 const { seedRole } = require("./role")
@@ -27,6 +28,8 @@ const { mobileSubscriptionsProducts } = require('./mobileSubscriptionProducts')
 const { userUUIDs } = require('./userUUIDs');
 const { wikimediaImages } = require('./wikimediaImagesSeeder')
 const { resetDefaultUserSubscriptions } = require('./resetDefaultUserSubscriptions');
+const { seedIosPackageIds } = require('./mobilePackage');
+const { seedCrnaTags } = require('./seedCrnaTags');
 
 const { logger } = require('../src/utils/logger');
 
@@ -46,7 +49,7 @@ const seedQuestions = async () => {
     // await seedAdmin({ client });
     // await seedIcons({ client, createdAt });
     // await seedTag({ client, createdAt }) // always comment it
-    await seedTagv2({ client, createdAt }); // always comment it
+    // await seedTagv2({ client, createdAt }); // always comment it
     // await seedAbbreviations({ client, createdAt });
     // await seedRewards({ client });
     // await seedQuestTypes({ client });
@@ -64,8 +67,11 @@ const seedQuestions = async () => {
     // await seedSchools({client})
     // await mobileSubscriptionsProducts({ client })
     // await userUUIDs({ client });
-    // await wikimediaImages({ client })
-    // await resetDefaultUserSubscriptions({ client })
+    // await wikimediaImages({ client });
+    // await resetDefaultUserSubscriptions({ client });
+    // await seedPackagesFromGateways({client});
+    // await seedIosPackageIds( { client } );
+    await seedCrnaTags( { client } ); // does not need to comment as it wont duplicate
     client.end();
   } catch (e) {
     logger.error(e);

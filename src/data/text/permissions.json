@@ -105,5 +105,7 @@
     {"id": 104, "title": "user_note:update", "api-endpoint": "/:id"},
     {"id": 105, "title": "user_response:save_exam_question_response", "api-endpoint": "/saveExamQuestionResponse"},
     {"id": 106, "title": "user_tag:list_course_catalog", "api-endpoint": "/listCourseCatalog"},
-    {"id": 107, "title": "user_tag:list_catalog_stats", "api-endpoint": "/listCatalogStats"}
+    {"id": 107, "title": "user_tag:list_catalog_stats", "api-endpoint": "/listCatalogStats"},
+    {"id": 108, "title": "package:list", "api-endpoint": "/list-package"},
+    {"id": 109, "title": "package:buy", "api-endpoint": "/buy-package"}
 ]

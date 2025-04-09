@@ -2,19 +2,26 @@ const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
 const pool = require('./database');
 
-const userPermByRoleSubscription = async (roleId, subscriptionId) => {
+const userPermByRoleSubscription = async (roleId, subscriptionId, roleType) => {
     try {
-        const query = `
+        const qParams = [roleId];
+        let query = `
             SELECT DISTINCT p.id, p.title, p.api_endpoint
             FROM permission p
             LEFT JOIN role_permission rp ON p.id = rp.permission_id 
             LEFT JOIN subscription_permission sp ON p.id = sp.permission_id 
             WHERE 
             (CAST($1 AS INTEGER) IS NOT NULL AND rp.role_id = CAST($1 AS INTEGER) AND rp.allowed = TRUE)
-            AND 
-            (CAST($2 AS INTEGER) IS NULL OR (sp.subscription_id = CAST($2 AS INTEGER) AND sp.allowed = TRUE));
         `;
-        const response = await pool.query(query, [roleId, subscriptionId])
+
+        if(roleType === CONSTANTS.ROLE_SRNA){
+            query += `AND 
+                (CAST($2 AS INTEGER) IS NULL OR (sp.subscription_id = CAST($2 AS INTEGER) AND sp.allowed = TRUE));
+            `
+            qParams.push(subscriptionId);
+        }
+
+        const response = await pool.query(query, qParams)
         return response.rows
     } catch (error) {
         throw new Error('error in get user permissions' + error?.message)
@@ -39,9 +46,10 @@ const getUserRoleAndSubscription = async (userId) => {
 
 const getUserPermissions = async (userId, field='title') => {
    try {
-    const user = await getUserRoleAndSubscription(userId)
+       const user = await getUserRoleAndSubscription(userId)
+       const role = await getUserRole(user?.role_id)
     if(user) {
-        const permissions = await userPermByRoleSubscription(user?.role_id, user?.subscription_id)
+        const permissions = await userPermByRoleSubscription(user?.role_id, user?.subscription_id, role?.title)
         const permissionStr = permissions.map(obj => obj[field])
         return permissionStr
     }
@@ -148,11 +156,18 @@ const getUnclaimedQuestsCount = async(user) => {
     }
 }
 
+const getUserRole = async(roleId)  => {
+    const query = `SELECT title FROM "role" WHERE id='${roleId}'`;
+    const response = await pool.query(query);
+    return response.rows.pop();
+}
+
 module.exports = { 
     getUserPermissions, 
     getUserNotesRemainingCount, 
     getUserStarRemainingCount, 
     getUserNotesCount, 
     getUserStarCount, 
-    getUnclaimedQuestsCount 
+    getUnclaimedQuestsCount,
+    getUserRole
 }

@@ -228,8 +228,7 @@ const seedTagv2 = async (params) => {
         const levelId = await TagDal.insertLevel(levelObject);
         const tagtagRelLevel = {
           client,
-          tagId: 1,
-          levelId,
+          tagId: levelId,
           parentId: topicId,
           tagSearchIndex: `${topicExists.tag_search_index}-${levelTitle}`,
           type: 'level',

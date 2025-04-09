@@ -92,17 +92,18 @@ class PaymentDal {
         "stripe_payment_invoice",
         "stripe_payment_intent_id",
         "stripe_payment_customer_id",
-        "stripe_payment_subscription_id"
+        "stripe_payment_subscription_id",
+        "package_id"
       ) 
       VALUES (
-        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
+        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
       ) 
       RETURNING *;
     `;
 
     const values = [
       data.user_id,
-      data.subscription_id,
+      data?.subscription_id || null,
       data.amount,
       data.currency,
       data.description || null,
@@ -114,6 +115,7 @@ class PaymentDal {
       data.stripe_payment_intent_id || null,
       data.stripe_payment_customer_id || null,
       data.stripe_payment_subscription_id || null,
+      data?.package_id || null
     ];
 
     try {
@@ -180,6 +182,19 @@ class PaymentDal {
     }
   }
 
+  static async getUserActivePaymentMethod(user_id) {
+    const query = `
+      SELECT 
+        *
+      FROM public.user_payment_method
+      WHERE status = 'active'
+      AND user_id = $1;
+    `;
+  
+    const values = [user_id];
+    const result = await pool.query(query, values);
+    return result.rows[0];
+  }
 
   async getUserPaymentMethodsFromDB(userId) {
     const query = `
