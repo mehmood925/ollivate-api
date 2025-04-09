@@ -18,8 +18,7 @@ class AanaService {
     try {
       const client = await this.getClient();
       const result = await client.callMethod('IsValidAanaMemberAsync', params);
-      return result;
-      // return result.IsValidAanaMemberResult;
+      return result.IsValidAanaMemberResult;
     } catch (error) {
       logger.error(`AANA verification error: ${error.message}`, { params });
       throw new Error(ERROR_CODES.FAILED_TO_VERIFY_AANA_MEMBERSHIP);
