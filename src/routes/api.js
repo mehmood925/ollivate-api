@@ -19,6 +19,7 @@ const webhookRouter = require('./webHook');
 const streakHistoryRouter = require('./streakHistory');
 const packageRouter = require('./packages');
 const aanaRouter = require('./aana');
+const evaluationFormRouter = require('./evaluationForm');
 
 const router = express.Router();
 const setRouter = (app) => {
@@ -45,6 +46,7 @@ const setRouter = (app) => {
   router.use('/streakHistory', streakHistoryRouter);
   router.use('/package', packageRouter);
   router.use('/aana', aanaRouter);
+  router.use('/evaluation', evaluationFormRouter);
 
   app.use('/api/v1', router);
 
