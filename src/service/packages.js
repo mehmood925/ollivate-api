@@ -7,6 +7,7 @@ const { UserSubscriptionDal } = require('../dal/userSubscription');
 const { CONSTANTS } = require('../constant/constant');
 const { BaseTransactionDal } = require('../dal/baseTransaction');
 const { dateFormat } = require('../utils/common');
+const { UserDal } = require('../dal');
 const stripe = require('stripe')(process.env.STRIPE_TEST_KEY);
 
 class PackagesService {
@@ -179,6 +180,9 @@ class PackagesService {
         package_id,
         client,
       ); // Pass client for transaction
+      await UserDal.updateById(user_id, [
+        { column: 'ios_transaction_id', value: original_transaction_id }
+      ])
       logger.info(`User credit updated: +${credits} for User ID: ${user_id}`);
       const response = await PackagesDal.getUserCredits(user_id);
       await BaseTransactionDal.commitTransaction(client);
