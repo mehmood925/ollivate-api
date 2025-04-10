@@ -138,7 +138,7 @@ class PackagesService {
     }
   }
 
-  static async buyCredits(user, data) {
+  static async buyCredits(user, data, latestPurchase) {
     // Start a transaction
     const client = await BaseTransactionDal.beginTransaction();
     try {
@@ -149,7 +149,7 @@ class PackagesService {
 
       const {  bundle_id  } = data;
       const user_id = user;
-      const {original_transaction_id, product_id, transaction_id, original_purchase_date_ms   } = data.in_app[0];
+      const {original_transaction_id, product_id, transaction_id, original_purchase_date_ms   } = latestPurchase;
 
       const { credits, price, id: package_id } = await PackagesDal.getPackageByProductId(product_id);
       const amountInCoins = price;
