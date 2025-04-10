@@ -96,7 +96,7 @@ class TagService {
       }else if(userRole === CONSTANTS.ROLE_CRNA){
         newQuestions = await CrnaTagDal.listQuestionsByLesson(lessonId);
       }
-      
+
       logger.info(
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fretched new questions length: ${newQuestions.length}`,
       );
@@ -107,20 +107,22 @@ class TagService {
       );
       
       let processedRevisedQuestions = [];
-      const { spacedRepititionQuestions, length } =
-        await getSpacedRepetitionQuestions({
-          userId,
-          spacedRepititionLimit: 2,
-        });
-      logger.info(
-        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
-      );
-      if (length > 0) {
-        processedRevisedQuestions = await this.processQuestionList(
-          spacedRepititionQuestions,
-          userId,
-          userRole
+      if(userRole === CONSTANTS.ROLE_SRNA){
+        const { spacedRepititionQuestions, length } =
+          await getSpacedRepetitionQuestions({
+            userId,
+            spacedRepititionLimit: 2,
+          });
+        logger.info(
+          `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
         );
+        if (length > 0) {
+          processedRevisedQuestions = await this.processQuestionList(
+            spacedRepititionQuestions,
+            userId,
+            userRole
+          );
+        }
       }
 
       questions = [...processedNewQuestions, ...processedRevisedQuestions];
@@ -187,19 +189,21 @@ class TagService {
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions does not contain revised questions`,
           );
           let processedRevisedQuestions = [];
-          const { spacedRepititionQuestions, length } =
-            await getSpacedRepetitionQuestions({
-              userId,
-              spacedRepititionLimit: 2,
-            });
-          logger.info(
-            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
-          );
-          if (length > 0) {
-            processedRevisedQuestions = await this.processQuestionList(
-              spacedRepititionQuestions,
-              userId,
+          if(userRole === CONSTANTS.ROLE_SRNA){
+            const { spacedRepititionQuestions, length } =
+              await getSpacedRepetitionQuestions({
+                userId,
+                spacedRepititionLimit: 2,
+              });
+            logger.info(
+              `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
             );
+            if (length > 0) {
+              processedRevisedQuestions = await this.processQuestionList(
+                spacedRepititionQuestions,
+                userId,
+              );
+            }
           }
           questions = [...cacheQuestions, ...processedRevisedQuestions];
           logger.info(
