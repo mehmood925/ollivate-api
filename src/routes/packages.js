@@ -7,11 +7,19 @@ const packagesRouter = express.Router();
 packagesRouter.get(
   '/list-package',
   authMiddleware('package:list'),
-  PackagesController.listPackages);
+  PackagesController.listPackages,
+);
 
-packagesRouter.post('/buy-package',
+packagesRouter.post(
+  '/buy-package',
   authMiddleware('package:buy'),
-   PackagesController.buyCoins);
+  PackagesController.buyCoins,
+);
 
+packagesRouter.post(
+  '/buy-credits',
+  authMiddleware('package:buy'),
+  PackagesController.buyCredits,
+);
 
 module.exports = packagesRouter;

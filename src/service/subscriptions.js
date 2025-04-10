@@ -1,8 +1,10 @@
 const { CONSTANTS } = require('../constant/constant');
-const { UserDal } = require('../dal');
+const { UserDal, RoleDal } = require('../dal');
+const { PackagesDal } = require('../dal/packages');
 const { SubscriptionDal } = require('../dal/subscriptions');
 const { getUserPermissions } = require('../utils/authorization');
 const { logger } = require('../utils/logger');
+const { PackagesService } = require('./packages');
 
 class SubscriptionService {
   static async listSubscriptions(user_id) {
@@ -117,9 +119,12 @@ class SubscriptionService {
       logger.info("USER ID => " + userId + " PLATFORM UPDATED ")
 
       const receiptValidated = await this.#validateIosReceipt(receipt);
+      
+      const crnaUser = await RoleDal.getByIndex('title', CONSTANTS.CRNA);
+      const userRole = await UserDal.getByIndex('id', userId);
 
       logger.info(receiptValidated)
-      if(receiptValidated?.receipt?.in_app?.length){
+      if(receiptValidated?.receipt?.in_app?.length && crnaUser.id !== userRole.role_id){
         const latestTransaction = receiptValidated?.receipt?.in_app?.[0];
         
         logger.info("USER ID " + userId + "ORIGINAL TRANSACTION ID " + latestTransaction?.original_transaction_id)
@@ -128,6 +133,13 @@ class SubscriptionService {
           { column: 'ios_transaction_id', value: latestTransaction?.original_transaction_id }
         ])
       }
+      if(crnaUser.id === userRole.role_id){
+        const latestTransaction = receiptValidated?.receipt;
+        await PackagesService.buyCredits(userId, latestTransaction);
+        const response = await PackagesDal.getUserCredits(userId);
+        return response;
+      }
+   
       return receiptValidated;
     }
     if(platform === CONSTANTS.ANDROID) {}// do android based validation rule/check
