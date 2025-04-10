@@ -360,4 +360,9 @@ module.exports = {
   FAILED_TO_SUBMIT_CE_CREDITS: {
     message: 'Failed to submit CE credits to AANA',
   },
+  JWT_EXPIRED: {
+    message: "jwt expired",
+    code: 401
+  },
+  
 };
