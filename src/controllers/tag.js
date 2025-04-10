@@ -68,7 +68,7 @@ class TagController {
       const remainingNoteCount = await getUserNotesRemainingCount(user.id);
       const remainingStarCount = await getUserStarRemainingCount(user.id);
       const unClaimedQuestsCount = await getUnclaimedQuestsCount({ user });
-      const userCredits = await PackagesController.listPackages(user.id);
+      const userCredits = await PackagesService.listPackages(user);
       return responseHandler({
         response: res,
         result: {
