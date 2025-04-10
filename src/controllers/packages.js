@@ -30,6 +30,21 @@ class PackagesController {
     }
   }
 
+  static async buyCredits(req, res, next) {
+    try {
+      const user = req.headers.loggedUser;
+      const data = req.body;
+      const result = await PackagesService.buyCredits(user, data);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+  
+
   static async listUserPaymentHistory(req, res, next) {
     try {
       const user = req.headers.loggedUser;

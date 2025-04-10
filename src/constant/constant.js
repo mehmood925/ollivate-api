@@ -220,7 +220,9 @@ module.exports = {
     ROLE_SRNA: "srna",
     ROLE_CRNA: "crna",
     FREE_SUBSCRIPTION: 'free',
-    SUCCESS_COINS: 'succeeded'
+    SUCCESS_COINS: 'succeeded',
+    ROLE_CRNA_ID: 3,
+    CURRENCY: "USD"
     
   },
 };

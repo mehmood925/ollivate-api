@@ -1,5 +1,6 @@
 const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
+const { PackagesService } = require('../service/packages');
 const { TagService } = require('../service/tag');
 const {
   getUserPermissions,
@@ -9,6 +10,7 @@ const {
 } = require('../utils/authorization');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
+const { PackagesController } = require('./packages');
 
 class TagController {
   static async listQuestionsByLesson(req, res, next) {
@@ -66,6 +68,7 @@ class TagController {
       const remainingNoteCount = await getUserNotesRemainingCount(user.id);
       const remainingStarCount = await getUserStarRemainingCount(user.id);
       const unClaimedQuestsCount = await getUnclaimedQuestsCount({ user });
+      const userCredits = await PackagesController.listPackages(user.id);
       return responseHandler({
         response: res,
         result: {
@@ -74,6 +77,7 @@ class TagController {
           remainingNoteCount,
           remainingStarCount,
           unClaimedQuestsCount,
+          userCredits
         },
       });
     } catch (error) {

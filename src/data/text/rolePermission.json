@@ -237,5 +237,12 @@
     {"id": 233, "role_id": 3, "permission_id": 53, "allowed": true},
     {"id": 234, "role_id": 3, "permission_id": 48, "allowed": true},
     {"id": 235, "role_id": 3, "permission_id": 43, "allowed": true},
-    {"id": 236, "role_id": 3, "permission_id": 24, "allowed": true}
+    {"id": 236, "role_id": 3, "permission_id": 24, "allowed": true},
+    {"id": 237, "role_id": 3, "permission_id": 87, "allowed": true},
+    {"id": 238, "role_id": 3, "permission_id": 91, "allowed": true},
+    {"id": 239, "role_id": 3, "permission_id": 100, "allowed": true},
+    {"id": 240, "role_id": 3, "permission_id": 88, "allowed":true},
+    {"id": 241, "role_id": 3, "permission_id": 89, "allowed":true},
+    {"id": 242, "role_id": 3, "permission_id": 90, "allowed":true}
+    
 ]
