@@ -59,7 +59,7 @@ const seedQuestions = async () => {
     // await seedNotifications({ client });
     // await seedNotificationsData({ client });
     // await seedDomainOrder({ client });
-    // await seedGateways({client});
+    //await seedGateways({client});
     // await seedSubscriptionsFromGateways({client});
     // await seedTutorialImages({client});
     // await seedSubsPermission({client})
@@ -69,8 +69,8 @@ const seedQuestions = async () => {
     // await userUUIDs({ client });
     // await wikimediaImages({ client });
     // await resetDefaultUserSubscriptions({ client });
-    // await seedPackagesFromGateways({client});
-    // await seedIosPackageIds( { client } );
+    await seedPackagesFromGateways({client});
+    await seedIosPackageIds( { client } );
     await seedCrnaTags( { client } ); // does not need to comment as it wont duplicate
     client.end();
   } catch (e) {
