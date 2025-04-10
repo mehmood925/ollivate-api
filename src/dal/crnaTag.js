@@ -101,6 +101,65 @@ class CrnaTagDal {
     if (result.rows.length === 0) return null;
     return result.rows;
   }
+
+  static async getByIndexWithOptions(index, value) {
+    const query = `
+        SELECT 
+          t.*, 
+          ttr.tag_search_index,
+          JSON_AGG(
+          JSONB_BUILD_OBJECT(
+            'optionId', qo.id,
+            'optionText', qo.option
+          )
+        ) AS options
+        FROM crna_tag t
+        JOIN crna_tag_tag_rel ttr ON t.id = ttr.tag_id 
+        LEFT JOIN crna_question_option qo ON qo.question_id = t.id
+        WHERE t.${index} = $1 
+        GROUP BY t.id, ttr.tag_search_index
+    `;
+    const result = await pool.query(query, [value]);
+    if (!result.rows.length) return null;
+    return result.rows[0];
+  }
+
+  static async listQuestionsByLesson(lessonId) {
+    const query = `
+    SELECT 
+    q.id AS question_id,
+    q.title AS question_title,
+    q.reference,
+    q.format as question_type,
+    q.title as statement,
+    COALESCE(q.icon, '') AS icon,
+    COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
+    COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
+    q.status as metadata_status,
+    q.hint,
+    q.rationale as rational,
+    q.version AS question_version,
+    json_agg(
+        jsonb_build_object(
+            'optionId', qo.id,
+            'optionText', qo.option
+        )
+    ) AS options
+    FROM 
+      crna_tag q 
+      INNER JOIN crna_tag_tag_rel ttr on q.id = ttr.tag_id 
+      INNER JOIN crna_question_option qo ON q.id = qo.question_id
+    WHERE 
+        ttr.parent_id = $1 AND q.status = 'active'
+    GROUP BY 
+        q.id
+    ORDER BY 
+        q.id;
+    `;
+    const result = await pool.query(query, [lessonId]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
 }
 
 module.exports = { CrnaTagDal };

@@ -14,6 +14,8 @@ const {
   UserQuestionBacklogDal,
   CrnaTagDal,
   CrnaUserTagDal,
+  CrnaUserStarredDal,
+  CrnaUserNotesDal,
 } = require('../dal');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { QuestionAnswerDal } = require('../dal/questionAnswer');
@@ -28,6 +30,7 @@ const { UserStarredDal } = require('../dal/userStarred');
 const { UserNotesDal } = require('../dal/userNotes');
 const RedisCache = require('../utils/cache');
 const { checkMembership } = require('../utils/heart');
+const { getUserRole } = require('../utils/authorization');
 
 class TagService {
   static async listDomains(loggedUser) {
@@ -43,7 +46,7 @@ class TagService {
   }
 
   static async listQuestionsByLesson(params) {
-    const { lessonId, userId } = params;
+    const { lessonId, userId, roleId } = params;
     const pong = await RedisCache.ping();
     logger.info(
       `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, ===========================================`,
@@ -54,9 +57,18 @@ class TagService {
     if (!pong) {
       throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
     }
-    const response = await TagDal.verifyTagExistance([
-      { id: lessonId, type: CONSTANTS.LESSON },
-    ]);
+    const { title: userRole } = await getUserRole(roleId);
+    let response = null;
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      response = await TagDal.verifyTagExistance([
+        { id: lessonId, type: CONSTANTS.LESSON },
+      ]);
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
+      response = await CrnaTagDal.verifyTagExistance([
+        { id: lessonId, type: CONSTANTS.LESSON },
+      ]);
+    }
+
     if (!response) {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
@@ -78,30 +90,41 @@ class TagService {
       logger.info(
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions not found in cache`,
       );
-      const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
+      let newQuestions = [];
+      if(userRole === CONSTANTS.ROLE_SRNA){
+        newQuestions = await TagDal.listQuestionsByLesson(lessonId);
+      }else if(userRole === CONSTANTS.ROLE_CRNA){
+        newQuestions = await CrnaTagDal.listQuestionsByLesson(lessonId);
+      }
+
       logger.info(
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fretched new questions length: ${newQuestions.length}`,
       );
       const processedNewQuestions = await this.processQuestionList(
         newQuestions,
         userId,
+        userRole
       );
+      
       let processedRevisedQuestions = [];
-
-      const { spacedRepititionQuestions, length } =
-        await getSpacedRepetitionQuestions({
-          userId,
-          spacedRepititionLimit: 2,
-        });
-      logger.info(
-        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
-      );
-      if (length > 0) {
-        processedRevisedQuestions = await this.processQuestionList(
-          spacedRepititionQuestions,
-          userId,
+      if(userRole === CONSTANTS.ROLE_SRNA){
+        const { spacedRepititionQuestions, length } =
+          await getSpacedRepetitionQuestions({
+            userId,
+            spacedRepititionLimit: 2,
+          });
+        logger.info(
+          `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
         );
+        if (length > 0) {
+          processedRevisedQuestions = await this.processQuestionList(
+            spacedRepititionQuestions,
+            userId,
+            userRole
+          );
+        }
       }
+
       questions = [...processedNewQuestions, ...processedRevisedQuestions];
       logger.info(
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, combined questions length: ${questions.length}`,
@@ -146,7 +169,7 @@ class TagService {
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions contain revised questions`,
           );
           questions = [...cacheQuestions];
-          questions = await this.refreshQuestionList(questions, userId);
+          questions = await this.refreshQuestionList(questions, userId, userRole);
           RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
             totalQuestions: questions.length,
             answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
@@ -166,19 +189,21 @@ class TagService {
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions does not contain revised questions`,
           );
           let processedRevisedQuestions = [];
-          const { spacedRepititionQuestions, length } =
-            await getSpacedRepetitionQuestions({
-              userId,
-              spacedRepititionLimit: 2,
-            });
-          logger.info(
-            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
-          );
-          if (length > 0) {
-            processedRevisedQuestions = await this.processQuestionList(
-              spacedRepititionQuestions,
-              userId,
+          if(userRole === CONSTANTS.ROLE_SRNA){
+            const { spacedRepititionQuestions, length } =
+              await getSpacedRepetitionQuestions({
+                userId,
+                spacedRepititionLimit: 2,
+              });
+            logger.info(
+              `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
             );
+            if (length > 0) {
+              processedRevisedQuestions = await this.processQuestionList(
+                spacedRepititionQuestions,
+                userId,
+              );
+            }
           }
           questions = [...cacheQuestions, ...processedRevisedQuestions];
           logger.info(
@@ -196,7 +221,7 @@ class TagService {
           logger.info(
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, finalised questions length after removing duplicates: ${questions.length}`,
           );
-          questions = await this.refreshQuestionList(questions, userId);
+          questions = await this.refreshQuestionList(questions, userId, userRole);
           logger.info(
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, questions refreshed`,
           );
@@ -429,22 +454,38 @@ class TagService {
     return responseObject;
   }
 
-  static async processQuestionList(questions, userId) {
+  static async processQuestionList(questions, userId, userRole=CONSTANTS.ROLE_SRNA) {
+
     return await Promise.all(
       questions.map(async (question) => {
         let isStarred = false;
         let notes = [];
+        let starredData = null, questionNotes = null;
+        if(userRole === CONSTANTS.ROLE_SRNA){
+          starredData = await UserStarredDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.question_id,
+          });
+        }else if(userRole === CONSTANTS.ROLE_CRNA){
+          starredData = await CrnaUserStarredDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.question_id,
+          });
+        }
 
-        const starredData = await UserStarredDal.getByUserIdAndTagId({
-          user_id: userId,
-          tag_id: question.question_id,
-        });
+        if(userRole === CONSTANTS.ROLE_SRNA){
+          questionNotes = await UserNotesDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.question_id,
+          });
+        } else if(userRole === CONSTANTS.ROLE_CRNA){
+          questionNotes = await CrnaUserNotesDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.question_id,
+          });
+        } 
+        
         if (starredData) isStarred = true;
-
-        const questionNotes = await UserNotesDal.getByUserIdAndTagId({
-          user_id: userId,
-          tag_id: question.question_id,
-        });
         if (questionNotes) notes = questionNotes;
 
         return {
@@ -472,21 +513,47 @@ class TagService {
     );
   }
 
-  static async refreshQuestionList(questions, userId) {
+  static async refreshQuestionList(questions, userId, userRole=CONSTANTS.ROLE_SRNA) {
+    
     return await Promise.all(
       questions.map(async (question) => {
-        const _question = await TagDal.getByIndexWithOptions(
-          'id',
-          question.questionId,
-        );
-        const starredData = await UserStarredDal.getByUserIdAndTagId({
-          user_id: userId,
-          tag_id: question.questionId,
-        });
-        const questionNotes = await UserNotesDal.getByUserIdAndTagId({
-          user_id: userId,
-          tag_id: question.questionId,
-        });
+        let _question = null, starredData = null, questionNotes = null;
+        if(userRole === CONSTANTS.ROLE_SRNA){
+          _question = await TagDal.getByIndexWithOptions(
+            'id',
+            question.questionId,
+          );
+        }else if(userRole === CONSTANTS.ROLE_CRNA){
+          _question = await CrnaTagDal.getByIndexWithOptions(
+            'id',
+            question.questionId,
+          );
+        }
+
+        if(userRole === CONSTANTS.ROLE_SRNA){
+          starredData = await UserStarredDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.questionId,
+          });
+        }else if(userRole === CONSTANTS.ROLE_CRNA){
+          starredData = await CrnaUserStarredDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.questionId,
+          });
+        }
+
+        if(userRole === CONSTANTS.ROLE_SRNA){
+          questionNotes = await UserNotesDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.questionId,
+          });
+        }else if(userRole === CONSTANTS.ROLE_CRNA){
+          questionNotes = await CrnaUserNotesDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.questionId,
+          });
+        }
+        
         question.questionTitle = _question.title;
         question.statement = _question.title;
         question.icon = _question.icon ? _question.icon : '';

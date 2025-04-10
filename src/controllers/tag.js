@@ -18,6 +18,7 @@ class TagController {
       const result = await TagService.listQuestionsByLesson({
         lessonId: req.query.lessonId,
         userId: req.headers.loggedUser.id,
+        roleId: req.headers.loggedUser.role_id,
       });
       return responseHandler({
         response: res,

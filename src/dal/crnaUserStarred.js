@@ -17,6 +17,13 @@ class CrnaUserStarredDal {
     const response = await pool.query(query, values);
     return response.rows[0];
   }
+
+  static async getByUserIdAndTagId(params) {
+    const query = `SELECT * FROM "crna_user_starred" WHERE user_id = $1 AND tag_id = $2`;
+    const result = await pool.query(query, [params.user_id, params.tag_id]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { CrnaUserStarredDal };
