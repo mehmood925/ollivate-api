@@ -11,7 +11,7 @@ exports.iosPackages = [
     },
     {
         "price": 200.00,
-        "ios_package_id": "ollivate_starter_dev_non",
+        "ios_package_id": "ollivate_starter_dev_pro",
         "plan_title": "Pro Pack"
     }
 ];
