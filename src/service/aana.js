@@ -19,8 +19,14 @@ class AanaService {
       const client = await this.getClient();
       const result = await client.callMethod('IsValidAanaMemberAsync', params);
       // return result.IsValidAanaMemberResult;
+      const methods = Object.keys(client).filter(key => 
+        typeof this.client[key] === 'function' && 
+        !key.startsWith('_') && 
+        key !== 'describe' &&
+        key !== 'setSecurity'
+      );
       return {
-        client,
+        methods,
         result,
       };
     } catch (error) {
