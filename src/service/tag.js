@@ -2022,8 +2022,11 @@ class TagService {
           : tagProgress > 0
             ? CONSTANTS.INPROGRESS
             : CONSTANTS.START;
-      delete tag.user_answer_count;
-      delete tag.total_no_of_questions;
+      // if(tag.type !== 'topic') {
+      //   delete tag.user_answer_count;
+      //   delete tag.total_no_of_questions;
+      // }
+     
         switch (tag?.type) {
         case CONSTANTS.LEVEL:
           tag[CONSTANTS.LESSONS] = childrenWithProgress;
