@@ -30,6 +30,7 @@ const { wikimediaImages } = require('./wikimediaImagesSeeder')
 const { resetDefaultUserSubscriptions } = require('./resetDefaultUserSubscriptions');
 const { seedIosPackageIds } = require('./mobilePackage');
 const { seedCrnaTags } = require('./seedCrnaTags');
+const { seedPreExams } = require('./pre-exams');
 
 const { logger } = require('../src/utils/logger');
 const { addCRNATopicContent } = require('./crnaTopicContent');
@@ -74,6 +75,7 @@ const seedQuestions = async () => {
     // await seedIosPackageIds( { client } );
     await seedCrnaTags( { client } ); // does not need to comment as it wont duplicate
     await addCRNATopicContent({client})
+    await seedPreExams({ client });
     client.end();
   } catch (e) {
     logger.error(e);
