@@ -1,6 +1,6 @@
 require('dotenv').config();
 const SoapClient = require('../utils/soapClient');
-const logger = require('../utils/logger');
+const { logger } = require('../utils/logger');
 const ERROR_CODES = require('../constant/error-messages');
 
 class AanaService {
@@ -9,11 +9,11 @@ class AanaService {
       disableCache: true,
       forceSoap12Headers: false,
     });
-    
+
     await client.initialize();
     return client;
   }
-  
+
   static async verfiyAanaMember(params) {
     try {
       const client = await this.getClient();

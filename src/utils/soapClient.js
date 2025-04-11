@@ -23,7 +23,6 @@ class SoapClient {
     if (!this.client) {
       await this.initialize();
     }
-    
     try {
       const result = await this.client[methodName](args);
       return result[0];

@@ -1,11 +1,16 @@
 const AanaService = require('../service/aana');
+const { responseHandler } = require('../utils/response');
 
 class AanaController {
   static async verfiyAanaMember(req, res, next) {
     try {
       const params = req.body;
       const result = await AanaService.verfiyAanaMember(params);
-      return res.status(200).json(result);
+      return responseHandler({
+        response: res,
+        code: 200,
+        result,
+      });
     } catch (error) {
       next(error);
     }
@@ -15,7 +20,11 @@ class AanaController {
     try {
       const params = req.body;
       const result = await AanaService.submitReport(params);
-      return res.status(200).json(result);
+      return responseHandler({
+        response: res,
+        code: 200,
+        result,
+      });
     } catch (error) {
       next(error);
     }
