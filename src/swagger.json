@@ -3453,6 +3453,73 @@
           }
         }
       }
+    },
+    "/api/v1/aana/member": {
+      "post": {
+        "tags": ["Aana Member"],
+        "summary": "Verify Aana Member",
+        "description": "Verify Aana Member",
+        "operationId": "verify-aana-member",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "example": {
+                "aanaMemberID": 105743,
+                "lastName": "Olson"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "aanaMemberID": {
+                    "type": "string",
+                    "description": "Aana Member ID",
+                    "example": "105743"
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "description": "Last Name",
+                    "example": "Olson"
+                  }
+                },
+                "required": ["aanaMemberID", "lastName"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful verification",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean",
+                  "example": true
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
