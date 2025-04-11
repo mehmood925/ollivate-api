@@ -108,7 +108,7 @@ class SubscriptionService {
   }
 
   static async validateReceipt(params) {
-    const { platform, receipt, userId } = params;
+    const { platform, receipt, userId, productId } = params;
     logger.info("USER ID => " + userId + " PLATFORM "+ platform )
 
     if(platform === CONSTANTS.IOS) {
@@ -135,7 +135,9 @@ class SubscriptionService {
       }
       if(crnaUser.id === userRole.role_id){
         const latestTransaction = receiptValidated?.receipt;
-        await PackagesService.buyCredits(userId, latestTransaction);
+        const latestInfo = receiptValidated.receipt.in_app;
+        const filteredPurchases = latestInfo.filter(purchase => purchase.product_id === productId);
+        await PackagesService.buyCredits(userId, latestTransaction, filteredPurchases[0]);
         const response = await PackagesDal.getUserCredits(userId);
         return response;
       }

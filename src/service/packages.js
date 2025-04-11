@@ -7,6 +7,7 @@ const { UserSubscriptionDal } = require('../dal/userSubscription');
 const { CONSTANTS } = require('../constant/constant');
 const { BaseTransactionDal } = require('../dal/baseTransaction');
 const { dateFormat } = require('../utils/common');
+const { UserDal } = require('../dal');
 const stripe = require('stripe')(process.env.STRIPE_TEST_KEY);
 
 class PackagesService {
@@ -138,7 +139,7 @@ class PackagesService {
     }
   }
 
-  static async buyCredits(user, data) {
+  static async buyCredits(user, data, latestPurchase) {
     // Start a transaction
     const client = await BaseTransactionDal.beginTransaction();
     try {
@@ -149,7 +150,7 @@ class PackagesService {
 
       const {  bundle_id  } = data;
       const user_id = user;
-      const {original_transaction_id, product_id, transaction_id, original_purchase_date_ms   } = data.in_app[0];
+      const {original_transaction_id, product_id, transaction_id, original_purchase_date_ms   } = latestPurchase;
 
       const { credits, price, id: package_id } = await PackagesDal.getPackageByProductId(product_id);
       const amountInCoins = price;
@@ -179,6 +180,9 @@ class PackagesService {
         package_id,
         client,
       ); // Pass client for transaction
+      await UserDal.updateById(user_id, [
+        { column: 'ios_transaction_id', value: original_transaction_id }
+      ])
       logger.info(`User credit updated: +${credits} for User ID: ${user_id}`);
       const response = await PackagesDal.getUserCredits(user_id);
       await BaseTransactionDal.commitTransaction(client);

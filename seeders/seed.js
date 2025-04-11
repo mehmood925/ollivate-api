@@ -33,6 +33,7 @@ const { seedCrnaTags } = require('./seedCrnaTags');
 const { seedPreExams } = require('./pre-exams');
 
 const { logger } = require('../src/utils/logger');
+const { addCRNATopicContent } = require('./crnaTopicContent');
 
 const seedQuestions = async () => {
   try {
@@ -70,9 +71,10 @@ const seedQuestions = async () => {
     // await userUUIDs({ client });
     // await wikimediaImages({ client });
     // await resetDefaultUserSubscriptions({ client });
-    await seedPackagesFromGateways({client});
-    await seedIosPackageIds( { client } );
+    // await seedPackagesFromGateways({client});
+    // await seedIosPackageIds( { client } );
     await seedCrnaTags( { client } ); // does not need to comment as it wont duplicate
+    await addCRNATopicContent({client})
     await seedPreExams({ client });
     client.end();
   } catch (e) {
