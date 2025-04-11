@@ -1,4 +1,5 @@
 const AanaService = require('../service/aana');
+const { responseHandler } = require('../utils/response');
 
 class AanaController {
   static async verfiyAanaMember(req, res, next) {
