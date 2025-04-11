@@ -10,7 +10,8 @@ const {
 const { logger } = require('../utils/logger');
 const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
-const { UserDal } = require('../dal');
+const { UserDal, CrnaTagDal } = require('../dal');
+const { getUserRole } = require('../utils/authorization');
 
 class SubmitQuestionService {
   static submitQuestionResponse = async (params) => {
@@ -29,13 +30,15 @@ class SubmitQuestionService {
       `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}`,
     );
     await SubmitQuestionUtilClass.bruteForceCheck(user.id);
-
+    const { title: userRole } = await getUserRole(user?.role_id);
+   
     /* Hierarchy validation */
     const lessonId = question.lessonId;
     const levelId = question.levelId;
     const lesson = await SubmitQuestionUtilClass.validateInput(
       lessonId,
       levelId,
+      userRole
     );
 
     if (
@@ -58,20 +61,27 @@ class SubmitQuestionService {
       lessonId,
       user,
       question,
+      userRole
     });
   };
 
   static processNormalLesson = async (params) => {
-    const { lessonId, user, question } = params;
+    const { lessonId, user, question, userRole=CONSTANTS.ROLE_SRNA } = params;
+    let isPremium = false;
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      isPremium = await SubmitQuestionUtilClass.validateHearts({
+        userId: user.id,
+      });
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
+      isPremium = true
+    }
 
-    const isPremium = await SubmitQuestionUtilClass.validateHearts({
-      userId: user.id,
-    });
     logger.info(
       `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, lessonId: ${lessonId}, processing normal lesson, isPremium: ${isPremium}`,
     );
     const format = await SubmitQuestionUtilClass.validateQuestionFromTags(
       question.questionId,
+      userRole
     );
 
     /* Fetch Revised Questions of this lesson */
@@ -94,6 +104,7 @@ class SubmitQuestionService {
           isRevised,
           isPremium,
           isAttemptedBefore,
+          userRole
         });
       case 'FITB':
       case 'BOOLEAN':
@@ -114,6 +125,7 @@ class SubmitQuestionService {
       isRevised,
       isPremium,
       isAttemptedBefore,
+      userRole
     } = params;
     const userId = user.id;
     logger.info(
@@ -121,7 +133,7 @@ class SubmitQuestionService {
     );
     /* Answer validation */
     const { isCorrect, hintChecked, correctAnswers } =
-      await SubmitQuestionUtilClass.validateResponse(question, user);
+      await SubmitQuestionUtilClass.validateResponse(question, user, userRole);
     logger.info(
       `API >> Save User Response >> userId: ${userId}, questionId: ${question.questionId}, lessonId: ${lessonId}, normal lesson: isCorrect: ${isCorrect}, hintChecked: ${hintChecked}`,
     );
@@ -130,6 +142,7 @@ class SubmitQuestionService {
       isCorrect,
       isAttemptedBefore,
       hintChecked,
+      userRole
     );
     logger.info(
       `API >> Save User Response >> userId: ${userId}, questionId: ${question.questionId}, lessonId: ${lessonId}, normal lesson: xpAchieved: ${xp}`,
@@ -153,13 +166,18 @@ class SubmitQuestionService {
       isCorrect,
       cacheObjResponse,
       isRevised,
+      userRole
     });
 
     /* Streak Calculation */
-    const { streak, isUpdated, streakPopup } =
-      await SubmitQuestionUtilClass.processStreak({
-        userId,
-      });
+    let streakObj = { streak: 0, isUpdated: false, streakPopup: false };
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      streakObj =
+        await SubmitQuestionUtilClass.processStreak({
+          userId,
+        });
+    }
+    const { streak, isUpdated, streakPopup } = streakObj;
     logger.info(
       `API >> Save User Response >> userId: ${userId}, currentStreak: ${streak}`,
     );
@@ -174,6 +192,7 @@ class SubmitQuestionService {
       format,
       user,
       isPremium,
+      userRole
     });
 
     /* Record Insertion in Cache required for Quest internal working and inactivity notifications */
@@ -185,9 +204,11 @@ class SubmitQuestionService {
     RedisCache.set(CONSTANTS.USER_RESPONSE_TIMESTAMPS, user.id, _cacheRecord);
 
     /* Daily quests module function call */
-    processDailyQuests({
-      userId,
-    });
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      processDailyQuests({
+        userId,
+      });
+    }
 
     const lessonXp = cacheObj.questions
       .filter((obj) => obj.isAttemptedCorrect)
@@ -222,6 +243,7 @@ class SubmitQuestionService {
       isCorrect,
       cacheObjResponse,
       isRevised,
+      userRole=CONSTANTS.ROLE_SRNA
     } = params;
     logger.info(
       `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, normal lesson : processNormalLessonUserTags`,
@@ -233,7 +255,13 @@ class SubmitQuestionService {
       if (cacheObjResponse.progress === 100) return true;
       return false;
     }
-    const preparedUserTags = await TagDal.getParentDataInHierarchy(questionId);
+    let preparedUserTags = [];
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      preparedUserTags = await TagDal.getParentDataInHierarchy(questionId);
+    }else if(userRole === CONSTANTS.ROLE_SRNA){
+      preparedUserTags = await CrnaTagDal.getParentDataInHierarchy(questionId);
+    }
+
     for (let tag of preparedUserTags) {
       const existingUserTag = await UserTagDal.getByUserIdAndTagId({
         user_id: userId,

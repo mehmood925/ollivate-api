@@ -160,6 +160,73 @@ class CrnaTagDal {
     if (result.rows.length === 0) return [];
     return result.rows;
   }
+
+  static async getByIndex(index, value) {
+    const query = `SELECT t.*, ttr.tag_search_index FROM crna_tag t inner join crna_tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.${index} = $1 `;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getParentDataInHierarchy(directParentId) {
+    const query = `
+    WITH RECURSIVE ancestors AS (
+      SELECT 
+          t.*, ttr.parent_id 
+      FROM 
+          crna_tag t 
+      INNER JOIN 
+          crna_tag_tag_rel ttr ON t.id = ttr.tag_id 
+      WHERE 
+          t.id = $1 
+  
+      UNION ALL 
+  
+      SELECT 
+          t.*,  ttr.parent_id 
+      FROM 
+          crna_tag t 
+      INNER JOIN 
+          crna_tag_tag_rel ttr ON t.id = ttr.tag_id 
+      INNER JOIN 
+          ancestors a ON a.parent_id = t.id 
+      )
+      SELECT * FROM ancestors;
+    `;
+    const result = await pool.query(query, [directParentId]);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
+
+  static async updateStats({
+    questionId,
+    questionType,
+    wrongCount,
+    rightCount,
+    totalAttempts,
+    totalTimeSpent,
+    hintCount,
+  }) {
+    const query = `UPDATE crna_tag SET
+      incorrect_attempts = incorrect_attempts + $3, 
+      correct_attempts = correct_attempts + $4, 
+      total_attempts = total_attempts + $5, 
+      time_spent = time_spent + $6, 
+      hint_count = hint_count + $7 
+      WHERE id = $1 
+      AND format = $2
+    `;
+    const result = await pool.query(query, [
+      questionId,
+      questionType,
+      wrongCount,
+      rightCount,
+      totalAttempts,
+      totalTimeSpent,
+      hintCount,
+    ]);
+    return result.rows[0];
+  }
 }
 
 module.exports = { CrnaTagDal };
