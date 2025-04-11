@@ -19,7 +19,7 @@ class CrnaTagDal {
 
   static async getTopics() {
     const query = `
-      SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, t.sort_order,
+      SELECT t.id, t.title, t.content, t.type, ttr.parent_id, t.total_no_of_questions, t.sort_order,
       t.abbreviation, t.icon, 0 AS progress  
       FROM "crna_tag" t 
       inner join "crna_tag_tag_rel" ttr 
@@ -90,8 +90,9 @@ class CrnaTagDal {
 
   static async getDirectDescendents(parentId, userId) {
     const query = `
-      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id,
-      t.abbreviation, t.icon, t.reference, t.status, t.total_no_of_questions, ut.user_answer_count,
+      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id, 
+      t.abbreviation, t.icon, t.reference, t.status, 
+      t.total_no_of_questions, COALESCE(ut.user_answer_count, 0) AS user_answer_count,
       0 as progress from crna_tag t 
       inner join crna_tag_tag_rel ttr on (t.id = ttr.tag_id) 
       left join crna_user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
