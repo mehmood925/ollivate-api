@@ -1,7 +1,7 @@
 const moment = require('moment-timezone');
 const { UserQuestionBacklogDal } = require('../dal/userQuestionBacklog');
 const { UserQuestionTimelineDal } = require('../dal/userQuestionTimeline');
-const { UserDal, CrnaTagDal, CrnaQuestionOptionDal } = require('../dal');
+const { UserDal, CrnaTagDal, CrnaQuestionOptionDal, CrnaUserResponseDal } = require('../dal');
 const { CONSTANTS } = require('../constant/constant');
 const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
@@ -339,13 +339,15 @@ class SubmitQuestionUtilClass {
 
   static processOption = async (params) => {
     const { userId, format, optionId, question, userRole } = params;
-    await UserResponseDal.create({
-      question_id: question.questionId,
-      question_type: format,
-      option_id: optionId,
-      user_id: userId,
-    });
+    
     if(userRole === CONSTANTS.ROLE_SRNA){
+      await UserResponseDal.create({
+        question_id: question.questionId,
+        question_type: format,
+        option_id: optionId,
+        user_id: userId,
+      });
+
       await QuestionOptionDal.updateOptionSelectionCounter(
         question.questionId,
         format,
@@ -353,6 +355,12 @@ class SubmitQuestionUtilClass {
         userRole
       );
     }else if(userRole === CONSTANTS.ROLE_CRNA){
+      await CrnaUserResponseDal.create({
+        question_id: question.questionId,
+        question_type: format,
+        option_id: optionId,
+        user_id: userId,
+      });
       await CrnaQuestionOptionDal.updateOptionSelectionCounter(
         question.questionId,
         format,
