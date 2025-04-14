@@ -77,7 +77,7 @@ const seedQuestions = async () => {
     // await seedCrnaTags( { client } ); // does not need to comment as it wont duplicate
     // await addCRNATopicContent({client})
     // await seedPreExams({ client });
-    await seedFeedbackLevels({client})
+    // await seedFeedbackLevels({client})
     client.end();
   } catch (e) {
     logger.error(e);
