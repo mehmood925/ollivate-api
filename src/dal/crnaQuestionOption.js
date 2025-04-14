@@ -31,11 +31,12 @@ class CrnaQuestionOptionDal {
     questionType,
     optionId,
   ) {
-    const query = `UPDATE crna_question_option
-    SET option_selected_count = option_selected_count + 1
-    WHERE question_id = $1
-      AND question_type = $2
-      AND id = $3;`;
+    const query = `UPDATE "crna_question_option"
+      SET option_selected_count = COALESCE(option_selected_count, 0) + 1
+      WHERE question_id = $1
+        AND question_type = $2
+        AND id = $3;
+    `;
     const result = await pool.query(query, [
       questionId,
       questionType,

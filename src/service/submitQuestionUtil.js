@@ -1,7 +1,7 @@
 const moment = require('moment-timezone');
 const { UserQuestionBacklogDal } = require('../dal/userQuestionBacklog');
 const { UserQuestionTimelineDal } = require('../dal/userQuestionTimeline');
-const { UserDal, CrnaTagDal, CrnaQuestionOptionDal, CrnaUserResponseDal } = require('../dal');
+const { UserDal, CrnaTagDal, CrnaQuestionOptionDal, CrnaUserResponseDal, CrnaUserQuestionTimelineDal } = require('../dal');
 const { CONSTANTS } = require('../constant/constant');
 const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
@@ -230,12 +230,21 @@ class SubmitQuestionUtilClass {
     let nextScheduleTimeEpoc;
 
     /* Insert Record USER_QUESTION_TIMELINE */
-    await UserQuestionTimelineDal.create({
-      question_id: question.questionId,
-      user_id: userId,
-      total_time_spent: question.timeSpent,
-      status: responseStatus,
-    });
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      await UserQuestionTimelineDal.create({
+        question_id: question.questionId,
+        user_id: userId,
+        total_time_spent: question.timeSpent,
+        status: responseStatus,
+      });
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
+      await CrnaUserQuestionTimelineDal.create({
+        question_id: question.questionId,
+        user_id: userId,
+        total_time_spent: question.timeSpent,
+        status: responseStatus,
+      });
+    }
     logger.info(
       `API >> Inserting Records >>> userId: ${userId}, questionId: ${question.questionId}, created UserQuestionTimelineDal`,
     );
