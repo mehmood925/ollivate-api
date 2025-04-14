@@ -258,7 +258,7 @@ class SubmitQuestionService {
     let preparedUserTags = [];
     if(userRole === CONSTANTS.ROLE_SRNA){
       preparedUserTags = await TagDal.getParentDataInHierarchy(questionId);
-    }else if(userRole === CONSTANTS.ROLE_SRNA){
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
       preparedUserTags = await CrnaTagDal.getParentDataInHierarchy(questionId);
     }
 
@@ -279,7 +279,7 @@ class SubmitQuestionService {
           flawless: tag.type === CONSTANTS.QUESTION ? isCorrect : false,
         });
       } else {
-        const answerCount = existingUserTag.user_answer_count + 1;
+        const answerCount = existingUserTag.user_answer_count + (isCorrect ? 1 : 0);
         if (tag.type === CONSTANTS.LESSON && isCorrect) {
           if (answerCount >= tag.total_no_of_questions) {
             isLessonCompleted = true;
