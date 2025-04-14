@@ -10,7 +10,7 @@ const {
 const { logger } = require('../utils/logger');
 const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
-const { UserDal, CrnaTagDal } = require('../dal');
+const { UserDal, CrnaTagDal, CrnaUserTagDal } = require('../dal');
 const { getUserRole } = require('../utils/authorization');
 
 class SubmitQuestionService {
@@ -246,7 +246,7 @@ class SubmitQuestionService {
       userRole=CONSTANTS.ROLE_SRNA
     } = params;
     logger.info(
-      `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, normal lesson : processNormalLessonUserTags`,
+    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, normal lesson : processNormalLessonUserTags`,
     );
     let isLessonCompleted = false;
     let isLessonFlawless = false;
@@ -263,45 +263,91 @@ class SubmitQuestionService {
     }
 
     for (let tag of preparedUserTags) {
-      const existingUserTag = await UserTagDal.getByUserIdAndTagId({
-        user_id: userId,
-        tag_id: tag.id,
-      });
+      let existingUserTag = null;
+
+      if(userRole === CONSTANTS.ROLE_SRNA){
+        existingUserTag = await UserTagDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: tag.id,
+        });
+      }else if(userRole === CONSTANTS.ROLE_CRNA){
+        existingUserTag = await CrnaUserTagDal.getByUserIdAndTagId({
+          user_id: userId,
+          tag_id: tag.id,
+        });
+      }
+
       logger.info(
         `API >> Save User Response >> userId: ${userId}, existingUserTagId: ${existingUserTag?.id}, existingUserTagType: ${existingUserTag?.tag_type}`,
       );
-      if (!existingUserTag) {
-        await UserTagDal.create({
-          user_id: userId,
-          tag_id: tag.id,
-          tag_type: tag.type,
-          user_answer_count: isCorrect ? 1 : 0,
-          flawless: tag.type === CONSTANTS.QUESTION ? isCorrect : false,
-        });
-      } else {
-        const answerCount = existingUserTag.user_answer_count + (isCorrect ? 1 : 0);
-        if (tag.type === CONSTANTS.LESSON && isCorrect) {
-          if (answerCount >= tag.total_no_of_questions) {
-            isLessonCompleted = true;
-            const wrongQuestionCount =
-              await UserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
-            if (wrongQuestionCount === 0) isLessonFlawless = true;
+      if(userRole === CONSTANTS.ROLE_SRNA){
+        if (!existingUserTag) {
+          await UserTagDal.create({
+            user_id: userId,
+            tag_id: tag.id,
+            tag_type: tag.type,
+            user_answer_count: isCorrect ? 1 : 0,
+            flawless: tag.type === CONSTANTS.QUESTION ? isCorrect : false,
+          });
+        } else {
+          const answerCount = existingUserTag.user_answer_count + (isCorrect ? 1 : 0);
+          if (tag.type === CONSTANTS.LESSON && isCorrect) {
+            if (answerCount >= tag.total_no_of_questions) {
+              isLessonCompleted = true;
+              const wrongQuestionCount =
+                await UserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
+              if (wrongQuestionCount === 0) isLessonFlawless = true;
+            }
           }
-        }
-
-        logger.info(
-          `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${answerCount}`,
-        );
-
-        if (isLessonFlawless) {
+  
+          logger.info(
+            `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${answerCount}`,
+          );
+  
+          if (isLessonFlawless) {
+            await UserTagDal.updateById(existingUserTag.id, [
+              { column: 'flawless', value: true },
+            ]);
+          }
+  
           await UserTagDal.updateById(existingUserTag.id, [
-            { column: 'flawless', value: true },
+            { column: 'user_answer_count', value: answerCount },
           ]);
         }
-
-        await UserTagDal.updateById(existingUserTag.id, [
-          { column: 'user_answer_count', value: answerCount },
-        ]);
+      }else if(userRole === CONSTANTS.ROLE_CRNA){
+        if (!existingUserTag) {
+          await CrnaUserTagDal.create({
+            user_id: userId,
+            tag_id: tag.id,
+            tag_type: tag.type,
+            user_answer_count: isCorrect ? 1 : 0,
+            flawless: tag.type === CONSTANTS.QUESTION ? isCorrect : false,
+          });
+        } else {
+          const answerCount = existingUserTag.user_answer_count + (isCorrect ? 1 : 0);
+          if (tag.type === CONSTANTS.LESSON && isCorrect) {
+            if (answerCount >= tag.total_no_of_questions) {
+              isLessonCompleted = true;
+              const wrongQuestionCount =
+                await CrnaUserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
+              if (wrongQuestionCount === 0) isLessonFlawless = true;
+            }
+          }
+  
+          logger.info(
+            `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${answerCount}`,
+          );
+  
+          if (isLessonFlawless) {
+            await CrnaUserTagDal.updateById(existingUserTag.id, [
+              { column: 'flawless', value: true },
+            ]);
+          }
+  
+          await CrnaUserTagDal.updateById(existingUserTag.id, [
+            { column: 'user_answer_count', value: answerCount },
+          ]);
+        }
       }
     }
     if (cacheObjResponse.progress === 100) return true;

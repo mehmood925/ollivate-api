@@ -45,6 +45,42 @@ class CrnaUserTagDal {
     const result = await pool.query(query, [tagId, userId]);
     return result.rows[0];
   }
+
+  static async getByUserIdAndTagId(params) {
+    const query = `SELECT * FROM "crna_user_tag" WHERE user_id = $1 AND tag_id = $2`;
+    const result = await pool.query(query, [params.user_id, params.tag_id]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getFlawlessQuestionsForLesson(lessonId, userId) {
+    const query = ` 
+      select 
+      CAST(COUNT(*) AS INTEGER) AS user_tag_count 
+      from "crna_user_tag" ut 
+      inner join tag_tag_rel ttr on (ut.tag_id = ttr.tag_id) 
+      where ut.flawless = false AND ut.user_id = $2 
+      and ttr.parent_id = $1
+    `;
+    const result = await pool.query(query, [lessonId, userId]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].user_tag_count;
+  }
+
+  static async updateById(id, array) {
+    let columns = '';
+    array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value},`;
+      else columns += `"${element.column}" = '${element.value}',`;
+    });
+    columns += `"updated_at" = '${DateTime.now().toFormat(
+      'yyyy-MM-dd HH:mm:ss.SSS',
+    )}'`;
+    const query = `UPDATE "crna_user_tag" SET ${columns} WHERE id = ${id}`;
+    const result = await pool.query(query);
+    return result;
+  }
 }
 
 module.exports = { CrnaUserTagDal };
