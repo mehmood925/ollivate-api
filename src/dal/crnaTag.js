@@ -228,6 +228,7 @@ class CrnaTagDal {
     ]);
     return result.rows[0];
   }
+  
 }
 
 module.exports = { CrnaTagDal };
