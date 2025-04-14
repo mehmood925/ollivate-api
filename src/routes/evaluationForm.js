@@ -12,10 +12,6 @@ router.post(
   validationMiddleware(evaluationFormValidations.submit),
   EvaluationFormController.submit,
 );
-router.get(
-  '/getQuestionsByEvaluationForm',
-  authMiddleware('questions-by-evaluation-form'),
-  TagController.listQuestionsByLesson,
-)
+
 
 module.exports = router;
