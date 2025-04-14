@@ -2064,9 +2064,9 @@ class TagService {
       //  (tag.user_answer_count / tag.total_no_of_questions * 100) : 0;
       tag[CONSTANTS.PROGRESS] = finalProgress;
       tag[CONSTANTS.STATUS] =
-        tagProgress === 100
+      finalProgress === 100
           ? CONSTANTS.COMPLETED
-          : tagProgress > 0
+          : finalProgress > 0
             ? CONSTANTS.INPROGRESS
             : CONSTANTS.START;
       // if(tag.type !== 'topic') {
