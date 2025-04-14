@@ -2019,9 +2019,9 @@ class TagService {
       } else {
         if(tag.user_answer_count) {
 
-          if(tag.aana_feedback_status === 'success') {
+          if(tag.aana_evaluation_form_status === 'success') {
             tagProgress = 100
-          } else if(tag.aana_feedback_status === 'failed') {
+          } else if(tag.aana_evaluation_form_status === 'failed') {
             tagProgress = 99
           } else {
             tagProgress = (tag.user_answer_count / tag.total_no_of_questions * 100)
