@@ -46,7 +46,7 @@ module.exports = {
       "question_id" INTEGER NOT NULL REFERENCES "crna_tag"(id),
       "question_type" VARCHAR(25) NOT NULL,
       "option" TEXT NOT NULL,
-      "option_selected_count" INTEGER,
+      "option_selected_count" INTEGER DEFAULT 0,
       "option_status" VARCHAR(25) NOT NULL,
       "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
       "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
