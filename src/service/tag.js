@@ -2013,8 +2013,24 @@ class TagService {
           }),
         );
       }
+      let tagProgress = 0
+      if(tag.type === 'question') {
+        tagProgress = 100
+      } else {
+        if(tag.user_answer_count) {
 
-      const tagProgress = tag.type === 'question' ? 100 : tag.user_answer_count ? (tag.user_answer_count / tag.total_no_of_questions * 100) : 0;
+          if(tag.aana_feedback_status === 'success') {
+            tagProgress = 100
+          } else if(tag.aana_feedback_status === 'failed') {
+            tagProgress = 99
+          } else {
+            tagProgress = (tag.user_answer_count / tag.total_no_of_questions * 100)
+          }
+        }
+      }
+      // const tagProgress = tag.type === 'question' ? 100 : tag.user_answer_count ?
+      //   tag.type === 'feedback-lesson' ? tag.anna_feedback_status === 'success' ?
+      //  (tag.user_answer_count / tag.total_no_of_questions * 100) : 0;
       tag[CONSTANTS.PROGRESS] = tagProgress;
       tag[CONSTANTS.STATUS] =
         tagProgress === 100
@@ -2367,6 +2383,10 @@ class TagService {
       ]);
     }
     return TagDal.saveTutorialProgress({ ...restParams, user_id: userId });
+  }
+
+  static async getEvaluationQuestions(params) {
+
   }
 }
 
