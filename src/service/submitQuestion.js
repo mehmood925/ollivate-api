@@ -258,7 +258,7 @@ class SubmitQuestionService {
     let preparedUserTags = [];
     if(userRole === CONSTANTS.ROLE_SRNA){
       preparedUserTags = await TagDal.getParentDataInHierarchy(questionId);
-    }else if(userRole === CONSTANTS.ROLE_SRNA){
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
       preparedUserTags = await CrnaTagDal.getParentDataInHierarchy(questionId);
     }
 

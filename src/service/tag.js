@@ -2004,7 +2004,30 @@ class TagService {
     }
     // Mark the tag as visited
     visitedTags.add(tag.id);
-    let childrenWithProgress = [];
+    if (tag?.type === CONSTANTS.LESSON) {
+      let lesson;
+      let cacheObj;
+      lesson = await RedisCache.get(
+        CONSTANTS.CACHE_LESSON,
+        `${userId}:${tag.id}`,
+      );
+      if (!lesson) {
+        tag[CONSTANTS.PROGRESS] = 0;
+      } else {
+        cacheObj = JSON.parse(lesson);
+        tag[CONSTANTS.PROGRESS] = cacheObj.progress;
+      }
+      tag[CONSTANTS.STATUS] =
+        tag[CONSTANTS.PROGRESS] === 100
+          ? CONSTANTS.COMPLETED
+          : tag[CONSTANTS.PROGRESS] > 0
+            ? CONSTANTS.INPROGRESS
+            : CONSTANTS.START;
+      return tag;
+    }else{
+      let tagProgressSum = 0;
+      let finalProgress = 0;
+      let childrenWithProgress = [];
       const children = await CrnaTagDal.getDirectDescendents(tag.id, userId);
       if (children !== null) {
         childrenWithProgress = await Promise.all(
@@ -2012,6 +2035,14 @@ class TagService {
             return this.crnaCalculateProgressRecursive(child, userId, visitedTags);
           }),
         );
+        if (childrenWithProgress && childrenWithProgress.length > 0) {
+          childrenWithProgress.forEach((child) => {
+            tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
+          });
+          finalProgress = Math.ceil(
+            tagProgressSum / childrenWithProgress.length,
+          );
+        }
       }
       let tagProgress = 0
       if(tag.type === 'question') {
@@ -2031,7 +2062,7 @@ class TagService {
       // const tagProgress = tag.type === 'question' ? 100 : tag.user_answer_count ?
       //   tag.type === 'feedback-lesson' ? tag.anna_feedback_status === 'success' ?
       //  (tag.user_answer_count / tag.total_no_of_questions * 100) : 0;
-      tag[CONSTANTS.PROGRESS] = tagProgress;
+      tag[CONSTANTS.PROGRESS] = finalProgress;
       tag[CONSTANTS.STATUS] =
         tagProgress === 100
           ? CONSTANTS.COMPLETED
@@ -2052,7 +2083,7 @@ class TagService {
           break;
       }
       return tag;
-    //}
+    }
   }
 
   static isTagQuestion(params) {
