@@ -34,6 +34,7 @@ const { seedPreExams } = require('./pre-exams');
 
 const { logger } = require('../src/utils/logger');
 const { addCRNATopicContent } = require('./crnaTopicContent');
+const { seedFeedbackLevels } = require('./crnaFeedbackNode');
 
 const seedQuestions = async () => {
   try {
@@ -61,7 +62,7 @@ const seedQuestions = async () => {
     // await seedNotifications({ client });
     // await seedNotificationsData({ client });
     // await seedDomainOrder({ client });
-    //await seedGateways({client});
+    // await seedGateways({client});
     // await seedSubscriptionsFromGateways({client});
     // await seedTutorialImages({client});
     // await seedSubsPermission({client})
@@ -73,9 +74,10 @@ const seedQuestions = async () => {
     // await resetDefaultUserSubscriptions({ client });
     // await seedPackagesFromGateways({client});
     // await seedIosPackageIds( { client } );
-    await seedCrnaTags( { client } ); // does not need to comment as it wont duplicate
-    await addCRNATopicContent({client})
-    await seedPreExams({ client });
+    // await seedCrnaTags( { client } ); // does not need to comment as it wont duplicate
+    // await addCRNATopicContent({client})
+    // await seedPreExams({ client });
+    await seedFeedbackLevels({client})
     client.end();
   } catch (e) {
     logger.error(e);

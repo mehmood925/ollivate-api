@@ -90,7 +90,7 @@ class CrnaTagDal {
 
   static async getDirectDescendents(parentId, userId) {
     const query = `
-      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id, 
+      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id, ut.aana_feedback_status, 
       t.abbreviation, t.icon, t.reference, t.status, 
       t.total_no_of_questions, COALESCE(ut.user_answer_count, 0) AS user_answer_count,
       0 as progress from crna_tag t 
