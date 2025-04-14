@@ -90,13 +90,13 @@ class CrnaTagDal {
 
   static async getDirectDescendents(parentId, userId) {
     const query = `
-      SELECT DISTINCT t.id, t.title, t.type, ttr.parent_id, 
+      SELECT DISTINCT t.created_at, t.id, t.title, t.type, ttr.parent_id, ut.aana_feedback_status, 
       t.abbreviation, t.icon, t.reference, t.status, 
       t.total_no_of_questions, COALESCE(ut.user_answer_count, 0) AS user_answer_count,
       0 as progress from crna_tag t 
       inner join crna_tag_tag_rel ttr on (t.id = ttr.tag_id) 
       left join crna_user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
-      where ttr.parent_id = $1 order by t.title
+      where ttr.parent_id = $1 order by t.created_at ASC
     `;
     const result = await pool.query(query, [parentId, userId]);
     if (result.rows.length === 0) return null;
