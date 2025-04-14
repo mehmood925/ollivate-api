@@ -1,6 +1,6 @@
 require('dotenv').config();
 const path = require('path');
-const fs = require('fs')
+const fs = require('fs');
 
 const topicsFolderPath = path.join(
   __dirname,
@@ -13,7 +13,7 @@ const readQuestionsGroupedByTopic = (folderPath) => {
     const files = fs.readdirSync(folderPath);
     const result = {};
 
-    files.forEach(file => {
+    files.forEach((file) => {
       const filePath = path.join(folderPath, file);
 
       if (fs.statSync(filePath).isFile() && file.endsWith('.json')) {
@@ -21,15 +21,20 @@ const readQuestionsGroupedByTopic = (folderPath) => {
         try {
           const parsedData = JSON.parse(jsonString);
 
-          if (Array.isArray(parsedData.questions) && parsedData.questions.length > 0) {
+          if (
+            Array.isArray(parsedData.questions) &&
+            parsedData.questions.length > 0
+          ) {
             const firstTopic = parsedData.questions[0]?.assigned_topics?.[0];
             if (firstTopic) {
               result[firstTopic] = parsedData.questions;
             }
           }
-
         } catch (parseErr) {
-          console.error(`Error parsing JSON from file ${file}:`, parseErr.message);
+          console.error(
+            `Error parsing JSON from file ${file}:`,
+            parseErr.message,
+          );
         }
       }
     });
@@ -122,99 +127,72 @@ const seedData = async (groupedQuestions, client) => {
     for (let i = 0; i < totalQuestions; i += 5) {
       lessons.push(questions.slice(i, i + 5));
     }
-
-    const levels = [];
-    for (let i = 0; i < lessons.length; i += 3) {
-      levels.push(lessons.slice(i, i + 3));
-    }
-
-    for (let levelIndex = 0; levelIndex < levels.length; levelIndex++) {
-      const levelLessons = levels[levelIndex];
-      const levelTitle = `Level ${levelIndex + 1}`;
-      const levelQuestionsCount = levelLessons.reduce(
-        (acc, l) => acc + l.length,
-        0,
-      );
-      const levelXp = levelQuestionsCount * 20;
+    for (let i = 0; i < lessons.length; i++) {
+      const lessonQuestions = lessons[i];
+      const levelTitle = `Level ${i + 1}`;
+      const lessonTitle = `Lesson 1`;
       const levelSearchIndex = `${topic} - ${levelTitle}`;
+      const lessonSearchIndex = `${levelSearchIndex} - ${lessonTitle}`;
 
       const levelId = await insertTag({
         client,
         title: levelTitle,
         type: 'level',
-        totalQuestions: levelQuestionsCount,
-        linkedXp: levelXp,
+        totalQuestions: lessonQuestions.length,
+        linkedXp: lessonQuestions.length * 20,
         parentId: topicId,
         tagSearchIndex: levelSearchIndex,
       });
-      // console.log(`Inserted level: ${levelTitle} (ID: ${levelId})`);
 
-      for (
-        let lessonIndex = 0;
-        lessonIndex < levelLessons.length;
-        lessonIndex++
-      ) {
-        const lessonQuestions = levelLessons[lessonIndex];
-        const lessonTitle = `Lesson ${lessonIndex + 1}`;
-        const lessonXp = lessonQuestions.length * 20;
-        const lessonSearchIndex = `${levelSearchIndex} - ${lessonTitle}`;
+      const lessonId = await insertTag({
+        client,
+        title: lessonTitle,
+        type: 'lesson',
+        totalQuestions: lessonQuestions.length,
+        linkedXp: lessonQuestions.length * 20,
+        parentId: levelId,
+        tagSearchIndex: lessonSearchIndex,
+        version: 'new',
+      });
 
-        const lessonId = await insertTag({
+      for (const question of lessonQuestions) {
+        const questionTitle = question.question;
+        const questionIdStr = question.question_id;
+        const questionSearchIndex = `${lessonSearchIndex} - ${questionIdStr}`;
+
+        const questionTagId = await insertTag({
           client,
-          title: lessonTitle,
-          type: 'lesson',
-          totalQuestions: lessonQuestions.length,
-          linkedXp: lessonXp,
-          parentId: levelId,
-          tagSearchIndex: lessonSearchIndex,
-          version: 'new',
+          title: questionTitle,
+          type: 'question',
+          totalQuestions: 0,
+          linkedXp: 20,
+          parentId: lessonId,
+          tagSearchIndex: questionSearchIndex,
+          format: 'M.C.Q',
+          code: questionIdStr,
+          reference: question.reference?.[0] || null,
+          images_url: null,
+          rationale: question.correct_answer_explanation || null,
         });
-        // console.log(`  Inserted lesson: ${lessonTitle} (ID: ${lessonId})`);
 
-        for (const question of lessonQuestions) {
-          const questionTitle = question.question;
-          const questionIdStr = question.question_id;
-          const questionSearchIndex = `${lessonSearchIndex} - ${questionIdStr}`;
+        const allOptions = [
+          ...(question.correct_options || []).map((opt) => ({
+            text: opt,
+            status: 'correct',
+          })),
+          ...(question.wrong_options || []).map((opt) => ({
+            text: opt,
+            status: 'incorrect',
+          })),
+        ];
 
-          const questionTagId = await insertTag({
-            client,
-            title: questionTitle,
-            type: 'question',
-            totalQuestions: 0,
-            linkedXp: 20,
-            parentId: lessonId,
-            tagSearchIndex: questionSearchIndex,
-            format: 'M.C.Q',
-            code: questionIdStr,
-            reference: question.reference?.[0] || null,
-            images_url: null,
-            rationale: question.correct_answer_explanation || null,
-          });
-
-          // Insert options
-          const allOptions = [
-            ...(question.correct_options || []).map((opt) => ({
-              text: opt,
-              status: 'correct',
-            })),
-            ...(question.wrong_options || []).map((opt) => ({
-              text: opt,
-              status: 'incorrect',
-            })),
-          ];
-
-          for (const opt of allOptions) {
-            await client.query(
-              `INSERT INTO crna_question_option (
-                question_id, question_type, option, option_status
-              ) VALUES ($1, 'MCQ', $2, $3)`,
-              [questionTagId, opt.text, opt.status],
-            );
-          }
-
-          // console.log(
-          //   `    Inserted question: ${questionIdStr} (ID: ${questionTagId})`,
-          // );
+        for (const opt of allOptions) {
+          await client.query(
+            `INSERT INTO crna_question_option (
+          question_id, question_type, option, option_status
+        ) VALUES ($1, 'MCQ', $2, $3)`,
+            [questionTagId, opt.text, opt.status],
+          );
         }
       }
     }
