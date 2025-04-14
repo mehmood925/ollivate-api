@@ -46,9 +46,9 @@ module.exports = {
     `,
 
     down: `ALTER TABLE "crna_user_tag" 
-        DROP COLUMN aana_feedback_response,
-        DROP COLUMN aana_feedback_status;
+        DROP COLUMN aana_evaluation_form_response,
+        DROP COLUMN aana_evaluation_form_status;
 
-        DROP TYPE IF EXISTS aana_feedback_status_enum;
+        DROP TYPE IF EXISTS aana_evaluation_form_status_enum;
     `
 }
