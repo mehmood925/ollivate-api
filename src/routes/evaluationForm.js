@@ -16,7 +16,7 @@ router.post(
 
 router.get(
   '/getEvaluationForm',
-  // authMiddleware([CONSTANTS.USER]),
+  authMiddleware([CONSTANTS.USER]),
   validationMiddleware(evaluationFormValidations.getEvaluationForm, IS_GET),
   EvaluationFormController.getEvaluationForm,
 );

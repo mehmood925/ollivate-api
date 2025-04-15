@@ -23,7 +23,7 @@ class EvaulationFormDal {
     return response.rows[0];
   }
   static async getTagAndTagTagRel(id, user_id) {
-    const baseQuery = `
+      const baseQuery = `
       WITH RECURSIVE tag_hierarchy AS (
         SELECT t.id, t.title, t."type", ttr.parent_id
         FROM crna_tag t
@@ -36,33 +36,9 @@ class EvaulationFormDal {
         FROM crna_tag ct
         INNER JOIN crna_tag_tag_rel ttr ON ttr.tag_id = ct.id 
         INNER JOIN tag_hierarchy th ON th.id = ttr.parent_id
-      ),
-      questions_with_hierarchy AS (
-        SELECT 
-          t.id,
-          t.title,
-          t.type,
-          ttr.parent_id,
-          p1.id as parent_id_1,
-          p1.type as parent_type_1,
-          p1.title as parent_title_1,
-          p2.id as parent_id_2,
-          p2.type as parent_type_2,
-          p2.title as parent_title_2,
-          p3.id as parent_id_3,
-          p3.type as parent_type_3,  
-          p3.title as parent_title_3
-        FROM tag_hierarchy t
-        INNER JOIN crna_tag_tag_rel ttr ON t.id = ttr.tag_id
-        LEFT JOIN crna_tag_tag_rel ptr1 ON t.id = ptr1.tag_id
-        LEFT JOIN crna_tag p1 ON ptr1.parent_id = p1.id
-        LEFT JOIN crna_tag_tag_rel ptr2 ON p1.id = ptr2.tag_id
-        LEFT JOIN crna_tag p2 ON ptr2.parent_id = p2.id
-        LEFT JOIN crna_tag_tag_rel ptr3 ON p2.id = ptr3.tag_id
-        LEFT JOIN crna_tag p3 ON ptr3.parent_id = p3.id
-        WHERE t.type = 'question'
       )
-      SELECT * FROM questions_with_hierarchy
+      SELECT id,title,parent_id FROM tag_hierarchy
+      WHERE "type" = 'question'
     `;
 
     const staticQuestionsQuery = `
@@ -87,8 +63,7 @@ class EvaulationFormDal {
     if (result.rows.length === 0 && staticQuestionsResult.rows.length === 0) {
       return { notAnsweredQuestions: [], answeredQuestions: [], total: 0 };
     }
-    console.log('staticQuestionsResult', staticQuestionsResult.rows);
-    const questions = await this.processQuestionRows(result.rows);
+    const questions = result.rows;
     // Add static questions
     const staticQuestions = staticQuestionsResult.rows.map((row) => ({
       id: row.id,
@@ -96,7 +71,14 @@ class EvaulationFormDal {
       type: row.type,
     }));
 
-    const allQuestions = [...questions, ...staticQuestions];
+    const allQuestions = [
+      ...questions,
+      ...staticQuestions.map((q) => ({
+        id: q.id,
+        title: q.title,
+        parent_id: null,
+      })),
+    ];
     const { answeredQuestions, notAnsweredQuestions } =
       await this.categorizeQuestions(
         allQuestions,
@@ -108,31 +90,6 @@ class EvaulationFormDal {
       answeredQuestions,
       total: allQuestions.length,
     };
-  }
-
-  static async processQuestionRows(rows) {
-    const questionMap = new Map();
-
-    for (const row of rows) {
-      if (!questionMap.has(row.id)) {
-        const question = {
-          id: row.id,
-          title: row.title,
-        };
-
-        ['1', '2', '3'].forEach((level) => {
-          const parentType = row[`parent_type_${level}`];
-          if (parentType && ['topic', 'lesson', 'level'].includes(parentType)) {
-            question[`${parentType}_id`] = row[`parent_id_${level}`];
-            question[`${parentType}_title`] = row[`parent_title_${level}`];
-          }
-        });
-
-        questionMap.set(row.id, question);
-      }
-    }
-
-    return Array.from(questionMap.values());
   }
 
   static async categorizeQuestions(questions, userAnswers) {
