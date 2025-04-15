@@ -247,6 +247,8 @@ class ExamDal {
         hierarchy,
         starred,
         notes,
+        exam_started_at: new Date(),
+        status: CONSTANTS.EXAM_ONGOING
       };
       const examKeys = Object.keys(examObj).map((key) => `"${key}"`);
       const examValues = Object.values(examObj);
@@ -417,7 +419,10 @@ class ExamDal {
         e.title,
         utp.questions,
         timer,
-        e.is_game_mode
+        e.is_game_mode,
+        exam_started_at,
+        last_question_attempted_at,
+        question_count
       FROM exam e
       INNER JOIN user_tag_progress utp on e.id = utp.tag_id
       WHERE e.id = $1 AND utp.user_id = $2 AND e.is_deleted = false
@@ -550,6 +555,35 @@ class ExamDal {
     return result.rows;
   }
 
+  static async updateExamByFilter(params) {
+    const { filter, data } = params;
+    const qParams = [];
+    let query = `
+      UPDATE 
+        exam
+      SET 
+    `;
+  
+    // Build SET clause properly
+    const setClauses = Object.entries(data).map(([key, val], index) => {
+      qParams.push(val);
+      return `${key}=$${index + 1}`;
+    });
+    query += setClauses.join(', '); // no trailing comma
+  
+    // Build WHERE clause
+    let whereClause = '1=1';
+    Object.entries(filter).forEach(([key, val], index) => {
+      whereClause += ` AND ${key}=$${qParams.length + 1}`;
+      qParams.push(val);
+    });
+  
+    query += ` WHERE ${whereClause}`;  
+    const result = await pool.query(query, qParams);
+    if (!result.rows.length) return null;
+    return result.rows.pop();
+  }
+  
 
 }
 

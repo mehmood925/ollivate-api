@@ -222,7 +222,9 @@ module.exports = {
     FREE_SUBSCRIPTION: 'free',
     SUCCESS_COINS: 'succeeded',
     ROLE_CRNA_ID: 3,
-    CURRENCY: "USD"
-    
+    CURRENCY: "USD",
+    EXAM_ONGOING: 'Ongoing',
+    EXAM_COMPLETED: 'Completed',
+    EXAM_ABANDONED: 'Abandoned'
   },
 };
