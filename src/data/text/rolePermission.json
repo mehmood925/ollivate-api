@@ -233,7 +233,6 @@
     {"id": 230, "role_id": 3, "permission_id": 109, "allowed": true},
 
     {"id": 231, "role_id": 3, "permission_id": 71, "allowed": true},
-    {"id": 232, "role_id": 3, "permission_id": 32, "allowed": true},
     {"id": 233, "role_id": 3, "permission_id": 53, "allowed": true},
     {"id": 234, "role_id": 3, "permission_id": 48, "allowed": true},
     {"id": 235, "role_id": 3, "permission_id": 43, "allowed": true},
