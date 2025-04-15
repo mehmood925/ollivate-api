@@ -6,6 +6,13 @@ class EvaluationFormService {
 
     return EvaulationFormDal.create(EvaulationFormObj);
   }
+
+  static async getEvaluationForm(topic_id, lession_id, user_id) {
+    const result = await EvaulationFormDal.getTagAndTagTagRel(
+      topic_id,user_id
+    );
+    return result;
+  }
 }
 
 module.exports = { EvaluationFormService };

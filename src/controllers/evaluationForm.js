@@ -40,6 +40,27 @@ class EvaluationFormController {
       return next(error);
     }
   }
+
+  static async getEvaluationForm(req, res, next) {
+    try {
+      const { topic_id, lession_id } = req.query;
+      const {
+        loggedUser: { id: user_id },
+      } = req.headers;
+      const result = await EvaluationFormService.getEvaluationForm(
+        topic_id,
+        lession_id,
+        user_id,
+      );
+      return responseHandler({
+        response: res,
+        code: 200,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { EvaluationFormController };
