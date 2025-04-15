@@ -8,3 +8,7 @@ module.exports.submit = Joi.object({
     feedback: safeString.string().htmlStrip().required(),
   }).required(),
 });
+
+module.exports.getEvaluationForm = Joi.object({
+  topic_id: Joi.number().min(1).required(),
+});
