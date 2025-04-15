@@ -31,7 +31,7 @@ const { resetDefaultUserSubscriptions } = require('./resetDefaultUserSubscriptio
 const { seedIosPackageIds } = require('./mobilePackage');
 const { seedCrnaTags } = require('./seedCrnaTags');
 const { seedPreExams } = require('./pre-exams');
-
+const { seedEvaluationFormStaticQuestions } = require('./EvaluationFromStaticQuestions');
 const { logger } = require('../src/utils/logger');
 const { addCRNATopicContent } = require('./crnaTopicContent');
 const { seedFeedbackLevels } = require('./crnaFeedbackNode');
@@ -78,6 +78,7 @@ const seedQuestions = async () => {
     // await addCRNATopicContent({client})
     // await seedPreExams({ client });
     // await seedFeedbackLevels({client})
+    await seedEvaluationFormStaticQuestions({ client });
     client.end();
   } catch (e) {
     logger.error(e);
