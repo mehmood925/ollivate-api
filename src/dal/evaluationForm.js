@@ -44,7 +44,7 @@ class EvaulationFormDal {
     const response = await pool.query(query, [tag_id]);
     return response.rows[0];
   }
-  static async getTagAndTagTagRel(id, user_id) {
+  static async getTagAndTagTagRel(id, user_id, lesson_id) {
     const baseQuery = `
       WITH RECURSIVE tag_hierarchy AS (
         SELECT t.id, t.title, t."type", ttr.parent_id, t.format
@@ -74,17 +74,30 @@ class EvaulationFormDal {
           INNER JOIN crna_tag t ON t.id = ttr.tag_id
           WHERE ttr."type" = 'question' AND ttr.parent_id IS NULL;`;
 
-    const [result, staticQuestionsResult, userEvaluationFormResult] =
-      await Promise.all([
-        pool.query(baseQuery, [id]),
-        pool.query(staticQuestionsQuery),
-        pool.query(`SELECT * FROM user_evaluation_form WHERE user_id = $1`, [
-          user_id,
-        ]),
-      ]);
+    const [
+      result,
+      staticQuestionsResult,
+      userEvaluationFormResult,
+      userTagResult,
+    ] = await Promise.all([
+      pool.query(baseQuery, [id]),
+      pool.query(staticQuestionsQuery),
+      pool.query(
+        `SELECT * FROM user_evaluation_form WHERE user_id = $1 AND topic_id = $2`,
+        [user_id, id],
+      ),
+      pool.query(
+        `SELECT * FROM crna_user_tag WHERE user_id = $1 AND tag_id = $2`,
+        [user_id, lesson_id],
+      ),
+    ]);
 
     const options = getFormOptions();
-
+    const userTag = userTagResult.rows[0];
+    const submissionDate = userTag?.submission_date;
+    const daysRemaining = submissionDate
+      ? await this.getRemainingDays(submissionDate)
+      : null;
     if (result.rows.length === 0 && staticQuestionsResult.rows.length === 0) {
       return {
         notAnsweredQuestions: [],
@@ -92,6 +105,7 @@ class EvaulationFormDal {
         progress: 0,
         totalQuestions: 0,
         options,
+        submissionDaysLeft: daysRemaining,
       };
     }
     const questions = result.rows;
@@ -116,7 +130,25 @@ class EvaulationFormDal {
       totalQuestions: allQuestions.length,
       progress: (answeredQuestions.length / allQuestions.length) * 100,
       options,
+      submissionDaysLeft: daysRemaining,
     };
+  }
+
+  static async getRemainingDays(submissionDate) {
+    const MS_PER_DAY = 1000 * 60 * 60 * 24;
+    const TOTAL_DAYS = 30;
+    const currentDate = new Date();
+    const submissionDateObj = new Date(submissionDate);
+
+    if (isNaN(new Date(submissionDate).getTime())) {
+      return null;
+    }
+    
+    const timeDifference = currentDate - submissionDateObj;
+    const daysPassed = Math.floor(timeDifference / MS_PER_DAY);
+    const daysRemaining = TOTAL_DAYS - daysPassed;
+
+    return daysRemaining;
   }
 
   static async categorizeQuestions(questions, userAnswers) {
@@ -127,12 +159,10 @@ class EvaulationFormDal {
       return { answeredQuestions, notAnsweredQuestions: questions };
     }
     const answeredKeySet = new Set(
-      userAnswers.map(
-        (ans) => `${ans.topic_id}|${ans.level_id}|${ans.lesson_id}`,
-      ),
+      userAnswers.map((ans) => `${ans.question_id}`),
     );
     for (const question of questions) {
-      const key = `${question.topic_id}|${question.level_id}|${question.lesson_id}`;
+      const key = `${question.id}`;
       if (answeredKeySet.has(key)) {
         answeredQuestions.push(question);
       } else {
@@ -154,6 +184,23 @@ class EvaulationFormDal {
   }) {
     const client = await BaseTransactionDal.beginTransaction();
     try {
+      // first check if the user has already answered this question
+      const checkQuery = `
+      SELECT * FROM user_evaluation_form
+      WHERE user_id = $1 AND question_id = $2 AND topic_id = $3 AND lesson_id = $4 AND level_id = $5;
+      `;
+      const checkRes = await client.query(checkQuery, [
+        user_id,
+        question_id,
+        topic_id,
+        lesson_id,
+        level_id,
+      ]);
+
+      if (checkRes.rows.length > 0) {
+        throw new Error('User has already answered this question');
+      }
+
       const insertQuery = `
         INSERT INTO user_evaluation_form (user_id, question_id, topic_id, lesson_id, level_id, feedback)
         VALUES ($1, $2, $3, $4, $5, $6);
@@ -192,7 +239,7 @@ class EvaulationFormDal {
         tag_type,
         flawless: false,
         is_lesson_complete: false,
-        user_answer_count: 0,
+        user_answer_count: 1,
         created_at: new Date(),
         updated_at: new Date(),
         aana_evaluation_form_response: null,
