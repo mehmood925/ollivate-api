@@ -6,7 +6,8 @@ const { logger } = require('../utils/logger');
 const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
 const { SubmitQuestionUtilClass } = require('./submitQuestionUtil');
-const { DateTime  } = require('luxon')
+const { DateTime  } = require('luxon');
+const { UserDal } = require('../dal');
 
 class ExamSubmissionService {
   static submitExamQuestion = async (params) => {
@@ -114,21 +115,15 @@ class ExamSubmissionService {
     );
     const isCorrectTmp = isCorrect;
     
-    // TIMER CHECK
-    let timerCheck = false;
     const _exam = await ExamDal.getExamById({ examId, userId });
-    const totalTimeSpentOnExam = (DateTime.utc() - DateTime.fromJSDate(_exam.exam_started_at, { zone: 'utc' })) / 1000  // This is total time(In seconds) user spends on exam from time he started exam
-    const totalExamTime = _exam.timer * _exam.question_count // This is total time(In seconds) user choose for an exam
-    const examTimeExpired = totalTimeSpentOnExam > totalExamTime;
+    let examTimeExpired = false;
 
     if (_exam.timer) {  
-    timerCheck = question.isTimerUp
-        ? false
-        : !examTimeExpired
-          ? isCorrect
-          : false;
+      const totalTimeSpentOnExam = (DateTime.utc() - DateTime.fromJSDate(_exam.exam_started_at, { zone: 'utc' })) / 1000  // This is total time(In seconds) user spends on exam from time he started exam
+      const totalExamTime = _exam.timer * _exam.question_count // This is total time(In seconds) user choose for an exam
+      examTimeExpired = totalTimeSpentOnExam > totalExamTime;
     }
-    isCorrect = timerCheck ? isCorrect : false;
+    isCorrect = !examTimeExpired ? isCorrect : false;
     
     /* Question reward calculation */
 
@@ -156,7 +151,7 @@ class ExamSubmissionService {
       userId,
       examId,
       examQuestionsObject,
-      isCorrect,
+      isCorrect: isCorrectTmp,
       xp,
     });
     logger.info(
@@ -166,7 +161,7 @@ class ExamSubmissionService {
     /* Updating timestamp and exam status in exam table against given Exam */
     await ExamDal.updateExamByFilter({ 
       filter: { id: examId },
-      data: { last_question_attempted_at: new Date(), status: isExamComplete ? CONSTANTS.EXAM_COMPLETED : CONSTANTS.EXAM_ONGOING }
+      data: { last_question_attempted_at: new Date(), status: isExamComplete ? CONSTANTS.EXAM_COMPLETED : CONSTANTS.EXAM_IN_PROGRESS }
      });
 
     /* Database records preparation */

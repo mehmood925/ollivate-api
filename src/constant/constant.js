@@ -223,8 +223,8 @@ module.exports = {
     SUCCESS_COINS: 'succeeded',
     ROLE_CRNA_ID: 3,
     CURRENCY: "USD",
-    EXAM_ONGOING: 'Ongoing',
-    EXAM_COMPLETED: 'Completed',
-    EXAM_ABANDONED: 'Abandoned'
+    EXAM_IN_PROGRESS: 'in progress',
+    EXAM_COMPLETED: 'completed',
+    EXAM_SYSTEM_CLOSED: 'system closed'
   },
 };

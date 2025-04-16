@@ -178,6 +178,7 @@ class ExamService {
   }
 
   static async listExams(params) {
+    await ExamDal.closeExpiredInProgressExams()// This will close exams those are still in-progress even exam time expired
     const query = ExamDal.generateListExamsQuery(params);
     const result = await ExamDal.fetchByQuery(query);
     return result;
