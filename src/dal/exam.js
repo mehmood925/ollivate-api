@@ -501,6 +501,7 @@ class ExamDal {
         e.title,
         e.is_game_mode,
         e.timer,
+        e.exam_started_at,
         utp.total_questions,
         utp.answered_questions,
         utp.progress,
