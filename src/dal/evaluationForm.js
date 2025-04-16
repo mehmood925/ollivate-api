@@ -42,21 +42,21 @@ class EvaulationFormDal {
     return response.rows[0];
   }
   static async getTagAndTagTagRel(id, user_id) {
-      const baseQuery = `
+    const baseQuery = `
       WITH RECURSIVE tag_hierarchy AS (
-        SELECT t.id, t.title, t."type", ttr.parent_id
+        SELECT t.id, t.title, t."type", ttr.parent_id, t.format
         FROM crna_tag t
         INNER JOIN crna_tag_tag_rel ttr ON ttr.tag_id = t.id
         WHERE t.id = $1
         
         UNION ALL
         
-        SELECT ct.id, ct.title, ct."type", ttr.parent_id
+        SELECT ct.id, ct.title, ct."type", ttr.parent_id, ct.format 
         FROM crna_tag ct
         INNER JOIN crna_tag_tag_rel ttr ON ttr.tag_id = ct.id 
         INNER JOIN tag_hierarchy th ON th.id = ttr.parent_id
       )
-      SELECT id,title,parent_id FROM tag_hierarchy
+      SELECT id,title,parent_id, format FROM tag_hierarchy
       WHERE "type" = 'question'
     `;
 
@@ -65,7 +65,8 @@ class EvaulationFormDal {
         t.id,
         t.title,
         t."type",
-        ttr.parent_id
+        ttr.parent_id,
+        t."format"
         FROM crna_tag_tag_rel ttr
           INNER JOIN crna_tag t ON t.id = ttr.tag_id
           WHERE ttr."type" = 'question' AND ttr.parent_id IS NULL;`;
@@ -80,24 +81,23 @@ class EvaulationFormDal {
       ]);
 
     if (result.rows.length === 0 && staticQuestionsResult.rows.length === 0) {
-      return { notAnsweredQuestions: [], answeredQuestions: [], total: 0 };
+      return {
+        notAnsweredQuestions: [],
+        answeredQuestions: [],
+        progress: 0,
+        totalQuestions: 0,
+      };
     }
     const questions = result.rows;
     // Add static questions
     const staticQuestions = staticQuestionsResult.rows.map((row) => ({
       id: row.id,
       title: row.title,
-      type: row.type,
+      format: row.format,
+      parent_id: null,
     }));
 
-    const allQuestions = [
-      ...questions,
-      ...staticQuestions.map((q) => ({
-        id: q.id,
-        title: q.title,
-        parent_id: null,
-      })),
-    ];
+    const allQuestions = [...questions, ...staticQuestions];
     const { answeredQuestions, notAnsweredQuestions } =
       await this.categorizeQuestions(
         allQuestions,
@@ -107,7 +107,8 @@ class EvaulationFormDal {
     return {
       notAnsweredQuestions,
       answeredQuestions,
-      total: allQuestions.length,
+      totalQuestions: allQuestions.length,
+      progress: (notAnsweredQuestions.length / allQuestions.length) * 100,
     };
   }
 
