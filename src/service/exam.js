@@ -432,6 +432,7 @@ class ExamService {
     const shuffledQuestions = shuffleAndReturnList(questions);
     const responseObject = {
       totalQuestions: shuffledQuestions?.length,
+      examStartedAt: response.exam_started_at,
       answeredQuestions: response?.answered_questions,
       timer: response.timer,
       progress: response.is_game_mode
