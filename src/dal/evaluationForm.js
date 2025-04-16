@@ -1,5 +1,8 @@
 const ERROR_CODES = require('../constant/error-messages');
+const AanaService = require('../service/aana');
 const pool = require('../utils/database');
+const { getAanaSamplePayload } = require('../utils/evaluationForm');
+const { BaseTransactionDal } = require('./baseTransaction');
 
 class EvaulationFormDal {
   static async create(params) {
@@ -13,6 +16,22 @@ class EvaulationFormDal {
       ') VALUES (' +
       placeholders.join(', ') +
       ') RETURNING *;';
+    const response = await pool.query(query, values);
+    return response.rows[0];
+  }
+
+  static async createCrnaTag(params) {
+    const keys = Object.keys(params).map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "crna_user_tag" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
+
+    console.log(query, values);
     const response = await pool.query(query, values);
     return response.rows[0];
   }
@@ -114,6 +133,174 @@ class EvaulationFormDal {
     }
 
     return { answeredQuestions, notAnsweredQuestions };
+  }
+
+  static async submitQuestion({
+    question_id,
+    topic_id,
+    lesson_id,
+    level_id,
+    user_id,
+    is_last_question,
+    feedback,
+  }) {
+    const client = await BaseTransactionDal.beginTransaction();
+    try {
+    
+      const insertQuery = `
+        INSERT INTO user_evaluation_form (user_id, question_id, topic_id, lesson_id, level_id, feedback)
+        VALUES ($1, $2, $3, $4, $5, $6);
+      `;
+      await client.query(insertQuery, [
+        user_id,
+        question_id,
+        topic_id,
+        lesson_id,
+        level_id,
+        feedback,
+      ]);
+
+
+      const userTagQuery = `
+        SELECT * FROM crna_user_tag 
+        WHERE user_id = $1 AND (tag_id = $2 AND tag_type = 'level' OR tag_id = $3 AND tag_type = 'lesson');
+      `;
+      const tagRes = await client.query(userTagQuery, [
+        user_id,
+        level_id,
+        lesson_id,
+      ]);
+
+      const tags = tagRes.rows;
+      const levelTag = tags.find((tag) => tag.tag_type === 'level');
+      const lessonTag = tags.find((tag) => tag.tag_type === 'lesson');
+
+      const maxIdQuery = `SELECT MAX(id) FROM crna_user_tag`;
+      const maxIdResult = await pool.query(maxIdQuery);
+      const maxId = maxIdResult.rows[0].max;
+
+      const createTagPayload = (tag_id, tag_type, id) => ({
+        id,
+        user_id,
+        tag_id,
+        tag_type,
+        flawless: false,
+        is_lesson_complete: false,
+        user_answer_count: 0,
+        created_at: new Date(),
+        updated_at: new Date(),
+        aana_evaluation_form_response: null,
+        aana_evaluation_form_status: null,
+        evaluation_form_payload: null,
+      });
+
+      if (!levelTag || !lessonTag) {
+        const insertPromises = [];
+        if (!levelTag)
+          insertPromises.push(
+            this.createCrnaTag(createTagPayload(level_id, 'level', maxId + 1)),
+          );
+        if (!lessonTag)
+          insertPromises.push(
+            this.createCrnaTag(
+              createTagPayload(lesson_id, 'lesson', maxId + 2),
+            ),
+          );
+        await Promise.all(insertPromises);
+      }
+
+      const updateTag = async (tag, complete = false) => {
+        await client.query(
+          `UPDATE crna_user_tag 
+           SET user_answer_count = user_answer_count + 1,
+               is_lesson_complete = $1,
+               updated_at = $2
+           WHERE id = $3`,
+          [complete, new Date(), tag.id],
+        );
+      };
+
+      if (is_last_question) {
+        const now = new Date();
+
+        const mergeWithTimestamp = (existing = {}, newData = {}) => ({
+          ...existing,
+          [now.toISOString()]: newData,
+        });
+
+        const {
+          aana_evaluation_form_response: existingResp,
+          evaluation_form_payload: existingPayload,
+        } = levelTag;
+
+        const samplePayload = getAanaSamplePayload();
+        const aanaSubmission = await AanaService.submitReport(samplePayload);
+
+        const newAanaResp = mergeWithTimestamp(
+          existingResp || {},
+          aanaSubmission ?? {
+            IsSubmissionSuccessful: false,
+            Message:
+              'Something went wrong while submitting the evaluation form. Please try again later.',
+            IsSubmissionValid: false,
+          },
+        );
+
+        const newPayload = mergeWithTimestamp(
+          existingPayload || {},
+          samplePayload,
+        );
+
+        const updatePayload = {
+          aana_evaluation_form_response: newAanaResp,
+          aana_evaluation_form_status: aanaSubmission?.IsSubmissionSuccessful
+            ? 'success'
+            : 'failed',
+          evaluation_form_payload: newPayload,
+        };
+
+        const tagsToUpdate = [levelTag, lessonTag].filter(Boolean);
+
+        await Promise.all(
+          tagsToUpdate.map((tag) =>
+            client.query(
+              `UPDATE crna_user_tag
+                 SET aana_evaluation_form_response = $1,
+                     aana_evaluation_form_status = $2,
+                     evaluation_form_payload = $3,
+                     user_answer_count = user_answer_count + 1,
+                    is_lesson_complete = $4,
+                    submission_date = $5,
+                     updated_at = $6
+                 WHERE id = $7`,
+              [
+                updatePayload.aana_evaluation_form_response,
+                updatePayload.aana_evaluation_form_status,
+                updatePayload.evaluation_form_payload,
+                is_last_question,
+                now,
+                now,
+                tag.id,
+              ],
+            ),
+          ),
+        );
+      } else {
+        if (levelTag) await updateTag(levelTag, false);
+        if (lessonTag) await updateTag(lessonTag, false);
+      }
+
+      await BaseTransactionDal.commitTransaction(client);
+      return { success: true, message: 'Question submitted successfully' };
+    } catch (err) {
+      await BaseTransactionDal.rollbackTransaction(client);
+      console.error('submitQuestion error:', err);
+      throw err;
+    } finally {
+      if (client && !client._ending) {
+        client.release();
+      }
+    }
   }
 }
 
