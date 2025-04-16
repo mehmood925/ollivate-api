@@ -61,6 +61,26 @@ class EvaluationFormController {
       return next(error);
     }
   }
+
+  static async submitQuestion(req, res, next) {
+    try {
+      const {
+        loggedUser: { id: user_id },
+      } = req.headers;
+
+      const result = await EvaluationFormService.submitQuestion({
+        user_id,
+        ...req.body,
+      });
+      return responseHandler({
+        response: res,
+        code: 200,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { EvaluationFormController };

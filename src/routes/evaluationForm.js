@@ -22,5 +22,13 @@ router.get(
 );
 
 
+router.post(
+  '/submitQuestion',
+  authMiddleware([CONSTANTS.USER]),
+  validationMiddleware(evaluationFormValidations.submitQuestion),
+  EvaluationFormController.submitQuestion,
+);
+
+
 
 module.exports = router;
