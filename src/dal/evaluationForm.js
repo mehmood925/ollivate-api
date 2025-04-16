@@ -101,7 +101,6 @@ class EvaulationFormDal {
                  SET aana_evaluation_form_response = $1,
                      aana_evaluation_form_status = $2,
                      evaluation_form_payload = $3,
-                     user_answer_count = user_answer_count + 1,
                      updated_at = $4
                  WHERE id = $5`,
             [
