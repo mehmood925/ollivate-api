@@ -41,6 +41,11 @@ class EvaulationFormDal {
       const tags = tagRes.rows;
       const levelTag = tags.find((tag) => tag.tag_type === 'level');
       const lessonTag = tags.find((tag) => tag.tag_type === 'lesson');
+
+
+      if(!levelTag.is_lesson_complete){
+        throw new Error('Evaluation form questions are not completed.');
+      }
       const now = new Date();
 
       const mergeWithTimestamp = (existing = {}, newData = {}) => ({
