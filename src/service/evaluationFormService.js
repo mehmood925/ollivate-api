@@ -9,8 +9,14 @@ class EvaluationFormService {
 
   static async getEvaluationForm(topic_id, lession_id, user_id) {
     const result = await EvaulationFormDal.getTagAndTagTagRel(
-      topic_id,user_id
+      topic_id,
+      user_id,
     );
+    return result;
+  }
+
+  static async submitQuestion(data) {
+    const result = await EvaulationFormDal.submitQuestion(data);
     return result;
   }
 }
