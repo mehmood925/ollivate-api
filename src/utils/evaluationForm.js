@@ -37,4 +37,8 @@ const getAanaSamplePayload = () => {
   };
 };
 
-module.exports = { getAanaSamplePayload };
+const getFormOptions = () => {
+  return ['Excellent - 1', 'Good - 2', 'Adequate - 3', 'Fair - 4', 'Poor - 5'];
+};
+
+module.exports = { getAanaSamplePayload, getFormOptions };

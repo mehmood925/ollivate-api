@@ -1,7 +1,10 @@
 const ERROR_CODES = require('../constant/error-messages');
 const AanaService = require('../service/aana');
 const pool = require('../utils/database');
-const { getAanaSamplePayload } = require('../utils/evaluationForm');
+const {
+  getAanaSamplePayload,
+  getFormOptions,
+} = require('../utils/evaluationForm');
 const { BaseTransactionDal } = require('./baseTransaction');
 
 class EvaulationFormDal {
@@ -80,12 +83,15 @@ class EvaulationFormDal {
         ]),
       ]);
 
+    const options = getFormOptions();
+
     if (result.rows.length === 0 && staticQuestionsResult.rows.length === 0) {
       return {
         notAnsweredQuestions: [],
         answeredQuestions: [],
         progress: 0,
         totalQuestions: 0,
+        options,
       };
     }
     const questions = result.rows;
@@ -109,6 +115,7 @@ class EvaulationFormDal {
       answeredQuestions,
       totalQuestions: allQuestions.length,
       progress: (notAnsweredQuestions.length / allQuestions.length) * 100,
+      options,
     };
   }
 
@@ -147,7 +154,6 @@ class EvaulationFormDal {
   }) {
     const client = await BaseTransactionDal.beginTransaction();
     try {
-    
       const insertQuery = `
         INSERT INTO user_evaluation_form (user_id, question_id, topic_id, lesson_id, level_id, feedback)
         VALUES ($1, $2, $3, $4, $5, $6);
@@ -160,7 +166,6 @@ class EvaulationFormDal {
         level_id,
         feedback,
       ]);
-
 
       const userTagQuery = `
         SELECT * FROM crna_user_tag 
