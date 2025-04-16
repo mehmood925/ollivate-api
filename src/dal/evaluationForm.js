@@ -6,7 +6,8 @@ const {
   getFormOptions,
 } = require('../utils/evaluationForm');
 const { BaseTransactionDal } = require('./baseTransaction');
-
+const successMessages = require('../constant/success-messages');
+const errorMessages = require('../constant/error-messages');
 class EvaulationFormDal {
   static async create(params) {
     await this.deleteIfExists(params.tag_id);
@@ -21,6 +22,107 @@ class EvaulationFormDal {
       ') RETURNING *;';
     const response = await pool.query(query, values);
     return response.rows[0];
+  }
+
+  static async submitEvaluationForm(user_id, level_id, lesson_id) {
+    const client = await BaseTransactionDal.beginTransaction();
+
+    try {
+      const userTagQuery = `
+        SELECT * FROM crna_user_tag 
+        WHERE user_id = $1 AND (tag_id = $2 AND tag_type = 'level' OR tag_id = $3 AND tag_type = 'lesson');
+      `;
+      const tagRes = await client.query(userTagQuery, [
+        user_id,
+        level_id,
+        lesson_id,
+      ]);
+
+      const tags = tagRes.rows;
+      const levelTag = tags.find((tag) => tag.tag_type === 'level');
+      const lessonTag = tags.find((tag) => tag.tag_type === 'lesson');
+      const now = new Date();
+
+      const mergeWithTimestamp = (existing = {}, newData = {}) => ({
+        ...existing,
+        [now.toISOString()]: newData,
+      });
+
+      const {
+        aana_evaluation_form_response: existingResp,
+        evaluation_form_payload: existingPayload,
+      } = levelTag;
+
+      const samplePayload = getAanaSamplePayload();
+      const aanaSubmission = await AanaService.submitReport(samplePayload);
+
+      const newAanaResp = mergeWithTimestamp(
+        existingResp || {},
+        aanaSubmission ?? {
+          IsSubmissionSuccessful: false,
+          Message:
+            'Something went wrong while submitting the evaluation form. Please try again later.',
+          IsSubmissionValid: false,
+        },
+      );
+
+      const newPayload = mergeWithTimestamp(
+        existingPayload || {},
+        samplePayload,
+      );
+
+      const updatePayload = {
+        aana_evaluation_form_response: newAanaResp,
+        aana_evaluation_form_status: aanaSubmission?.IsSubmissionSuccessful
+          ? 'success'
+          : 'failed',
+        evaluation_form_payload: newPayload,
+      };
+
+      const aanaSubmissionStatus = aanaSubmission?.IsSubmissionSuccessful
+        ? 'success'
+        : 'failed';
+
+      const aanaSubmissionMessage = aanaSubmission?.IsSubmissionSuccessful
+        ? successMessages.CREDIT_SUBMITTED_SUCCESSFULLY.message
+        : errorMessages.INVALID_CREDIT_SUBMISSION_DATA.message;
+
+      const tagsToUpdate = [levelTag, lessonTag].filter(Boolean);
+
+      await Promise.all(
+        tagsToUpdate.map((tag) =>
+          client.query(
+            `UPDATE crna_user_tag
+                 SET aana_evaluation_form_response = $1,
+                     aana_evaluation_form_status = $2,
+                     evaluation_form_payload = $3,
+                     user_answer_count = user_answer_count + 1,
+                     updated_at = $4
+                 WHERE id = $5`,
+            [
+              updatePayload.aana_evaluation_form_response,
+              updatePayload.aana_evaluation_form_status,
+              updatePayload.evaluation_form_payload,
+              now,
+              tag.id,
+            ],
+          ),
+        ),
+      );
+
+      return {
+        aanaSubmissionStatus,
+        aanaSubmissionMessage,
+      };
+    } catch (error) {
+      await BaseTransactionDal.rollbackTransaction(client);
+      console.error('Evaluation form submission error:', error);
+      throw error;
+    } finally {
+      if (client && !client._ending) {
+        client.release();
+      }
+    }
   }
 
   static async createCrnaTag(params) {
@@ -95,6 +197,16 @@ class EvaulationFormDal {
     const options = getFormOptions();
     const userTag = userTagResult.rows[0];
     const submissionDate = userTag?.submission_date;
+    const isLessionCompleted = userTag?.is_lesson_complete;
+    const aanaSubmissionStatus = isLessionCompleted
+      ? userTag?.aana_evaluation_form_status
+      : null;
+    const aanaSubmissionMessage = isLessionCompleted
+      ? userTag?.aana_evaluation_form_status === 'success'
+        ? successMessages.CREDIT_SUBMITTED_SUCCESSFULLY.message
+        : errorMessages.INVALID_CREDIT_SUBMISSION_DATA.message
+      : null;
+
     const daysRemaining = submissionDate
       ? await this.getRemainingDays(submissionDate)
       : null;
@@ -106,6 +218,8 @@ class EvaulationFormDal {
         totalQuestions: 0,
         options,
         submissionDaysLeft: daysRemaining,
+        aanaSubmissionStatus,
+        aanaSubmissionMessage,
       };
     }
     const questions = result.rows;
@@ -131,6 +245,8 @@ class EvaulationFormDal {
       progress: (answeredQuestions.length / allQuestions.length) * 100,
       options,
       submissionDaysLeft: daysRemaining,
+      aanaSubmissionStatus,
+      aanaSubmissionMessage,
     };
   }
 
@@ -143,7 +259,7 @@ class EvaulationFormDal {
     if (isNaN(new Date(submissionDate).getTime())) {
       return null;
     }
-    
+
     const timeDifference = currentDate - submissionDateObj;
     const daysPassed = Math.floor(timeDifference / MS_PER_DAY);
     const daysRemaining = TOTAL_DAYS - daysPassed;
@@ -272,7 +388,9 @@ class EvaulationFormDal {
           [complete, new Date(), tag.id],
         );
       };
-
+      let aanaSubmissionStatus = 'success';
+      let aanaSubmissionMessage =
+        successMessages.CREDIT_SUBMITTED_SUCCESSFULLY.message;
       if (is_last_question) {
         const now = new Date();
 
@@ -312,6 +430,14 @@ class EvaulationFormDal {
           evaluation_form_payload: newPayload,
         };
 
+        aanaSubmissionStatus = aanaSubmission?.IsSubmissionSuccessful
+          ? 'success'
+          : 'failed';
+
+        aanaSubmissionMessage = aanaSubmission?.IsSubmissionSuccessful
+          ? successMessages.CREDIT_SUBMITTED_SUCCESSFULLY.message
+          : errorMessages.INVALID_CREDIT_SUBMISSION_DATA.message;
+
         const tagsToUpdate = [levelTag, lessonTag].filter(Boolean);
 
         await Promise.all(
@@ -344,7 +470,13 @@ class EvaulationFormDal {
       }
 
       await BaseTransactionDal.commitTransaction(client);
-      return { success: true, message: 'Question submitted successfully' };
+      return {
+        success: true,
+        message: 'Question submitted successfully',
+        ...(is_last_question
+          ? { aanaSubmissionMessage, aanaSubmissionStatus }
+          : {}),
+      };
     } catch (err) {
       await BaseTransactionDal.rollbackTransaction(client);
       console.error('submitQuestion error:', err);
