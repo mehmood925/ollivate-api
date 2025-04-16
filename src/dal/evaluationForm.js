@@ -114,7 +114,7 @@ class EvaulationFormDal {
       notAnsweredQuestions,
       answeredQuestions,
       totalQuestions: allQuestions.length,
-      progress: (notAnsweredQuestions.length / allQuestions.length) * 100,
+      progress: (answeredQuestions.length / allQuestions.length) * 100,
       options,
     };
   }
