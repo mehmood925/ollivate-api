@@ -827,5 +827,11 @@ class UserService {
 
     return UserDal.deleteById(userId);
   }
+
+  static async updateAanaStatus(user_id, status) {
+    return UserDal.updateById(user_id, [
+      { column: 'aana_status', value: status },
+    ]);
+  }
 }
 module.exports = { UserService };
