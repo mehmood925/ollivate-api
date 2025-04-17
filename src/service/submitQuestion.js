@@ -61,12 +61,26 @@ class SubmitQuestionService {
       lessonId,
       user,
       question,
-      userRole
+      userRole,
+      levelId
     });
   };
 
+  static async getTopicCompletion(levelId, totalNoOfQuestions) {
+    const parent = await CrnaTagDal.getParent(levelId);
+    const descendents = await CrnaTagDal.getDirectDescendents(parent.parent_id);
+  
+    // Assuming the last descendent is the feedback level
+    const levelsToCheck = descendents.slice(0, descendents.length - 1);
+  
+    return levelsToCheck.every(
+      (level) => level.user_answer_count >= totalNoOfQuestions
+    );
+  }
+  
+
   static processNormalLesson = async (params) => {
-    const { lessonId, user, question, userRole=CONSTANTS.ROLE_SRNA } = params;
+    const { lessonId, user, question, userRole = CONSTANTS.ROLE_SRNA, levelId } = params;
     let isPremium = false;
     if(userRole === CONSTANTS.ROLE_SRNA){
       isPremium = await SubmitQuestionUtilClass.validateHearts({
@@ -104,7 +118,7 @@ class SubmitQuestionService {
           isRevised,
           isPremium,
           isAttemptedBefore,
-          userRole
+          userRole,levelId
         });
       case 'FITB':
       case 'BOOLEAN':
@@ -125,7 +139,8 @@ class SubmitQuestionService {
       isRevised,
       isPremium,
       isAttemptedBefore,
-      userRole
+      userRole,
+      levelId
     } = params;
     const userId = user.id;
     logger.info(
@@ -166,7 +181,8 @@ class SubmitQuestionService {
       isCorrect,
       cacheObjResponse,
       isRevised,
-      userRole
+      userRole,
+      levelId
     });
 
     /* Streak Calculation */
@@ -243,7 +259,7 @@ class SubmitQuestionService {
       isCorrect,
       cacheObjResponse,
       isRevised,
-      userRole=CONSTANTS.ROLE_SRNA
+      userRole = CONSTANTS.ROLE_SRNA,levelId
     } = params;
     logger.info(
     `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, normal lesson : processNormalLessonUserTags`,
@@ -256,21 +272,21 @@ class SubmitQuestionService {
       return false;
     }
     let preparedUserTags = [];
-    if(userRole === CONSTANTS.ROLE_SRNA){
+    if (userRole === CONSTANTS.ROLE_SRNA) {
       preparedUserTags = await TagDal.getParentDataInHierarchy(questionId);
-    }else if(userRole === CONSTANTS.ROLE_CRNA){
+    } else if (userRole === CONSTANTS.ROLE_CRNA) {
       preparedUserTags = await CrnaTagDal.getParentDataInHierarchy(questionId);
     }
 
     for (let tag of preparedUserTags) {
       let existingUserTag = null;
 
-      if(userRole === CONSTANTS.ROLE_SRNA){
+      if (userRole === CONSTANTS.ROLE_SRNA) {
         existingUserTag = await UserTagDal.getByUserIdAndTagId({
           user_id: userId,
           tag_id: tag.id,
         });
-      }else if(userRole === CONSTANTS.ROLE_CRNA){
+      } else if (userRole === CONSTANTS.ROLE_CRNA) {
         existingUserTag = await CrnaUserTagDal.getByUserIdAndTagId({
           user_id: userId,
           tag_id: tag.id,
@@ -314,7 +330,7 @@ class SubmitQuestionService {
             { column: 'user_answer_count', value: answerCount },
           ]);
         }
-      }else if(userRole === CONSTANTS.ROLE_CRNA){
+      } else if (userRole === CONSTANTS.ROLE_CRNA) {
         if (!existingUserTag) {
           await CrnaUserTagDal.create({
             user_id: userId,
@@ -325,9 +341,11 @@ class SubmitQuestionService {
           });
         } else {
           const answerCount = existingUserTag.user_answer_count + (isCorrect ? 1 : 0);
+          let allLevelsCompleted = false
           if (tag.type === CONSTANTS.LESSON && isCorrect) {
             if (answerCount >= tag.total_no_of_questions) {
               isLessonCompleted = true;
+              allLevelsCompleted = this.getTopicCompletion(levelId)
               const wrongQuestionCount =
                 await CrnaUserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
               if (wrongQuestionCount === 0) isLessonFlawless = true;
@@ -343,10 +361,13 @@ class SubmitQuestionService {
               { column: 'flawless', value: true },
             ]);
           }
-  
-          await CrnaUserTagDal.updateById(existingUserTag.id, [
-            { column: 'user_answer_count', value: answerCount },
-          ]);
+          const tagUpdates = [{ column: 'user_answer_count', value: answerCount }]
+          if(allLevelsCompleted){
+            tagUpdates.push({
+              column: 'submission_date', value: new Date()
+            })
+          }
+          await CrnaUserTagDal.updateById(existingUserTag.id, tagUpdates);
         }
       }
     }
