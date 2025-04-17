@@ -534,8 +534,8 @@ class EvaulationFormDal {
 
       return {
         updatePayload,
-        aanaSubmissionMessage,
-        aanaSubmissionStatus: aanaStatus,
+        aanaMessage:aanaSubmissionMessage,
+        aanaStatus: aanaStatus,
       };
     } catch (error) {
       console.error('Error submitting form to Aana:', error);

@@ -2060,6 +2060,7 @@ class TagService {
         }
       }
       let tagProgress = 0
+      let submissionDaysLeft = null
       if(tag.type === 'question') {
         tagProgress = 100
       } else {
@@ -2069,21 +2070,29 @@ class TagService {
             tagProgress = 100
           } else if(tag.aana_evaluation_form_status === 'failed') {
             tagProgress = 99
+            submissionDaysLeft = getRemainingDays(tag.submission_date)
           } else {
             tagProgress = (tag.user_answer_count / tag.total_no_of_questions * 100)
           }
         }
       }
+
       // const tagProgress = tag.type === 'question' ? 100 : tag.user_answer_count ?
       //   tag.type === 'feedback-lesson' ? tag.anna_feedback_status === 'success' ?
       //  (tag.user_answer_count / tag.total_no_of_questions * 100) : 0;
-      tag[CONSTANTS.PROGRESS] = finalProgress;
-      tag[CONSTANTS.STATUS] =
-      finalProgress === 100
+      tag[CONSTANTS.PROGRESS] = tag.aana_evaluation_form_status? tagProgress :finalProgress;
+      tag[CONSTANTS.STATUS] = tag.aana_evaluation_form_status
+        ? tagProgress === 100
+          ? CONSTANTS.COMPLETED
+          : tagProgress > 0
+            ? CONSTANTS.INPROGRESS
+            : CONSTANTS.START
+        : finalProgress === 100
           ? CONSTANTS.COMPLETED
           : finalProgress > 0
             ? CONSTANTS.INPROGRESS
             : CONSTANTS.START;
+      tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = submissionDaysLeft
       // if(tag.type !== 'topic') {
       //   delete tag.user_answer_count;
       //   delete tag.total_no_of_questions;
