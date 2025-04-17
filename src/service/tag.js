@@ -2016,7 +2016,7 @@ class TagService {
       // First check if we have evaluation form status for this lesson
       if (tag.aana_evaluation_form_status === 'success') {
         tag[CONSTANTS.PROGRESS] = 100;
-        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = getRemainingDays(tag.submission_date)
+        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null
       } else if (tag.aana_evaluation_form_status === 'failed') {
         tag[CONSTANTS.PROGRESS] = 99;
         tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = getRemainingDays(tag.submission_date)
