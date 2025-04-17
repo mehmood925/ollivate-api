@@ -206,7 +206,7 @@ class EvaulationFormDal {
       `;
 
       const userDetailsQuery = `
-      Select ce_credits From user 
+      Select ce_credits From public.user 
       WHERE id = $1;
       `;
 
@@ -251,7 +251,9 @@ class EvaulationFormDal {
       const maxIdQuery = `SELECT MAX(id) FROM crna_user_tag`;
       const maxIdResult = await pool.query(maxIdQuery);
       const maxId = maxIdResult.rows[0].max;
-
+      if ((!levelTag || !lessonTag) && isOnlyAanaSubmission) {
+        throw new Error('Level or Lesson tag is does not exist');
+      }
       if (levelTag && lessonTag && isOnlyAanaSubmission) {
         const submissionDate = levelTag?.submission_date;
         const isLessionCompleted = levelTag?.is_lesson_complete;
