@@ -31,6 +31,7 @@ const { UserNotesDal } = require('../dal/userNotes');
 const RedisCache = require('../utils/cache');
 const { checkMembership } = require('../utils/heart');
 const { getUserRole } = require('../utils/authorization');
+const { getRemainingDays } = require('../utils/evaluationForm');
 
 class TagService {
   static async listDomains(loggedUser) {
@@ -2015,12 +2016,15 @@ class TagService {
       // First check if we have evaluation form status for this lesson
       if (tag.aana_evaluation_form_status === 'success') {
         tag[CONSTANTS.PROGRESS] = 100;
+        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = getRemainingDays(tag.submission_date)
       } else if (tag.aana_evaluation_form_status === 'failed') {
         tag[CONSTANTS.PROGRESS] = 99;
+        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = getRemainingDays(tag.submission_date)
       } else if (!lesson) {
         // If no evaluation status and no cached lesson, check if we have user_answer_count
         if (tag.user_answer_count && tag.total_no_of_questions) {
           tag[CONSTANTS.PROGRESS] = Math.min(100, Math.ceil((tag.user_answer_count / tag.total_no_of_questions) * 100));
+          tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null
         } else {
           tag[CONSTANTS.PROGRESS] = 0;
         }
