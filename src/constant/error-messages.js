@@ -364,5 +364,9 @@ module.exports = {
     message: "jwt expired",
     code: 401
   },
+  INVALID_CREDIT_SUBMISSION_DATA: {
+    message: "Invalid Credit submission data",
+    code: 400
+  }
   
 };

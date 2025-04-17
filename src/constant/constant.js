@@ -46,6 +46,7 @@ module.exports = {
     CRNA: 'crna',
     STUDENT: 'student',
     PROGRESS: 'progress',
+    SUBMISSION_DAYS_LEFT:'submissionDaysLeft',
     CATEGORIES: 'categories',
     TOPICS: 'topics',
     DOMAINS: 'domains',
@@ -222,7 +223,9 @@ module.exports = {
     FREE_SUBSCRIPTION: 'free',
     SUCCESS_COINS: 'succeeded',
     ROLE_CRNA_ID: 3,
-    CURRENCY: "USD"
-    
+    CURRENCY: "USD",
+    EXAM_IN_PROGRESS: 'in progress',
+    EXAM_COMPLETED: 'completed',
+    EXAM_SYSTEM_CLOSED: 'system closed'
   },
 };

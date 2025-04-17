@@ -247,6 +247,8 @@ class ExamDal {
         hierarchy,
         starred,
         notes,
+        exam_started_at: new Date(),
+        status: CONSTANTS.EXAM_IN_PROGRESS
       };
       const examKeys = Object.keys(examObj).map((key) => `"${key}"`);
       const examValues = Object.values(examObj);
@@ -372,12 +374,10 @@ class ExamDal {
         e.question_count,
         e.hierarchy,
         e.timer,
-        e.created_at, 
-        CASE 
-          WHEN utp.progress = 0 THEN 'open'
-          WHEN utp.progress = 100 THEN 'complete'
-          ELSE 'inprogress'
-        END AS status
+        e.created_at,
+        e.status,
+        e.exam_started_at,
+        COALESCE(EXTRACT(EPOCH FROM NOW() - exam_started_at) > (question_count * timer), false) AS is_exam_expired
       FROM exam e
       INNER JOIN user_tag_progress utp on e.id = utp.tag_id
     `;
@@ -417,7 +417,10 @@ class ExamDal {
         e.title,
         utp.questions,
         timer,
-        e.is_game_mode
+        e.is_game_mode,
+        exam_started_at,
+        last_question_attempted_at,
+        question_count
       FROM exam e
       INNER JOIN user_tag_progress utp on e.id = utp.tag_id
       WHERE e.id = $1 AND utp.user_id = $2 AND e.is_deleted = false
@@ -498,6 +501,7 @@ class ExamDal {
         e.title,
         e.is_game_mode,
         e.timer,
+        e.exam_started_at,
         utp.total_questions,
         utp.answered_questions,
         utp.progress,
@@ -520,7 +524,7 @@ class ExamDal {
             "progress" = $2, 
             "xp_achieved" = $3, 
             questions = jsonb_build_object('questions', $4::jsonb)
-        WHERE id = $5;
+        WHERE tag_id = $5;
     `;
 
     const result = await pool.query(query, [
@@ -550,7 +554,50 @@ class ExamDal {
     return result.rows;
   }
 
+  static async updateExamByFilter(params) {
+    const { filter, data } = params;
+    const qParams = [];
+    let query = `
+      UPDATE 
+        exam
+      SET 
+    `;
+  
+    // Build SET clause properly
+    const setClauses = Object.entries(data).map(([key, val], index) => {
+      qParams.push(val);
+      return `${key}=$${index + 1}`;
+    });
+    query += setClauses.join(', '); // no trailing comma
+  
+    // Build WHERE clause
+    let whereClause = '1=1';
+    Object.entries(filter).forEach(([key, val], index) => {
+      whereClause += ` AND ${key}=$${qParams.length + 1}`;
+      qParams.push(val);
+    });
+  
+    query += ` WHERE ${whereClause}`;  
+    const result = await pool.query(query, qParams);
+    if (!result.rows.length) return null;
+    return result.rows.pop();
+  }
+  
+  static async closeExpiredInProgressExams(params) {
 
+    const query = `
+      UPDATE 
+        exam
+      SET 
+        status = $1
+      WHERE 
+        EXTRACT(EPOCH FROM NOW() - exam_started_at) > (question_count * timer)
+        AND status=$2
+    `;
+    const result = await pool.query(query, [CONSTANTS.EXAM_SYSTEM_CLOSED, CONSTANTS.EXAM_IN_PROGRESS]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { ExamDal };

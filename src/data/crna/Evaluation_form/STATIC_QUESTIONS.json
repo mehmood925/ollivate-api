@@ -1,0 +1,34 @@
+
+{
+    "questions": [
+      {
+        "title": "The facilitator was effective in presenting the material",
+        "format": "M.C.Q"
+      },
+      {
+        "title": "Teaching methods were effective",
+        "format": "M.C.Q"
+      },
+      {
+        "title": "Physical facilities facilitated learning",
+        "format": "M.C.Q"
+      },
+      {
+        "title": "The content was related to the objectives",
+        "format": "M.C.Q"
+      },
+      {
+        "title": "My personal learning objectives were met",
+        "format": "M.C.Q"
+      },
+      {
+        "title": "State one item you learned that will improve your nurse anesthesia practice.",
+        "format": "open-ended"
+      },
+      {
+        "title": "State any barriers to implement this change.",
+        "format": "open-ended"
+      }
+    ]
+  }
+  
