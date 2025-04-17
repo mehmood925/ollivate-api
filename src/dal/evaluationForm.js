@@ -300,7 +300,7 @@ class EvaulationFormDal {
     user_id,
     is_last_question,
     feedback,
-    isOnlyAanaSumbission,
+    isOnlyAanaSubmission,
   }) {
     const client = await BaseTransactionDal.beginTransaction();
     try {
@@ -339,7 +339,7 @@ class EvaulationFormDal {
       const maxIdResult = await pool.query(maxIdQuery);
       const maxId = maxIdResult.rows[0].max;
 
-      if (levelTag && lessonTag && isOnlyAanaSumbission) {
+      if (levelTag && lessonTag && isOnlyAanaSubmission) {
         const submissionDate = levelTag?.submission_date;
         const isLessionCompleted = levelTag?.is_lesson_complete;
         const daysRemaining = await this.getRemainingDays(submissionDate);
@@ -366,7 +366,7 @@ class EvaulationFormDal {
                 updatePayload.aana_evaluation_form_response,
                 aanaStatus,
                 updatePayload.evaluation_form_payload,
-                now,
+                new Date(),
                 tag.id,
               ],
             ),

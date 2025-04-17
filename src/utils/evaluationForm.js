@@ -41,4 +41,21 @@ const getFormOptions = () => {
   return ['Excellent - 1', 'Good - 2', 'Adequate - 3', 'Fair - 4', 'Poor - 5'];
 };
 
-module.exports = { getAanaSamplePayload, getFormOptions };
+const getRemainingDays = (submissionDate) => {
+  const MS_PER_DAY = 1000 * 60 * 60 * 24;
+  const TOTAL_DAYS = 30;
+  const currentDate = new Date();
+  const submissionDateObj = new Date(submissionDate);
+
+  if (isNaN(new Date(submissionDate).getTime())) {
+    return null;
+  }
+
+  const timeDifference = currentDate - submissionDateObj;
+  const daysPassed = Math.floor(timeDifference / MS_PER_DAY);
+  const daysRemaining = TOTAL_DAYS - daysPassed;
+
+  return daysRemaining;
+};
+
+module.exports = { getAanaSamplePayload, getFormOptions ,getRemainingDays};
