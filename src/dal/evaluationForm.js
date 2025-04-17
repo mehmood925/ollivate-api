@@ -109,6 +109,10 @@ class EvaulationFormDal {
     const daysRemaining = submissionDate
       ? await this.getRemainingDays(submissionDate)
       : null;
+
+    if (daysRemaining <= 0) {
+      throw new Error('Evaluation period has passed.');
+    }
     if (result.rows.length === 0 && staticQuestionsResult.rows.length === 0) {
       return {
         notAnsweredQuestions: [],
@@ -247,6 +251,14 @@ class EvaulationFormDal {
       const tags = tagRes.rows;
       const levelTag = tags.find((tag) => tag.tag_type === 'level');
       const lessonTag = tags.find((tag) => tag.tag_type === 'lesson');
+      
+      const submissionDate = levelTag?.submission_date;
+      const isLessionCompleted = levelTag?.is_lesson_complete;
+      const daysRemaining = await this.getRemainingDays(submissionDate);
+
+      if (daysRemaining <= 0) {
+        throw new Error('Evaluation period has passed.');
+      }
 
       const maxIdQuery = `SELECT MAX(id) FROM crna_user_tag`;
       const maxIdResult = await pool.query(maxIdQuery);
@@ -255,9 +267,7 @@ class EvaulationFormDal {
         throw new Error('Level or Lesson tag is does not exist');
       }
       if (levelTag && lessonTag && isOnlyAanaSubmission) {
-        const submissionDate = levelTag?.submission_date;
-        const isLessionCompleted = levelTag?.is_lesson_complete;
-        const daysRemaining = await this.getRemainingDays(submissionDate);
+
         if (daysRemaining <= 0) {
           throw new Error(`Evaluation form submission deadline has passed.`);
         }
@@ -383,15 +393,13 @@ class EvaulationFormDal {
                      evaluation_form_payload = $3,
                      user_answer_count = user_answer_count + 1,
                     is_lesson_complete = $4,
-                    submission_date = $5,
-                     updated_at = $6
-                 WHERE id = $7`,
+                     updated_at = $5
+                 WHERE id = $6`,
               [
                 updatePayload.aana_evaluation_form_response,
                 aanaStatus,
                 updatePayload.evaluation_form_payload,
                 is_last_question,
-                now,
                 now,
                 tag.id,
               ],
