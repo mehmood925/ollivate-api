@@ -35,6 +35,7 @@ const { seedEvaluationFormStaticQuestions } = require('./EvaluationFromStaticQue
 const { logger } = require('../src/utils/logger');
 const { addCRNATopicContent } = require('./crnaTopicContent');
 const { seedFeedbackLevels } = require('./crnaFeedbackNode');
+const { seedRedeemCode } = require('./redeemCodes');
 
 const seedQuestions = async () => {
   try {
@@ -79,6 +80,7 @@ const seedQuestions = async () => {
     // await seedPreExams({ client });
     // await seedFeedbackLevels({client})
     await seedEvaluationFormStaticQuestions({ client });
+    await seedRedeemCode({ client })
     client.end();
   } catch (e) {
     logger.error(e);
