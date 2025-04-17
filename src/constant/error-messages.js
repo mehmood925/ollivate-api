@@ -370,6 +370,9 @@ module.exports = {
   },
   OFFER_CODE_INVALID: {
     message: "Code is invalid or has been expired!"
+  },
+  OFFER_CODE_ALREADY_AVAILED: {
+    message: "Code has been already availed by you, can't use more than 1 time!"
   }
   
 };

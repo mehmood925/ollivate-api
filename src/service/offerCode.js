@@ -1,6 +1,6 @@
 const errorMessages = require("../constant/error-messages");
-const { UserDal } = require("../dal");
 const { OfferCodeDal } = require("../dal/offerCode");
+const { UserOfferCodeDal } = require("../dal/userOfferCode");
 const CustomError = require("../utils/error");
 
 
@@ -11,7 +11,10 @@ class OfferCodeService {
     const validOfferCode = await OfferCodeDal.validateOfferCode(params);
     if(!validOfferCode) throw new CustomError(errorMessages.OFFER_CODE_INVALID)
     
-    // UserDal.updateById(userId, [{ column: 'redeem_code_id', value: validOfferCode.id }])
+    const offerCodeAlreadyUsed = await UserOfferCodeDal.getByFilter({ user_id: userId, offer_code_id: validOfferCode.id });
+    if(offerCodeAlreadyUsed) throw new CustomError(errorMessages.OFFER_CODE_ALREADY_AVAILED)
+    
+    UserOfferCodeDal.create({ user_id: userId, offer_code_id: validOfferCode.id })
     return validOfferCode;
   }
 }
