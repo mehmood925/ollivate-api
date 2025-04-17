@@ -8,11 +8,11 @@ class OfferCodeService {
 
   static async validateOfferCode(params) {
     const { userId } = params;
-    const validRedeem = await OfferCodeDal.validateOfferCode(params);
-    if(!validRedeem) throw new CustomError(errorMessages.REDEEM_CODE_INVALID)
-
-    UserDal.updateById(userId, [{ column: 'redeem_code_id', value: validRedeem.id }])
-    return `${validRedeem.url}${validRedeem.code}`;
+    const validOfferCode = await OfferCodeDal.validateOfferCode(params);
+    if(!validOfferCode) throw new CustomError(errorMessages.OFFER_CODE_INVALID)
+    
+    // UserDal.updateById(userId, [{ column: 'redeem_code_id', value: validOfferCode.id }])
+    return validOfferCode;
   }
 }
 

@@ -20,7 +20,7 @@ const seedOfferCodes = async (params) => {
       offerCode.subscription_id = subscription.id;
 
       const columns = Object.keys(offerCode);
-      const values = Object.values(redCode);
+      const values = Object.values(offerCode);
       const placeholders = columns.map((_, idx) => `$${idx + 1}`);
 
       const insertQuery = `

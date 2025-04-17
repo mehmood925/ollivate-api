@@ -235,6 +235,11 @@ module.exports = {
     OFFER_CODE_TYPE:{
       PROMOTIONAL: "promotional",
       REDEEM: "redeem"
+    },
+    IN_APP_PURCHASE_PLATFORMS:{
+      IOS: 'ios',
+      ANDROID: 'android',
+      STRIPE: 'stripe'
     }
   },
 };

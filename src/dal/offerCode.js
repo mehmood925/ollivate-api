@@ -37,9 +37,16 @@ class OfferCodeDal {
   }
 
   static async validateOfferCode(params) {
-    const { code, subscription } = params;
-    const query = `SELECT id, discount, url, code FROM "offer_code" WHERE code = $1 AND subscription_id = $2 AND $3 >= valid_from AND $3 <= valid_until`;
-    const result = await pool.query(query, [code, subscription, new Date()]);
+    const { code, subscription, platform } = params;
+    const query = `
+      SELECT id, discount, url, code 
+      FROM "offer_code" 
+      WHERE code = $1 
+        AND subscription_id = $2 
+        AND $3 >= ${platform}_valid_from 
+        AND (${platform}_valid_until IS NULL OR $3 <= ${platform}_valid_until) 
+        AND ${platform}_only=$4`;
+    const result = await pool.query(query, [code, subscription, new Date(), true]);
     return result.rows[0];
   }
 }

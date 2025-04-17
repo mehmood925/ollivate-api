@@ -368,8 +368,8 @@ module.exports = {
     message: "Invalid Credit submission data",
     code: 400
   },
-  REDEEM_CODE_INVALID: {
-    message: "Redeem Code is invalid or has been expired!"
+  OFFER_CODE_INVALID: {
+    message: "Code is invalid or has been expired!"
   }
   
 };
