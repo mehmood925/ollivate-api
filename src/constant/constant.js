@@ -46,6 +46,7 @@ module.exports = {
     CRNA: 'crna',
     STUDENT: 'student',
     PROGRESS: 'progress',
+    SUBMISSION_DAYS_LEFT:'submissionDaysLeft',
     CATEGORIES: 'categories',
     TOPICS: 'topics',
     DOMAINS: 'domains',
