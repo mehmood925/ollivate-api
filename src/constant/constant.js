@@ -231,6 +231,10 @@ module.exports = {
       FEE: "Free",
       OLLI_SUPER: "Olli Super",
       OLLI_SUPER_SAVER: "Olli Super Saver"
+    },
+    OFFER_CODE_TYPE:{
+      PROMOTIONAL: "promotional",
+      REDEEM: "redeem"
     }
   },
 };
