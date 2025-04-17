@@ -5,6 +5,29 @@ const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
 
 class TagDal {
+  static async tagReport() {
+    let query = `
+    SELECT
+      id,
+      title,
+      "type",
+      icon,
+      images_url->>'hintUrl' AS hint_url,
+      images_url->>'rationaleUrl' AS rationale_url
+    FROM tag
+    WHERE "type" = 'question'
+      AND (
+        (icon IS NOT NULL AND icon <> '')
+        OR (images_url->>'hintUrl' IS NOT NULL AND images_url->>'hintUrl' <> '')
+        OR (images_url->>'rationaleUrl' IS NOT NULL AND images_url->>'rationaleUrl' <> '')
+      )
+      ORDER BY id;
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
   static async getAllByIndex(index, value, role) {
     let query = `SELECT * FROM "tag" WHERE "${index}" = $1`;
     if (role === CONSTANTS.USER) {

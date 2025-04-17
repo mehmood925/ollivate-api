@@ -10,6 +10,12 @@ const { uploads } = require('../utils/s3BucketConfig');
 const tagRouter = express.Router();
 
 tagRouter.get(
+  '/tagReport',
+  //authMiddleware('questions-by-lesson'),
+  TagController.tagReport,
+);
+
+tagRouter.get(
   '/listQuestionsByLesson',
   authMiddleware('questions-by-lesson'),
   TagController.listQuestionsByLesson,
