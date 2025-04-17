@@ -1,14 +1,14 @@
 const errorMessages = require("../constant/error-messages");
 const { UserDal } = require("../dal");
-const { RedeemCodeDal } = require("../dal/redeemCode");
+const { OfferCodeDal } = require("../dal/offerCode");
 const CustomError = require("../utils/error");
 
 
-class RedeemCodeService {
+class OfferCodeService {
 
-  static async getValidRedeemCodeUrl(params) {
+  static async validateOfferCode(params) {
     const { userId } = params;
-    const validRedeem = await RedeemCodeDal.getValidRedeemCode(params);
+    const validRedeem = await OfferCodeDal.validateOfferCode(params);
     if(!validRedeem) throw new CustomError(errorMessages.REDEEM_CODE_INVALID)
 
     UserDal.updateById(userId, [{ column: 'redeem_code_id', value: validRedeem.id }])
@@ -16,4 +16,4 @@ class RedeemCodeService {
   }
 }
 
-module.exports = { RedeemCodeService };
+module.exports = { OfferCodeService };

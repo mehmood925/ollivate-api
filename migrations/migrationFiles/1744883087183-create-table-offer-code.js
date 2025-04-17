@@ -5,7 +5,7 @@ module.exports = {
         "subscription_id" INT NOT NULL,
         "code" VARCHAR(60) NOT NULL,
         "discount" NUMERIC(6, 2) NOT NULL, -- supports up to 9999.99
-        "url" VARCHAR(150) NOT NULL,
+        "url" VARCHAR(150) DEFAULT NULL,
         "type" VARCHAR(60) NOT NULL,
         "stripe_promotion_code_id" VARCHAR(60) DEFAULT NULL,
         "stripe_coupon_id" INTEGER DEFAULT NULL,
