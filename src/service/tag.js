@@ -2011,8 +2011,19 @@ class TagService {
         CONSTANTS.CACHE_LESSON,
         `${userId}:${tag.id}`,
       );
-      if (!lesson) {
-        tag[CONSTANTS.PROGRESS] = 0;
+      
+      // First check if we have evaluation form status for this lesson
+      if (tag.aana_evaluation_form_status === 'success') {
+        tag[CONSTANTS.PROGRESS] = 100;
+      } else if (tag.aana_evaluation_form_status === 'failed') {
+        tag[CONSTANTS.PROGRESS] = 99;
+      } else if (!lesson) {
+        // If no evaluation status and no cached lesson, check if we have user_answer_count
+        if (tag.user_answer_count && tag.total_no_of_questions) {
+          tag[CONSTANTS.PROGRESS] = Math.min(100, Math.ceil((tag.user_answer_count / tag.total_no_of_questions) * 100));
+        } else {
+          tag[CONSTANTS.PROGRESS] = 0;
+        }
       } else {
         cacheObj = JSON.parse(lesson);
         tag[CONSTANTS.PROGRESS] = cacheObj.progress;
