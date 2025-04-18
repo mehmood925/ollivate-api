@@ -17,6 +17,7 @@ const { seedNotificationsData } = require('./notificationsData');
 const { seedDomainOrder } = require('./domainOrder');
 const { seedGateways } = require("./gateways");
 const { seedSubscriptionsFromGateways } = require("./subscriptions");
+const { seedPackagesFromGateways } = require("./packages");
 const { seedTutorialImages } = require("./tutorialImages");
 const { seedPermission } = require("./permission")
 const { seedRole } = require("./role")
@@ -26,9 +27,16 @@ const { seedSchools } = require('./schools');
 const { mobileSubscriptionsProducts } = require('./mobileSubscriptionProducts')
 const { userUUIDs } = require('./userUUIDs');
 const { wikimediaImages } = require('./wikimediaImagesSeeder')
-//const { resetDefaultUserSubscriptions } = require('./resetDefaultUserSubscriptions');
-
+const { resetDefaultUserSubscriptions } = require('./resetDefaultUserSubscriptions');
+const { seedIosPackageIds } = require('./mobilePackage');
+const { seedCrnaTags } = require('./seedCrnaTags');
+const { seedPreExams } = require('./pre-exams');
+const { seedEvaluationFormStaticQuestions } = require('./EvaluationFromStaticQuestions');
 const { logger } = require('../src/utils/logger');
+const { addCRNATopicContent } = require('./crnaTopicContent');
+const { seedFeedbackLevels } = require('./crnaFeedbackNode');
+const { seedCECredits } = require('./ce-credits');
+const { seedOfferCodes } = require('./offerCodes');
 
 const seedQuestions = async () => {
   try {
@@ -64,8 +72,17 @@ const seedQuestions = async () => {
     // await seedSchools({client})
     // await mobileSubscriptionsProducts({ client })
     // await userUUIDs({ client });
-    // await wikimediaImages({ client })
-    await resetDefaultUserSubscriptions({ client })
+    // await wikimediaImages({ client });
+    // await resetDefaultUserSubscriptions({ client });
+    // await seedPackagesFromGateways({client});
+    // await seedIosPackageIds( { client } );
+    // await seedCrnaTags( { client } ); // does not need to comment as it wont duplicate
+    // await addCRNATopicContent({client})
+    // await seedPreExams({ client });
+    // await seedFeedbackLevels({client})
+    // await seedEvaluationFormStaticQuestions({ client });
+    await seedCECredits({client})
+    await seedOfferCodes({ client })
     client.end();
   } catch (e) {
     logger.error(e);
