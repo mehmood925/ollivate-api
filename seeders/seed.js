@@ -74,13 +74,13 @@ const seedQuestions = async () => {
     // await userUUIDs({ client });
     // await wikimediaImages({ client });
     // await resetDefaultUserSubscriptions({ client });
-    // await seedPackagesFromGateways({client});
-    // await seedIosPackageIds( { client } );
-    // await seedCrnaTags( { client } ); // does not need to comment as it wont duplicate
-    // await addCRNATopicContent({client})
-    // await seedPreExams({ client });
-    // await seedFeedbackLevels({client})
-    // await seedEvaluationFormStaticQuestions({ client });
+    await seedPackagesFromGateways({client});
+    await seedIosPackageIds( { client } );
+    await seedCrnaTags( { client } ); // does not need to comment as it wont duplicate
+    await addCRNATopicContent({client})
+    await seedPreExams({ client });
+    await seedFeedbackLevels({client})
+    await seedEvaluationFormStaticQuestions({ client });
     await seedCECredits({client})
     await seedOfferCodes({ client })
     client.end();
