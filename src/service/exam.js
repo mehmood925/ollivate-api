@@ -15,7 +15,7 @@ const {
 class ExamService {
   static async createExam(params) {
     const { data, user } = params;
-    const { topics, title, isGameMode, questionCount, starred, notes } = data;
+    const { topics, title, isGameMode, questionCount, starred, notes, timer } = data;
     const userId = user.id;
     let isPremium = await checkMembership({ userId });
     if (!isPremium) {
@@ -94,6 +94,7 @@ class ExamService {
       userId,
       title,
       isGameMode,
+      timer,
       starred,
       notes,
       hierarchy,
@@ -177,6 +178,7 @@ class ExamService {
   }
 
   static async listExams(params) {
+    await ExamDal.closeExpiredInProgressExams()// This will close exams those are still in-progress even exam time expired
     const query = ExamDal.generateListExamsQuery(params);
     const result = await ExamDal.fetchByQuery(query);
     return result;
@@ -251,10 +253,16 @@ class ExamService {
       response.questions.questions,
       response.is_game_mode,
     );
-    const { wrongQuestions } =  await this.getExamById(params);;
-    const correctQuestions = questions.filter(
-      (obj) => ((obj.isAttempted && obj.isAttemptedCorrect) && obj.xp_achieved > 0),
-    );
+    const { wrongQuestions } = await this.getExamById(params);
+    const correctQuestions = response.is_game_mode
+      ? questions.filter(
+          (obj) =>
+            obj.isAttempted,
+        )
+      : questions.filter(
+          (obj) =>
+            obj.isAttempted && obj.isAttemptedCorrect && obj.xp_achieved > 0,
+        );
 
     const stats = await this.prepareDomainStats(questions);
     let returnObj;
@@ -329,6 +337,7 @@ class ExamService {
       starred: examData.starred,
       notes: examData.notes,
       topics: examData.topics,
+      timer: examData.timer,
     };
     const result = await this.createExam({
       data: requestBody,
@@ -423,7 +432,9 @@ class ExamService {
     const shuffledQuestions = shuffleAndReturnList(questions);
     const responseObject = {
       totalQuestions: shuffledQuestions?.length,
+      examStartedAt: response.exam_started_at,
       answeredQuestions: response?.answered_questions,
+      timer: response.timer,
       progress: response.is_game_mode
         ? (shuffledQuestions?.filter((obj) => obj.isAttemptedCorrect).length /
             shuffledQuestions?.length) *

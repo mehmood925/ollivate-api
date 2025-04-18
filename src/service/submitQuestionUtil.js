@@ -1,7 +1,7 @@
 const moment = require('moment-timezone');
 const { UserQuestionBacklogDal } = require('../dal/userQuestionBacklog');
 const { UserQuestionTimelineDal } = require('../dal/userQuestionTimeline');
-const { UserDal } = require('../dal');
+const { UserDal, CrnaTagDal, CrnaQuestionOptionDal, CrnaUserResponseDal, CrnaUserQuestionTimelineDal } = require('../dal');
 const { CONSTANTS } = require('../constant/constant');
 const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
@@ -26,23 +26,46 @@ class SubmitQuestionUtilClass {
     RedisCache.setWithExpiry(CONSTANTS.SAVE_USER_RESPONSE, userId, true, 1);
   };
 
-  static validateInput = async (lessonId, levelId) => {
-    const response = await TagDal.verifyTagExistance([
-      { id: levelId, type: 'level' },
-      { id: lessonId, type: 'lesson' },
-    ]);
+  static validateInput = async (lessonId, levelId, userRole=CONSTANTS.ROLE_SRNA) => {
+    let response = null;
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      response = await TagDal.verifyTagExistance([
+        { id: levelId, type: 'level' },
+        { id: lessonId, type: 'lesson' },
+      ]);
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
+      response = await CrnaTagDal.verifyTagExistance([
+        { id: levelId, type: 'level' },
+        { id: lessonId, type: 'lesson' },
+      ]);
+    }
+
     if (!response) {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
-    const lesson = await TagDal.getByIndex('id', lessonId);
+
+    let lesson = null;
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      lesson = await TagDal.getByIndex('id', lessonId);
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
+      lesson = await CrnaTagDal.getByIndex('id', lessonId);
+    }
+
     if (!lesson) {
       throw new CustomError(ERROR_CODES.ERROR_SAVING_QUESTIONS);
     }
     return lesson;
   };
 
-  static validateQuestionFromTags = async (questionId) => {
-    const questionData = await TagDal.getByIndex('id', questionId);
+  static validateQuestionFromTags = async (questionId, userRole=CONSTANTS.ROLE_SRNA) => {
+    let questionData = null;
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      questionData = await TagDal.getByIndex('id', questionId);
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
+      questionData = await CrnaTagDal.getByIndex('id', questionId);
+
+    }
+    
     if (!questionData || questionData.type !== CONSTANTS.QUESTION)
       throw new CustomError(ERROR_CODES.INVALID_QUESTION);
     return questionData.format;
@@ -56,11 +79,20 @@ class SubmitQuestionUtilClass {
     return user.is_premium;
   };
 
-  static validateResponse = async (question) => {
-    const options = await QuestionOptionDal.getAllByIndex(
-      'question_id',
-      question.questionId,
-    );
+  static validateResponse = async (question, user, userRole=CONSTANTS.ROLE_SRNA) => {
+    let options = [];
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      options = await QuestionOptionDal.getAllByIndex(
+        'question_id',
+        question.questionId,
+      );
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
+      options = await CrnaQuestionOptionDal.getAllByIndex(
+        'question_id',
+        question.questionId,
+      );
+    }
+
     const correctOptions = options
       .filter((opt) => opt.option_status === 'correct')
       .map((option) => option.id);
@@ -91,10 +123,17 @@ class SubmitQuestionUtilClass {
     isCorrect,
     isAttemptedBefore,
     hintChecked,
+    userRole=CONSTANTS.ROLE_SRNA
   ) => {
     if (isAttemptedBefore || hintChecked) return 0;
     if (isCorrect) {
-      const questionData = await TagDal.getByIndex('id', question.questionId);
+      let questionData = {};
+      if(userRole === CONSTANTS.ROLE_SRNA){
+        questionData = await TagDal.getByIndex('id', question.questionId);
+      }else if(userRole === CONSTANTS.ROLE_CRNA){
+        questionData = await CrnaTagDal.getByIndex('id', question.questionId);
+      }
+
       return questionData.linked_xp;
     }
     return 0;
@@ -139,7 +178,11 @@ class SubmitQuestionUtilClass {
         column: 'streak_updated_at',
         value: now,
       });
-
+      cols.push({
+        column: 'streak_popup',
+        value: true,
+      });
+      user.streak_popup = true;
       /* Adding streak record into streak_history table to maintain streak history of user */
       StreakHistoryDal.create({ user_id: params.userId });
     }
@@ -154,7 +197,7 @@ class SubmitQuestionUtilClass {
     });
 
     await UserDal.updateById(user.id, cols);
-    return { streak: user.streak_days, isUpdated };
+    return { streak: user.streak_days, isUpdated, streakPopup: user.streak_popup };
   };
 
   static inserRecords = async (params) => {
@@ -167,6 +210,7 @@ class SubmitQuestionUtilClass {
       format,
       user,
       isPremium,
+      userRole=CONSTANTS.ROLE_SRNA
     } = params;
     let responseStatus = CONSTANTS.INCORRECT;
     if (isCorrect) responseStatus = CONSTANTS.CORRECT;
@@ -186,12 +230,21 @@ class SubmitQuestionUtilClass {
     let nextScheduleTimeEpoc;
 
     /* Insert Record USER_QUESTION_TIMELINE */
-    await UserQuestionTimelineDal.create({
-      question_id: question.questionId,
-      user_id: userId,
-      total_time_spent: question.timeSpent,
-      status: responseStatus,
-    });
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      await UserQuestionTimelineDal.create({
+        question_id: question.questionId,
+        user_id: userId,
+        total_time_spent: question.timeSpent,
+        status: responseStatus,
+      });
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
+      await CrnaUserQuestionTimelineDal.create({
+        question_id: question.questionId,
+        user_id: userId,
+        total_time_spent: question.timeSpent,
+        status: responseStatus,
+      });
+    }
     logger.info(
       `API >> Inserting Records >>> userId: ${userId}, questionId: ${question.questionId}, created UserQuestionTimelineDal`,
     );
@@ -199,7 +252,7 @@ class SubmitQuestionUtilClass {
     /* Process Options */
     await Promise.all(
       question.selectedOptions.map(async (optionId) => {
-        await this.processOption({ userId, format, optionId, question });
+        await this.processOption({ userId, format, optionId, question, userRole });
       }),
     );
     logger.info(
@@ -207,51 +260,67 @@ class SubmitQuestionUtilClass {
     );
 
     /* Insert OR Update Record USER QUESTION BACKLOG */
-    const existingBacklogEntry =
-      await UserQuestionBacklogDal.findByQuestionIdAndUserId(
-        question.questionId,
-        userId,
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      const existingBacklogEntry =
+        await UserQuestionBacklogDal.findByQuestionIdAndUserId(
+          question.questionId,
+          userId,
+        );
+      logger.info(
+        `API >> Inserting Records >>> userId: ${userId}, existingBacklogEntryId: ${existingBacklogEntry?.id}`,
       );
-    logger.info(
-      `API >> Inserting Records >>> userId: ${userId}, existingBacklogEntryId: ${existingBacklogEntry?.id}`,
-    );
+  
+      if (existingBacklogEntry) {
+        logger.info(
+          `API >> Inserting Records >>> userId: ${userId}, updating the backlogEntry: ${existingBacklogEntry?.id}`,
+        );
+        await this.updateBacklogRecord({
+          state,
+          nextScheduleTimeEpoc,
+          lastState: existingBacklogEntry.last_state,
+          responseStatus,
+          existingBacklogEntry,
+          question,
+          isCorrect,
+        });
+      } else {
+        logger.info(
+          `API >> Inserting Records >>> userId: ${userId}, inserting the backlog entry`,
+        );
+        await this.insertBacklogRecord({
+          isCorrect,
+          state,
+          nextScheduleTimeEpoc,
+          responseStatus,
+          question,
+          format,
+          userId,
+        });
+      }
+    }
 
-    if (existingBacklogEntry) {
-      logger.info(
-        `API >> Inserting Records >>> userId: ${userId}, updating the backlogEntry: ${existingBacklogEntry?.id}`,
-      );
-      await this.updateBacklogRecord({
-        state,
-        nextScheduleTimeEpoc,
-        lastState: existingBacklogEntry.last_state,
-        responseStatus,
-        existingBacklogEntry,
-        question,
-        isCorrect,
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      await TagDal.updateStats({
+        questionId: question.questionId,
+        questionType: format,
+        wrongCount: isCorrect ? 0 : 1,
+        rightCount: isCorrect ? 1 : 0,
+        totalAttempts: 1,
+        totalTimeSpent: question.timeSpent,
+        hintCount: isCorrect ? 1 : 0,
       });
-    } else {
-      logger.info(
-        `API >> Inserting Records >>> userId: ${userId}, inserting the backlog entry`,
-      );
-      await this.insertBacklogRecord({
-        isCorrect,
-        state,
-        nextScheduleTimeEpoc,
-        responseStatus,
-        question,
-        format,
-        userId,
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
+      await CrnaTagDal.updateStats({
+        questionId: question.questionId,
+        questionType: format,
+        wrongCount: isCorrect ? 0 : 1,
+        rightCount: isCorrect ? 1 : 0,
+        totalAttempts: 1,
+        totalTimeSpent: question.timeSpent,
+        hintCount: isCorrect ? 1 : 0,
       });
     }
-    await TagDal.updateStats({
-      questionId: question.questionId,
-      questionType: format,
-      wrongCount: isCorrect ? 0 : 1,
-      rightCount: isCorrect ? 1 : 0,
-      totalAttempts: 1,
-      totalTimeSpent: question.timeSpent,
-      hintCount: isCorrect ? 1 : 0,
-    });
+
     logger.info(
       `API >> Inserting Records >>> userId: ${userId}, questionId: ${question.questionId}, updated Tag table stats`,
     );
@@ -278,18 +347,36 @@ class SubmitQuestionUtilClass {
   };
 
   static processOption = async (params) => {
-    const { userId, format, optionId, question } = params;
-    await UserResponseDal.create({
-      question_id: question.questionId,
-      question_type: format,
-      option_id: optionId,
-      user_id: userId,
-    });
-    await QuestionOptionDal.updateOptionSelectionCounter(
-      question.questionId,
-      format,
-      optionId,
-    );
+    const { userId, format, optionId, question, userRole } = params;
+    
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      await UserResponseDal.create({
+        question_id: question.questionId,
+        question_type: format,
+        option_id: optionId,
+        user_id: userId,
+      });
+
+      await QuestionOptionDal.updateOptionSelectionCounter(
+        question.questionId,
+        format,
+        optionId,
+        userRole
+      );
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
+      await CrnaUserResponseDal.create({
+        question_id: question.questionId,
+        question_type: format,
+        option_id: optionId,
+        user_id: userId,
+      });
+      await CrnaQuestionOptionDal.updateOptionSelectionCounter(
+        question.questionId,
+        format,
+        optionId,
+        userRole
+      );
+    }
   };
 
   static updateBacklogRecord = async (params) => {

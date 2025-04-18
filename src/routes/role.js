@@ -11,31 +11,31 @@ const { RoleController } = require('../controllers/role')
 const router = express.Router()
 
 router.post('/', 
-    authMiddleware([CONSTANTS.ADMIN]),
+    authMiddleware('role:add'),
     validationMiddleware(addRole),
     RoleController.addRole
 )
 
 router.get('/',
-    authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
+    // authMiddleware([CONSTANTS.ADMIN, CONSTANTS.ROLE_SRNA]),
     validationMiddleware(listRole, true),
     RoleController.listRole 
 )
 
 router.get('/:id', 
-    authMiddleware([CONSTANTS.ADMIN, CONSTANTS.USER]),
+    authMiddleware('role:single'),
     validationMiddleware(getRoleById, true),
     RoleController.getRoleById
 )
 
 router.patch('/:id', 
-    authMiddleware([CONSTANTS.ADMIN]),
+    authMiddleware('role:update'),
     validationMiddleware(updateRole),
     RoleController.updateRole
 )
 
 router.delete('/:id', 
-    authMiddleware([CONSTANTS.ADMIN]),
+    authMiddleware('role:delete'),
     RoleController.deleteRole
 )
 

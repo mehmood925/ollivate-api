@@ -46,6 +46,7 @@ module.exports = {
     CRNA: 'crna',
     STUDENT: 'student',
     PROGRESS: 'progress',
+    SUBMISSION_DAYS_LEFT:'submissionDaysLeft',
     CATEGORIES: 'categories',
     TOPICS: 'topics',
     DOMAINS: 'domains',
@@ -77,7 +78,7 @@ module.exports = {
     DO_NOT_HONOR: 'Your bank declined the transaction. Please contact your bank.',
     CARD_DECLINED: 'Your card was declined. Please check your card details or contact your bank.',
     USER_LEADERBOARD_RANKING: 'USER_LEADERBOARD_RANKING',
-
+    FEEDBACK_LESSON:'feedback-lesson',
     
     IOS: 'ios',
     ANDROID: 'android',
@@ -215,5 +216,30 @@ module.exports = {
     DEFAULT_PREMIUM_USER_REGEX: /@udmercy\.(edu|com)$/,
     USER_WRONG_EMAIL_OTP_ATTEMPTS: 'USER_WRONG_EMAIL_OTP_ATTEMPTS',
     WRONG_OTP_ATTEMPTS_ALLOWED: 3,
+    ROLE_USER: "user",
+    ROLE_ADMIN: "admin",
+    ROLE_SRNA: "srna",
+    ROLE_CRNA: "crna",
+    FREE_SUBSCRIPTION: 'free',
+    SUCCESS_COINS: 'succeeded',
+    ROLE_CRNA_ID: 3,
+    CURRENCY: "USD",
+    EXAM_IN_PROGRESS: 'in progress',
+    EXAM_COMPLETED: 'completed',
+    EXAM_SYSTEM_CLOSED: 'system closed',
+    SUBSCRIPTION_TYPE:{
+      FEE: "Free",
+      OLLI_SUPER: "Olli Super",
+      OLLI_SUPER_SAVER: "Olli Super Saver"
+    },
+    OFFER_CODE_TYPE:{
+      PROMOTIONAL: "promotional",
+      REDEEM: "redeem"
+    },
+    IN_APP_PURCHASE_PLATFORMS:{
+      IOS: 'ios',
+      ANDROID: 'android',
+      STRIPE: 'stripe'
+    }
   },
 };

@@ -9,7 +9,14 @@ const {
 const { uploadFileToS3, deleteFromS3 } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
-const { UserDal, UserQuestionBacklogDal } = require('../dal');
+const {
+  UserDal,
+  UserQuestionBacklogDal,
+  CrnaTagDal,
+  CrnaUserTagDal,
+  CrnaUserStarredDal,
+  CrnaUserNotesDal,
+} = require('../dal');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { QuestionAnswerDal } = require('../dal/questionAnswer');
 const { validateFile } = require('../utils/s3BucketConfig');
@@ -23,8 +30,84 @@ const { UserStarredDal } = require('../dal/userStarred');
 const { UserNotesDal } = require('../dal/userNotes');
 const RedisCache = require('../utils/cache');
 const { checkMembership } = require('../utils/heart');
+const { getUserRole } = require('../utils/authorization');
+const { getRemainingDays } = require('../utils/evaluationForm');
+const axios = require('axios');
 
 class TagService {
+  static async isValidUrl(url) {
+    if (!url || url.trim() === '') return false;
+    try {
+      const response = await axios.head(url, { timeout: 5000 });
+      return response.status === 200;
+    } catch (error) {
+      return false;
+    }
+  };
+
+  static async tagReport() {
+    const records = await TagDal.tagReport();
+    console.log({records: records.length})
+    let urlCount = 0;
+    let curruptedUrls = [];
+    let count = 0;
+    for (let item of records) {
+      count += 1;
+      console.log("==============");
+      console.log({records: records.length})
+      console.log({count});
+      console.log({urlCount});
+      console.log({curruptedUrls: curruptedUrls.length})
+      const results = {};
+  
+      if (item.icon && item.icon.trim() !== '') {
+        results.icon = await this.isValidUrl(item.icon);
+        urlCount+=1;
+        if (results.icon === false) {
+          curruptedUrls.push(item.icon)
+        }
+      } else {
+        results.icon = null;
+      }
+  
+      if (item.hint_url && item.hint_url.trim() !== '') {
+        results.hint_url = await this.isValidUrl(item.hint_url);
+        urlCount+=1;
+        if (results.hint_url === false) {
+          curruptedUrls.push(item.hint_url)
+        }
+      } else {
+        results.hint_url = null;
+      }
+  
+      if (item.rationale_url && item.rationale_url.trim() !== '') {
+        results.rationale_url = await this.isValidUrl(item.rationale_url);
+        urlCount+=1;
+        if (results.rationale_url === false) {
+          curruptedUrls.push(item.rationale_url)
+        }
+      } else {
+        results.rationale_url = null;
+      }
+      item.status = results;
+    }
+    const failedStatus = records.filter(item => {
+      return Object.values(item.status).some(val => val === false);
+    });
+    return {
+      total_questions: records.length,
+      total_images: urlCount,
+      currupted_or_deleted_images: curruptedUrls.length,
+      currupted_urls: curruptedUrls,
+      question_data_with_currupted_urls: failedStatus
+    }
+    // total number of images in database
+    // total questions that have images
+    // total currupted images number
+    // currupted images array
+
+  }
+
   static async listDomains(loggedUser) {
     return TagDal.getAllByIndex('type', CONSTANTS.DOMAIN, loggedUser.role);
   }
@@ -38,7 +121,7 @@ class TagService {
   }
 
   static async listQuestionsByLesson(params) {
-    const { lessonId, userId } = params;
+    const { lessonId, userId, roleId } = params;
     const pong = await RedisCache.ping();
     logger.info(
       `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, ===========================================`,
@@ -49,9 +132,18 @@ class TagService {
     if (!pong) {
       throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
     }
-    const response = await TagDal.verifyTagExistance([
-      { id: lessonId, type: CONSTANTS.LESSON },
-    ]);
+    const { title: userRole } = await getUserRole(roleId);
+    let response = null;
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      response = await TagDal.verifyTagExistance([
+        { id: lessonId, type: CONSTANTS.LESSON },
+      ]);
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
+      response = await CrnaTagDal.verifyTagExistance([
+        { id: lessonId, type: CONSTANTS.LESSON },
+      ]);
+    }
+
     if (!response) {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
@@ -73,30 +165,41 @@ class TagService {
       logger.info(
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions not found in cache`,
       );
-      const newQuestions = await TagDal.listQuestionsByLesson(lessonId);
+      let newQuestions = [];
+      if(userRole === CONSTANTS.ROLE_SRNA){
+        newQuestions = await TagDal.listQuestionsByLesson(lessonId);
+      }else if(userRole === CONSTANTS.ROLE_CRNA){
+        newQuestions = await CrnaTagDal.listQuestionsByLesson(lessonId);
+      }
+
       logger.info(
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fretched new questions length: ${newQuestions.length}`,
       );
       const processedNewQuestions = await this.processQuestionList(
         newQuestions,
         userId,
+        userRole
       );
+      
       let processedRevisedQuestions = [];
-
-      const { spacedRepititionQuestions, length } =
-        await getSpacedRepetitionQuestions({
-          userId,
-          spacedRepititionLimit: 2,
-        });
-      logger.info(
-        `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
-      );
-      if (length > 0) {
-        processedRevisedQuestions = await this.processQuestionList(
-          spacedRepititionQuestions,
-          userId,
+      if(userRole === CONSTANTS.ROLE_SRNA){
+        const { spacedRepititionQuestions, length } =
+          await getSpacedRepetitionQuestions({
+            userId,
+            spacedRepititionLimit: 2,
+          });
+        logger.info(
+          `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
         );
+        if (length > 0) {
+          processedRevisedQuestions = await this.processQuestionList(
+            spacedRepititionQuestions,
+            userId,
+            userRole
+          );
+        }
       }
+
       questions = [...processedNewQuestions, ...processedRevisedQuestions];
       logger.info(
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, combined questions length: ${questions.length}`,
@@ -141,7 +244,7 @@ class TagService {
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions contain revised questions`,
           );
           questions = [...cacheQuestions];
-          questions = await this.refreshQuestionList(questions, userId);
+          questions = await this.refreshQuestionList(questions, userId, userRole);
           RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
             totalQuestions: questions.length,
             answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
@@ -161,19 +264,21 @@ class TagService {
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions does not contain revised questions`,
           );
           let processedRevisedQuestions = [];
-          const { spacedRepititionQuestions, length } =
-            await getSpacedRepetitionQuestions({
-              userId,
-              spacedRepititionLimit: 2,
-            });
+          if(userRole === CONSTANTS.ROLE_SRNA){
+            const { spacedRepititionQuestions, length } =
+              await getSpacedRepetitionQuestions({
+                userId,
+                spacedRepititionLimit: 2,
+              });
             logger.info(
               `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched revised questions length: ${spacedRepititionQuestions.length}`,
             );
             if (length > 0) {
-            processedRevisedQuestions = await this.processQuestionList(
-              spacedRepititionQuestions,
-              userId,
-            );
+              processedRevisedQuestions = await this.processQuestionList(
+                spacedRepititionQuestions,
+                userId,
+              );
+            }
           }
           questions = [...cacheQuestions, ...processedRevisedQuestions];
           logger.info(
@@ -191,7 +296,7 @@ class TagService {
           logger.info(
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, finalised questions length after removing duplicates: ${questions.length}`,
           );
-          questions = await this.refreshQuestionList(questions, userId);
+          questions = await this.refreshQuestionList(questions, userId, userRole);
           logger.info(
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, questions refreshed`,
           );
@@ -361,11 +466,14 @@ class TagService {
         answeredQuestions: revisedLesson.questions.filter(
           (obj) => obj.isAttemptedCorrect,
         ).length,
-        progress:
-          (revisedLesson.questions.filter((obj) => obj.isAttemptedCorrect)
-            .length /
-            revisedLesson.questions.length) *
-          100,
+        progress: revisedLesson?.isSync
+          ? 100
+          : revisedLesson.questions.length === 0
+            ? 100
+            : (revisedLesson.questions.filter((obj) => obj.isAttemptedCorrect)
+                .length /
+                revisedLesson.questions.length) *
+              100,
         questions: revisedLesson.questions,
       });
       logger.info(
@@ -421,22 +529,38 @@ class TagService {
     return responseObject;
   }
 
-  static async processQuestionList(questions, userId) {
+  static async processQuestionList(questions, userId, userRole=CONSTANTS.ROLE_SRNA) {
+
     return await Promise.all(
       questions.map(async (question) => {
         let isStarred = false;
         let notes = [];
+        let starredData = null, questionNotes = null;
+        if(userRole === CONSTANTS.ROLE_SRNA){
+          starredData = await UserStarredDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.question_id,
+          });
+        }else if(userRole === CONSTANTS.ROLE_CRNA){
+          starredData = await CrnaUserStarredDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.question_id,
+          });
+        }
 
-        const starredData = await UserStarredDal.getByUserIdAndTagId({
-          user_id: userId,
-          tag_id: question.question_id,
-        });
+        if(userRole === CONSTANTS.ROLE_SRNA){
+          questionNotes = await UserNotesDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.question_id,
+          });
+        } else if(userRole === CONSTANTS.ROLE_CRNA){
+          questionNotes = await CrnaUserNotesDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.question_id,
+          });
+        } 
+        
         if (starredData) isStarred = true;
-
-        const questionNotes = await UserNotesDal.getByUserIdAndTagId({
-          user_id: userId,
-          tag_id: question.question_id,
-        });
         if (questionNotes) notes = questionNotes;
 
         return {
@@ -464,18 +588,47 @@ class TagService {
     );
   }
 
-  static async refreshQuestionList(questions, userId) {
+  static async refreshQuestionList(questions, userId, userRole=CONSTANTS.ROLE_SRNA) {
+    
     return await Promise.all(
       questions.map(async (question) => {
-        const _question = await TagDal.getByIndexWithOptions('id', question.questionId);
-        const starredData = await UserStarredDal.getByUserIdAndTagId({
-          user_id: userId,
-          tag_id: question.questionId,
-        });
-        const questionNotes = await UserNotesDal.getByUserIdAndTagId({
-          user_id: userId,
-          tag_id: question.questionId,
-        });
+        let _question = null, starredData = null, questionNotes = null;
+        if(userRole === CONSTANTS.ROLE_SRNA){
+          _question = await TagDal.getByIndexWithOptions(
+            'id',
+            question.questionId,
+          );
+        }else if(userRole === CONSTANTS.ROLE_CRNA){
+          _question = await CrnaTagDal.getByIndexWithOptions(
+            'id',
+            question.questionId,
+          );
+        }
+
+        if(userRole === CONSTANTS.ROLE_SRNA){
+          starredData = await UserStarredDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.questionId,
+          });
+        }else if(userRole === CONSTANTS.ROLE_CRNA){
+          starredData = await CrnaUserStarredDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.questionId,
+          });
+        }
+
+        if(userRole === CONSTANTS.ROLE_SRNA){
+          questionNotes = await UserNotesDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.questionId,
+          });
+        }else if(userRole === CONSTANTS.ROLE_CRNA){
+          questionNotes = await CrnaUserNotesDal.getByUserIdAndTagId({
+            user_id: userId,
+            tag_id: question.questionId,
+          });
+        }
+        
         question.questionTitle = _question.title;
         question.statement = _question.title;
         question.icon = _question.icon ? _question.icon : '';
@@ -543,6 +696,8 @@ class TagService {
       xpAchieved: _user.xp_achieved,
       heart: _user.heart,
       isPremium: _user.is_premium,
+      aanaStatus: _user.aana_status,
+      ceCredits: _user.ce_credits,
     };
   }
 
@@ -1454,7 +1609,10 @@ class TagService {
 
   static async updateQuestionIcon(req) {
     const queryParams = Object.fromEntries(
-      Object.entries(req.query).map(([key, value]) => [key, value === "null" ? null : value])
+      Object.entries(req.query).map(([key, value]) => [
+        key,
+        value === 'null' ? null : value,
+      ]),
     );
     const { type, questionId, url } = queryParams;
     let updatedUrl = null;
@@ -1865,6 +2023,169 @@ class TagService {
     }
   }
 
+  static async crnaListMapscreenHierarchy(params) {
+    const { userId, topicId } = params;
+
+    let data = [];
+    let topics = [];
+    if (!topicId) {
+      topics = await CrnaTagDal.getTopics();
+    } else {
+      const response = await CrnaTagDal.verifyTagExistance([
+        { id: topicId, type: 'topic' },
+      ]);
+      if (!response) {
+        throw new CustomError(ERROR_CODES.INVALID_DATA);
+      }
+      topics = await CrnaTagDal.getTopicByIdForMapscreen(topicId);
+    }
+    if (topics.length > 0) {
+      data = this.crnaMapScreenAndCalculation({
+        topics,
+        userId,
+      });
+    }
+    return data;
+  }
+
+  static async crnaMapScreenAndCalculation(params) {
+    const { topics, userId } = params;
+    const finalResult = await Promise.all(
+      topics.map(async (topic) => {
+        const topicData = await CrnaUserTagDal.getTagUserTag(topic.id, userId);
+        const result = await this.crnaCalculateProgressRecursive(
+          topicData,
+          userId,
+        );
+        // result.sort_order = topic.sort_order;
+        result[CONSTANTS.STATUS] =
+          result?.progress === 0
+            ? CONSTANTS.START
+            : result?.progress > 0 && result?.progress < 100
+              ? CONSTANTS.INPROGRESS
+              : CONSTANTS.COMPLETED;
+        return result;
+      }),
+    );
+    return finalResult;
+  }
+
+  static async crnaCalculateProgressRecursive(
+    tag,
+    userId,
+    visitedTags = new Set(),
+  ) {
+    // Check if the tag has already been visited to prevent circular references
+    if (visitedTags.has(tag.id)) {
+      return tag; // Return the tag as-is without further processing
+    }
+    // Mark the tag as visited
+    visitedTags.add(tag.id);
+    if (tag?.type === CONSTANTS.LESSON) {
+      let lesson;
+      let cacheObj;
+      lesson = await RedisCache.get(
+        CONSTANTS.CACHE_LESSON,
+        `${userId}:${tag.id}`,
+      );
+      
+      // First check if we have evaluation form status for this lesson
+      if (tag.aana_evaluation_form_status === 'success') {
+        tag[CONSTANTS.PROGRESS] = 100;
+        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null
+      } else if (tag.aana_evaluation_form_status === 'failed') {
+        tag[CONSTANTS.PROGRESS] = 99;
+        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = getRemainingDays(tag.submission_date)
+      } else if (!lesson) {
+        // If no evaluation status and no cached lesson, check if we have user_answer_count
+        if (tag.user_answer_count && tag.total_no_of_questions) {
+          tag[CONSTANTS.PROGRESS] = Math.min(100, Math.ceil((tag.user_answer_count / tag.total_no_of_questions) * 100));
+          tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null
+        } else {
+          tag[CONSTANTS.PROGRESS] = 0;
+        }
+      } else {
+        cacheObj = JSON.parse(lesson);
+        tag[CONSTANTS.PROGRESS] = cacheObj.progress;
+      }
+      tag[CONSTANTS.STATUS] =
+        tag[CONSTANTS.PROGRESS] === 100
+          ? CONSTANTS.COMPLETED
+          : tag[CONSTANTS.PROGRESS] > 0
+            ? CONSTANTS.INPROGRESS
+            : CONSTANTS.START;
+      return tag;
+    }else{
+      let tagProgressSum = 0;
+      let finalProgress = 0;
+      let childrenWithProgress = [];
+      const children = await CrnaTagDal.getDirectDescendents(tag.id, userId);
+      if (children !== null) {
+        childrenWithProgress = await Promise.all(
+          children.map((child) => {
+            return this.crnaCalculateProgressRecursive(child, userId, visitedTags);
+          }),
+        );
+        if (childrenWithProgress && childrenWithProgress.length > 0) {
+          childrenWithProgress.forEach((child) => {
+            tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
+          });
+          finalProgress = Math.ceil(
+            tagProgressSum / childrenWithProgress.length,
+          );
+        }
+      }
+      let tagProgress = 0
+      let submissionDaysLeft = null
+      if(tag.type === 'question') {
+        tagProgress = 100
+      } else {
+        if(tag.user_answer_count) {
+
+          if(tag.aana_evaluation_form_status === 'success') {
+            tagProgress = 100
+          } else if(tag.aana_evaluation_form_status === 'failed') {
+            tagProgress = 99
+            submissionDaysLeft = getRemainingDays(tag.submission_date)
+          } else {
+            tagProgress = (tag.user_answer_count / tag.total_no_of_questions * 100)
+          }
+        }
+      }
+
+      // const tagProgress = tag.type === 'question' ? 100 : tag.user_answer_count ?
+      //   tag.type === 'feedback-lesson' ? tag.anna_feedback_status === 'success' ?
+      //  (tag.user_answer_count / tag.total_no_of_questions * 100) : 0;
+      tag[CONSTANTS.PROGRESS] = tag.type === CONSTANTS.FEEDBACK_LESSON ? tagProgress : finalProgress;
+      tag[CONSTANTS.STATUS] = tag.type === CONSTANTS.FEEDBACK_LESSON
+        ? tagProgress === 100
+          ? CONSTANTS.COMPLETED
+          : tagProgress > 0
+            ? CONSTANTS.INPROGRESS
+            : CONSTANTS.START
+        : finalProgress === 100
+          ? CONSTANTS.COMPLETED
+          : finalProgress > 0
+            ? CONSTANTS.INPROGRESS
+            : CONSTANTS.START;
+      tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = submissionDaysLeft
+      // if(tag.type !== 'topic') {
+      //   delete tag.user_answer_count;
+      //   delete tag.total_no_of_questions;
+      // }
+     
+        switch (tag?.type) {
+        case CONSTANTS.LEVEL:
+          tag[CONSTANTS.LESSONS] = childrenWithProgress;
+          break;
+        case CONSTANTS.TOPIC:
+          tag[CONSTANTS.LEVELS] = childrenWithProgress;
+          break;
+      }
+      return tag;
+    }
+  }
+
   static isTagQuestion(params) {
     return TagDal.isTagQuestion(params.id);
   }
@@ -1956,7 +2277,7 @@ class TagService {
         });
         logger.info(
           `API >> List Review Questions >> userId: ${userId}, levelId: ${levelId}, fetched review questions length: ${result.length}`,
-        );  
+        );
       }
       questions = await Promise.all(
         result.map(async (question) => {
@@ -2193,6 +2514,10 @@ class TagService {
       ]);
     }
     return TagDal.saveTutorialProgress({ ...restParams, user_id: userId });
+  }
+
+  static async getEvaluationQuestions(params) {
+
   }
 }
 

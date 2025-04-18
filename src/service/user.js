@@ -12,6 +12,7 @@ const {
   RewardDal,
   TransactionDal,
   StageValueDal,
+  RoleDal,
 } = require('../dal/index');
 const RedisCache = require('../utils/cache');
 const CONST_VARS = require('../constant/constant');
@@ -26,14 +27,15 @@ const { v4: uuidv4 } = require('uuid');
 const {
   resetUserSubscriptionForUDMercyUsers,
 } = require('../utils/resetDefaultUserSubscription');
+const { getUserPermissions } = require('../utils/authorization');
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
   static async register(params) {
     const existingProfile = await UserDal.getByIndex('email', params.email);
-    if (params.registration_code !== process.env.REGISTRATION_CODE) {
-      throw new CustomError(ERROR_CODES.INVALID_REGISTRATION_CODE);
-    }
+    // if (params.registration_code !== process.env.REGISTRATION_CODE) {
+    //   throw new CustomError(ERROR_CODES.INVALID_REGISTRATION_CODE);
+    // }
     if (existingProfile) {
       throw new CustomError(ERROR_CODES.USER_ALREADY_EXISTS);
     }
@@ -69,14 +71,13 @@ class UserService {
       onboarding_stage: 0,
       terms_and_conditions_accepted: params.terms_and_conditions_accepted,
       is_active: true,
-      role: CONSTANTS.USER,
+      role_id: params.role_id,
       created_by: null,
       updated_by: null,
       phone: params.phone,
       last_lesson_completed_at: null,
       is_streak_notification_sent: false,
       timezone: params.timezone,
-      role_id: 2,
       subscription_id: 1,
       tutorial_tour_completed: params.tutorial_tour_completed ?? false,
       heart: 10,
@@ -122,7 +123,9 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-    if (profile.role !== CONSTANTS.USER) {
+
+    const adminRole = await RoleDal.getByIndex('title', CONSTANTS.ROLE_ADMIN)
+    if (profile.role_id == adminRole.id) {
       throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
     }
     const emailNotVerified = await UserService.processLoginValidations(
@@ -135,7 +138,7 @@ class UserService {
     const { accessToken, refreshToken } = generateTokens({
       id: profile.id,
       email: profile.email,
-      role: profile.role,
+      role_id: profile.role_id,
     });
     await UserTokensDal.create({
       user_id: profile.id,
@@ -156,6 +159,8 @@ class UserService {
       else if (data.tag_type === 'category') categoryId.push(data.tag_id);
       else if (data.tag_type === 'topic') topicId.push(data.tag_id);
     });
+
+    const role = await RoleDal.getByIndex('id', profile.role_id);
     return {
       isEmailVerified: true,
       accessToken,
@@ -168,6 +173,7 @@ class UserService {
       categoryId,
       topicId,
       userId: profile.id,
+      userRole: role?.title,
       userUUID: profile?.uuid,
     };
   }
@@ -238,15 +244,23 @@ class UserService {
     // }
   }
 
-  static async #handleWrongOTPCodeAttempt(user){
+  static async #handleWrongOTPCodeAttempt(user, email){
     const attempts = await RedisCache.get(
       CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS,
       user.id
     );
     
-    if(attempts >= CONSTANTS.WRONG_OTP_ATTEMPTS_ALLOWED) throw new CustomError(ERROR_CODES.REACHED_MAX_WRONG_OTP_ATTEMPTS);
     if(attempts) RedisCache.incrementWithOriginalExpiry(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id)
     else RedisCache.set(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id, 1);
+
+    if(Number(attempts) + 1 >= CONSTANTS.WRONG_OTP_ATTEMPTS_ALLOWED){
+      RedisCache.setWithExpiry(
+        CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
+        email,
+        true,
+        10,
+      );
+    }
 
     throw new CustomError(ERROR_CODES.AUTH_CODE_INVALID);
   }
@@ -261,16 +275,12 @@ class UserService {
       params.email,
     );
     if (duplicateCheck != null) {
-      throw new CustomError(ERROR_CODES.WAIT_3_SECONDS_BEFORE_NEXT_REQUEST);
+      const user = await UserDal.getByIndex('email', params.email);
+      await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
+      throw new CustomError(ERROR_CODES.BRUTE_FORCE_PREVENTION);
     }
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} BRUTE FORCE CHECK PASSED`,
-    );
-    RedisCache.setWithExpiry(
-      CONSTANTS.VERIFY_EMAIL_CODE_TRIES,
-      params.email,
-      true,
-      3,
     );
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} BRUTE FORCE ENTRY ADDED`,
@@ -303,12 +313,12 @@ class UserService {
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} COMPARING CODE WITH SAVED CODE ${user.email_verification_otp}`,
     );
-    if (user.email_verification_otp !== params.code) throw new CustomError(ERROR_CODES.AUTH_CODE_INVALID);
+    if (user.email_verification_otp !== params.code) return this.#handleWrongOTPCodeAttempt(user, params.email);
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} DELETING ATTEMPTS FROM CACHE`,
     );
     await RedisCache.del(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id);
-    // await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
+    await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} UPDATING THE USER IN DATABASE`,
     );
@@ -340,7 +350,9 @@ class UserService {
     logger.info(
       `API VERIFY EMAIL ADDRESS email: ${params.email} , code: ${params.code} SUCCESS`,
     );
-    return { accessToken, refreshToken, userUUID: user?.uuid };
+    const role = await RoleDal.getByIndex('id', user.role_id);
+    const permissions = await getUserPermissions(user?.id)
+    return { accessToken, refreshToken, userUUID: user?.uuid, userRole: role?.title, permissions };
   }
 
   static async resendCode(params) {
@@ -364,7 +376,7 @@ class UserService {
       CONSTANTS.USER_EMAIL_OTP_ATTEMPTS,
       user.id,
     );
-    // await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
+    await RedisCache.del(CONSTANTS.USER_WRONG_EMAIL_OTP_ATTEMPTS, user.id);
     const { verificationCode, verificationExpiry } =
       await UserService.handleUserOtpUpdation(user);
     UserService.sendEmailVerificationCode({
@@ -401,6 +413,7 @@ class UserService {
       graduation_year: response.graduation_year,
       state: response.state,
       school_id: response.school_id,
+      phone: response.phone
     };
   }
 
@@ -721,7 +734,7 @@ class UserService {
   }
 
   static async activeQuests(params) {
-    const activeQuests = await UserQuestDal.getActiveQuestsByUserId({
+    let activeQuests = await UserQuestDal.getActiveQuestsByUserId({
       userId: params.user.id,
     });
     if (!activeQuests) {
@@ -729,6 +742,21 @@ class UserService {
     }
     let response = [];
     const currentTime = new Date(Date.now()).getTime();
+    await Promise.all(
+      activeQuests.map(async (quest) => {
+        if ((quest.is_complete === false || quest.progress < 100)) {
+          if (quest.reward_claimed === true) {
+            await UserQuestDal.updateById(quest.id, [
+              { column: 'reward_claimed', value: false },
+            ]);
+          }
+        }
+        else return;
+      }),
+    );
+    activeQuests = await UserQuestDal.getActiveQuestsByUserId({
+      userId: params.user.id,
+    });
     await Promise.all(
       activeQuests.map(async (quest) => {
         if (quest.expires_on > currentTime) {
@@ -743,71 +771,6 @@ class UserService {
           quest.timezone = params.user.timezone;
           response.push(quest);
         }
-        // else if (quest.next_expired_on) {
-        //   if (
-        //     quest.next_expired_on > currentTime &&
-        //     quest.next_expired_on !== quest.expires_on
-        //   ) {
-        //     let updatedQuest = {
-        //       id: quest.id,
-        //       user_id: quest.user_id,
-        //       quest_id: quest.next_quest_id,
-        //       stage_id: quest.next_stage_id,
-        //       assigned_on: quest.next_assigned_on,
-        //       expires_on: quest.next_expired_on,
-        //       progress: 0,
-        //       is_complete: false,
-        //       reward_claimed: false,
-        //       next_quest_id: quest.next_quest_id,
-        //       next_stage_id: quest.next_stage_id,
-        //       next_assigned_on: quest.next_assigned_on,
-        //       next_expired_on: quest.next_expired_on,
-        //     };
-        //     await TransactionDal.resetUserQuest({
-        //       quest: {
-        //         user_id: quest.user_id,
-        //         quest_id: quest.quest_id,
-        //         stage_id: quest.stage_id,
-        //         assigned_on: quest.assigned_on,
-        //         expired_on: quest.expires_on,
-        //         progress: quest.progress,
-        //         completed: quest.is_complete,
-        //       },
-        //       updatedQuest,
-        //     });
-        //     updatedQuest.assigned_on = this.convertTimeToLocal({
-        //       time: updatedQuest.assigned_on,
-        //       timezone: params.user.timezone,
-        //     });
-        //     updatedQuest.expires_on = this.convertTimeToLocal({
-        //       time: updatedQuest.expires_on,
-        //       timezone: params.user.timezone,
-        //     });
-        //     response.push({
-        //       id: updatedQuest.id,
-        //       user_id: updatedQuest.user_id,
-        //       quest_id: updatedQuest.quest_id,
-        //       stage_id: updatedQuest.stage_id,
-        //       reward_claimed: updatedQuest.reward_claimed,
-        //       assigned_on: updatedQuest.assigned_on,
-        //       expires_on: updatedQuest.expires_on,
-        //       progress: updatedQuest.progress,
-        //       is_complete: updatedQuest.is_complete,
-        //       next_quest_id: updatedQuest.next_quest_id,
-        //       next_stage_id: updatedQuest.next_stage_id,
-        //       next_assigned_on: updatedQuest.next_assigned_on,
-        //       next_expired_on: updatedQuest.next_expired_on,
-        //       title: quest.title,
-        //       label: quest.label,
-        //       icon: quest.icon,
-        //       quest_type: quest.quest_type,
-        //       stage_title: quest.stage_title,
-        //       stage_criteria: quest.stage_criteria,
-        //       reward_value: quest.reward_value,
-        //       reward_title: quest.reward_title,
-        //     });
-        //   } else return;
-        // }
         else return;
       }),
     );
@@ -863,6 +826,12 @@ class UserService {
     if (!user) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
 
     return UserDal.deleteById(userId);
+  }
+
+  static async updateAanaStatus(user_id, status) {
+    return UserDal.updateById(user_id, [
+      { column: 'aana_status', value: status },
+    ]);
   }
 }
 module.exports = { UserService };

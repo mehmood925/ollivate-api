@@ -80,6 +80,16 @@ class RevisedLessonQuestionSubmissionClass {
         flawless: false,
       });
     }
+    const isLessonCompleted = true;
+    if (isLessonCompleted && streakObj.streakPopup) {
+      // update the streak popup to false in database
+      await UserDal.updateById(userId, [
+        {
+          column: 'streak_popup',
+          value: false,
+        },
+      ]);
+    }
 
     return {
       isCorrect: true,
@@ -87,8 +97,9 @@ class RevisedLessonQuestionSubmissionClass {
       streak: streakObj.streak,
       isStreakUpdated: streakObj.isUpdated,
       xpAchieved: 0,
-      isLessonCompleted: true,
+      isLessonCompleted,
       lessonXp: 0,
+      isFirstLesson: isLessonCompleted ? streakObj.streakPopup : false,
     };
   };
 
@@ -176,7 +187,7 @@ class RevisedLessonQuestionSubmissionClass {
     });
 
     /* Streak Calculation */
-    const { streak, isUpdated } = await SubmitQuestionUtilClass.processStreak({
+    const { streak, isUpdated, streakPopup } = await SubmitQuestionUtilClass.processStreak({
       userId,
     });
     logger.info(
@@ -208,6 +219,16 @@ class RevisedLessonQuestionSubmissionClass {
       userId,
     });
 
+    if (isLessonCompleted && streakPopup) {
+      // update the streak popup to false in database
+      await UserDal.updateById(userId, [
+        {
+          column: 'streak_popup',
+          value: false,
+        },
+      ]);
+    }
+    
     return {
       isCorrect,
       correctAnswers,
@@ -216,6 +237,7 @@ class RevisedLessonQuestionSubmissionClass {
       xpAchieved: xp,
       isLessonCompleted,
       lessonXp: cacheObjResponse.lessonXp,
+      isFirstLesson: isLessonCompleted ? streakPopup : false,
     };
   };
 

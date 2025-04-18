@@ -3453,6 +3453,219 @@
           }
         }
       }
+    },
+    "/api/v1/aana/member": {
+      "post": {
+        "tags": ["Aana Member"],
+        "summary": "Verify Aana Member",
+        "description": "Verify Aana Member",
+        "operationId": "verify-aana-member",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "example": {
+                "aanaMemberID": 105743,
+                "lastName": "Olson"
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "aanaMemberID": {
+                    "type": "string",
+                    "description": "Aana Member ID",
+                    "example": "105743"
+                  },
+                  "lastName": {
+                    "type": "string",
+                    "description": "Last Name",
+                    "example": "Olson"
+                  }
+                },
+                "required": ["aanaMemberID", "lastName"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful verification",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "boolean",
+                  "example": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/v1/userResponse/saveExamQuestionResponse": {
+      "post": {
+        "tags": ["Exam"],
+        "summary": "Save Exam Question(s)",
+        "description": "Save Exam Question(s)",
+        "operationId": "save-exam-questions",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "example": {
+                "question":{
+                    "examId": 31,
+                    "questionId": 6176,
+                    "selectedOptions": [19966],
+                    "hintChecked": false
+                }
+              }
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                 
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "code": 200,
+                  "message": "success",
+                  "result": {
+                      "isCorrect": true,
+                      "correctAnswers": [
+                          {
+                              "id": 19966,
+                              "title": "To prevent hypothermia, which can exacerbate coagulopathy"
+                          }
+                      ],
+                      "streak": 2,
+                      "isStreakUpdated": false,
+                      "xpAchieved": 20,
+                      "isExamCompleted": true,
+                      "lessonXp": 40,
+                      "isFirstLesson": false,
+                      "examTimeExpired": false,
+                      "loggedUserRankingUpdated": false,
+                      "leaderboardRank": "1"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/v1/offerCode/{offerCode}/{platform}": {
+      "get": {
+        "tags": ["Offer Code"],
+        "summary": "Validate and Fetch Offer URL",
+        "description": "Validate a offer code for the given subscription and return the associated URL if valid.",
+        "operationId": "validate-offer-code",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "offerCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+       "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "redeemUrl": "https://apps.apple.com/redeem?ctx=offercodes&id=6740267864&code=CODE"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or Expired Code",
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 400,
+                "message": "Redeem Code is invalid or has been expired!",
+                "result": null
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

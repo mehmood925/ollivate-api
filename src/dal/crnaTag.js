@@ -1,0 +1,251 @@
+const { DateTime } = require('luxon');
+const pool = require('../utils/database');
+const { CONSTANTS } = require('../constant/constant');
+const CustomError = require('../utils/error');
+const ERROR_CODES = require('../constant/error-messages');
+
+class CrnaTagDal {
+  static async getAllByIndex(index, value, role) {
+    let query = `SELECT * FROM "crna_tag" WHERE "${index}" = $1`;
+    if (role === CONSTANTS.USER) {
+      query += `
+          AND status = 'active'
+        `;
+    }
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getTopics() {
+    const query = `
+      SELECT t.id, t.title, t.content, t.type, ttr.parent_id, t.total_no_of_questions, t.sort_order,
+      t.abbreviation, t.icon, 0 AS progress  
+      FROM "crna_tag" t 
+      inner join "crna_tag_tag_rel" ttr 
+      on (t.id = ttr.tag_id) 
+      WHERE t.type = 'topic'
+      AND t.status = 'active' 
+      ORDER BY 
+      t.id ASC;
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  static async verifyTagExistance(tags) {
+    try {
+      // Build the SQL query dynamically using a loop
+      let values = [];
+      let queryParts = [];
+      let index = 1;
+
+      for (const tag of tags) {
+        // Correct format for the VALUES clause
+        queryParts.push(`($${index}::int, $${index + 1})`);
+        values.push(tag.id, tag.type);
+        index += 2;
+      }
+      if (queryParts.length > 0) {
+        // Complete the SQL query
+        const query = `
+          WITH provided_tags (id, type) AS (
+              VALUES ${queryParts.join(', ')}
+          )
+          SELECT 
+              CASE 
+                  WHEN COUNT(t.id) = (SELECT COUNT(*) FROM provided_tags) THEN true
+                  ELSE false
+              END AS all_tags_exist
+          FROM provided_tags p
+          LEFT JOIN crna_tag t ON p.id = t.id AND p.type = t.type;
+      `;
+
+        // Execute the query and return the result
+        const result = await pool.query(query, values);
+        return result.rows[0].all_tags_exist;
+      }
+      return true;
+    } catch (error) {
+      console.log('error in verify tag existance ');
+      console.log(error);
+    }
+  }
+
+  static async getTopicByIdForMapscreen(topicId) {
+    const query = `
+      SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, t.sort_order, 
+      t.abbreviation, t.icon, 0 AS progress 
+      FROM "crna_tag" t inner join "crna_tag_tag_rel" ttr 
+      on (t.id = ttr.tag_id) 
+      WHERE t.type = 'topic'
+      AND t.status = 'active'
+      AND t.id = ${topicId} 
+      ORDER BY 
+      t.id ASC;
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  static async getDirectDescendents(parentId, userId) {
+    const query = `
+      SELECT DISTINCT t.created_at, t.id, t.title, t.type, ttr.parent_id, ut.aana_evaluation_form_status, ut.submission_date,
+      t.abbreviation, t.icon, t.reference, t.status, 
+      t.total_no_of_questions, COALESCE(ut.user_answer_count, 0) AS user_answer_count,
+      0 as progress from crna_tag t 
+      inner join crna_tag_tag_rel ttr on (t.id = ttr.tag_id) 
+      left join crna_user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
+      where ttr.parent_id = $1 order by t.created_at ASC
+    `;
+    const result = await pool.query(query, [parentId, userId]);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
+
+  static async getByIndexWithOptions(index, value) {
+    const query = `
+        SELECT 
+          t.*, 
+          ttr.tag_search_index,
+          JSON_AGG(
+          JSONB_BUILD_OBJECT(
+            'optionId', qo.id,
+            'optionText', qo.option
+          )
+        ) AS options
+        FROM crna_tag t
+        JOIN crna_tag_tag_rel ttr ON t.id = ttr.tag_id 
+        LEFT JOIN crna_question_option qo ON qo.question_id = t.id
+        WHERE t.${index} = $1 
+        GROUP BY t.id, ttr.tag_search_index
+    `;
+    const result = await pool.query(query, [value]);
+    if (!result.rows.length) return null;
+    return result.rows[0];
+  }
+
+  static async listQuestionsByLesson(lessonId) {
+    const query = `
+    SELECT 
+    q.id AS question_id,
+    q.title AS question_title,
+    q.reference,
+    q.format as question_type,
+    q.title as statement,
+    COALESCE(q.icon, '') AS icon,
+    COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
+    COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
+    q.status as metadata_status,
+    q.hint,
+    q.rationale as rational,
+    q.version AS question_version,
+    json_agg(
+        jsonb_build_object(
+            'optionId', qo.id,
+            'optionText', qo.option
+        )
+    ) AS options
+    FROM 
+      crna_tag q 
+      INNER JOIN crna_tag_tag_rel ttr on q.id = ttr.tag_id 
+      INNER JOIN crna_question_option qo ON q.id = qo.question_id
+    WHERE 
+        ttr.parent_id = $1 AND q.status = 'active'
+    GROUP BY 
+        q.id
+    ORDER BY 
+        q.id;
+    `;
+    const result = await pool.query(query, [lessonId]);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getByIndex(index, value) {
+    const query = `SELECT t.*, ttr.tag_search_index FROM crna_tag t inner join crna_tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.${index} = $1 `;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getParentDataInHierarchy(directParentId) {
+    const query = `
+    WITH RECURSIVE ancestors AS (
+      SELECT 
+          t.*, ttr.parent_id 
+      FROM 
+          crna_tag t 
+      INNER JOIN 
+          crna_tag_tag_rel ttr ON t.id = ttr.tag_id 
+      WHERE 
+          t.id = $1 
+  
+      UNION ALL 
+  
+      SELECT 
+          t.*,  ttr.parent_id 
+      FROM 
+          crna_tag t 
+      INNER JOIN 
+          crna_tag_tag_rel ttr ON t.id = ttr.tag_id 
+      INNER JOIN 
+          ancestors a ON a.parent_id = t.id 
+      )
+      SELECT * FROM ancestors;
+    `;
+    const result = await pool.query(query, [directParentId]);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
+
+  static async updateStats({
+    questionId,
+    questionType,
+    wrongCount,
+    rightCount,
+    totalAttempts,
+    totalTimeSpent,
+    hintCount,
+  }) {
+    const query = `UPDATE crna_tag SET
+      incorrect_attempts = incorrect_attempts + $3, 
+      correct_attempts = correct_attempts + $4, 
+      total_attempts = total_attempts + $5, 
+      time_spent = time_spent + $6, 
+      hint_count = hint_count + $7 
+      WHERE id = $1 
+      AND format = $2
+    `;
+    const result = await pool.query(query, [
+      questionId,
+      questionType,
+      wrongCount,
+      rightCount,
+      totalAttempts,
+      totalTimeSpent,
+      hintCount,
+    ]);
+    return result.rows[0];
+  }
+
+  static async getParent(tag_id) {
+    const query = `SELECT 
+            p.id AS parent_id,
+            p.title AS parent_title,
+            p.type AS parent_type,
+            p.format AS parent_format
+          FROM crna_tag_tag_rel r
+          JOIN crna_tag p ON r.parent_id = p.id
+          WHERE r.tag_id = $1;
+`;
+    const result = await pool.query(query, [
+      tag_id
+    ]);
+    return result.rows[0];
+
+  }
+
+}
+
+module.exports = { CrnaTagDal };

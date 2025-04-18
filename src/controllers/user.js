@@ -30,9 +30,11 @@ class UserController {
   static async login(req, res, next) {
     try {
       const result = await UserService.login(req.body);
-      const permissions = await getUserPermissions(result?.userId)
-      result['permissions'] = permissions
-      delete result?.userId
+      if (result.isEmailVerified) {
+        const permissions = await getUserPermissions(result?.userId)
+        result['permissions'] = permissions
+        delete result?.userId  
+      }
       return responseHandler({
         response: res,
         result,
