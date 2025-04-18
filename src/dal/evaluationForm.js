@@ -231,7 +231,7 @@ class EvaulationFormDal {
         client.query(topicQuery, [topic_id]),
       ]);
 
-      const topicCreditsValue = topicCredits.rows[0]?.ce_credits ?? 0;
+      const topicCreditsValue = topicCredits.rows[0]?.ce_credits ?? 1;
       const userCreditsValue = userCredits.rows[0]?.ce_credits ?? 0;
 
       if (checkRes.rows.length > 0) {
@@ -251,7 +251,7 @@ class EvaulationFormDal {
       const tags = tagRes.rows;
       const levelTag = tags.find((tag) => tag.tag_type === 'level');
       const lessonTag = tags.find((tag) => tag.tag_type === 'lesson');
-      
+
       const submissionDate = levelTag?.submission_date;
       const isLessionCompleted = levelTag?.is_lesson_complete;
       const daysRemaining = await this.getRemainingDays(submissionDate);
@@ -274,7 +274,7 @@ class EvaulationFormDal {
           throw new Error(`Lesson is not completed`);
         }
         const { updatePayload, aanaMessage, aanaStatus } =
-          await this.submitFormToAana(levelTag);
+          await this.submitFormToAana(levelTag, topicCreditsValue);
 
         if (aanaStatus === 'success') {
           await client.query(
@@ -367,7 +367,7 @@ class EvaulationFormDal {
         successMessages.CREDIT_SUBMITTED_SUCCESSFULLY.message;
       if (is_last_question && levelTag) {
         const { updatePayload, aanaMessage, aanaStatus } =
-          await this.submitFormToAana(levelTag);
+          await this.submitFormToAana(levelTag, topicCreditsValue);
 
         if (aanaStatus === 'success') {
           await client.query(
@@ -429,7 +429,7 @@ class EvaulationFormDal {
     }
   }
 
-  static async submitFormToAana(levelTag) {
+  static async submitFormToAana(levelTag, topicCreditsValue) {
     try {
       const now = new Date();
 
@@ -443,7 +443,7 @@ class EvaulationFormDal {
         evaluation_form_payload: existingPayload,
       } = levelTag;
 
-      const samplePayload = getAanaSamplePayload();
+      const samplePayload = getAanaSamplePayload(topicCreditsValue);
       const aanaSubmission = await AanaService.submitReport(samplePayload);
 
       const newAanaResp = mergeWithTimestamp(
@@ -476,7 +476,7 @@ class EvaulationFormDal {
 
       return {
         updatePayload,
-        aanaMessage:aanaSubmissionMessage,
+        aanaMessage: aanaSubmissionMessage,
         aanaStatus: aanaStatus,
       };
     } catch (error) {
