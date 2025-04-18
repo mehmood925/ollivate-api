@@ -228,7 +228,24 @@ class CrnaTagDal {
     ]);
     return result.rows[0];
   }
-  
+
+  static async getParent(tag_id) {
+    const query = `SELECT 
+            p.id AS parent_id,
+            p.title AS parent_title,
+            p.type AS parent_type,
+            p.format AS parent_format
+          FROM crna_tag_tag_rel r
+          JOIN crna_tag p ON r.parent_id = p.id
+          WHERE r.tag_id = $1;
+`;
+    const result = await pool.query(query, [
+      tag_id
+    ]);
+    return result.rows[0];
+
+  }
+
 }
 
 module.exports = { CrnaTagDal };

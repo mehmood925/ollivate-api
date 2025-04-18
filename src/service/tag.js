@@ -622,6 +622,8 @@ class TagService {
       xpAchieved: _user.xp_achieved,
       heart: _user.heart,
       isPremium: _user.is_premium,
+      aanaStatus: _user.aana_status,
+      ceCredits: _user.ce_credits,
     };
   }
 

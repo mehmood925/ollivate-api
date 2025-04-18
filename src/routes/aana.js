@@ -8,13 +8,13 @@ const aanaValidations = require('../validations/aana');
 const router = express.Router();
 router.post(
     '/member',
-    // authMiddleware([CONSTANTS.USER]),
+    authMiddleware([CONSTANTS.USER]),
     validationMiddleware(aanaValidations.validateAanaMember),
     AanaController.verfiyAanaMember,
   );
   router.post(
     '/submitReport',
-    // authMiddleware([CONSTANTS.USER]),
+    authMiddleware([CONSTANTS.USER]),
     // validationMiddleware(aanaValidations.submitCeCredits),
     AanaController.submitReport,
   );

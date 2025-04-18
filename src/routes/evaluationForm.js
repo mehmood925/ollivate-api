@@ -6,13 +6,6 @@ const { authMiddleware } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
 const IS_GET = true;
 const router = express.Router();
-router.post(
-  '/submit',
-  authMiddleware([CONSTANTS.USER]),
-  validationMiddleware(evaluationFormValidations.submit),
-  EvaluationFormController.submit,
-);
-
 
 router.get(
   '/getEvaluationForm',
