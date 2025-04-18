@@ -231,6 +231,15 @@ module.exports = {
       FEE: "Free",
       OLLI_SUPER: "Olli Super",
       OLLI_SUPER_SAVER: "Olli Super Saver"
+    },
+    OFFER_CODE_TYPE:{
+      PROMOTIONAL: "promotional",
+      REDEEM: "redeem"
+    },
+    IN_APP_PURCHASE_PLATFORMS:{
+      IOS: 'ios',
+      ANDROID: 'android',
+      STRIPE: 'stripe'
     }
   },
 };

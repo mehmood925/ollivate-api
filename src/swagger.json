@@ -3605,7 +3605,7 @@
       }
     },
 
-    "/api/v1/redeemCode/{redeemCode}/{subscriptionId}": {
+    "/api/v1/offerCode/{offerCode}/{subscriptionId}/{platform}": {
       "post": {
         "tags": ["Redeem Code"],
         "summary": "Validate and Fetch Redeem URL",
@@ -3623,7 +3623,7 @@
             }
           },
           {
-            "name": "redeemCode",
+            "name": "offerCode",
             "in": "path",
             "required": true,
             "schema": {
@@ -3636,6 +3636,14 @@
             "required": true,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
