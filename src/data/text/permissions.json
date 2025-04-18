@@ -108,5 +108,5 @@
     {"id": 107, "title": "user_tag:list_catalog_stats", "api-endpoint": "/listCatalogStats"},
     {"id": 108, "title": "package:list", "api-endpoint": "/list-package"},
     {"id": 109, "title": "package:buy", "api-endpoint": "/buy-package"},
-    {"id": 110, "title": "redeem_code:validate", "api-endpoint": "/:code/:subscription"}
+    {"id": 110, "title": "offer_code:validate", "api-endpoint": "/:code/:subscription/:platform"}
 ]
