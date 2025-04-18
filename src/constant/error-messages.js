@@ -338,5 +338,14 @@ module.exports = {
   },
   WAIT_3_SECONDS_BEFORE_NEXT_REQUEST: {
     message: 'Please wait for 3 seconds and then try again.',
+  },
+  OFFER_CODE_INVALID: {
+    message: "Code is invalid or has been expired!"
+  },
+  OFFER_CODE_REACHED_LIMIT: {
+    message: "Code has reached it's max redemptions, sorry you can't avail discount"
+  },
+  OFFER_CODE_ALREADY_AVAILED: {
+    message: "Code has been already availed by you, can't use more than 1 time!"
   }
 };

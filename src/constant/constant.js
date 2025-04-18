@@ -212,5 +212,19 @@ module.exports = {
     DEFAULT_PREMIUM_USER_REGEX: /@udmercy\.(edu|com)$/,
     USER_WRONG_EMAIL_OTP_ATTEMPTS: 'USER_WRONG_EMAIL_OTP_ATTEMPTS',
     WRONG_OTP_ATTEMPTS_ALLOWED: 3,
+    SUBSCRIPTION_TYPE:{
+      FEE: "Free",
+      OLLI_SUPER: "Olli Super",
+      OLLI_SUPER_SAVER: "Olli Super Saver"
+    },
+    OFFER_CODE_TYPE:{
+      PROMOTIONAL: "promotional",
+      REDEEM: "redeem"
+    },
+    IN_APP_PURCHASE_PLATFORMS:{
+      IOS: 'ios',
+      ANDROID: 'android',
+      STRIPE: 'stripe'
+    }
   },
 };

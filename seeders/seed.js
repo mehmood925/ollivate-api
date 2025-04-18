@@ -27,6 +27,7 @@ const { mobileSubscriptionsProducts } = require('./mobileSubscriptionProducts')
 const { userUUIDs } = require('./userUUIDs');
 const { wikimediaImages } = require('./wikimediaImagesSeeder')
 const { resetDefaultUserSubscriptions } = require('./resetDefaultUserSubscriptions');
+const { seedOfferCodes } = require('./offerCodes');
 
 const { logger } = require('../src/utils/logger');
 
@@ -67,6 +68,7 @@ const seedQuestions = async () => {
     // await userUUIDs({ client });
     // await wikimediaImages({ client })
     await resetDefaultUserSubscriptions({ client })
+    await seedOfferCodes({ client });
     client.end();
   } catch (e) {
     logger.error(e);
