@@ -226,6 +226,20 @@ module.exports = {
     CURRENCY: "USD",
     EXAM_IN_PROGRESS: 'in progress',
     EXAM_COMPLETED: 'completed',
-    EXAM_SYSTEM_CLOSED: 'system closed'
+    EXAM_SYSTEM_CLOSED: 'system closed',
+    SUBSCRIPTION_TYPE:{
+      FEE: "Free",
+      OLLI_SUPER: "Olli Super",
+      OLLI_SUPER_SAVER: "Olli Super Saver"
+    },
+    OFFER_CODE_TYPE:{
+      PROMOTIONAL: "promotional",
+      REDEEM: "redeem"
+    },
+    IN_APP_PURCHASE_PLATFORMS:{
+      IOS: 'ios',
+      ANDROID: 'android',
+      STRIPE: 'stripe'
+    }
   },
 };

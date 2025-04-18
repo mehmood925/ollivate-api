@@ -2,6 +2,7 @@ require('dotenv').config();
 const SoapClient = require('../utils/soapClient');
 const { logger } = require('../utils/logger');
 const ERROR_CODES = require('../constant/error-messages');
+const { UserService } = require('./user');
 
 class AanaService {
   static async getClient() {
@@ -18,6 +19,10 @@ class AanaService {
     try {
       const client = await this.getClient();
       const result = await client.callMethod('IsValidAanaMemberAsync', params);
+      await UserService.updateAanaStatus(
+        params.user_id,
+        result.IsValidAanaMemberResult ? 'verified' : 'unverified',
+      );
       return result.IsValidAanaMemberResult;
     } catch (error) {
       logger.error(`AANA verification error: ${error.message}`, { params });

@@ -367,6 +367,15 @@ module.exports = {
   INVALID_CREDIT_SUBMISSION_DATA: {
     message: "Invalid Credit submission data",
     code: 400
+  },
+  OFFER_CODE_INVALID: {
+    message: "Code is invalid or has been expired!"
+  },
+  OFFER_CODE_ALREADY_AVAILED: {
+    message: "Code has been already availed by you, can't use more than 1 time!"
+  },
+  OFFER_CODE_REACHED_LIMIT: {
+    message: "Code has reached it's max redemptions, sorry you can't avail discount"
   }
   
 };

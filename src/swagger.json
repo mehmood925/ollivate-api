@@ -3603,6 +3603,69 @@
           }
         }
       }
+    },
+
+    "/api/v1/offerCode/{offerCode}/{platform}": {
+      "get": {
+        "tags": ["Offer Code"],
+        "summary": "Validate and Fetch Offer URL",
+        "description": "Validate a offer code for the given subscription and return the associated URL if valid.",
+        "operationId": "validate-offer-code",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "offerCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+       "responses": {
+          "200": {
+            "description": "Success",
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "redeemUrl": "https://apps.apple.com/redeem?ctx=offercodes&id=6740267864&code=CODE"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or Expired Code",
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 400,
+                "message": "Redeem Code is invalid or has been expired!",
+                "result": null
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

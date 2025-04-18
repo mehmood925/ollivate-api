@@ -5,7 +5,11 @@ class AanaController {
   static async verfiyAanaMember(req, res, next) {
     try {
       const params = req.body;
-      const result = await AanaService.verfiyAanaMember(params);
+      const { id } = req.headers.loggedUser;
+      const result = await AanaService.verfiyAanaMember({
+        user_id: id,
+        ...params,
+      });
       return responseHandler({
         response: res,
         code: 200,
