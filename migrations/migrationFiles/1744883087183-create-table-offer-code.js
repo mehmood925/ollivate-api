@@ -2,7 +2,6 @@ module.exports = {
     up: `
       CREATE TABLE IF NOT EXISTS "offer_code" (
         "id" SERIAL PRIMARY KEY,
-        "subscription_id" INT NOT NULL,
         "code" VARCHAR(60) NOT NULL,
         "discount" NUMERIC(6, 2) NOT NULL, -- supports up to 9999.99
         "url" VARCHAR(150) DEFAULT NULL,
@@ -26,8 +25,7 @@ module.exports = {
         "stripe_only" BOOLEAN DEFAULT FALSE,
         "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
         "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-        CONSTRAINT fk_subscription FOREIGN KEY ("subscription_id") REFERENCES "subscription"("id") ON DELETE CASCADE,
-        CONSTRAINT offer_code_unique_key UNIQUE ("subscription_id", "code")
+        CONSTRAINT offer_code_unique_key UNIQUE ("code")
       );
     `,
     down: `
