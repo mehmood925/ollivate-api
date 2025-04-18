@@ -6,7 +6,7 @@ const redeemCodeValidation = require('../validations/redeemCode');
 
 const router = express.Router();
 router.get(
-  '/:code/:subscription/:platform',
+  '/:code/:platform',
   authMiddleware('offer_code:validate'),
   validationMiddleware(redeemCodeValidation.validateOfferCode, true),
   OfferCodeController.validateOfferCode,
