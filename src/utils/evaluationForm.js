@@ -17,7 +17,7 @@ const submissions = [
 
 const aanaMemberIDs = [71903, 149842, 149015];
 
-const getAanaSamplePayload = () => {
+const getAanaSamplePayload = (credits = 1) => {
   const randomMemberID =
     aanaMemberIDs[Math.floor(Math.random() * aanaMemberIDs.length)];
   const randomSubmission =
@@ -32,7 +32,7 @@ const getAanaSamplePayload = () => {
     aanaClassID: randomSubmission.aanaClassID,
     beginDate: randomSubmission.beginDate,
     dateEarned: randomSubmission.beginDate,
-    ceCreditsEarned: ceCreditsEarned,
+    ceCreditsEarned: credits,
     apRecordID: randomSubmission.apRecordID,
   };
 };
@@ -58,4 +58,4 @@ const getRemainingDays = (submissionDate) => {
   return daysRemaining;
 };
 
-module.exports = { getAanaSamplePayload, getFormOptions ,getRemainingDays};
+module.exports = { getAanaSamplePayload, getFormOptions, getRemainingDays };
