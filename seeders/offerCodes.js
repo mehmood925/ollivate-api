@@ -5,6 +5,19 @@ const seedOfferCodes = async (params) => {
     const { client } = params;
 
     for (const offerCode of offerCodes) {
+      const subscriptionQuery = await client.query(
+        'SELECT id FROM "subscription" WHERE sub_title=$1',
+        [offerCode.subscription_title]
+      );
+
+      const subscription = subscriptionQuery.rows.pop();
+      if (!subscription) {
+        console.warn(`Subscription not found for title: ${offerCode.subscription_title}`);
+        continue;
+      }
+
+      delete offerCode.subscription_title;
+      offerCode.subscription_id = subscription.id;
 
       const columns = Object.keys(offerCode);
       const values = Object.values(offerCode);
@@ -13,12 +26,12 @@ const seedOfferCodes = async (params) => {
       const insertQuery = `
         INSERT INTO "offer_code" (${columns.join(',')})
         VALUES (${placeholders.join(',')})
-        ON CONFLICT (code) DO NOTHING;
+        ON CONFLICT (subscription_id, code, type) DO NOTHING;
       `;
 
       await client.query(insertQuery, values);
-      console.info("Seeded offer Codes Data...")
     }
+    console.info("Seeded offer Codes Data...")
   } catch (error) {
     console.error("Error in seeding offer codes:", error);
   }
