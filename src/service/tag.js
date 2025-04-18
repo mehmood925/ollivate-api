@@ -2080,8 +2080,8 @@ class TagService {
       // const tagProgress = tag.type === 'question' ? 100 : tag.user_answer_count ?
       //   tag.type === 'feedback-lesson' ? tag.anna_feedback_status === 'success' ?
       //  (tag.user_answer_count / tag.total_no_of_questions * 100) : 0;
-      tag[CONSTANTS.PROGRESS] = tag.aana_evaluation_form_status? tagProgress :finalProgress;
-      tag[CONSTANTS.STATUS] = tag.aana_evaluation_form_status
+      tag[CONSTANTS.PROGRESS] = tag.type === CONSTANTS.FEEDBACK_LESSON ? tagProgress : finalProgress;
+      tag[CONSTANTS.STATUS] = tag.type === CONSTANTS.FEEDBACK_LESSON
         ? tagProgress === 100
           ? CONSTANTS.COMPLETED
           : tagProgress > 0
