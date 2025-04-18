@@ -399,7 +399,7 @@ class EvaulationFormDal {
                 aanaStatus,
                 updatePayload.evaluation_form_payload,
                 is_last_question,
-                now,
+                new Date(),
                 tag.id,
               ],
             ),
