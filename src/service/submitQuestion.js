@@ -66,9 +66,9 @@ class SubmitQuestionService {
     });
   };
 
-  static async getTopicCompletion(levelId) {
+  static async getTopicCompletion(levelId, userId) {
     const parent = await CrnaTagDal.getParent(levelId);
-    const descendents = await CrnaTagDal.getDirectDescendents(parent.parent_id);
+    const descendents = await CrnaTagDal.getDirectDescendents(parent.parent_id, userId);
   
     // Assuming the last descendent is the feedback level
     const levelsToCheck = descendents.slice(0, descendents.length - 1);
@@ -345,7 +345,7 @@ class SubmitQuestionService {
           if (tag.type === CONSTANTS.LESSON && isCorrect) {
             if (answerCount >= tag.total_no_of_questions) {
               isLessonCompleted = true;
-              allLevelsCompleted = await this.getTopicCompletion(levelId)
+              allLevelsCompleted = await this.getTopicCompletion(levelId, userId)
               const wrongQuestionCount =
                 await CrnaUserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
               if (wrongQuestionCount === 0) isLessonFlawless = true;
