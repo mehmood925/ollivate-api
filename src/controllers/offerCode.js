@@ -8,9 +8,9 @@ class OfferCodeController {
         const { params, headers } = req;
         const { loggedUser } = headers;
         const result = {};
-        const offerCode = await OfferCodeService.validateOfferCode({ ...params, userId: loggedUser.id })
+        // const offerCode = await OfferCodeService.validateOfferCode({ ...params, userId: loggedUser.id })
         if(params.platform === CONSTANTS.IOS){
-          result['redeemUrl'] = `${offerCode.url}${offerCode.code}`
+          result['redeemUrl'] = `https://apps.apple.com/redeem?ctx=offercodes&id=6740267864&code=MYA10`;//`${offerCode.url}${offerCode.code}`
         }
         
         return responseHandler({

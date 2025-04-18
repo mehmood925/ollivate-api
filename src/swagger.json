@@ -3605,12 +3605,12 @@
       }
     },
 
-    "/api/v1/offerCode/{offerCode}/{subscriptionId}/{platform}": {
+    "/api/v1/offerCode/{offerCode}/{platform}": {
       "post": {
-        "tags": ["Redeem Code"],
-        "summary": "Validate and Fetch Redeem URL",
-        "description": "Validate a redeem code for the given subscription and return the associated URL if valid.",
-        "operationId": "validate-redeem-code",
+        "tags": ["Offer Code"],
+        "summary": "Validate and Fetch Offer URL",
+        "description": "Validate a offer code for the given subscription and return the associated URL if valid.",
+        "operationId": "validate-offer-code",
         "parameters": [
           {
             "name": "Authorization",
@@ -3628,14 +3628,6 @@
             "required": true,
             "schema": {
               "type": "string"
-            }
-          },
-          {
-            "name": "subscriptionId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
             }
           },
           {
