@@ -1,17 +1,27 @@
 module.exports = {
-  up: `
+    up: `
         DO $$
-        BEGIN
-            -- Check if the table exists
-            IF EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'user_evaluation_form') THEN
-                -- Perform the table alterations here
-                ALTER TABLE user_evaluation_form
-                ADD CONSTRAINT unique_user_question_submission
-                UNIQUE (user_id, topic_id, level_id, lesson_id, question_id);
-            END IF;
-        END $$;
+BEGIN
+    -- Check if the table exists
+    IF EXISTS (
+        SELECT FROM information_schema.tables 
+        WHERE table_name = 'user_evaluation_form'
+    ) THEN
+        -- Check if the constraint does NOT exist
+        IF NOT EXISTS (
+            SELECT 1 FROM pg_constraint 
+            WHERE conname = 'unique_user_question_submission'
+        ) THEN
+            -- Add the unique constraint
+            ALTER TABLE user_evaluation_form
+            ADD CONSTRAINT unique_user_question_submission
+            UNIQUE (user_id, topic_id, level_id, lesson_id, question_id);
+        END IF;
+    END IF;
+END $$;
+
       `,
-  down: `
+    down: `
         DO $$
         BEGIN
             -- Check if the table exists
