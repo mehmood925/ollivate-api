@@ -13,6 +13,18 @@ const { responseHandler } = require('../utils/response');
 const { PackagesController } = require('./packages');
 
 class TagController {
+  static async tagReport(req, res, next) {
+    try {
+      const result = await TagService.tagReport();
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   static async listQuestionsByLesson(req, res, next) {
     try {
       const result = await TagService.listQuestionsByLesson({

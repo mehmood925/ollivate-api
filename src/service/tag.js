@@ -32,8 +32,82 @@ const RedisCache = require('../utils/cache');
 const { checkMembership } = require('../utils/heart');
 const { getUserRole } = require('../utils/authorization');
 const { getRemainingDays } = require('../utils/evaluationForm');
+const axios = require('axios');
 
 class TagService {
+  static async isValidUrl(url) {
+    if (!url || url.trim() === '') return false;
+    try {
+      const response = await axios.head(url, { timeout: 5000 });
+      return response.status === 200;
+    } catch (error) {
+      return false;
+    }
+  };
+
+  static async tagReport() {
+    const records = await TagDal.tagReport();
+    console.log({records: records.length})
+    let urlCount = 0;
+    let curruptedUrls = [];
+    let count = 0;
+    for (let item of records) {
+      count += 1;
+      console.log("==============");
+      console.log({records: records.length})
+      console.log({count});
+      console.log({urlCount});
+      console.log({curruptedUrls: curruptedUrls.length})
+      const results = {};
+  
+      if (item.icon && item.icon.trim() !== '') {
+        results.icon = await this.isValidUrl(item.icon);
+        urlCount+=1;
+        if (results.icon === false) {
+          curruptedUrls.push(item.icon)
+        }
+      } else {
+        results.icon = null;
+      }
+  
+      if (item.hint_url && item.hint_url.trim() !== '') {
+        results.hint_url = await this.isValidUrl(item.hint_url);
+        urlCount+=1;
+        if (results.hint_url === false) {
+          curruptedUrls.push(item.hint_url)
+        }
+      } else {
+        results.hint_url = null;
+      }
+  
+      if (item.rationale_url && item.rationale_url.trim() !== '') {
+        results.rationale_url = await this.isValidUrl(item.rationale_url);
+        urlCount+=1;
+        if (results.rationale_url === false) {
+          curruptedUrls.push(item.rationale_url)
+        }
+      } else {
+        results.rationale_url = null;
+      }
+      item.status = results;
+    }
+    const failedStatus = records.filter(item => {
+      return Object.values(item.status).some(val => val === false);
+    });
+    return {
+      total_questions: records.length,
+      total_images: urlCount,
+      currupted_or_deleted_images: curruptedUrls.length,
+      currupted_urls: curruptedUrls,
+      question_data_with_currupted_urls: failedStatus
+    }
+    // total number of images in database
+    // total questions that have images
+    // total currupted images number
+    // currupted images array
+
+  }
+
   static async listDomains(loggedUser) {
     return TagDal.getAllByIndex('type', CONSTANTS.DOMAIN, loggedUser.role);
   }
