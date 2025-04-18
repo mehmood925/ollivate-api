@@ -110,7 +110,7 @@ class EvaulationFormDal {
       ? await this.getRemainingDays(submissionDate)
       : null;
 
-    if (daysRemaining <= 0) {
+    if (submissionDate && daysRemaining <= 0) {
       throw new Error('Evaluation period has passed.');
     }
     if (result.rows.length === 0 && staticQuestionsResult.rows.length === 0) {
@@ -255,8 +255,7 @@ class EvaulationFormDal {
       const submissionDate = levelTag?.submission_date;
       const isLessionCompleted = levelTag?.is_lesson_complete;
       const daysRemaining = await this.getRemainingDays(submissionDate);
-
-      if (daysRemaining <= 0) {
+      if (submissionDate && daysRemaining <= 0) {
         throw new Error('Evaluation period has passed.');
       }
 
