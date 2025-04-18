@@ -3606,7 +3606,7 @@
     },
 
     "/api/v1/offerCode/{offerCode}/{platform}": {
-      "post": {
+      "get": {
         "tags": ["Offer Code"],
         "summary": "Validate and Fetch Offer URL",
         "description": "Validate a offer code for the given subscription and return the associated URL if valid.",
