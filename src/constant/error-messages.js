@@ -373,6 +373,9 @@ module.exports = {
   },
   OFFER_CODE_ALREADY_AVAILED: {
     message: "Code has been already availed by you, can't use more than 1 time!"
+  },
+  OFFER_CODE_REACHED_LIMIT: {
+    message: "Code has reached it's max redemptions, sorry you can't avail discount"
   }
   
 };

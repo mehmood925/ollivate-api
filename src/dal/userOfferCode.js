@@ -29,8 +29,6 @@ class UserOfferCodeDal {
     if (result.rows.length === 0) return null;
     return result.rows;
   }
-  
-
 }
 
 module.exports = { UserOfferCodeDal };
