@@ -2,6 +2,7 @@ const { CONSTANTS } = require('../constant/constant');
 const { UserDal, RoleDal } = require('../dal');
 const { PackagesDal } = require('../dal/packages');
 const { SubscriptionDal } = require('../dal/subscriptions');
+const { UserOfferCodeDal } = require('../dal/userOfferCode');
 const { getUserPermissions } = require('../utils/authorization');
 const { logger } = require('../utils/logger');
 const { PackagesService } = require('./packages');
@@ -25,6 +26,10 @@ class SubscriptionService {
     const hasActiveSubscription = userSubscription.some(
       (userSub) => (userSub.stripe_subscription_status === CONSTANTS.PAID ||  (userSub.ios_original_transaction_id != null)),
     );
+
+    const userCode = await UserOfferCodeDal.getWithOfferCodeByUserId(user_id.id);
+
+  
 
     subscriptions.forEach((subscription) => {
       const userSub = userSubscription.find(
@@ -73,6 +78,21 @@ class SubscriptionService {
       } else {
         subscription.is_subscribed = !!userSub;
       }
+
+      
+      
+      if(userCode?.length > 0){
+        userCode.forEach((code) => {
+          if(code?.subscription_id === subscription.id){
+            const price = parseFloat(subscription.price);
+            const discountAmount = price * (CONSTANTS.DISCOUNT_PRICE / 100);
+            const discountedPrice = price - discountAmount;
+            subscription.old_price = price;
+            subscription.price = discountedPrice.toFixed(2); // e.g., "17.99" â†’ "16.19"
+          }
+        });
+      }
+      
      
     });
 
