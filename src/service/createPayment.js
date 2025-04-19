@@ -10,8 +10,10 @@ const {
 } = require('../dal/userSubscriptionHistory');
 const { CONSTANTS } = require('../constant/constant');
 const { getDaysToExpire } = require('../utils/common');
+const { UserOfferCodeDal } = require('../dal/userOfferCode');
+const { OfferCodeDal } = require('../dal/offerCode');
 class StripeService {
-static async createOrRetrieveCustomer({
+  static async createOrRetrieveCustomer({
     email,
     name,
     meta_data,
@@ -95,8 +97,15 @@ static async createOrRetrieveCustomer({
     }
   }
 
-  static async createSubscription({ customer_id, price_id }) {
+  static async createSubscription({
+    customer_id,
+    price_id,
+    user_id,
+    subscription_id,
+  }) {
     try {
+      let discounts = [];
+      let promo_code = '';
       const price = await stripe.prices.retrieve(price_id);
 
       // Check if the price is recurring
@@ -106,11 +115,51 @@ static async createOrRetrieveCustomer({
         );
       }
 
+      const userCode = await UserOfferCodeDal.getByFilter({
+        user_id: user_id,
+        subscription_id: subscription_id,
+      });
+      if (userCode?.length > 0) {
+        const offerCode = await OfferCodeDal.getByIndex(
+          'subscription_id',
+          subscription_id,
+        );
+        if (offerCode) {
+          promo_code = offerCode.code;
+        }
+      }
+
+      if (promo_code) {
+        const promoCodes = await stripe.promotionCodes.list({
+          code: promo_code,
+          active: true,
+          limit: 1,
+        });
+
+        const validPromo = promoCodes.data[0];
+
+        if (!validPromo) {
+          throw new Error('Invalid or expired promo code');
+        }
+
+        const existingPromo =
+          await UserSubscriptionDal.getPromoCodeByCode(promo_code);
+
+        if (!existingPromo) {
+          throw new Error(
+            'Promo code is valid on Stripe but not recognized in our system',
+          );
+        }
+
+        discounts.push({ promotion_code: validPromo.id });
+      }
+
       return await stripe.subscriptions.create({
         customer: customer_id,
         items: [{ price: price_id }],
         payment_behavior: 'default_incomplete',
         expand: ['latest_invoice.payment_intent'],
+        ...(discounts.length && { discounts }),
       });
     } catch (error) {
       throw new Error(`Failed to create subscription: ${error.message}`);
@@ -134,7 +183,14 @@ static async createOrRetrieveCustomer({
   }
 
   static async createUserPayment(
-    { payment_method_id, meta_data, price_id, product_id, subscription_id },
+    {
+      payment_method_id,
+      meta_data,
+      price_id,
+      product_id,
+      subscription_id,
+      promo_code,
+    },
     user,
   ) {
     try {
@@ -185,6 +241,8 @@ static async createOrRetrieveCustomer({
       const stripe_subscription = await this.createSubscription({
         customer_id: customer.id,
         price_id,
+        user_id,
+        subscription_id: subscriptionFromDb.id,
       });
 
       const invoice = await this.retrieveInvoice(
@@ -297,8 +355,7 @@ static async createOrRetrieveCustomer({
         );
       }
 
-
-      return userPaymentMethod
+      return userPaymentMethod;
     } catch (error) {
       logger.error('Error persisting payment method details:', error);
       throw new Error('Failed to save payment method details.');
@@ -339,7 +396,7 @@ static async createOrRetrieveCustomer({
         stripe_payment_invoice,
         stripe_subscription_scheduled_id: stripe_sub_sched || '',
         stripe_scheduled_start_date: stripe_sub_sched_start_date || null,
-        expired_date: currentPeriodEnd
+        expired_date: currentPeriodEnd,
       };
       await UserSubscriptionDal.createUserSubscription(data);
     } catch (error) {
@@ -378,6 +435,8 @@ static async createOrRetrieveCustomer({
       const schedule = await this.createSubscriptionSchedule(
         stripeSubscription,
         planToUpgrade.stripe_price_id,
+        subscription_id,
+        user.id
       );
       const stripe_sub_sched_start_date = schedule
         ? new Date(schedule.phases[0].end_date * 1000)
@@ -396,7 +455,7 @@ static async createOrRetrieveCustomer({
         status: 'pending',
         stripe_payment_invoice: '',
         stripe_sub_sched: schedule.id,
-        stripe_sub_sched_start_date
+        stripe_sub_sched_start_date,
       });
       return { stripe_sub_sched: schedule.id };
     } catch (error) {
@@ -471,7 +530,7 @@ static async createOrRetrieveCustomer({
       const schedule = subscription.schedule;
       if (schedule) {
         // Case 1: Subscription has a schedule -> Update schedule
-        await stripe.subscriptionSchedules.release(schedule)
+        await stripe.subscriptionSchedules.release(schedule);
       }
       const cancelledSubscription = await stripe.subscriptions.update(
         subscriptionId,
@@ -495,6 +554,8 @@ static async createOrRetrieveCustomer({
   static async createSubscriptionSchedule(
     subscription,
     upgradeDownGradePriceId,
+    subscription_id,
+    user_id
   ) {
     try {
       let schedule;
@@ -507,6 +568,42 @@ static async createOrRetrieveCustomer({
           from_subscription: subscription.id,
         });
       }
+
+      // Check if there is an active discount applied to the subscription
+      let currentDiscount = ''
+
+      const userCode = await UserOfferCodeDal.getByFilter({
+        user_id: user_id,
+        subscription_id: subscription_id,
+      });
+      if (userCode?.length > 0) {
+        const offerCode = await OfferCodeDal.getByIndex(
+          'subscription_id',
+          subscription_id,
+        );
+        if (offerCode) {
+          currentDiscount = offerCode.stripe_promotion_code_id;
+        }
+      }
+
+      let isDiscountValid = false;
+
+      // If there's a discount, check its validity
+      if (currentDiscount) {
+        const promo = await stripe.promotionCodes.retrieve(currentDiscount);
+        const { code } = promo;
+        const promoCodes = await stripe.promotionCodes.list({
+          code: code,
+          active: true,
+          limit: 1,
+        });
+
+        if (promoCodes.data.length > 0) {
+          isDiscountValid = true;
+        }
+      }
+
+      // Now apply the discount to the subscription schedule if it's still valid
       await stripe.subscriptionSchedules.update(schedule.id, {
         end_behavior: 'release',
         phases: [
@@ -517,20 +614,28 @@ static async createOrRetrieveCustomer({
             start_date: subscription.current_period_start,
             end_date: subscription.current_period_end,
             proration_behavior: 'none',
+            ...(isDiscountValid && {
+              discounts: [{ promotion_code: currentDiscount }],
+            }),
           },
           {
             items: [{ price: upgradeDownGradePriceId, quantity: 1 }],
             start_date: subscription.current_period_end,
             proration_behavior: 'none',
+            ...(isDiscountValid && {
+              discounts: [{ promotion_code: currentDiscount }],
+            }),
           },
         ],
       });
+
       return schedule;
     } catch (error) {
       logger.error('Error creating subscription schedule:', error);
       throw error;
     }
   }
+
   static async handleCancelSubscriptionSchedule({ subscription_id }, user) {
     try {
       const user_id = user.id;
@@ -890,7 +995,6 @@ static async createOrRetrieveCustomer({
           'Retrieved user data for email notification:',
           JSON.stringify(userData),
         );
-
       }
     }
   }
@@ -1052,7 +1156,6 @@ static async createOrRetrieveCustomer({
         return logger.info(
           `Grace period ended. Sending notification for user ID: ${subscriptionInDB.user_id}`,
         );
-        
       }
 
       const subscriptionForInvoiceFailed =
@@ -1077,14 +1180,12 @@ static async createOrRetrieveCustomer({
         paymentIntent.last_payment_error?.message ||
         'No failure message provided.';
 
-     
-
       if (failureCode) {
         await this.processPaymentFailure(
           stripeSubscriptionId,
           failureCode,
           failureMessage,
-          subscriptionInDB
+          subscriptionInDB,
         );
       }
     } catch (err) {
@@ -1097,9 +1198,7 @@ static async createOrRetrieveCustomer({
   static async handlePendingSubscription(stripeSubscriptionId) {
     const userPendingSubscription =
       await UserSubscriptionDal.getPendingSubscription(stripeSubscriptionId);
-    if (
-      !userPendingSubscription
-    ) {
+    if (!userPendingSubscription) {
       return;
     }
 
@@ -1134,7 +1233,7 @@ static async createOrRetrieveCustomer({
     stripeSubscriptionId,
     failureCode,
     failureMessage,
-    subscriptionInDB
+    subscriptionInDB,
   ) {
     const failureActions = {
       insufficient_funds: {
@@ -1172,8 +1271,6 @@ static async createOrRetrieveCustomer({
         `Unrecognized failure code for subscription: ${stripeSubscriptionId}. Manual review may be required.`,
       );
     }
-
-    
   }
 
   static async extendSubscriptionGracePeriod(

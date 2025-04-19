@@ -1,26 +1,146 @@
-const errorMessages = require("../constant/error-messages");
-const { OfferCodeDal } = require("../dal/offerCode");
-const { UserOfferCodeDal } = require("../dal/userOfferCode");
-const CustomError = require("../utils/error");
-
+const { default: Stripe } = require('stripe');
+const errorMessages = require('../constant/error-messages');
+const { OfferCodeDal } = require('../dal/offerCode');
+const { UserOfferCodeDal } = require('../dal/userOfferCode');
+const { UserSubscriptionDal } = require('../dal/userSubscription');
+const CustomError = require('../utils/error');
+const { logger } = require('../utils/logger');
+const { SubscriptionDal } = require('../dal/subscriptions');
+const stripe = require('stripe')(process.env.STRIPE_TEST_KEY);
 
 class OfferCodeService {
-
   static async validateOfferCode(params) {
     const { userId } = params;
-    const validOfferCode = await OfferCodeDal.validateOfferCode(params);
-    if(!validOfferCode) throw new CustomError(errorMessages.OFFER_CODE_INVALID)
 
-    const offerCodeReachedLimit = await OfferCodeDal.offerCodeReachedLimit(params);
-    if(offerCodeReachedLimit) throw new CustomError(errorMessages.OFFER_CODE_REACHED_LIMIT)
-    
-    const offerCodeAlreadyUsed = await UserOfferCodeDal.getByFilter({ user_id: userId, offer_code_id: validOfferCode.id });
-    if(offerCodeAlreadyUsed) throw new CustomError(errorMessages.OFFER_CODE_ALREADY_AVAILED)
-    
-    UserOfferCodeDal.create({ user_id: userId, offer_code_id: validOfferCode.id })
-    OfferCodeDal.incrementRedemptionCount(params)
+    const validOfferCode = await OfferCodeDal.validateOfferCode(params);
+    if (!validOfferCode)
+      throw new CustomError(errorMessages.OFFER_CODE_INVALID);
+
+    const offerCodeReachedLimit =
+      await OfferCodeDal.offerCodeReachedLimit(params);
+    if (offerCodeReachedLimit)
+      throw new CustomError(errorMessages.OFFER_CODE_REACHED_LIMIT);
+
+    const offerCodeAlreadyUsed = await UserOfferCodeDal.getByFilter({
+      user_id: userId,
+      offer_code_id: validOfferCode.id,
+    });
+    if (offerCodeAlreadyUsed)
+      throw new CustomError(errorMessages.OFFER_CODE_ALREADY_AVAILED);
+
+    UserOfferCodeDal.create({
+      user_id: userId,
+      offer_code_id: validOfferCode.id,
+    });
+    OfferCodeDal.incrementRedemptionCount(params);
+    return validOfferCode;
+  }
+
+  static async validateStripeOfferCode(params) {
+    const { userId, code } = params;
+    const promoCodes = await stripe.promotionCodes.list({
+      code: code,
+      active: true,
+      limit: 1,
+    });
+    const validPromo = promoCodes.data[0];
+    if (!validPromo) {
+      throw new Error('Invalid or expired promo code');
+    }
+    const existingPromo = await UserSubscriptionDal.getPromoCodeByCode(code);
+
+    if (!existingPromo) {
+      throw new Error(
+        'Promo code is valid on Stripe but not recognized in our system',
+      );
+    }
+    const validOfferCode = await OfferCodeDal.validateOfferCode(params);
+    if (!validOfferCode)
+      throw new CustomError(errorMessages.OFFER_CODE_INVALID);
+    const offerCodeReachedLimit =
+      await OfferCodeDal.offerCodeReachedLimit(params);
+    if (offerCodeReachedLimit)
+      throw new CustomError(errorMessages.OFFER_CODE_REACHED_LIMIT);
+
+    const offerCodeAlreadyUsed = await UserOfferCodeDal.getByFilter({
+      user_id: userId,
+      offer_code_id: validOfferCode.id,
+    });
+    if (offerCodeAlreadyUsed)
+      throw new CustomError(errorMessages.OFFER_CODE_ALREADY_AVAILED);
+
+    UserOfferCodeDal.create({
+      user_id: userId,
+      offer_code_id: validOfferCode.id,
+      subscription_id: validOfferCode.subscription_id,
+    });
+    OfferCodeDal.incrementRedemptionCount(params);
+    const subscription =
+      await UserSubscriptionDal.getUserSubscriptionByUserId(userId);
+    if (subscription?.subscription_id === validOfferCode.subscription_id) {
+      logger.info('GET STRIPE ID AND UPDATES THE SUBSCRIPTION PROMO CODE');
+
+      const updatedSubscription = await stripe.subscriptions.update(
+        subscription.stripe_subscription_id,
+        {
+          promotion_code: validPromo.id,
+          proration_behavior: 'create_prorations',
+        },
+      );
+      logger.info(
+        'Promo code applied to already created subscription',
+        updatedSubscription,
+      );
+    } else {
+      const scheduled =
+        await UserSubscriptionDal.getUserPendingScheduled(userId);
+      if (scheduled.stripe_subscription_scheduled_id) {
+        const schedule = await stripe.subscriptionSchedules.retrieve(
+          scheduled.stripe_subscription_scheduled_id,
+        );
+
+        const upgradeDownGradePriceId =
+          await SubscriptionDal.getSubscriptionById(
+            validOfferCode.subscription_id,
+          );
+        const subscription = await stripe.subscriptions.retrieve(
+          scheduled.stripe_subscription_id,
+        );
+        const updatedSubscription = await stripe.subscriptionSchedules.update(
+          schedule.id,
+          {
+            phases: [
+              {
+                items: [
+                  { price: subscription.items.data[0].price.id, quantity: 1 },
+                ],
+                start_date: subscription.current_period_start,
+                end_date: subscription.current_period_end,
+                proration_behavior: 'none',
+                discounts: [{ promotion_code: validPromo.id }],
+              },
+              {
+                items: [
+                  {
+                    price: upgradeDownGradePriceId.stripe_price_id,
+                    quantity: 1,
+                  },
+                ],
+                start_date: subscription.current_period_end,
+                proration_behavior: 'none',
+                discounts: [{ promotion_code: validPromo.id }],
+              },
+            ],
+          },
+        );
+
+        logger.info(
+          'Promo code applied to already created subscription',
+          updatedSubscription,
+        );
+      }
+    }
     return validOfferCode;
   }
 }
-
 module.exports = { OfferCodeService };

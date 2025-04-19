@@ -37,6 +37,8 @@ const { addCRNATopicContent } = require('./crnaTopicContent');
 const { seedFeedbackLevels } = require('./crnaFeedbackNode');
 const { seedCECredits } = require('./ce-credits');
 const { seedOfferCodes } = require('./offerCodes');
+const { seedStripeCoupons } = require('./couponAndPromotion');
+
 
 const seedQuestions = async () => {
   try {
@@ -83,6 +85,7 @@ const seedQuestions = async () => {
     // await seedEvaluationFormStaticQuestions({ client });
     await seedCECredits({client})
     await seedOfferCodes({ client })
+    await seedStripeCoupons({client});
     client.end();
   } catch (e) {
     logger.error(e);

@@ -954,6 +954,19 @@ WHERE
 
     return result.rows[0];
   }
+
+  static async getPromoCodeByCode(code) {
+    const query = `
+      SELECT * FROM offer_code
+      WHERE code = $1
+      LIMIT 1;
+    `;
+  
+    const values = [code];
+    const result = await pool.query(query, values);
+  
+    return result.rows[0]; // returns undefined if not found
+  }
 }
 
 module.exports = { UserSubscriptionDal };

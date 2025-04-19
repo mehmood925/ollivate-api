@@ -178,7 +178,7 @@ module.exports = {
       },
       SUBSCRIPTION_RENEW: {
         BODY: (user) =>
-          `Hi ${user?.first_name} ${user?.last_name}, Your subscription plan has been successfully auto-renewed, and your premium benefits continue without interruption. Let’s keep progressing on your learning journey!`,
+          `Hi ${user?.first_name} ${user?.last_name}, Your subscription plan has been successfully auto-renewed, and your premium benefits continue without interruption. Letâ€™s keep progressing on your learning journey!`,
         SUBJECT: "Renewal of Premium Package",
       },
       SUBSCRIPTION_EXPIRED: {
@@ -206,7 +206,7 @@ module.exports = {
       },
       SUBSCRIPTION_GRACE_PERIOD_EXPIRATION: {
         BODY: (user) =>
-          `Hi ${user?.first_name} ${user?.last_name},\n\nYour grace period for premium access is almost over! To avoid interruption in your exclusive benefits, renew your subscription today. Without renewal, you’ll lose:\n\n- Unlimited hearts to keep learning.\n- Access to the Exam Builder for smarter preparation.\n- The ability to star and make notes on questions.\n\nStay ahead in your learning journey and secure your subscription now!`,
+          `Hi ${user?.first_name} ${user?.last_name},\n\nYour grace period for premium access is almost over! To avoid interruption in your exclusive benefits, renew your subscription today. Without renewal, youâ€™ll lose:\n\n- Unlimited hearts to keep learning.\n- Access to the Exam Builder for smarter preparation.\n- The ability to star and make notes on questions.\n\nStay ahead in your learning journey and secure your subscription now!`,
         SUBJECT: "Your Premium Benefits Are About to Expire!",
       },
     },
@@ -240,6 +240,7 @@ module.exports = {
       IOS: 'ios',
       ANDROID: 'android',
       STRIPE: 'stripe'
-    }
+    },
+    DISCOUNT_PRICE:  10
   },
 };

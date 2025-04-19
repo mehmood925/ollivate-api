@@ -29,6 +29,23 @@ class UserOfferCodeDal {
     if (result.rows.length === 0) return null;
     return result.rows;
   }
+
+  static async getWithOfferCodeByUserId(userId) {
+    const query = `
+      SELECT 
+        uoc.*, 
+        oc.id AS offer_code_id,
+        oc.code AS offer_code,
+        oc.discount,
+        oc.subscription_id
+      FROM "user_offer_code" uoc
+      JOIN "offer_code" oc ON uoc.offer_code_id = oc.id
+      WHERE uoc.user_id = $1
+    `;
+    const result = await pool.query(query, [userId]);
+    return result.rows;
+  }
+  
 }
 
 module.exports = { UserOfferCodeDal };

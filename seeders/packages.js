@@ -153,17 +153,20 @@ function getPackagesDetails(name) {
     "starter_pack": { features: packageFeatures["starter_pack"].features, order: 1, credits: 1, package_extra_details: {
       info: "",
       text_color: "#175CD3",
-      background_color: "#B2DDFF",
+      background_color: "#EFF8FF",
+      border_color:"#B2DDFF",
     } },
     "rookie_pack": { features: packageFeatures["rookie_pack"].features, order: 2, credits: 10, package_extra_details: {
       info: "",
       text_color: "#067647",
-      background_color: "#ABEFC6",
+      background_color: "#ECFDF3",
+      border_color: '#ABEFC6',
     }  },
     "pro_pack": { features: packageFeatures["pro_pack"].features, order: 3, credits: 20, package_extra_details: {
       info: 'BEST CHOICE',
       text_color: "#067647",
-      background_color: "#ABEFC6",
+      background_color: "#ECFDF3",
+      border_color: '#ABEFC6',
     } },
   };
 
