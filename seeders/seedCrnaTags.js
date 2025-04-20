@@ -8,6 +8,36 @@ const topicsFolderPath = path.join(
   'src/data/crna/topic/jsonv2',
 );
 
+const categories = {
+  "Cardiovascular and Perioperative Risk": [
+    "Aortic Stenosis Anesthesia Management",
+    "Heart Failure",
+    "Mitral Valve Lesions",
+    "Perioperative Management of PMs and ICDs"
+  ],
+  "Pharmacologic Agents in Anesthesia": [
+    "ACE Inhibitors and Angiotensin Receptor Blockers",
+    "Dexmedetomidine",
+    "Remimazolam",
+    "Insulin & Hypoglycemics",
+    "PONV and antiemetics"
+  ],
+  "Enhanced Recovery and Perioperative Optimization": [
+    "ERAS Protocols",
+    "Obesity Perioperative Management",
+    "OSA (Obstructive Sleep Apnea)"
+  ],
+  "Neurological and Cognitive Considerations": [
+    "Myasthenia Gravis",
+    "Neuromuscular Disorders",
+    "Postoperative Cognitive Decline"
+  ],
+  "Emerging Trends and Professional Practice in Anesthesia": [
+    "Cannabis in the Perioperative Period",
+    "NBCRNA MAC Program"
+  ]
+};
+
 const readQuestionsGroupedByTopic = (folderPath) => {
   try {
     const files = fs.readdirSync(folderPath);
@@ -101,98 +131,121 @@ const tagExists = async (client, title, type) => {
 };
 
 const seedData = async (groupedQuestions, client) => {
-  for (const topic of Object.keys(groupedQuestions)) {
-    const questions = groupedQuestions[topic];
+  for (const [categoryTitle, topics] of Object.entries(categories)) {
+    let categoryTotalQuestions = 0;
 
-    if (await tagExists(client, topic, 'topic')) {
-      console.log(`Topic "${topic}" already exists. Skipping...`);
-      continue;
+    for (const topic of topics) {
+      if (groupedQuestions[topic]) {
+        categoryTotalQuestions += groupedQuestions[topic].length;
+      }
     }
 
-    const totalQuestions = questions.length;
-    const topicLinkedXp = totalQuestions * 20;
+    const categoryLinkedXp = categoryTotalQuestions * 20;
 
-    // Insert topic
-    const topicId = await insertTag({
+    const categoryId = await insertTag({
       client,
-      title: topic,
-      type: 'topic',
-      totalQuestions,
-      linkedXp: topicLinkedXp,
-      tagSearchIndex: topic,
+      title: categoryTitle,
+      type: 'category',
+      tagSearchIndex: categoryTitle,
+      totalQuestions: categoryTotalQuestions,
+      linkedXp: categoryLinkedXp,
     });
-    // console.log(`Inserted topic: ${topic} (ID: ${topicId})`);
 
-    const lessons = [];
-    for (let i = 0; i < totalQuestions; i += 5) {
-      lessons.push(questions.slice(i, i + 5));
-    }
-    for (let i = 0; i < lessons.length; i++) {
-      const lessonQuestions = lessons[i];
-      const levelTitle = `Level ${i + 1}`;
-      const lessonTitle = `Lesson 1`;
-      const levelSearchIndex = `${topic} - ${levelTitle}`;
-      const lessonSearchIndex = `${levelSearchIndex} - ${lessonTitle}`;
+    for (const topic of topics) {
+      const questions = groupedQuestions[topic];
+      if (!questions) continue;
 
-      const levelId = await insertTag({
+      if (await tagExists(client, topic, 'topic')) {
+        console.log(`Topic "${topic}" already exists. Skipping...`);
+        continue;
+      }
+
+      const totalQuestions = questions.length;
+      const topicLinkedXp = totalQuestions * 20;
+      const topicSearchIndex = `${categoryTitle} - ${topic}`;
+
+      const topicId = await insertTag({
         client,
-        title: levelTitle,
-        type: 'level',
-        totalQuestions: lessonQuestions.length,
-        linkedXp: lessonQuestions.length * 20,
-        parentId: topicId,
-        tagSearchIndex: levelSearchIndex,
+        title: topic,
+        type: 'topic',
+        totalQuestions,
+        linkedXp: topicLinkedXp,
+        tagSearchIndex: topicSearchIndex,
+        parentId: categoryId,
       });
 
-      const lessonId = await insertTag({
-        client,
-        title: lessonTitle,
-        type: 'lesson',
-        totalQuestions: lessonQuestions.length,
-        linkedXp: lessonQuestions.length * 20,
-        parentId: levelId,
-        tagSearchIndex: lessonSearchIndex,
-        version: 'new',
-      });
+      const lessons = [];
+      for (let i = 0; i < totalQuestions; i += 5) {
+        lessons.push(questions.slice(i, i + 5));
+      }
 
-      for (const question of lessonQuestions) {
-        const questionTitle = question.question;
-        const questionIdStr = question.question_id;
-        const questionSearchIndex = `${lessonSearchIndex} - ${questionIdStr}`;
+      for (let i = 0; i < lessons.length; i++) {
+        const lessonQuestions = lessons[i];
+        const levelTitle = `Level ${i + 1}`;
+        const lessonTitle = `Lesson 1`;
+        const levelSearchIndex = `${topicSearchIndex} - ${levelTitle}`;
+        const lessonSearchIndex = `${levelSearchIndex} - ${lessonTitle}`;
 
-        const questionTagId = await insertTag({
+        const levelId = await insertTag({
           client,
-          title: questionTitle,
-          type: 'question',
-          totalQuestions: 0,
-          linkedXp: 20,
-          parentId: lessonId,
-          tagSearchIndex: questionSearchIndex,
-          format: 'M.C.Q',
-          code: questionIdStr,
-          reference: question.reference?.[0] || null,
-          images_url: null,
-          rationale: question.correct_answer_explanation || null,
+          title: levelTitle,
+          type: 'level',
+          totalQuestions: lessonQuestions.length,
+          linkedXp: lessonQuestions.length * 20,
+          parentId: topicId,
+          tagSearchIndex: levelSearchIndex,
         });
 
-        const allOptions = [
-          ...(question.correct_options || []).map((opt) => ({
-            text: opt,
-            status: 'correct',
-          })),
-          ...(question.wrong_options || []).map((opt) => ({
-            text: opt,
-            status: 'incorrect',
-          })),
-        ];
+        const lessonId = await insertTag({
+          client,
+          title: lessonTitle,
+          type: 'lesson',
+          totalQuestions: lessonQuestions.length,
+          linkedXp: lessonQuestions.length * 20,
+          parentId: levelId,
+          tagSearchIndex: lessonSearchIndex,
+          version: 'new',
+        });
 
-        for (const opt of allOptions) {
-          await client.query(
-            `INSERT INTO crna_question_option (
-          question_id, question_type, option, option_status
-        ) VALUES ($1, 'MCQ', $2, $3)`,
-            [questionTagId, opt.text, opt.status],
-          );
+        for (const question of lessonQuestions) {
+          const questionTitle = question.question;
+          const questionIdStr = question.question_id;
+          const questionSearchIndex = `${lessonSearchIndex} - ${questionIdStr}`;
+
+          const questionTagId = await insertTag({
+            client,
+            title: questionTitle,
+            type: 'question',
+            totalQuestions: 0,
+            linkedXp: 20,
+            parentId: lessonId,
+            tagSearchIndex: questionSearchIndex,
+            format: 'M.C.Q',
+            code: questionIdStr,
+            reference: question.reference?.[0] || null,
+            images_url: null,
+            rationale: question.correct_answer_explanation || null,
+          });
+
+          const allOptions = [
+            ...(question.correct_options || []).map((opt) => ({
+              text: opt,
+              status: 'correct',
+            })),
+            ...(question.wrong_options || []).map((opt) => ({
+              text: opt,
+              status: 'incorrect',
+            })),
+          ];
+
+          for (const opt of allOptions) {
+            await client.query(
+              `INSERT INTO crna_question_option (
+                question_id, question_type, option, option_status
+              ) VALUES ($1, 'MCQ', $2, $3)`,
+              [questionTagId, opt.text, opt.status],
+            );
+          }
         }
       }
     }
