@@ -39,7 +39,7 @@ class OfferCodeDal {
   static async validateOfferCode(params) {
     const { code, platform } = params;
     const query = `
-      SELECT id, discount, url, code 
+      SELECT id, discount, url, code, subscription_id
       FROM "offer_code" 
       WHERE code = $1 
         AND $2 >= ${platform}_valid_from 
@@ -49,7 +49,7 @@ class OfferCodeDal {
     return result.rows[0];
   }
 
-  static async offerCodeReachedLimit(params) {
+static async offerCodeReachedLimit(params) {
     const { code, platform } = params;
     const query = `
       SELECT id, discount, url, code 
@@ -61,8 +61,8 @@ class OfferCodeDal {
     const result = await pool.query(query, [code, true]);
     return result.rows[0];
   }
-
-  static async incrementRedemptionCount(params) {
+  
+static async incrementRedemptionCount(params) {
     const { code, platform} = params;
 
     const query = `
