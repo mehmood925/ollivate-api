@@ -2024,24 +2024,24 @@ class TagService {
   }
 
   static async crnaListMapscreenHierarchy(params) {
-    const { userId, topicId } = params;
+    const { userId, categoryId } = params;
 
     let data = [];
-    let topics = [];
-    if (!topicId) {
-      topics = await CrnaTagDal.getTopics();
+    let categories = [];
+    if (!categoryId) {
+      categories = await CrnaTagDal.getCategories();
     } else {
       const response = await CrnaTagDal.verifyTagExistance([
-        { id: topicId, type: 'topic' },
+        { id: categoryId, type: 'category' },
       ]);
       if (!response) {
         throw new CustomError(ERROR_CODES.INVALID_DATA);
       }
-      topics = await CrnaTagDal.getTopicByIdForMapscreen(topicId);
+      categories = await CrnaTagDal.getCategoryByIdForMapscreen(categoryId);
     }
-    if (topics.length > 0) {
+    if (categories.length > 0) {
       data = this.crnaMapScreenAndCalculation({
-        topics,
+        categories,
         userId,
       });
     }
@@ -2049,12 +2049,12 @@ class TagService {
   }
 
   static async crnaMapScreenAndCalculation(params) {
-    const { topics, userId } = params;
+    const { categories, userId } = params;
     const finalResult = await Promise.all(
-      topics.map(async (topic) => {
-        const topicData = await CrnaUserTagDal.getTagUserTag(topic.id, userId);
+      categories.map(async (category) => {
+        const categoryData = await CrnaUserTagDal.getTagUserTag(category.id, userId);
         const result = await this.crnaCalculateProgressRecursive(
-          topicData,
+          categoryData,
           userId,
         );
         // result.sort_order = topic.sort_order;
@@ -2180,6 +2180,9 @@ class TagService {
           break;
         case CONSTANTS.TOPIC:
           tag[CONSTANTS.LEVELS] = childrenWithProgress;
+          break;
+        case CONSTANTS.CATEGORY:
+          tag[CONSTANTS.TOPICS] = childrenWithProgress;
           break;
       }
       return tag;
