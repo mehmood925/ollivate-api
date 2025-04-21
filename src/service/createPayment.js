@@ -614,9 +614,9 @@ class StripeService {
             start_date: subscription.current_period_start,
             end_date: subscription.current_period_end,
             proration_behavior: 'none',
-            ...(isDiscountValid && {
-              discounts: [{ promotion_code: currentDiscount }],
-            }),
+            // ...(isDiscountValid && {
+            //   discounts: [{ promotion_code: currentDiscount }],
+            // }),
           },
           {
             items: [{ price: upgradeDownGradePriceId, quantity: 1 }],
