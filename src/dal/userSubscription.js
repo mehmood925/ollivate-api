@@ -943,7 +943,7 @@ WHERE
   static async incrementUserCredit(userId, credits, packageId) {
     const query = `
       UPDATE public.user
-      SET user_credit = COALESCE(user_credit, 0) + $1,
+      SET ce_coins = COALESCE(ce_coins, 0) + $1,
           package_id = $2
       WHERE id = $3
       RETURNING *;
