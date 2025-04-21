@@ -2024,24 +2024,37 @@ class TagService {
   }
 
   static async crnaListMapscreenHierarchy(params) {
-    const { userId, categoryId } = params;
+    // const { userId, categoryId } = params;
+    const { userId, topicId } = params;
 
     let data = [];
-    let categories = [];
-    if (!categoryId) {
-      categories = await CrnaTagDal.getCategories();
+    // let categories = [];
+    let topics = [];
+    // if (!categoryId) {
+    if (!topicId) {
+      // categories = await CrnaTagDal.getCategories();
+      topics = await CrnaTagDal.getTopics();
     } else {
+      // const response = await CrnaTagDal.verifyTagExistance([
+      //   { id: categoryId, type: 'category' },
+      // ]);
       const response = await CrnaTagDal.verifyTagExistance([
-        { id: categoryId, type: 'category' },
+        { id: topicId, type: 'topic' },
       ]);
       if (!response) {
         throw new CustomError(ERROR_CODES.INVALID_DATA);
       }
-      categories = await CrnaTagDal.getCategoryByIdForMapscreen(categoryId);
+      // categories = await CrnaTagDal.getCategoryByIdForMapscreen(categoryId);
+      topics = await CrnaTagDal.getTopicByIdForMapscreen(topicId);
     }
-    if (categories.length > 0) {
+    // if (categories.length > 0) {
+    if (topics.length > 0) {
+      // data = this.crnaMapScreenAndCalculation({
+      //   categories,
+      //   userId,
+      // });
       data = this.crnaMapScreenAndCalculation({
-        categories,
+        topics,
         userId,
       });
     }
@@ -2049,12 +2062,19 @@ class TagService {
   }
 
   static async crnaMapScreenAndCalculation(params) {
-    const { categories, userId } = params;
+    // const { categories, userId } = params;
+    const { topics, userId } = params;
     const finalResult = await Promise.all(
-      categories.map(async (category) => {
-        const categoryData = await CrnaUserTagDal.getTagUserTag(category.id, userId);
+      // categories.map(async (category) => {
+      topics.map(async (topic) => {
+        // const categoryData = await CrnaUserTagDal.getTagUserTag(category.id, userId);
+        const topicData = await CrnaUserTagDal.getTagUserTag(topic.id, userId);
+        // const result = await this.crnaCalculateProgressRecursive(
+        //   categoryData,
+        //   userId,
+        // );
         const result = await this.crnaCalculateProgressRecursive(
-          categoryData,
+          topicData,
           userId,
         );
         // result.sort_order = topic.sort_order;
@@ -2181,9 +2201,9 @@ class TagService {
         case CONSTANTS.TOPIC:
           tag[CONSTANTS.LEVELS] = childrenWithProgress;
           break;
-        case CONSTANTS.CATEGORY:
-          tag[CONSTANTS.TOPICS] = childrenWithProgress;
-          break;
+        // case CONSTANTS.CATEGORY:
+        //   tag[CONSTANTS.TOPICS] = childrenWithProgress;
+        //   break;
       }
       return tag;
     }
