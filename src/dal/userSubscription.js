@@ -961,12 +961,28 @@ WHERE
       WHERE code = $1
       LIMIT 1;
     `;
-  
+
     const values = [code];
     const result = await pool.query(query, values);
-  
+
     return result.rows[0]; // returns undefined if not found
   }
+
+
+  static async getUserPendingScheduled(user_id) {
+    const query = `
+      SELECT *
+      FROM public.user_subscription
+      WHERE user_id = $1 AND status = 'pending'
+      LIMIT 1;
+    `;
+  
+    const values = [user_id];
+    const result = await pool.query(query, values);
+    return result.rows[0];
+  }
+  
+  
 }
 
 module.exports = { UserSubscriptionDal };
