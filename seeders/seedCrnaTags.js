@@ -242,7 +242,7 @@ const seedData = async (groupedQuestions, client) => {
             await client.query(
               `INSERT INTO crna_question_option (
                 question_id, question_type, option, option_status
-              ) VALUES ($1, 'MCQ', $2, $3)`,
+              ) VALUES ($1, 'M.C.Q', $2, $3)`,
               [questionTagId, opt.text, opt.status],
             );
           }
