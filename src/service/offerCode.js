@@ -94,7 +94,7 @@ class OfferCodeService {
     } else {
       const scheduled =
         await UserSubscriptionDal.getUserPendingScheduled(userId);
-      if (scheduled.stripe_subscription_scheduled_id) {
+      if (scheduled?.stripe_subscription_scheduled_id) {
         const schedule = await stripe.subscriptionSchedules.retrieve(
           scheduled.stripe_subscription_scheduled_id,
         );
