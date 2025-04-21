@@ -241,6 +241,8 @@ module.exports = {
       ANDROID: 'android',
       STRIPE: 'stripe'
     },
-    DISCOUNT_PRICE:  10
+    DISCOUNT_PRICE:  10,
+    FREE_CE_COIN: 1,
+    FREE_HEARTS: 10,
   },
 };
