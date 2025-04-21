@@ -252,7 +252,7 @@ class EvaulationFormDal {
       const levelTag = tags.find((tag) => tag.tag_type === 'level');
       const lessonTag = tags.find((tag) => tag.tag_type === 'lesson');
 
-      const submissionDate = levelTag?.submission_date;
+      const submissionDate = levelTag?.submission_date || lessonTag?.submission_date;
       const isLessionCompleted = levelTag?.is_lesson_complete;
       const daysRemaining = await this.getRemainingDays(submissionDate);
       if (submissionDate && daysRemaining <= 0) {
@@ -279,7 +279,8 @@ class EvaulationFormDal {
         if (aanaStatus === 'success') {
           await client.query(
             `UPDATE public."user"
-                     SET ce_credits = $1,
+                     SET ce_coins = ce_coins - 1,
+                          ce_credits = $1,
                          updated_at = $2
                      WHERE id = $3`,
             [userCreditsValue + topicCreditsValue, new Date(), user_id],
@@ -372,13 +373,14 @@ class EvaulationFormDal {
         if (aanaStatus === 'success') {
           await client.query(
             `UPDATE public."user"
-                       SET ce_credits = $1,
+                       SET ce_coins = ce_coins - 1,
+                       ce_credits = $1,
                            updated_at = $2
                        WHERE id = $3`,
             [userCreditsValue + topicCreditsValue, new Date(), user_id],
           );
         }
-
+        aanaSubmissionStatus = aanaStatus;
         aanaSubmissionMessage = aanaMessage;
 
         const tagsToUpdate = [levelTag, lessonTag].filter(Boolean);

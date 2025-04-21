@@ -70,9 +70,17 @@ class CrnaUserTagDal {
   static async updateById(id, array) {
     let columns = '';
     array.forEach((element) => {
-      if (typeof element.value !== 'string')
-        columns += `"${element.column}" = ${element.value},`;
-      else columns += `"${element.column}" = '${element.value}',`;
+      let value = element.value;
+      // Format DateTime/Date objects to ISO
+      if (value instanceof Date || DateTime.isDateTime(value)) {
+        value = DateTime.fromJSDate(new Date(value)).toFormat('yyyy-MM-dd HH:mm:ss.SSS');
+      }
+  
+      if (typeof value === 'string') {
+        columns += `"${element.column}" = '${value}',`;
+      } else {
+        columns += `"${element.column}" = ${value},`;
+      }
     });
     columns += `"updated_at" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS',
