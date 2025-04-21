@@ -460,7 +460,7 @@ class StripeService {
       return { stripe_sub_sched: schedule.id };
     } catch (error) {
       logger.error('Error in upgrading subscription:', error);
-      throw new Error('Failed to upgrade subscription.');
+      throw new Error(`Failed to upgrade subscription. Details: ${JSON.stringify(error)}`);
     }
   }
 
