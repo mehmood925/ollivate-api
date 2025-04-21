@@ -279,7 +279,8 @@ class EvaulationFormDal {
         if (aanaStatus === 'success') {
           await client.query(
             `UPDATE public."user"
-                     SET ce_credits = $1,
+                     SET ce_coins = ce_coins - 1,
+                          ce_credits = $1,
                          updated_at = $2
                      WHERE id = $3`,
             [userCreditsValue + topicCreditsValue, new Date(), user_id],
@@ -372,7 +373,8 @@ class EvaulationFormDal {
         if (aanaStatus === 'success') {
           await client.query(
             `UPDATE public."user"
-                       SET ce_credits = $1,
+                       SET ce_coins = ce_coins - 1,
+                       ce_credits = $1,
                            updated_at = $2
                        WHERE id = $3`,
             [userCreditsValue + topicCreditsValue, new Date(), user_id],

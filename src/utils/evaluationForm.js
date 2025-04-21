@@ -15,7 +15,7 @@ const submissions = [
   },
 ];
 
-const aanaMemberIDs = [71903, 149842, 149015];
+const aanaMemberIDs = [47752, 82562];
 
 const getAanaSamplePayload = (credits = 1) => {
   const randomMemberID =
