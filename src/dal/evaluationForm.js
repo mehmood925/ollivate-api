@@ -252,7 +252,7 @@ class EvaulationFormDal {
       const levelTag = tags.find((tag) => tag.tag_type === 'level');
       const lessonTag = tags.find((tag) => tag.tag_type === 'lesson');
 
-      const submissionDate = levelTag?.submission_date;
+      const submissionDate = levelTag?.submission_date || lessonTag?.submission_date;
       const isLessionCompleted = levelTag?.is_lesson_complete;
       const daysRemaining = await this.getRemainingDays(submissionDate);
       if (submissionDate && daysRemaining <= 0) {
@@ -378,7 +378,7 @@ class EvaulationFormDal {
             [userCreditsValue + topicCreditsValue, new Date(), user_id],
           );
         }
-
+        aanaSubmissionStatus = aanaStatus;
         aanaSubmissionMessage = aanaMessage;
 
         const tagsToUpdate = [levelTag, lessonTag].filter(Boolean);
