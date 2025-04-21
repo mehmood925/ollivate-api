@@ -33,6 +33,22 @@ class CrnaTagDal {
     return result.rows;
   }
 
+  static async getTopics() {
+    const query = `
+      SELECT t.id, t.title, t.content, t.type, ttr.parent_id, t.total_no_of_questions, t.sort_order,
+      t.abbreviation, t.icon, 0 AS progress  
+      FROM "crna_tag" t 
+      inner join "crna_tag_tag_rel" ttr 
+      on (t.id = ttr.tag_id) 
+      WHERE t.type = 'topic'
+      AND t.status = 'active' 
+      ORDER BY 
+      t.id ASC;
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
   static async verifyTagExistance(tags) {
     try {
       // Build the SQL query dynamically using a loop
@@ -72,13 +88,29 @@ class CrnaTagDal {
     }
   }
 
-  static async getCategoryByIdForMapscreen(topicId) {
+  static async getCategoryByIdForMapscreen(categoryId) {
     const query = `
       SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, t.sort_order, 
       t.abbreviation, t.icon, 0 AS progress 
       FROM "crna_tag" t inner join "crna_tag_tag_rel" ttr 
       on (t.id = ttr.tag_id) 
       WHERE t.type = 'category'
+      AND t.status = 'active'
+      AND t.id = ${categoryId} 
+      ORDER BY 
+      t.id ASC;
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  static async getTopicByIdForMapscreen(topicId) {
+    const query = `
+      SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, t.sort_order, 
+      t.abbreviation, t.icon, 0 AS progress 
+      FROM "crna_tag" t inner join "crna_tag_tag_rel" ttr 
+      on (t.id = ttr.tag_id) 
+      WHERE t.type = 'topic'
       AND t.status = 'active'
       AND t.id = ${topicId} 
       ORDER BY 
