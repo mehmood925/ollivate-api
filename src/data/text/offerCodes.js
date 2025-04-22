@@ -10,7 +10,8 @@ const offerCodes = [
         ios_max_redemptions: 500,
         ios_valid_from: '2025-04-18T00:00:00.000Z',
         is_active_for_ios: true,
-        ios_only: true
+        ios_only: true,
+        ios_offer_identifier: '10PerOffMonth'
     },
     {
         subscription_title: CONSTANTS.SUBSCRIPTION_TYPE.OLLI_SUPER_SAVER,
@@ -21,7 +22,8 @@ const offerCodes = [
         ios_max_redemptions: 500,
         ios_valid_from: '2025-04-18T00:00:00.000Z',
         is_active_for_ios: true,
-        ios_only: true
+        ios_only: true,
+        ios_offer_identifier: '10PerOff'
     },
     {
         subscription_title: CONSTANTS.SUBSCRIPTION_TYPE.OLLI_SUPER,
@@ -32,7 +34,8 @@ const offerCodes = [
         ios_max_redemptions: 500,
         ios_valid_from: '2025-04-18T00:00:00.000Z',
         is_active_for_ios: true,
-        ios_only: true
+        ios_only: true,
+        ios_offer_identifier: '30RsOnly'
     },
     {
         subscription_title: CONSTANTS.SUBSCRIPTION_TYPE.OLLI_SUPER_SAVER,
@@ -43,7 +46,8 @@ const offerCodes = [
         ios_max_redemptions: 500,
         ios_valid_from: '2025-04-18T00:00:00.000Z',
         is_active_for_ios: true,
-        ios_only: true
+        ios_only: true,
+        ios_offer_identifier: '50RsOnly'
     }
 ]
 

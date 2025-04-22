@@ -10,10 +10,32 @@ const { UserSubscriptionHistoryDal } = require('../dal/userSubscriptionHistory')
 const errorMessages = require('../constant/error-messages');
 const { dateFormat, dateFormatNow } = require('../utils/common');
 const { SubscriptionDal } = require('../dal/subscriptions');
+const { OfferCodeService } = require('../service/offerCode')
+const { OfferCodeDal } = require('../dal/offerCode');
 
 class WebhookService{
+    static async #redeemOfferCode(params){
+        try{
+            const { identifier, userId } = params
+            const offerCode = await OfferCodeDal.getByIndex('ios_offer_identifier', identifier)
+            logger.info(`Offer code result found for identifier: ${identifier} for user: ${userId}`)
+            logger.info(offerCode)
+            if(offerCode){
+                const { id, code, } = offerCode;
+                OfferCodeService.redeemOfferCode({ code, platform: CONSTANTS.IN_APP_PURCHASE_PLATFORMS.IOS, userId, offerCodeId: id })
+                logger.info(`Offer redeemed for code: ${code} and user: ${userId} against identifier: ${identifier}`)
+            }
+            return true;
+        }catch(err){
+            logger.info("Got error in offer code flow")
+            logger.info(err);
+            return false;
+        }
+    }
+
     static async handleAppleIAPNotifications(payload){
         try{
+            
             const signedTransInfo = payload.data?.signedTransactionInfo
             
             if(payload.data?.signedTransactionInfo) {
@@ -139,7 +161,10 @@ class WebhookService{
             
             logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_SELECTED(userData));
             userId = userData?.id;
-    
+            
+            /* Redeeming Offer(if user redeemed it) and keeping record for that user in DB */
+            this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
+
             // 2. **Get Subscription Data**
             const subscription = await SubscriptionDal.getByIndex(
                 CONSTANTS.IOS_WEBHOOK.COMMON.IOS_SUBSC_ID, 
@@ -669,6 +694,9 @@ class WebhookService{
            logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_SELECTED(userData));
            userId = userData?.id;
 
+            /* Redeeming Offer(if user redeemed it) and keeping record for that user in DB */
+            this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
+           
             // 2. **  Get subscription **
             const subs = await SubscriptionDal.getByIndex(CONSTANTS?.IOS_WEBHOOK.COMMON.IOS_SUBSC_ID, 
                 transData?.signedRenewalInfo?.autoRenewProductId, client);
