@@ -26,7 +26,7 @@ const offerCodes = [
         ios_offer_identifier: '10PerOff'
     },
     {
-        subscription_title: CONSTANTS.SUBSCRIPTION_TYPE.OLLI_SUPER,
+        subscription_title: CONSTANTS.SUBSCRIPTION_TYPE.OLLI_SUPER_TEST,
         code: 'MYA30RSMONTH',
         discount: 100,
         url: 'https://apps.apple.com/redeem?ctx=offercodes&id=6740267864&code=',
@@ -38,7 +38,7 @@ const offerCodes = [
         ios_offer_identifier: '30RsOnly'
     },
     {
-        subscription_title: CONSTANTS.SUBSCRIPTION_TYPE.OLLI_SUPER_SAVER,
+        subscription_title: CONSTANTS.SUBSCRIPTION_TYPE.OLLI_SUPER_SAVER_TEST,
         code: 'MYA50RSYEAR',
         discount: 100,
         url: 'https://apps.apple.com/redeem?ctx=offercodes&id=6740267864&code=',
