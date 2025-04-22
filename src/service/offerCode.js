@@ -6,6 +6,7 @@ const { UserSubscriptionDal } = require('../dal/userSubscription');
 const CustomError = require('../utils/error');
 const { logger } = require('../utils/logger');
 const { SubscriptionDal } = require('../dal/subscriptions');
+const { CONSTANTS } = require('../constant/constant');
 const stripe = require('stripe')(process.env.STRIPE_TEST_KEY);
 
 class OfferCodeService {
@@ -56,9 +57,9 @@ class OfferCodeService {
         'Promo code is valid on Stripe but not recognized in our system',
       );
     }
-    // const validOfferCode = await OfferCodeDal.validateOfferCode(params);
-    // if (!validOfferCode)
-    //   throw new CustomError(errorMessages.OFFER_CODE_INVALID);
+    const validOfferCode = await OfferCodeDal.validateOfferCode(params);
+    if (!validOfferCode)
+      throw new CustomError(errorMessages.OFFER_CODE_INVALID);
     const offerCodeReachedLimit =
       await OfferCodeDal.offerCodeReachedLimit(params);
     if (offerCodeReachedLimit)
@@ -77,13 +78,13 @@ class OfferCodeService {
       subscription_id: existingPromo.subscription_id,
     });
     OfferCodeDal.incrementRedemptionCount(params);
-    const subscription =
+    const userSubscription =
       await UserSubscriptionDal.getUserSubscriptionByUserId(userId);
-    if (subscription?.subscription_id === existingPromo.subscription_id) {
+    if (userSubscription?.subscription_id === existingPromo.subscription_id) {
       logger.info('GET STRIPE ID AND UPDATES THE SUBSCRIPTION PROMO CODE');
 
       const updatedSubscription = await stripe.subscriptions.update(
-        subscription.stripe_subscription_id,
+        userSubscription.stripe_subscription_id,
         {
           promotion_code: validPromo.id,
           proration_behavior: 'create_prorations',
@@ -119,7 +120,7 @@ class OfferCodeService {
                 start_date: subscription.current_period_start,
                 end_date: subscription.current_period_end,
                 proration_behavior: 'none',
-                discounts: [{ promotion_code: validPromo.id }],
+                // discounts: [{ promotion_code: validPromo.id }],
               },
               {
                 items: [
@@ -142,6 +143,15 @@ class OfferCodeService {
         );
       }
     }
+     if(existingPromo.subscription_id){
+      const subscriptionData = await SubscriptionDal.getSubscriptionById(existingPromo.subscription_id);
+      const price = parseFloat(subscriptionData.price);
+      const discountAmount = price * (CONSTANTS.DISCOUNT_PRICE / 100);
+      const discountedPrice = price - discountAmount;
+      existingPromo.old_price = price;
+      existingPromo.price = discountedPrice.toFixed(2); // e.g., "17.99" â†’ "16.19"
+     }
+    
     return existingPromo;
   }
 }
