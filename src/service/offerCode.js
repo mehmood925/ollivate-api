@@ -54,9 +54,9 @@ class OfferCodeService {
         'Promo code is valid on Stripe but not recognized in our system',
       );
     }
-    const validOfferCode = await OfferCodeDal.validateOfferCode(params);
-    if (!validOfferCode)
-      throw new CustomError(errorMessages.OFFER_CODE_INVALID);
+    // const validOfferCode = await OfferCodeDal.validateOfferCode(params);
+    // if (!validOfferCode)
+    //   throw new CustomError(errorMessages.OFFER_CODE_INVALID);
     const offerCodeReachedLimit =
       await OfferCodeDal.offerCodeReachedLimit(params);
     if (offerCodeReachedLimit)
@@ -64,20 +64,20 @@ class OfferCodeService {
 
     const offerCodeAlreadyUsed = await UserOfferCodeDal.getByFilter({
       user_id: userId,
-      offer_code_id: validOfferCode.id,
+      offer_code_id: existingPromo.id,
     });
     if (offerCodeAlreadyUsed)
       throw new CustomError(errorMessages.OFFER_CODE_ALREADY_AVAILED);
 
     UserOfferCodeDal.create({
       user_id: userId,
-      offer_code_id: validOfferCode.id,
-      subscription_id: validOfferCode.subscription_id,
+      offer_code_id: existingPromo.id,
+      subscription_id: existingPromo.subscription_id,
     });
     OfferCodeDal.incrementRedemptionCount(params);
     const subscription =
       await UserSubscriptionDal.getUserSubscriptionByUserId(userId);
-    if (subscription?.subscription_id === validOfferCode.subscription_id) {
+    if (subscription?.subscription_id === existingPromo.subscription_id) {
       logger.info('GET STRIPE ID AND UPDATES THE SUBSCRIPTION PROMO CODE');
 
       const updatedSubscription = await stripe.subscriptions.update(
@@ -140,7 +140,7 @@ class OfferCodeService {
         );
       }
     }
-    return validOfferCode;
+    return existingPromo;
   }
 }
 module.exports = { OfferCodeService };
