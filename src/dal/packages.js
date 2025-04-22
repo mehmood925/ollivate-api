@@ -7,7 +7,7 @@ class PackagesDal {
       ORDER BY package_order ASC;`;
 
     const userPackageQuery = `
-      SELECT id, package_id, user_credit, subscription_buying_platform 
+      SELECT id, package_id, ce_coins, subscription_buying_platform 
       FROM public."user" 
       WHERE id = $1;
     `;
@@ -46,7 +46,7 @@ class PackagesDal {
   }
   static async getUserCredits(user_id){
     const userPackageQuery = `
-      SELECT id, package_id, user_credit, subscription_buying_platform 
+      SELECT id, package_id, ce_coins, subscription_buying_platform 
       FROM public."user" 
       WHERE id = $1;
     `;

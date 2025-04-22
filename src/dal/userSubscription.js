@@ -943,7 +943,7 @@ WHERE
   static async incrementUserCredit(userId, credits, packageId) {
     const query = `
       UPDATE public.user
-      SET user_credit = COALESCE(user_credit, 0) + $1,
+      SET ce_coins = COALESCE(ce_coins, 0) + $1,
           package_id = $2
       WHERE id = $3
       RETURNING *;
@@ -954,6 +954,35 @@ WHERE
 
     return result.rows[0];
   }
+
+  static async getPromoCodeByCode(code) {
+    const query = `
+      SELECT * FROM offer_code
+      WHERE code = $1
+      LIMIT 1;
+    `;
+
+    const values = [code];
+    const result = await pool.query(query, values);
+
+    return result.rows[0]; // returns undefined if not found
+  }
+
+
+  static async getUserPendingScheduled(user_id) {
+    const query = `
+      SELECT *
+      FROM public.user_subscription
+      WHERE user_id = $1 AND status = 'pending'
+      LIMIT 1;
+    `;
+  
+    const values = [user_id];
+    const result = await pool.query(query, values);
+    return result.rows[0];
+  }
+  
+  
 }
 
 module.exports = { UserSubscriptionDal };

@@ -12,6 +12,7 @@ const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
 const { UserDal, CrnaTagDal, CrnaUserTagDal } = require('../dal');
 const { getUserRole } = require('../utils/authorization');
+const { TagService } = require('./tag');
 
 class SubmitQuestionService {
   static submitQuestionResponse = async (params) => {
@@ -68,14 +69,13 @@ class SubmitQuestionService {
 
   static async getTopicCompletion(levelId, userId) {
     const parent = await CrnaTagDal.getParent(levelId);
-    const descendents = await CrnaTagDal.getDirectDescendents(parent.parent_id, userId);
-  
-    // Assuming the last descendent is the feedback level
-    const levelsToCheck = descendents.slice(0, descendents.length - 1);
-  
-    return levelsToCheck.every(
-      (level) => level.user_answer_count >= level.total_no_of_questions
+    const topicData = await CrnaUserTagDal.getTagUserTag(parent.parent_id, userId);
+    await TagService.crnaCalculateProgressRecursive(
+      topicData,
+      userId,
     );
+    const completedLevels = topicData.levels?.filter(level => level.progress >= 100);
+    return completedLevels.length === topicData.levels.length - 1 // ignore the feedback level
   }
   
 

@@ -27,7 +27,8 @@ const { v4: uuidv4 } = require('uuid');
 const {
   resetUserSubscriptionForUDMercyUsers,
 } = require('../utils/resetDefaultUserSubscription');
-const { getUserPermissions } = require('../utils/authorization');
+const { getUserPermissions, getUserRole } = require('../utils/authorization');
+const errorMessages = require('../constant/error-messages');
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
@@ -48,6 +49,12 @@ class UserService {
       Date.now() +
         CONSTANTS.EMAIL_CONFIRMATION_CODE_EXPIRY_TIME_IN_SECONDS * 1000,
     ).getTime();
+    const { title: roleTitle } = await getUserRole(params.role_id);
+
+    if(roleTitle === CONSTANTS.ROLE_ADMIN){
+      throw new CustomError(errorMessages.CANT_CHOOSE_THIS_ROLE)
+    }
+
     const user = await UserDal.create({
       first_name: params.first_name,
       last_name: params.last_name,
@@ -80,8 +87,9 @@ class UserService {
       timezone: params.timezone,
       subscription_id: 1,
       tutorial_tour_completed: params.tutorial_tour_completed ?? false,
-      heart: 10,
+      heart: roleTitle == CONSTANTS.ROLE_SRNA ? CONSTANTS.FREE_HEARTS : 0,
       uuid: uuidv4(),
+      ce_coins: roleTitle == CONSTANTS.ROLE_SRNA ?  0 : CONSTANTS.FREE_CE_COIN
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);

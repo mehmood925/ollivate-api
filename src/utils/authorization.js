@@ -1,6 +1,7 @@
 const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
 const pool = require('./database');
+const CustomError = require('./error');
 
 const userPermByRoleSubscription = async (roleId, subscriptionId, roleType) => {
     try {
@@ -159,6 +160,9 @@ const getUnclaimedQuestsCount = async(user) => {
 const getUserRole = async(roleId)  => {
     const query = `SELECT title FROM "role" WHERE id='${roleId}'`;
     const response = await pool.query(query);
+    if(!response.rows.length){
+        throw new CustomError(errorMessages.INVALID_ROLE_CHOSEN)
+    }
     return response.rows.pop();
 }
 

@@ -81,7 +81,7 @@ class TagController {
       const remainingStarCount = await getUserStarRemainingCount(user.id);
       const unClaimedQuestsCount = await getUnclaimedQuestsCount({ user });
       const userCoins = (await PackagesService.listPackages(user));
-      const totalCoins = userCoins?.userPackage[0]?.user_credit || 0;
+      const totalCoins = userCoins?.userPackage[0]?.ce_coins || 0;
       return responseHandler({
         response: res,
         result: {
@@ -363,6 +363,7 @@ class TagController {
       } else {
         result = await TagService.crnaListMapscreenHierarchy({
           userId: req.headers.loggedUser.id,
+          // categoryId: req.query.categoryId,
           topicId: req.query.topicId,
         });
         result = result.sort((a, b) => a.id - b.id);

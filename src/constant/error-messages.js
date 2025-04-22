@@ -376,6 +376,12 @@ module.exports = {
   },
   OFFER_CODE_REACHED_LIMIT: {
     message: "Code has reached it's max redemptions, sorry you can't avail discount"
+  },
+  CANT_CHOOSE_THIS_ROLE:{
+    message: "You don't have enough permissions to choose this role"
+  },
+  INVALID_ROLE_CHOSEN:{
+    message: "You've chosen invalid role"
   }
-  
+
 };
