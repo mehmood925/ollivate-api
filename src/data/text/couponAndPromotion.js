@@ -3,7 +3,7 @@ const { CONSTANTS } = require("../../constant/constant");
 exports.couponAndPromotion = [
   {
     subscription_title: CONSTANTS.SUBSCRIPTION_TYPE.OLLI_SUPER,
-    code: "MYA10MONTH",
+    code: "MYAMONTH",
     discount_type: "percentage",
     discount_value: CONSTANTS.DISCOUNT_PRICE,
     duration: "repeating",
@@ -15,7 +15,7 @@ exports.couponAndPromotion = [
   },
   {
     subscription_title: CONSTANTS.SUBSCRIPTION_TYPE.OLLI_SUPER_SAVER,
-    code: "MYA10YEAR",
+    code: "MYAYEAR",
     discount_type: "percentage",
     discount_value: CONSTANTS.DISCOUNT_PRICE,
     duration: "repeating",
