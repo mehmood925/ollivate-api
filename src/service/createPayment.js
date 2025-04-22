@@ -129,15 +129,17 @@ class StripeService {
         }
       }
 
+      let coupon;
       if (promo_code) {
         const promoCodes = await stripe.promotionCodes.list({
           code: promo_code,
           active: true,
           limit: 1,
         });
+        
 
         const validPromo = promoCodes.data[0];
-
+        coupon = validPromo.coupon.id;
         if (!validPromo) {
           throw new Error('Invalid or expired promo code');
         }
@@ -159,7 +161,8 @@ class StripeService {
         items: [{ price: price_id }],
         payment_behavior: 'default_incomplete',
         expand: ['latest_invoice.payment_intent'],
-        ...(discounts.length && { discounts }),
+        discounts: [{ coupon: coupon }],
+        // ...(discounts.length && { discounts }),
       });
     } catch (error) {
       throw new Error(`Failed to create subscription: ${error.message}`);
@@ -552,28 +555,13 @@ class StripeService {
    * @returns {Promise<object>} - The created subscription schedule.
    */
   static async createSubscriptionSchedule(
-    subscription_,
+    subscription,
     upgradeDownGradePriceId,
     subscription_id,
     user_id
   ) {
     try {
       let schedule;
-   
-      if (subscription_.canceled_at) {
-        const updatedSubscription = await stripe.subscriptions.update(
-          subscription.id,
-          {
-            cancel_at: null,
-          },
-        );
-        console.log("updatedSubscription", updatedSubscription)
-        
-      }
-
-      let subscription =  await stripe.subscriptions.update(subscription_.id, {
-        discounts: [],
-      });
       if (subscription.schedule) {
         schedule = await stripe.subscriptionSchedules.retrieve(
           subscription.schedule,
@@ -602,48 +590,11 @@ class StripeService {
           currentDiscount = offerCode[0].stripe_promotion_code_id;
         }
       }
-
-      let isDiscountValid = false;
-
+      let coupon;
       // If there's a discount, check its validity
       if (currentDiscount) {
         const promo = await stripe.promotionCodes.retrieve(currentDiscount);
-        const coupon = await stripe.coupons.retrieve(promo.coupon.id);
-      
-        const now = Math.floor(Date.now() / 1000);
-        const daysToExpiry = coupon.expires_at
-          ? Math.floor((coupon.expires_at - now) / 86400)
-          : null;
-      
-        const remainingRedemptions = promo.max_redemptions
-          ? promo.max_redemptions - promo.times_redeemed
-          : null;
-      
-        const isActive = promo.active;
-        const notExpired = !coupon.expires_at || coupon.expires_at > now;
-        const hasRedemptions = !promo.max_redemptions || promo.times_redeemed < promo.max_redemptions;
-      
-        if (isActive && notExpired && hasRedemptions) {
-          isDiscountValid = true;
-      
-          // ⏰ Expiry warning
-          if (daysToExpiry !== null && daysToExpiry <= 3) {
-            logger.warn(
-              `⚠️ Promo code ${promo.code} is expiring in ${daysToExpiry} day(s)`
-            );
-          }
-      
-          // 🔄 Redemption warning
-          if (remainingRedemptions !== null && remainingRedemptions <= 5) {
-            logger.warn(
-              `⚠️ Promo code ${promo.code} only has ${remainingRedemptions} redemption(s) left`
-            );
-          }
-        } else {
-          logger.warn(
-            `❌ Promo code ${promo.code} is invalid (active=${isActive}, expired=${!notExpired}, redemptions left=${remainingRedemptions})`
-          );
-        }
+        coupon = promo.coupon .id
       }
 
       // Now apply the discount to the subscription schedule if it's still valid
@@ -657,18 +608,12 @@ class StripeService {
             start_date: subscription.current_period_start,
             end_date: subscription.current_period_end,
             proration_behavior: 'none',
-            discounts: [],
-            // ...(isDiscountValid && {
-            //   discounts: [{ promotion_code: currentDiscount }],
-            // }),
           },
           {
             items: [{ price: upgradeDownGradePriceId, quantity: 1 }],
             start_date: subscription.current_period_end,
             proration_behavior: 'none',
-            ...(isDiscountValid && {
-              discounts: [{ promotion_code: currentDiscount }],
-            }),
+            discounts: [{ coupon}]
           },
         ],
       });

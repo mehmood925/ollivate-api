@@ -30,7 +30,7 @@ exports.couponAndPromotion = [
     duration_in_months: 12,
     max_redemptions: 3000,
     valid_from: new Date(), // Promo starts now (timestamp)
-    valid_until: getDateOnly(120), // Valid until 120 days (date only)
+    valid_until: getDateOnly(90), // Valid until 120 days (date only)
     stripe_only: true
   },
 ];
