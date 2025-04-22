@@ -559,6 +559,16 @@ class StripeService {
   ) {
     try {
       let schedule;
+      if (subscription.canceled_at) {
+        const updatedSubscription = await stripe.subscriptions.update(
+          subscription.id,
+          {
+            cancel_at: null,
+          },
+        );
+        console.log("updatedSubscription", updatedSubscription)
+        
+      }
       if (subscription.schedule) {
         schedule = await stripe.subscriptionSchedules.retrieve(
           subscription.schedule,
@@ -603,6 +613,8 @@ class StripeService {
         }
       }
 
+     
+      
       // Now apply the discount to the subscription schedule if it's still valid
       await stripe.subscriptionSchedules.update(schedule.id, {
         end_behavior: 'release',
@@ -614,9 +626,9 @@ class StripeService {
             start_date: subscription.current_period_start,
             end_date: subscription.current_period_end,
             proration_behavior: 'none',
-            // ...(isDiscountValid && {
-            //   discounts: [{ promotion_code: currentDiscount }],
-            // }),
+            ...(isDiscountValid && {
+              discounts: [{ promotion_code: currentDiscount }],
+            }),
           },
           {
             items: [{ price: upgradeDownGradePriceId, quantity: 1 }],
@@ -628,6 +640,7 @@ class StripeService {
           },
         ],
       });
+
 
       return schedule;
     } catch (error) {
