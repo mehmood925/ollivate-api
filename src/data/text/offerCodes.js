@@ -3,7 +3,7 @@ const { CONSTANTS } = require('../../constant/constant');
 const offerCodes = [
     {
         subscription_title: CONSTANTS.SUBSCRIPTION_TYPE.OLLI_SUPER,
-        code: 'MYA10MONTH',
+        code: 'MYAMONTH',
         discount: 10,
         url: 'https://apps.apple.com/redeem?ctx=offercodes&id=6740267864&code=',
         type: CONSTANTS.OFFER_CODE_TYPE.REDEEM,
@@ -14,7 +14,7 @@ const offerCodes = [
     },
     {
         subscription_title: CONSTANTS.SUBSCRIPTION_TYPE.OLLI_SUPER_SAVER,
-        code: 'MYA10YEAR',
+        code: 'MYAYEAR',
         discount: 10,
         url: 'https://apps.apple.com/redeem?ctx=offercodes&id=6740267864&code=',
         type: CONSTANTS.OFFER_CODE_TYPE.REDEEM,
