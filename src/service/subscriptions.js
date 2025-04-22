@@ -154,7 +154,7 @@ class SubscriptionService {
         ])
       }
       if(crnaUser.id === userRole.role_id){
-        const latestTransaction = receiptValidated?.latest_receipt_info.find(item => item.product_id == productId);;
+        const latestTransaction = receiptValidated?.receipt;
         const latestInfo = receiptValidated.receipt.in_app;
         const filteredPurchases = latestInfo.filter(purchase => purchase.product_id === productId);
         await PackagesService.buyCredits(userId, latestTransaction, filteredPurchases[0]);
