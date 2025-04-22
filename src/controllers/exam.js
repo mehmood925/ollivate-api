@@ -145,6 +145,18 @@ class ExamController {
       return next(error);
     }
   }
+
+  static async listPreExams(req, res, next) {
+    try {
+      const result = await ExamService.listPreExams();
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { ExamController };

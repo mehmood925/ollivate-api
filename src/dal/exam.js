@@ -598,6 +598,15 @@ class ExamDal {
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
+
+  static async listPreExams() {
+    const query = `
+      SELECT id,title,question_count from pre_exam
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
 }
 
 module.exports = { ExamDal };
