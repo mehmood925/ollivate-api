@@ -29,8 +29,8 @@ const seedStripeCoupons = async ({ client }) => {
           );
 
           let couponMatches = false;
-          
-          // Compare coupon values to see if we need to create a new one
+
+          // Compare coupon values
           if (stripeCoupon) {
             couponMatches =
               (item.discount_type === 'percentage' && stripeCoupon.percent_off === item.discount_value) ||
@@ -40,7 +40,7 @@ const seedStripeCoupons = async ({ client }) => {
           }
 
           if (!couponMatches) {
-            // Create a new coupon since values differ or coupon doesn't exist
+            // Create or update the coupon if needed
             stripeCoupon = await stripe.coupons.create({
               percent_off: item.discount_type === 'percentage' ? item.discount_value : undefined,
               amount_off: item.discount_type === 'amount' ? item.discount_value * 100 : undefined,
@@ -48,17 +48,17 @@ const seedStripeCoupons = async ({ client }) => {
               ...(item.duration !== 'forever' && {
                 duration_in_months: item.duration_in_months,
               }),
-              metadata: { code: item.code + `-${Date.now()}` }, // append timestamp to make code unique
+              metadata: { code: item.code },
             });
 
-            logger.info(`✔ Created new Stripe coupon: ${stripeCoupon.id}`);
+            logger.info(`✔ Created/Updated Stripe coupon: ${stripeCoupon.id}`);
           } else {
-            logger.info(`✔ Found existing Stripe coupon: ${stripeCoupon.id}`);
+            logger.info(`✔ Found existing matching Stripe coupon: ${stripeCoupon.id}`);
           }
 
           stripeCouponId = stripeCoupon.id;
 
-          // Check if the coupon already exists in DB using stripe_coupon_id
+          // Check if the coupon exists in DB
           const existingCouponQuery = await client.query(
             `SELECT id FROM coupons WHERE stripe_coupon_id = $1`,
             [stripeCouponId]
@@ -68,7 +68,7 @@ const seedStripeCoupons = async ({ client }) => {
             couponId = existingCouponQuery.rows[0].id;
             logger.info(`✔ Coupon already exists in DB: ${couponId}`);
 
-            // Update the existing coupon in DB
+            // Update the coupon in DB if it already exists
             const couponUpdateQuery = `
               UPDATE coupons SET
                 discount_type = $2,
@@ -88,7 +88,7 @@ const seedStripeCoupons = async ({ client }) => {
 
             logger.info(`✔ Updated coupon in DB: ${couponId}`);
           } else {
-            // Insert the coupon into DB if it doesn't exist
+            // Insert the coupon into DB
             const couponInsertQuery = `
               INSERT INTO coupons (
                 stripe_coupon_id, discount_type, discount_value, duration, duration_in_months
@@ -108,32 +108,49 @@ const seedStripeCoupons = async ({ client }) => {
             logger.info(`✔ Inserted coupon into DB: ${couponId}`);
           }
 
-          // 🔄 Deactivate existing promotion codes with the same code
-          const existingPromotionCode = await stripe.promotionCodes.list({
+          // 🛡 Check for existing active promotion code
+          const existingPromotionCodes = await stripe.promotionCodes.list({
             code: item.code,
             active: true,
+            limit: 10,
           });
 
-          if (existingPromotionCode.data.length > 0) {
-            await stripe.promotionCodes.update(existingPromotionCode.data[0].id, {
-              active: false,
+          let stripePromotionCode;
+          const expiresAt = item.valid_until
+            ? Math.floor(new Date(item.valid_until).getTime() / 1000)
+            : undefined;
+
+          if (existingPromotionCodes.data.length > 0) {
+            const existing = existingPromotionCodes.data[0];
+
+            const isSameConfig =
+              existing.coupon.id === stripeCouponId &&
+              (expiresAt ? existing.expires_at === expiresAt : true) &&
+              (item.max_redemptions ? existing.max_redemptions === item.max_redemptions : true);
+
+            if (isSameConfig) {
+              stripePromotionCode = existing;
+              logger.info(`✔ Reusing existing Stripe promotion code: ${stripePromotionCode.id}`);
+            } else {
+              // Update the promotion code rather than deactivate it
+              stripePromotionCode = await stripe.promotionCodes.update(existing.id, {
+                active: true,
+              });
+            }
+          } else {
+            // Create a new promotion code if none exist
+            stripePromotionCode = await stripe.promotionCodes.create({
+              coupon: stripeCouponId,
+              code: item.code,
+              expires_at: expiresAt,
+              ...(item.max_redemptions && { max_redemptions: item.max_redemptions }),
             });
+            logger.info(`✔ Created new Stripe promotion code: ${stripePromotionCode.id}`);
           }
 
-          // 🆕 Create or update promotion code
-          const stripePromotionCode = await stripe.promotionCodes.create({
-            coupon: stripeCouponId,
-            code: item.code,
-            expires_at: item.valid_until
-              ? Math.floor(new Date(item.valid_until).getTime() / 1000)
-              : undefined,
-            ...(item.max_redemptions && { max_redemptions: item.max_redemptions }),
-          });
-
           stripePromotionCodeId = stripePromotionCode.id;
-          logger.info(`✔ Created Stripe promotion code: ${stripePromotionCodeId}`);
 
-          // 🔄 Insert or update offer_code in DB
+          // 🧾 Insert or update offer_code in DB
           const promoCheckQuery = `SELECT * FROM offer_code WHERE code = $1`;
           const promoCheckResult = await client.query(promoCheckQuery, [item.code]);
 
@@ -167,7 +184,7 @@ const seedStripeCoupons = async ({ client }) => {
               item.code,
             ]);
 
-            logger.info(`Updated existing offer code: ${item.code}`);
+            logger.info(`✔ Updated existing offer code: ${item.code}`);
           } else {
             const promoInsertQuery = `
               INSERT INTO offer_code (
