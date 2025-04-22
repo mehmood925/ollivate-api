@@ -1,3 +1,4 @@
+const { DateTime  } = require('luxon');
 const { CONSTANTS } = require('../constant/constant');
 const { TagDal, QuestionOptionDal } = require('../dal');
 const { ExamDal } = require('../dal/exam');
@@ -243,17 +244,29 @@ class ExamService {
   }
 
   static async examSummary(params) {
+    const {examId, userId} = params;
     const response = await ExamDal.getExamSummary(params);
     if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    const isComplete = response.questions.questions.every(
-      (obj) => obj.isAttempted,
-    );
-    //if (!isComplete) throw new CustomError(ERROR_CODES.EXAM_NOT_COMPLETED);
     const questions = await this.refreshExamQuestionList(
       response.questions.questions,
       response.is_game_mode,
     );
-    const { wrongQuestions } = await this.getExamById(params);
+    let { wrongQuestions } = await this.getExamById(params);
+    
+    const _exam = await ExamDal.getExamById({ examId, userId });
+    let examTimeExpired = false;
+    if (_exam.timer) {  
+      const totalTimeSpentOnExam = (DateTime.utc() - DateTime.fromJSDate(_exam.exam_started_at, { zone: 'utc' })) / 1000  // This is total time(In seconds) user spends on exam from time he started exam
+      const totalExamTime = _exam.timer * _exam.question_count // This is total time(In seconds) user choose for an exam
+      examTimeExpired = totalTimeSpentOnExam > totalExamTime;
+    }
+    if (examTimeExpired) {
+      questions.forEach((obj) => {
+        if (obj.isAttempted === false) {
+          wrongQuestions.push(obj);
+        }
+      });
+    }
     const correctQuestions = response.is_game_mode
       ? questions.filter(
           (obj) =>
@@ -264,7 +277,7 @@ class ExamService {
             obj.isAttempted && obj.isAttemptedCorrect && obj.xp_achieved > 0,
         );
 
-    const stats = await this.prepareDomainStats(questions);
+    const stats = await this.prepareDomainStats(questions, examTimeExpired);
     let returnObj;
     response.is_game_mode
       ? (returnObj = {
@@ -292,7 +305,7 @@ class ExamService {
     return returnObj;
   }
 
-  static async prepareDomainStats(questions) {
+  static async prepareDomainStats(questions, examTimeExpired) {
     const domains = await TagDal.getAllByIndex('type', 'domain');
     const domainStats = this.transformDomainsData(domains);
     questions.forEach((question) => {
@@ -303,6 +316,8 @@ class ExamService {
         } else {
           domainStats[domain].incorrect += 1;
         }
+      } else if (examTimeExpired) {
+        domainStats[domain].incorrect += 1;
       }
     });
     return Object.keys(domainStats).map((domain) => ({
