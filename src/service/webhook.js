@@ -365,6 +365,9 @@ class WebhookService{
 
             userId = userData?.id;
 
+             /* Redeeming Offer(if user redeemed it) and keeping record for that user in DB */
+            this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
+
             // 2. ** Get user subscriptions **
             const userSubs = await UserSubscriptionDal.getAllByIndex(
                 [

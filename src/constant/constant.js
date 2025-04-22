@@ -230,7 +230,9 @@ module.exports = {
     SUBSCRIPTION_TYPE:{
       FEE: "Free",
       OLLI_SUPER: "Olli Super",
-      OLLI_SUPER_SAVER: "Olli Super Saver"
+      OLLI_SUPER_SAVER: "Olli Super Saver",
+      OLLI_SUPER_TEST: "ollivate test monthly",
+      OLLI_SUPER_SAVER_TEST: "ollivate test yearly"
     },
     OFFER_CODE_TYPE:{
       PROMOTIONAL: "promotional",
