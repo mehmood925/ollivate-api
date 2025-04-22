@@ -291,7 +291,7 @@ class ExamDal {
       const userTagProgressObj = {
         user_id: userId,
         key: CONSTANTS.CACHE_EXAM,
-        tag_id: exam.id,
+        exam_id: exam.id,
         total_questions: questions.length,
         answered_questions: 0,
         progress: 0,
@@ -307,7 +307,7 @@ class ExamDal {
       );
 
       const userTagProgressQuery =
-        'INSERT INTO "user_tag_progress" (' +
+        'INSERT INTO "user_exam_progress" (' +
         userTagProgressKeys.join(', ') +
         ') VALUES (' +
         userTagProgressPlaceholders.join(', ') +
@@ -319,7 +319,7 @@ class ExamDal {
       );
       const userTagProgress = userTagProgressResponse.rows[0];
       await client.query('COMMIT');
-      return userTagProgress.tag_id;
+      return userTagProgress.exam_id;
     } catch (error) {
       await client.query('ROLLBACK');
       logger.info(`Transaction failed for create Exam`);
@@ -379,7 +379,7 @@ class ExamDal {
         e.exam_started_at,
         COALESCE(EXTRACT(EPOCH FROM NOW() - exam_started_at) > (question_count * timer), false) AS is_exam_expired
       FROM exam e
-      INNER JOIN user_tag_progress utp on e.id = utp.tag_id
+      INNER JOIN user_exam_progress utp on e.id = utp.exam_id
     `;
     let whereClauses = this.listExamsQueryFilteration(params.filters);
 
@@ -422,7 +422,7 @@ class ExamDal {
         last_question_attempted_at,
         question_count
       FROM exam e
-      INNER JOIN user_tag_progress utp on e.id = utp.tag_id
+      INNER JOIN user_exam_progress utp on e.id = utp.exam_id
       WHERE e.id = $1 AND utp.user_id = $2 AND e.is_deleted = false
     `;
     const result = await pool.query(query, [examId, userId]);
@@ -441,7 +441,7 @@ class ExamDal {
         utp.xp_achieved,
         e.is_game_mode
       FROM exam e
-      INNER JOIN user_tag_progress utp on e.id = utp.tag_id
+      INNER JOIN user_exam_progress utp on e.id = utp.exam_id
       WHERE e.id = $1 AND utp.user_id = $2 AND e.is_deleted = false
     `;
     const result = await pool.query(query, [examId, userId]);
@@ -508,7 +508,7 @@ class ExamDal {
         utp.xp_achieved,
         utp.questions
       FROM exam e
-      INNER JOIN user_tag_progress utp on e.id = utp.tag_id
+      INNER JOIN user_exam_progress utp on e.id = utp.exam_id
       WHERE e.id = $1 AND utp.user_id = $2 AND e.is_deleted = false
     `;
     const result = await pool.query(query, [examId, userId]);
@@ -518,13 +518,13 @@ class ExamDal {
 
   static async updateUserExamProgress(data) {
     const query = `
-        UPDATE "user_tag_progress" 
+        UPDATE "user_exam_progress" 
         SET 
             "answered_questions" = $1, 
             "progress" = $2, 
             "xp_achieved" = $3, 
             questions = jsonb_build_object('questions', $4::jsonb)
-        WHERE tag_id = $5;
+        WHERE exam_id = $5;
     `;
 
     const result = await pool.query(query, [
