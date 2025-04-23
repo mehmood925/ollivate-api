@@ -934,22 +934,21 @@ class WebhookService{
 
             logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_SUBS_SELECTED(userSubs));
 
-            if(userSubs.length > 0) {
-                /** handle substype BILLING_RETRY */
-                if(subtype === CONSTANTS.IOS_WEBHOOK.EVENT.SUBTYPE.BILLING_RETRY) {
-                    if(transData?.signedRenewalInfo?.autoRenewStatus === 1) {
-                        logger.info('HANDLE BILLING RETRY WITH AUTORENEWAL 1 update user subscription')
-                        await UserSubscriptionDal.updateById(userSubs[0]?.id, [
-                            {column: 'status', value: CONSTANTS.ACTIVE},
-                            {column: 'auto_renewal_date', value: dateFormat(transData?.signedRenewalInfo?.renewalDate)},
-                            {column: 'auto_renew', value:true},
-                            {column: 'expired_date', value: dateFormat(transData?.signedRenewalInfo?.expiresDate)},
-                        ])
-                    } 
-                }
-                else {
-                    // handle expired event
-                    // ** 4. remove user subscription and push into user subscription history **
+            /** handle substype BILLING_RETRY */
+            if(subtype === CONSTANTS.IOS_WEBHOOK.EVENT.SUBTYPE.BILLING_RETRY) {
+                if(transData?.signedRenewalInfo?.autoRenewStatus === 1) {
+                    logger.info('HANDLE BILLING RETRY WITH AUTORENEWAL 1 update user subscription')
+                    await UserSubscriptionDal.updateById(userSubs[0]?.id, [
+                        {column: 'status', value: CONSTANTS.ACTIVE},
+                        {column: 'auto_renewal_date', value: dateFormat(transData?.signedRenewalInfo?.renewalDate)},
+                        {column: 'auto_renew', value:true},
+                        {column: 'expired_date', value: dateFormat(transData?.signedRenewalInfo?.expiresDate)},
+                    ])
+                } 
+            }
+            else {
+                // handle expired event
+                // ** 4. remove user subscription and push into user subscription history **
                 const userSubsHistoryObj = {
                     user_id: userSubs[0].user_id,
                     subscription_id: userSubs[0].subscription_id,
@@ -992,7 +991,6 @@ class WebhookService{
                         logger.info(CONSTANTS?.IOS_WEBHOOK.MESSAGE.USER_UPDATED(userId));
             
                     }
-                }
             }
 
             // Send Notification
