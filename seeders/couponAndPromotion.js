@@ -67,6 +67,7 @@ const seedCouponsAndPromoCodes = async ({ client }) => {
       const promoCodes = await stripe.promotionCodes.list({
         coupon: coupon.id,
         limit: 100,
+        active: true,
       });
 
       for (const promoCode of promoCodes.data) {
@@ -75,7 +76,9 @@ const seedCouponsAndPromoCodes = async ({ client }) => {
           [promoCode.code]
         );
 
-        const stripeValidFrom = promoCode.created ? new Date(promoCode.created * 1000) : null;
+        const stripeValidFrom = promoCode.created
+        ? new Date(new Date(promoCode.created * 1000).setHours(0, 0, 0, 0))
+        : null;
         const stripeValidUntil = promoCode.expires_at ? new Date(promoCode.expires_at * 1000) : null;
 
         if (existing.rows.length > 0) {

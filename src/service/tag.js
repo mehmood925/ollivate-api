@@ -1615,7 +1615,7 @@ class TagService {
       ]),
     );
     const { type, questionId, url } = queryParams;
-    let updatedUrl = null;
+    let updatedUrl = url ?? null;
     if (url) {
       await deleteFromS3(url);
     }
