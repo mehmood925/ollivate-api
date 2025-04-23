@@ -3,6 +3,8 @@ const jwt = require('jsonwebtoken');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { UserDal, UserTokensDal, RoleDal } = require('../dal/index');
+const { getUserPermissions } = require('../utils/authorization');
+const errorMessages = require('../constant/error-messages');
 
 const verifyAuthToken = async (token) => {
   try {
@@ -17,7 +19,7 @@ const verifyAuthToken = async (token) => {
     }
     return verifiedToken;
   } catch (error) {
-    throw new Error(error.message);
+    throw new CustomError(ERROR_CODES.JWT_EXPIRED);
   }
 };
 
@@ -28,7 +30,7 @@ const validateAuthToken = (token) => {
   return authToken;
 };
 
-const authMiddleware = (roles) => async (req, res, next) => {
+const authMiddleware = (requiredPermission) => async (req, res, next) => {
   try {
     const token = validateAuthToken(req.headers.authorization);
     const verifiedToken = await verifyAuthToken(token);
@@ -38,26 +40,23 @@ const authMiddleware = (roles) => async (req, res, next) => {
     );
 
     if (!userTokens.some((item) => item.token === token))
-      throw new Error('Authorization header is invalid');
+      throw new CustomError(errorMessages.INVALID_AUTHORIZATION_HEADER);
 
-    const user = await UserDal.getByIndex('id', verifiedToken.id);
-    const role = await RoleDal.getByIndex('id', user.role_id)
-    
-    if (!user?.is_active || !roles.includes(role?.title))
-      throw new Error('User is not authorised');
+    let user = await UserDal.getByIndex('id', verifiedToken.id);
+    const permissions = await getUserPermissions(user.id);
+    if (!user?.is_active)
+      throw new CustomError(errorMessages.USER_NOT_AUTHORIZED);
+    // if (!permissions.includes(requiredPermission))
+    //   throw new CustomError(errorMessages.LACK_OF_PERMISSIONS);
+    let roleTitle = await RoleDal.getByIndex('id', user.role_id);
+    user.role_title = roleTitle.title;
     if (!user.email_verified) throw new CustomError(ERROR_CODES.VERIFY_EMAIL);
     delete user.password;
     req.headers.loggedUser = user;
     req.headers.token = token;
     return next();
   } catch (error) {
-    return res
-      .status(error.message == ERROR_CODES.VERIFY_EMAIL.message ? 400 : 401)
-      .send({
-        code: error.message == ERROR_CODES.VERIFY_EMAIL.message ? 400 : 401,
-        message: error.message,
-        result: null,
-      });
+    return next(error);
   }
 };
 

@@ -7,13 +7,13 @@ const userTagRouter = express.Router();
 
 userTagRouter.get(
   '/listCourseCatalog',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware('user_tag:list_course_catalog'),
   UserTagController.listCourseCatalog,
 );
 
 userTagRouter.get(
   '/listCatalogStats',
-  authMiddleware([CONSTANTS.USER]),
+  authMiddleware('user_tag:list_catalog_stats'),
   UserTagController.listCatalogStats,
 );
 

@@ -34,7 +34,7 @@ const allTransports = [
     filename: 'application-%DATE%.log',
     datePattern: 'YYYY-MM-DD',
     maxSize: '20m',
-    maxFiles: '14d',
+    maxFiles: '60d',
     format: format.combine(
       format.timestamp(),
       customFormat
