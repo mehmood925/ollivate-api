@@ -14,14 +14,14 @@ class OfferCodeService {
   static async redeemOfferCode(params){
     const offerCodeReachedLimit = await OfferCodeDal.offerCodeReachedLimit(params);
     if (offerCodeReachedLimit)
-      throw new CustomError(errorMessages.OFFER_CODE_REACHED_LIMIT);
+      logger.info(`Offer code: ${params.code}`, errorMessages.OFFER_CODE_REACHED_LIMIT);
 
     const offerCodeAlreadyUsed = await UserOfferCodeDal.getByFilter({
       user_id: params.userId,
       offer_code_id: params.offerCodeId,
     });
     if (offerCodeAlreadyUsed)
-      throw new CustomError(errorMessages.OFFER_CODE_ALREADY_AVAILED);
+      logger.info(`Offer code: ${params.code}`, errorMessages.OFFER_CODE_ALREADY_AVAILED);
 
     UserOfferCodeDal.create({
       user_id: params.userId,

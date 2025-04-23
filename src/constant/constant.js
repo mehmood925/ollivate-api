@@ -106,7 +106,9 @@ module.exports = {
           AUTO_RENEW_DISABLED: 'AUTO_RENEW_DISABLED',
           AUTO_RENEW_ENABLED: 'AUTO_RENEW_ENABLED',
           BILLING_RECOVERY: 'BILLING_RECOVERY',
-          GRACE_PERIOD: 'GRACE_PERIOD'
+          GRACE_PERIOD: 'GRACE_PERIOD',
+          BILLING_RETRY: 'BILLING_RETRY',
+          UNDEFINED: undefined
 
         }
       },
