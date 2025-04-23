@@ -67,6 +67,7 @@ const seedCouponsAndPromoCodes = async ({ client }) => {
       const promoCodes = await stripe.promotionCodes.list({
         coupon: coupon.id,
         limit: 100,
+        active: true,
       });
 
       for (const promoCode of promoCodes.data) {
