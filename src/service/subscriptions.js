@@ -1,8 +1,11 @@
 const { CONSTANTS } = require('../constant/constant');
-const { UserDal } = require('../dal');
+const { UserDal, RoleDal } = require('../dal');
+const { PackagesDal } = require('../dal/packages');
 const { SubscriptionDal } = require('../dal/subscriptions');
+const { UserOfferCodeDal } = require('../dal/userOfferCode');
 const { getUserPermissions } = require('../utils/authorization');
 const { logger } = require('../utils/logger');
+const { PackagesService } = require('./packages');
 
 class SubscriptionService {
   static async listSubscriptions(user_id) {
@@ -23,6 +26,10 @@ class SubscriptionService {
     const hasActiveSubscription = userSubscription.some(
       (userSub) => (userSub.stripe_subscription_status === CONSTANTS.PAID ||  (userSub.ios_original_transaction_id != null)),
     );
+
+    const userCode = await UserOfferCodeDal.getWithOfferCodeByUserId(user_id.id);
+
+  
 
     subscriptions.forEach((subscription) => {
       const userSub = userSubscription.find(
@@ -71,6 +78,21 @@ class SubscriptionService {
       } else {
         subscription.is_subscribed = !!userSub;
       }
+
+      
+      
+      if(userCode?.length > 0){
+        userCode.forEach((code) => {
+          if(code?.subscription_id === subscription.id){
+            const price = parseFloat(subscription.price);
+            const discountAmount = price * (CONSTANTS.DISCOUNT_PRICE / 100);
+            const discountedPrice = price - discountAmount;
+            subscription.old_price = price;
+            subscription.price = discountedPrice.toFixed(2); // e.g., "17.99" â†’ "16.19"
+          }
+        });
+      }
+      
      
     });
 
@@ -106,7 +128,7 @@ class SubscriptionService {
   }
 
   static async validateReceipt(params) {
-    const { platform, receipt, userId } = params;
+    const { platform, receipt, userId, productId } = params;
     logger.info("USER ID => " + userId + " PLATFORM "+ platform )
 
     if(platform === CONSTANTS.IOS) {
@@ -117,10 +139,13 @@ class SubscriptionService {
       logger.info("USER ID => " + userId + " PLATFORM UPDATED ")
 
       const receiptValidated = await this.#validateIosReceipt(receipt);
+      
+      const crnaUser = await RoleDal.getByIndex('title', CONSTANTS.CRNA);
+      const userRole = await UserDal.getByIndex('id', userId);
 
       logger.info(receiptValidated)
-      if(receiptValidated?.receipt?.in_app?.length){
-        const latestTransaction = receiptValidated?.receipt?.in_app?.[0];
+      if(receiptValidated?.latest_receipt_info?.length && crnaUser.id !== userRole.role_id){
+        const latestTransaction = receiptValidated?.latest_receipt_info.find(item => item.product_id == productId);
         
         logger.info("USER ID " + userId + "ORIGINAL TRANSACTION ID " + latestTransaction?.original_transaction_id)
 
@@ -128,6 +153,15 @@ class SubscriptionService {
           { column: 'ios_transaction_id', value: latestTransaction?.original_transaction_id }
         ])
       }
+      if(crnaUser.id === userRole.role_id){
+        const latestTransaction = receiptValidated?.receipt;
+        const latestInfo = receiptValidated.receipt.in_app;
+        const filteredPurchases = latestInfo.filter(purchase => purchase.product_id === productId);
+        await PackagesService.buyCredits(userId, latestTransaction, filteredPurchases[0]);
+        const response = await PackagesDal.getUserCredits(userId);
+        return response;
+      }
+   
       return receiptValidated;
     }
     if(platform === CONSTANTS.ANDROID) {}// do android based validation rule/check

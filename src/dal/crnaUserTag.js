@@ -1,0 +1,94 @@
+const { DateTime } = require('luxon');
+const ERROR_CODES = require('../constant/error-messages');
+const CustomError = require('../utils/error');
+const pool = require('../utils/database');
+const { CONSTANTS } = require('../constant/constant');
+
+class CrnaUserTagDal {
+  static async create(params) {
+    const keys = Object.keys(params).map((key) => `"${key}"`);
+    const values = Object.values(params);
+    const placeholders = keys.map((_, index) => `$${index + 1}`);
+    const query =
+      'INSERT INTO "crna_user_tag" (' +
+      keys.join(', ') +
+      ') VALUES (' +
+      placeholders.join(', ') +
+      ') RETURNING *;';
+    const response = await pool.query(query, values);
+    return response.rows[0];
+  }
+
+  static async getTagUserTag(tagId, userId) {
+    const query = `
+      SELECT 
+        t.id, t.title, t.type, ttr.parent_id, t.content,
+        t.abbreviation, t.icon,
+        t.status, 0 as progress, t.reference, t.total_no_of_questions,
+        COALESCE(ut.user_answer_count, 0) AS user_answer_count  
+        from crna_tag t inner join crna_tag_tag_rel ttr on (t.id = ttr.tag_id) 
+        left join crna_user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
+        where t.id = $1 
+    `;
+    const result = await pool.query(query, [tagId, userId]);
+    return result.rows[0];
+  }
+
+  static async getLessonUserTag(tagId, userId) {
+    const query = `
+      SELECT 
+        ut.user_answer_count  
+        from crna_tag t inner join crna_tag_tag_rel ttr on (t.id = ttr.tag_id) 
+        inner join crna_user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
+        where t.id = $1 and ut.tag_type = 'topic'
+    `;
+    const result = await pool.query(query, [tagId, userId]);
+    return result.rows[0];
+  }
+
+  static async getByUserIdAndTagId(params) {
+    const query = `SELECT * FROM "crna_user_tag" WHERE user_id = $1 AND tag_id = $2`;
+    const result = await pool.query(query, [params.user_id, params.tag_id]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getFlawlessQuestionsForLesson(lessonId, userId) {
+    const query = ` 
+      select 
+      CAST(COUNT(*) AS INTEGER) AS user_tag_count 
+      from "crna_user_tag" ut 
+      inner join tag_tag_rel ttr on (ut.tag_id = ttr.tag_id) 
+      where ut.flawless = false AND ut.user_id = $2 
+      and ttr.parent_id = $1
+    `;
+    const result = await pool.query(query, [lessonId, userId]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].user_tag_count;
+  }
+
+  static async updateById(id, array) {
+    let columns = '';
+    array.forEach((element) => {
+      let value = element.value;
+      // Format DateTime/Date objects to ISO
+      if (value instanceof Date || DateTime.isDateTime(value)) {
+        value = DateTime.fromJSDate(new Date(value)).toFormat('yyyy-MM-dd HH:mm:ss.SSS');
+      }
+  
+      if (typeof value === 'string') {
+        columns += `"${element.column}" = '${value}',`;
+      } else {
+        columns += `"${element.column}" = ${value},`;
+      }
+    });
+    columns += `"updated_at" = '${DateTime.now().toFormat(
+      'yyyy-MM-dd HH:mm:ss.SSS',
+    )}'`;
+    const query = `UPDATE "crna_user_tag" SET ${columns} WHERE id = ${id}`;
+    const result = await pool.query(query);
+    return result;
+  }
+}
+
+module.exports = { CrnaUserTagDal };

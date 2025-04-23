@@ -2,6 +2,7 @@ const Joi = require('joi');
 
 const createPaymentSchema = Joi.object({
   payment_method_id: Joi.string().min(1).required(),
+  promo_code: Joi.string().allow('').optional(),
   meta_data: Joi.object({
     card_type: Joi.string().min(1).required(),
     card: Joi.string().min(1).required(),

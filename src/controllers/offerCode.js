@@ -8,11 +8,19 @@ class OfferCodeController {
         const { params, headers } = req;
         const { loggedUser } = headers;
         const result = {};
-        const offerCode = await OfferCodeService.validateOfferCode({ ...params, userId: loggedUser.id })
-        if(params.platform === CONSTANTS.IOS){
-          result['redeemUrl'] = `${offerCode.url}${offerCode.code}`
+        if(params.platform !== CONSTANTS.IN_APP_PURCHASE_PLATFORMS.STRIPE){
+          const offerCode = await OfferCodeService.validateOfferCode({ ...params, userId: loggedUser.id })
+          if(params.platform === CONSTANTS.IOS){
+            result['redeemUrl'] = `${offerCode.url}${offerCode.code}`
+          }
         }
         
+        else {
+          const offerCodeStripe = await OfferCodeService.validateStripeOfferCode({ ...params, userId: loggedUser.id});
+          result['response'] = offerCodeStripe;
+        }
+        
+       
         return responseHandler({
             response: res,
             result,

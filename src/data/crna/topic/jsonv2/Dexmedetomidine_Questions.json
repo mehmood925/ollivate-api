@@ -1,0 +1,522 @@
+{
+  "questions": [
+    {
+      "question_id": "dexmedetomidine_001",
+      "correct_options": [
+        "It provides sedation without significant respiratory depression"
+      ],
+      "wrong_options": [
+        "It has a faster onset of action than propofol",
+        "It produces profound amnesia at subhypnotic doses",
+        "It completely eliminates the need for opioid analgesia"
+      ],
+      "reference": [
+        "Clinical use of dexmedetomidine in anesthesia and critical care literature."
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "What is the primary advantage of dexmedetomidine over other sedatives in perioperative care?",
+      "correct_answer_explanation": "Dexmedetomidine is unique among sedatives because it provides effective sedation without significant respiratory depression, making it particularly useful in procedural sedation and critical care settings.\\n\\nDexmedetomidine is a highly selective alpha-2 adrenergic agonist that acts centrally in the brainstem and spinal cord to produce sedation, analgesia, and anxiolysis. Unlike benzodiazepines and propofol, which commonly cause dose-dependent respiratory depression, dexmedetomidine maintains respiratory drive. This characteristic makes it particularly useful for procedures requiring spontaneous ventilation, such as awake fiberoptic intubations and monitored anesthesia care (MAC).\\n\\nDexmedetomidine produces sedation similar to natural sleep, where patients remain arousable and cooperative. Additionally, it has opioid-sparing effects, reducing the requirement for analgesics in the perioperative period."
+    },
+    {
+      "question_id": "dexmedetomidine_002",
+      "correct_options": [
+        "Alpha-2 receptor agonism in the locus coeruleus"
+      ],
+      "wrong_options": [
+        "GABA receptor activation in the cerebral cortex",
+        "NMDA receptor blockade in the spinal cord",
+        "Dopamine receptor antagonism in the basal ganglia"
+      ],
+      "reference": [
+        "Neurophysiological basis of dexmedetomidine sedation in anesthesia texts."
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "Which physiologic mechanism primarily accounts for dexmedetomidine’s sedative effects?",
+      "correct_answer_explanation": "Dexmedetomidine induces sedation by acting as an alpha-2 adrenergic agonist in the locus coeruleus, decreasing norepinephrine release and promoting a state resembling natural sleep.\\n\\nThe locus coeruleus, located in the brainstem, is a critical center for wakefulness and alertness, regulated by norepinephrine. Dexmedetomidine exerts its sedative effects by stimulating presynaptic alpha-2 adrenergic receptors in this region, leading to decreased norepinephrine release. This results in sedation that mimics non-rapid eye movement (non-REM) sleep, allowing patients to remain calm but still arousable to stimuli.\\n\\nThis mechanism differs significantly from that of other sedative agents such as benzodiazepines and propofol, which primarily enhance GABAergic neurotransmission to induce sedation and amnesia."
+    },
+    {
+      "question_id": "dexmedetomidine_003",
+      "correct_options": [
+        "It can cause bradycardia and hypotension through central sympatholysis"
+      ],
+      "wrong_options": [
+        "It induces tachycardia by increasing norepinephrine release",
+        "It raises blood pressure by stimulating peripheral alpha-1 receptors",
+        "It causes no significant cardiovascular effects in clinical practice"
+      ],
+      "reference": [
+        "Pharmacodynamic cardiovascular effects of dexmedetomidine."
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "How does dexmedetomidine affect the cardiovascular system?",
+      "correct_answer_explanation": "Dexmedetomidine induces bradycardia and hypotension by inhibiting sympathetic outflow, leading to decreased norepinephrine release and vasodilation.\\n\\nDexmedetomidine’s alpha-2 agonist activity reduces sympathetic nervous system output by acting on central presynaptic alpha-2 receptors. This leads to a decrease in circulating catecholamines, resulting in bradycardia and hypotension. The bradycardia is particularly pronounced after rapid bolus administration and can sometimes necessitate interventions such as atropine or glycopyrrolate.\\n\\nHypotension occurs due to systemic vasodilation, making dexmedetomidine less favorable in patients who are hemodynamically unstable. In some cases, transient hypertension is observed initially due to peripheral vasoconstriction before the central sympatholytic effects dominate."
+    },
+    {
+      "question_id": "dexmedetomidine_004",
+      "correct_options": [
+        "It provides sedation and anxiolysis without significant respiratory depression"
+      ],
+      "wrong_options": [
+        "It induces profound amnesia and deep sedation",
+        "It shortens emergence time after general anesthesia",
+        "It has no significant effect on emergence delirium in children"
+      ],
+      "reference": [
+        "Pediatric anesthesia literature on dexmedetomidine safety and efficacy."
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "What is the primary benefit of dexmedetomidine in pediatric anesthesia?",
+      "correct_answer_explanation": "Dexmedetomidine provides effective sedation and anxiolysis in pediatric patients while maintaining respiratory function, making it particularly useful for preoperative sedation and emergence delirium management.\\n\\nDexmedetomidine is frequently used in pediatric anesthesia due to its ability to provide sedation and anxiolysis without significant respiratory depression. Its intranasal formulation (1–2 mcg/kg) is particularly useful in children undergoing minor procedures or preoperative sedation. Unlike benzodiazepines, which can cause respiratory depression and paradoxical agitation in some children, dexmedetomidine has a favorable safety profile in maintaining airway patency.\\n\\nAdditionally, dexmedetomidine has been shown to reduce the incidence and severity of emergence delirium in pediatric patients, making it beneficial in the postoperative period. However, it may prolong emergence time compared to propofol or sevoflurane."
+    },
+    {
+      "question_id": "dexmedetomidine_005",
+      "correct_options": [
+        "It prolongs the duration of sensory and motor blockade"
+      ],
+      "wrong_options": [
+        "It completely eliminates the need for local anesthetics",
+        "It causes significant respiratory depression, requiring airway support",
+        "It has no impact on analgesia or anesthesia duration"
+      ],
+      "reference": [
+        "Studies on dexmedetomidine as an adjuvant in regional anesthesia."
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "Which benefit does dexmedetomidine provide when used as an adjuvant in regional anesthesia?",
+      "correct_answer_explanation": "Dexmedetomidine enhances the effects of regional anesthesia by prolonging sensory and motor blockade, reducing opioid requirements, and improving postoperative analgesia.\\n\\nDexmedetomidine is often used as an adjuvant in regional anesthesia due to its ability to prolong both sensory and motor blockade. When combined with local anesthetics like bupivacaine or ropivacaine, dexmedetomidine enhances nerve blockade by decreasing norepinephrine release at the spinal level. This results in prolonged analgesia without significant systemic side effects.\\n\\nAdditionally, dexmedetomidine reduces postoperative opioid consumption, leading to improved pain control and decreased opioid-related side effects such as nausea and vomiting."
+    },
+    {
+      "question_id": "dexmedetomidine_006",
+      "correct_options": [
+        "0.2–0.7 mcg/kg/hour"
+      ],
+      "wrong_options": [
+        "2–5 mcg/kg/hour",
+        "5–10 mcg/kg/hour",
+        "0.05–0.1 mcg/kg/hour"
+      ],
+      "reference": [
+        "FDA Dexmedetomidine Prescribing Information and Clinical Sedation Guidelines"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "What is the recommended dosing range for dexmedetomidine as a continuous IV infusion?",
+      "correct_answer_explanation": "The recommended dexmedetomidine infusion rate is 0.2–0.7 mcg/kg/hour, balancing sedation with minimal hemodynamic side effects.\\n\\nDexmedetomidine is typically administered as an IV loading dose of 0.5–1 mcg/kg over 10–20 minutes, followed by a maintenance infusion of 0.2–0.7 mcg/kg/hour. This dosing range provides effective sedation while minimizing adverse effects such as bradycardia and hypotension.\\n\\nHigher doses increase the risk of profound bradycardia, hypotension, and excessive sedation, while lower doses may not provide adequate sedation in most clinical scenarios."
+    },
+    {
+      "question_id": "dexmedetomidine_007",
+      "correct_options": [
+        "It reduces shivering by central alpha-2 agonism without causing significant hemodynamic instability"
+      ],
+      "wrong_options": [
+        "It causes vasodilation, leading to increased heat loss and exacerbating shivering",
+        "It has no effect on postoperative shivering",
+        "It increases muscle metabolism, worsening shivering"
+      ],
+      "reference": [
+        "Clinical Trials on Dexmedetomidine and Postoperative Shivering Management"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "How does dexmedetomidine help manage postoperative shivering?",
+      "correct_answer_explanation": "Dexmedetomidine reduces postoperative shivering through central alpha-2 agonism, decreasing sympathetic tone without significant hemodynamic compromise.\\n\\nPostoperative shivering is a common response to anesthesia and can increase metabolic demand. Dexmedetomidine has been shown to effectively reduce the incidence and severity of shivering by acting centrally to modulate sympathetic nervous system activity. Clinical studies support its efficacy in this setting."
+    },
+    {
+      "question_id": "dexmedetomidine_008",
+      "correct_options": [
+        "It acts on alpha-2 receptors rather than GABA receptors"
+      ],
+      "wrong_options": [
+        "It increases opioid receptor activation",
+        "It blocks NMDA receptors",
+        "It has a short half-life"
+      ],
+      "reference": [
+        "Anesthetic Mechanisms of Dexmedetomidine – Respiratory Effects"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "What is the primary reason dexmedetomidine does not cause significant respiratory depression?",
+      "correct_answer_explanation": "Dexmedetomidine does not cause significant respiratory depression because it acts on alpha-2 receptors rather than GABA receptors, allowing preservation of spontaneous ventilation.\\n\\nUnlike opioids and benzodiazepines, which depress respiration through GABAergic and opioid mechanisms, dexmedetomidine primarily acts on alpha-2 adrenergic receptors. This results in sedation without altering carbon dioxide sensitivity or significantly depressing the ventilatory response to hypoxia."
+    },
+    {
+      "question_id": "dexmedetomidine_009",
+      "correct_options": [
+        "It provides sedation while maintaining spontaneous ventilation"
+      ],
+      "wrong_options": [
+        "It causes significant amnesia, preventing recall of the procedure",
+        "It induces rapid unconsciousness similar to propofol",
+        "It has no cardiovascular side effects and is completely hemodynamically stable"
+      ],
+      "reference": [
+        "Anesthesia Practice Guidelines for Monitored Anesthesia Care with Dexmedetomidine"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "Why is dexmedetomidine considered beneficial for monitored anesthesia care (MAC)?",
+      "correct_answer_explanation": "Dexmedetomidine is ideal for MAC because it provides sedation while preserving spontaneous ventilation, making it useful for procedures requiring patient cooperation or respiratory preservation.\\n\\nMonitored anesthesia care (MAC) refers to a sedation technique where the patient remains responsive while maintaining independent ventilation. Dexmedetomidine’s unique sedation profile—acting on alpha-2 receptors in the locus coeruleus—allows for calm, arousable patients. It also provides mild analgesia, reducing opioid need. However, it lacks profound amnesia and has slower onset compared to propofol. Cardiovascular side effects such as bradycardia and hypotension still require monitoring."
+    },
+    {
+      "question_id": "dexmedetomidine_010",
+      "correct_options": [
+        "Alpha-2 adrenergic receptor activation in the spinal cord reduces pain transmission"
+      ],
+      "wrong_options": [
+        "Direct opioid receptor agonism provides pain relief",
+        "NMDA receptor antagonism decreases central sensitization to pain",
+        "GABA receptor potentiation inhibits pain perception"
+      ],
+      "reference": [
+        "Mechanisms of Analgesia: Dexmedetomidine and Alpha-2 Agonists in Pain Control"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "What is the primary mechanism by which dexmedetomidine provides analgesia?",
+      "correct_answer_explanation": "Dexmedetomidine provides analgesia primarily by activating alpha-2 adrenergic receptors in the spinal cord, reducing norepinephrine release and inhibiting pain signal transmission.\\n\\nThese receptors are located presynaptically in the dorsal horn, and their activation decreases secondary neuron excitation. While dexmedetomidine is not a primary analgesic, it enhances analgesic regimens by reducing the need for opioids and associated side effects. It does not act on opioid, NMDA, or GABA receptors, distinguishing its mechanism from other commonly used analgesic agents."
+    },
+    {
+      "question_id": "dexmedetomidine_011",
+      "correct_options": [
+        "Dexmedetomidine preserves respiratory drive, while propofol depresses it"
+      ],
+      "wrong_options": [
+        "Dexmedetomidine causes apnea at high doses, similar to propofol",
+        "Both agents cause equivalent levels of respiratory depression",
+        "Dexmedetomidine increases the risk of airway obstruction compared to propofol"
+      ],
+      "reference": [
+        "Respiratory Effects of Sedative Agents in Procedural Sedation"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "How does dexmedetomidine differ from propofol in terms of its respiratory effects?",
+      "correct_answer_explanation": "Dexmedetomidine maintains respiratory drive even at sedative doses, whereas propofol can cause significant respiratory depression and apnea, necessitating airway management.\\n\\nA key advantage of dexmedetomidine over traditional sedatives such as propofol is its minimal effect on respiration. Unlike GABAergic agents, dexmedetomidine does not significantly reduce the brain’s responsiveness to carbon dioxide or hypoxia, allowing patients to maintain spontaneous ventilation.\\n\\nThis makes dexmedetomidine particularly useful in awake procedures or sedation for patients with compromised respiratory function, such as those with obstructive sleep apnea (OSA). In contrast, propofol acts on GABA receptors, leading to dose-dependent respiratory depression, which can progress to apnea if not carefully titrated."
+    },
+    {
+      "question_id": "dexmedetomidine_012",
+      "correct_options": [
+        "It reduces emergence delirium by modulating sympathetic activity and reducing norepinephrine release"
+      ],
+      "wrong_options": [
+        "It has no effect on emergence delirium and does not impact post-anesthetic agitation",
+        "It increases the risk of emergence delirium by causing abrupt withdrawal effects",
+        "It worsens emergence delirium by inducing paradoxical agitation in pediatric patients"
+      ],
+      "reference": [
+        "Pediatric Anesthesia Studies on Emergence Delirium and Dexmedetomidine"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "Which of the following best describes how dexmedetomidine affects emergence delirium?",
+      "correct_answer_explanation": "Dexmedetomidine reduces emergence delirium by decreasing norepinephrine release and stabilizing sympathetic tone, which helps mitigate post-anesthetic agitation, particularly in pediatric patients.\\n\\nEmergence delirium is a common complication after general anesthesia, especially in children exposed to volatile agents. Dexmedetomidine’s alpha-2 adrenergic agonism helps attenuate sympathetic overactivity, smoothing the emergence process. Meta-analyses show significant reduction in emergence delirium incidence when dexmedetomidine is administered as an infusion or bolus."
+    },
+    {
+      "question_id": "dexmedetomidine_013",
+      "correct_options": [
+        "It provides opioid-sparing effects by reducing pain perception via central alpha-2 receptor activation"
+      ],
+      "wrong_options": [
+        "It replaces the need for opioids entirely, making them unnecessary in postoperative care",
+        "It is ineffective in managing postoperative pain and does not reduce opioid use",
+        "It has a higher risk of respiratory depression compared to opioids"
+      ],
+      "reference": [
+        "Opioid-Sparing Effects of Dexmedetomidine in Postoperative Care"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "How does dexmedetomidine compare to opioids in postoperative pain management?",
+      "correct_answer_explanation": "Dexmedetomidine provides opioid-sparing effects by modulating pain perception through central alpha-2 receptor activation, reducing the need for opioids in postoperative pain control.\\n\\nThrough its actions in the spinal cord and brainstem, dexmedetomidine reduces the release of excitatory neurotransmitters, enhancing analgesia and reducing opioid requirements. This contributes to fewer opioid-related side effects and supports its use in multimodal analgesia protocols."
+    },
+    {
+      "question_id": "dexmedetomidine_014",
+      "correct_options": [
+        "It reduces shivering via alpha-2 receptor activation, without significant hemodynamic instability"
+      ],
+      "wrong_options": [
+        "It worsens shivering by increasing peripheral vasoconstriction",
+        "It induces tachycardia, which counteracts the effects of shivering",
+        "It has no impact on shivering related to neuraxial anesthesia"
+      ],
+      "reference": [
+        "Clinical Use of Dexmedetomidine for Post-Spinal Shivering"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "What makes dexmedetomidine an effective option for treating shivering after neuraxial anesthesia?",
+      "correct_answer_explanation": "Dexmedetomidine reduces shivering following neuraxial anesthesia by modulating alpha-2 receptor activity, decreasing norepinephrine release, and stabilizing thermoregulatory responses.\\n\\nShivering under spinal or epidural anesthesia can be distressing and increase metabolic demand. Dexmedetomidine effectively suppresses this response through central sympatholysis, and clinical trials have shown it to be both effective and safe for this indication."
+    },
+    {
+      "question_id": "dexmedetomidine_015",
+      "correct_options": [
+        "It provides hemodynamic stability by reducing sympathetic outflow"
+      ],
+      "wrong_options": [
+        "It causes direct myocardial depression, reducing cardiac output",
+        "It increases catecholamine release, improving cardiac contractility",
+        "It has no significant cardiovascular effects in cardiac surgery patients"
+      ],
+      "reference": [
+        "Meta-Analysis of Dexmedetomidine Use in Cardiac Anesthesia"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "What is the primary reason dexmedetomidine is useful in cardiac anesthesia?",
+      "correct_answer_explanation": "Dexmedetomidine stabilizes hemodynamics in cardiac surgery by reducing sympathetic outflow, lowering heart rate, and decreasing myocardial oxygen demand, which is beneficial in perioperative cardiac management.\\n\\nIts selective alpha-2 agonism helps control stress responses without directly impairing myocardial contractility. Studies show dexmedetomidine lowers the risk of perioperative myocardial ischemia and is favored in patients with ischemic heart disease or undergoing cardiac surgery."
+    },
+    {
+      "question_id": "dexmedetomidine_016",
+      "correct_options": [
+        "It reduces opioid requirements while maintaining respiratory drive"
+      ],
+      "wrong_options": [
+        "It accelerates gastric emptying, reducing the risk of aspiration",
+        "It shortens postoperative recovery time compared to propofol",
+        "It increases metabolic rate, leading to faster post-surgical weight loss"
+      ],
+      "reference": [
+        "Enhanced Recovery Protocols in Bariatric Surgery: Role of Dexmedetomidine"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "Why is dexmedetomidine particularly beneficial for patients undergoing bariatric surgery?",
+      "correct_answer_explanation": "Dexmedetomidine is beneficial in bariatric surgery because it reduces opioid requirements, minimizes respiratory depression, and improves post-anesthesia recovery in patients at high risk for obstructive sleep apnea (OSA).\\n\\nIts sedative and analgesic properties reduce the need for opioids, which are associated with increased risks in obese patients. Additionally, dexmedetomidine lowers the incidence of nausea, vomiting, and other opioid-related complications, improving recovery quality."
+    },
+    {
+      "question_id": "dexmedetomidine_017",
+      "correct_options": [
+        "It provides sedation while allowing neurologic assessment during surgery"
+      ],
+      "wrong_options": [
+        "It induces deep unconsciousness, preventing patient movement",
+        "It enhances muscle relaxation, reducing the need for neuromuscular blockade",
+        "It causes significant amnesia, preventing recall of the procedure"
+      ],
+      "reference": [
+        "Use of Dexmedetomidine in Awake Neurosurgical Procedures"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "Why is dexmedetomidine preferred for sedation in patients undergoing awake craniotomy?",
+      "correct_answer_explanation": "Dexmedetomidine is ideal for awake craniotomy because it allows for sedation without respiratory depression, enabling neurologic assessment during critical stages of brain surgery.\\n\\nIts ability to maintain patient cooperation and arousability is essential for procedures requiring cortical mapping. Unlike other sedatives, dexmedetomidine does not induce deep unconsciousness or impair respiratory function, making it the agent of choice for these surgeries."
+    },
+    {
+      "question_id": "dexmedetomidine_018",
+      "correct_options": [
+        "Reduce or stop the dexmedetomidine infusion and administer fluids or a vasopressor if needed"
+      ],
+      "wrong_options": [
+        "Increase the dexmedetomidine infusion rate to achieve deeper sedation",
+        "Administer a beta-blocker to suppress reflex tachycardia",
+        "Continue the infusion and observe since dexmedetomidine does not cause significant hemodynamic changes"
+      ],
+      "reference": [
+        "Dexmedetomidine pharmacodynamics and perioperative management guidelines"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "A 68-year-old male with a history of coronary artery disease and hypertension is undergoing carotid endarterectomy under regional anesthesia. The anesthesiologist decides to use dexmedetomidine as an adjunct to improve patient comfort. Shortly after starting an IV infusion at 0.7 mcg/kg/hr, the patient develops bradycardia (HR 48 bpm) and hypotension (BP 88/50 mmHg). What is the most appropriate next step in managing this patient?",
+      "correct_answer_explanation": "Dexmedetomidine’s alpha-2 adrenergic agonism leads to reduced norepinephrine release, resulting in bradycardia and hypotension through a combination of central sympatholysis and vasodilation. These effects are dose-dependent, and higher infusion rates are more likely to cause significant hemodynamic instability, particularly in patients with cardiovascular disease. Reducing or discontinuing the infusion, along with supportive therapy (fluids or vasopressors), is the appropriate management approach."
+    },
+    {
+      "question_id": "dexmedetomidine_019",
+      "correct_options": [
+        "It provides sedation and analgesia while maintaining respiratory drive"
+      ],
+      "wrong_options": [
+        "It completely replaces the need for postoperative opioid analgesia",
+        "It accelerates emergence from anesthesia and shortens PACU stay",
+        "It has no hemodynamic effects, making it safe in all patients"
+      ],
+      "reference": [
+        "Dexmedetomidine use in bariatric anesthesia and opioid-sparing protocols"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "A 55-year-old female with severe obstructive sleep apnea (OSA) and obesity (BMI 42) is scheduled for laparoscopic sleeve gastrectomy. The anesthesiologist is considering dexmedetomidine for intraoperative sedation and postoperative pain control. What is the primary advantage of using dexmedetomidine in this patient?",
+      "correct_answer_explanation": "Dexmedetomidine is beneficial in OSA and bariatric surgery patients because it provides sedation and analgesia without significant respiratory depression, reducing reliance on opioids. It preserves respiratory drive and reduces postoperative opioid-related complications, which is especially important in high-risk patients."
+    },
+    {
+      "question_id": "dexmedetomidine_020",
+      "correct_options": [
+        "It provides sedation while preserving airway reflexes and spontaneous ventilation"
+      ],
+      "wrong_options": [
+        "It induces rapid unconsciousness to facilitate intubation",
+        "It causes complete muscle paralysis, making intubation easier",
+        "It eliminates the need for local anesthetic use during fiberoptic intubation"
+      ],
+      "reference": [
+        "Awake fiberoptic intubation sedation protocols and dexmedetomidine role"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "A 32-year-old male is undergoing awake fiberoptic intubation for anticipated difficult airway management due to a history of laryngeal trauma. Which property of dexmedetomidine makes it ideal for this procedure?",
+      "correct_answer_explanation": "Dexmedetomidine provides cooperative sedation, maintaining spontaneous ventilation and airway reflexes, which is critical during awake fiberoptic intubation. It allows patients to remain calm and responsive without compromising airway protection."
+    },
+    {
+      "question_id": "dexmedetomidine_021",
+      "correct_options": [
+        "Reduce the infusion rate due to impaired hepatic metabolism and increased drug accumulation"
+      ],
+      "wrong_options": [
+        "Use a standard loading dose and maintenance infusion without dose adjustments",
+        "Increase the infusion rate to compensate for renal clearance impairment",
+        "Avoid dexmedetomidine completely, as it is contraindicated in renal and hepatic dysfunction"
+      ],
+      "reference": [
+        "ICU sedation guidelines for patients with organ dysfunction"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "A 74-year-old male with end-stage renal disease (ESRD) and hepatic cirrhosis is admitted to the ICU for mechanical ventilation due to respiratory failure. The intensivist plans to use dexmedetomidine for sedation. What is the most appropriate approach to dosing in this patient?",
+      "correct_answer_explanation": "Dexmedetomidine is primarily metabolized by the liver, and hepatic dysfunction can significantly prolong its half-life and effects. Therefore, dose reduction is essential in patients with hepatic impairment to prevent excessive sedation, bradycardia, and hypotension."
+    },
+    {
+      "question_id": "dexmedetomidine_022",
+      "correct_options": [
+        "Stop the dexmedetomidine infusion and administer glycopyrrolate or atropine for bradycardia"
+      ],
+      "wrong_options": [
+        "Continue the infusion and wait for self-resolution of bradycardia",
+        "Administer a beta-blocker to prevent reflex tachycardia",
+        "Switch to a higher dose of dexmedetomidine to deepen sedation and prevent further hemodynamic instability"
+      ],
+      "reference": [
+        "Sedation management during MAC with dexmedetomidine"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "A 38-year-old female is undergoing a hysteroscopy under monitored anesthesia care (MAC). The anesthesiologist chooses dexmedetomidine for sedation. After the loading dose, the patient becomes bradycardic (HR 42 bpm) and hypotensive (BP 85/45 mmHg) but remains conscious and responsive. What is the most appropriate management?",
+      "correct_answer_explanation": "Dexmedetomidine-induced bradycardia and hypotension should be treated by stopping the infusion and administering an anticholinergic if needed. Continued infusion or dose escalation can exacerbate cardiovascular instability."
+    },
+    {
+      "question_id": "dexmedetomidine_023",
+      "correct_options": [
+        "A loading dose of 1.5 mcg/kg over 10 minutes, followed by 1.5 mcg/kg/hr maintenance infusion"
+      ],
+      "wrong_options": [
+        "A loading dose of 2 mcg/kg over 30 seconds, followed by continuous infusion of 2 mcg/kg/hr",
+        "A bolus dose of 5 mcg/kg IV push with no maintenance infusion",
+        "A continuous infusion only, without a loading dose"
+      ],
+      "reference": [
+        "Pediatric dexmedetomidine sedation protocols for non-invasive procedures"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "A 6-month-old infant is scheduled for an MRI under monitored anesthesia care (MAC). The anesthesiologist chooses dexmedetomidine for sedation. How should the drug be administered to this pediatric patient?",
+      "correct_answer_explanation": "In infants, dexmedetomidine is administered as a loading dose of 1.5 mcg/kg over 10 minutes, followed by a maintenance infusion of 1.5 mcg/kg/hr. This approach provides effective sedation with minimal respiratory depression during MRI."
+    },
+    {
+      "question_id": "dexmedetomidine_024",
+      "correct_options": [
+        "Geriatric patients have increased sensitivity to bradycardia and hypotension"
+      ],
+      "wrong_options": [
+        "Elderly patients require higher doses to achieve adequate sedation",
+        "Dexmedetomidine metabolism is faster in older adults, requiring dose escalation",
+        "Dexmedetomidine is contraindicated in elderly patients"
+      ],
+      "reference": [
+        "Perioperative considerations for elderly patients receiving dexmedetomidine"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "Why is dose reduction recommended when using dexmedetomidine in geriatric patients (≥65 years old)?",
+      "correct_answer_explanation": "Older adults are more sensitive to dexmedetomidine’s hemodynamic effects, including bradycardia and hypotension. As a result, lower loading doses and reduced infusion rates are recommended to prevent complications."
+    },
+    {
+      "question_id": "dexmedetomidine_025",
+      "correct_options": [
+        "Dexmedetomidine withdrawal syndrome"
+      ],
+      "wrong_options": [
+        "Propofol infusion syndrome",
+        "Opioid withdrawal",
+        "Serotonin syndrome"
+      ],
+      "reference": [
+        "ICU sedation weaning protocols and withdrawal management"
+      ],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "A patient has received dexmedetomidine for ICU sedation for 72 hours. Upon discontinuation, the patient develops hypertension, tachycardia, and agitation. What is the most likely cause?",
+      "correct_answer_explanation": "Prolonged dexmedetomidine use (>24 hours) can lead to withdrawal syndrome upon abrupt discontinuation, presenting with sympathetic rebound symptoms such as hypertension, tachycardia, and agitation. Gradual tapering is recommended to prevent this."
+    },
+    {
+      "question_id": "dexmedetomidine_026",
+      "correct_options": [
+        "0.9% Sodium chloride (normal saline)"
+      ],
+      "wrong_options": [
+        "Amphotericin B",
+        "Diazepam",
+        "Blood or plasma products"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Dexmedetomidine"
+      ],
+      "question": "Which intravenous fluid is compatible with dexmedetomidine administration?",
+      "correct_answer_explanation": "Dexmedetomidine is compatible with 0.9% sodium chloride, dextrose 5%, and lactated Ringer’s. It should not be mixed with amphotericin B, diazepam, or blood products due to potential incompatibilities. A dedicated IV line is recommended."
+    }
+  ]
+}
