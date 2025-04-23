@@ -877,11 +877,11 @@ class WebhookService{
     
                 logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_HISTORY_CREATED(userId, historyRes));
         
-                // 6 ** Delete user subscription entry **
-                const deleteRes = await UserSubscriptionDal.deleteById(userSubs[0].id, client);
-                if (!deleteRes) throw new Error(errorMessages?.IOS_WEBHOOK_ERRORS.FAILED_TO_DELETE_SUBSCRIPTION);
+                // // 6 ** Delete user subscription entry **
+                // const deleteRes = await UserSubscriptionDal.deleteById(userSubs[0].id, client);
+                // if (!deleteRes) throw new Error(errorMessages?.IOS_WEBHOOK_ERRORS.FAILED_TO_DELETE_SUBSCRIPTION);
     
-                logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_DELETED(deleteRes));
+                // logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_DELETED(deleteRes));
                 
             }
 
