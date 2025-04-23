@@ -163,7 +163,7 @@ class WebhookService{
             userId = userData?.id;
             
             /* Redeeming Offer(if user redeemed it) and keeping record for that user in DB */
-            this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
+            if(transData?.signedRenewalInfo?.offerIdentifier) this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
 
             // 2. **Get Subscription Data**
             const subscription = await SubscriptionDal.getByIndex(
@@ -365,8 +365,8 @@ class WebhookService{
 
             userId = userData?.id;
 
-             /* Redeeming Offer(if user redeemed it) and keeping record for that user in DB */
-            this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
+            /* Redeeming Offer(if user redeemed it) and keeping record for that user in DB */
+            if(transData?.signedRenewalInfo?.offerIdentifier) this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
 
             // 2. ** Get user subscriptions **
             const userSubs = await UserSubscriptionDal.getAllByIndex(
@@ -698,7 +698,7 @@ class WebhookService{
            userId = userData?.id;
 
             /* Redeeming Offer(if user redeemed it) and keeping record for that user in DB */
-            this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
+            if(transData?.signedRenewalInfo?.offerIdentifier) this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
            
             // 2. **  Get subscription **
             const subs = await SubscriptionDal.getByIndex(CONSTANTS?.IOS_WEBHOOK.COMMON.IOS_SUBSC_ID, 
