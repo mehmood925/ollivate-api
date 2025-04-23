@@ -477,9 +477,9 @@ class ExamService {
     return responseObject;
   }
   static  async listPreExams(params) {
-    let response = await ExamDal.listPreExams(params);
-    if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    return response;
+    const query = await ExamDal.generatePreExamsListQuery(params);
+    const result = await ExamDal.fetchByQuery(query);
+    return result;
   }
 }
 module.exports = { ExamService };
