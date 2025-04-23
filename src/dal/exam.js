@@ -599,13 +599,15 @@ class ExamDal {
     return result.rows[0];
   }
 
-  static async listPreExams() {
-    const query = `
+  static async generatePreExamsListQuery(params) {
+    const { page, limit } = params;
+    const offset = (page - 1) * limit;
+    const baseQuery = `
       SELECT id,title,question_count from pre_exam
     `;
-    const result = await pool.query(query);
-    if (result.rows.length === 0) return null;
-    return result.rows;
+    const countQuery = `SELECT COUNT(*) AS total_row_count FROM (${baseQuery}) AS subquery `;
+    const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
+    return { paginatedQuery, countQuery } 
   }
 }
 

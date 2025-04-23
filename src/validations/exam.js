@@ -41,3 +41,8 @@ module.exports.retakeExam = Joi.object({
 module.exports.deleteExam = Joi.object({
   examId: Joi.number().min(1).max(100000000).required(),
 });
+
+module.exports.listPreExamsSchema = Joi.object({
+  page: Joi.number().min(1).max(1000).required(),
+  limit: Joi.number().min(1).max(100).required(),
+});
