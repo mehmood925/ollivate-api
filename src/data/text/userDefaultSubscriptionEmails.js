@@ -30,8 +30,8 @@ const emailAddresses = [
   "macaulmr@udmercy.edu",
   "onealac1@udmercy.edu",
   "thompsbn@udmercy.edu",
-  "pasquake@udmercy.edu"
-
+  "pasquake@udmercy.edu",
+  "megan.krolikowski@outlook.com"
 ];
 
 
