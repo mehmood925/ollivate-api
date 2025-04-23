@@ -40,7 +40,7 @@ class OfferCodeService {
   }
 
   static async validateStripeOfferCode(params) {
-    const { userId, code } = params;
+    const { userId, code, subscription  } = params;
     const promoCodes = await stripe.promotionCodes.list({
       code: code,
       active: true,
@@ -75,74 +75,9 @@ class OfferCodeService {
     UserOfferCodeDal.create({
       user_id: userId,
       offer_code_id: existingPromo.id,
-      subscription_id: existingPromo.subscription_id,
+      // subscription_id: existingPromo.subscription_id,
     });
     OfferCodeDal.incrementRedemptionCount(params);
-    const userSubscription =
-      await UserSubscriptionDal.getUserSubscriptionByUserId(userId);
-    if (userSubscription?.subscription_id === existingPromo.subscription_id) {
-      logger.info('GET STRIPE ID AND UPDATES THE SUBSCRIPTION PROMO CODE');
-
-      const updatedSubscription = await stripe.subscriptions.update(
-        userSubscription.stripe_subscription_id,
-        {
-          promotion_code: validPromo.id,
-          proration_behavior: 'create_prorations',
-        },
-      );
-      logger.info(
-        'Promo code applied to already created subscription',
-        updatedSubscription,
-      );
-    } else {
-      const scheduled =
-        await UserSubscriptionDal.getUserPendingScheduled(userId);
-      if (scheduled?.stripe_subscription_scheduled_id) {
-        const schedule = await stripe.subscriptionSchedules.retrieve(
-          scheduled.stripe_subscription_scheduled_id,
-        );
-
-        const upgradeDownGradePriceId =
-          await SubscriptionDal.getSubscriptionById(
-            validOfferCode.subscription_id,
-          );
-        const subscription = await stripe.subscriptions.retrieve(
-          scheduled.stripe_subscription_id,
-        );
-        const updatedSubscription = await stripe.subscriptionSchedules.update(
-          schedule.id,
-          {
-            phases: [
-              {
-                items: [
-                  { price: subscription.items.data[0].price.id, quantity: 1 },
-                ],
-                start_date: subscription.current_period_start,
-                end_date: subscription.current_period_end,
-                proration_behavior: 'none',
-                // discounts: [{ promotion_code: validPromo.id }],
-              },
-              {
-                items: [
-                  {
-                    price: upgradeDownGradePriceId.stripe_price_id,
-                    quantity: 1,
-                  },
-                ],
-                start_date: subscription.current_period_end,
-                proration_behavior: 'none',
-                discounts: [{ promotion_code: validPromo.id }],
-              },
-            ],
-          },
-        );
-
-        logger.info(
-          'Promo code applied to already created subscription',
-          updatedSubscription,
-        );
-      }
-    }
      if(existingPromo.subscription_id){
       const subscriptionData = await SubscriptionDal.getSubscriptionById(existingPromo.subscription_id);
       const price = parseFloat(subscriptionData.price);
