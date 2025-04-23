@@ -7,9 +7,7 @@ const { QuestController } = require('./quest');
 class UserController {
   static async register(req, res, next) {
     try {
-      logger.info('testing in regiser api')
       const result = await UserService.register(req.body);
-      logger.info(result)
       const {accessToken, refreshToken, verificationExpiry, userId, timezone, userUUID} = result
       await QuestController.assignQuestAtRegisteration(userId, timezone)
       const permissions = await getUserPermissions(userId)
@@ -31,12 +29,12 @@ class UserController {
 
   static async login(req, res, next) {
     try {
-      logger.info('testing in login api')
       const result = await UserService.login(req.body);
-      logger.info(result)
-      const permissions = await getUserPermissions(result?.userId)
-      result['permissions'] = permissions
-      delete result?.userId
+      if (result.isEmailVerified) {
+        const permissions = await getUserPermissions(result?.userId)
+        result['permissions'] = permissions
+        delete result?.userId  
+      }
       return responseHandler({
         response: res,
         result,
