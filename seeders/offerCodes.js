@@ -26,7 +26,10 @@ const seedOfferCodes = async (params) => {
       const insertQuery = `
         INSERT INTO "offer_code" (${columns.join(',')})
         VALUES (${placeholders.join(',')})
-        ON CONFLICT (subscription_id, code, type) DO NOTHING;
+        ON CONFLICT (subscription_id, code, type) 
+        DO UPDATE SET
+          ios_offer_identifier = EXCLUDED.ios_offer_identifier
+        WHERE offer_code.ios_offer_identifier IS DISTINCT FROM EXCLUDED.ios_offer_identifier;;
       `;
 
       await client.query(insertQuery, values);

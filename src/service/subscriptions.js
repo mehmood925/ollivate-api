@@ -144,8 +144,8 @@ class SubscriptionService {
       const userRole = await UserDal.getByIndex('id', userId);
 
       logger.info(receiptValidated)
-      if(receiptValidated?.receipt?.in_app?.length && crnaUser.id !== userRole.role_id){
-        const latestTransaction = receiptValidated?.receipt?.in_app?.[0];
+      if(receiptValidated?.latest_receipt_info?.length && crnaUser.id !== userRole.role_id){
+        const latestTransaction = receiptValidated?.latest_receipt_info.find(item => item.product_id == productId);
         
         logger.info("USER ID " + userId + "ORIGINAL TRANSACTION ID " + latestTransaction?.original_transaction_id)
 
