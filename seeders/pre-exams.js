@@ -46,7 +46,7 @@ const seedPreExams = async (params) => {
 
       const exam = {
         title,
-        questions: JSON.stringify(questions),
+        questions: JSON.stringify(questions.map((q) => ({...q, question_id: parseInt(q.question_id)}))),
         question_count: questions.length,
         is_deleted: false,
         created_at: new Date(),
