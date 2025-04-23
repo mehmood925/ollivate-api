@@ -252,20 +252,13 @@ class ExamService {
       response.is_game_mode,
     );
     let { wrongQuestions } = await this.getExamById(params);
-    
+
     const _exam = await ExamDal.getExamById({ examId, userId });
     let examTimeExpired = false;
     if (_exam.timer) {  
       const totalTimeSpentOnExam = (DateTime.utc() - DateTime.fromJSDate(_exam.exam_started_at, { zone: 'utc' })) / 1000  // This is total time(In seconds) user spends on exam from time he started exam
       const totalExamTime = _exam.timer * _exam.question_count // This is total time(In seconds) user choose for an exam
       examTimeExpired = totalTimeSpentOnExam > totalExamTime;
-    }
-    if (examTimeExpired) {
-      questions.forEach((obj) => {
-        if (obj.isAttempted === false) {
-          wrongQuestions.push(obj);
-        }
-      });
     }
     const correctQuestions = response.is_game_mode
       ? questions.filter(
@@ -278,13 +271,57 @@ class ExamService {
         );
 
     const stats = await this.prepareDomainStats(questions, examTimeExpired);
+    
+    let _questions = await this.refreshExamQuestionListv2(
+      _exam.questions.questions,
+      _exam.is_game_mode,
+    );
+    const updatedQuestions = _questions.map((question) => ({
+      id: response.id,
+      tag_id: question.questionId,
+      question_title: question.questionTitle,
+      hint: response.is_game_mode ? question.hint : null,
+      rationale: response.is_game_mode ? question.rational : null,
+      reference: response.is_game_mode ? question.reference : null,
+      answer: question.answer,
+      hierarchy_types: [
+        {
+          title: question.domain,
+          type: 'domain',
+        },
+        {
+          title: question.category,
+          type: 'category',
+        },
+        {
+          title: question.topic,
+          type: 'topic',
+        },
+      ],
+      user_note: question.notes.length > 0 ? question.notes : null,
+      is_disable: false,
+    }));
+        
+    if (examTimeExpired) {
+      questions.forEach((question) => {
+        if (question.isAttempted === false) {
+          const matchedUpdatedQuestion = updatedQuestions.find(
+            (q) => q.tag_id === question.questionId
+          );
+          if (matchedUpdatedQuestion) {
+            wrongQuestions.push(matchedUpdatedQuestion);
+          }
+        }
+      });
+    }
+
     let returnObj;
     response.is_game_mode
       ? (returnObj = {
           id: response.id,
           title: response.title,
           scoreProgress: response.progress,
-          progress: (correctQuestions.length / questions.length) * 100,
+          progress: examTimeExpired ? 100 : (correctQuestions.length / questions.length) * 100,
           xpAchieved: response.xp_achieved,
           totalQuestions: questions.length,
           stats,
@@ -294,7 +331,7 @@ class ExamService {
       : (returnObj = {
           id: response.id,
           title: response.title,
-          progress: response.progress,
+          progress: examTimeExpired ? 100 : response.progress,
           scoreProgress: (correctQuestions.length / questions.length) * 100,
           xpAchieved: response.xp_achieved,
           totalQuestions: questions.length,
