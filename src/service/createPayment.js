@@ -688,9 +688,10 @@ class StripeService {
       const updatedSubscription = await stripe.subscriptions.update(
         subscriptionId,
         {
-          cancel_at: null,
+          cancel_at_period_end: true,
         },
       );
+      
       return updatedSubscription;
     } catch (error) {
       logger.error('Error canceling subscription schedule:', error);
