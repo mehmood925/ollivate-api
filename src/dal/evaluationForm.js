@@ -46,24 +46,6 @@ class EvaulationFormDal {
     return response.rows[0];
   }
   static async getTagAndTagTagRel(id, user_id, lesson_id) {
-    const baseQuery = `
-      WITH RECURSIVE tag_hierarchy AS (
-        SELECT t.id, t.title, t."type", ttr.parent_id, t.format
-        FROM crna_tag t
-        INNER JOIN crna_tag_tag_rel ttr ON ttr.tag_id = t.id
-        WHERE t.id = $1
-        
-        UNION ALL
-        
-        SELECT ct.id, ct.title, ct."type", ttr.parent_id, ct.format 
-        FROM crna_tag ct
-        INNER JOIN crna_tag_tag_rel ttr ON ttr.tag_id = ct.id 
-        INNER JOIN tag_hierarchy th ON th.id = ttr.parent_id
-      )
-      SELECT id,title,parent_id, format FROM tag_hierarchy
-      WHERE "type" = 'question'
-    `;
-
     const staticQuestionsQuery = `
       SELECT 
         t.id,
@@ -76,12 +58,10 @@ class EvaulationFormDal {
           WHERE ttr."type" = 'question' AND ttr.parent_id IS NULL;`;
 
     const [
-      result,
       staticQuestionsResult,
       userEvaluationFormResult,
       userTagResult,
     ] = await Promise.all([
-      pool.query(baseQuery, [id]),
       pool.query(staticQuestionsQuery),
       pool.query(
         `SELECT * FROM user_evaluation_form WHERE user_id = $1 AND topic_id = $2`,
@@ -113,7 +93,7 @@ class EvaulationFormDal {
     if (submissionDate && daysRemaining <= 0) {
       throw new Error('Evaluation period has passed.');
     }
-    if (result.rows.length === 0 && staticQuestionsResult.rows.length === 0) {
+    if ( staticQuestionsResult.rows.length === 0) {
       return {
         notAnsweredQuestions: [],
         answeredQuestions: [],
@@ -125,27 +105,25 @@ class EvaulationFormDal {
         aanaSubmissionMessage,
       };
     }
-    const questions = result.rows;
-    // Add static questions
-    const staticQuestions = staticQuestionsResult.rows.map((row) => ({
+
+    const questions = staticQuestionsResult.rows.map((row) => ({
       id: row.id,
       title: row.title,
       format: row.format,
       parent_id: null,
     }));
 
-    const allQuestions = [...questions, ...staticQuestions];
     const { answeredQuestions, notAnsweredQuestions } =
       await this.categorizeQuestions(
-        allQuestions,
+        questions,
         userEvaluationFormResult.rows,
       );
 
     return {
       notAnsweredQuestions,
       answeredQuestions,
-      totalQuestions: allQuestions.length,
-      progress: (answeredQuestions.length / allQuestions.length) * 100,
+      totalQuestions: questions.length,
+      progress: (answeredQuestions.length / questions.length) * 100,
       options,
       submissionDaysLeft: daysRemaining,
       aanaSubmissionStatus,
