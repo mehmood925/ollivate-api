@@ -97,6 +97,7 @@ module.exports = {
         REFUND: 'REFUND',
         REVOKE: 'REVOKE',
         RENEWAL_EXTENDED: 'RENEWAL_EXTENDED',
+        OFFER_REDEEMED: 'OFFER_REDEEMED',
         SUBTYPE: {
           INITIAL_BUY: 'INITIAL_BUY',
           RESUBSCRIBE: 'RESUBSCRIBE',
@@ -107,8 +108,10 @@ module.exports = {
           AUTO_RENEW_ENABLED: 'AUTO_RENEW_ENABLED',
           BILLING_RECOVERY: 'BILLING_RECOVERY',
           GRACE_PERIOD: 'GRACE_PERIOD',
+          VOLUNTARY: 'VOLUNTARY',
           BILLING_RETRY: 'BILLING_RETRY',
-          UNDEFINED: undefined
+          PRICE_INCREASE: 'PRICE_INCREASE',
+
 
         }
       },
