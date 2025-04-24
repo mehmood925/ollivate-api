@@ -3,6 +3,8 @@ const { UserDal, RoleDal } = require('../dal');
 const { PackagesDal } = require('../dal/packages');
 const { SubscriptionDal } = require('../dal/subscriptions');
 const { UserOfferCodeDal } = require('../dal/userOfferCode');
+const { PaymentDal } = require('../dal/userPaymentDal');
+const { UserSubscriptionDal } = require('../dal/userSubscription');
 const { getUserPermissions } = require('../utils/authorization');
 const { logger } = require('../utils/logger');
 const { PackagesService } = require('./packages');
@@ -152,6 +154,9 @@ class SubscriptionService {
         await UserDal.updateById(userId, [
           { column: 'ios_transaction_id', value: latestTransaction?.original_transaction_id }
         ])
+
+        await UserSubscriptionDal.updateUserSubsbyOriginalTransId(userId, latestTransaction?.original_transaction_id)
+        await PaymentDal.updateUserSubsbyOriginalTransId(userId, latestTransaction?.original_transaction_id)
       }
       if(crnaUser.id === userRole.role_id){
         const latestTransaction = receiptValidated?.receipt;
