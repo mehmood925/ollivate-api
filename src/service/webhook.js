@@ -145,9 +145,6 @@ class WebhookService{
                             break;
                     }
                     break;
-            
-                default:
-                    logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.UNKNOWN_SUBTYPE(notificationType)); 
             }
 
         }catch(err){
