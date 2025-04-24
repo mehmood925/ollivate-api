@@ -20,14 +20,15 @@ class OfferCodeService {
       user_id: params.userId,
       offer_code_id: params.offerCodeId,
     });
-    if (offerCodeAlreadyUsed)
+    if (offerCodeAlreadyUsed) {
       logger.info(`Offer code: ${params.code}`, errorMessages.OFFER_CODE_ALREADY_AVAILED);
-
-    UserOfferCodeDal.create({
-      user_id: params.userId,
-      offer_code_id: params.offerCodeId,
-    });
-    OfferCodeDal.incrementRedemptionCount(params);
+    } else {
+      UserOfferCodeDal.create({
+        user_id: params.userId,
+        offer_code_id: params.offerCodeId,
+      });
+      OfferCodeDal.incrementRedemptionCount(params);
+    }
     return true;
   }
 
