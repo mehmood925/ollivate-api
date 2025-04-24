@@ -133,7 +133,17 @@ class WebhookService{
                     break;
 
                 case CONSTANTS.IOS_WEBHOOK.EVENT.OFFER_REDEEMED:
-                    await this.handleOfferRedeemedEvent(payload.data, subtype, notificationType)
+                    switch (subtype) {
+                        case CONSTANTS?.IOS_WEBHOOK.EVENT.SUBTYPE.DOWNGRADE:
+                            await this.handleDowngrade(payload.data, subtype, notificationType)
+                            break;
+                        case CONSTANTS?.IOS_WEBHOOK.EVENT.SUBTYPE.UPGRADE:
+                            await this.handleUpgrade(payload?.data, subtype, notificationType)
+                            break;
+                        default:
+                            logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.UNKNOWN_SUBTYPE(notificationType, subtype)); 
+                            break;
+                    }
                     break;
             
                 default:
