@@ -38,7 +38,8 @@ class SubscriptionService {
         (userSub) => userSub.subscription_id === subscription.id,
       );
       if (subscription && subscription.plan_title && subscription.plan_title.toLowerCase() === 'year') {
-        subscription.old_price = CONSTANTS.NEW_YEARLY_PRICE;
+        // subscription.old_price = CONSTANTS.NEW_YEARLY_PRICE;
+        subscription.old_price = null;
       }
       else {
         subscription.old_price = null;
