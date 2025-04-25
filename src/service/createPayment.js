@@ -116,15 +116,16 @@ class StripeService {
         );
       }
 
-      // const userCode = await UserOfferCodeDal.getByFilter({
-      //   user_id: user_id,
-      //   // subscription_id: subscription_id,
-      // });
+      
       const offerCode = await OfferCodeDal.getByFilter({
         subscription_id: subscription_id,
         stripe_only: true
       });
-      if (offerCode?.length > 0) {
+      const userCode = await UserOfferCodeDal.getByFilter({
+        user_id: user_id,
+        offer_code_id: offerCode[0].id,
+      });
+      if (offerCode?.length > 0 && userCode?.length > 0) {
         promo_code = offerCode[0].code;
       }
 
@@ -592,7 +593,13 @@ class StripeService {
           'stripe_only': true
         }
       );
-      if (offerCode?.length > 0) {
+
+
+      const userCode = await UserOfferCodeDal.getByFilter({
+        user_id: user_id,
+        offer_code_id: offerCode[0].id,
+      });
+      if (offerCode?.length > 0 && userCode?.length > 0) {
         currentDiscount = offerCode[0].stripe_promotion_code_id;
       }
       let coupon;
