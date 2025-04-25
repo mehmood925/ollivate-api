@@ -1,14 +1,11 @@
 module.exports = {
     up: `
       DO $$
-      DECLARE
-        constraint_name text;
       BEGIN
           IF EXISTS (
               SELECT 1 FROM information_schema.columns 
               WHERE table_name = 'user_payment' AND column_name = 'user_id'
           ) AND EXISTS (
-              -- Check if FK constraint exists on user_id
               SELECT 1 
               FROM information_schema.table_constraints tc
               JOIN information_schema.key_column_usage kcu 
@@ -25,5 +22,5 @@ module.exports = {
     `,
   
     down: ``
-  };
+};
   

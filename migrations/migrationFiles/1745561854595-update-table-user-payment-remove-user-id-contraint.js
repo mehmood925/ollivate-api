@@ -3,10 +3,8 @@ module.exports = {
       DO $$
       BEGIN
           IF EXISTS (
-              SELECT 1 
-              FROM information_schema.columns 
-              WHERE table_name = 'user_subscription' 
-                AND column_name = 'user_id'
+              SELECT 1 FROM information_schema.columns 
+              WHERE table_name = 'user_subscription' AND column_name = 'user_id'
           ) AND EXISTS (
               SELECT 1 
               FROM information_schema.table_constraints tc
