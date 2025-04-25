@@ -195,7 +195,7 @@ class WebhookService{
                     ios_web_order_line_item_id: transData?.signedTransactionInfo?.webOrderLineItemId
                 };
                 /* Redeeming Offer(if user redeemed it) and keeping record for that user in DB */
-                if(transData?.signedRenewalInfo?.offerIdentifier) this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
+                // if(transData?.signedRenewalInfo?.offerIdentifier) this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
 
             } else {
                 userSubsObj = {
