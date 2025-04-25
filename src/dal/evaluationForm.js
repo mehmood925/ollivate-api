@@ -45,7 +45,7 @@ class EvaulationFormDal {
     const response = await pool.query(query, [tag_id]);
     return response.rows[0];
   }
-  static async getTagAndTagTagRel(id, user_id, lesson_id) {
+  static async getEvaluationFormProgress(id, user_id, lesson_id) {
     const staticQuestionsQuery = `
       SELECT 
         t.id,
