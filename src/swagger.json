@@ -3665,7 +3665,7 @@
         }
       }
     },
-    "/api/v1/examBuilder/listExams": {
+    "/api/v1/examBuilder/listPreExams": {
       "post": {
         "tags": ["Exam Builder", "Pre Exams"],
         "summary": "List Pre Exams",

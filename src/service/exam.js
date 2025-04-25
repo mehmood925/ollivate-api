@@ -15,9 +15,15 @@ const {
 class ExamService {
   static async createExam(params) {
     const { data, user } = params;
-    const { topics, title, isGameMode, questionCount, starred, notes, timer } = data;
+    const { topics, title, isGameMode, questionCount, starred, notes, timer , preExamId} = data;
     const userId = user.id;
     let isPremium = await checkMembership({ userId });
+    if(preExamId){
+      const examExist = await ExamDal.preExamExists(preExamId);
+      if(!examExist){
+        throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+      }
+    }
     if (!isPremium) {
       const currentDateExamCount = await currentDateCreatedExamCount({
         userId,
@@ -64,7 +70,7 @@ class ExamService {
     const fetchedQuestionIds = fetchedQuestions.map((item) => item.question_id);
     normalQuestionCount = questionCount - fetchedQuestions.length;
 
-    normalQuestions = await ExamDal.FetchExamNormalQuestions(
+    normalQuestions = preExamId ? await ExamDal.fetchExamPreExamQuestions(preExamId) : await ExamDal.FetchExamNormalQuestions(
       topics,
       normalQuestionCount,
       userId,
@@ -99,6 +105,7 @@ class ExamService {
       notes,
       hierarchy,
       questions: processedQuestions,
+      ...(preExamId ? { preExamId } : {}),
     });
 
     return examId;
@@ -230,6 +237,7 @@ class ExamService {
       title: response.title,
       wrongQuestions: paginated,
       totalRows: updatedQuestions.length,
+      ispreExam: response.is_pre_exam,
     };
   }
 
@@ -253,7 +261,7 @@ class ExamService {
       response.questions.questions,
       response.is_game_mode,
     );
-    const { wrongQuestions } = await this.getExamById(params);
+    const { wrongQuestions ,ispreExam} = await this.getExamById(params);
     const correctQuestions = response.is_game_mode
       ? questions.filter(
           (obj) =>
@@ -264,7 +272,7 @@ class ExamService {
             obj.isAttempted && obj.isAttemptedCorrect && obj.xp_achieved > 0,
         );
 
-    const stats = await this.prepareDomainStats(questions);
+    const stats = await this.prepareDomainStats(questions, ispreExam);
     let returnObj;
     response.is_game_mode
       ? (returnObj = {
@@ -292,13 +300,13 @@ class ExamService {
     return returnObj;
   }
 
-  static async prepareDomainStats(questions) {
+  static async prepareDomainStats(questions, ispreExam) {
     const domains = await TagDal.getAllByIndex('type', 'domain');
     const domainStats = this.transformDomainsData(domains);
     questions.forEach((question) => {
       const { domain, isAttempted, isAttemptedCorrect, xp_achieved } = question;
       if (isAttempted) {
-        if (isAttemptedCorrect && xp_achieved > 0) {
+        if ((isAttemptedCorrect && xp_achieved > 0) || (isAttemptedCorrect && ispreExam)) {
           domainStats[domain].correct += 1;
         } else {
           domainStats[domain].incorrect += 1;
@@ -367,6 +375,9 @@ class ExamService {
     return await Promise.all(
       questions.map(async (question) => {
         const _question = await TagDal.getByIndex('id', question.questionId);
+        if(!_question){
+          throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+        }
         question.questionTitle = _question.title;
         question.statement = _question.title;
         question.icon = _question.icon ? _question.icon : '';

@@ -11,6 +11,7 @@ module.exports.createExamSchema = Joi.object({
     .allow(null)
     .required(),
   timer: Joi.number().valid(60, 75, 90).allow(null).required(),
+  preExamId: Joi.number().min(1).allow(null)
 });
 
 module.exports.ListExamsSchema = Joi.object({

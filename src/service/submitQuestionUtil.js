@@ -164,7 +164,7 @@ class SubmitQuestionUtilClass {
     const cols = [];
     const now = Date.now();
 
-    if (lastLessonDate !== currentLocalDate) {
+    if (lastLessonDate !== currentLocalDate && !params.isPreExam) {
       isUpdated = true;
       logger.info(
         `API >> processing Streak  >> userId: ${params.userId}, currentLocalDate: ${currentLocalDate}`,

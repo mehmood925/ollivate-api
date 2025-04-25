@@ -234,6 +234,7 @@ class ExamDal {
         timer,
         hierarchy,
         questions,
+        preExamId
       } = params;
 
       await client.query('BEGIN');
@@ -248,7 +249,8 @@ class ExamDal {
         starred,
         notes,
         exam_started_at: new Date(),
-        status: CONSTANTS.EXAM_IN_PROGRESS
+        status: CONSTANTS.EXAM_IN_PROGRESS,
+        ...preExamId ? { pre_exam_id: preExamId } : {}
       };
       const examKeys = Object.keys(examObj).map((key) => `"${key}"`);
       const examValues = Object.values(examObj);
@@ -377,6 +379,10 @@ class ExamDal {
         e.created_at,
         e.status,
         e.exam_started_at,
+        CASE 
+          WHEN e.pre_exam_id IS NULL THEN false 
+          ELSE true 
+        END AS is_pre_exam,
         COALESCE(EXTRACT(EPOCH FROM NOW() - exam_started_at) > (question_count * timer), false) AS is_exam_expired
       FROM exam e
       INNER JOIN user_exam_progress utp on e.id = utp.exam_id
@@ -420,7 +426,11 @@ class ExamDal {
         e.is_game_mode,
         exam_started_at,
         last_question_attempted_at,
-        question_count
+        question_count,
+        CASE 
+          WHEN e.pre_exam_id IS NULL THEN false 
+          ELSE true 
+        END AS is_pre_exam
       FROM exam e
       INNER JOIN user_exam_progress utp on e.id = utp.exam_id
       WHERE e.id = $1 AND utp.user_id = $2 AND e.is_deleted = false
@@ -608,6 +618,54 @@ class ExamDal {
     const countQuery = `SELECT COUNT(*) AS total_row_count FROM (${baseQuery}) AS subquery `;
     const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
     return { paginatedQuery, countQuery } 
+  }
+
+
+  static async fetchExamPreExamQuestions(id) {
+    const query = `
+      SELECT questions 
+      FROM pre_exam 
+      WHERE id = $1
+    `;
+    const result = await pool.query(query, [id]);
+    if (result.rows.length === 0) return null;
+
+    const questions = result.rows[0].questions.slice(0, 2);
+
+    const questionIds = questions.map(q => q.question_id);
+    const placeholders = questionIds.map((_, idx) => `$${idx + 1}`).join(',');
+    const optionsQuery = `
+      SELECT id AS "optionId", option AS "optionText", question_id 
+      FROM question_option 
+      WHERE question_id IN (${placeholders})
+    `;
+    const optionsResult = await pool.query(optionsQuery, questionIds);
+    const options = optionsResult.rows;
+    const optionsByQuestion = options.reduce((acc, opt) => {
+      if (!acc[opt.question_id]) acc[opt.question_id] = [];
+      acc[opt.question_id].push({
+        optionId: opt.optionId,
+        optionText: opt.optionText,
+      });
+      return acc;
+    }, {});
+
+    questions.forEach(q => {
+      q.options = optionsByQuestion[q.question_id] || [];
+      q.questionId = parseInt(q.question_id);
+    });
+
+    return questions;
+  }
+
+  static async preExamExists(id) {
+    const query = `
+      SELECT id,title,question_count from pre_exam
+      WHERE id = $1
+    `;
+    const result = await pool.query(query, [id]);
+    return result.rows.length === 1
+
   }
 }
 

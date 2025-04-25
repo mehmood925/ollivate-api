@@ -126,8 +126,7 @@ class ExamSubmissionService {
     isCorrect = !examTimeExpired ? isCorrect : false;
     
     /* Question reward calculation */
-
-    let xp = await SubmitQuestionUtilClass.calculateXp(
+    let xp = _exam?.is_pre_exam ? 0 : await SubmitQuestionUtilClass.calculateXp(
       question,
       isCorrect,
       examQuestionsObject.isAttemptedBefore,
@@ -140,7 +139,7 @@ class ExamSubmissionService {
     /* Streak Calculation */
     const { streak, isUpdated, streakPopup } =
       await SubmitQuestionUtilClass.processStreak({
-        userId,
+        userId,isPreExam: _exam?.is_pre_exam,
       });
     logger.info(
       `API >> Save Exam Response >> userId: ${userId}, questionId: ${question.questionId}, examId: ${examId}, streak: ${streak}`,
