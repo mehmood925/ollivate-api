@@ -621,7 +621,7 @@ class ExamDal {
   }
 
 
-  static async fetchExamPreExamQuestions(id) {
+  static async fetchPreExamQuestions(id) {
     const query = `
       SELECT questions 
       FROM pre_exam 

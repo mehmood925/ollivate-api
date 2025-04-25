@@ -71,7 +71,7 @@ class ExamService {
     const fetchedQuestionIds = fetchedQuestions.map((item) => item.question_id);
     normalQuestionCount = questionCount - fetchedQuestions.length;
 
-    normalQuestions = preExamId ? await ExamDal.fetchExamPreExamQuestions(preExamId) : await ExamDal.FetchExamNormalQuestions(
+    normalQuestions = preExamId ? await ExamDal.fetchPreExamQuestions(preExamId) : await ExamDal.FetchExamNormalQuestions(
       topics,
       normalQuestionCount,
       userId,
