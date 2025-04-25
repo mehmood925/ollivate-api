@@ -3603,7 +3603,7 @@
       }
     },
 
-    "/api/v1/offerCode/{offerCode}/{platform}": {
+    "/api/v1/offerCode/{offerCode}/{subscription}/{platform}": {
       "get": {
         "tags": ["Offer Code"],
         "summary": "Validate and Fetch Offer URL",
@@ -3622,6 +3622,14 @@
           },
           {
             "name": "offerCode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subscription",
             "in": "path",
             "required": true,
             "schema": {

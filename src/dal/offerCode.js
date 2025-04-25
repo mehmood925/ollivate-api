@@ -25,6 +25,20 @@ class OfferCodeDal {
     return result.rows[0];
   }
 
+  static async getByFilter(filter = {}) {
+    const keys = Object.keys(filter);
+    if (keys.length === 0) return null;
+  
+    const conditions = keys.map((key, idx) => `"${key}" = $${idx + 1}`).join(' AND ');
+    const values = Object.values(filter);
+  
+    const query = `SELECT * FROM "offer_code" WHERE ${conditions}`;
+    const result = await pool.query(query, values);
+  
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
+
   static async deleteByIndex(index, value) {
     const result = await pool.query(
       `DELETE FROM "offer_code" WHERE "${index}" = $1 RETURNING *`,
@@ -37,15 +51,17 @@ class OfferCodeDal {
   }
 
   static async validateOfferCode(params) {
-    const { code, platform } = params;
+    const { code, subscription, platform } = params;
     const query = `
       SELECT id, discount, url, code, subscription_id
       FROM "offer_code" 
       WHERE code = $1 
         AND $2 >= ${platform}_valid_from 
         AND (${platform}_valid_until IS NULL OR $2 <= ${platform}_valid_until) 
-        AND ${platform}_only=$3`;
-    const result = await pool.query(query, [code, new Date(), true]);
+        AND ${platform}_only=$3
+        AND subscription_id=$4
+        `;
+    const result = await pool.query(query, [code, new Date(), true, subscription]);
     return result.rows[0];
   }
 

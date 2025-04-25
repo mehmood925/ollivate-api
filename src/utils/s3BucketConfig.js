@@ -59,18 +59,18 @@ const uploadFileToS3 = async (file) => {
 };
 
 const deleteFromS3 = async (url) => {
-  const urlParts = new URL(url);
-  const bucket = urlParts.hostname.split('.')[0];
-  const key = decodeURIComponent(urlParts.pathname.substring(1));
+  // const urlParts = new URL(url);
+  // const bucket = urlParts.hostname.split('.')[0];
+  // const key = decodeURIComponent(urlParts.pathname.substring(1));
 
-  const deleteParams = {
-    Bucket: bucket,
-    Key: key,
-  };
+  // const deleteParams = {
+  //   Bucket: bucket,
+  //   Key: key,
+  // };
 
   try {
-    const command = new DeleteObjectCommand(deleteParams);
-    await s3Client.send(command);
+//    const command = new DeleteObjectCommand(deleteParams);
+  //  await s3Client.send(command);
     return true;
   } catch (err) {
     throw new Error('Failed to delete file from S3');
