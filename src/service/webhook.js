@@ -156,25 +156,11 @@ class WebhookService{
         logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_STARTED(CONSTANTS.IOS_WEBHOOK.EVENT.SUBSCRIBED, subtype));
         const client = await BaseTransactionDal.beginTransaction();
         let userId;
-    
+        let userSubsObj;
         try {
 
             // Ensure client is active before proceeding
             if (!client) throw new Error("Database client is not available.");
-
-            // 1. **Get User Data**
-            const userData = await UserDal.getByIndex(
-                "uuid",
-                transData?.signedRenewalInfo.appAccountToken,
-                client
-            );
-            if (!userData) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_NOT_FOUND_BY_IOS_TRANS_ID);
-            
-            logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_SELECTED(userData));
-            userId = userData?.id;
-            
-            /* Redeeming Offer(if user redeemed it) and keeping record for that user in DB */
-            if(transData?.signedRenewalInfo?.offerIdentifier) this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
 
             // 2. **Get Subscription Data**
             const subscription = await SubscriptionDal.getByIndex(
@@ -185,22 +171,48 @@ class WebhookService{
             if (!subscription) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.SUBSCRIPTION_NOT_FOUND);
             
             logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBS_SELECTED(subscription));
-    
-            // 3. **Prepare Subscription Object**
-            const userSubsObj = {
-                user_id: userId,
-                subscription_id: subscription?.id,
-                subscription_date: dateFormat(transData?.signedTransactionInfo?.purchaseDate),
-                auto_renewal_date: dateFormat(transData?.signedRenewalInfo?.renewalDate),
-                auto_renew: CONSTANTS.IOS_WEBHOOK.IOS_STATUS.IOS_AUTO_RENEW_STATUS[transData?.signedRenewalInfo.autoRenewStatus],
-                status: CONSTANTS.IOS_WEBHOOK.IOS_STATUS.STATUS[transData?.status],
-                ios_original_transaction_id: transData?.signedTransactionInfo?.originalTransactionId,
-                ios_transaction_id: transData?.signedTransactionInfo?.transactionId,
-                ios_bundle_id: transData?.signedTransactionInfo?.bundleId,
-                expired_date: dateFormat(transData?.signedTransactionInfo?.expiresDate),
-                ios_web_order_line_item_id: transData?.signedTransactionInfo?.webOrderLineItemId
-            };
-    
+            
+            if(transData?.signedRenewalInfo.appAccountToken) {
+                // 1. **Get User Data**
+                const userData = await UserDal.getByIndex(
+                    "uuid",
+                    transData?.signedRenewalInfo.appAccountToken,
+                    client
+                );
+                logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_SELECTED(userData));
+                userId = userData?.id;
+                userSubsObj = {
+                    user_id: userId,
+                    subscription_id: subscription?.id,
+                    subscription_date: dateFormat(transData?.signedTransactionInfo?.purchaseDate),
+                    auto_renewal_date: dateFormat(transData?.signedRenewalInfo?.renewalDate),
+                    auto_renew: CONSTANTS.IOS_WEBHOOK.IOS_STATUS.IOS_AUTO_RENEW_STATUS[transData?.signedRenewalInfo.autoRenewStatus],
+                    status: CONSTANTS.IOS_WEBHOOK.IOS_STATUS.STATUS[transData?.status],
+                    ios_original_transaction_id: transData?.signedTransactionInfo?.originalTransactionId,
+                    ios_transaction_id: transData?.signedTransactionInfo?.transactionId,
+                    ios_bundle_id: transData?.signedTransactionInfo?.bundleId,
+                    expired_date: dateFormat(transData?.signedTransactionInfo?.expiresDate),
+                    ios_web_order_line_item_id: transData?.signedTransactionInfo?.webOrderLineItemId
+                };
+                /* Redeeming Offer(if user redeemed it) and keeping record for that user in DB */
+                if(transData?.signedRenewalInfo?.offerIdentifier) this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
+
+            } else {
+                userSubsObj = {
+                   
+                    subscription_id: subscription?.id,
+                    subscription_date: dateFormat(transData?.signedTransactionInfo?.purchaseDate),
+                    auto_renewal_date: dateFormat(transData?.signedRenewalInfo?.renewalDate),
+                    auto_renew: CONSTANTS.IOS_WEBHOOK.IOS_STATUS.IOS_AUTO_RENEW_STATUS[transData?.signedRenewalInfo.autoRenewStatus],
+                    status: CONSTANTS.IOS_WEBHOOK.IOS_STATUS.STATUS[transData?.status],
+                    ios_original_transaction_id: transData?.signedTransactionInfo?.originalTransactionId,
+                    ios_transaction_id: transData?.signedTransactionInfo?.transactionId,
+                    ios_bundle_id: transData?.signedTransactionInfo?.bundleId,
+                    expired_date: dateFormat(transData?.signedTransactionInfo?.expiresDate),
+                    ios_web_order_line_item_id: transData?.signedTransactionInfo?.webOrderLineItemId
+                };
+            }
+                        
              // 4. **Store Subscription in Database**
             const userSubsRes = await UserSubscriptionDal.create(userSubsObj, client);
             if (!userSubsRes) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_CREATE_USER_SUBSC);
@@ -209,36 +221,54 @@ class WebhookService{
     
              // 5. **Prepare Payment Object**
             const amount = parseFloat((transData?.signedTransactionInfo?.price / 1000).toFixed(3));
-            const userPayment = {
-                user_id: userId,
-                subscription_id: subscription?.id,
-                amount: amount,
-                currency: transData?.signedTransactionInfo?.currency,
-                description: CONSTANTS.IOS_WEBHOOK.COMMON.IOS_EVENT_DESC(eventType, subtype, amount, transData?.signedTransactionInfo?.currency),
-                date: dateFormat(transData?.signedTransactionInfo?.purchaseDate),
-                status: CONSTANTS.IOS_WEBHOOK.IOS_STATUS.STATUS[transData?.status],
-                ios_original_transaction_id: transData?.signedTransactionInfo?.originalTransactionId,
-                ios_transaction_id: transData?.signedTransactionInfo?.transactionId,
-                ios_bundle_id: transData?.signedTransactionInfo?.bundleId,
-                ios_web_order_line_item_id: transData?.signedTransactionInfo?.webOrderLineItemId
-            };
-    
+            let userPayment
+            if(userId) {
+                userPayment = {
+                    user_id: userId,
+                    subscription_id: subscription?.id,
+                    amount: amount,
+                    currency: transData?.signedTransactionInfo?.currency,
+                    description: CONSTANTS.IOS_WEBHOOK.COMMON.IOS_EVENT_DESC(eventType, subtype, amount, transData?.signedTransactionInfo?.currency),
+                    date: dateFormat(transData?.signedTransactionInfo?.purchaseDate),
+                    status: CONSTANTS.IOS_WEBHOOK.IOS_STATUS.STATUS[transData?.status],
+                    ios_original_transaction_id: transData?.signedTransactionInfo?.originalTransactionId,
+                    ios_transaction_id: transData?.signedTransactionInfo?.transactionId,
+                    ios_bundle_id: transData?.signedTransactionInfo?.bundleId,
+                    ios_web_order_line_item_id: transData?.signedTransactionInfo?.webOrderLineItemId
+                };
+            } else {
+                userPayment = {
+                    subscription_id: subscription?.id,
+                    amount: amount,
+                    currency: transData?.signedTransactionInfo?.currency,
+                    description: CONSTANTS.IOS_WEBHOOK.COMMON.IOS_EVENT_DESC(eventType, subtype, amount, transData?.signedTransactionInfo?.currency),
+                    date: dateFormat(transData?.signedTransactionInfo?.purchaseDate),
+                    status: CONSTANTS.IOS_WEBHOOK.IOS_STATUS.STATUS[transData?.status],
+                    ios_original_transaction_id: transData?.signedTransactionInfo?.originalTransactionId,
+                    ios_transaction_id: transData?.signedTransactionInfo?.transactionId,
+                    ios_bundle_id: transData?.signedTransactionInfo?.bundleId,
+                    ios_web_order_line_item_id: transData?.signedTransactionInfo?.webOrderLineItemId
+                };
+            }
+            
              // 6. **Store Payment in Database**
             const userPaymentRes = await PaymentDal.create(userPayment, client);
             if (!userPaymentRes) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_CREATE_USER_PAYMENT);
             
             logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.PAYMENT_CREATED(userId, userPaymentRes));
     
-            // 7. **Update User Subscription Status**
-            const user = await UserDal.updateById(userId, [
-                { column: CONSTANTS.IOS_WEBHOOK.COMMON.IS_PREMIUM, value: true },
-                { column: CONSTANTS.IOS_WEBHOOK.COMMON.HEART, value: -1 },
-                { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: subscription?.id }
-            ], client);
-    
-            if (!user) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_UPDATE_USER);
-            logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_UPDATED(userId));
-    
+            if(userId) {
+                // 7. **Update User Subscription Status**
+                const user = await UserDal.updateById(userId, [
+                    { column: CONSTANTS.IOS_WEBHOOK.COMMON.IS_PREMIUM, value: true },
+                    { column: CONSTANTS.IOS_WEBHOOK.COMMON.HEART, value: -1 },
+                    { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: subscription?.id }
+                ], client);
+        
+                if (!user) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_UPDATE_USER);
+                logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_UPDATED(userId));
+            }
+
             // 8. **Commit Transaction**
             await BaseTransactionDal.commitTransaction(client);
             logger.info(CONSTANTS.IOS_WEBHOOK.COMMON.IOS_WEBHOOK_EVENT_ENDED(eventType, subtype));
