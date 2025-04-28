@@ -382,6 +382,15 @@ module.exports = {
   },
   INVALID_ROLE_CHOSEN:{
     message: "You've chosen invalid role"
+  },
+  CE_REDEMPTION_EXPIRED: {
+    message: "CE credit redemption period has expired."
+  },
+  CE_REDEMPTION_ALREADY_REDEEMED: {
+    message: "CE credit has already been redeemed."
+  },
+  CE_INSUFFICIENT_COINS: {
+    message: "Insufficient CE coins."
   }
 
 };
