@@ -251,5 +251,9 @@ module.exports = {
     DISCOUNT_PRICE:  10,
     FREE_CE_COIN: 1,
     FREE_HEARTS: 10,
+    AANA_STATUSES:{
+      SUCCESS: "success",
+      FAILED: "failed",
+    }
   },
 };
