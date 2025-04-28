@@ -3675,7 +3675,7 @@
     },
     "/api/v1/examBuilder/listPreExams": {
       "post": {
-        "tags": ["Exam Builder", "Pre Exams"],
+        "tags": ["Pre Exams"],
         "summary": "List Pre Exams",
         "description": "List Pre Exams",
         "operationId": "list-pre-exams",
