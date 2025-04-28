@@ -43,69 +43,68 @@ class TagService {
     } catch (error) {
       return false;
     }
-  };
+  }
 
   static async tagReport() {
     const records = await TagDal.tagReport();
-    console.log({records: records.length})
+    console.log({ records: records.length });
     let urlCount = 0;
     let curruptedUrls = [];
     let count = 0;
     for (let item of records) {
       count += 1;
-      console.log("==============");
-      console.log({records: records.length})
-      console.log({count});
-      console.log({urlCount});
-      console.log({curruptedUrls: curruptedUrls.length})
+      console.log('==============');
+      console.log({ records: records.length });
+      console.log({ count });
+      console.log({ urlCount });
+      console.log({ curruptedUrls: curruptedUrls.length });
       const results = {};
-  
+
       if (item.icon && item.icon.trim() !== '') {
         results.icon = await this.isValidUrl(item.icon);
-        urlCount+=1;
+        urlCount += 1;
         if (results.icon === false) {
-          curruptedUrls.push(item.icon)
+          curruptedUrls.push(item.icon);
         }
       } else {
         results.icon = null;
       }
-  
+
       if (item.hint_url && item.hint_url.trim() !== '') {
         results.hint_url = await this.isValidUrl(item.hint_url);
-        urlCount+=1;
+        urlCount += 1;
         if (results.hint_url === false) {
-          curruptedUrls.push(item.hint_url)
+          curruptedUrls.push(item.hint_url);
         }
       } else {
         results.hint_url = null;
       }
-  
+
       if (item.rationale_url && item.rationale_url.trim() !== '') {
         results.rationale_url = await this.isValidUrl(item.rationale_url);
-        urlCount+=1;
+        urlCount += 1;
         if (results.rationale_url === false) {
-          curruptedUrls.push(item.rationale_url)
+          curruptedUrls.push(item.rationale_url);
         }
       } else {
         results.rationale_url = null;
       }
       item.status = results;
     }
-    const failedStatus = records.filter(item => {
-      return Object.values(item.status).some(val => val === false);
+    const failedStatus = records.filter((item) => {
+      return Object.values(item.status).some((val) => val === false);
     });
     return {
       total_questions: records.length,
       total_images: urlCount,
       currupted_or_deleted_images: curruptedUrls.length,
       currupted_urls: curruptedUrls,
-      question_data_with_currupted_urls: failedStatus
-    }
+      question_data_with_currupted_urls: failedStatus,
+    };
     // total number of images in database
     // total questions that have images
     // total currupted images number
     // currupted images array
-
   }
 
   static async listDomains(loggedUser) {
@@ -134,11 +133,11 @@ class TagService {
     }
     const { title: userRole } = await getUserRole(roleId);
     let response = null;
-    if(userRole === CONSTANTS.ROLE_SRNA){
+    if (userRole === CONSTANTS.ROLE_SRNA) {
       response = await TagDal.verifyTagExistance([
         { id: lessonId, type: CONSTANTS.LESSON },
       ]);
-    }else if(userRole === CONSTANTS.ROLE_CRNA){
+    } else if (userRole === CONSTANTS.ROLE_CRNA) {
       response = await CrnaTagDal.verifyTagExistance([
         { id: lessonId, type: CONSTANTS.LESSON },
       ]);
@@ -166,9 +165,9 @@ class TagService {
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions not found in cache`,
       );
       let newQuestions = [];
-      if(userRole === CONSTANTS.ROLE_SRNA){
+      if (userRole === CONSTANTS.ROLE_SRNA) {
         newQuestions = await TagDal.listQuestionsByLesson(lessonId);
-      }else if(userRole === CONSTANTS.ROLE_CRNA){
+      } else if (userRole === CONSTANTS.ROLE_CRNA) {
         newQuestions = await CrnaTagDal.listQuestionsByLesson(lessonId);
       }
 
@@ -178,11 +177,11 @@ class TagService {
       const processedNewQuestions = await this.processQuestionList(
         newQuestions,
         userId,
-        userRole
+        userRole,
       );
-      
+
       let processedRevisedQuestions = [];
-      if(userRole === CONSTANTS.ROLE_SRNA){
+      if (userRole === CONSTANTS.ROLE_SRNA) {
         const { spacedRepititionQuestions, length } =
           await getSpacedRepetitionQuestions({
             userId,
@@ -195,7 +194,7 @@ class TagService {
           processedRevisedQuestions = await this.processQuestionList(
             spacedRepititionQuestions,
             userId,
-            userRole
+            userRole,
           );
         }
       }
@@ -244,7 +243,11 @@ class TagService {
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions contain revised questions`,
           );
           questions = [...cacheQuestions];
-          questions = await this.refreshQuestionList(questions, userId, userRole);
+          questions = await this.refreshQuestionList(
+            questions,
+            userId,
+            userRole,
+          );
           RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
             totalQuestions: questions.length,
             answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
@@ -264,7 +267,7 @@ class TagService {
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions does not contain revised questions`,
           );
           let processedRevisedQuestions = [];
-          if(userRole === CONSTANTS.ROLE_SRNA){
+          if (userRole === CONSTANTS.ROLE_SRNA) {
             const { spacedRepititionQuestions, length } =
               await getSpacedRepetitionQuestions({
                 userId,
@@ -296,7 +299,11 @@ class TagService {
           logger.info(
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, finalised questions length after removing duplicates: ${questions.length}`,
           );
-          questions = await this.refreshQuestionList(questions, userId, userRole);
+          questions = await this.refreshQuestionList(
+            questions,
+            userId,
+            userRole,
+          );
           logger.info(
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, questions refreshed`,
           );
@@ -529,37 +536,41 @@ class TagService {
     return responseObject;
   }
 
-  static async processQuestionList(questions, userId, userRole=CONSTANTS.ROLE_SRNA) {
-
+  static async processQuestionList(
+    questions,
+    userId,
+    userRole = CONSTANTS.ROLE_SRNA,
+  ) {
     return await Promise.all(
       questions.map(async (question) => {
         let isStarred = false;
         let notes = [];
-        let starredData = null, questionNotes = null;
-        if(userRole === CONSTANTS.ROLE_SRNA){
+        let starredData = null,
+          questionNotes = null;
+        if (userRole === CONSTANTS.ROLE_SRNA) {
           starredData = await UserStarredDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.question_id,
           });
-        }else if(userRole === CONSTANTS.ROLE_CRNA){
+        } else if (userRole === CONSTANTS.ROLE_CRNA) {
           starredData = await CrnaUserStarredDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.question_id,
           });
         }
 
-        if(userRole === CONSTANTS.ROLE_SRNA){
+        if (userRole === CONSTANTS.ROLE_SRNA) {
           questionNotes = await UserNotesDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.question_id,
           });
-        } else if(userRole === CONSTANTS.ROLE_CRNA){
+        } else if (userRole === CONSTANTS.ROLE_CRNA) {
           questionNotes = await CrnaUserNotesDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.question_id,
           });
-        } 
-        
+        }
+
         if (starredData) isStarred = true;
         if (questionNotes) notes = questionNotes;
 
@@ -588,47 +599,52 @@ class TagService {
     );
   }
 
-  static async refreshQuestionList(questions, userId, userRole=CONSTANTS.ROLE_SRNA) {
-    
+  static async refreshQuestionList(
+    questions,
+    userId,
+    userRole = CONSTANTS.ROLE_SRNA,
+  ) {
     return await Promise.all(
       questions.map(async (question) => {
-        let _question = null, starredData = null, questionNotes = null;
-        if(userRole === CONSTANTS.ROLE_SRNA){
+        let _question = null,
+          starredData = null,
+          questionNotes = null;
+        if (userRole === CONSTANTS.ROLE_SRNA) {
           _question = await TagDal.getByIndexWithOptions(
             'id',
             question.questionId,
           );
-        }else if(userRole === CONSTANTS.ROLE_CRNA){
+        } else if (userRole === CONSTANTS.ROLE_CRNA) {
           _question = await CrnaTagDal.getByIndexWithOptions(
             'id',
             question.questionId,
           );
         }
 
-        if(userRole === CONSTANTS.ROLE_SRNA){
+        if (userRole === CONSTANTS.ROLE_SRNA) {
           starredData = await UserStarredDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.questionId,
           });
-        }else if(userRole === CONSTANTS.ROLE_CRNA){
+        } else if (userRole === CONSTANTS.ROLE_CRNA) {
           starredData = await CrnaUserStarredDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.questionId,
           });
         }
 
-        if(userRole === CONSTANTS.ROLE_SRNA){
+        if (userRole === CONSTANTS.ROLE_SRNA) {
           questionNotes = await UserNotesDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.questionId,
           });
-        }else if(userRole === CONSTANTS.ROLE_CRNA){
+        } else if (userRole === CONSTANTS.ROLE_CRNA) {
           questionNotes = await CrnaUserNotesDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.questionId,
           });
         }
-        
+
         question.questionTitle = _question.title;
         question.statement = _question.title;
         question.icon = _question.icon ? _question.icon : '';
@@ -2024,59 +2040,62 @@ class TagService {
   }
 
   static async crnaListMapscreenHierarchy(params) {
-    // const { userId, categoryId } = params;
-    const { userId, topicId } = params;
+    const { userId, categoryId } = params;
+    // const { userId, topicId } = params;
 
     let data = [];
-    // let categories = [];
-    let topics = [];
-    // if (!categoryId) {
-    if (!topicId) {
-      // categories = await CrnaTagDal.getCategories();
-      topics = await CrnaTagDal.getTopics();
+    let categories = [];
+    // let topics = [];
+    if (!categoryId) {
+      // if (!topicId) {
+      categories = await CrnaTagDal.getCategories();
+      // topics = await CrnaTagDal.getTopics();
     } else {
-      // const response = await CrnaTagDal.verifyTagExistance([
-      //   { id: categoryId, type: 'category' },
-      // ]);
       const response = await CrnaTagDal.verifyTagExistance([
-        { id: topicId, type: 'topic' },
+        { id: categoryId, type: 'category' },
       ]);
+      // const response = await CrnaTagDal.verifyTagExistance([
+      //   { id: topicId, type: 'topic' },
+      // ]);
       if (!response) {
         throw new CustomError(ERROR_CODES.INVALID_DATA);
       }
-      // categories = await CrnaTagDal.getCategoryByIdForMapscreen(categoryId);
-      topics = await CrnaTagDal.getTopicByIdForMapscreen(topicId);
+      categories = await CrnaTagDal.getCategoryByIdForMapscreen(categoryId);
+      // topics = await CrnaTagDal.getTopicByIdForMapscreen(topicId);
     }
-    // if (categories.length > 0) {
-    if (topics.length > 0) {
-      // data = this.crnaMapScreenAndCalculation({
-      //   categories,
-      //   userId,
-      // });
+    if (categories.length > 0) {
+      // if (topics.length > 0) {
       data = this.crnaMapScreenAndCalculation({
-        topics,
+        categories,
         userId,
       });
+      // data = this.crnaMapScreenAndCalculation({
+      //   topics,
+      //   userId,
+      // });
     }
     return data;
   }
 
   static async crnaMapScreenAndCalculation(params) {
-    // const { categories, userId } = params;
-    const { topics, userId } = params;
+    const { categories, userId } = params;
+    // const { topics, userId } = params;
     const finalResult = await Promise.all(
-      // categories.map(async (category) => {
-      topics.map(async (topic) => {
-        // const categoryData = await CrnaUserTagDal.getTagUserTag(category.id, userId);
-        const topicData = await CrnaUserTagDal.getTagUserTag(topic.id, userId);
-        // const result = await this.crnaCalculateProgressRecursive(
-        //   categoryData,
-        //   userId,
-        // );
-        const result = await this.crnaCalculateProgressRecursive(
-          topicData,
+      categories.map(async (category) => {
+        // topics.map(async (topic) => {
+        const categoryData = await CrnaUserTagDal.getTagUserTag(
+          category.id,
           userId,
         );
+        // const topicData = await CrnaUserTagDal.getTagUserTag(topic.id, userId);
+        const result = await this.crnaCalculateProgressRecursive(
+          categoryData,
+          userId,
+        );
+        // const result = await this.crnaCalculateProgressRecursive(
+        //   topicData,
+        //   userId,
+        // );
         // result.sort_order = topic.sort_order;
         result[CONSTANTS.STATUS] =
           result?.progress === 0
@@ -2108,19 +2127,26 @@ class TagService {
         CONSTANTS.CACHE_LESSON,
         `${userId}:${tag.id}`,
       );
-      
+
       // First check if we have evaluation form status for this lesson
       if (tag.aana_evaluation_form_status === 'success') {
         tag[CONSTANTS.PROGRESS] = 100;
-        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null
+        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null;
       } else if (tag.aana_evaluation_form_status === 'failed') {
         tag[CONSTANTS.PROGRESS] = 99;
-        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = getRemainingDays(tag.submission_date)
+        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = getRemainingDays(
+          tag.submission_date,
+        );
       } else if (!lesson) {
         // If no evaluation status and no cached lesson, check if we have user_answer_count
         if (tag.user_answer_count && tag.total_no_of_questions) {
-          tag[CONSTANTS.PROGRESS] = Math.min(100, Math.ceil((tag.user_answer_count / tag.total_no_of_questions) * 100));
-          tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null
+          tag[CONSTANTS.PROGRESS] = Math.min(
+            100,
+            Math.ceil(
+              (tag.user_answer_count / tag.total_no_of_questions) * 100,
+            ),
+          );
+          tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null;
         } else {
           tag[CONSTANTS.PROGRESS] = 0;
         }
@@ -2134,8 +2160,11 @@ class TagService {
           : tag[CONSTANTS.PROGRESS] > 0
             ? CONSTANTS.INPROGRESS
             : CONSTANTS.START;
+      delete tag.user_answer_count;
+      delete tag.total_no_of_questions;
+
       return tag;
-    }else{
+    } else {
       let tagProgressSum = 0;
       let finalProgress = 0;
       let childrenWithProgress = [];
@@ -2143,7 +2172,11 @@ class TagService {
       if (children !== null) {
         childrenWithProgress = await Promise.all(
           children.map((child) => {
-            return this.crnaCalculateProgressRecursive(child, userId, visitedTags);
+            return this.crnaCalculateProgressRecursive(
+              child,
+              userId,
+              visitedTags,
+            );
           }),
         );
         if (childrenWithProgress && childrenWithProgress.length > 0) {
@@ -2155,20 +2188,20 @@ class TagService {
           );
         }
       }
-      let tagProgress = 0
-      let submissionDaysLeft = null
-      if(tag.type === 'question') {
-        tagProgress = 100
+      let tagProgress = 0;
+      let submissionDaysLeft = null;
+      if (tag.type === 'question') {
+        tagProgress = 100;
       } else {
-        if(tag.user_answer_count) {
-
-          if(tag.aana_evaluation_form_status === 'success') {
-            tagProgress = 100
-          } else if(tag.aana_evaluation_form_status === 'failed') {
-            tagProgress = 99
-            submissionDaysLeft = getRemainingDays(tag.submission_date)
+        if (tag.user_answer_count) {
+          if (tag.aana_evaluation_form_status === 'success') {
+            tagProgress = 100;
+          } else if (tag.aana_evaluation_form_status === 'failed') {
+            tagProgress = 99;
+            submissionDaysLeft = getRemainingDays(tag.submission_date);
           } else {
-            tagProgress = (tag.user_answer_count / tag.total_no_of_questions * 100)
+            tagProgress =
+              (tag.user_answer_count / tag.total_no_of_questions) * 100;
           }
         }
       }
@@ -2176,34 +2209,36 @@ class TagService {
       // const tagProgress = tag.type === 'question' ? 100 : tag.user_answer_count ?
       //   tag.type === 'feedback-lesson' ? tag.anna_feedback_status === 'success' ?
       //  (tag.user_answer_count / tag.total_no_of_questions * 100) : 0;
-      tag[CONSTANTS.PROGRESS] = tag.type === CONSTANTS.FEEDBACK_LESSON ? tagProgress : finalProgress;
-      tag[CONSTANTS.STATUS] = tag.type === CONSTANTS.FEEDBACK_LESSON
-        ? tagProgress === 100
-          ? CONSTANTS.COMPLETED
-          : tagProgress > 0
-            ? CONSTANTS.INPROGRESS
-            : CONSTANTS.START
-        : finalProgress === 100
-          ? CONSTANTS.COMPLETED
-          : finalProgress > 0
-            ? CONSTANTS.INPROGRESS
-            : CONSTANTS.START;
-      tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = submissionDaysLeft
+      tag[CONSTANTS.PROGRESS] =
+        tag.type === CONSTANTS.FEEDBACK_LESSON ? tagProgress : finalProgress;
+      tag[CONSTANTS.STATUS] =
+        tag.type === CONSTANTS.FEEDBACK_LESSON
+          ? tagProgress === 100
+            ? CONSTANTS.COMPLETED
+            : tagProgress > 0
+              ? CONSTANTS.INPROGRESS
+              : CONSTANTS.START
+          : finalProgress === 100
+            ? CONSTANTS.COMPLETED
+            : finalProgress > 0
+              ? CONSTANTS.INPROGRESS
+              : CONSTANTS.START;
+      tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = submissionDaysLeft;
       // if(tag.type !== 'topic') {
-      //   delete tag.user_answer_count;
-      //   delete tag.total_no_of_questions;
+      delete tag.user_answer_count;
+      delete tag.total_no_of_questions;
       // }
-     
-        switch (tag?.type) {
+
+      switch (tag?.type) {
         case CONSTANTS.LEVEL:
           tag[CONSTANTS.LESSONS] = childrenWithProgress;
           break;
         case CONSTANTS.TOPIC:
           tag[CONSTANTS.LEVELS] = childrenWithProgress;
           break;
-        // case CONSTANTS.CATEGORY:
-        //   tag[CONSTANTS.TOPICS] = childrenWithProgress;
-        //   break;
+        case CONSTANTS.CATEGORY:
+          tag[CONSTANTS.TOPICS] = childrenWithProgress;
+          break;
       }
       return tag;
     }
@@ -2539,9 +2574,7 @@ class TagService {
     return TagDal.saveTutorialProgress({ ...restParams, user_id: userId });
   }
 
-  static async getEvaluationQuestions(params) {
-
-  }
+  static async getEvaluationQuestions(params) {}
 }
 
 module.exports = { TagService };
