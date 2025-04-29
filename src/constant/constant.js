@@ -79,7 +79,7 @@ module.exports = {
     CARD_DECLINED: 'Your card was declined. Please check your card details or contact your bank.',
     USER_LEADERBOARD_RANKING: 'USER_LEADERBOARD_RANKING',
     FEEDBACK_LESSON:'feedback-lesson',
-    
+    APP_URL:'https://app.ollivate.com',
     IOS: 'ios',
     ANDROID: 'android',
     WEB: 'web',
