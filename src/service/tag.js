@@ -2146,7 +2146,9 @@ class TagService {
               (tag.user_answer_count / tag.total_no_of_questions) * 100,
             ),
           );
-          tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null;
+          tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = getRemainingDays(
+            tag.submission_date,
+          );
         } else {
           tag[CONSTANTS.PROGRESS] = 0;
         }
@@ -2202,6 +2204,7 @@ class TagService {
           } else {
             tagProgress =
               (tag.user_answer_count / tag.total_no_of_questions) * 100;
+              submissionDaysLeft = getRemainingDays(tag.submission_date);
           }
         }
       }
