@@ -177,7 +177,8 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-    if (profile.role !== CONSTANTS.ADMIN) {
+    const { title: roleTitle } = await getUserRole(profile.role_id)
+    if (roleTitle !== CONSTANTS.ADMIN) {
       throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
     }
     await UserService.processLoginValidations(params, profile);
