@@ -10,7 +10,8 @@ const { globalErrorHandler } = require('./utils/response');
 const { DashboardCron } = require('./crons/dashboard');
 const { InactivityNotifications } = require('./crons/inactivityNotifications');
 const { logger } = require('./utils/logger');
-const { WebhookController } = require('./controllers/webhookController')
+const { WebhookController } = require('./controllers/webhookController');
+const { CONSTANTS } = require('./constant/constant');
 
 // require('../src/utils/cache');
 // EXPRESS APP
@@ -34,6 +35,7 @@ app.use(
 // CORS
 app.use(
   cors({
+    origin: CONSTANTS.APP_URL,
     maxAge: process.env.CORS_MAX_AGE_SEC,
   }),
 );

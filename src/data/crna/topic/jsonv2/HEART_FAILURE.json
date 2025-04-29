@@ -1,0 +1,364 @@
+{
+  "questions": [
+    {
+      "question_id": "HF_AM_001",
+      "correct_options": [
+        "A history of decompensated heart failure"
+      ],
+      "wrong_options": [
+        "A well-controlled history of hypertension",
+        "A prior myocardial infarction with preserved ejection fraction",
+        "A family history of coronary artery disease"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which of the following is the most significant risk factor for adverse cardiac events in patients with heart failure undergoing noncardiac surgery?",
+      "correct_answer_explanation": "Patients with a history of decompensated heart failure (HF) are at high risk for perioperative adverse cardiac events due to their reduced ability to handle the physiologic stress of surgery. Decompensated HF is characterized by fluid overload, pulmonary congestion, and impaired cardiac output, which can be exacerbated by anesthesia, blood loss, and perioperative fluid shifts. The Revised Cardiac Risk Index (RCRI) includes heart failure as a major risk factor, emphasizing that a history of decompensated HF is even more predictive of adverse outcomes than coronary artery disease (CAD)."
+    },
+    {
+      "question_id": "HF_AM_002",
+      "correct_options": [
+        "Transthoracic echocardiography (TTE)"
+      ],
+      "wrong_options": [
+        "Chest radiograph",
+        "Electrocardiogram (ECG)",
+        "Natriuretic peptide levels"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which preoperative test is most appropriate for a patient with heart failure and worsening dyspnea before noncardiac surgery?",
+      "correct_answer_explanation": "Preoperative evaluation aims to optimize HF management and assess risk factors for perioperative complications. Transthoracic echocardiography (TTE) is the most useful test for evaluating worsening dyspnea, as it provides direct visualization of left ventricular function, ejection fraction, valvular disease, and pulmonary hypertension—all of which influence perioperative management. Guidelines recommend obtaining a TTE in patients with HF whose clinical status has changed or who have never had an echocardiogram to guide surgical decision-making."
+    },
+    {
+      "question_id": "HF_AM_003",
+      "correct_options": [
+        "Goal-directed fluid therapy with careful monitoring"
+      ],
+      "wrong_options": [
+        "Routine administration of 1-2 liters of crystalloid",
+        "Liberal fluid resuscitation to avoid hypotension",
+        "Avoidance of all intravenous fluids to prevent volume overload"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which strategy is most appropriate for fluid management in heart failure patients undergoing noncardiac surgery?",
+      "correct_answer_explanation": "Heart failure patients are at high risk for both fluid overload and hypotension due to altered volume regulation. Goal-directed fluid therapy (GDFT) uses hemodynamic monitoring to administer fluids based on real-time cardiac function and perfusion status. This strategy prevents excessive preload increases while maintaining adequate perfusion pressure."
+    },
+    {
+      "question_id": "HF_AM_004",
+      "correct_options": [
+        "Revised Cardiac Risk Index (RCRI)"
+      ],
+      "wrong_options": [
+        "CHA₂DS₂-VASc score",
+        "HAS-BLED score",
+        "Wells criteria"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which risk model is preferred for estimating perioperative risk in heart failure patients undergoing noncardiac surgery?",
+      "correct_answer_explanation": "The Revised Cardiac Risk Index (RCRI) is a validated tool that predicts perioperative cardiac complications in noncardiac surgery. It incorporates six key predictors"
+    },
+    {
+      "question_id": "HF_AM_005",
+      "correct_options": [
+        "Continuous electrocardiographic monitoring and arterial blood pressure monitoring"
+      ],
+      "wrong_options": [
+        "Pulse oximetry alone",
+        "Intermittent noninvasive blood pressure monitoring every 15 minutes",
+        "No additional monitoring beyond routine anesthetic assessment"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which of the following intraoperative monitoring strategies is most appropriate for a high-risk heart failure patient undergoing noncardiac surgery?",
+      "correct_answer_explanation": "Heart failure patients are highly susceptible to perioperative complications, including hypotension, arrhythmias, and volume shifts. Continuous ECG and invasive blood pressure monitoring allow for real-time assessment of cardiac function, ensuring prompt intervention if needed. Radial arterial lines are particularly useful for precise BP measurements, guiding fluid and vasopressor management."
+    },
+    {
+      "question_id": "HF_AM_006",
+      "correct_options": [
+        "Continue beta-blockers throughout the perioperative period"
+      ],
+      "wrong_options": [
+        "Discontinue beta-blockers on the day of surgery",
+        "Increase the beta-blocker dose preoperatively",
+        "Initiate beta-blockers the night before surgery in beta-blocker naïve patients"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which perioperative medication strategy is most appropriate for a patient with heart failure and chronic beta-blocker therapy?",
+      "correct_answer_explanation": "Patients with heart failure on chronic beta-blocker therapy should continue their beta-blockers throughout the perioperative period. Stopping beta-blockers acutely increases sympathetic activity, leading to hypertension, arrhythmias, and increased myocardial oxygen demand."
+    },
+    {
+      "question_id": "HF_AM_007",
+      "correct_options": [
+        "Delay surgery for at least three months for medical optimization"
+      ],
+      "wrong_options": [
+        "Proceed with surgery immediately with standard anesthetic management",
+        "Increase diuretic therapy alone and continue with the planned surgery",
+        "Administer a preoperative fluid bolus to optimize preload before surgery"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which preoperative intervention is most appropriate for a patient with newly diagnosed heart failure with reduced ejection fraction (HFrEF) scheduled for elective noncardiac surgery?",
+      "correct_answer_explanation": "Newly diagnosed HFrEF carries a high perioperative risk of decompensation, arrhythmias, and mortality. Surgery induces physiologic stress, exacerbating fluid shifts, hemodynamic instability, and myocardial ischemia. Clinical guidelines recommend delaying elective surgery for at least three months to allow medical optimization with"
+    },
+    {
+      "question_id": "HF_AM_008",
+      "correct_options": [
+        "Etomidate"
+      ],
+      "wrong_options": [
+        "Propofol",
+        "Thiopental",
+        "Ketamine"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which anesthetic agent is preferred for induction in a patient with severe heart failure undergoing noncardiac surgery?",
+      "correct_answer_explanation": "Patients with severe HF are at risk for hypotension and hemodynamic instability during anesthetic induction. Etomidate is ideal because it"
+    },
+    {
+      "question_id": "HF_AM_009",
+      "correct_options": [
+        "Use a restrictive, goal-directed fluid approach"
+      ],
+      "wrong_options": [
+        "Liberal administration of crystalloid fluids to prevent hypotension",
+        "Withhold all IV fluids postoperatively to avoid fluid overload",
+        "Transfuse aggressively to maintain hemoglobin above 12 g/dL"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which of the following strategies is most appropriate for postoperative fluid management in a patient with heart failure?",
+      "correct_answer_explanation": "Heart failure patients are highly susceptible to fluid overload due to reduced cardiac reserve and impaired natriuresis. The best approach is goal-directed fluid therapy (GDFT), which involves"
+    },
+    {
+      "question_id": "HF_AM_010",
+      "correct_options": [
+        "ACE inhibitors/ARBs"
+      ],
+      "wrong_options": [
+        "Beta-blockers",
+        "Mineralocorticoid receptor antagonists",
+        "Digoxin"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which of the following medications should generally be withheld on the morning of surgery in heart failure patients?",
+      "correct_answer_explanation": "ACE inhibitors and ARBs cause vasodilation and reduced preload, which can lead to severe intraoperative hypotension, particularly when combined with anesthetic agents. Withholding these medications the morning of surgery helps prevent excessive BP drops."
+    },
+    {
+      "question_id": "HF_AM_011",
+      "correct_options": [
+        "Poor functional status (inability to climb two flights of stairs)"
+      ],
+      "wrong_options": [
+        "Mildly elevated natriuretic peptide levels",
+        "History of well-controlled hypertension",
+        "Age greater than 65 years"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which preoperative assessment factor is most predictive of adverse cardiac events in heart failure patients undergoing noncardiac surgery?",
+      "correct_answer_explanation": "Functional status is a key determinant of perioperative risk in heart failure (HF) patients. A self-reported inability to walk four blocks or climb two flights of stairs without significant symptoms is associated with increased perioperative complications, including"
+    },
+    {
+      "question_id": "HF_AM_012",
+      "correct_options": [
+        "Continuous telemetry and frequent volume status assessment"
+      ],
+      "wrong_options": [
+        "Routine postoperative monitoring without additional interventions",
+        "Immediate discharge after stable vitals for two hours",
+        "Discontinuation of diuretics to prevent hypovolemia"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "What is the most appropriate postoperative monitoring strategy for a heart failure patient undergoing major noncardiac surgery?",
+      "correct_answer_explanation": "Postoperative monitoring in HF patients is essential due to their high risk of acute decompensation. The perioperative stress response, fluid shifts, blood loss, and anesthetic agents can all contribute to postoperative hypotension, arrhythmias, and worsening pulmonary congestion."
+    },
+    {
+      "question_id": "HF_AM_013",
+      "correct_options": [
+        "Maintain blood pressure within 80-110% of baseline to prevent hypoperfusion"
+      ],
+      "wrong_options": [
+        "Target aggressive afterload reduction to improve cardiac output",
+        "Allow permissive hypotension to minimize myocardial oxygen demand",
+        "Utilize high-dose vasodilators to reduce ventricular workload"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which of the following is the most effective intraoperative blood pressure management strategy for a heart failure patient with preserved ejection fraction (HFpEF)?",
+      "correct_answer_explanation": "Heart failure with preserved ejection fraction (HFpEF) is highly sensitive to volume shifts and hypotension, as these patients depend on adequate preload to maintain stroke volume due to diastolic dysfunction. Maintaining BP within 80-110% of baseline prevents hypoperfusion and ischemic complications in HFpEF."
+    },
+    {
+      "question_id": "HF_AM_014",
+      "correct_options": [
+        "Pulmonary edema and respiratory failure"
+      ],
+      "wrong_options": [
+        "Postoperative nausea and vomiting",
+        "Transient mild tachycardia",
+        "Mild postoperative ileus"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which of the following postoperative complications is most concerning in a heart failure patient following noncardiac surgery?",
+      "correct_answer_explanation": "Pulmonary edema is the most serious complication due to"
+    },
+    {
+      "question_id": "HF_AM_015",
+      "correct_options": [
+        "Continuous intra-arterial blood pressure monitoring and goal-directed fluid therapy"
+      ],
+      "wrong_options": [
+        "Routine noninvasive blood pressure monitoring every 15 minutes",
+        "Administration of a single large fluid bolus at the beginning of surgery",
+        "Withholding all intraoperative fluids to avoid volume overload"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which intraoperative intervention is most appropriate to prevent hemodynamic instability in a patient with heart failure undergoing noncardiac surgery?",
+      "correct_answer_explanation": "The most effective intraoperative intervention is a goal-directed fluid strategy with continuous arterial blood pressure monitoring. This allows real-time adjustment of fluids and vasopressors, preventing both hypoperfusion and volume overload in HF patients."
+    },
+    {
+      "question_id": "HF_AM_016",
+      "correct_options": [
+        "Administer a vasopressor such as norepinephrine to restore perfusion pressure"
+      ],
+      "wrong_options": [
+        "Rapidly infuse 2 liters of crystalloid fluid",
+        "Administer a high-dose beta-blocker for immediate stabilization",
+        "Allow permissive hypotension to avoid excessive myocardial workload"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which strategy is most appropriate for managing hypotension during surgery in a patient with heart failure with reduced ejection fraction (HFrEF)?",
+      "correct_answer_explanation": "In patients with HFrEF, vasopressors like norepinephrine are preferred to maintain systemic perfusion without exacerbating fluid overload. Fluid overload can lead to pulmonary edema, while beta-blockers and hypotension can reduce cardiac output further."
+    },
+    {
+      "question_id": "HF_AM_017",
+      "correct_options": [
+        "Early resumption of diuretics with close monitoring of volume status"
+      ],
+      "wrong_options": [
+        "Withholding diuretics to prevent hypotension",
+        "Administering high-dose diuretics to eliminate all perioperative fluid gains",
+        "Delaying diuretic therapy for at least 48 hours postoperatively"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "Which of the following is the most appropriate postoperative diuretic strategy for a heart failure patient at risk of fluid overload?",
+      "correct_answer_explanation": "Diuretics should be resumed early to maintain euvolemia while avoiding hypovolemia. Volume status should be monitored using daily weights, physical exam, and lab data to guide therapy safely."
+    },
+    {
+      "question_id": "HF_AM_018",
+      "correct_options": [
+        "Proceed with surgery while continuing his beta-blocker and ACE inhibitor, adjusting fluids cautiously"
+      ],
+      "wrong_options": [
+        "Withhold his beta-blocker and ACE inhibitor the night before surgery to prevent perioperative hypotension",
+        "Initiate preoperative inotropic support to improve cardiac output",
+        "Cancel surgery due to high surgical risk and refer for heart transplant evaluation"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "A 68-year-old man with a history of heart failure with reduced ejection fraction (HFrEF) and a left ventricular ejection fraction (LVEF) of 30% is scheduled for an elective abdominal surgery. His medications include carvedilol, lisinopril, furosemide, and spironolactone. He has mild dyspnea on exertion but no recent hospitalizations for heart failure. His preoperative evaluation reveals stable vital signs, BNP of 250 pg/mL, and no evidence of pulmonary congestion. What is the most appropriate next step in perioperative management?",
+      "correct_answer_explanation": "Patients with stable HFrEF can safely undergo elective noncardiac surgery with continued beta-blockade, cautious fluid management, and hemodynamic monitoring. ACE inhibitors may be held on the morning of surgery in high-risk patients, but continuation is generally safe in stable cases."
+    },
+    {
+      "question_id": "HF_AM_019",
+      "correct_options": [
+        "Maintain euvolemia with goal-directed fluid therapy (GDFT) while avoiding excessive preload"
+      ],
+      "wrong_options": [
+        "Administer liberal intravenous fluids to maximize cardiac output",
+        "Restrict all fluids to prevent volume overload",
+        "Withhold diuretics and give large crystalloid boluses to optimize kidney perfusion"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "A 75-year-old woman with heart failure with preserved ejection fraction (HFpEF), hypertension, and chronic kidney disease is undergoing an urgent hip replacement following a fall. She takes metoprolol, lisinopril, and furosemide. On admission, she has mild peripheral edema, a blood pressure of 138/76 mmHg, and a heart rate of 68 bpm. What is the most appropriate intraoperative fluid management strategy?",
+      "correct_answer_explanation": "HFpEF is characterized by diastolic dysfunction, where the left ventricle has reduced compliance and depends on optimized preload without volume overload. Goal-directed fluid therapy helps maintain a balance to avoid both hypoperfusion and pulmonary congestion."
+    },
+    {
+      "question_id": "HF_AM_020",
+      "correct_options": [
+        "Coordinate with the LVAD team and maintain continuous monitoring of flow and perfusion"
+      ],
+      "wrong_options": [
+        "Discontinue the LVAD temporarily to avoid surgical complications",
+        "Place the patient supine with rapid IV fluid loading to optimize preload",
+        "Administer routine anesthetic agents without specific LVAD considerations"
+      ],
+      "reference": [],
+      "images": [],
+      "assigned_topics": [
+        "Heart Failure"
+      ],
+      "question": "A 60-year-old man with an LVAD (left ventricular assist device) is scheduled for a laparoscopic cholecystectomy. His device is functioning well, and he is asymptomatic with normal flow parameters. Which perioperative strategy is most appropriate?",
+      "correct_answer_explanation": "LVAD patients rely on continuous-flow support, making them vulnerable to hypotension, arrhythmias, and inadequate perfusion during surgery. Coordination with the LVAD team and continuous monitoring (e.g., arterial lines) are essential for maintaining hemodynamic stability."
+    }
+  ]
+}

@@ -338,5 +338,50 @@ module.exports = {
   },
   WAIT_3_SECONDS_BEFORE_NEXT_REQUEST: {
     message: 'Please wait for 3 seconds and then try again.',
+  },
+  USER_NOT_AUTHORIZED: {
+    message: "User is not authorized",
+    code: 401
+  },
+  LACK_OF_PERMISSIONS: {
+    message: "You do not have permission to access this resource",
+    code: 403
+  },
+  INVALID_AUTHORIZATION_HEADER: {
+    message: 'Authorization header is invalid',
+    code: 401
+  },
+  SOAP_CLIENT_INITIALIZATION_ERROR: {
+    message: 'Error initializing SOAP client',
+  },
+  FAILED_TO_VERIFY_AANA_MEMBERSHIP: {
+    message: 'Failed to verify AANA membership',
+  },
+  FAILED_TO_SUBMIT_CE_CREDITS: {
+    message: 'Failed to submit CE credits to AANA',
+  },
+  JWT_EXPIRED: {
+    message: "jwt expired",
+    code: 401
+  },
+  INVALID_CREDIT_SUBMISSION_DATA: {
+    message: "Invalid Credit submission data",
+    code: 400
+  },
+  OFFER_CODE_INVALID: {
+    message: "Code is invalid or has been expired!"
+  },
+  OFFER_CODE_ALREADY_AVAILED: {
+    message: "Code has been already availed by you, can't use more than 1 time!"
+  },
+  OFFER_CODE_REACHED_LIMIT: {
+    message: "Code has reached it's max redemptions, sorry you can't avail discount"
+  },
+  CANT_CHOOSE_THIS_ROLE:{
+    message: "You don't have enough permissions to choose this role"
+  },
+  INVALID_ROLE_CHOSEN:{
+    message: "You've chosen invalid role"
   }
+
 };

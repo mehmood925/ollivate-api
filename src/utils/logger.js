@@ -5,9 +5,9 @@ const fs = require('fs');
 const { CONSTANTS } = require('../constant/constant');
 
 let logDirectory = ''
-if(process.env.ENV === CONSTANTS.PRODUCTION) {
+if(process.env.ENV === 'production') {
   logDirectory = '/var/log/ollivate-api'
-} else if(process.env.ENV === CONSTANTS.DEVELOPMENT) {
+} else if(process.env.ENV === 'development') {
   logDirectory = path.join(__dirname, '../../logs')
 }
 if (!fs.existsSync(logDirectory)) {
@@ -34,7 +34,7 @@ const allTransports = [
     filename: 'application-%DATE%.log',
     datePattern: 'YYYY-MM-DD',
     maxSize: '20m',
-    maxFiles: '14d',
+    maxFiles: '60d',
     format: format.combine(
       format.timestamp(),
       customFormat

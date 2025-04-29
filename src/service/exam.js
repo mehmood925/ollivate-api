@@ -1,3 +1,4 @@
+const { DateTime  } = require('luxon');
 const { CONSTANTS } = require('../constant/constant');
 const { TagDal, QuestionOptionDal } = require('../dal');
 const { ExamDal } = require('../dal/exam');
@@ -15,7 +16,7 @@ const {
 class ExamService {
   static async createExam(params) {
     const { data, user } = params;
-    const { topics, title, isGameMode, questionCount, starred, notes } = data;
+    const { topics, title, isGameMode, questionCount, starred, notes, timer } = data;
     const userId = user.id;
     let isPremium = await checkMembership({ userId });
     if (!isPremium) {
@@ -94,6 +95,7 @@ class ExamService {
       userId,
       title,
       isGameMode,
+      timer,
       starred,
       notes,
       hierarchy,
@@ -177,6 +179,7 @@ class ExamService {
   }
 
   static async listExams(params) {
+    await ExamDal.closeExpiredInProgressExams()// This will close exams those are still in-progress even exam time expired
     const query = ExamDal.generateListExamsQuery(params);
     const result = await ExamDal.fetchByQuery(query);
     return result;
@@ -241,29 +244,84 @@ class ExamService {
   }
 
   static async examSummary(params) {
+    const {examId, userId} = params;
     const response = await ExamDal.getExamSummary(params);
     if (!response) throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
-    const isComplete = response.questions.questions.every(
-      (obj) => obj.isAttempted,
-    );
-    //if (!isComplete) throw new CustomError(ERROR_CODES.EXAM_NOT_COMPLETED);
     const questions = await this.refreshExamQuestionList(
       response.questions.questions,
       response.is_game_mode,
     );
-    const { wrongQuestions } =  await this.getExamById(params);;
-    const correctQuestions = questions.filter(
-      (obj) => ((obj.isAttempted && obj.isAttemptedCorrect) && obj.xp_achieved > 0),
-    );
+    let { wrongQuestions } = await this.getExamById(params);
 
-    const stats = await this.prepareDomainStats(questions);
+    const _exam = await ExamDal.getExamById({ examId, userId });
+    let examTimeExpired = false;
+    if (_exam.timer) {  
+      const totalTimeSpentOnExam = (DateTime.utc() - DateTime.fromJSDate(_exam.exam_started_at, { zone: 'utc' })) / 1000  // This is total time(In seconds) user spends on exam from time he started exam
+      const totalExamTime = _exam.timer * _exam.question_count // This is total time(In seconds) user choose for an exam
+      examTimeExpired = totalTimeSpentOnExam > totalExamTime;
+    }
+    const correctQuestions = response.is_game_mode
+      ? questions.filter(
+          (obj) =>
+            obj.isAttempted,
+        )
+      : questions.filter(
+          (obj) =>
+            obj.isAttempted && obj.isAttemptedCorrect && obj.xp_achieved > 0,
+        );
+
+    const stats = await this.prepareDomainStats(questions, examTimeExpired);
+    
+    let _questions = await this.refreshExamQuestionListv2(
+      _exam.questions.questions,
+      _exam.is_game_mode,
+    );
+    const updatedQuestions = _questions.map((question) => ({
+      id: response.id,
+      tag_id: question.questionId,
+      question_title: question.questionTitle,
+      hint: response.is_game_mode ? question.hint : null,
+      rationale: response.is_game_mode ? question.rational : null,
+      reference: response.is_game_mode ? question.reference : null,
+      answer: question.answer,
+      hierarchy_types: [
+        {
+          title: question.domain,
+          type: 'domain',
+        },
+        {
+          title: question.category,
+          type: 'category',
+        },
+        {
+          title: question.topic,
+          type: 'topic',
+        },
+      ],
+      user_note: question.notes.length > 0 ? question.notes : null,
+      is_disable: false,
+    }));
+        
+    if (examTimeExpired) {
+      questions.forEach((question) => {
+        if (question.isAttempted === false) {
+          const matchedUpdatedQuestion = updatedQuestions.find(
+            (q) => q.tag_id === question.questionId
+          );
+          if (matchedUpdatedQuestion) {
+            wrongQuestions.push(matchedUpdatedQuestion);
+          }
+        }
+      });
+    }
+
     let returnObj;
     response.is_game_mode
       ? (returnObj = {
           id: response.id,
           title: response.title,
           scoreProgress: response.progress,
-          progress: (correctQuestions.length / questions.length) * 100,
+          progress: examTimeExpired ? 100 : (correctQuestions.length / questions.length) * 100,
           xpAchieved: response.xp_achieved,
           totalQuestions: questions.length,
           stats,
@@ -273,7 +331,7 @@ class ExamService {
       : (returnObj = {
           id: response.id,
           title: response.title,
-          progress: response.progress,
+          progress: examTimeExpired ? 100 : response.progress,
           scoreProgress: (correctQuestions.length / questions.length) * 100,
           xpAchieved: response.xp_achieved,
           totalQuestions: questions.length,
@@ -284,7 +342,7 @@ class ExamService {
     return returnObj;
   }
 
-  static async prepareDomainStats(questions) {
+  static async prepareDomainStats(questions, examTimeExpired) {
     const domains = await TagDal.getAllByIndex('type', 'domain');
     const domainStats = this.transformDomainsData(domains);
     questions.forEach((question) => {
@@ -295,6 +353,8 @@ class ExamService {
         } else {
           domainStats[domain].incorrect += 1;
         }
+      } else if (examTimeExpired) {
+        domainStats[domain].incorrect += 1;
       }
     });
     return Object.keys(domainStats).map((domain) => ({
@@ -329,6 +389,7 @@ class ExamService {
       starred: examData.starred,
       notes: examData.notes,
       topics: examData.topics,
+      timer: examData.timer,
     };
     const result = await this.createExam({
       data: requestBody,
@@ -423,7 +484,9 @@ class ExamService {
     const shuffledQuestions = shuffleAndReturnList(questions);
     const responseObject = {
       totalQuestions: shuffledQuestions?.length,
+      examStartedAt: response.exam_started_at,
       answeredQuestions: response?.answered_questions,
+      timer: response.timer,
       progress: response.is_game_mode
         ? (shuffledQuestions?.filter((obj) => obj.isAttemptedCorrect).length /
             shuffledQuestions?.length) *

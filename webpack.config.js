@@ -35,6 +35,10 @@ module.exports = {
         test: /\.node$/,
         loader: 'raw-loader',
       },
+      {
+        test: /node_modules\/pg-cloudflare/,
+        use: 'null-loader', // or 'ignore-loader' if installed
+      }
     ],
   },
   resolve: {
@@ -57,6 +61,8 @@ module.exports = {
       npm: false,
       'aws-sdk': false,
       querystring: false,
+      'pg-native': false,
+      'cloudflare:sockets': false,
     },
   },
   target: 'node',

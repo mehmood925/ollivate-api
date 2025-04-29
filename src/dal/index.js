@@ -24,6 +24,14 @@ const { StageValueDal } = require('./stageValue');
 const { TransactionDal } = require('./transaction');
 const { NotificationsDal } = require('./notifications');
 const { RoleDal } = require('./role')
+const { CrnaQuestionOptionDal } = require('./crnaQuestionOption')
+const { CrnaTagDal } = require('./crnaTag')
+const { CrnaUserNotesDal } = require('./crnaUserNotes')
+const { CrnaUserStarredDal } = require('./crnaUserStarred')
+const { CrnaUserTagDal } = require('./crnaUserTag')
+const { CrnaUserQuestionBacklogDal } = require('./crnaUserQuestionBacklog')
+const { CrnaUserQuestionTimelineDal } = require('./crnaUserQuestionTimeline')
+const { CrnaUserResponseDal } = require('./crnaUserResponse')
 
 
 // need to fix imports. will be done later.
@@ -51,5 +59,13 @@ module.exports = {
   QuestStageDal,
   StageValueDal,
   NotificationsDal,
-  RoleDal
+  RoleDal,
+  CrnaQuestionOptionDal,
+  CrnaTagDal,
+  CrnaUserNotesDal,
+  CrnaUserStarredDal,
+  CrnaUserTagDal,
+  CrnaUserQuestionBacklogDal,
+  CrnaUserQuestionTimelineDal,
+  CrnaUserResponseDal,
 };
