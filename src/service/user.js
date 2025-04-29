@@ -836,9 +836,10 @@ class UserService {
     return UserDal.deleteById(userId);
   }
 
-  static async updateAanaStatus(user_id, status) {
+  static async updateAanaDetails(user_id, status, aanaId) {
     return UserDal.updateById(user_id, [
       { column: 'aana_status', value: status },
+      { column: 'aana_id', value: aanaId },
     ]);
   }
 }
