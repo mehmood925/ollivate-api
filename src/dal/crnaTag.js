@@ -278,6 +278,30 @@ class CrnaTagDal {
 
   }
 
+  static async getCERedeemedTags(filter={}) {
+    let qParams = [];
+    let whereClauses = `1=1`;
+    
+    Object.keys(filter).map((col, indx) => whereClauses +=` AND ${col} = $${indx + 1}`)
+    if(Object.values(filter).length) qParams = [...Object.values(filter)]
+
+    const query = `SELECT 
+      ct.id,
+      ct.title,
+      ct.type,
+      ct.ce_credits,
+      cut.aana_evaluation_form_response 
+      FROM
+      crna_tag ct
+      JOIN crna_user_tag cut 
+      ON ct.id=cut.tag_id 
+      WHERE ${whereClauses}
+    `;
+    const result = await pool.query(query, qParams);
+    return result.rows;
+
+  }
+
 }
 
 module.exports = { CrnaTagDal };

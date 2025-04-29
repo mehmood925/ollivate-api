@@ -13,6 +13,7 @@ const {
   TransactionDal,
   StageValueDal,
   RoleDal,
+  CrnaTagDal,
 } = require('../dal/index');
 const RedisCache = require('../utils/cache');
 const CONST_VARS = require('../constant/constant');
@@ -840,6 +841,43 @@ class UserService {
     return UserDal.updateById(user_id, [
       { column: 'aana_status', value: status },
     ]);
+  }
+
+  static async #getPendingCEprogress(params){
+    const { userId } = params;
+    return { type: 'pending redeem', userId }
+  }
+
+  static async #getRedeemedCEprogress(params){
+    const { userId } = params;
+    const filter = {
+      'ct.type': CONSTANTS.TOPIC,
+      'cut.aana_evaluation_form_status': CONSTANTS.AANA_EVALUATION_FORM_STATUS.SUCCESS,
+      'cut.user_id': userId
+    }
+    const tags = await CrnaTagDal.getCERedeemedTags(filter)
+    return tags.map(tag => {
+      const dateKey = Object.keys(tag.aana_evaluation_form_response || {})[0];
+    
+      return {
+        ...tag,
+        redemption_date: dateKey,
+        aana_evaluation_form_response: undefined // remove original field if you don't need it
+      };
+    });
+  }
+
+  static async userProgress(params) {
+    const { redeem_type, user } = params;
+    const userId = user.id;
+
+    if(redeem_type === CONSTANTS.REDEEM_TYPE.PENDING){
+      return this.#getPendingCEprogress({ userId });
+    }
+
+    if(redeem_type === CONSTANTS.REDEEM_TYPE.REDEEMED){
+      return this.#getRedeemedCEprogress({ userId })
+    }
   }
 }
 module.exports = { UserService };

@@ -1,5 +1,6 @@
 const Joi = require('joi');
 const { safeString } = require('./customValidation');
+const { CONSTANTS } = require('../constant/constant');
 
 module.exports.register = Joi.object({
   first_name: safeString
@@ -242,4 +243,8 @@ module.exports.updateUser = Joi.object({
 module.exports.assignRewards = Joi.object({
   questId: Joi.number().min(1).max(10000).required(),
   stageId: Joi.number().min(1).max(10000).required(),
+});
+
+module.exports.userProgress = Joi.object({
+  redeem_type: safeString.string().valid(CONSTANTS.REDEEM_TYPE.PENDING, CONSTANTS.REDEEM_TYPE.REDEEMED).required()
 });
