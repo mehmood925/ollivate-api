@@ -365,7 +365,7 @@ module.exports = {
     code: 401
   },
   INVALID_CREDIT_SUBMISSION_DATA: {
-    message: "Invalid Credit submission data",
+    message: "Invalid data provided for CE redemption.",
     code: 400
   },
   OFFER_CODE_INVALID: {
@@ -391,6 +391,12 @@ module.exports = {
   },
   CE_INSUFFICIENT_COINS: {
     message: "Insufficient CE coins."
-  }
+  },
+  AANA_STATUS_UNVERIFIRED: {
+    message: "AANA status is unverified"
+  },
 
+  EVALUATION_FORM_ALREADY_COMPLETED: {
+    message: "Evaluation form has already been completed."
+  },
 };
