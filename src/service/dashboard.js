@@ -11,8 +11,8 @@ const {
 
 class DashboardService {
   static async userCount() {
-    const userCount = await UserDal.getCountByType({ role: CONSTANTS.USER });
-    const crnaCount = await UserDal.getCountByType({ role: CONSTANTS.CRNA });
+    const userCount = await UserDal.getCountByType({ role: 'srna' });
+    const crnaCount = await UserDal.getCountByType({ role: 'crna' });
     return { userCount, crnaCount };
   }
 
