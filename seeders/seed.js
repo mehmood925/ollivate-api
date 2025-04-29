@@ -87,7 +87,6 @@ const seedQuestions = async () => {
     await seedCECredits({client})
     await seedOfferCodes({ client })
     await seedCouponsAndPromoCodes({client});
-    await updateStripeCustomerPrices({client});
     client.end();
   } catch (e) {
     logger.error(e);

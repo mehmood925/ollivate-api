@@ -8,6 +8,7 @@ const {
 const { BaseTransactionDal } = require('./baseTransaction');
 const successMessages = require('../constant/success-messages');
 const errorMessages = require('../constant/error-messages');
+const { CONSTANTS } = require('../constant/constant');
 class EvaulationFormDal {
   static async create(params) {
     await this.deleteIfExists(params.tag_id);
@@ -93,7 +94,7 @@ class EvaulationFormDal {
     if (submissionDate && daysRemaining <= 0) {
       throw new Error('Evaluation period has passed.');
     }
-    if ( staticQuestionsResult.rows.length === 0) {
+    if (staticQuestionsResult.rows.length === 0) {
       return {
         notAnsweredQuestions: [],
         answeredQuestions: [],
@@ -182,155 +183,66 @@ class EvaulationFormDal {
   }) {
     const client = await BaseTransactionDal.beginTransaction();
     try {
-      const checkQuery = `
-      SELECT * FROM user_evaluation_form
-      WHERE user_id = $1 AND question_id = $2 AND topic_id = $3 AND lesson_id = $4 AND level_id = $5;
-      `;
 
-      const userDetailsQuery = `
-      Select ce_credits From public.user 
-      WHERE id = $1;
-      `;
-
-      const topicQuery = `
-      SELECT ce_credits FROM crna_tag
-      WHERE id = $1
-      `;
-
-      const [checkRes, userCredits, topicCredits] = await Promise.all([
-        client.query(checkQuery, [
-          user_id,
-          question_id,
-          topic_id,
-          lesson_id,
-          level_id,
-        ]),
-        client.query(userDetailsQuery, [user_id]),
-        client.query(topicQuery, [topic_id]),
-      ]);
-
-      const topicCreditsValue = topicCredits.rows[0]?.ce_credits ?? 1;
-      const userCreditsValue = userCredits.rows[0]?.ce_credits ?? 0;
-
-      if (checkRes.rows.length > 0) {
-        throw new Error('User has already answered this question');
+      // Validate submission period
+      const { submissionDate, daysRemaining, levelTag, lessonTag, isLessionCompleted, submissionStatus } =
+        await this.validateAndGetTags(client, user_id, level_id, lesson_id);
+      if (submissionStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
+        throw new Error(ERROR_CODES.CE_REDEMPTION_ALREADY_REDEEMED.message);
       }
-
-      const userTagQuery = `
-        SELECT * FROM crna_user_tag 
-        WHERE user_id = $1 AND (tag_id = $2 AND tag_type = 'level' OR tag_id = $3 AND tag_type = 'lesson');
-      `;
-      const tagRes = await client.query(userTagQuery, [
-        user_id,
-        level_id,
-        lesson_id,
-      ]);
-
-      const tags = tagRes.rows;
-      const levelTag = tags.find((tag) => tag.tag_type === 'level');
-      const lessonTag = tags.find((tag) => tag.tag_type === 'lesson');
-
-      const submissionDate = levelTag?.submission_date || lessonTag?.submission_date;
-      const isLessionCompleted = levelTag?.is_lesson_complete;
-      const daysRemaining = await this.getRemainingDays(submissionDate);
       if (submissionDate && daysRemaining <= 0) {
-        throw new Error('Evaluation period has passed.');
+        throw new Error(ERROR_CODES.CE_REDEMPTION_EXPIRED.message);
       }
 
-      const maxIdQuery = `SELECT MAX(id) FROM crna_user_tag`;
-      const maxIdResult = await pool.query(maxIdQuery);
-      const maxId = maxIdResult.rows[0].max;
-      if ((!levelTag || !lessonTag) && isOnlyAanaSubmission) {
-        throw new Error('Level or Lesson tag is does not exist');
-      }
-      if (levelTag && lessonTag && isOnlyAanaSubmission) {
-
-        if (daysRemaining <= 0) {
-          throw new Error(`Evaluation form submission deadline has passed.`);
-        }
-        if (!isLessionCompleted) {
-          throw new Error(`Lesson is not completed`);
-        }
-        const { updatePayload, aanaMessage, aanaStatus } =
-          await this.submitFormToAana(levelTag, topicCreditsValue);
-
-        if (aanaStatus === 'success') {
-          await client.query(
-            `UPDATE public."user"
-                     SET ce_coins = ce_coins - 1,
-                          ce_credits = $1,
-                         updated_at = $2
-                     WHERE id = $3`,
-            [userCreditsValue + topicCreditsValue, new Date(), user_id],
-          );
-        }
-        const tagsToUpdate = [levelTag, lessonTag].filter(Boolean);
-
-        await Promise.all(
-          tagsToUpdate.map((tag) =>
-            client.query(
-              `UPDATE crna_user_tag
-                     SET aana_evaluation_form_response = $1,
-                         aana_evaluation_form_status = $2,
-                         evaluation_form_payload = $3,
-                         updated_at = $4
-                     WHERE id = $5`,
-              [
-                updatePayload.aana_evaluation_form_response,
-                aanaStatus,
-                updatePayload.evaluation_form_payload,
-                new Date(),
-                tag.id,
-              ],
-            ),
-          ),
-        );
-        return { success: true, aanaMessage, aanaStatus };
-      }
-
-      const insertQuery = `
-        INSERT INTO user_evaluation_form (user_id, question_id, topic_id, lesson_id, level_id, feedback)
-        VALUES ($1, $2, $3, $4, $5, $6);
-      `;
-      await client.query(insertQuery, [
+      // Check if question already answered
+      await this.checkQuestionNotAnswered(
+        client,
         user_id,
         question_id,
         topic_id,
         lesson_id,
         level_id,
-        feedback,
-      ]);
+        isOnlyAanaSubmission
+      );
 
-      const createTagPayload = (tag_id, tag_type, id) => ({
-        id,
-        user_id,
-        tag_id,
-        tag_type,
-        flawless: false,
-        is_lesson_complete: false,
-        user_answer_count: 1,
-        created_at: new Date(),
-        updated_at: new Date(),
-        aana_evaluation_form_response: null,
-        aana_evaluation_form_status: null,
-        evaluation_form_payload: null,
-      });
+      const { userCreditsValue, topicCreditsValue, userCeCoinsValue } =
+        await this.getUserAndTopicCredits(client, user_id, topic_id);
 
-      if (!levelTag || !lessonTag) {
-        const insertPromises = [];
-        if (!levelTag)
-          insertPromises.push(
-            this.createCrnaTag(createTagPayload(level_id, 'level', maxId + 1)),
-          );
-        if (!lessonTag)
-          insertPromises.push(
-            this.createCrnaTag(
-              createTagPayload(lesson_id, 'lesson', maxId + 2),
-            ),
-          );
-        await Promise.all(insertPromises);
+      if ((isOnlyAanaSubmission || is_last_question) && userCeCoinsValue < 1) {
+        throw new Error(ERROR_CODES.CE_INSUFFICIENT_COINS.message);
+      }
+      if (isOnlyAanaSubmission) {
+        return await this.handleAanaOnlySubmission(
+          client,
+          levelTag,
+          lessonTag,
+          isLessionCompleted,
+          daysRemaining,
+          user_id,
+          topic_id
+        );
       }
 
+      // Insert question answer
+      await this.insertQuestionAnswer(
+        client,
+        user_id,
+        question_id,
+        topic_id,
+        lesson_id,
+        level_id,
+        feedback
+      );
+
+
+      // Create or update tags
+      await this.createOrUpdateTags(
+        levelTag,
+        lessonTag,
+        user_id,
+        level_id,
+        lesson_id
+      );
       const updateTag = async (tag, complete = false) => {
         await client.query(
           `UPDATE crna_user_tag 
@@ -341,49 +253,27 @@ class EvaulationFormDal {
           [complete, new Date(), tag.id],
         );
       };
-      let aanaSubmissionStatus = 'success';
+      let aanaSubmissionStatus = CONSTANTS.AANA_STATUSES.SUCCESS;
       let aanaSubmissionMessage =
         successMessages.CREDIT_SUBMITTED_SUCCESSFULLY.message;
       if (is_last_question && levelTag) {
         const { updatePayload, aanaMessage, aanaStatus } =
           await this.submitFormToAana(levelTag, topicCreditsValue);
 
-        if (aanaStatus === 'success') {
-          await client.query(
-            `UPDATE public."user"
-                       SET ce_coins = ce_coins - 1,
-                       ce_credits = $1,
-                           updated_at = $2
-                       WHERE id = $3`,
-            [userCreditsValue + topicCreditsValue, new Date(), user_id],
-          );
+        if (aanaStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
+          await this.updateUserCredits(client, user_id, userCreditsValue, topicCreditsValue);
         }
         aanaSubmissionStatus = aanaStatus;
         aanaSubmissionMessage = aanaMessage;
 
         const tagsToUpdate = [levelTag, lessonTag].filter(Boolean);
 
-        await Promise.all(
-          tagsToUpdate.map((tag) =>
-            client.query(
-              `UPDATE crna_user_tag
-                 SET aana_evaluation_form_response = $1,
-                     aana_evaluation_form_status = $2,
-                     evaluation_form_payload = $3,
-                     user_answer_count = user_answer_count + 1,
-                    is_lesson_complete = $4,
-                     updated_at = $5
-                 WHERE id = $6`,
-              [
-                updatePayload.aana_evaluation_form_response,
-                aanaStatus,
-                updatePayload.evaluation_form_payload,
-                is_last_question,
-                new Date(),
-                tag.id,
-              ],
-            ),
-          ),
+        await this.updateTagsWithAanaResponseAndCompletion(
+          client,
+          tagsToUpdate,
+          updatePayload,
+          aanaStatus,
+          is_last_question
         );
       } else {
         if (levelTag) await updateTag(levelTag, false);
@@ -442,8 +332,8 @@ class EvaulationFormDal {
       );
 
       const aanaStatus = aanaSubmission?.IsSubmissionSuccessful
-        ? 'success'
-        : 'failed';
+        ? CONSTANTS.AANA_STATUSES.SUCCESS
+        : CONSTANTS.AANA_STATUSES.FAILED;
 
       const updatePayload = {
         aana_evaluation_form_response: newAanaResp,
@@ -464,6 +354,233 @@ class EvaulationFormDal {
       throw error;
     }
   }
+
+  static async insertQuestionAnswer(client, user_id, question_id, topic_id, lesson_id, level_id, feedback) {
+    const insertQuery = `
+      INSERT INTO user_evaluation_form (user_id, question_id, topic_id, lesson_id, level_id, feedback)
+      VALUES ($1, $2, $3, $4, $5, $6);
+    `;
+
+    await client.query(insertQuery, [
+      user_id,
+      question_id,
+      topic_id,
+      lesson_id,
+      level_id,
+      feedback,
+    ]);
+  }
+
+  static async updateUserCredits(client, user_id, userCreditsValue, topicCreditsValue) {
+    await client.query(
+        `UPDATE public."user"
+         SET ce_coins = ce_coins - 1,
+             ce_credits = $1,
+             updated_at = $2
+         WHERE id = $3`,
+        [userCreditsValue + topicCreditsValue, new Date(), user_id],
+      );
+  }
+
+
+  static async getUserAndTopicCredits(client, user_id, topic_id) {
+    const userDetailsQuery = `
+      Select ce_credits, ce_coins From public.user 
+      WHERE id = $1;
+    `;
+
+    const topicQuery = `
+      SELECT ce_credits FROM crna_tag
+      WHERE id = $1
+    `;
+
+    const [userCredits, topicCredits] = await Promise.all([
+      client.query(userDetailsQuery, [user_id]),
+      client.query(topicQuery, [topic_id]),
+    ]);
+
+    return {
+      topicCreditsValue: topicCredits.rows[0]?.ce_credits ?? 1,
+      userCreditsValue: userCredits.rows[0]?.ce_credits ?? 0,
+      userCeCoinsValue: userCredits.rows[0]?.ce_coins ?? 0,
+    };
+  }
+
+  static async checkQuestionNotAnswered(client, user_id, question_id, topic_id, lesson_id, level_id, isOnlyAanaSubmission) {
+    const checkQuery = `
+      SELECT * FROM user_evaluation_form
+      WHERE user_id = $1 AND question_id = $2 AND topic_id = $3 AND lesson_id = $4 AND level_id = $5;
+    `;
+
+    const checkFormCompletionQuery = `
+    SELECT * FROM user_evaluation_form
+    WHERE user_id = $1 AND topic_id = $2 AND lesson_id = $3 AND level_id = $4;
+    `;
+    const checkFormCompletionRes = await client.query(checkFormCompletionQuery, [
+      user_id,
+      topic_id,
+      lesson_id,
+      level_id,
+    ]);
+
+    if (checkFormCompletionRes.rows.length >= 12 && !isOnlyAanaSubmission) {
+      throw new Error('User has already completed the form');
+    }
+
+    const checkRes = await client.query(checkQuery, [
+      user_id,
+      question_id,
+      topic_id,
+      lesson_id,
+      level_id,
+    ]);
+
+    if (checkRes.rows.length > 0) {
+      throw new Error('User has already answered this question');
+    }
+  }
+
+  static async createOrUpdateTags(levelTag, lessonTag, user_id, level_id, lesson_id) {
+    if (!levelTag || !lessonTag) {
+      const maxIdQuery = `SELECT MAX(id) FROM crna_user_tag`;
+      const maxIdResult = await pool.query(maxIdQuery);
+      const maxId = maxIdResult.rows[0].max;
+
+      const createTagPayload = (tag_id, tag_type, id) => ({
+        id,
+        user_id,
+        tag_id,
+        tag_type,
+        flawless: false,
+        is_lesson_complete: false,
+        user_answer_count: 1,
+        created_at: new Date(),
+        updated_at: new Date(),
+        aana_evaluation_form_response: null,
+        aana_evaluation_form_status: null,
+        evaluation_form_payload: null,
+      });
+
+      let currentId = maxId + 1;
+
+      const insertPromises = [];
+      if (!levelTag) {
+        insertPromises.push(
+          this.createCrnaTag(createTagPayload(level_id, 'level', currentId)),
+        );
+        currentId++;
+      }
+
+      if (!lessonTag)
+        insertPromises.push(
+          this.createCrnaTag(
+            createTagPayload(lesson_id, 'lesson', currentId),
+          ),
+        );
+      await Promise.all(insertPromises);
+    }
+  }
+
+  static async validateAndGetTags(client, user_id, level_id, lesson_id) {
+    const userTagQuery = `
+      SELECT * FROM crna_user_tag 
+      WHERE user_id = $1 AND (tag_id = $2 AND tag_type = 'level' OR tag_id = $3 AND tag_type = 'lesson');
+    `;
+    const tagRes = await client.query(userTagQuery, [user_id, level_id, lesson_id]);
+
+    const tags = tagRes.rows;
+    const levelTag = tags.find((tag) => tag.tag_type === 'level');
+    const lessonTag = tags.find((tag) => tag.tag_type === 'lesson');
+
+    const submissionDate = levelTag?.submission_date || lessonTag?.submission_date;
+    const isLessionCompleted = levelTag?.is_lesson_complete;
+    const daysRemaining = await this.getRemainingDays(submissionDate);
+    const submissionStatus = levelTag?.aana_evaluation_form_status || lessonTag?.aana_evaluation_form_status;
+
+    return { submissionDate, daysRemaining, levelTag, lessonTag, isLessionCompleted, submissionStatus };
+  }
+
+  static async updateTagsWithAanaResponse(client, tags, updatePayload, aanaStatus) {
+    await Promise.all(
+      tags.map((tag) =>
+        client.query(
+          `UPDATE crna_user_tag
+           SET aana_evaluation_form_response = $1,
+               aana_evaluation_form_status = $2,
+               evaluation_form_payload = $3,
+               updated_at = $4
+           WHERE id = $5`,
+          [
+            updatePayload.aana_evaluation_form_response,
+            aanaStatus,
+            updatePayload.evaluation_form_payload,
+            new Date(),
+            tag.id,
+          ],
+        ),
+      ),
+    );
+  }
+
+  static async updateTagsWithAanaResponseAndCompletion(client, tags, updatePayload, aanaStatus, isComplete) {
+    await Promise.all(
+      tags.map((tag) =>
+        client.query(
+          `UPDATE crna_user_tag
+           SET aana_evaluation_form_response = $1,
+               aana_evaluation_form_status = $2,
+               evaluation_form_payload = $3,
+               user_answer_count = user_answer_count + 1,
+               is_lesson_complete = $4,
+               updated_at = $5
+           WHERE id = $6`,
+          [
+            updatePayload.aana_evaluation_form_response,
+            aanaStatus,
+            updatePayload.evaluation_form_payload,
+            isComplete,
+            new Date(),
+            tag.id,
+          ],
+        ),
+      ),
+    );
+  }
+
+  static async handleAanaOnlySubmission(client, levelTag, lessonTag, isLessionCompleted, daysRemaining, user_id, topic_id) {
+    if (!levelTag || !lessonTag) {
+      throw new Error('Level or Lesson tag does not exist');
+    }
+
+    if (daysRemaining <= 0) {
+      throw new Error(ERROR_CODES.CE_REDEMPTION_EXPIRED.message);
+    }
+
+    if (!isLessionCompleted) {
+      throw new Error(`Lesson is not completed`);
+    }
+
+    // Get user and topic credits
+    const { userCreditsValue, topicCreditsValue } =
+      await this.getUserAndTopicCredits(client, user_id, topic_id);
+
+    const { updatePayload, aanaMessage, aanaStatus } =
+      await this.submitFormToAana(levelTag, topicCreditsValue);
+
+    if (aanaStatus === 'success') {
+      await this.updateUserCredits(client, user_id, userCreditsValue, topicCreditsValue);
+    }
+
+    await this.updateTagsWithAanaResponse(
+      client,
+      [levelTag, lessonTag].filter(Boolean),
+      updatePayload,
+      aanaStatus
+    );
+    await BaseTransactionDal.commitTransaction(client);
+    return { success: true, aanaMessage, aanaStatus };
+  }
+
 }
 
 module.exports = { EvaulationFormDal };

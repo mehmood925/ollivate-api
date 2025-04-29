@@ -25,7 +25,7 @@ const offerCodes = [
         ios_valid_until: '2025-07-25T23:59:59.999Z',
         is_active_for_ios: true,
         ios_only: true,
-        ios_offer_identifier: '10PerOffYearly'
+        ios_offer_identifier: '10PerOffYearProd'
     }
 ]
 

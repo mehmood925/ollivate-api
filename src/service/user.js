@@ -852,7 +852,7 @@ class UserService {
     const { userId } = params;
     const filter = {
       'ct.type': CONSTANTS.TOPIC,
-      'cut.aana_evaluation_form_status': CONSTANTS.AANA_EVALUATION_FORM_STATUS.SUCCESS,
+      'cut.aana_evaluation_form_status': CONSTANTS.AANA_STATUSES.SUCCESS,
       'cut.user_id': userId
     }
     const tags = await CrnaTagDal.getCERedeemedTags(filter)

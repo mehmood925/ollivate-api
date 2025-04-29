@@ -255,8 +255,9 @@ module.exports = {
       REDEEMED: "redeemed",
       PENDING: "pending"
     },
-    AANA_EVALUATION_FORM_STATUS:{
-      SUCCESS: "success"
-    },
+    AANA_STATUSES:{
+      SUCCESS: "success",
+      FAILED: "failed",
+    }
   },
 };
