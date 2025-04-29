@@ -35,7 +35,6 @@ app.use(
 // CORS
 app.use(
   cors({
-    origin: CONSTANTS.APP_URL,
     maxAge: process.env.CORS_MAX_AGE_SEC,
   }),
 );
