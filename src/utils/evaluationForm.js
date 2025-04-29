@@ -47,15 +47,14 @@ const getRemainingDays = (submissionDate) => {
   const currentDate = new Date();
   const submissionDateObj = new Date(submissionDate);
 
-  if (isNaN(new Date(submissionDate).getTime())) {
+  if (!submissionDate || isNaN(new Date(submissionDate).getTime())) {
     return null;
   }
 
   const timeDifference = currentDate - submissionDateObj;
   const daysPassed = Math.floor(timeDifference / MS_PER_DAY);
   const daysRemaining = TOTAL_DAYS - daysPassed;
-
-  return daysRemaining;
+  return Math.max(0, daysRemaining);
 };
 
 module.exports = { getAanaSamplePayload, getFormOptions, getRemainingDays };

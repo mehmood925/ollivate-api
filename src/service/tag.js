@@ -2127,16 +2127,19 @@ class TagService {
         CONSTANTS.CACHE_LESSON,
         `${userId}:${tag.id}`,
       );
-
+      const daysLeft = getRemainingDays(
+        tag.submission_date,
+      )
+      if (daysLeft != null) {
+        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = daysLeft
+      }
+      
       // First check if we have evaluation form status for this lesson
       if (tag.aana_evaluation_form_status === 'success') {
         tag[CONSTANTS.PROGRESS] = 100;
         tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null;
       } else if (tag.aana_evaluation_form_status === 'failed') {
         tag[CONSTANTS.PROGRESS] = 99;
-        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = getRemainingDays(
-          tag.submission_date,
-        );
       } else if (!lesson) {
         // If no evaluation status and no cached lesson, check if we have user_answer_count
         if (tag.user_answer_count && tag.total_no_of_questions) {
@@ -2145,9 +2148,6 @@ class TagService {
             Math.ceil(
               (tag.user_answer_count / tag.total_no_of_questions) * 100,
             ),
-          );
-          tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = getRemainingDays(
-            tag.submission_date,
           );
         } else {
           tag[CONSTANTS.PROGRESS] = 0;
@@ -2170,6 +2170,7 @@ class TagService {
       let tagProgressSum = 0;
       let finalProgress = 0;
       let childrenWithProgress = [];
+      let submissionDaysLeft = null
       const children = await CrnaTagDal.getDirectDescendents(tag.id, userId);
       if (children !== null) {
         childrenWithProgress = await Promise.all(
@@ -2184,6 +2185,10 @@ class TagService {
         if (childrenWithProgress && childrenWithProgress.length > 0) {
           childrenWithProgress.forEach((child) => {
             tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
+            const daysLeft = child[CONSTANTS.SUBMISSION_DAYS_LEFT];
+            if (daysLeft != null) {
+              submissionDaysLeft = daysLeft;
+            }
           });
           finalProgress = Math.ceil(
             tagProgressSum / childrenWithProgress.length,
@@ -2191,20 +2196,18 @@ class TagService {
         }
       }
       let tagProgress = 0;
-      let submissionDaysLeft = null;
       if (tag.type === 'question') {
         tagProgress = 100;
       } else {
         if (tag.user_answer_count) {
           if (tag.aana_evaluation_form_status === 'success') {
             tagProgress = 100;
+            submissionDaysLeft = null;
           } else if (tag.aana_evaluation_form_status === 'failed') {
             tagProgress = 99;
-            submissionDaysLeft = getRemainingDays(tag.submission_date);
           } else {
             tagProgress =
               (tag.user_answer_count / tag.total_no_of_questions) * 100;
-              submissionDaysLeft = getRemainingDays(tag.submission_date);
           }
         }
       }
