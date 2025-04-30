@@ -278,6 +278,67 @@ class CrnaTagDal {
 
   }
 
+  static async getCERedeemedTags(params) {
+    const { filter={}, pagination={} } = params
+    const { limit, skip } = pagination;
+
+    let qParams = [];
+    let whereClauses = `1=1`;
+    
+    Object.keys(filter).map((col, indx) => whereClauses +=` AND ${col} = $${indx + 1}`)
+    if(Object.values(filter).length) qParams = [...Object.values(filter)]
+
+    let query = `SELECT 
+      ct.id,
+      ct.title,
+      ct.type,
+      ct.ce_credits,
+      cut.aana_evaluation_form_response 
+      FROM
+      crna_tag ct
+      JOIN crna_user_tag cut 
+      ON ct.id=cut.tag_id 
+      WHERE ${whereClauses}
+      ORDER BY cut.created_at DESC
+    `;
+
+    if(typeof skip == "number" && typeof limit == "number") query += `  OFFSET ${skip} LIMIT ${limit}`
+
+    const result = await pool.query(query, qParams);
+    return result.rows;
+  }
+
+  static async getCEPendingTags(params) {
+    const { filter={}, pagination={} } = params
+    const { limit, skip } = pagination;
+
+    let qParams = [];
+    let whereClauses = `1=1`;
+    
+    Object.keys(filter).map((col, indx) => whereClauses +=` AND ${col} = $${indx + 1}`)
+    if(Object.values(filter).length) qParams = [...Object.values(filter)]
+
+    let query = `SELECT 
+      ct.id,
+      ct.title,
+      ct.type,
+      ct.ce_credits,
+      cut.submission_date
+      FROM
+      crna_tag ct
+      JOIN crna_user_tag cut 
+      ON ct.id=cut.tag_id 
+      WHERE ${whereClauses}
+      AND (cut.aana_evaluation_form_status IS NULL OR cut.aana_evaluation_form_status='${CONSTANTS.AANA_STATUSES.FAILED}')
+      ORDER BY cut.created_at DESC
+    `;
+
+    if(typeof skip == "number" && typeof limit == "number") query += `  OFFSET ${skip} LIMIT ${limit}`
+    const result = await pool.query(query, qParams);
+
+    return result.rows;
+  }
+
 }
 
 module.exports = { CrnaTagDal };

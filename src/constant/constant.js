@@ -251,6 +251,10 @@ module.exports = {
     DISCOUNT_PRICE:  10,
     FREE_CE_COIN: 1,
     FREE_HEARTS: 10,
+    REDEEM_TYPE:{
+      REDEEMED: "redeemed",
+      PENDING: "pending"
+    },
     AANA_STATUSES:{
       SUCCESS: "success",
       FAILED: "failed",

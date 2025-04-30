@@ -111,4 +111,11 @@ adminRouter.delete(
   UserController.deleteUser,
 );
 
+adminRouter.get(
+  '/progress',
+  authMiddleware('user:progress'),
+  validationMiddleware(userValidations.userProgress, true),
+  UserController.userProgress,
+);
+
 module.exports = adminRouter;

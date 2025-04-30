@@ -3746,6 +3746,80 @@
           }
         }
       }
+    },
+
+    "/api/v1/user/progress": {
+      "get": {
+        "operationId": "Get User(CRNA) Progress wrt to Tags",
+        "tags": ["CRNA Progress"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "redeem_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["pending", "redeemed"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "tags": [
+                      {
+                          "id": 2,
+                          "title": "Aortic Stenosis Anesthesia Management",
+                          "type": "topic",
+                          "ce_credits": 1,
+                          "ce_expiring_in": null,
+                          "can_redeem_ce": true,
+                          "progress": 100
+                      }
+                  ],
+                  "pagination": {
+                      "currentPage": 1,
+                      "totalRecords": 1,
+                      "totalPages": 1,
+                      "recordsPerPage": 10
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
