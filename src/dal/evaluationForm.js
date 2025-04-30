@@ -193,9 +193,7 @@ class EvaulationFormDal {
       if (submissionDate && daysRemaining <= 0) {
         throw new Error(ERROR_CODES.CE_REDEMPTION_EXPIRED.message);
       }
-
-      // Check if question already answered
-      await this.checkQuestionNotAnswered(
+      const validationResult = await this.validateQuestionSubmission(
         client,
         user_id,
         question_id,
@@ -205,14 +203,20 @@ class EvaulationFormDal {
         isOnlyAanaSubmission
       );
 
-      const { userCreditsValue, topicCreditsValue, userCeCoinsValue } =
-        await this.getUserAndTopicCredits(client, user_id, topic_id);
+      if (!validationResult.isValid) {
+        throw new Error(validationResult?.error);
+      }
+      const { userCreditsValue, topicCreditsValue, userCeCoinsValue, aanaId, aanaStatus } =
+        await this.getUserAndTopicDetails(client, user_id, topic_id,);
 
       if ((isOnlyAanaSubmission || is_last_question) && userCeCoinsValue < 1) {
         throw new Error(ERROR_CODES.CE_INSUFFICIENT_COINS.message);
       }
+      if (aanaStatus === CONSTANTS.AANA_USER_STATUSES.UNVERIFIED || !aanaStatus || !aanaId) {
+        throw new Error(ERROR_CODES.AANA_STATUS_UNVERIFIRED.message);
+      }
       if (isOnlyAanaSubmission) {
-        return await this.handleAanaOnlySubmission(
+        const aanaSubmission = await this.handleAanaOnlySubmission(
           client,
           levelTag,
           lessonTag,
@@ -221,6 +225,8 @@ class EvaulationFormDal {
           user_id,
           topic_id
         );
+        await BaseTransactionDal.commitTransaction(client);
+        return aanaSubmission;
       }
 
       // Insert question answer
@@ -258,7 +264,7 @@ class EvaulationFormDal {
         successMessages.CREDIT_SUBMITTED_SUCCESSFULLY.message;
       if (is_last_question && levelTag) {
         const { updatePayload, aanaMessage, aanaStatus } =
-          await this.submitFormToAana(levelTag, topicCreditsValue);
+          await this.submitFormToAana(client, levelTag, topicCreditsValue, topic_id, aanaId);
 
         if (aanaStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
           await this.updateUserCredits(client, user_id, userCreditsValue, topicCreditsValue);
@@ -299,7 +305,7 @@ class EvaulationFormDal {
     }
   }
 
-  static async submitFormToAana(levelTag, topicCreditsValue) {
+  static async submitFormToAana(client, levelTag, topicCreditsValue, topic_id, aanaId) {
     try {
       const now = new Date();
 
@@ -313,8 +319,18 @@ class EvaulationFormDal {
         evaluation_form_payload: existingPayload,
       } = levelTag;
 
-      const samplePayload = getAanaSamplePayload(topicCreditsValue);
-      const aanaSubmission = await AanaService.submitReport(samplePayload);
+      const dateEarned = this.findOldestDate(existingPayload)
+      const aanaDetails = await this.getAanaDetails(client, topic_id);
+      const payload = {
+        "aanaMemberID": aanaId,
+        "aanaCourseID": aanaDetails.course_id,
+        "aanaClassID": aanaDetails.class_id,
+        "beginDate": aanaDetails.course_start_date,
+        "dateEarned": dateEarned,
+        "ceCreditsEarned": topicCreditsValue,
+        "apRecordID": aanaDetails.ap_record_id,
+      }
+      const aanaSubmission = await AanaService.submitReport(payload);
 
       const newAanaResp = mergeWithTimestamp(
         existingResp || {},
@@ -328,7 +344,7 @@ class EvaulationFormDal {
 
       const newPayload = mergeWithTimestamp(
         existingPayload || {},
-        samplePayload,
+        payload,
       );
 
       const aanaStatus = aanaSubmission?.IsSubmissionSuccessful
@@ -373,61 +389,71 @@ class EvaulationFormDal {
 
   static async updateUserCredits(client, user_id, userCreditsValue, topicCreditsValue) {
     await client.query(
-        `UPDATE public."user"
+      `UPDATE public."user"
          SET ce_coins = ce_coins - 1,
              ce_credits = $1,
              updated_at = $2
          WHERE id = $3`,
-        [userCreditsValue + topicCreditsValue, new Date(), user_id],
-      );
+      [userCreditsValue + topicCreditsValue, new Date(), user_id],
+    );
   }
 
 
-  static async getUserAndTopicCredits(client, user_id, topic_id) {
+  static async getUserAndTopicDetails(client, user_id, topic_id) {
     const userDetailsQuery = `
-      Select ce_credits, ce_coins From public.user 
+      SELECT ce_credits, aana_id, aana_status, ce_coins 
+      FROM public.user 
       WHERE id = $1;
     `;
-
+  
     const topicQuery = `
-      SELECT ce_credits FROM crna_tag
-      WHERE id = $1
+      SELECT ce_credits 
+      FROM crna_tag 
+      WHERE id = $1;
     `;
-
-    const [userCredits, topicCredits] = await Promise.all([
+  
+    const [userResult, topicResult] = await Promise.all([
       client.query(userDetailsQuery, [user_id]),
       client.query(topicQuery, [topic_id]),
     ]);
-
+  
+    const user = userResult.rows[0] || {};
+    const topic = topicResult.rows[0] || {};
+  
     return {
-      topicCreditsValue: topicCredits.rows[0]?.ce_credits ?? 1,
-      userCreditsValue: userCredits.rows[0]?.ce_credits ?? 0,
-      userCeCoinsValue: userCredits.rows[0]?.ce_coins ?? 0,
+      topicCreditsValue: topic.ce_credits ?? 1,
+      userCreditsValue: user.ce_credits ?? 0,
+      userCeCoinsValue: user.ce_coins ?? 0,
+      aanaId: user.aana_id ?? null,
+      aanaStatus: user.aana_status ?? null,
     };
   }
+  
 
-  static async checkQuestionNotAnswered(client, user_id, question_id, topic_id, lesson_id, level_id, isOnlyAanaSubmission) {
+  static async validateQuestionSubmission(client, user_id, question_id, topic_id, lesson_id, level_id, isOnlyAanaSubmission) {
     const checkQuery = `
       SELECT * FROM user_evaluation_form
       WHERE user_id = $1 AND question_id = $2 AND topic_id = $3 AND lesson_id = $4 AND level_id = $5;
     `;
 
     const checkFormCompletionQuery = `
-    SELECT * FROM user_evaluation_form
-    WHERE user_id = $1 AND topic_id = $2 AND lesson_id = $3 AND level_id = $4;
+      SELECT COUNT(*) FROM user_evaluation_form
+      WHERE user_id = $1 AND topic_id = $2 AND lesson_id = $3 AND level_id = $4;
     `;
-    const checkFormCompletionRes = await client.query(checkFormCompletionQuery, [
+
+    const formCompletionRes = await client.query(checkFormCompletionQuery, [
       user_id,
       topic_id,
       lesson_id,
       level_id,
     ]);
+    const answeredCount = parseInt(formCompletionRes.rows[0].count, 10);
 
-    if (checkFormCompletionRes.rows.length >= 12 && !isOnlyAanaSubmission) {
-      throw new Error('User has already completed the form');
+    if (answeredCount >= 12 && !isOnlyAanaSubmission) {
+      return { isValid: false, error: ERROR_CODES.EVALUATION_FORM_ALREADY_COMPLETED.message };
     }
 
-    const checkRes = await client.query(checkQuery, [
+    const questionRes = await client.query(checkQuery, [
       user_id,
       question_id,
       topic_id,
@@ -435,10 +461,13 @@ class EvaulationFormDal {
       level_id,
     ]);
 
-    if (checkRes.rows.length > 0) {
-      throw new Error('User has already answered this question');
+    if (questionRes.rows.length > 0) {
+      return { isValid: false, error: ERROR_CODES.QUESTION_ALREADY_SUBMITTED.message };
     }
+
+    return { isValid: true };
   }
+
 
   static async createOrUpdateTags(levelTag, lessonTag, user_id, level_id, lesson_id) {
     if (!levelTag || !lessonTag) {
@@ -561,11 +590,11 @@ class EvaulationFormDal {
     }
 
     // Get user and topic credits
-    const { userCreditsValue, topicCreditsValue } =
-      await this.getUserAndTopicCredits(client, user_id, topic_id);
+    const { userCreditsValue, topicCreditsValue, aanaId } =
+      await this.getUserAndTopicDetails(client, user_id, topic_id);
 
     const { updatePayload, aanaMessage, aanaStatus } =
-      await this.submitFormToAana(levelTag, topicCreditsValue);
+      await this.submitFormToAana(client, levelTag, topicCreditsValue, topic_id, aanaId);
 
     if (aanaStatus === 'success') {
       await this.updateUserCredits(client, user_id, userCreditsValue, topicCreditsValue);
@@ -577,9 +606,36 @@ class EvaulationFormDal {
       updatePayload,
       aanaStatus
     );
-    await BaseTransactionDal.commitTransaction(client);
+
     return { success: true, aanaMessage, aanaStatus };
   }
+
+  static async getAanaDetails(client, topic_id) {
+    const topicQuery = `
+      SELECT * FROM aana_details WHERE topic_id = $1
+    `;
+    const aanaData = await client.query(topicQuery, [topic_id]);
+    return aanaData.rows[0];
+  }
+
+  static findOldestDate = (evaluation_form_payload) => {
+    let oldest = null;
+
+    if (evaluation_form_payload && Object.keys(evaluation_form_payload).length > 0) {
+      for (const dateStr of Object.keys(evaluation_form_payload)) {
+        const date = new Date(dateStr);
+        if (!isNaN(date)) {
+          if (!oldest || date < oldest) {
+            oldest = date;
+          }
+        }
+      }
+    }
+
+    const resultDate = oldest || new Date();
+    return resultDate.toISOString().split('T')[0];
+  };
+
 
 }
 

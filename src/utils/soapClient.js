@@ -15,7 +15,7 @@ class SoapClient {
       return this.client;
     } catch (error) {
       console.log(error);
-      throw new CustomError(ERROR_CODES.SOAP_CLIENT_INITIALIZATION_ERROR);
+      throw new CustomError(ERROR_CODES.SOAP_CLIENT_INITIALIZATION_ERROR.message);
     }
   }
 
