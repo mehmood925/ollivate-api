@@ -3545,11 +3545,11 @@
             "schema": {
               "type": "object",
               "example": {
-                "question":{
-                    "examId": 31,
-                    "questionId": 6176,
-                    "selectedOptions": [19966],
-                    "hintChecked": false
+                "question": {
+                  "examId": 31,
+                  "questionId": 6176,
+                  "selectedOptions": [19966],
+                  "hintChecked": false
                 }
               }
             }
@@ -3561,9 +3561,7 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "properties": {
-                 
-                }
+                "properties": {}
               }
             }
           }
@@ -3580,22 +3578,22 @@
                   "code": 200,
                   "message": "success",
                   "result": {
-                      "isCorrect": true,
-                      "correctAnswers": [
-                          {
-                              "id": 19966,
-                              "title": "To prevent hypothermia, which can exacerbate coagulopathy"
-                          }
-                      ],
-                      "streak": 2,
-                      "isStreakUpdated": false,
-                      "xpAchieved": 20,
-                      "isExamCompleted": true,
-                      "lessonXp": 40,
-                      "isFirstLesson": false,
-                      "examTimeExpired": false,
-                      "loggedUserRankingUpdated": false,
-                      "leaderboardRank": "1"
+                    "isCorrect": true,
+                    "correctAnswers": [
+                      {
+                        "id": 19966,
+                        "title": "To prevent hypothermia, which can exacerbate coagulopathy"
+                      }
+                    ],
+                    "streak": 2,
+                    "isStreakUpdated": false,
+                    "xpAchieved": 20,
+                    "isExamCompleted": true,
+                    "lessonXp": 40,
+                    "isFirstLesson": false,
+                    "examTimeExpired": false,
+                    "loggedUserRankingUpdated": false,
+                    "leaderboardRank": "1"
                   }
                 }
               }
@@ -3647,7 +3645,7 @@
             }
           }
         ],
-       "responses": {
+        "responses": {
           "200": {
             "description": "Success",
             "schema": {
@@ -3669,6 +3667,80 @@
                 "code": 400,
                 "message": "Redeem Code is invalid or has been expired!",
                 "result": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/examBuilder/listPreExams": {
+      "post": {
+        "tags": ["Pre Exams"],
+        "summary": "List Pre Exams",
+        "description": "List Pre Exams",
+        "operationId": "list-pre-exams",
+        "parameters": [
+          {
+            "name": "payload",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "page": {
+                  "type": "number",
+                  "example":"1"
+                },
+                "limit": {
+                  "type": "number",
+                  "example":"5"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "number",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "success"
+                    },
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "exams": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "number",
+                                "example": 1
+                              },
+                              "title": {
+                                "type": "string",
+                                "example": "Pre Exam 1"
+                              },
+                              "question_count": {
+                                "type": "number",
+                                "example": 10
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
               }
             }
           }

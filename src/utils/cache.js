@@ -197,5 +197,17 @@ class RedisCache {
     const pingResult = await client.ping();
     return pingResult;
   }
+
+  static async mget(moduleName, keys = []) {
+    try {
+      if (!Array.isArray(keys) || keys.length === 0) return [];
+      const fullKeys = keys.map(key => `${moduleName}:${key}`);
+      return await client.mget(fullKeys);
+    } catch (error) {
+      return [];
+    }
+  }
+
+  
 }
 module.exports = RedisCache;

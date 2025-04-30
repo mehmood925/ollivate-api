@@ -23,6 +23,7 @@ const runMigrations = async () => {
       .filter((file) => file.endsWith('.js'));
     migrationFiles = migrationFiles.reverse();
     for (let file of migrationFiles) {
+     
       const migration = require(path.join(migrationDir, file));
       await client.query(migration.down);
     }

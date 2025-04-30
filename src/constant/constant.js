@@ -258,6 +258,10 @@ module.exports = {
     AANA_STATUSES:{
       SUCCESS: "success",
       FAILED: "failed",
+    },
+    AANA_USER_STATUSES:{
+      VERIFIED: "verified",
+      UNVERIFIED: "unverified",
     }
   },
 };

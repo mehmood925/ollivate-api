@@ -19,14 +19,15 @@ class AanaService {
     try {
       const client = await this.getClient();
       const result = await client.callMethod('IsValidAanaMemberAsync', params);
-      await UserService.updateAanaStatus(
+      await UserService.updateAanaDetails(
         params.user_id,
         result.IsValidAanaMemberResult ? 'verified' : 'unverified',
+        params.aanaMemberID
       );
       return result.IsValidAanaMemberResult;
     } catch (error) {
       logger.error(`AANA verification error: ${error.message}`, { params });
-      throw new Error(ERROR_CODES.FAILED_TO_VERIFY_AANA_MEMBERSHIP);
+      throw new Error(ERROR_CODES.FAILED_TO_VERIFY_AANA_MEMBERSHIP.message);
     }
   }
 
@@ -39,7 +40,7 @@ class AanaService {
       logger.error(`AANA report submission error: ${error.message}`, {
         params,
       });
-      throw new Error(ERROR_CODES.FAILED_TO_SUBMIT_CE_CREDITS);
+      throw new Error(ERROR_CODES.FAILED_TO_SUBMIT_CE_CREDITS.message);
     }
   }
 }
