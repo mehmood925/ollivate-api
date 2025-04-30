@@ -1552,10 +1552,8 @@ class TagDal {
     const query = `
       SELECT 
         t.id, t.title, t.type, ttr.parent_id, t.sort_order,
-        t.abbreviation, t.icon, t.reference,
-        COALESCE(ut.user_answer_count, 0) AS user_answer_count,
+        t.abbreviation, t.icon, 
         COALESCE(ut.is_lesson_complete, false) AS is_lesson_complete,
-        COALESCE(ut.flawless, false) AS flawless,
         t.total_no_of_questions
       FROM tag t
       INNER JOIN tag_tag_rel ttr ON t.id = ttr.tag_id
@@ -1795,18 +1793,6 @@ class TagDal {
     return result.rows[0];
   }
 
-  static async getLessonsAndLevels() {
-    const query = `
-        SELECT 
-          t.id
-        FROM tag t 
-        WHERE t.type = 'lesson' or t.type = 'level'
-        
-    `;
-    const result = await pool.query(query);
-    if (!result.rows.length) return null;
-    return result.rows;
-  }
 }
 
 module.exports = { TagDal };
