@@ -4,6 +4,7 @@ const pool = require('../utils/database');
 const {
   getAanaSamplePayload,
   getFormOptions,
+  getRemainingDays,
 } = require('../utils/evaluationForm');
 const { BaseTransactionDal } = require('./baseTransaction');
 const successMessages = require('../constant/success-messages');
@@ -100,7 +101,7 @@ class EvaulationFormDal {
       : null;
 
     const daysRemaining = submissionDate
-      ? await this.getRemainingDays(submissionDate)
+      ? getRemainingDays(submissionDate)
       : null;
 
     if (submissionDate && daysRemaining <= 0) {
@@ -144,23 +145,6 @@ class EvaulationFormDal {
     };
   }
 
-  static async getRemainingDays(submissionDate) {
-    const MS_PER_DAY = 1000 * 60 * 60 * 24;
-    const TOTAL_DAYS = 30;
-    const currentDate = new Date();
-    const submissionDateObj = new Date(submissionDate);
-
-    if (isNaN(new Date(submissionDate).getTime())) {
-      return null;
-    }
-
-    const timeDifference = currentDate - submissionDateObj;
-    const daysPassed = Math.floor(timeDifference / MS_PER_DAY);
-    const daysRemaining = TOTAL_DAYS - daysPassed;
-
-    return daysRemaining;
-  }
-
   static async categorizeQuestions(questions, userAnswers) {
     const answeredQuestions = [];
     const notAnsweredQuestions = [];
@@ -197,7 +181,7 @@ class EvaulationFormDal {
     try {
 
       // Validate submission period
-      const { submissionDate, daysRemaining, levelTag, lessonTag, isLessionCompleted, submissionStatus } =
+      const { submissionDate, daysRemaining, levelTag, lessonTag, submissionStatus } =
         await this.validateAndGetTags(client, user_id, level_id, lesson_id);
       if (submissionStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
         throw new Error(ERROR_CODES.CE_REDEMPTION_ALREADY_REDEEMED.message);
@@ -232,8 +216,6 @@ class EvaulationFormDal {
           client,
           levelTag,
           lessonTag,
-          isLessionCompleted,
-          daysRemaining,
           user_id,
           topic_id
         );
@@ -417,7 +399,7 @@ class EvaulationFormDal {
       FROM public.user 
       WHERE id = $1;
     `;
-  
+
     const topicQuery = `
       SELECT ce_credits 
       FROM crna_tag 
@@ -535,7 +517,7 @@ class EvaulationFormDal {
 
     const submissionDate = levelTag?.submission_date || lessonTag?.submission_date;
     const isLessionCompleted = levelTag?.is_lesson_complete;
-    const daysRemaining = await this.getRemainingDays(submissionDate);
+    const daysRemaining = getRemainingDays(submissionDate);
     const submissionStatus = levelTag?.aana_evaluation_form_status || lessonTag?.aana_evaluation_form_status;
 
     return { submissionDate, daysRemaining, levelTag, lessonTag, isLessionCompleted, submissionStatus };
@@ -588,18 +570,11 @@ class EvaulationFormDal {
     );
   }
 
-  static async handleAanaOnlySubmission(client, levelTag, lessonTag, isLessionCompleted, daysRemaining, user_id, topic_id) {
+  static async handleAanaOnlySubmission(client, levelTag, lessonTag, user_id, topic_id) {
     if (!levelTag || !lessonTag) {
       throw new Error('Level or Lesson tag does not exist');
     }
 
-    if (daysRemaining <= 0) {
-      throw new Error(ERROR_CODES.CE_REDEMPTION_EXPIRED.message);
-    }
-
-    if (!isLessionCompleted) {
-      throw new Error(`Lesson is not completed`);
-    }
 
     // Get user and topic credits
     const { userCreditsValue, topicCreditsValue, aanaId } =
