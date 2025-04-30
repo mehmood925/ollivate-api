@@ -33,6 +33,7 @@ const { checkMembership } = require('../utils/heart');
 const { getUserRole } = require('../utils/authorization');
 const { getRemainingDays } = require('../utils/evaluationForm');
 const axios = require('axios');
+const constant = require('../constant/constant');
 class TagService {
   static async isValidUrl(url) {
     if (!url || url.trim() === '') return false;
@@ -1886,30 +1887,8 @@ class TagService {
   
   static async listMapscreenHierarchy(params) {
     const {userId, domainId} = params
-    const { parentChildMap, allTagsMap } = await this.buildHierarchyTree(userId);
-    const tags = await TagDal.getLessonsAndLevels()
-    const tagSet = new Set(tags.map(tag => tag.id));
-
-    const reviewLessonKeys = [];
-    const revisedLessonKeys = [];
-    const lessonKeys = [];
-
-    for (const tagId of tagSet) {
-      const tag = allTagsMap[tagId];
-      if (!tag) continue;
-
-      if (tag.type === CONSTANTS.LEVEL) {
-        reviewLessonKeys.push(`${tagId}`);
-      }
-
-      if (tag.type === CONSTANTS.LESSON) {
-        if (tag.title === 'Revised Lesson') {
-          revisedLessonKeys.push(`${tagId}`);
-        } else {
-          lessonKeys.push(`${tagId}`);
-        }
-      }
-    }
+    const { parentChildMap, allTagsMap, 
+      reviewLessonKeys, revisedLessonKeys, lessonKeys, domains  } = await this.buildHierarchyTree(userId);
 
     const [reviewLessons, revisedLessons, lessons] = await Promise.all([
       RedisCache.mget(`${CONSTANTS.CACHE_REVIEW_LESSON}${userId}`, reviewLessonKeys),
@@ -1919,23 +1898,21 @@ class TagService {
 
     const reviewLessonMap = Object.fromEntries(
       reviewLessonKeys.map((key, i) => [key, reviewLessons[i]])
+      .filter(([_, value]) => value !== null && value !== undefined)
     );
     const revisedLessonMap = Object.fromEntries(
       revisedLessonKeys.map((key, i) => [key, revisedLessons[i]])
+      .filter(([_, value]) => value !== null && value !== undefined)
     );
     const lessonMap = Object.fromEntries(
       lessonKeys.map((key, i) => [key, lessons[i]])
+      .filter(([_, value]) => value !== null && value !== undefined)
     );
 
-    let domains = [];
-    if (!domainId) {
-      domains = Object.values(allTagsMap).filter(
-        tag => tag.type === 'domain' && !tag.parent_id
-      );
-    } else {
+    if (domainId) {
       if (!allTagsMap[domainId]) throw new CustomError(ERROR_CODES.INVALID_DATA);
       domains = [allTagsMap[domainId]];
-    }
+    } // if domain id is provided. Populate map screen for single domain
  
   const hierarchy = await Promise.all(
     domains.map(domain =>
@@ -1944,7 +1921,6 @@ class TagService {
         userId,
         allTagsMap,
         parentChildMap,
-        tagSet,
         reviewLessonMap,
         lessonMap,
         revisedLessonMap
@@ -1958,6 +1934,10 @@ class TagService {
     const allTags = await TagDal.getAllTagsHierarchy(userId);
     const parentChildMap = {};  // parentId -> [children]
     const allTagsMap = {};      // tagId -> tag data
+    const reviewLessonKeys = [];
+    const revisedLessonKeys = [];
+    const lessonKeys = [];
+    const domains = []
 
     for (const tag of allTags) {
       allTagsMap[tag.id] = tag;
@@ -1966,9 +1946,26 @@ class TagService {
         parentChildMap[tag.parent_id] = [];
       }
       parentChildMap[tag.parent_id].push(tag);
+
+      if (tag.type === CONSTANTS.LEVEL) {
+        reviewLessonKeys.push(`${tag.id}`);
+      }
+
+      if (tag.type === CONSTANTS.LESSON) {
+        if (tag.title === 'Revised Lesson') {
+          revisedLessonKeys.push(`${tag.id}`);
+        } else {
+          lessonKeys.push(`${tag.id}`);
+        }
+      }
+
+      if(tag.type === 'domain' && !tag.parent_id) {
+        domains.push(tag)
+      }
     }
   
-    return { parentChildMap, allTagsMap };
+    return { parentChildMap, allTagsMap,
+      reviewLessonKeys, revisedLessonKeys, lessonKeys, domains };
     
   }
   
@@ -1977,7 +1974,6 @@ class TagService {
     userId,
     tagMap,
     childrenMap,
-    tagSet,
     reviewLessonMap,
     lessonMap,
     revisedLessonMap,
@@ -2006,6 +2002,7 @@ class TagService {
         let lessonStr = tag.title === 'Revised Lesson'
           ? revisedLessonMap[cacheKey]
           : lessonMap[cacheKey];
+
       lesson = lessonStr? JSON.parse(lessonStr) : undefined
   
       tag[CONSTANTS.PROGRESS] = lesson?.progress || 0;
@@ -2019,18 +2016,7 @@ class TagService {
       return tag;
     }
   
-    const validTypes = [
-      CONSTANTS.LESSON,
-      CONSTANTS.LEVEL,
-      CONSTANTS.TOPIC,
-      CONSTANTS.CATEGORY,
-      CONSTANTS.DOMAIN,
-    ];
-  
     const children = (childrenMap[tag.id] || [])
-      .map(child => tagMap[child.id])
-      .filter(child => child && validTypes.includes(child.type));
-  
     const childrenWithProgress = [];
     let tagProgressSum = 0;
   
@@ -2040,7 +2026,6 @@ class TagService {
         userId,
         tagMap,
         childrenMap,
-        tagSet,
         reviewLessonMap,
         lessonMap,
         revisedLessonMap,
@@ -2050,7 +2035,7 @@ class TagService {
       childrenWithProgress.push(updatedChild);
     }
   
-    const finalProgress = childrenWithProgress.length
+    const finalProgress = childrenWithProgress?.length
       ? Math.ceil(tagProgressSum / childrenWithProgress.length)
       : 0;
   
