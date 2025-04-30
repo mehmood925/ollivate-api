@@ -181,7 +181,7 @@ class EvaulationFormDal {
     try {
 
       // Validate submission period
-      const { submissionDate, daysRemaining, levelTag, lessonTag, isLessionCompleted, submissionStatus } =
+      const { submissionDate, daysRemaining, levelTag, lessonTag, submissionStatus } =
         await this.validateAndGetTags(client, user_id, level_id, lesson_id);
       if (submissionStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
         throw new Error(ERROR_CODES.CE_REDEMPTION_ALREADY_REDEEMED.message);
@@ -216,8 +216,6 @@ class EvaulationFormDal {
           client,
           levelTag,
           lessonTag,
-          isLessionCompleted,
-          daysRemaining,
           user_id,
           topic_id
         );
@@ -401,7 +399,7 @@ class EvaulationFormDal {
       FROM public.user 
       WHERE id = $1;
     `;
-  
+
     const topicQuery = `
       SELECT ce_credits 
       FROM crna_tag 
@@ -572,18 +570,11 @@ class EvaulationFormDal {
     );
   }
 
-  static async handleAanaOnlySubmission(client, levelTag, lessonTag, isLessionCompleted, daysRemaining, user_id, topic_id) {
+  static async handleAanaOnlySubmission(client, levelTag, lessonTag, user_id, topic_id) {
     if (!levelTag || !lessonTag) {
       throw new Error('Level or Lesson tag does not exist');
     }
 
-    if (daysRemaining <= 0) {
-      throw new Error(ERROR_CODES.CE_REDEMPTION_EXPIRED.message);
-    }
-
-    if (!isLessionCompleted) {
-      throw new Error(`Lesson is not completed`);
-    }
 
     // Get user and topic credits
     const { userCreditsValue, topicCreditsValue, aanaId } =
