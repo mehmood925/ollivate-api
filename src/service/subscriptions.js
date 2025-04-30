@@ -156,7 +156,7 @@ class SubscriptionService {
         logger.info("USER ID " + userId + "ORIGINAL TRANSACTION ID " + latestTransaction?.original_transaction_id)
 
         const subscription = await SubscriptionDal.getByIndex('ios_subs_id', productId)
-        logger.info("Product ID " + productId + "Subscription ID " + subscription?.idd)
+        logger.info("Product ID " + productId + "Subscription ID " + subscription?.id)
 
         await UserDal.updateById(userId, [
           { column: 'ios_transaction_id', value: latestTransaction?.original_transaction_id },
