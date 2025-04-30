@@ -2135,10 +2135,10 @@ class TagService {
       }
       
       // First check if we have evaluation form status for this lesson
-      if (tag.aana_evaluation_form_status === 'success') {
+      if (tag.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.SUCCESS) {       
         tag[CONSTANTS.PROGRESS] = 100;
         tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null;
-      } else if (tag.aana_evaluation_form_status === 'failed') {
+      } else if (tag.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.FAILED) {
         tag[CONSTANTS.PROGRESS] = 99;
       } else if (!lesson) {
         // If no evaluation status and no cached lesson, check if we have user_answer_count
@@ -2186,7 +2186,7 @@ class TagService {
           childrenWithProgress.forEach((child) => {
             tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
             const daysLeft = child[CONSTANTS.SUBMISSION_DAYS_LEFT];
-            if (daysLeft != null) {
+            if (daysLeft !== null) {
               submissionDaysLeft = daysLeft;
             }
           });
@@ -2200,10 +2200,10 @@ class TagService {
         tagProgress = 100;
       } else {
         if (tag.user_answer_count) {
-          if (tag.aana_evaluation_form_status === 'success') {
+          if (tag[CONSTANTS.AANA_EVALUATION_FORM_STATUS] === CONSTANTS.AANA_STATUSES.SUCCESS) {
             tagProgress = 100;
             submissionDaysLeft = null;
-          } else if (tag.aana_evaluation_form_status === 'failed') {
+          } else if (tag[CONSTANTS.AANA_EVALUATION_FORM_STATUS] === CONSTANTS.AANA_STATUSES.FAILED) {
             tagProgress = 99;
           } else {
             tagProgress =
@@ -2211,6 +2211,24 @@ class TagService {
           }
         }
       }
+      // updated status and submission days of the topic on the basis of evaluation form status
+      if (tag?.type === CONSTANTS.TOPIC) {
+        const evaluationFormChild = childrenWithProgress.find(child =>
+          child.lessons.some(lesson => lesson.type === CONSTANTS.FEEDBACK_LESSON)
+        );
+        if (evaluationFormChild) {
+          const childStatus = evaluationFormChild[CONSTANTS.AANA_EVALUATION_FORM_STATUS];
+          if (childStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
+            submissionDaysLeft = null;
+            tagProgress = finalProgress = 100;
+            tag.aana_evaluation_form_status = 'success';
+          } else if (childStatus === CONSTANTS.AANA_STATUSES.FAILED) {
+            tagProgress = finalProgress = 99;
+            tag.aana_evaluation_form_status = 'failed';
+          }
+        }
+      }
+      
 
       // const tagProgress = tag.type === 'question' ? 100 : tag.user_answer_count ?
       //   tag.type === 'feedback-lesson' ? tag.anna_feedback_status === 'success' ?

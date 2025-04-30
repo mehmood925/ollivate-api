@@ -254,6 +254,7 @@ module.exports = {
     AANA_STATUSES:{
       SUCCESS: "success",
       FAILED: "failed",
-    }
+    },
+    AANA_EVALUATION_FORM_STATUS: 'aana_evaluation_form_status'
   },
 };
