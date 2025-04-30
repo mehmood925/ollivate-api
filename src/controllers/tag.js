@@ -354,7 +354,6 @@ class TagController {
   static async listMapscreenHierarchy(req, res, next) {
     try {
       let result;
-      console.log(req.headers.loggedUser.id)
       if (req.headers.loggedUser.role_title === 'srna') {
         result = await TagService.listMapscreenHierarchy({
           userId: req.headers.loggedUser.id,
