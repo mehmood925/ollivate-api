@@ -30,6 +30,7 @@ const {
 } = require('../utils/resetDefaultUserSubscription');
 const { getUserPermissions, getUserRole } = require('../utils/authorization');
 const errorMessages = require('../constant/error-messages');
+const { getRemainingDays } = require('../utils/evaluationForm');
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
@@ -192,7 +193,8 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-    if (profile.role !== CONSTANTS.ADMIN) {
+    const { title: roleTitle } = await getUserRole(profile.role_id)
+    if (roleTitle !== CONSTANTS.ADMIN) {
       throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
     }
     await UserService.processLoginValidations(params, profile);
@@ -845,7 +847,24 @@ class UserService {
 
   static async #getPendingCEprogress(params){
     const { userId } = params;
-    return { type: 'pending redeem', userId }
+    const filter = {
+      'ct.type': CONSTANTS.TOPIC,
+      'cut.user_id': userId
+    }
+    const tags = await CrnaTagDal.getCEPendingTags(filter)
+    return Promise.all(tags.map(async tag => {
+      const ceExpiringIn = tag.submission_date ? getRemainingDays(tag.submission_date) : null;
+      const children = await CrnaTagDal.getDirectDescendents(tag.id, userId);
+      let progress = children.reduce((acc, child) => acc + 25 * (child.user_answer_count / child.total_no_of_questions), 0)
+  
+      return {
+        ...tag,
+        ce_expiring_in: ceExpiringIn,
+        submission_date: undefined, // removing original field
+        can_redeem_ce: Boolean(tag.submission_date) || progress == 100,
+        progress,
+      };
+    }));
   }
 
   static async #getRedeemedCEprogress(params){
@@ -862,7 +881,7 @@ class UserService {
       return {
         ...tag,
         redemption_date: dateKey,
-        aana_evaluation_form_response: undefined // remove original field if you don't need it
+        aana_evaluation_form_response: undefined // removing original field as we don't need it
       };
     });
   }
@@ -871,13 +890,8 @@ class UserService {
     const { redeem_type, user } = params;
     const userId = user.id;
 
-    if(redeem_type === CONSTANTS.REDEEM_TYPE.PENDING){
-      return this.#getPendingCEprogress({ userId });
-    }
-
-    if(redeem_type === CONSTANTS.REDEEM_TYPE.REDEEMED){
-      return this.#getRedeemedCEprogress({ userId })
-    }
+    if(redeem_type === CONSTANTS.REDEEM_TYPE.PENDING) return this.#getPendingCEprogress({ userId });
+    if(redeem_type === CONSTANTS.REDEEM_TYPE.REDEEMED)return this.#getRedeemedCEprogress({ userId })
   }
 }
 module.exports = { UserService };

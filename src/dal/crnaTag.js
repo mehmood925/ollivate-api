@@ -299,7 +299,30 @@ class CrnaTagDal {
     `;
     const result = await pool.query(query, qParams);
     return result.rows;
+  }
 
+  static async getCEPendingTags(filter={}) {
+    let qParams = [];
+    let whereClauses = `1=1`;
+    
+    Object.keys(filter).map((col, indx) => whereClauses +=` AND ${col} = $${indx + 1}`)
+    if(Object.values(filter).length) qParams = [...Object.values(filter)]
+
+    const query = `SELECT 
+      ct.id,
+      ct.title,
+      ct.type,
+      ct.ce_credits,
+      cut.submission_date
+      FROM
+      crna_tag ct
+      JOIN crna_user_tag cut 
+      ON ct.id=cut.tag_id 
+      WHERE ${whereClauses}
+      AND (cut.aana_evaluation_form_status IS NULL OR cut.aana_evaluation_form_status='${CONSTANTS.AANA_STATUSES.FAILED}')
+    `;
+    const result = await pool.query(query, qParams);
+    return result.rows;
   }
 
 }
