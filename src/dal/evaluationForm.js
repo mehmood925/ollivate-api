@@ -9,6 +9,7 @@ const { BaseTransactionDal } = require('./baseTransaction');
 const successMessages = require('../constant/success-messages');
 const errorMessages = require('../constant/error-messages');
 const { CONSTANTS } = require('../constant/constant');
+const { CrnaTagDal } = require('./crnaTag');
 class EvaulationFormDal {
   static async create(params) {
     await this.deleteIfExists(params.tag_id);
@@ -57,6 +58,18 @@ class EvaulationFormDal {
         FROM crna_tag_tag_rel ttr
           INNER JOIN crna_tag t ON t.id = ttr.tag_id
           WHERE ttr."type" = 'question' AND ttr.parent_id IS NULL;`;
+    let submissionDate = null;
+    const topicData = await CrnaTagDal.getDirectDescendents(id, user_id);
+    const levelsIds = topicData.map(item => item.id);
+    const lessonsList = await Promise.all(
+      levelsIds.map(levelId => CrnaTagDal.getDirectDescendents(levelId, user_id))
+    );
+    const lessonWithSubmission = lessonsList.find(
+      ([lesson]) => lesson?.submission_date
+    );
+    if (lessonWithSubmission) {
+      submissionDate = lessonWithSubmission[0].submission_date;
+    }
 
     const [
       staticQuestionsResult,
@@ -76,12 +89,11 @@ class EvaulationFormDal {
 
     const options = getFormOptions();
     const userTag = userTagResult.rows[0];
-    const submissionDate = userTag?.submission_date;
-    const isLessionCompleted = userTag?.is_lesson_complete;
-    const aanaSubmissionStatus = isLessionCompleted
+    const isLessonCompleted = userEvaluationFormResult.rows.length >= 12
+    const aanaSubmissionStatus = isLessonCompleted
       ? userTag?.aana_evaluation_form_status
       : null;
-    const aanaSubmissionMessage = isLessionCompleted
+    const aanaSubmissionMessage = isLessonCompleted
       ? userTag?.aana_evaluation_form_status === 'success'
         ? successMessages.CREDIT_SUBMITTED_SUCCESSFULLY.message
         : errorMessages.INVALID_CREDIT_SUBMISSION_DATA.message
@@ -92,7 +104,7 @@ class EvaulationFormDal {
       : null;
 
     if (submissionDate && daysRemaining <= 0) {
-      throw new Error('Evaluation period has passed.');
+      throw new Error(ERROR_CODES.CE_REDEMPTION_EXPIRED.message);
     }
     if (staticQuestionsResult.rows.length === 0) {
       return {
