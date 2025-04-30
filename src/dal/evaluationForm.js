@@ -4,6 +4,7 @@ const pool = require('../utils/database');
 const {
   getAanaSamplePayload,
   getFormOptions,
+  getRemainingDays,
 } = require('../utils/evaluationForm');
 const { BaseTransactionDal } = require('./baseTransaction');
 const successMessages = require('../constant/success-messages');
@@ -100,7 +101,7 @@ class EvaulationFormDal {
       : null;
 
     const daysRemaining = submissionDate
-      ? await this.getRemainingDays(submissionDate)
+      ? getRemainingDays(submissionDate)
       : null;
 
     if (submissionDate && daysRemaining <= 0) {
@@ -142,23 +143,6 @@ class EvaulationFormDal {
       aanaSubmissionStatus,
       aanaSubmissionMessage,
     };
-  }
-
-  static async getRemainingDays(submissionDate) {
-    const MS_PER_DAY = 1000 * 60 * 60 * 24;
-    const TOTAL_DAYS = 30;
-    const currentDate = new Date();
-    const submissionDateObj = new Date(submissionDate);
-
-    if (isNaN(new Date(submissionDate).getTime())) {
-      return null;
-    }
-
-    const timeDifference = currentDate - submissionDateObj;
-    const daysPassed = Math.floor(timeDifference / MS_PER_DAY);
-    const daysRemaining = TOTAL_DAYS - daysPassed;
-
-    return daysRemaining;
   }
 
   static async categorizeQuestions(questions, userAnswers) {
@@ -535,7 +519,7 @@ class EvaulationFormDal {
 
     const submissionDate = levelTag?.submission_date || lessonTag?.submission_date;
     const isLessionCompleted = levelTag?.is_lesson_complete;
-    const daysRemaining = await this.getRemainingDays(submissionDate);
+    const daysRemaining = getRemainingDays(submissionDate);
     const submissionStatus = levelTag?.aana_evaluation_form_status || lessonTag?.aana_evaluation_form_status;
 
     return { submissionDate, daysRemaining, levelTag, lessonTag, isLessionCompleted, submissionStatus };
