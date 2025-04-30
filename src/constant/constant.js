@@ -258,6 +258,7 @@ module.exports = {
     AANA_USER_STATUSES:{
       VERIFIED: "verified",
       UNVERIFIED: "unverified",
-    }
+    },
+    AANA_EVALUATION_FORM_STATUS: 'aana_evaluation_form_status'
   },
 };
