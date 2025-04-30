@@ -360,7 +360,8 @@ class TagController {
           domainId: req.query.domainId,
         });
         result = result.sort((a, b) => a.sort_order - b.sort_order);
-      } else {
+      } 
+      else {
         result = await TagService.crnaListMapscreenHierarchy({
           userId: req.headers.loggedUser.id,
           categoryId: req.query.categoryId,

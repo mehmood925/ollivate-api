@@ -22,7 +22,8 @@
     "uatDataCsvToDocx": "node ./src/utils/script/genDbDataCsvToDocx.js",
     "preExamDocxToJson": "node ./src/utils/script/genPreExamDocxToJson.js",
     "preExamPdfToDocx": "node ./src/utils/script/genPreExamPdfToDocx.js",
-    "crnaTopicDataDocxToJson": "node ./src/utils/script/genCrnaTopicsDocxToJson.js"
+    "crnaTopicDataDocxToJson": "node ./src/utils/script/genCrnaTopicsDocxToJson.js",
+    "seedUsersMapProgressJSON":"node ./src/utils/script/populateUserMapScreen.js"
   },
   "author": "Tkxel",
   "license": "MIT",
