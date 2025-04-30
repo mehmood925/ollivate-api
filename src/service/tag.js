@@ -33,7 +33,6 @@ const { checkMembership } = require('../utils/heart');
 const { getUserRole } = require('../utils/authorization');
 const { getRemainingDays } = require('../utils/evaluationForm');
 const axios = require('axios');
-
 class TagService {
   static async isValidUrl(url) {
     if (!url || url.trim() === '') return false;
@@ -1868,159 +1867,201 @@ class TagService {
       await Promise.all(otherOptionsPromises);
     }
   }
-
+  
   static async listMapscreenHierarchy(params) {
-    const { userId, domainId } = params;
-    const pong = await RedisCache.ping();
-    if (!pong) {
-      throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
-    }
-    let data = [];
-    let domains = [];
-    if (!domainId) {
-      domains = await TagDal.getDomains();
-    } else {
-      const response = await TagDal.verifyTagExistance([
-        { id: domainId, type: 'domain' },
-      ]);
-      if (!response) {
-        throw new CustomError(ERROR_CODES.INVALID_DATA);
+    const {userId, domainId} = params
+    const { parentChildMap, allTagsMap } = await this.buildHierarchyTree(userId);
+    const tags = await TagDal.getLessonsAndLevels()
+    const tagSet = new Set(tags.map(tag => tag.id));
+
+    const reviewLessonKeys = [];
+    const revisedLessonKeys = [];
+    const lessonKeys = [];
+
+    for (const tagId of tagSet) {
+      const tag = allTagsMap[tagId];
+      if (!tag) continue;
+
+      if (tag.type === CONSTANTS.LEVEL) {
+        reviewLessonKeys.push(`${tagId}`);
       }
-      domains = await TagDal.getDomainByIdForMapscreen(domainId);
-    }
-    if (domains.length > 0) {
-      data = this.mapScreenAndCalculation({
-        domains,
-        userId,
-      });
-    }
-    return data;
-  }
 
-  static async mapScreenAndCalculation(params) {
-    const { domains, userId } = params;
-    const finalResult = await Promise.all(
-      domains.map(async (domain) => {
-        const domainData = await UserTagDal.getTagUserTag(domain.id, userId);
-        const result = await this.calculateProgressRecursive(
-          domainData,
-          userId,
-        );
-        result.sort_order = domain.sort_order;
-        result[CONSTANTS.STATUS] =
-          result?.progress === 0
-            ? CONSTANTS.START
-            : result?.progress > 0 && result?.progress < 100
-              ? CONSTANTS.INPROGRESS
-              : CONSTANTS.COMPLETED;
-        return result;
-      }),
-    );
-    return finalResult;
-  }
-
-  static async calculateProgressRecursive(
-    tag,
-    userId,
-    visitedTags = new Set(),
-  ) {
-    // Check if the tag has already been visited to prevent circular references
-    if (visitedTags.has(tag.id)) {
-      return tag; // Return the tag as-is without further processing
-    }
-    // Mark the tag as visited
-    visitedTags.add(tag.id);
-
-    /* this block calculates review lesson progress. No need to update this for sync */
-    if (tag?.type === CONSTANTS.LEVEL) {
-      tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = false;
-      tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = 0;
-      let reviewLesson = await RedisCache.get(
-        CONSTANTS.CACHE_REVIEW_LESSON,
-        `${userId}:${tag.id}`,
-      );
-      if (reviewLesson) {
-        const questions = JSON.parse(reviewLesson);
-        tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = questions.progress;
-        if (questions.progress === 100) {
-          tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = true;
+      if (tag.type === CONSTANTS.LESSON) {
+        if (tag.title === 'Revised Lesson') {
+          revisedLessonKeys.push(`${tagId}`);
+        } else {
+          lessonKeys.push(`${tagId}`);
         }
       }
     }
-    if (tag?.type === CONSTANTS.LESSON) {
-      let lesson;
-      let cacheObj;
-      if (tag.title === 'Revised Lesson') {
-        lesson = await RedisCache.get(
-          CONSTANTS.CACHE_REVISED_LESSON,
-          `${userId}:${tag.id}`,
-        );
-      } else {
-        lesson = await RedisCache.get(
-          CONSTANTS.CACHE_LESSON,
-          `${userId}:${tag.id}`,
-        );
+
+    const [reviewLessons, revisedLessons, lessons] = await Promise.all([
+      RedisCache.mget(`${CONSTANTS.CACHE_REVIEW_LESSON}${userId}`, reviewLessonKeys),
+      RedisCache.mget(`${CONSTANTS.CACHE_REVISED_LESSON}${userId}`, revisedLessonKeys),
+      RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys),
+    ]);
+
+    const reviewLessonMap = Object.fromEntries(
+      reviewLessonKeys.map((key, i) => [key, reviewLessons[i]])
+    );
+    const revisedLessonMap = Object.fromEntries(
+      revisedLessonKeys.map((key, i) => [key, revisedLessons[i]])
+    );
+    const lessonMap = Object.fromEntries(
+      lessonKeys.map((key, i) => [key, lessons[i]])
+    );
+
+    let domains = [];
+    if (!domainId) {
+      domains = Object.values(allTagsMap).filter(
+        tag => tag.type === 'domain' && !tag.parent_id
+      );
+    } else {
+      if (!allTagsMap[domainId]) throw new CustomError(ERROR_CODES.INVALID_DATA);
+      domains = [allTagsMap[domainId]];
+    }
+ 
+  const hierarchy = await Promise.all(
+    domains.map(domain =>
+      this.calculateProgressRecursive(
+        { ...domain },
+        userId,
+        allTagsMap,
+        parentChildMap,
+        tagSet,
+        reviewLessonMap,
+        lessonMap,
+        revisedLessonMap
+      )
+    )
+  );
+    return hierarchy;
+  }
+  
+  static async buildHierarchyTree(userId) {
+    const allTags = await TagDal.getAllTagsHierarchy(userId);
+    const parentChildMap = {};  // parentId -> [children]
+    const allTagsMap = {};      // tagId -> tag data
+
+    for (const tag of allTags) {
+      allTagsMap[tag.id] = tag;
+  
+      if (!parentChildMap[tag.parent_id]) {
+        parentChildMap[tag.parent_id] = [];
       }
-      if (!lesson) {
-        tag[CONSTANTS.PROGRESS] = 0;
-      } else {
-        cacheObj = JSON.parse(lesson);
-        tag[CONSTANTS.PROGRESS] = cacheObj.progress;
+      parentChildMap[tag.parent_id].push(tag);
+    }
+  
+    return { parentChildMap, allTagsMap };
+    
+  }
+  
+  static async calculateProgressRecursive(
+    tag,
+    userId,
+    tagMap,
+    childrenMap,
+    tagSet,
+    reviewLessonMap,
+    lessonMap,
+    revisedLessonMap,
+    visitedTags = new Set()
+  ) {
+    if (visitedTags.has(tag.id)) return tag;
+    visitedTags.add(tag.id);
+  
+    const cacheKey = `${tag.id}`; // You're no longer using `${userId}:${tag.id}`
+  
+    // Handle LEVEL tags (Review Lesson)
+    if (tag.type === CONSTANTS.LEVEL) {
+      let reviewLesson = undefined
+      if(reviewLessonMap[cacheKey]) {
+        reviewLesson = JSON.parse(reviewLessonMap[cacheKey]);
       }
+      
+      tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = reviewLesson?.progress === 100;
+      tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = reviewLesson?.progress || 0;
+
+    }
+  
+    // Handle LESSON tags (Standard or Revised)
+    if (tag.type === CONSTANTS.LESSON) {
+      let lesson = undefined
+        let lessonStr = tag.title === 'Revised Lesson'
+          ? revisedLessonMap[cacheKey]
+          : lessonMap[cacheKey];
+      lesson = lessonStr? JSON.parse(lessonStr) : undefined
+  
+      tag[CONSTANTS.PROGRESS] = lesson?.progress || 0;
       tag[CONSTANTS.STATUS] =
         tag[CONSTANTS.PROGRESS] === 100
           ? CONSTANTS.COMPLETED
           : tag[CONSTANTS.PROGRESS] > 0
-            ? CONSTANTS.INPROGRESS
-            : CONSTANTS.START;
-      return tag;
-    } else {
-      let tagProgressSum = 0;
-      let finalProgress = 0;
-      let childrenWithProgress = [];
-
-      const children = await TagDal.getDirectDescendents(tag.id, userId);
-      if (children !== null) {
-        // Recursively calculate children's progress
-        childrenWithProgress = await Promise.all(
-          children.map((child) => {
-            return this.calculateProgressRecursive(child, userId, visitedTags);
-          }),
-        );
-        if (childrenWithProgress && childrenWithProgress.length > 0) {
-          childrenWithProgress.forEach((child) => {
-            tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
-          });
-          finalProgress = Math.ceil(
-            tagProgressSum / childrenWithProgress.length,
-          );
-        }
-      }
-
-      tag[CONSTANTS.PROGRESS] = finalProgress;
-      tag[CONSTANTS.STATUS] =
-        finalProgress === 100
-          ? CONSTANTS.COMPLETED
-          : finalProgress > 0
-            ? CONSTANTS.INPROGRESS
-            : CONSTANTS.START;
-
-      switch (tag?.type) {
-        case CONSTANTS.LEVEL:
-          tag[CONSTANTS.LESSONS] = childrenWithProgress;
-          break;
-        case CONSTANTS.TOPIC:
-          tag[CONSTANTS.LEVELS] = childrenWithProgress;
-          break;
-        case CONSTANTS.CATEGORY:
-          tag[CONSTANTS.TOPICS] = childrenWithProgress;
-          break;
-        case CONSTANTS.DOMAIN:
-          tag[CONSTANTS.CATEGORIES] = childrenWithProgress;
-          break;
-      }
+          ? CONSTANTS.INPROGRESS
+          : CONSTANTS.START;
+  
       return tag;
     }
+  
+    const validTypes = [
+      CONSTANTS.LESSON,
+      CONSTANTS.LEVEL,
+      CONSTANTS.TOPIC,
+      CONSTANTS.CATEGORY,
+      CONSTANTS.DOMAIN,
+    ];
+  
+    const children = (childrenMap[tag.id] || [])
+      .map(child => tagMap[child.id])
+      .filter(child => child && validTypes.includes(child.type));
+  
+    const childrenWithProgress = [];
+    let tagProgressSum = 0;
+  
+    for (const child of children) {
+      const updatedChild = await this.calculateProgressRecursive(
+        { ...child },
+        userId,
+        tagMap,
+        childrenMap,
+        tagSet,
+        reviewLessonMap,
+        lessonMap,
+        revisedLessonMap,
+        visitedTags
+      );
+      tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;
+      childrenWithProgress.push(updatedChild);
+    }
+  
+    const finalProgress = childrenWithProgress.length
+      ? Math.ceil(tagProgressSum / childrenWithProgress.length)
+      : 0;
+  
+    tag[CONSTANTS.PROGRESS] = finalProgress;
+    tag[CONSTANTS.STATUS] =
+      finalProgress === 100
+        ? CONSTANTS.COMPLETED
+        : finalProgress > 0
+        ? CONSTANTS.INPROGRESS
+        : CONSTANTS.START;
+  
+    switch (tag.type) {
+      case CONSTANTS.LEVEL:
+        tag[CONSTANTS.LESSONS] = childrenWithProgress;
+        break;
+      case CONSTANTS.TOPIC:
+        tag[CONSTANTS.LEVELS] = childrenWithProgress;
+        break;
+      case CONSTANTS.CATEGORY:
+        tag[CONSTANTS.TOPICS] = childrenWithProgress;
+        break;
+      case CONSTANTS.DOMAIN:
+        tag[CONSTANTS.CATEGORIES] = childrenWithProgress;
+        break;
+    }
+  
+    return tag;
   }
 
   static async crnaListMapscreenHierarchy(params) {

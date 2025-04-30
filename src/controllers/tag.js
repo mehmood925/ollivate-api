@@ -354,13 +354,15 @@ class TagController {
   static async listMapscreenHierarchy(req, res, next) {
     try {
       let result;
+      console.log(req.headers.loggedUser.id)
       if (req.headers.loggedUser.role_title === 'srna') {
         result = await TagService.listMapscreenHierarchy({
           userId: req.headers.loggedUser.id,
           domainId: req.query.domainId,
         });
         result = result.sort((a, b) => a.sort_order - b.sort_order);
-      } else {
+      } 
+      else {
         result = await TagService.crnaListMapscreenHierarchy({
           userId: req.headers.loggedUser.id,
           // categoryId: req.query.categoryId,

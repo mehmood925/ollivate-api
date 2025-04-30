@@ -18,17 +18,20 @@ const runMigrations = async () => {
   try {
     await client.query('BEGIN');
     const migrationDir = path.join(__dirname, 'migrationFiles');
+    console.log(migrationDir)
     let migrationFiles = fs
       .readdirSync(migrationDir)
       .filter((file) => file.endsWith('.js'));
     migrationFiles = migrationFiles.reverse();
     for (let file of migrationFiles) {
+     
       const migration = require(path.join(migrationDir, file));
       await client.query(migration.down);
     }
     logger.info(`Migrations reverted successfully.`);
     await client.query('COMMIT');
   } catch (err) {
+    console.log(err.message);
     logger.error(err.message);
     await client.query('ROLLBACK');
   } finally {

@@ -486,6 +486,7 @@ class UserTagDal {
     if (result.rows.length === 0) return null;
     return result.rows[0].correct_answer_count * 1;
   }
+  
 }
 
 module.exports = { UserTagDal };
