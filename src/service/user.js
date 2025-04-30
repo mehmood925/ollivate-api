@@ -31,6 +31,7 @@ const {
 const { getUserPermissions, getUserRole } = require('../utils/authorization');
 const errorMessages = require('../constant/error-messages');
 const { getRemainingDays } = require('../utils/evaluationForm');
+const { createPagination } = require('../utils/common');
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
@@ -847,13 +848,13 @@ class UserService {
   }
 
   static async #getPendingCEprogress(params){
-    const { userId } = params;
+    const { userId , pagination} = params;
     const filter = {
       'ct.type': CONSTANTS.TOPIC,
       'cut.user_id': userId
     }
-    const tags = await CrnaTagDal.getCEPendingTags(filter)
-    return Promise.all(tags.map(async tag => {
+    const _tags = await CrnaTagDal.getCEPendingTags({ filter, pagination })
+    const tags = await Promise.all(_tags.map(async tag => {
       const ceExpiringIn = tag.submission_date ? getRemainingDays(tag.submission_date) : null;
       const children = await CrnaTagDal.getDirectDescendents(tag.id, userId);
       let progress = children.reduce((acc, child) => acc + 25 * (child.user_answer_count / child.total_no_of_questions), 0)
@@ -865,18 +866,23 @@ class UserService {
         can_redeem_ce: Boolean(tag.submission_date) || progress == 100,
         progress,
       };
+
     }));
+
+    const totalTags = await CrnaTagDal.getCEPendingTags({ filter })
+    const _pagination = createPagination(pagination.page, totalTags.length, pagination.limit)
+    return { tags, pagination: _pagination }
   }
 
   static async #getRedeemedCEprogress(params){
-    const { userId } = params;
+    const { userId, pagination } = params;
     const filter = {
       'ct.type': CONSTANTS.TOPIC,
       'cut.aana_evaluation_form_status': CONSTANTS.AANA_STATUSES.SUCCESS,
       'cut.user_id': userId
     }
-    const tags = await CrnaTagDal.getCERedeemedTags(filter)
-    return tags.map(tag => {
+    const _tags = await CrnaTagDal.getCERedeemedTags({ filter, pagination })
+    const tags = _tags.map(tag => {
       const dateKey = Object.keys(tag.aana_evaluation_form_response || {})[0];
     
       return {
@@ -885,14 +891,18 @@ class UserService {
         aana_evaluation_form_response: undefined // removing original field as we don't need it
       };
     });
+    const totalTags = await CrnaTagDal.getCERedeemedTags({ filter })
+    const _pagination = createPagination(pagination.page, totalTags.length, pagination.limit)
+    return { tags, pagination: _pagination }
   }
 
   static async userProgress(params) {
-    const { redeem_type, user } = params;
+    const { redeem_type, user, page, limit } = params;
     const userId = user.id;
-
-    if(redeem_type === CONSTANTS.REDEEM_TYPE.PENDING) return this.#getPendingCEprogress({ userId });
-    if(redeem_type === CONSTANTS.REDEEM_TYPE.REDEEMED)return this.#getRedeemedCEprogress({ userId })
+    const pagination = { limit: Number(limit), skip: (page -1 ) * limit, page }
+    
+    if(redeem_type === CONSTANTS.REDEEM_TYPE.PENDING) return this.#getPendingCEprogress({ userId, pagination });
+    if(redeem_type === CONSTANTS.REDEEM_TYPE.REDEEMED)return this.#getRedeemedCEprogress({ userId, pagination })
   }
 }
 module.exports = { UserService };

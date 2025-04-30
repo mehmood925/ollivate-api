@@ -246,5 +246,7 @@ module.exports.assignRewards = Joi.object({
 });
 
 module.exports.userProgress = Joi.object({
-  redeem_type: safeString.string().valid(CONSTANTS.REDEEM_TYPE.PENDING, CONSTANTS.REDEEM_TYPE.REDEEMED).required()
+  redeem_type: safeString.string().valid(CONSTANTS.REDEEM_TYPE.PENDING, CONSTANTS.REDEEM_TYPE.REDEEMED).required(),
+  page: Joi.number().min(1).required(),
+  limit: Joi.number().min(1).required(),
 });

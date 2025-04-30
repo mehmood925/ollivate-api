@@ -278,14 +278,17 @@ class CrnaTagDal {
 
   }
 
-  static async getCERedeemedTags(filter={}) {
+  static async getCERedeemedTags(params) {
+    const { filter={}, pagination={} } = params
+    const { limit, skip } = pagination;
+
     let qParams = [];
     let whereClauses = `1=1`;
     
     Object.keys(filter).map((col, indx) => whereClauses +=` AND ${col} = $${indx + 1}`)
     if(Object.values(filter).length) qParams = [...Object.values(filter)]
 
-    const query = `SELECT 
+    let query = `SELECT 
       ct.id,
       ct.title,
       ct.type,
@@ -296,19 +299,26 @@ class CrnaTagDal {
       JOIN crna_user_tag cut 
       ON ct.id=cut.tag_id 
       WHERE ${whereClauses}
+      ORDER BY cut.created_at DESC
     `;
+
+    if(typeof skip == "number" && typeof limit == "number") query += `  OFFSET ${skip} LIMIT ${limit}`
+
     const result = await pool.query(query, qParams);
     return result.rows;
   }
 
-  static async getCEPendingTags(filter={}) {
+  static async getCEPendingTags(params) {
+    const { filter={}, pagination={} } = params
+    const { limit, skip } = pagination;
+
     let qParams = [];
     let whereClauses = `1=1`;
     
     Object.keys(filter).map((col, indx) => whereClauses +=` AND ${col} = $${indx + 1}`)
     if(Object.values(filter).length) qParams = [...Object.values(filter)]
 
-    const query = `SELECT 
+    let query = `SELECT 
       ct.id,
       ct.title,
       ct.type,
@@ -320,8 +330,12 @@ class CrnaTagDal {
       ON ct.id=cut.tag_id 
       WHERE ${whereClauses}
       AND (cut.aana_evaluation_form_status IS NULL OR cut.aana_evaluation_form_status='${CONSTANTS.AANA_STATUSES.FAILED}')
+      ORDER BY cut.created_at DESC
     `;
+
+    if(typeof skip == "number" && typeof limit == "number") query += `  OFFSET ${skip} LIMIT ${limit}`
     const result = await pool.query(query, qParams);
+
     return result.rows;
   }
 
