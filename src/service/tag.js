@@ -711,8 +711,9 @@ class TagService {
       xpAchieved: _user.xp_achieved,
       heart: _user.heart,
       isPremium: _user.is_premium,
-      aanaStatus: _user.aana_status,
+      isAanaVerified: _user.aana_status === CONSTANTS.AANA_USER_STATUSES.VERIFIED,
       ceCredits: _user.ce_credits,
+      aanaId: _user.aana_id,
     };
   }
 
