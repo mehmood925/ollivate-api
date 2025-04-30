@@ -1548,6 +1548,25 @@ class TagDal {
     return result.rows;
   }
 
+  static async getAllTagsHierarchy(userId) {
+    const query = `
+      SELECT 
+        t.id, t.title, t.type, ttr.parent_id, t.sort_order,
+        t.abbreviation, t.icon, t.reference,
+        COALESCE(ut.user_answer_count, 0) AS user_answer_count,
+        COALESCE(ut.is_lesson_complete, false) AS is_lesson_complete,
+        COALESCE(ut.flawless, false) AS flawless,
+        t.total_no_of_questions
+      FROM tag t
+      INNER JOIN tag_tag_rel ttr ON t.id = ttr.tag_id
+      LEFT JOIN user_tag ut ON t.id = ut.tag_id AND ut.user_id = $1
+      WHERE t.status = 'active' AND t.type IN ('domain', 'category', 'topic', 'level', 'lesson' )
+      ORDER BY t.type, t.title
+    `;
+    const result = await pool.query(query, [userId]);
+    return result.rows;
+  }
+  
   static async getParentDataInHierarchy(directParentId) {
     const query = `
     WITH RECURSIVE ancestors AS (
@@ -1774,6 +1793,19 @@ class TagDal {
     const result = await pool.query(query, [value]);
     if (!result.rows.length) return null;
     return result.rows[0];
+  }
+
+  static async getLessonsAndLevels() {
+    const query = `
+        SELECT 
+          t.id
+        FROM tag t 
+        WHERE t.type = 'lesson' or t.type = 'level'
+        
+    `;
+    const result = await pool.query(query);
+    if (!result.rows.length) return null;
+    return result.rows;
   }
 }
 
