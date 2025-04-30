@@ -16,9 +16,15 @@ const {
 class ExamService {
   static async createExam(params) {
     const { data, user } = params;
-    const { topics, title, isGameMode, questionCount, starred, notes, timer } = data;
+    const { topics, title, isGameMode, questionCount, starred, notes, timer , preExamId} = data;
     const userId = user.id;
     let isPremium = await checkMembership({ userId });
+    if(preExamId){
+      const examExist = await ExamDal.preExamExists(preExamId);
+      if(!examExist){
+        throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+      }
+    }
     if (!isPremium) {
       const currentDateExamCount = await currentDateCreatedExamCount({
         userId,
@@ -65,7 +71,7 @@ class ExamService {
     const fetchedQuestionIds = fetchedQuestions.map((item) => item.question_id);
     normalQuestionCount = questionCount - fetchedQuestions.length;
 
-    normalQuestions = await ExamDal.FetchExamNormalQuestions(
+    normalQuestions = preExamId ? await ExamDal.fetchPreExamQuestions(preExamId) : await ExamDal.FetchExamNormalQuestions(
       topics,
       normalQuestionCount,
       userId,
@@ -100,6 +106,7 @@ class ExamService {
       notes,
       hierarchy,
       questions: processedQuestions,
+      ...(preExamId ? { preExamId } : {}),
     });
 
     return examId;
@@ -231,6 +238,7 @@ class ExamService {
       title: response.title,
       wrongQuestions: paginated,
       totalRows: updatedQuestions.length,
+      ispreExam: response.is_pre_exam,
     };
   }
 
@@ -251,7 +259,7 @@ class ExamService {
       response.questions.questions,
       response.is_game_mode,
     );
-    let { wrongQuestions } = await this.getExamById(params);
+    let { wrongQuestions ,ispreExam} = await this.getExamById(params);
 
     const _exam = await ExamDal.getExamById({ examId, userId });
     let examTimeExpired = false;
@@ -270,7 +278,7 @@ class ExamService {
             obj.isAttempted && obj.isAttemptedCorrect && obj.xp_achieved > 0,
         );
 
-    const stats = await this.prepareDomainStats(questions, examTimeExpired);
+    const stats = await this.prepareDomainStats(questions, examTimeExpired, ispreExam);
     
     let _questions = await this.refreshExamQuestionListv2(
       _exam.questions.questions,
@@ -342,13 +350,13 @@ class ExamService {
     return returnObj;
   }
 
-  static async prepareDomainStats(questions, examTimeExpired) {
+  static async prepareDomainStats(questions, examTimeExpired, ispreExam) {
     const domains = await TagDal.getAllByIndex('type', 'domain');
     const domainStats = this.transformDomainsData(domains);
     questions.forEach((question) => {
       const { domain, isAttempted, isAttemptedCorrect, xp_achieved } = question;
       if (isAttempted) {
-        if (isAttemptedCorrect && xp_achieved > 0) {
+        if ((isAttemptedCorrect && xp_achieved > 0) || (isAttemptedCorrect && ispreExam)) {
           domainStats[domain].correct += 1;
         } else {
           domainStats[domain].incorrect += 1;
@@ -419,6 +427,9 @@ class ExamService {
     return await Promise.all(
       questions.map(async (question) => {
         const _question = await TagDal.getByIndex('id', question.questionId);
+        if(!_question){
+          throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+        }
         question.questionTitle = _question.title;
         question.statement = _question.title;
         question.icon = _question.icon ? _question.icon : '';
@@ -527,6 +538,11 @@ class ExamService {
       `API >> List Exam Questions >> userId: ${userId}, examId: ${examId}, returning progress: ${responseObject?.progress}`,
     );
     return responseObject;
+  }
+  static  async listPreExams(params) {
+    const query = await ExamDal.generatePreExamsListQuery(params);
+    const result = await ExamDal.fetchByQuery(query);
+    return result;
   }
 }
 module.exports = { ExamService };

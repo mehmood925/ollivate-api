@@ -234,6 +234,7 @@ class ExamDal {
         timer,
         hierarchy,
         questions,
+        preExamId
       } = params;
 
       await client.query('BEGIN');
@@ -248,7 +249,8 @@ class ExamDal {
         starred,
         notes,
         exam_started_at: new Date(),
-        status: CONSTANTS.EXAM_IN_PROGRESS
+        status: CONSTANTS.EXAM_IN_PROGRESS,
+        ...preExamId ? { pre_exam_id: preExamId } : {}
       };
       const examKeys = Object.keys(examObj).map((key) => `"${key}"`);
       const examValues = Object.values(examObj);
@@ -291,7 +293,7 @@ class ExamDal {
       const userTagProgressObj = {
         user_id: userId,
         key: CONSTANTS.CACHE_EXAM,
-        tag_id: exam.id,
+        exam_id: exam.id,
         total_questions: questions.length,
         answered_questions: 0,
         progress: 0,
@@ -307,7 +309,7 @@ class ExamDal {
       );
 
       const userTagProgressQuery =
-        'INSERT INTO "user_tag_progress" (' +
+        'INSERT INTO "user_exam_progress" (' +
         userTagProgressKeys.join(', ') +
         ') VALUES (' +
         userTagProgressPlaceholders.join(', ') +
@@ -319,7 +321,7 @@ class ExamDal {
       );
       const userTagProgress = userTagProgressResponse.rows[0];
       await client.query('COMMIT');
-      return userTagProgress.tag_id;
+      return userTagProgress.exam_id;
     } catch (error) {
       await client.query('ROLLBACK');
       logger.info(`Transaction failed for create Exam`);
@@ -377,9 +379,13 @@ class ExamDal {
         e.created_at,
         e.status,
         e.exam_started_at,
+        CASE 
+          WHEN e.pre_exam_id IS NULL THEN false 
+          ELSE true 
+        END AS is_pre_exam,
         COALESCE(EXTRACT(EPOCH FROM NOW() - exam_started_at) > (question_count * timer), false) AS is_exam_expired
       FROM exam e
-      INNER JOIN user_tag_progress utp on e.id = utp.tag_id
+      INNER JOIN user_exam_progress utp on e.id = utp.exam_id
     `;
     let whereClauses = this.listExamsQueryFilteration(params.filters);
 
@@ -420,9 +426,13 @@ class ExamDal {
         e.is_game_mode,
         exam_started_at,
         last_question_attempted_at,
-        question_count
+        question_count,
+        CASE 
+          WHEN e.pre_exam_id IS NULL THEN false 
+          ELSE true 
+        END AS is_pre_exam
       FROM exam e
-      INNER JOIN user_tag_progress utp on e.id = utp.tag_id
+      INNER JOIN user_exam_progress utp on e.id = utp.exam_id
       WHERE e.id = $1 AND utp.user_id = $2 AND e.is_deleted = false
     `;
     const result = await pool.query(query, [examId, userId]);
@@ -441,7 +451,7 @@ class ExamDal {
         utp.xp_achieved,
         e.is_game_mode
       FROM exam e
-      INNER JOIN user_tag_progress utp on e.id = utp.tag_id
+      INNER JOIN user_exam_progress utp on e.id = utp.exam_id
       WHERE e.id = $1 AND utp.user_id = $2 AND e.is_deleted = false
     `;
     const result = await pool.query(query, [examId, userId]);
@@ -508,7 +518,7 @@ class ExamDal {
         utp.xp_achieved,
         utp.questions
       FROM exam e
-      INNER JOIN user_tag_progress utp on e.id = utp.tag_id
+      INNER JOIN user_exam_progress utp on e.id = utp.exam_id
       WHERE e.id = $1 AND utp.user_id = $2 AND e.is_deleted = false
     `;
     const result = await pool.query(query, [examId, userId]);
@@ -518,13 +528,13 @@ class ExamDal {
 
   static async updateUserExamProgress(data) {
     const query = `
-        UPDATE "user_tag_progress" 
+        UPDATE "user_exam_progress" 
         SET 
             "answered_questions" = $1, 
             "progress" = $2, 
             "xp_achieved" = $3, 
             questions = jsonb_build_object('questions', $4::jsonb)
-        WHERE tag_id = $5;
+        WHERE exam_id = $5;
     `;
 
     const result = await pool.query(query, [
@@ -597,6 +607,65 @@ class ExamDal {
     const result = await pool.query(query, [CONSTANTS.EXAM_SYSTEM_CLOSED, CONSTANTS.EXAM_IN_PROGRESS]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+  }
+
+  static async generatePreExamsListQuery(params) {
+    const { page, limit } = params;
+    const offset = (page - 1) * limit;
+    const baseQuery = `
+      SELECT id,title,question_count from pre_exam
+    `;
+    const countQuery = `SELECT COUNT(*) AS total_row_count FROM (${baseQuery}) AS subquery `;
+    const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
+    return { paginatedQuery, countQuery } 
+  }
+
+
+  static async fetchPreExamQuestions(id) {
+    const query = `
+      SELECT questions 
+      FROM pre_exam 
+      WHERE id = $1
+    `;
+    const result = await pool.query(query, [id]);
+    if (result.rows.length === 0) return null;
+
+    const questions = result.rows[0].questions.slice(0, 2);
+
+    const questionIds = questions.map(q => q.question_id);
+    const placeholders = questionIds.map((_, idx) => `$${idx + 1}`).join(',');
+    const optionsQuery = `
+      SELECT id AS "optionId", option AS "optionText", question_id 
+      FROM question_option 
+      WHERE question_id IN (${placeholders})
+    `;
+    const optionsResult = await pool.query(optionsQuery, questionIds);
+    const options = optionsResult.rows;
+    const optionsByQuestion = options.reduce((acc, opt) => {
+      if (!acc[opt.question_id]) acc[opt.question_id] = [];
+      acc[opt.question_id].push({
+        optionId: opt.optionId,
+        optionText: opt.optionText,
+      });
+      return acc;
+    }, {});
+
+    questions.forEach(q => {
+      q.options = optionsByQuestion[q.question_id] || [];
+      q.questionId = parseInt(q.question_id);
+    });
+
+    return questions;
+  }
+
+  static async preExamExists(id) {
+    const query = `
+      SELECT id,title,question_count from pre_exam
+      WHERE id = $1
+    `;
+    const result = await pool.query(query, [id]);
+    return result.rows.length === 1
+
   }
 }
 
