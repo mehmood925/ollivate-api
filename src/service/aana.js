@@ -24,7 +24,8 @@ class AanaService {
         result.IsValidAanaMemberResult ? 'verified' : 'unverified',
         params.aanaMemberID
       );
-      return result.IsValidAanaMemberResult;
+      //return result.IsValidAanaMemberResult;
+      return result;
     } catch (error) {
       logger.error(`AANA verification error: ${error.message}`, { params });
       throw new Error(ERROR_CODES.FAILED_TO_VERIFY_AANA_MEMBERSHIP.message);
