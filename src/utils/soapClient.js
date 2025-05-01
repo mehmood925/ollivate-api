@@ -1,6 +1,7 @@
 const soap = require('soap');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('./error');
+const { logger } = require('../utils/logger');
 
 class SoapClient {
   constructor(wsdlUrl, options = {}) {
@@ -27,10 +28,10 @@ class SoapClient {
       const methods = Object.keys(this.client).filter(
         (key) => typeof this.client[key] === 'function'
       );
+      logger.log('methods available', methods);
 
-      // const result = await this.client[methodName](args);
-      // return result[0];
-      return methods
+       const result = await this.client[methodName](args);
+       return result[0];
     } catch (error) {
       console.log(error);
     }

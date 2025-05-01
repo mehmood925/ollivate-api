@@ -24,8 +24,7 @@ class AanaService {
         result.IsValidAanaMemberResult ? 'verified' : 'unverified',
         params.aanaMemberID
       );
-      //return result.IsValidAanaMemberResult;
-      return result;
+      return result.IsValidAanaMemberResult;
     } catch (error) {
       logger.error(`AANA verification error: ${error.message}`, { params });
       throw new Error(ERROR_CODES.FAILED_TO_VERIFY_AANA_MEMBERSHIP.message);
@@ -36,7 +35,8 @@ class AanaService {
     try {
       const client = await this.getClient();
       const result = await client.callMethod('SubmitCeCreditsAsync', params);
-      return result.SubmitCeCreditsResult;
+      // return result.SubmitCeCreditsResult;
+      return result
     } catch (error) {
       logger.error(`AANA report submission error: ${error.message}`, {
         params,
