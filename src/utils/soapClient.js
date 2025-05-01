@@ -24,17 +24,9 @@ class SoapClient {
       await this.initialize();
     }
     try {
-      const methods = []
-      for (const serviceName in this.client.wsdl.definitions.services) {
-        const service = this.client.wsdl.definitions.services[serviceName];
-        for (const portName in service.ports) {
-          const port = service.ports[portName];
-          const binding = port.binding;
-          for (const methodName in binding.methods) {
-            methods.push(methodName)
-          }
-        }
-      }
+      const methods = Object.keys(this.client).filter(
+        (key) => typeof this.client[key] === 'function'
+      );
 
       // const result = await this.client[methodName](args);
       // return result[0];
