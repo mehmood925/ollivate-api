@@ -34,7 +34,7 @@ class AanaService {
   static async submitReport(params) {
     try {
       const client = await this.getClient();
-      const result = await client.callMethod('SubmitCeCreditsAsync', params);
+      const result = await client.callMethod('SubmitCeCreditAsync', params);
       // return result.SubmitCeCreditsResult;
       return result
     } catch (error) {
