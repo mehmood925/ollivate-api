@@ -6,7 +6,7 @@ module.exports = {
             IF EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'user') THEN
                 -- Add columns
                 ALTER TABLE "user"
-                ADD COLUMN IF NOT EXISTS aana_name INTEGER null;
+                ADD COLUMN IF NOT EXISTS aana_name VARCHAR(255) null;
     
             END IF;
         END $$;
