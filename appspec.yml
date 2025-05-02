@@ -1,7 +1,8 @@
 version: 0.0
 os: linux
 files:
-  - source: artifacts.zip
+  # - source: artifacts.zip
+  - source: /
     destination: /home/ubuntu/ollivate-api
     overwrite: yes
 
