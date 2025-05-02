@@ -33,6 +33,21 @@ class AanaController {
       next(error);
     }
   }
+
+  static async aanaCertificate(req, res, next) {
+    try {
+      const { params, headers } = req;
+      const { loggedUser } = headers;
+      const result = await AanaService.aanaCertificate({ ...params, user: loggedUser });
+      return responseHandler({
+        response: res,
+        code: 200,
+        result,
+      });
+    } catch (error) {
+      next(error);
+    }
+  }
 }
 
 module.exports = { AanaController };

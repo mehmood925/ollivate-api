@@ -399,4 +399,12 @@ module.exports = {
   EVALUATION_FORM_ALREADY_COMPLETED: {
     message: "Evaluation form has already been completed."
   },
+
+  INVALID_TOPIC_ID: {
+    message: 'Invalid topic id provided!',
+  },
+
+  CERTIFICATE_NOT_AVAILABLE: {
+    message: 'Certificate is not available to download!',
+  },
 };

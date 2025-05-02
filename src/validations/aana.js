@@ -49,4 +49,7 @@ module.exports.validateAanaMember = Joi.object({
       .required()
       .messages({ 'number.max': 'Pain Credits cannot exceed total CE Credits' }),
   });
-  
+
+module.exports.aanaCertificate = Joi.object({
+  topic_id: Joi.number().min(1).required()
+});

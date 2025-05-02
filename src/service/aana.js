@@ -3,6 +3,11 @@ const SoapClient = require('../utils/soapClient');
 const { logger } = require('../utils/logger');
 const ERROR_CODES = require('../constant/error-messages');
 const { UserService } = require('./user');
+const { CrnaTagDal, CrnaUserTagDal } = require('../dal');
+const { CONSTANTS } = require('../constant/constant');
+const CustomError = require('../utils/error');
+const errorMessages = require('../constant/error-messages');
+const { AAnaDetailDal } = require('../dal/aanaDetail');
 
 class AanaService {
   static async getClient() {
@@ -42,6 +47,31 @@ class AanaService {
       });
       throw new Error(ERROR_CODES.FAILED_TO_SUBMIT_CE_CREDITS.message);
     }
+  }
+  
+  static async aanaCertificate(params){
+    const { topic_id, user } = params;
+    const isTagTopic = await CrnaTagDal.isTagOfType(topic_id, CONSTANTS.TOPIC);
+    if(!isTagTopic) throw new CustomError(errorMessages.INVALID_TOPIC_ID);
+    
+    const userTag = await CrnaUserTagDal.getTagUserTagColsSpecific({ tagId: topic_id, userId: user.id, cols: ['ut.aana_evaluation_form_status, ut.submission_date, t.ce_credits', 'ut.evaluation_form_payload'] })
+    if(userTag.aana_evaluation_form_status !== CONSTANTS.AANA_STATUSES.SUCCESS) throw new CustomError(errorMessages.CERTIFICATE_NOT_AVAILABLE)
+    const aanaDetails = await AAnaDetailDal.getByFilter({ filter: { topic_id }, cols: ['course_end_date', 'course_id', 'class_id'] })
+    const aanaDetail = aanaDetails.length ? aanaDetails.pop() : {};
+
+    const aanaEvaluationResponseDynamicDateKey = (Object.keys(userTag.evaluation_form_payload) || {}) [0]
+    const result = {
+      name: user.aana_name ?? user.display_name,
+      aana_id_number: userTag.evaluation_form_payload[aanaEvaluationResponseDynamicDateKey]?.aanaMemberID,
+      date_of_participation: userTag.submission_date,
+      ce_credits_awarded: userTag.ce_credits,
+      class_id: aanaDetail?.class_id,
+      code_number: aanaDetail?.course_id,
+      expiration_date: aanaDetail?.course_end_date
+    }
+
+    
+    return result;
   }
 }
 

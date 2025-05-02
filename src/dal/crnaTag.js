@@ -339,6 +339,18 @@ class CrnaTagDal {
     return result.rows;
   }
 
+  static async isTagOfType(id, type) {
+    const query = `
+      SELECT * FROM crna_tag
+        WHERE 
+          id = $1
+          AND type = $2
+    `;
+
+    const result = await pool.query(query, [id, type]);
+    return result.rows.length;
+  }
+
 }
 
 module.exports = { CrnaTagDal };
