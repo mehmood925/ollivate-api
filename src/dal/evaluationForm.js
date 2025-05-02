@@ -180,9 +180,20 @@ class EvaulationFormDal {
     const client = await BaseTransactionDal.beginTransaction();
     try {
 
-      // Validate submission period
+      const { userCreditsValue, topicCreditsValue, userCeCoinsValue, aanaId, aanaStatus } =
+        await this.getUserAndTopicDetails(client, user_id, topic_id,);
+
+      if ((isOnlyAanaSubmission || is_last_question) && userCeCoinsValue < 1) {
+        throw new Error(ERROR_CODES.CE_INSUFFICIENT_COINS.message);
+      }
+
+      if (aanaStatus === CONSTANTS.AANA_USER_STATUSES.UNVERIFIED || !aanaStatus || !aanaId) {
+        throw new Error(ERROR_CODES.AANA_STATUS_UNVERIFIRED.message);
+      }
+
       const { submissionDate, daysRemaining, levelTag, lessonTag, submissionStatus } =
         await this.validateAndGetTags(client, user_id, level_id, lesson_id);
+        
       if (submissionStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
         throw new Error(ERROR_CODES.CE_REDEMPTION_ALREADY_REDEEMED.message);
       }
@@ -202,15 +213,7 @@ class EvaulationFormDal {
       if (!validationResult.isValid) {
         throw new Error(validationResult?.error);
       }
-      const { userCreditsValue, topicCreditsValue, userCeCoinsValue, aanaId, aanaStatus } =
-        await this.getUserAndTopicDetails(client, user_id, topic_id,);
 
-      if ((isOnlyAanaSubmission || is_last_question) && userCeCoinsValue < 1) {
-        throw new Error(ERROR_CODES.CE_INSUFFICIENT_COINS.message);
-      }
-      if (aanaStatus === CONSTANTS.AANA_USER_STATUSES.UNVERIFIED || !aanaStatus || !aanaId) {
-        throw new Error(ERROR_CODES.AANA_STATUS_UNVERIFIRED.message);
-      }
       if (isOnlyAanaSubmission) {
         const aanaSubmission = await this.handleAanaOnlySubmission(
           client,
@@ -515,6 +518,9 @@ class EvaulationFormDal {
     const levelTag = tags.find((tag) => tag.tag_type === 'level');
     const lessonTag = tags.find((tag) => tag.tag_type === 'lesson');
 
+    if (!levelTag || !lessonTag) {
+      throw new Error(ERROR_CODES.INVALID_DATA.message);
+    }
     const submissionDate = levelTag?.submission_date || lessonTag?.submission_date;
     const isLessionCompleted = levelTag?.is_lesson_complete;
     const daysRemaining = getRemainingDays(submissionDate);
@@ -571,19 +577,14 @@ class EvaulationFormDal {
   }
 
   static async handleAanaOnlySubmission(client, levelTag, lessonTag, user_id, topic_id) {
-    if (!levelTag || !lessonTag) {
-      throw new Error('Level or Lesson tag does not exist');
-    }
 
-
-    // Get user and topic credits
     const { userCreditsValue, topicCreditsValue, aanaId } =
       await this.getUserAndTopicDetails(client, user_id, topic_id);
 
     const { updatePayload, aanaMessage, aanaStatus } =
       await this.submitFormToAana(client, levelTag, topicCreditsValue, topic_id, aanaId);
 
-    if (aanaStatus === 'success') {
+    if (aanaStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
       await this.updateUserCredits(client, user_id, userCreditsValue, topicCreditsValue);
     }
 
