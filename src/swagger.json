@@ -3674,30 +3674,11 @@
       }
     },
     "/api/v1/examBuilder/listPreExams": {
-      "post": {
+      "get": {
         "tags": ["Pre Exams"],
         "summary": "List Pre Exams",
         "description": "List Pre Exams",
         "operationId": "list-pre-exams",
-        "parameters": [
-          {
-            "name": "payload",
-            "in": "body",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "page": {
-                  "type": "number",
-                  "example":"1"
-                },
-                "limit": {
-                  "type": "number",
-                  "example":"5"
-                }
-              }
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "Success",

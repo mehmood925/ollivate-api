@@ -609,15 +609,12 @@ class ExamDal {
     return result.rows[0];
   }
 
-  static async generatePreExamsListQuery(params) {
-    const { page, limit } = params;
-    const offset = (page - 1) * limit;
+  static async getPreExams() {
     const baseQuery = `
       SELECT id,title,question_count from pre_exam
     `;
-    const countQuery = `SELECT COUNT(*) AS total_row_count FROM (${baseQuery}) AS subquery `;
-    const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
-    return { paginatedQuery, countQuery } 
+    const result = await pool.query(baseQuery);
+    return result.rows;
   }
 
 
