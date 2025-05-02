@@ -56,10 +56,9 @@ router.get(
   ExamController.listQuestionsByExam,
 );
 
-router.post(
+router.get(
   '/listPreExams',
   authMiddleware('exam:list_pre_exams'),
-  validationMiddleware(examValidations.listPreExamsSchema),
   ExamController.listPreExams,
 );
 

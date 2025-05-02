@@ -540,8 +540,7 @@ class ExamService {
     return responseObject;
   }
   static  async listPreExams(params) {
-    const query = await ExamDal.generatePreExamsListQuery(params);
-    const result = await ExamDal.fetchByQuery(query);
+    const result = await ExamDal.getPreExams(params);
     return result;
   }
 }
