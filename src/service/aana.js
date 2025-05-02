@@ -27,7 +27,8 @@ class AanaService {
       await UserService.updateAanaDetails(
         params.user_id,
         result.IsValidAanaMemberResult ? 'verified' : 'unverified',
-        params.aanaMemberID
+        params.aanaMemberID,
+        params.lastName,
       );
       return result.IsValidAanaMemberResult;
     } catch (error) {
@@ -40,12 +41,15 @@ class AanaService {
     try {
       const client = await this.getClient();
       const result = await client.callMethod('SubmitCeCreditsAsync', params);
+      if (!result?.SubmitCeCreditsResult) {
+        throw new Error(ERROR_CODES.INVALID_CREDIT_SUBMISSION_DATA.message);
+      }
       return result.SubmitCeCreditsResult;
     } catch (error) {
       logger.error(`AANA report submission error: ${error.message}`, {
         params,
       });
-      throw new Error(ERROR_CODES.FAILED_TO_SUBMIT_CE_CREDITS.message);
+      throw new Error(`${error}:${ERROR_CODES.FAILED_TO_SUBMIT_CE_CREDITS.message}`);
     }
   }
   
