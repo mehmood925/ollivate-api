@@ -319,7 +319,7 @@ class EvaulationFormDal {
         "aanaMemberID": aanaId,
         "aanaCourseID": aanaDetails.course_id,
         "aanaClassID": aanaDetails.class_id,
-        "beginDate": aanaDetails.course_start_date,
+        "beginDate": new Date(aanaDetails.course_start_date).toISOString().split('T')[0],
         "dateEarned": dateEarned,
         "ceCreditsEarned": topicCreditsValue,
         "apRecordID": aanaDetails.ap_record_id,
