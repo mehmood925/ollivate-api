@@ -31,7 +31,7 @@ class SoapClient {
       logger.log('methods available', methods);
 
        const result = await this.client[methodName](args);
-       return result[0];
+       return result;
     } catch (error) {
       console.log(error);
     }
