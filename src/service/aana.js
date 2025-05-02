@@ -18,6 +18,7 @@ class AanaService {
   static async verfiyAanaMember(params) {
     try {
       const client = await this.getClient();
+      return client.client.describe();
       const result = await client.callMethod('IsValidAanaMemberAsync', params);
       await UserService.updateAanaDetails(
         params.user_id,
@@ -34,6 +35,9 @@ class AanaService {
   static async submitReport(params) {
     try {
       const client = await this.getClient();
+      if(client?.client?.describe){
+        return client.client.describe()
+      }
       const result = await client.callMethod('SubmitCeCreditsAsync', params);
       // return result.SubmitCeCreditsResult;
       return result
