@@ -4,6 +4,8 @@ cd /home/ubuntu/ollivate-api
 # Unzip artifacts
 unzip -o artifacts.zip
 
+npm install
+
 # Kill existing app running on port 3000
 sudo kill -9 $(sudo lsof -t -i:3000) || true
 
