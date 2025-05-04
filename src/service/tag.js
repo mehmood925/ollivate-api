@@ -1931,14 +1931,23 @@ class TagService {
     return hierarchy;
   }
   
-  static async buildHierarchyTree(userId) {
-    const allTags = await TagDal.getAllTagsHierarchy(userId);
+  static async buildHierarchyTree(userId, role) {
+    let allTags = []
     const parentChildMap = {};  // parentId -> [children]
     const allTagsMap = {};      // tagId -> tag data
     const reviewLessonKeys = [];
     const revisedLessonKeys = [];
     const lessonKeys = [];
     const domains = []
+    const categories = []
+
+    if(role === CONSTANTS.SRNA) {
+      allTags = await TagDal.getAllTagsHierarchy(userId);
+    } else if(role === CONSTANTS.CRNA) {
+      console.log('role is crna')
+      allTags = await CrnaTagDal.getAllTagsHierarchy(userId)
+      console.log(allTags)
+    }
 
     for (const tag of allTags) {
       allTagsMap[tag.id] = tag;
@@ -1948,11 +1957,11 @@ class TagService {
       }
       parentChildMap[tag.parent_id].push(tag);
 
-      if (tag.type === CONSTANTS.LEVEL) {
+      if (tag.type === CONSTANTS.LEVEL && role === CONSTANTS.SRNA) {
         reviewLessonKeys.push(`${tag.id}`);
       }
 
-      if (tag.type === CONSTANTS.LESSON) {
+      if (tag.type === CONSTANTS.LESSON ) {
         if (tag.title === 'Revised Lesson') {
           revisedLessonKeys.push(`${tag.id}`);
         } else {
@@ -1963,10 +1972,14 @@ class TagService {
       if(tag.type === 'domain' && !tag.parent_id) {
         domains.push(tag)
       }
+
+      if(tag.type === 'category') {
+        categories.push(tag)
+      } 
     }
   
     return { parentChildMap, allTagsMap,
-      reviewLessonKeys, revisedLessonKeys, lessonKeys, domains };
+      reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories };
     
   }
   
@@ -2068,232 +2081,371 @@ class TagService {
 
   static async crnaListMapscreenHierarchy(params) {
     const { userId, categoryId } = params;
-    // const { userId, topicId } = params;
+    const { parentChildMap, allTagsMap, lessonKeys, categories } 
+    = await this.buildHierarchyTree(userId, 'crna');
 
-    let data = [];
-    let categories = [];
-    // let topics = [];
-    if (!categoryId) {
-      // if (!topicId) {
-      categories = await CrnaTagDal.getCategories();
-      // topics = await CrnaTagDal.getTopics();
-    } else {
-      const response = await CrnaTagDal.verifyTagExistance([
-        { id: categoryId, type: 'category' },
-      ]);
-      // const response = await CrnaTagDal.verifyTagExistance([
-      //   { id: topicId, type: 'topic' },
-      // ]);
-      if (!response) {
-        throw new CustomError(ERROR_CODES.INVALID_DATA);
-      }
-      categories = await CrnaTagDal.getCategoryByIdForMapscreen(categoryId);
-      // topics = await CrnaTagDal.getTopicByIdForMapscreen(topicId);
-    }
-    if (categories.length > 0) {
-      // if (topics.length > 0) {
-      data = this.crnaMapScreenAndCalculation({
-        categories,
-        userId,
-      });
-      // data = this.crnaMapScreenAndCalculation({
-      //   topics,
-      //   userId,
-      // });
-    }
-    return data;
-  }
+    const [lessons] = await Promise.all([
+      RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys),
+    ]);
 
-  static async crnaMapScreenAndCalculation(params) {
-    const { categories, userId } = params;
-    // const { topics, userId } = params;
-    const finalResult = await Promise.all(
-      categories.map(async (category) => {
-        // topics.map(async (topic) => {
-        const categoryData = await CrnaUserTagDal.getTagUserTag(
-          category.id,
-          userId,
-        );
-        // const topicData = await CrnaUserTagDal.getTagUserTag(topic.id, userId);
-        const result = await this.crnaCalculateProgressRecursive(
-          categoryData,
-          userId,
-        );
-        // const result = await this.crnaCalculateProgressRecursive(
-        //   topicData,
-        //   userId,
-        // );
-        // result.sort_order = topic.sort_order;
-        result[CONSTANTS.STATUS] =
-          result?.progress === 0
-            ? CONSTANTS.START
-            : result?.progress > 0 && result?.progress < 100
-              ? CONSTANTS.INPROGRESS
-              : CONSTANTS.COMPLETED;
-        return result;
-      }),
+    const lessonMap = Object.fromEntries(
+      lessonKeys.map((key, i) => [key, lessons[i]])
+      .filter(([_, value]) => value !== null && value !== undefined)
     );
-    return finalResult;
+    console.log(' lesson map ')
+    console.log(lessonMap)
+    console.log(categories)
+    const hierarchy = await Promise.all(
+      categories.map(category =>
+        this.crnaCalculateProgressRecursive(
+          { ...category },
+          userId,
+          allTagsMap,
+          parentChildMap,
+          lessonMap
+        )
+      )
+    );
+    return hierarchy;
+
+    // return true
+      
   }
+
 
   static async crnaCalculateProgressRecursive(
     tag,
     userId,
-    visitedTags = new Set(),
+    allTagsMap,
+    parentChildMap,
+    lessonMap,
+    visitedTags = new Set()
   ) {
-    // Check if the tag has already been visited to prevent circular references
-    if (visitedTags.has(tag.id)) {
-      return tag; // Return the tag as-is without further processing
-    }
-    // Mark the tag as visited
+    console.log(tag)
+    if (visitedTags.has(tag.id)) return tag;
     visitedTags.add(tag.id);
-    if (tag?.type === CONSTANTS.LESSON) {
-      let lesson;
-      let cacheObj;
-      lesson = await RedisCache.get(
-        CONSTANTS.CACHE_LESSON,
-        `${userId}:${tag.id}`,
-      );
+    console.log(visitedTags)
+
+    const cacheKey = `${tag.id}`;
+    const childrenWithProgress = [];
+
+    // Handle LESSON tags (Standard or Revised)
+    if (tag.type === CONSTANTS.LESSON) {
+      console.log('inside line 2129')
+      let lesson = undefined
+      let lessonStr = lessonMap[cacheKey];
+      lesson = lessonStr? JSON.parse(lessonStr) : undefined
+  
+      tag[CONSTANTS.PROGRESS] = lesson?.progress || 0;
+      // tag[CONSTANTS.STATUS] =
+      //   tag[CONSTANTS.PROGRESS] === 100
+      //     ? CONSTANTS.COMPLETED
+      //     : tag[CONSTANTS.PROGRESS] > 0
+      //     ? CONSTANTS.INPROGRESS
+      //     : CONSTANTS.START;
+  
+      // return tag;
+    }
+
+    else if(tag?.type === 'feedback-lesson') {
       const daysLeft = getRemainingDays(
         tag.submission_date,
       )
       if (daysLeft != null) {
         tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = daysLeft
       }
-      
-      // First check if we have evaluation form status for this lesson
+
       if (tag.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.SUCCESS) {       
         tag[CONSTANTS.PROGRESS] = 100;
         tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null;
       } else if (tag.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.FAILED) {
         tag[CONSTANTS.PROGRESS] = 99;
-      } else if (!lesson) {
-        // If no evaluation status and no cached lesson, check if we have user_answer_count
-        if (tag.user_answer_count && tag.total_no_of_questions) {
-          tag[CONSTANTS.PROGRESS] = Math.min(
-            100,
-            Math.ceil(
-              (tag.user_answer_count / tag.total_no_of_questions) * 100,
-            ),
-          );
-        } else {
-          tag[CONSTANTS.PROGRESS] = 0;
-        }
       } else {
-        cacheObj = JSON.parse(lesson);
-        tag[CONSTANTS.PROGRESS] = cacheObj.progress;
+        tag[CONSTANTS.PROGRESS] = Math.ceil(
+          (tag.user_answer_count / tag.total_no_of_questions) * 100,
+        )
       }
-      tag[CONSTANTS.STATUS] =
-        tag[CONSTANTS.PROGRESS] === 100
+      // return tag
+    } else {
+      const children = (parentChildMap[tag.id] || [])
+      // const childrenWithProgress = [];
+      let tagProgressSum = 0;
+    
+      for (const child of children) {
+        const updatedChild = await this.calculateProgressRecursive(
+          { ...child },
+          userId,
+          allTagsMap,
+          parentChildMap,
+          lessonMap,
+          visitedTags = new Set()
+        );
+        tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;
+        childrenWithProgress.push(updatedChild);
+      }
+    
+      const finalProgress = childrenWithProgress?.length
+        ? Math.ceil(tagProgressSum / childrenWithProgress.length)
+        : 0;
+    
+      tag[CONSTANTS.PROGRESS] = finalProgress;
+    }
+
+    tag[CONSTANTS.STATUS] = tag[CONSTANTS.PROGRESS] === 100
           ? CONSTANTS.COMPLETED
           : tag[CONSTANTS.PROGRESS] > 0
-            ? CONSTANTS.INPROGRESS
-            : CONSTANTS.START;
-      delete tag.user_answer_count;
-      delete tag.total_no_of_questions;
+          ? CONSTANTS.INPROGRESS
+          : CONSTANTS.START;  
 
-      return tag;
-    } else {
-      let tagProgressSum = 0;
-      let finalProgress = 0;
-      let childrenWithProgress = [];
-      let submissionDaysLeft = null
-      const children = await CrnaTagDal.getDirectDescendents(tag.id, userId);
-      if (children !== null) {
-        childrenWithProgress = await Promise.all(
-          children.map((child) => {
-            return this.crnaCalculateProgressRecursive(
-              child,
-              userId,
-              visitedTags,
-            );
-          }),
-        );
-        if (childrenWithProgress && childrenWithProgress.length > 0) {
-          childrenWithProgress.forEach((child) => {
-            tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
-            const daysLeft = child[CONSTANTS.SUBMISSION_DAYS_LEFT];
-            if (daysLeft !== null) {
-              submissionDaysLeft = daysLeft;
-            }
-          });
-          finalProgress = Math.ceil(
-            tagProgressSum / childrenWithProgress.length,
-          );
-        }
-      }
-      let tagProgress = 0;
-      if (tag.type === 'question') {
-        tagProgress = 100;
-      } else {
-        if (tag.user_answer_count) {
-          if (tag[CONSTANTS.AANA_EVALUATION_FORM_STATUS] === CONSTANTS.AANA_STATUSES.SUCCESS) {
-            tagProgress = 100;
-            submissionDaysLeft = null;
-          } else if (tag[CONSTANTS.AANA_EVALUATION_FORM_STATUS] === CONSTANTS.AANA_STATUSES.FAILED) {
-            tagProgress = 99;
-          } else {
-            tagProgress =
-              (tag.user_answer_count / tag.total_no_of_questions) * 100;
-          }
-        }
-      }
-      // updated status and submission days of the topic on the basis of evaluation form status
-      if (tag?.type === CONSTANTS.TOPIC) {
-        const evaluationFormChild = childrenWithProgress.find(child =>
-          child.lessons.some(lesson => lesson.type === CONSTANTS.FEEDBACK_LESSON)
-        );
-        if (evaluationFormChild) {
-          const childStatus = evaluationFormChild[CONSTANTS.AANA_EVALUATION_FORM_STATUS];
-          if (childStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
-            submissionDaysLeft = null;
-            tagProgress = finalProgress = 100;
-            tag.aana_evaluation_form_status = 'success';
-          } else if (childStatus === CONSTANTS.AANA_STATUSES.FAILED) {
-            tagProgress = finalProgress = 99;
-            tag.aana_evaluation_form_status = 'failed';
-          }
-        }
-      }
+    switch (tag.type) {
+      case CONSTANTS.LEVEL:
+        tag[CONSTANTS.LESSONS] = childrenWithProgress;
+        break;
+      case CONSTANTS.TOPIC:
+        tag[CONSTANTS.LEVELS] = childrenWithProgress;
+        break;
+      case CONSTANTS.CATEGORY:
+        tag[CONSTANTS.TOPICS] = childrenWithProgress;
+        break;
+      // case 'feedback-lesson':
+      //   tag[feedback-lesson] = childrenWithProgress;
+      //   break;
+      // case CONSTANTS.LESSON:
+      //   tag[CONSTANTS.LESSON] = childrenWithProgress;
+      //   break;
+    }
+  
+    return tag;
+  }
+
+  // static async crnaListMapscreenHierarchy(params) {
+  //   const { userId, categoryId } = params;
+  //   // const { userId, topicId } = params;
+
+  //   let data = [];
+  //   let categories = [];
+  //   // let topics = [];
+  //   if (!categoryId) {
+  //     // if (!topicId) {
+  //     categories = await CrnaTagDal.getCategories();
+  //     // topics = await CrnaTagDal.getTopics();
+  //   } else {
+  //     const response = await CrnaTagDal.verifyTagExistance([
+  //       { id: categoryId, type: 'category' },
+  //     ]);
+  //     // const response = await CrnaTagDal.verifyTagExistance([
+  //     //   { id: topicId, type: 'topic' },
+  //     // ]);
+  //     if (!response) {
+  //       throw new CustomError(ERROR_CODES.INVALID_DATA);
+  //     }
+  //     categories = await CrnaTagDal.getCategoryByIdForMapscreen(categoryId);
+  //     // topics = await CrnaTagDal.getTopicByIdForMapscreen(topicId);
+  //   }
+  //   if (categories.length > 0) {
+  //     // if (topics.length > 0) {
+  //     data = this.crnaMapScreenAndCalculation({
+  //       categories,
+  //       userId,
+  //     });
+  //     // data = this.crnaMapScreenAndCalculation({
+  //     //   topics,
+  //     //   userId,
+  //     // });
+  //   }
+  //   return data;
+  // }
+
+  // static async crnaMapScreenAndCalculation(params) {
+  //   const { categories, userId } = params;
+  //   // const { topics, userId } = params;
+  //   const finalResult = await Promise.all(
+  //     categories.map(async (category) => {
+  //       // topics.map(async (topic) => {
+  //       const categoryData = await CrnaUserTagDal.getTagUserTag(
+  //         category.id,
+  //         userId,
+  //       );
+  //       // const topicData = await CrnaUserTagDal.getTagUserTag(topic.id, userId);
+  //       const result = await this.crnaCalculateProgressRecursive(
+  //         categoryData,
+  //         userId,
+  //       );
+  //       // const result = await this.crnaCalculateProgressRecursive(
+  //       //   topicData,
+  //       //   userId,
+  //       // );
+  //       // result.sort_order = topic.sort_order;
+  //       result[CONSTANTS.STATUS] =
+  //         result?.progress === 0
+  //           ? CONSTANTS.START
+  //           : result?.progress > 0 && result?.progress < 100
+  //             ? CONSTANTS.INPROGRESS
+  //             : CONSTANTS.COMPLETED;
+  //       return result;
+  //     }),
+  //   );
+  //   return finalResult;
+  // }
+
+  // static async crnaCalculateProgressRecursive(
+  //   tag,
+  //   userId,
+  //   visitedTags = new Set(),
+  // ) {
+  //   // Check if the tag has already been visited to prevent circular references
+  //   if (visitedTags.has(tag.id)) {
+  //     return tag; // Return the tag as-is without further processing
+  //   }
+  //   // Mark the tag as visited
+  //   visitedTags.add(tag.id);
+  //   if (tag?.type === CONSTANTS.LESSON) {
+  //     let lesson;
+  //     let cacheObj;
+  //     lesson = await RedisCache.get(
+  //       CONSTANTS.CACHE_LESSON,
+  //       `${userId}:${tag.id}`,
+  //     );
+  //     const daysLeft = getRemainingDays(
+  //       tag.submission_date,
+  //     )
+  //     if (daysLeft != null) {
+  //       tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = daysLeft
+  //     }
+      
+  //     // First check if we have evaluation form status for this lesson
+  //     if (tag.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.SUCCESS) {       
+  //       tag[CONSTANTS.PROGRESS] = 100;
+  //       tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null;
+  //     } else if (tag.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.FAILED) {
+  //       tag[CONSTANTS.PROGRESS] = 99;
+  //     } else if (!lesson) {
+  //       // If no evaluation status and no cached lesson, check if we have user_answer_count
+  //       if (tag.user_answer_count && tag.total_no_of_questions) {
+  //         tag[CONSTANTS.PROGRESS] = Math.min(
+  //           100,
+  //           Math.ceil(
+  //             (tag.user_answer_count / tag.total_no_of_questions) * 100,
+  //           ),
+  //         );
+  //       } else {
+  //         tag[CONSTANTS.PROGRESS] = 0;
+  //       }
+  //     } else {
+  //       cacheObj = JSON.parse(lesson);
+  //       tag[CONSTANTS.PROGRESS] = cacheObj.progress;
+  //     }
+  //     tag[CONSTANTS.STATUS] =
+  //       tag[CONSTANTS.PROGRESS] === 100
+  //         ? CONSTANTS.COMPLETED
+  //         : tag[CONSTANTS.PROGRESS] > 0
+  //           ? CONSTANTS.INPROGRESS
+  //           : CONSTANTS.START;
+  //     delete tag.user_answer_count;
+  //     delete tag.total_no_of_questions;
+
+  //     return tag;
+  //   } else {
+  //     let tagProgressSum = 0;
+  //     let finalProgress = 0;
+  //     let childrenWithProgress = [];
+  //     let submissionDaysLeft = null
+  //     const children = await CrnaTagDal.getDirectDescendents(tag.id, userId);
+  //     if (children !== null) {
+  //       childrenWithProgress = await Promise.all(
+  //         children.map((child) => {
+  //           return this.crnaCalculateProgressRecursive(
+  //             child,
+  //             userId,
+  //             visitedTags,
+  //           );
+  //         }),
+  //       );
+  //       if (childrenWithProgress && childrenWithProgress.length > 0) {
+  //         childrenWithProgress.forEach((child) => {
+  //           tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
+  //           const daysLeft = child[CONSTANTS.SUBMISSION_DAYS_LEFT];
+  //           if (daysLeft !== null) {
+  //             submissionDaysLeft = daysLeft;
+  //           }
+  //         });
+  //         finalProgress = Math.ceil(
+  //           tagProgressSum / childrenWithProgress.length,
+  //         );
+  //       }
+  //     }
+  //     let tagProgress = 0;
+  //     if (tag.type === 'question') {
+  //       tagProgress = 100;
+  //     } else {
+  //       if (tag.user_answer_count) {
+  //         if (tag[CONSTANTS.AANA_EVALUATION_FORM_STATUS] === CONSTANTS.AANA_STATUSES.SUCCESS) {
+  //           tagProgress = 100;
+  //           submissionDaysLeft = null;
+  //         } else if (tag[CONSTANTS.AANA_EVALUATION_FORM_STATUS] === CONSTANTS.AANA_STATUSES.FAILED) {
+  //           tagProgress = 99;
+  //         } else {
+  //           tagProgress =
+  //             (tag.user_answer_count / tag.total_no_of_questions) * 100;
+  //         }
+  //       }
+  //     }
+  //     // updated status and submission days of the topic on the basis of evaluation form status
+  //     if (tag?.type === CONSTANTS.TOPIC) {
+  //       const evaluationFormChild = childrenWithProgress.find(child =>
+  //         child.lessons.some(lesson => lesson.type === CONSTANTS.FEEDBACK_LESSON)
+  //       );
+  //       if (evaluationFormChild) {
+  //         const childStatus = evaluationFormChild[CONSTANTS.AANA_EVALUATION_FORM_STATUS];
+  //         if (childStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
+  //           submissionDaysLeft = null;
+  //           tagProgress = finalProgress = 100;
+  //           tag.aana_evaluation_form_status = 'success';
+  //         } else if (childStatus === CONSTANTS.AANA_STATUSES.FAILED) {
+  //           tagProgress = finalProgress = 99;
+  //           tag.aana_evaluation_form_status = 'failed';
+  //         }
+  //       }
+  //     }
       
 
-      // const tagProgress = tag.type === 'question' ? 100 : tag.user_answer_count ?
-      //   tag.type === 'feedback-lesson' ? tag.anna_feedback_status === 'success' ?
-      //  (tag.user_answer_count / tag.total_no_of_questions * 100) : 0;
-      tag[CONSTANTS.PROGRESS] =
-        tag.type === CONSTANTS.FEEDBACK_LESSON ? tagProgress : finalProgress;
-      tag[CONSTANTS.STATUS] =
-        tag.type === CONSTANTS.FEEDBACK_LESSON
-          ? tagProgress === 100
-            ? CONSTANTS.COMPLETED
-            : tagProgress > 0
-              ? CONSTANTS.INPROGRESS
-              : CONSTANTS.START
-          : finalProgress === 100
-            ? CONSTANTS.COMPLETED
-            : finalProgress > 0
-              ? CONSTANTS.INPROGRESS
-              : CONSTANTS.START;
-      tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = submissionDaysLeft;
-      // if(tag.type !== 'topic') {
-      delete tag.user_answer_count;
-      delete tag.total_no_of_questions;
-      // }
+  //     // const tagProgress = tag.type === 'question' ? 100 : tag.user_answer_count ?
+  //     //   tag.type === 'feedback-lesson' ? tag.anna_feedback_status === 'success' ?
+  //     //  (tag.user_answer_count / tag.total_no_of_questions * 100) : 0;
+  //     tag[CONSTANTS.PROGRESS] =
+  //       tag.type === CONSTANTS.FEEDBACK_LESSON ? tagProgress : finalProgress;
+  //     tag[CONSTANTS.STATUS] =
+  //       tag.type === CONSTANTS.FEEDBACK_LESSON
+  //         ? tagProgress === 100
+  //           ? CONSTANTS.COMPLETED
+  //           : tagProgress > 0
+  //             ? CONSTANTS.INPROGRESS
+  //             : CONSTANTS.START
+  //         : finalProgress === 100
+  //           ? CONSTANTS.COMPLETED
+  //           : finalProgress > 0
+  //             ? CONSTANTS.INPROGRESS
+  //             : CONSTANTS.START;
+  //     tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = submissionDaysLeft;
+  //     // if(tag.type !== 'topic') {
+  //     delete tag.user_answer_count;
+  //     delete tag.total_no_of_questions;
+  //     // }
 
-      switch (tag?.type) {
-        case CONSTANTS.LEVEL:
-          tag[CONSTANTS.LESSONS] = childrenWithProgress;
-          break;
-        case CONSTANTS.TOPIC:
-          tag[CONSTANTS.LEVELS] = childrenWithProgress;
-          break;
-        case CONSTANTS.CATEGORY:
-          tag[CONSTANTS.TOPICS] = childrenWithProgress;
-          break;
-      }
-      return tag;
-    }
-  }
+  //     switch (tag?.type) {
+  //       case CONSTANTS.LEVEL:
+  //         tag[CONSTANTS.LESSONS] = childrenWithProgress;
+  //         break;
+  //       case CONSTANTS.TOPIC:
+  //         tag[CONSTANTS.LEVELS] = childrenWithProgress;
+  //         break;
+  //       case CONSTANTS.CATEGORY:
+  //         tag[CONSTANTS.TOPICS] = childrenWithProgress;
+  //         break;
+  //     }
+  //     return tag;
+  //   }
+  // }
 
   static isTagQuestion(params) {
     return TagDal.isTagQuestion(params.id);

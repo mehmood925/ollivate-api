@@ -263,6 +263,8 @@ module.exports = {
       VERIFIED: "verified",
       UNVERIFIED: "unverified",
     },
-    AANA_EVALUATION_FORM_STATUS: 'aana_evaluation_form_status'
+    AANA_EVALUATION_FORM_STATUS: 'aana_evaluation_form_status',
+    SRNA: 'srna',
+    CRNA: 'crna'
   },
 };
