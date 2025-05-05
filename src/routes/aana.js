@@ -19,4 +19,11 @@ router.post(
     AanaController.submitReport,
   );
 
+router.get(
+  '/:topic_id/certificate',
+  authMiddleware('aana-certificate'),
+  validationMiddleware(aanaValidations.aanaCertificate, true),
+  AanaController.aanaCertificate,
+);
+
 module.exports = router;
