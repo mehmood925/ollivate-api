@@ -60,10 +60,7 @@ const generateDocBufferToPdfBuffer = (docxBuf) => {
         console.error('❌ Error converting to PDF:', err);
         return reject(err);
       }
-
-      // Return base64 string (or you can return Buffer directly if needed)
-      const base64PDF = pdfBuf.toString('base64');
-      resolve(base64PDF);
+      resolve(pdfBuf);
     });
   });
 }

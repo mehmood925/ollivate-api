@@ -55,7 +55,7 @@ class AanaService {
     }
   }
 
-  static async #generatePDFBASE64Buffer(data) {
+  static async #generatePDFBASE64Str(data) {
     //Replacing doc file placeholders 
     const filePath = path.resolve(__dirname, '../data/documents/aana_certificate.docx');
     const doc = replaceDocPlaceholders(data, filePath)
@@ -66,7 +66,7 @@ class AanaService {
     // Convert docx buffer to pdf (also in-memory)
     const pdfBuf = await generateDocBufferToPdfBuffer(docxBuf);
 
-    // Return base64 string (or you can return Buffer directly if needed)
+    // Return base64 string
     return pdfBuf.toString('base64');
   }
   
@@ -93,7 +93,7 @@ class AanaService {
       expiration_date: dateFormat(jsDateToMillis(aanaDetail?.course_end_date))
     };
 
-    const file = await this.#generatePDFBASE64Buffer(result)
+    const file = await this.#generatePDFBASE64Str(result)
     return file;
   }
 }
