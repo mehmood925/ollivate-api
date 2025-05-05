@@ -179,11 +179,11 @@ class EvaulationFormDal {
   }) {
     const client = await BaseTransactionDal.beginTransaction();
     try {
-
+      const isCeSubmission = isOnlyAanaSubmission || is_last_question
       const { userCreditsValue, topicCreditsValue, userCeCoinsValue, aanaId, aanaStatus } =
         await this.getUserAndTopicDetails(client, user_id, topic_id,);
 
-      if ((isOnlyAanaSubmission || is_last_question) && userCeCoinsValue < 1) {
+      if (isCeSubmission && userCeCoinsValue < 1) {
         throw new Error(ERROR_CODES.CE_INSUFFICIENT_COINS.message);
       }
 
@@ -192,7 +192,7 @@ class EvaulationFormDal {
       }
 
       const { submissionDate, daysRemaining, levelTag, lessonTag, submissionStatus } =
-        await this.validateAndGetTags(client, user_id, level_id, lesson_id);
+        await this.validateAndGetTags(client, user_id, level_id, lesson_id ,isCeSubmission);
         
       if (submissionStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
         throw new Error(ERROR_CODES.CE_REDEMPTION_ALREADY_REDEEMED.message);
@@ -507,7 +507,7 @@ class EvaulationFormDal {
     }
   }
 
-  static async validateAndGetTags(client, user_id, level_id, lesson_id) {
+  static async validateAndGetTags(client, user_id, level_id, lesson_id, isCeSubmission) {
     const userTagQuery = `
       SELECT * FROM crna_user_tag 
       WHERE user_id = $1 AND (tag_id = $2 AND tag_type = 'level' OR tag_id = $3 AND tag_type = 'lesson');
@@ -518,7 +518,7 @@ class EvaulationFormDal {
     const levelTag = tags.find((tag) => tag.tag_type === 'level');
     const lessonTag = tags.find((tag) => tag.tag_type === 'lesson');
 
-    if (!levelTag || !lessonTag) {
+    if (isCeSubmission && (!levelTag || !lessonTag)) {
       throw new Error(ERROR_CODES.INVALID_DATA.message);
     }
     const submissionDate = levelTag?.submission_date || lessonTag?.submission_date;
