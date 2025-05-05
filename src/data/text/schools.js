@@ -136,7 +136,7 @@ const schools = [
     "Westminster University",
     "Charleston Area Medical Center",
     "West Virginia University",
-    "Franciscan",
+    "Franciscan Healthcare School of Anesthesia",
     "Marquette University",
     "University of Wisconsin-Oshkosh",
     "Other"
