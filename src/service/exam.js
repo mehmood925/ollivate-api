@@ -16,7 +16,7 @@ const {
 class ExamService {
   static async createExam(params) {
     const { data, user } = params;
-    const { topics, title, isGameMode, questionCount, starred, notes, timer , preExamId} = data;
+    const { topics, title, isGameMode, questionCount = 0, starred, notes, timer , preExamId} = data;
     const userId = user.id;
     let isPremium = await checkMembership({ userId });
     if(preExamId){
