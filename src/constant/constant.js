@@ -263,6 +263,7 @@ module.exports = {
       VERIFIED: "verified",
       UNVERIFIED: "unverified",
     },
-    AANA_EVALUATION_FORM_STATUS: 'aana_evaluation_form_status'
+    AANA_EVALUATION_FORM_STATUS: 'aana_evaluation_form_status',
+    BASE64_PDF_DECODE_PREFIX: 'data:application/pdf;base64,'
   },
 };

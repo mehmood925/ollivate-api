@@ -8,6 +8,8 @@ const { CONSTANTS } = require('../constant/constant');
 const CustomError = require('../utils/error');
 const errorMessages = require('../constant/error-messages');
 const { AAnaDetailDal } = require('../dal/aanaDetail');
+const { dateFormat, jsDateToMillis, replaceDocPlaceholders, generateDocBufferToPdfBuffer } = require('../utils/common');
+const path = require('path');
 
 class AanaService {
   static async getClient() {
@@ -52,6 +54,22 @@ class AanaService {
       throw new Error(`${error}:${ERROR_CODES.FAILED_TO_SUBMIT_CE_CREDITS.message}`);
     }
   }
+
+  static async #generatePDFBASE64Buffer(data) {
+    //Replacing doc file placeholders 
+    const filePath = path.resolve(__dirname, '../data/documents/aana_certificate.docx');
+    const doc = replaceDocPlaceholders(data, filePath)
+    
+    // Generate docx buffer (in-memory)
+    const docxBuf = doc.getZip().generate({ type: 'nodebuffer' });
+  
+    // Convert docx buffer to pdf (also in-memory)
+    const pdfBuf = await generateDocBufferToPdfBuffer(docxBuf);
+
+    // Return base64 string (or you can return Buffer directly if needed)
+    return pdfBuf.toString('base64');
+  }
+  
   
   static async aanaCertificate(params){
     const { topic_id, user } = params;
@@ -65,17 +83,18 @@ class AanaService {
 
     const aanaEvaluationResponseDynamicDateKey = (Object.keys(userTag.evaluation_form_payload) || {}) [0]
     const result = {
-      name: user.aana_name ?? user.display_name,
-      aana_id_number: userTag.evaluation_form_payload[aanaEvaluationResponseDynamicDateKey]?.aanaMemberID,
-      date_of_participation: userTag.submission_date,
+      hospital_name: '',
+      user_name: user.aana_name ?? user.display_name,
+      aana_member_id: userTag.evaluation_form_payload[aanaEvaluationResponseDynamicDateKey]?.aanaMemberID,
+      date_of_participation: dateFormat(jsDateToMillis(userTag.submission_date)),
       ce_credits_awarded: userTag.ce_credits,
       class_id: aanaDetail?.class_id,
       code_number: aanaDetail?.course_id,
-      expiration_date: aanaDetail?.course_end_date
-    }
+      expiration_date: dateFormat(jsDateToMillis(aanaDetail?.course_end_date))
+    };
 
-    
-    return result;
+    const file = await this.#generatePDFBASE64Buffer(result)
+    return file;
   }
 }
 
