@@ -1888,15 +1888,44 @@ class TagService {
   
   static async listMapscreenHierarchy(params) {
     const {userId, domainId} = params
-    const { parentChildMap, allTagsMap, 
-      reviewLessonKeys, revisedLessonKeys, lessonKeys, domains  } = await this.buildHierarchyTree(userId);
-
+    let parentChildMap = undefined
+    let allTagsMap = undefined
+    let reviewLessonKeys = undefined
+    let revisedLessonKeys = undefined 
+    let lessonKeys = undefined
+    let domains = undefined
+    let hierarchyTree = await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS?.ROLE_SRNA)
+    if(!hierarchyTree) {
+      const result = await this.buildHierarchyTree(userId, CONSTANTS?.ROLE_SRNA);
+       
+      RedisCache.setWithExpiry(CONSTANTS.HIERARCHY_TREE, CONSTANTS?.ROLE_SRNA, JSON.stringify({
+        parentChildMap : result?.parentChildMap,
+        allTagsMap: result?.allTagsMap,
+        reviewLessonKeys: result?.reviewLessonKeys,
+        revisedLessonKeys: result?.revisedLessonKeys,
+        lessonKeys: result?.lessonKeys,
+        domains: result?.domains
+      }), 600)
+      parentChildMap = result?.parentChildMap
+      allTagsMap = result?.allTagsMap
+      reviewLessonKeys = result?.reviewLessonKeys
+      revisedLessonKeys = result?.revisedLessonKeys
+      lessonKeys = result?.lessonKeys
+      domains = result?.domains
+    } else {
+      const treeJson = JSON.parse(hierarchyTree)
+      parentChildMap = treeJson?.parentChildMap
+      allTagsMap = treeJson?.allTagsMap
+      reviewLessonKeys = treeJson?.reviewLessonKeys
+      revisedLessonKeys = treeJson?.revisedLessonKeys
+      lessonKeys = treeJson?.lessonKeys
+      domains = treeJson?.domains
+    }
     const [reviewLessons, revisedLessons, lessons] = await Promise.all([
       RedisCache.mget(`${CONSTANTS.CACHE_REVIEW_LESSON}${userId}`, reviewLessonKeys),
       RedisCache.mget(`${CONSTANTS.CACHE_REVISED_LESSON}${userId}`, revisedLessonKeys),
       RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys),
     ]);
-
     const reviewLessonMap = Object.fromEntries(
       reviewLessonKeys.map((key, i) => [key, reviewLessons[i]])
       .filter(([_, value]) => value !== null && value !== undefined)
@@ -1909,12 +1938,10 @@ class TagService {
       lessonKeys.map((key, i) => [key, lessons[i]])
       .filter(([_, value]) => value !== null && value !== undefined)
     );
-
     if (domainId) {
       if (!allTagsMap[domainId]) throw new CustomError(ERROR_CODES.INVALID_DATA);
       domains = [allTagsMap[domainId]];
     } // if domain id is provided. Populate map screen for single domain
- 
   const hierarchy = await Promise.all(
     domains.map(domain =>
       this.calculateProgressRecursive(
@@ -1944,9 +1971,7 @@ class TagService {
     if(role === CONSTANTS.SRNA) {
       allTags = await TagDal.getAllTagsHierarchy(userId);
     } else if(role === CONSTANTS.CRNA) {
-      console.log('role is crna')
       allTags = await CrnaTagDal.getAllTagsHierarchy(userId)
-      console.log(allTags)
     }
 
     for (const tag of allTags) {
@@ -2081,8 +2106,35 @@ class TagService {
 
   static async crnaListMapscreenHierarchy(params) {
     const { userId, categoryId } = params;
-    const { parentChildMap, allTagsMap, lessonKeys, categories } 
-    = await this.buildHierarchyTree(userId, 'crna');
+    let parentChildMap = undefined
+    let allTagsMap = undefined
+    let lessonKeys = undefined
+    let categories = undefined
+    /**
+     * 
+     */
+    let hierarchyTree = await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA)
+    if(!hierarchyTree) { 
+      const result = await this.buildHierarchyTree(userId, CONSTANTS.ROLE_CRNA);
+      RedisCache.setWithExpiry(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA, JSON.stringify({
+        parentChildMap: result?.parentChildMap,
+        allTagsMap: result?.allTagsMap,
+        reviewLessonKeys: result?.reviewLessonKeys,
+        revisedLessonKeys: result?.revisedLessonKeys,
+        lessonKeys: result?.lessonKeys,
+        domains: result?.domains
+      }), 600)
+      parentChildMap = result?.parentChildMap
+      allTagsMap = result?.allTagsMap
+      lessonKeys = result?.lessonKeys
+      categories = result?.categories
+    } else {
+      const treeJson = JSON.parse(hierarchyTree)
+      parentChildMap = treeJson?.parentChildMap
+      allTagsMap = treeJson?.allTagsMap
+      lessonKeys = treeJson?.lessonKeys
+      categories = treeJson?.categories
+    }
 
     const [lessons] = await Promise.all([
       RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys),
@@ -2092,9 +2144,6 @@ class TagService {
       lessonKeys.map((key, i) => [key, lessons[i]])
       .filter(([_, value]) => value !== null && value !== undefined)
     );
-    console.log(' lesson map ')
-    console.log(lessonMap)
-    console.log(categories)
     const hierarchy = await Promise.all(
       categories.map(category =>
         this.crnaCalculateProgressRecursive(
@@ -2108,8 +2157,6 @@ class TagService {
     );
     return hierarchy;
 
-    // return true
-      
   }
 
 
@@ -2121,30 +2168,19 @@ class TagService {
     lessonMap,
     visitedTags = new Set()
   ) {
-    console.log(tag)
     if (visitedTags.has(tag.id)) return tag;
     visitedTags.add(tag.id);
-    console.log(visitedTags)
 
     const cacheKey = `${tag.id}`;
     const childrenWithProgress = [];
 
     // Handle LESSON tags (Standard or Revised)
     if (tag.type === CONSTANTS.LESSON) {
-      console.log('inside line 2129')
       let lesson = undefined
       let lessonStr = lessonMap[cacheKey];
       lesson = lessonStr? JSON.parse(lessonStr) : undefined
   
       tag[CONSTANTS.PROGRESS] = lesson?.progress || 0;
-      // tag[CONSTANTS.STATUS] =
-      //   tag[CONSTANTS.PROGRESS] === 100
-      //     ? CONSTANTS.COMPLETED
-      //     : tag[CONSTANTS.PROGRESS] > 0
-      //     ? CONSTANTS.INPROGRESS
-      //     : CONSTANTS.START;
-  
-      // return tag;
     }
 
     else if(tag?.type === 'feedback-lesson') {
@@ -2165,14 +2201,12 @@ class TagService {
           (tag.user_answer_count / tag.total_no_of_questions) * 100,
         )
       }
-      // return tag
     } else {
       const children = (parentChildMap[tag.id] || [])
-      // const childrenWithProgress = [];
       let tagProgressSum = 0;
     
       for (const child of children) {
-        const updatedChild = await this.calculateProgressRecursive(
+        const updatedChild = await this.crnaCalculateProgressRecursive(
           { ...child },
           userId,
           allTagsMap,
@@ -2207,12 +2241,6 @@ class TagService {
       case CONSTANTS.CATEGORY:
         tag[CONSTANTS.TOPICS] = childrenWithProgress;
         break;
-      // case 'feedback-lesson':
-      //   tag[feedback-lesson] = childrenWithProgress;
-      //   break;
-      // case CONSTANTS.LESSON:
-      //   tag[CONSTANTS.LESSON] = childrenWithProgress;
-      //   break;
     }
   
     return tag;

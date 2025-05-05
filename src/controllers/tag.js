@@ -362,7 +362,6 @@ class TagController {
         result = result.sort((a, b) => a.sort_order - b.sort_order);
       } 
       else {
-        console.log('crna')
         result = await TagService.crnaListMapscreenHierarchy({
           userId: req.headers.loggedUser.id,
           categoryId: req.query.categoryId,
