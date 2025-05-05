@@ -367,7 +367,7 @@ class TagController {
           categoryId: req.query.categoryId,
           topicId: req.query.topicId,
         });
-        result = result.sort((a, b) => a.id - b.id);
+        // result = result.sort((a, b) => a.id - b.id);
       }
       return responseHandler({
         response: res,

@@ -339,6 +339,24 @@ class CrnaTagDal {
     return result.rows;
   }
 
+  static async getAllTagsHierarchy(userId) {
+    const query = `
+      SELECT 
+        t.id, t.title, t.type, ttr.parent_id, t.sort_order, t.content, 
+        t.total_no_of_questions,
+        t.abbreviation, t.icon, ut.user_answer_count,
+        t.content, ut.submission_date, ut.aana_evaluation_form_status,
+        0 AS progress 
+      FROM "crna_tag" t
+      INNER JOIN crna_tag_tag_rel ttr ON t.id = ttr.tag_id
+      LEFT JOIN crna_user_tag ut ON t.id = ut.tag_id AND ut.user_id = $1
+      WHERE t.status = 'active' AND t.type IN ('topic', 'level', 'lesson', 'feedback-lesson', 'category' )
+      ORDER BY t.id ASC
+    `;
+    const result = await pool.query(query, [userId]);
+    return result.rows;
+  }
+
 }
 
 module.exports = { CrnaTagDal };

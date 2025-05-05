@@ -79,6 +79,7 @@ module.exports = {
     CARD_DECLINED: 'Your card was declined. Please check your card details or contact your bank.',
     USER_LEADERBOARD_RANKING: 'USER_LEADERBOARD_RANKING',
     FEEDBACK_LESSON:'feedback-lesson',
+    HIERARCHY_TREE: 'hierarchyTree',
     
     IOS: 'ios',
     ANDROID: 'android',
@@ -263,6 +264,8 @@ module.exports = {
       VERIFIED: "verified",
       UNVERIFIED: "unverified",
     },
-    AANA_EVALUATION_FORM_STATUS: 'aana_evaluation_form_status'
+    AANA_EVALUATION_FORM_STATUS: 'aana_evaluation_form_status',
+    SRNA: 'srna',
+    CRNA: 'crna'
   },
 };
