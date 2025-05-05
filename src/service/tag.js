@@ -2119,10 +2119,8 @@ class TagService {
       RedisCache.setWithExpiry(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA, JSON.stringify({
         parentChildMap: result?.parentChildMap,
         allTagsMap: result?.allTagsMap,
-        reviewLessonKeys: result?.reviewLessonKeys,
-        revisedLessonKeys: result?.revisedLessonKeys,
         lessonKeys: result?.lessonKeys,
-        domains: result?.domains
+        categories: result?.categories
       }), 600)
       parentChildMap = result?.parentChildMap
       allTagsMap = result?.allTagsMap
@@ -2144,6 +2142,10 @@ class TagService {
       lessonKeys.map((key, i) => [key, lessons[i]])
       .filter(([_, value]) => value !== null && value !== undefined)
     );
+
+    console.log('lesson completed')
+    console.log(lessonMap)
+
     const hierarchy = await Promise.all(
       categories.map(category =>
         this.crnaCalculateProgressRecursive(
