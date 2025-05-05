@@ -318,15 +318,16 @@ class EvaulationFormDal {
 
       const dateEarned = this.findOldestDate(existingPayload)
       const aanaDetails = await this.getAanaDetails(client, topic_id);
-      const payload = {
-        "aanaMemberID": aanaId,
-        "aanaCourseID": aanaDetails.course_id,
-        "aanaClassID": aanaDetails.class_id,
-        "beginDate": new Date(aanaDetails.course_start_date).toLocaleDateString('en-CA'),
-        "dateEarned": dateEarned,
-        "ceCreditsEarned": topicCreditsValue,
-        "apRecordID": aanaDetails.ap_record_id,
-      }
+      // const payload = {
+      //   "aanaMemberID": aanaId,
+      //   "aanaCourseID": aanaDetails.course_id,
+      //   "aanaClassID": aanaDetails.class_id,
+      //   "beginDate": new Date(aanaDetails.course_start_date).toLocaleDateString('en-CA'),
+      //   "dateEarned": dateEarned,
+      //   "ceCreditsEarned": topicCreditsValue,
+      //   "apRecordID": aanaDetails.ap_record_id,
+      // }
+      const payload = getAanaSamplePayload(1)
       const aanaSubmission = await AanaService.submitReport(payload);
 
       const newAanaResp = mergeWithTimestamp(
