@@ -424,11 +424,11 @@ class ExamService {
   }
 
   static async refreshExamQuestionList(questions, isGameMode) {
-    return await Promise.all(
+    const updatedQuestions = await Promise.all(
       questions.map(async (question) => {
         const _question = await TagDal.getByIndex('id', question.questionId);
-        if(!_question){
-          throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+        if (!_question) {
+          return null;
         }
         question.questionTitle = _question.title;
         question.statement = _question.title;
@@ -447,6 +447,8 @@ class ExamService {
         return question;
       }),
     );
+    // Skip this question if not found in the database for pre-exam
+    return updatedQuestions.filter(Boolean);
   }
 
   static async refreshExamQuestionListv2(questions, isGameMode) {
