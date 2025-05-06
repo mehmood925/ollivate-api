@@ -11,9 +11,11 @@ logger.info(`> Redis Host: ${redisHost}`);
 const client = createClient({
   socket: {
     host: redisHost,
-    port: redisPort,
+    port: parseInt(redisPort),
+    connectTimeout: 5000,
   },
   password: process.env.ENV === 'development' ? redisPassword : undefined,
+  maxRetriesPerRequest: 1
 });
 
 client.on('error', (err) => {
