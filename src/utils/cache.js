@@ -60,14 +60,14 @@ const factory = {
 };
 
 const pool = genericPool.createPool(factory, {
-  max: 10, // maximum size of the pool
-  min: 2,  // minimum size of the pool
-  idleTimeoutMillis: 30000, // how long a resource can be idle before being removed
+  max: 20, // maximum size of the pool
+  min: 5,  // minimum size of the pool
+  idleTimeoutMillis: 0, // how long a resource can be idle before being removed
   acquireTimeoutMillis: 10000, // how long to wait for a resource to be acquired
-  maxWaitingClients: 50, // maximum number of queued requests
+  maxWaitingClients: 100, // maximum number of queued requests
   testOnBorrow: true, // validate resource before borrowing
   autostart: true, // start the pool immediately
-  evictionRunIntervalMillis: 1000, // how often to run eviction checks
+  evictionRunIntervalMillis: 0, // how often to run eviction checks
   numTestsPerEvictionRun: 3, // number of resources to check each eviction run
   softIdleTimeoutMillis: -1, // soft idle timeout
   fifo: true // first in first out
