@@ -14,7 +14,7 @@ const redisConfig = {
   socket: {
     host: redisHost,
     port: redisPort,
-    connectTimeout: 30000, // 30 seconds timeout
+    // connectTimeout: 30000, // 30 seconds timeout
     reconnectStrategy: (retries) => {
       if (retries > 10) {
         logger.error('Redis max retries reached. Giving up...');
