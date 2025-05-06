@@ -69,7 +69,7 @@ const seedQuestions = async () => {
     await seedDomainOrder({ client });
     await seedGateways({client});
     await seedSubscriptionsFromGateways({client});
-    await seedTutorialImages({client});
+    // await seedTutorialImages({client});
     await seedSubsPermission({client})
     await seedRolePermission({client})
     await seedSchools({client})

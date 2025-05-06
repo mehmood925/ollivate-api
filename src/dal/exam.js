@@ -627,7 +627,7 @@ class ExamDal {
     const result = await pool.query(query, [id]);
     if (result.rows.length === 0) return null;
 
-    const questions = result.rows[0].questions.slice(0, 2);
+    const questions = result.rows[0].questions;
 
     const questionIds = questions.map(q => q.question_id);
     const placeholders = questionIds.map((_, idx) => `$${idx + 1}`).join(',');
