@@ -1899,7 +1899,7 @@ class TagService {
     if(!hierarchyTree) {
       const result = await this.buildHierarchyTree(userId, CONSTANTS?.ROLE_SRNA);
        
-      RedisCache.setWithExpiry(CONSTANTS.HIERARCHY_TREE, CONSTANTS?.ROLE_SRNA, JSON.stringify({
+      await RedisCache.setWithExpiry(CONSTANTS.HIERARCHY_TREE, CONSTANTS?.ROLE_SRNA, JSON.stringify({
         parentChildMap : result?.parentChildMap,
         allTagsMap: result?.allTagsMap,
         reviewLessonKeys: result?.reviewLessonKeys,
@@ -1923,9 +1923,9 @@ class TagService {
       domains = treeJson?.domains
     }
     const [reviewLessons, revisedLessons, lessons] = await Promise.all([
-      RedisCache.mget(`${CONSTANTS.CACHE_REVIEW_LESSON}${userId}`, reviewLessonKeys),
-      RedisCache.mget(`${CONSTANTS.CACHE_REVISED_LESSON}${userId}`, revisedLessonKeys),
-      RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys),
+      await RedisCache.mget(`${CONSTANTS.CACHE_REVIEW_LESSON}${userId}`, reviewLessonKeys),
+      await RedisCache.mget(`${CONSTANTS.CACHE_REVISED_LESSON}${userId}`, revisedLessonKeys),
+      await RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys),
     ]);
     const reviewLessonMap = Object.fromEntries(
       reviewLessonKeys.map((key, i) => [key, reviewLessons[i]])
@@ -2118,7 +2118,7 @@ class TagService {
     //await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA)
     if(!hierarchyTree) { 
       const result = await this.buildHierarchyTree(userId, CONSTANTS.ROLE_CRNA);
-      RedisCache.setWithExpiry(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA, JSON.stringify({
+      await RedisCache.setWithExpiry(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA, JSON.stringify({
         parentChildMap: result?.parentChildMap,
         allTagsMap: result?.allTagsMap,
         lessonKeys: result?.lessonKeys,
@@ -2137,7 +2137,7 @@ class TagService {
     }
 
     const [lessons] = await Promise.all([
-      RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys),
+      await RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys),
     ]);
 
     const lessonMap = Object.fromEntries(
