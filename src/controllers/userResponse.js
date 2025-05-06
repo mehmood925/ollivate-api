@@ -16,18 +16,18 @@ class UserResponseController {
         req.body,
       );
 
-      // let leaderboard = await LeaderboardService.leaderboardStandings({
-      //   loggedUser: req.headers.loggedUser,
-      //   filter: undefined,
-      //   include_best_filter: undefined,
-      //   direction: 'around',
-      //   page: 1,
-      //   limit: 10,
-      // });
+      let leaderboard = await LeaderboardService.leaderboardStandings({
+        loggedUser: req.headers.loggedUser,
+        filter: undefined,
+        include_best_filter: undefined,
+        direction: 'around',
+        page: 1,
+        limit: 10,
+      });
 
-      // result.loggedUserRankingUpdated = leaderboard?.loggedUserRankingUpdated;
+      result.loggedUserRankingUpdated = leaderboard?.loggedUserRankingUpdated;
 
-      // result.leaderboardRank = leaderboard?.loggedUser?.rank;
+      result.leaderboardRank = leaderboard?.loggedUser?.rank;
 
       return responseHandler({
         response: res,
