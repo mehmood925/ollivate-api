@@ -2169,6 +2169,9 @@ class TagService {
     visitedTags = new Set(),
     feedbackTopic = undefined
   ) {
+
+    // console.log('****** feedback *******' + tag.type + ' ' + tag.title)
+    // console.log(feedbackTopic)
     if (visitedTags.has(tag.id)) return tag;
     visitedTags.add(tag.id);
 
@@ -2184,7 +2187,8 @@ class TagService {
       tag[CONSTANTS.PROGRESS] = lesson?.progress || 0;
     }
     else if(tag?.type === 'feedback-lesson') {
-      console.log('inside feedbacklesson')
+      // console.log('inside feedbacklesson')
+      // console.log(feedbackTopic)
 
       tag[CONSTANTS.PROGRESS] = Math.ceil(
         (tag.user_answer_count / tag.total_no_of_questions) * 100,
@@ -2204,13 +2208,14 @@ class TagService {
         tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null;
       } else if (feedbackTopic && feedbackTopic.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.FAILED) {
         tag[CONSTANTS.PROGRESS] = 99;
-      } else {
-        
-      }
+      } 
     } else {
       if(tag?.type === 'topic' && tag?.submission_date) {
+        // console.log('inside topic')
         feedbackTopic = tag
-      } else if(tag?.type === 'topic' && !tag?.submission_date) {
+        // console.log(feedbackTopic)
+
+      } else if (tag?.type === 'topic' && !tag?.submission_date) {
         feedbackTopic = undefined
       }
       const children = (parentChildMap[tag.id] || [])
