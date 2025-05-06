@@ -68,7 +68,7 @@ const pool = genericPool.createPool(factory, {
   testOnBorrow: true, // validate resource before borrowing
   autostart: true, // start the pool immediately
   evictionRunIntervalMillis: 0, // how often to run eviction checks
-  numTestsPerEvictionRun: 3, // number of resources to check each eviction run
+  numTestsPerEvictionRun: 0, // number of resources to check each eviction run
   softIdleTimeoutMillis: -1, // soft idle timeout
   fifo: true // first in first out
 });
