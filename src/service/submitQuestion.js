@@ -38,28 +38,28 @@ class SubmitQuestionService {
     const lessonId = question.lessonId;
     const levelId = question.levelId;
 
-    // const lesson = await SubmitQuestionUtilClass.validateInput(
-    //   lessonId,
-    //   levelId,
-    //   userRole
-    // );
+    const lesson = await SubmitQuestionUtilClass.validateInput(
+      lessonId,
+      levelId,
+      userRole
+    );
 
-    // if (
-    //   lesson.version === CONSTANTS.REVISED ||
-    //   lesson.title === 'Revised Lesson'
-    // ) {
-    //   logger.info(
-    //     `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, lessonId: ${lessonId}, processing revised lesson`,
-    //   );
-    //   return await RevisedLessonQuestionSubmissionClass.processRevisedLesson({
-    //     lessonId,
-    //     user,
-    //     question,
-    //   });
-    // }
-    // logger.info(
-    //   `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, lessonId: ${lessonId}, processing normal lesson`,
-    // );
+    if (
+      lesson.version === CONSTANTS.REVISED ||
+      lesson.title === 'Revised Lesson'
+    ) {
+      logger.info(
+        `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, lessonId: ${lessonId}, processing revised lesson`,
+      );
+      return await RevisedLessonQuestionSubmissionClass.processRevisedLesson({
+        lessonId,
+        user,
+        question,
+      });
+    }
+    logger.info(
+      `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, lessonId: ${lessonId}, processing normal lesson`,
+    );
     return await this.processNormalLesson({
       lessonId,
       user,
