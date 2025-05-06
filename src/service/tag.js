@@ -2115,16 +2115,14 @@ class TagService {
      * 
      */
     let hierarchyTree = null
-    // await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA)
+    //await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA)
     if(!hierarchyTree) { 
       const result = await this.buildHierarchyTree(userId, CONSTANTS.ROLE_CRNA);
       RedisCache.setWithExpiry(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA, JSON.stringify({
         parentChildMap: result?.parentChildMap,
         allTagsMap: result?.allTagsMap,
-        reviewLessonKeys: result?.reviewLessonKeys,
-        revisedLessonKeys: result?.revisedLessonKeys,
         lessonKeys: result?.lessonKeys,
-        domains: result?.domains
+        categories: result?.categories
       }), 600)
       parentChildMap = result?.parentChildMap
       allTagsMap = result?.allTagsMap
@@ -2146,6 +2144,7 @@ class TagService {
       lessonKeys.map((key, i) => [key, lessons[i]])
       .filter(([_, value]) => value !== null && value !== undefined)
     );
+
     const hierarchy = await Promise.all(
       categories.map(category =>
         this.crnaCalculateProgressRecursive(
@@ -2168,8 +2167,12 @@ class TagService {
     allTagsMap,
     parentChildMap,
     lessonMap,
-    visitedTags = new Set()
+    visitedTags = new Set(),
+    feedbackTopic = undefined
   ) {
+
+    // console.log('****** feedback *******' + tag.type + ' ' + tag.title)
+    // console.log(feedbackTopic)
     if (visitedTags.has(tag.id)) return tag;
     visitedTags.add(tag.id);
 
@@ -2184,26 +2187,38 @@ class TagService {
   
       tag[CONSTANTS.PROGRESS] = lesson?.progress || 0;
     }
-
     else if(tag?.type === 'feedback-lesson') {
-      const daysLeft = getRemainingDays(
-        tag.submission_date,
+      // console.log('inside feedbacklesson')
+      // console.log(feedbackTopic)
+
+      tag[CONSTANTS.PROGRESS] = Math.ceil(
+        (tag.user_answer_count / tag.total_no_of_questions) * 100,
       )
+
+      const daysLeft = getRemainingDays(
+        feedbackTopic?.submission_date,
+      )
+      // console.log('days left')
+      // console.log(daysLeft)
       if (daysLeft != null) {
         tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = daysLeft
       }
 
-      if (tag.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.SUCCESS) {       
+      if (feedbackTopic && feedbackTopic.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.SUCCESS) {       
         tag[CONSTANTS.PROGRESS] = 100;
         tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null;
-      } else if (tag.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.FAILED) {
+      } else if (feedbackTopic && feedbackTopic.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.FAILED) {
         tag[CONSTANTS.PROGRESS] = 99;
-      } else {
-        tag[CONSTANTS.PROGRESS] = Math.ceil(
-          (tag.user_answer_count / tag.total_no_of_questions) * 100,
-        )
-      }
+      } 
     } else {
+      if(tag?.type === 'topic' && tag?.submission_date) {
+        // console.log('inside topic')
+        feedbackTopic = tag
+        // console.log(feedbackTopic)
+
+      } else if (tag?.type === 'topic' && !tag?.submission_date) {
+        feedbackTopic = undefined
+      }
       const children = (parentChildMap[tag.id] || [])
       let tagProgressSum = 0;
     
@@ -2214,7 +2229,8 @@ class TagService {
           allTagsMap,
           parentChildMap,
           lessonMap,
-          visitedTags = new Set()
+          visitedTags = new Set(),
+          feedbackTopic
         );
         tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;
         childrenWithProgress.push(updatedChild);
