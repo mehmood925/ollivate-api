@@ -12,10 +12,10 @@ const client = createClient({
   socket: {
     host: redisHost,
     port: redisPort,
-    connectTimeout: 5000,
+    // connectTimeout: 5000,
   },
   password: process.env.ENV === 'development' ? redisPassword : undefined,
-  maxRetriesPerRequest: 1
+  maxRetriesPerRequest: 5
 });
 
 client.on('error', (err) => {
