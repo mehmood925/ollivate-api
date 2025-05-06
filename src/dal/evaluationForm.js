@@ -217,17 +217,17 @@ class EvaulationFormDal {
         throw new Error(validationResult?.error);
       }
 
-      if (isOnlyAanaSubmission) {
+      // if (isOnlyAanaSubmission) {
 
-        const aanaSubmission = await this.handleAanaOnlySubmission(
-          client,
-          user_id,
-          topic_id,
-          topicTag
-        );
-        await BaseTransactionDal.commitTransaction(client);
-        return aanaSubmission;
-      }
+      //   const aanaSubmission = await this.handleAanaOnlySubmission(
+      //     client,
+      //     user_id,
+      //     topic_id,
+      //     topicTag
+      //   );
+      //   await BaseTransactionDal.commitTransaction(client);
+      //   return aanaSubmission;
+      // }
 
       // Insert question answer
       await this.insertQuestionAnswer(
@@ -594,13 +594,17 @@ class EvaulationFormDal {
 
   static async updateTagsWithAanaResponseAndCompletion(client, topic_id, updatePayload, aanaStatus, isComplete, tags) {
     await client.query('BEGIN');
+    console.log('*** tags ******')
+    console.log(tags)
+    console.log('****** topic id *******')
+    console.log(topic_id)
     try {
       await Promise.all(
         tags.map((id) =>
           client.query(
             `UPDATE crna_user_tag
             SET user_answer_count = COALESCE(user_answer_count, 0) + 1
-            WHERE id = $1`,
+            WHERE tag_id = $1`,
             [id],
           ),
         ),
@@ -613,7 +617,7 @@ class EvaulationFormDal {
             evaluation_form_payload = $3,
             is_lesson_complete = $4,
             updated_at = $5
-        WHERE id = $6`,
+        WHERE tag_id = $6`,
         [
           updatePayload.aana_evaluation_form_response,
           aanaStatus,
