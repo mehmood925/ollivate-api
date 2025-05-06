@@ -594,10 +594,10 @@ class EvaulationFormDal {
 
   static async updateTagsWithAanaResponseAndCompletion(client, topic_id, updatePayload, aanaStatus, isComplete, tags) {
     await client.query('BEGIN');
-    console.log('*** tags ******')
-    console.log(tags)
-    console.log('****** topic id *******')
-    console.log(topic_id)
+    // console.log('*** tags ******')
+    // console.log(tags)
+    // console.log('****** topic id *******')
+    // console.log(topic_id)
     try {
       await Promise.all(
         tags.map((id) =>
