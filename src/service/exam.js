@@ -16,13 +16,13 @@ const {
 class ExamService {
   static async createExam(params) {
     const { data, user } = params;
-    const { topics, title, isGameMode, questionCount, starred, notes, timer , preExamId} = data;
+    const { topics, title, isGameMode, questionCount = 0, starred, notes, timer , preExamId} = data;
     const userId = user.id;
     let isPremium = await checkMembership({ userId });
     if(preExamId){
       const examExist = await ExamDal.preExamExists(preExamId);
       if(!examExist){
-        throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+        throw new CustomError(ERROR_CODES.INVALID_DATA);
       }
     }
     if (!isPremium) {
@@ -424,11 +424,11 @@ class ExamService {
   }
 
   static async refreshExamQuestionList(questions, isGameMode) {
-    return await Promise.all(
+    const updatedQuestions = await Promise.all(
       questions.map(async (question) => {
         const _question = await TagDal.getByIndex('id', question.questionId);
-        if(!_question){
-          throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+        if (!_question) {
+          return null;
         }
         question.questionTitle = _question.title;
         question.statement = _question.title;
@@ -447,6 +447,8 @@ class ExamService {
         return question;
       }),
     );
+    // Skip this question if not found in the database for pre-exam
+    return updatedQuestions.filter(Boolean);
   }
 
   static async refreshExamQuestionListv2(questions, isGameMode) {
