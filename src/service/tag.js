@@ -1894,7 +1894,8 @@ class TagService {
     let revisedLessonKeys = undefined 
     let lessonKeys = undefined
     let domains = undefined
-    let hierarchyTree = await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS?.ROLE_SRNA)
+    let hierarchyTree = null
+    // await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS?.ROLE_SRNA)
     if(!hierarchyTree) {
       const result = await this.buildHierarchyTree(userId, CONSTANTS?.ROLE_SRNA);
        
