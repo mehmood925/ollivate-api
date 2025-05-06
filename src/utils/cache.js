@@ -1,7 +1,6 @@
 require('dotenv').config();
 const { createClient } = require('redis');
 const { logger } = require('./logger');
-const genericPool = require('generic-pool');
 
 const redisHost = process.env.REDIS_HOST;
 const redisPassword = process.env.REDIS_PASSWORD;
@@ -9,109 +8,42 @@ const redisPort = process.env.REDIS_PORT;
 
 logger.info(`> Redis Host: ${redisHost}`);
 
-// Redis client configuration
-const redisConfig = {
+const client = createClient({
   socket: {
     host: redisHost,
     port: redisPort,
-    // connectTimeout: 30000, // 30 seconds timeout
-    reconnectStrategy: (retries) => {
-      if (retries > 10) {
-        logger.error('Redis max retries reached. Giving up...');
-        return new Error('Redis max retries reached');
-      }
-      return Math.min(retries * 100, 3000); // Exponential backoff
-    }
   },
   password: process.env.ENV === 'development' ? redisPassword : undefined,
-  maxRetriesPerRequest: 3,
-  enableReadyCheck: true,
-  retryStrategy: (retries) => {
-    if (retries > 10) {
-      return new Error('Redis max retries reached');
-    }
-    return Math.min(retries * 100, 3000);
-  }
-};
-
-// Create Redis connection pool
-const factory = {
-  create: async () => {
-    const client = createClient(redisConfig);
-    client.on('error', (err) => {
-      logger.error('Redis Client Error:', err);
-    });
-    await client.connect();
-    return client;
-  },
-  destroy: async (client) => {
-    await client.quit();
-  },
-  validate: async (client) => {
-    try {
-      // Check if the client is connected and can execute commands
-      const pong = await client.ping();
-      return pong === 'PONG';
-    } catch (error) {
-      logger.error('Redis connection validation failed:', error);
-      return false;
-    }
-  }
-};
-
-const pool = genericPool.createPool(factory, {
-  max: 20, // maximum size of the pool
-  min: 5,  // minimum size of the pool
-  idleTimeoutMillis: 0, // how long a resource can be idle before being removed
-  acquireTimeoutMillis: 10000, // how long to wait for a resource to be acquired
-  maxWaitingClients: 100, // maximum number of queued requests
-  testOnBorrow: true, // validate resource before borrowing
-  autostart: true, // start the pool immediately
-  evictionRunIntervalMillis: 0, // how often to run eviction checks
-  numTestsPerEvictionRun: 0, // number of resources to check each eviction run
-  softIdleTimeoutMillis: -1, // soft idle timeout
-  fifo: true // first in first out
 });
 
-// Ensure connection is established before proceeding
-const ensureConnection = async () => {
-  try {
-    const client = await pool.acquire();
-    // Validate the connection
-    const isValid = await factory.validate(client);
-    if (!isValid) {
-      await pool.release(client);
-      throw new Error('Invalid Redis connection');
-    }
-    return client;
-  } catch (error) {
-    logger.error('Failed to acquire Redis connection:', error);
-    throw error;
-  }
-};
+client.on('error', (err) => {
+  logger.error('Redis Client Error:', err);
+});
+
+client.on('connect', () => {
+  logger.info('Connecting to Redis...');
+});
+
+client.on('ready', () => {
+  logger.info('Redis connection successful');
+});
+
+client.connect(); // returns a promise — don't await here to avoid blocking
 
 class RedisCache {
   static async set(moduleName, key, value) {
-    let client;
     try {
-      client = await ensureConnection();
       const val = typeof value === 'string' ? value : JSON.stringify(value);
       await client.set(`${moduleName}${key}`, val);
       return true;
     } catch (error) {
       logger.error('Redis set error:', error);
-      throw error;
-    } finally {
-      if (client) {
-        await pool.release(client);
-      }
+      return false;
     }
   }
 
   static async setWithExpiry(moduleName, key, value, seconds) {
-    let client;
     try {
-      client = await ensureConnection();
       const val = typeof value === 'string' ? value : JSON.stringify(value);
       await client.set(`${moduleName}${key}`, val, {
         EX: parseInt(seconds),
@@ -119,11 +51,7 @@ class RedisCache {
       return true;
     } catch (error) {
       logger.error('Redis setWithExpiry error:', error);
-      throw error;
-    } finally {
-      if (client) {
-        await pool.release(client);
-      }
+      return false;
     }
   }
 
@@ -151,79 +79,48 @@ class RedisCache {
   }
 
   static async get(moduleName, key) {
-    let client;
     try {
-      client = await ensureConnection();
-      const result = await client.get(`${moduleName}${key}`);
-      return result;
+      return await client.get(`${moduleName}${key}`);
     } catch (error) {
       logger.error('Redis get error:', error);
-      throw error;
-    } finally {
-      if (client) {
-        await pool.release(client);
-      }
+      return false;
     }
   }
 
   static async getTTl(moduleName, key) {
-    let client;
     try {
-      client = await ensureConnection();
       return await client.ttl(`${moduleName}${key}`);
     } catch (error) {
       logger.error('Redis getTTl error:', error);
-      throw error;
-    } finally {
-      if (client) {
-        await pool.release(client);
-      }
+      return false;
     }
   }
 
   static async del(moduleName, key) {
-    let client;
     try {
-      client = await ensureConnection();
       return await client.del(`${moduleName}${key}`);
     } catch (error) {
       logger.error('Redis del error:', error);
-      throw error;
-    } finally {
-      if (client) {
-        await pool.release(client);
-      }
+      return false;
     }
   }
 
   static async insertList(moduleName, key, list) {
-    let client;
     try {
-      client = await ensureConnection();
       await client.rPush(`${moduleName}${key}`, list);
       return true;
     } catch (error) {
       logger.error('Redis insertList error:', error);
-      throw error;
-    } finally {
-      if (client) {
-        await pool.release(client);
-      }
+      return false;
     }
   }
 
   static async getList(moduleName, key) {
-    let client;
     try {
-      client = await ensureConnection();
       return await client.lRange(`${moduleName}${key}`, 0, -1);
     } catch (error) {
       logger.error('Redis getList error:', error);
-      throw error;
-    } finally {
-      if (client) {
-        await pool.release(client);
-      }
+      return false;
     }
   }
 
@@ -318,60 +215,24 @@ class RedisCache {
   }
 
   static async ping() {
-    let client;
     try {
-      client = await ensureConnection();
       return await client.ping();
     } catch (error) {
       logger.error('Redis ping error:', error);
-      throw error;
-    } finally {
-      if (client) {
-        await pool.release(client);
-      }
+      return false;
     }
   }
 
   static async mget(moduleName, keys = []) {
-    let client;
     try {
       if (!Array.isArray(keys) || keys.length === 0) return [];
-      client = await ensureConnection();
       const fullKeys = keys.map(key => `${moduleName}:${key}`);
       return await client.mGet(fullKeys);
     } catch (error) {
       logger.error('Redis mget error:', error);
-      throw error;
-    } finally {
-      if (client) {
-        await pool.release(client);
-      }
+      return [];
     }
   }
-
-  // Add method to get pool status
-  static async getPoolStatus() {
-    return {
-      size: pool.size,
-      available: pool.available,
-      borrowed: pool.borrowed,
-      pending: pool.pending,
-      max: pool.max,
-      min: pool.min
-    };
-  }
 }
-
-// Graceful shutdown
-process.on('SIGINT', async () => {
-  try {
-    await pool.drain();
-    await pool.clear();
-    process.exit(0);
-  } catch (error) {
-    logger.error('Error during pool shutdown:', error);
-    process.exit(1);
-  }
-});
 
 module.exports = RedisCache;
