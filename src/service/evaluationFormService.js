@@ -11,7 +11,9 @@ class EvaluationFormService {
   }
 
   static async submitQuestion(data) {
+
     const result = await EvaulationFormDal.submitQuestion(data);
+
     return result;
   }
 }
