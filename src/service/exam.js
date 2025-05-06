@@ -22,7 +22,7 @@ class ExamService {
     if(preExamId){
       const examExist = await ExamDal.preExamExists(preExamId);
       if(!examExist){
-        throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+        throw new CustomError(ERROR_CODES.INVALID_DATA);
       }
     }
     if (!isPremium) {

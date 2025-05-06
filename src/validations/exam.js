@@ -3,18 +3,32 @@ const Joi = require('joi');
 module.exports.createExamSchema = Joi.object({
   title: Joi.string().min(1).required(),
   isGameMode: Joi.boolean().required(),
-  questionCount: Joi.alternatives().conditional('preExamId', {
-    is: Joi.number().min(1),
+  questionCount: Joi.when('preExamId', {
+    is: Joi.number().min(1).required(),
     then: Joi.forbidden().messages({
       'any.unknown': `"questionCount" is not allowed when "preExamId" is provided`
     }),
-    otherwise: Joi.number().min(1).required()
+    otherwise: Joi.number().min(1).required().messages({
+      'any.required': `"questionCount" is required when "preExamId" is not provided`
+    })
   }),
-  starred: mustBeValue('preExamId', false, 'starred', `"starred" must be false when "preExamId" is provided`),
-  notes: mustBeValue('preExamId', false, 'notes', `"notes" must be false when "preExamId" is provided`),
+  starred: Joi.alternatives().conditional('preExamId', {
+    is: Joi.number().min(1).required(),
+    then: Joi.valid(false).messages({
+      'any.only':  `"starred" must be false when "preExamId" is provided`
+    }),
+    otherwise: Joi.boolean().required()
+  }),
+  notes: Joi.alternatives().conditional('preExamId', {
+    is:  Joi.number().min(1).required(),
+    then: Joi.valid(false).messages({
+      'any.only':  `"notes" must be false when "preExamId" is provided`
+    }),
+    otherwise: Joi.boolean().required()
+  }),
 
   topics: Joi.when('preExamId', {
-    is: Joi.number().min(1),
+    is: Joi.number().min(1).required(),
     then: Joi.array().length(0).required().messages({
       'array.length': `"topics" must be an empty array when "preExamId" is provided`
     }),
@@ -60,13 +74,4 @@ module.exports.listPreExamsSchema = Joi.object({
   limit: Joi.number().min(1).max(100).required(),
 });
 
-function mustBeValue(dependentKey, expectedValue, field, message = null) {
-  return Joi.when(dependentKey, {
-    is: expectedValue,
-    then: Joi.valid(expectedValue).messages({
-      'any.only': message || `"${field}" must be ${expectedValue} when "${dependentKey}" is ${expectedValue}`
-    }),
-    otherwise: Joi.boolean().required()
-  });
-}
 
