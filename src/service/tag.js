@@ -2123,8 +2123,7 @@ class TagService {
     /**
      * 
      */
-    let hierarchyTree = null
-    //await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA)
+    let hierarchyTree = await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA)
     if(!hierarchyTree) { 
       const result = await this.buildHierarchyTree(userId, CONSTANTS.ROLE_CRNA);
       await RedisCache.setWithExpiry(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA, JSON.stringify({
