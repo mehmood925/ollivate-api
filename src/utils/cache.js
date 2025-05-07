@@ -6,7 +6,12 @@ const redisHost = process.env.REDIS_HOST;
 const redisPassword = process.env.REDIS_PASSWORD;
 const redisPort = process.env.REDIS_PORT;
 
-logger.info(`> Redis Host: ${redisHost}`);
+logger.info(`> Redis Configuration:
+  Host: ${redisHost}
+  Port: ${redisPort}
+  Environment: ${process.env.ENV}
+  Password Set: ${!!redisPassword}
+`);
 
 const client = createClient({
   socket: {
@@ -18,6 +23,11 @@ const client = createClient({
 
 client.on('error', (err) => {
   logger.error('Redis Client Error:', err);
+  logger.error('Redis Error Details:', {
+    code: err.code,
+    message: err.message,
+    stack: err.stack
+  });
 });
 
 client.on('connect', () => {

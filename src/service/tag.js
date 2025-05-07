@@ -1890,8 +1890,7 @@ class TagService {
     const {userId, domainId} = params;
     
     // Try to get hierarchy tree from cache first
-    let hierarchyTree = null;
-    hierarchyTree = await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_SRNA);
+    let hierarchyTree = await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_SRNA);
     let parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains;
 
     if (!hierarchyTree) {
