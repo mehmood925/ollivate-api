@@ -1888,22 +1888,10 @@ class TagService {
   
   static async listMapscreenHierarchy(params) {
     const {userId, domainId} = params;
-    const cacheKey = `${CONSTANTS.HIERARCHY_TREE}:${CONSTANTS.ROLE_SRNA}`;
     
     // Try to get hierarchy tree from cache first with timeout
     let hierarchyTree = null;
-    try {
-      hierarchyTree = await Promise.race([
-        RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_SRNA),
-        new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('Redis get timeout')), 5000)
-        )
-      ]);
-    } catch (error) {
-      logger.error('Failed to get hierarchy tree from cache:', error);
-      // Continue with building new hierarchy if cache fails
-    }
-
+    hierarchyTree = await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_SRNA);
     let parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains;
 
     if (!hierarchyTree) {
@@ -1911,68 +1899,31 @@ class TagService {
       const result = await this.buildHierarchyTree(userId, CONSTANTS.ROLE_SRNA);
       
       // Cache the hierarchy tree with a longer expiry
-      try {
-        await Promise.race([
-          RedisCache.setWithExpiry(
-            CONSTANTS.HIERARCHY_TREE, 
-            CONSTANTS.ROLE_SRNA, 
-            JSON.stringify({
-              parentChildMap: result?.parentChildMap,
-              allTagsMap: result?.allTagsMap,
-              reviewLessonKeys: result?.reviewLessonKeys,
-              revisedLessonKeys: result?.revisedLessonKeys,
-              lessonKeys: result?.lessonKeys,
-              domains: result?.domains
-            }), 
-            1800 // 30 minutes cache
-          ),
-          new Promise((_, reject) => 
-            setTimeout(() => reject(new Error('Redis set timeout')), 5000)
-          )
-        ]);
-      } catch (error) {
-        logger.error('Failed to cache hierarchy tree:', error);
-        // Continue even if caching fails
-      }
-
+      await RedisCache.setWithExpiry(
+        CONSTANTS.HIERARCHY_TREE, 
+        CONSTANTS.ROLE_SRNA, 
+        JSON.stringify({
+          parentChildMap: result?.parentChildMap,
+          allTagsMap: result?.allTagsMap,
+          reviewLessonKeys: result?.reviewLessonKeys,
+          revisedLessonKeys: result?.revisedLessonKeys,
+          lessonKeys: result?.lessonKeys,
+          domains: result?.domains
+        }), 
+        1800 // 30 minutes cache
+      )
       ({ parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains } = result);
     } else {
       const treeJson = JSON.parse(hierarchyTree);
       ({ parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains } = treeJson);
     }
 
-    // Batch fetch all lesson data in parallel with timeouts
     const [reviewLessons, revisedLessons, lessons] = await Promise.all([
-      reviewLessonKeys.length ? Promise.race([
-        RedisCache.mget(`${CONSTANTS.CACHE_REVIEW_LESSON}${userId}`, reviewLessonKeys),
-        new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('Redis mget timeout')), 5000)
-        )
-      ]).catch(error => {
-        logger.error('Failed to get review lessons:', error);
-        return [];
-      }) : [],
-      revisedLessonKeys.length ? Promise.race([
-        RedisCache.mget(`${CONSTANTS.CACHE_REVISED_LESSON}${userId}`, revisedLessonKeys),
-        new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('Redis mget timeout')), 5000)
-        )
-      ]).catch(error => {
-        logger.error('Failed to get revised lessons:', error);
-        return [];
-      }) : [],
-      lessonKeys.length ? Promise.race([
-        RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys),
-        new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('Redis mget timeout')), 5000)
-        )
-      ]).catch(error => {
-        logger.error('Failed to get lessons:', error);
-        return [];
-      }) : []
+      reviewLessonKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_REVIEW_LESSON}${userId}`, reviewLessonKeys) : [],
+      revisedLessonKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_REVISED_LESSON}${userId}`, revisedLessonKeys) : [],
+      lessonKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys) : []
     ]);
 
-    // Create maps for quick lookup
     const reviewLessonMap = Object.fromEntries(
       reviewLessonKeys.map((key, i) => [key, reviewLessons[i]])
         .filter(([_, value]) => value !== null && value !== undefined)
@@ -1985,6 +1936,7 @@ class TagService {
       lessonKeys.map((key, i) => [key, lessons[i]])
         .filter(([_, value]) => value !== null && value !== undefined)
     );
+
     // Filter domains if domainId is provided
     if (domainId) {
       if (!allTagsMap[domainId]) throw new CustomError(ERROR_CODES.INVALID_DATA);
@@ -1992,27 +1944,19 @@ class TagService {
     }
 
     // Process hierarchy in parallel with timeout
-    const hierarchy = await Promise.race([
-      Promise.all(
-        domains.map(domain =>
-          this.calculateProgressRecursive(
-            { ...domain },
-            userId,
-            allTagsMap,
-            parentChildMap,
-            reviewLessonMap,
-            lessonMap,
-            revisedLessonMap
-          )
+    const hierarchy = await Promise.all(
+      domains.map(domain =>
+        this.calculateProgressRecursive(
+          { ...domain },
+          userId,
+          allTagsMap,
+          parentChildMap,
+          reviewLessonMap,
+          lessonMap,
+          revisedLessonMap
         )
-      ),
-      new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Hierarchy calculation timeout')), 10000)
       )
-    ]).catch(error => {
-      logger.error('Failed to calculate hierarchy:', error);
-      throw new CustomError(ERROR_CODES.INTERNAL_SERVER_ERROR);
-    });
+    );
 
     return hierarchy;
   }
@@ -2095,19 +2039,7 @@ class TagService {
   
     // Handle LESSON tags (Standard or Revised)
     if (tag.type === CONSTANTS.LESSON) {
-      // Get fresh progress from lesson cache
-      const lessonCacheKey = `${userId}:${tag.id}`;
-      const freshLessonData = await RedisCache.get(
-        tag.title === 'Revised Lesson' ? CONSTANTS.CACHE_REVISED_LESSON : CONSTANTS.CACHE_LESSON,
-        lessonCacheKey
-      );
-
-      if (freshLessonData) {
-        const parsedLesson = JSON.parse(freshLessonData);
-        tag[CONSTANTS.PROGRESS] = parsedLesson.progress || 0;
-      } else {
-        // Fallback to hierarchy cache if lesson cache is not available
-        let lesson = undefined;
+        let lesson
         let lessonStr = tag.title === 'Revised Lesson'
           ? revisedLessonMap[cacheKey]
           : lessonMap[cacheKey];
@@ -2118,7 +2050,7 @@ class TagService {
         } else {
           tag[CONSTANTS.PROGRESS] = 0;
         }
-      }
+      
   
       tag[CONSTANTS.STATUS] =
         tag[CONSTANTS.PROGRESS] === 100
