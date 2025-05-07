@@ -557,6 +557,7 @@ class ExamDal {
       WHERE e.user_id = $1 
       AND created_at::DATE = CURRENT_DATE
       --AND e.is_deleted = false
+      AND e.pre_exam_id IS NULL
       ORDER BY e.created_at DESC
     `;
     const result = await pool.query(query, [userId]);
