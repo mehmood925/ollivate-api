@@ -34,6 +34,7 @@ const { getUserRole } = require('../utils/authorization');
 const { getRemainingDays } = require('../utils/evaluationForm');
 const axios = require('axios');
 const constant = require('../constant/constant');
+const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
 class TagService {
   static async isValidUrl(url) {
     if (!url || url.trim() === '') return false;
@@ -1888,10 +1889,11 @@ class TagService {
   
   static async listMapscreenHierarchy(params) {
     const {userId, domainId} = params;
+
+    logger.info('******** user id ********* ' , userId)
     
     // Try to get hierarchy tree from cache first
-    let hierarchyTree = null
-    //await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_SRNA);
+    let hierarchyTree = await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_SRNA);
     let parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains;
 
     if (!hierarchyTree) {
@@ -1913,11 +1915,15 @@ class TagService {
       ({ parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains } = parsedTree);
     }
 
+    logger.info('****** lessons keys list in db ******* ' , JSON.stringify(lessonKeys))
+
     const [reviewLessons, revisedLessons, lessons] = await Promise.all([
       reviewLessonKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_REVIEW_LESSON}${userId}`, reviewLessonKeys) : [],
       revisedLessonKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_REVISED_LESSON}${userId}`, revisedLessonKeys) : [],
       lessonKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys) : []
     ]);
+
+    logger.info(`****** cache user lessons  ******* userId ${userId}` , JSON.stringify(lessons))
 
     const reviewLessonMap = Object.fromEntries(
       reviewLessonKeys.map((key, i) => [key, reviewLessons[i]])
@@ -1931,6 +1937,8 @@ class TagService {
       lessonKeys.map((key, i) => [key, lessons[i]])
         .filter(([_, value]) => value !== null && value !== undefined)
     );
+
+    logger.info(` *********** LessonMap *********** => UserId ${userId}`, JSON.stringify(lessonMap) )
 
     // Filter domains if domainId is provided
     if (domainId) {
