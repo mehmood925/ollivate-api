@@ -48,7 +48,7 @@ class EvaulationFormDal {
     const response = await pool.query(query, [tag_id]);
     return response.rows[0];
   }
-  static async getEvaluationFormProgress(id, user_id, lesson_id) {
+  static async getEvaluationFormProgress(id, user_id) {
     const staticQuestionsQuery = `
       SELECT 
         t.id,
@@ -84,7 +84,7 @@ class EvaulationFormDal {
       ),
       pool.query(
         `SELECT * FROM crna_user_tag WHERE user_id = $1 AND tag_id = $2`,
-        [user_id, lesson_id],
+        [user_id, id],
       ),
     ]);
 

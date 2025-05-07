@@ -17,14 +17,17 @@ async function insertExam(client, params) {
   return response.rows[0];
 }
 
-async function updateExamQuestions(client, { examId, questions }) {
+async function updateExamQuestions(client, { examId, questions, count }) {
   const query = `
-    UPDATE pre_exam
-    SET questions = $1
-    WHERE id = $2
-    RETURNING *;
-  `;
-  const values = [questions, examId];
+  UPDATE pre_exam
+  SET 
+    questions = $1,
+    question_count = $2,
+    updated_at = NOW()
+  WHERE id = $3
+  RETURNING *;
+`;
+  const values = [questions, count, examId];
   const result = await client.query(query, values);
   return result.rows[0] || null;
 }
@@ -34,6 +37,13 @@ async function examExists(client, title) {
   const { rows } = await client.query(query, [title]);
   return rows?.[0]
 }
+async function getByIndexes(client, index, values) {
+  const query = `SELECT t.*, ttr.tag_search_index FROM tag t inner join tag_tag_rel ttr on t.id = ttr.tag_id  WHERE t.${index} = ANY($1) `;
+  const result = await client.query(query, [values]);
+  if (result.rows.length === 0) return null;
+  return result.rows;
+}
+
 
 async function getQuestionsDomain(client, params) {
   const { questions } = params;
@@ -68,14 +78,23 @@ async function getQuestionsDomain(client, params) {
     WHERE ttr.parent_id IS NULL;
 `
   const { rows } = await client.query(query, [questionIds]);
-  return JSON.stringify(questions.map((q) => {
-    const domain = rows.find((r) => r.question_tag_id === q.question_id);
-    return {
-      ...q,
-      question_id: parseInt(q.question_id),
-      domain: domain ? domain.domain_name : 'Basic Sciences',
-    };
-  }));
+  const dbQuestions = await getByIndexes(client, 'id', questionIds);
+
+  const dbQuestionIds = new Set(dbQuestions.map((q) => q.id));
+
+  // Filter only those questions whose `question_id` exists in `dbQuestions`
+  const filterQue = questions.filter((que) => dbQuestionIds.has(parseInt(que.question_id)));
+  return {
+    questions: JSON.stringify(filterQue.map((q) => {
+      const domain = rows.find((r) => r.question_tag_id === q.question_id);
+      return {
+        ...q,
+        question_id: parseInt(q.question_id),
+        domain: domain ? domain.domain_name : 'Basic Sciences',
+      };
+    })),
+    count: filterQue.length,
+  };
 
 }
 
@@ -95,17 +114,11 @@ const seedPreExams = async (params) => {
       const { questions } = jsonData;
       const title = file.split('.')[0];
       const alreadyExists = await examExists(params.client, title);
+      const { questions: questionsWithDomain, count } = await getQuestionsDomain(params.client, { questions });
       if (alreadyExists) {
-        const questionsHaveDomains = questions.some((q) => q.domain);
-        // skip adding domain to the questions if already exists
-        if (!questionsHaveDomains) {
-          const questionsWithDomain = await getQuestionsDomain(params.client, { questions });
-          await updateExamQuestions(params.client, { examId: alreadyExists.id, questions: questionsWithDomain });
-        }
+        await updateExamQuestions(params.client, { examId: alreadyExists.id, questions: questionsWithDomain, count });
         continue;
       }
-
-      const questionsWithDomain = await getQuestionsDomain(params.client, { questions });
       const exam = {
         title,
         questions: questionsWithDomain,
