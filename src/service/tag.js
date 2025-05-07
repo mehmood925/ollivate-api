@@ -1889,33 +1889,28 @@ class TagService {
   static async listMapscreenHierarchy(params) {
     const {userId, domainId} = params;
     
-    // Try to get hierarchy tree from cache first with timeout
+    // Try to get hierarchy tree from cache first
     let hierarchyTree = null;
     hierarchyTree = await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_SRNA);
     let parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains;
 
     if (!hierarchyTree) {
-      // Build hierarchy tree if not in cache
+      // Build new hierarchy tree
       const result = await this.buildHierarchyTree(userId, CONSTANTS.ROLE_SRNA);
       
       // Cache the hierarchy tree with a longer expiry
       await RedisCache.setWithExpiry(
         CONSTANTS.HIERARCHY_TREE, 
         CONSTANTS.ROLE_SRNA, 
-        JSON.stringify({
-          parentChildMap: result?.parentChildMap,
-          allTagsMap: result?.allTagsMap,
-          reviewLessonKeys: result?.reviewLessonKeys,
-          revisedLessonKeys: result?.revisedLessonKeys,
-          lessonKeys: result?.lessonKeys,
-          domains: result?.domains
-        }), 
+        JSON.stringify(result), 
         1800 // 30 minutes cache
-      )
+      );
+      
       ({ parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains } = result);
     } else {
-      const treeJson = JSON.parse(hierarchyTree);
-      ({ parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains } = treeJson);
+      // Parse cached hierarchy tree
+      const parsedTree = JSON.parse(hierarchyTree);
+      ({ parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains } = parsedTree);
     }
 
     const [reviewLessons, revisedLessons, lessons] = await Promise.all([
