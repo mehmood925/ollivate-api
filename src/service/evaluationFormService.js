@@ -1,11 +1,10 @@
 const { EvaulationFormDal } = require('../dal/evaluationForm');
 
 class EvaluationFormService {
-  static async getEvaluationForm(topic_id, lesson_id, user_id) {
+  static async getEvaluationForm(topic_id, user_id) {
     const result = await EvaulationFormDal.getEvaluationFormProgress(
       topic_id,
-      user_id,
-      lesson_id,
+      user_id
     );
     return result;
   }

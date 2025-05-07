@@ -7,8 +7,7 @@ module.exports.submit = Joi.object({
 });
 
 module.exports.getEvaluationForm = Joi.object({
-  topic_id: Joi.number().min(1).required(),
-  lesson_id: Joi.number().min(1).required(),
+  topic_id: Joi.number().min(1).required()
 });
 
 module.exports.submitQuestion = Joi.object({
