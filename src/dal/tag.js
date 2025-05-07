@@ -1552,16 +1552,14 @@ class TagDal {
     const query = `
       SELECT 
         t.id, t.title, t.type, ttr.parent_id, t.sort_order,
-        t.abbreviation, t.icon, 
-        COALESCE(ut.is_lesson_complete, false) AS is_lesson_complete,
+        t.abbreviation, t.icon,
         t.total_no_of_questions
       FROM tag t
-      INNER JOIN tag_tag_rel ttr ON t.id = ttr.tag_id
-      LEFT JOIN user_tag ut ON t.id = ut.tag_id AND ut.user_id = $1
+      INNER JOIN tag_tag_rel ttr ON t.id = ttr.tag_id 
       WHERE t.status = 'active' AND t.type IN ('domain', 'category', 'topic', 'level', 'lesson' )
       ORDER BY t.type, t.title
     `;
-    const result = await pool.query(query, [userId]);
+    const result = await pool.query(query)
     return result.rows;
   }
   
