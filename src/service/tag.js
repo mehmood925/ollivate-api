@@ -2116,33 +2116,12 @@ class TagService {
 
   static async crnaListMapscreenHierarchy(params) {
     const { userId, categoryId } = params;
-    let parentChildMap = undefined
-    let allTagsMap = undefined
-    let lessonKeys = undefined
-    let categories = undefined
-    /**
-     * 
-     */
-    let hierarchyTree = await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA)
-    if(!hierarchyTree) { 
-      const result = await this.buildHierarchyTree(userId, CONSTANTS.ROLE_CRNA);
-      await RedisCache.setWithExpiry(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_CRNA, JSON.stringify({
-        parentChildMap: result?.parentChildMap,
-        allTagsMap: result?.allTagsMap,
-        lessonKeys: result?.lessonKeys,
-        categories: result?.categories
-      }), 600)
-      parentChildMap = result?.parentChildMap
-      allTagsMap = result?.allTagsMap
-      lessonKeys = result?.lessonKeys
-      categories = result?.categories
-    } else {
-      const treeJson = JSON.parse(hierarchyTree)
-      parentChildMap = treeJson?.parentChildMap
-      allTagsMap = treeJson?.allTagsMap
-      lessonKeys = treeJson?.lessonKeys
-      categories = treeJson?.categories
-    }
+
+    const result = await this.buildHierarchyTree(userId, CONSTANTS.ROLE_CRNA);
+    const parentChildMap = result?.parentChildMap
+    const allTagsMap = result?.allTagsMap
+    const lessonKeys = result?.lessonKeys
+    const categories = result?.categories
 
     const [lessons] = await Promise.all([
       await RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys),
