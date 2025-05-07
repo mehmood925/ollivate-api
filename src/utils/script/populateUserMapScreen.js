@@ -8,6 +8,9 @@ const client = new Client({
   database: process.env.DB_NAME,
   password: process.env.DB_PASS,
   port: 5432,
+  ssl: {
+    rejectUnauthorized: false, // for self-signed certs; be careful in production
+  },
 });
 
 (async () => {
