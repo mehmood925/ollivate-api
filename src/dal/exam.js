@@ -198,7 +198,6 @@ class ExamDal {
         INNER JOIN tag_tag_rel ttrdomain ON ttrdomain.tag_id = ttrcategory.parent_id
         INNER JOIN tag tdomain ON tdomain.id = ttrdomain.tag_id
         INNER JOIN question_option qo ON q.id = qo.question_id
-        INNER JOIN user_questions_backlog uqb ON uqb.question_id = q.id AND uqb.user_id = ${userId}
         WHERE 
           ${topicsPlaceholders ? `ttr.parent_id IN (SELECT id FROM tag_hierarchy) AND` : ''}  
           q.type = 'question'
