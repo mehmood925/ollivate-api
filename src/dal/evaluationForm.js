@@ -217,17 +217,17 @@ class EvaulationFormDal {
         throw new Error(validationResult?.error);
       }
 
-      // if (isOnlyAanaSubmission) {
+      if (isOnlyAanaSubmission) {
 
-      //   const aanaSubmission = await this.handleAanaOnlySubmission(
-      //     client,
-      //     user_id,
-      //     topic_id,
-      //     topicTag
-      //   );
-      //   await BaseTransactionDal.commitTransaction(client);
-      //   return aanaSubmission;
-      // }
+        const aanaSubmission = await this.handleAanaOnlySubmission(
+          client,
+          user_id,
+          topic_id,
+          topicTag
+        );
+        await BaseTransactionDal.commitTransaction(client);
+        return aanaSubmission;
+      }
 
       // Insert question answer
       await this.insertQuestionAnswer(
