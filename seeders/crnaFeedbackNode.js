@@ -18,7 +18,7 @@ async function seedFeedbackLevels(params) {
         const topicTitle = topic.title.trim();
         const feedbackLevelTitle = `Feedback Level:${topicTitle}`;
         const feedbackLessonTitle = `Feedback Lesson:${topicTitle}`;
-        const totalQuestions = (topic.total_no_of_questions || 0) + 7;
+        const totalQuestions = 12; // static 12 questions for evaluation
         
          // Check if feedback level already exists
         const levelCheck = await client.query(

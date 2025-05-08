@@ -981,6 +981,16 @@ WHERE
     const result = await pool.query(query, values);
     return result.rows[0];
   }
+
+  static async updateUserSubsbyOriginalTransId (user_id, original_trans_id) {
+    const query = `UPDATE user_subscription
+    SET user_id = $1
+    WHERE ios_original_transaction_id = $2;
+    `
+    const values = [user_id, original_trans_id];
+    const result = await pool.query(query, values);
+    return result.rows[0];
+  }
   
   
 }

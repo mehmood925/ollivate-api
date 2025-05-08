@@ -278,6 +278,98 @@ class CrnaTagDal {
 
   }
 
+  static async getCERedeemedTags(params) {
+    const { filter={}, pagination={} } = params
+    const { limit, skip } = pagination;
+
+    let qParams = [];
+    let whereClauses = `1=1`;
+    
+    Object.keys(filter).map((col, indx) => whereClauses +=` AND ${col} = $${indx + 1}`)
+    if(Object.values(filter).length) qParams = [...Object.values(filter)]
+
+    let query = `SELECT 
+      ct.id,
+      ct.title,
+      ct.type,
+      ct.ce_credits,
+      cut.aana_evaluation_form_response 
+      FROM
+      crna_tag ct
+      JOIN crna_user_tag cut 
+      ON ct.id=cut.tag_id 
+      WHERE ${whereClauses}
+      ORDER BY cut.created_at DESC
+    `;
+
+    if(typeof skip == "number" && typeof limit == "number") query += `  OFFSET ${skip} LIMIT ${limit}`
+
+    const result = await pool.query(query, qParams);
+    return result.rows;
+  }
+
+  static async getCEPendingTags(params) {
+    const { filter={}, pagination={} } = params
+    const { limit, skip } = pagination;
+
+    let qParams = [];
+    let whereClauses = `1=1`;
+    
+    Object.keys(filter).map((col, indx) => whereClauses +=` AND ${col} = $${indx + 1}`)
+    if(Object.values(filter).length) qParams = [...Object.values(filter)]
+
+    let query = `SELECT 
+      ct.id,
+      ct.title,
+      ct.type,
+      ct.ce_credits,
+      cut.submission_date
+      FROM
+      crna_tag ct
+      JOIN crna_user_tag cut 
+      ON ct.id=cut.tag_id 
+      WHERE ${whereClauses}
+      AND (cut.aana_evaluation_form_status IS NULL OR cut.aana_evaluation_form_status='${CONSTANTS.AANA_STATUSES.FAILED}')
+      ORDER BY cut.created_at DESC
+    `;
+
+    if(typeof skip == "number" && typeof limit == "number") query += `  OFFSET ${skip} LIMIT ${limit}`
+    const result = await pool.query(query, qParams);
+
+    return result.rows;
+  }
+
+
+  static async isTagOfType(id, type) {
+    const query = `
+      SELECT * FROM crna_tag
+        WHERE 
+          id = $1
+          AND type = $2
+    `;
+
+    const result = await pool.query(query, [id, type]);
+    return result.rows.length;
+  }
+
+  static async getAllTagsHierarchy(userId) {
+    const query = `
+      SELECT 
+        t.id, t.title, t.type, ttr.parent_id, t.sort_order, t.content, 
+        t.total_no_of_questions,
+        t.abbreviation, t.icon, ut.user_answer_count,
+        t.content, ut.submission_date, ut.aana_evaluation_form_status,
+        0 AS progress 
+      FROM "crna_tag" t
+      INNER JOIN crna_tag_tag_rel ttr ON t.id = ttr.tag_id
+      LEFT JOIN crna_user_tag ut ON t.id = ut.tag_id AND ut.user_id = $1
+      WHERE t.status = 'active' AND t.type IN ('topic', 'level', 'lesson', 'feedback-lesson', 'category' )
+      ORDER BY t.id ASC
+    `;
+    const result = await pool.query(query, [userId]);
+    return result.rows;
+  }
+
 }
 
 module.exports = { CrnaTagDal };

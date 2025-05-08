@@ -1,6 +1,7 @@
 require('dotenv').config();
 const path = require('path');
 const fs = require('fs');
+const aanaData = require("../src/data/crna/topic/aana_details.json");
 
 const topicsFolderPath = path.join(
   __dirname,
@@ -122,15 +123,54 @@ const insertTag = async ({
   return tagId;
 };
 
+const insertAanaDetails = async (client, aanaDetails, topicId) => {
+  const {
+    courseId,
+    classId,
+    maxCeCredits,
+    courseStartDate,
+    courseEndDate,
+    apRecordId
+  } = aanaDetails;
+
+  const { rows } = await client.query(
+    `INSERT INTO aana_details (
+      topic_id, course_id, class_id, course_start_date, course_end_date, max_ce_credits, ap_record_id
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+    RETURNING id`,
+    [
+      topicId,
+      courseId,
+      classId,
+      courseStartDate,
+      courseEndDate,
+      maxCeCredits,
+      apRecordId
+    ],
+  );
+
+  return rows[0].id;
+};
+
+const aanaDetailsExists = async (client, topicId, courseId, classId) => {
+  const { rows } = await client.query(
+    `SELECT id FROM aana_details WHERE topic_id = $1 AND course_id = $2 AND class_id = $3`,
+    [topicId, courseId, classId],
+  );
+  return rows.length > 0 ? rows[0] : null;
+}
+
+
 const tagExists = async (client, title, type) => {
-  const { rowCount } = await client.query(
+  const { rows } = await client.query(
     `SELECT id FROM crna_tag WHERE title = $1 AND type = $2`,
     [title, type],
   );
-  return rowCount > 0;
+  return rows.length > 0 ? rows[0] : null;
 };
 
 const seedData = async (groupedQuestions, client) => {
+  const aanaDetails = aanaData.aanaDetails
   for (const [categoryTitle, topics] of Object.entries(categories)) {
     let categoryTotalQuestions = 0;
 
@@ -154,8 +194,14 @@ const seedData = async (groupedQuestions, client) => {
     for (const topic of topics) {
       const questions = groupedQuestions[topic];
       if (!questions) continue;
-
-      if (await tagExists(client, topic, 'topic')) {
+      const topicExists = await tagExists(client, topic, 'topic');
+      const aanaTopicDetails = aanaDetails[topic];
+      const { courseId, classId }  = aanaTopicDetails
+      if (topicExists) {
+        const aanaDetailsAlreadyExists = await aanaDetailsExists(client, topicExists.id, courseId, classId);
+        if (!aanaDetailsAlreadyExists) {
+          await insertAanaDetails(client, aanaTopicDetails, topicExists.id)
+        }
         console.log(`Topic "${topic}" already exists. Skipping...`);
         continue;
       }
@@ -173,6 +219,11 @@ const seedData = async (groupedQuestions, client) => {
         tagSearchIndex: topicSearchIndex,
         parentId: categoryId,
       });
+
+      const aanaDetailsAlreadyExists = await aanaDetailsExists(client, topicId, courseId, classId);
+        if (!aanaDetailsAlreadyExists) {
+          await insertAanaDetails(client, aanaTopicDetails, topicId)
+        }
 
       const lessons = [];
       for (let i = 0; i < totalQuestions; i += 5) {

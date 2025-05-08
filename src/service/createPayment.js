@@ -102,6 +102,7 @@ class StripeService {
     price_id,
     user_id,
     subscription_id,
+    // isContinueWithoutDiscount
   }) {
     try {
       let discounts = [];
@@ -115,29 +116,31 @@ class StripeService {
         );
       }
 
+      
+      const offerCode = await OfferCodeDal.getByFilter({
+        subscription_id: subscription_id,
+        stripe_only: true
+      });
       const userCode = await UserOfferCodeDal.getByFilter({
         user_id: user_id,
-        subscription_id: subscription_id,
+        offer_code_id: offerCode[0].id,
       });
-      if (userCode?.length > 0) {
-        const offerCode = await OfferCodeDal.getByIndex(
-          'subscription_id',
-          subscription_id,
-        );
-        if (offerCode) {
-          promo_code = offerCode.code;
-        }
+      if (offerCode?.length > 0 && userCode?.length > 0) {
+        promo_code = offerCode[0].code;
       }
 
+      let coupon;
+      // (promo_code && isContinueWithoutDiscount) 
       if (promo_code) {
         const promoCodes = await stripe.promotionCodes.list({
           code: promo_code,
           active: true,
           limit: 1,
         });
+        
 
         const validPromo = promoCodes.data[0];
-
+        coupon = validPromo.coupon.id;
         if (!validPromo) {
           throw new Error('Invalid or expired promo code');
         }
@@ -159,7 +162,8 @@ class StripeService {
         items: [{ price: price_id }],
         payment_behavior: 'default_incomplete',
         expand: ['latest_invoice.payment_intent'],
-        ...(discounts.length && { discounts }),
+        ...(coupon && { discounts: [{ coupon }] }),
+        // ...(discounts.length && { discounts }),
       });
     } catch (error) {
       throw new Error(`Failed to create subscription: ${error.message}`);
@@ -189,7 +193,7 @@ class StripeService {
       price_id,
       product_id,
       subscription_id,
-      promo_code,
+      // isContinueWithoutDiscount,
     },
     user,
   ) {
@@ -243,6 +247,7 @@ class StripeService {
         price_id,
         user_id,
         subscription_id: subscriptionFromDb.id,
+        // isContinueWithoutDiscount
       });
 
       const invoice = await this.retrieveInvoice(
@@ -422,7 +427,7 @@ class StripeService {
     }
   }
 
-  static async handleUpdateSubscription({ subscription_id }, user) {
+  static async handleUpdateSubscription({ subscription_id, isContinueWithoutDiscount }, user) {
     try {
       const planToUpgrade = await this.getPlanToUpgrade(subscription_id);
       const userActiveSubscription = await this.getUserSubscription(user.id);
@@ -436,7 +441,8 @@ class StripeService {
         stripeSubscription,
         planToUpgrade.stripe_price_id,
         subscription_id,
-        user.id
+        user.id,
+        // isContinueWithoutDiscount
       );
       const stripe_sub_sched_start_date = schedule
         ? new Date(schedule.phases[0].end_date * 1000)
@@ -460,7 +466,7 @@ class StripeService {
       return { stripe_sub_sched: schedule.id };
     } catch (error) {
       logger.error('Error in upgrading subscription:', error);
-      throw new Error('Failed to upgrade subscription.');
+      throw new Error(`Failed to upgrade subscription. Details: ${JSON.stringify(error)}`);
     }
   }
 
@@ -555,7 +561,8 @@ class StripeService {
     subscription,
     upgradeDownGradePriceId,
     subscription_id,
-    user_id
+    user_id,
+    // isContinueWithoutDiscount
   ) {
     try {
       let schedule;
@@ -572,35 +579,42 @@ class StripeService {
       // Check if there is an active discount applied to the subscription
       let currentDiscount = ''
 
+      // const userCode = await UserOfferCodeDal.getByFilter({
+      //   user_id: user_id,
+      //   subscription_id: subscription_id,
+      // });
+      // // (userCode?.length > 0 && isContinueWithoutDiscount)
+      // if (userCode?.length) {
+       
+      // }
+      const offerCode = await OfferCodeDal.getByFilter(
+        {
+          'subscription_id': subscription_id,
+          'stripe_only': true
+        }
+      );
+
+
       const userCode = await UserOfferCodeDal.getByFilter({
         user_id: user_id,
-        subscription_id: subscription_id,
+        offer_code_id: offerCode[0].id,
       });
-      if (userCode?.length > 0) {
-        const offerCode = await OfferCodeDal.getByIndex(
-          'subscription_id',
-          subscription_id,
-        );
-        if (offerCode) {
-          currentDiscount = offerCode.stripe_promotion_code_id;
-        }
+      if (offerCode?.length > 0 && userCode?.length > 0) {
+        currentDiscount = offerCode[0].stripe_promotion_code_id;
       }
-
-      let isDiscountValid = false;
-
+      let coupon;
+      let isPromoValid = false;
       // If there's a discount, check its validity
       if (currentDiscount) {
         const promo = await stripe.promotionCodes.retrieve(currentDiscount);
-        const { code } = promo;
-        const promoCodes = await stripe.promotionCodes.list({
-          code: code,
-          active: true,
-          limit: 1,
-        });
-
-        if (promoCodes.data.length > 0) {
-          isDiscountValid = true;
+        coupon = promo.coupon .id;
+        const promoExpiresAt = promo.expires_at; 
+        const nextPhaseStart = subscription.current_period_end;
+        if (!promoExpiresAt || promoExpiresAt > nextPhaseStart) {
+          isPromoValid = true;
         }
+
+        
       }
 
       // Now apply the discount to the subscription schedule if it's still valid
@@ -614,21 +628,20 @@ class StripeService {
             start_date: subscription.current_period_start,
             end_date: subscription.current_period_end,
             proration_behavior: 'none',
-            ...(isDiscountValid && {
-              discounts: [{ promotion_code: currentDiscount }],
-            }),
           },
           {
             items: [{ price: upgradeDownGradePriceId, quantity: 1 }],
             start_date: subscription.current_period_end,
             proration_behavior: 'none',
-            ...(isDiscountValid && {
-              discounts: [{ promotion_code: currentDiscount }],
-            }),
+            ...(coupon && isPromoValid && { discounts: [{ coupon }] }),
           },
         ],
       });
 
+// isPromoValid: 'Your upgrade will starts with the actual price'
+       if(coupon && !isPromoValid){
+        return {schedule, message: "Your promo code has expired. You will be charged the full amount."}
+       } 
       return schedule;
     } catch (error) {
       logger.error('Error creating subscription schedule:', error);
@@ -682,9 +695,10 @@ class StripeService {
       const updatedSubscription = await stripe.subscriptions.update(
         subscriptionId,
         {
-          cancel_at: null,
+          cancel_at_period_end: true,
         },
       );
+      
       return updatedSubscription;
     } catch (error) {
       logger.error('Error canceling subscription schedule:', error);

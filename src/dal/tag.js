@@ -1548,6 +1548,21 @@ class TagDal {
     return result.rows;
   }
 
+  static async getAllTagsHierarchy(userId) {
+    const query = `
+      SELECT 
+        t.id, t.title, t.type, ttr.parent_id, t.sort_order,
+        t.abbreviation, t.icon,
+        t.total_no_of_questions
+      FROM tag t
+      INNER JOIN tag_tag_rel ttr ON t.id = ttr.tag_id 
+      WHERE t.status = 'active' AND t.type IN ('domain', 'category', 'topic', 'level', 'lesson' )
+      ORDER BY t.type, t.title
+    `;
+    const result = await pool.query(query)
+    return result.rows;
+  }
+  
   static async getParentDataInHierarchy(directParentId) {
     const query = `
     WITH RECURSIVE ancestors AS (
@@ -1775,6 +1790,7 @@ class TagDal {
     if (!result.rows.length) return null;
     return result.rows[0];
   }
+
 }
 
 module.exports = { TagDal };

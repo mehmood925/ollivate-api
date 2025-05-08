@@ -13,6 +13,7 @@ const {
   TransactionDal,
   StageValueDal,
   RoleDal,
+  CrnaTagDal,
 } = require('../dal/index');
 const RedisCache = require('../utils/cache');
 const CONST_VARS = require('../constant/constant');
@@ -29,6 +30,8 @@ const {
 } = require('../utils/resetDefaultUserSubscription');
 const { getUserPermissions, getUserRole } = require('../utils/authorization');
 const errorMessages = require('../constant/error-messages');
+const { getRemainingDays } = require('../utils/evaluationForm');
+const { createPagination } = require('../utils/common');
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
@@ -191,7 +194,8 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-    if (profile.role !== CONSTANTS.ADMIN) {
+    const { title: roleTitle } = await getUserRole(profile.role_id)
+    if (roleTitle !== CONSTANTS.ADMIN) {
       throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
     }
     await UserService.processLoginValidations(params, profile);
@@ -836,10 +840,70 @@ class UserService {
     return UserDal.deleteById(userId);
   }
 
-  static async updateAanaStatus(user_id, status) {
+  static async updateAanaDetails(user_id, status, aanaId, aanaName) {
     return UserDal.updateById(user_id, [
       { column: 'aana_status', value: status },
+      { column: 'aana_id', value: aanaId },
+      { column: 'aana_name', value: aanaName },
     ]);
+  }
+
+  static async #getPendingCEprogress(params){
+    const { userId , pagination} = params;
+    const filter = {
+      'ct.type': CONSTANTS.TOPIC,
+      'cut.user_id': userId
+    }
+    const _tags = await CrnaTagDal.getCEPendingTags({ filter, pagination })
+    const tags = await Promise.all(_tags.map(async tag => {
+      const ceExpiringIn = tag.submission_date ? getRemainingDays(tag.submission_date) : null;
+      const children = await CrnaTagDal.getDirectDescendents(tag.id, userId);
+      let progress = children.reduce((acc, child) => acc + 25 * (child.user_answer_count / child.total_no_of_questions), 0)
+  
+      return {
+        ...tag,
+        ce_expiring_in: ceExpiringIn,
+        submission_date: undefined, // removing original field
+        can_redeem_ce: Boolean(tag.submission_date) || progress == 100,
+        progress,
+      };
+
+    }));
+
+    const totalTags = await CrnaTagDal.getCEPendingTags({ filter })
+    const _pagination = createPagination(pagination.page, totalTags.length, pagination.limit)
+    return { tags, pagination: _pagination }
+  }
+
+  static async #getRedeemedCEprogress(params){
+    const { userId, pagination } = params;
+    const filter = {
+      'ct.type': CONSTANTS.TOPIC,
+      'cut.aana_evaluation_form_status': CONSTANTS.AANA_STATUSES.SUCCESS,
+      'cut.user_id': userId
+    }
+    const _tags = await CrnaTagDal.getCERedeemedTags({ filter, pagination })
+    const tags = _tags.map(tag => {
+      const dateKey = Object.keys(tag.aana_evaluation_form_response || {})[0];
+    
+      return {
+        ...tag,
+        redemption_date: dateKey,
+        aana_evaluation_form_response: undefined // removing original field as we don't need it
+      };
+    });
+    const totalTags = await CrnaTagDal.getCERedeemedTags({ filter })
+    const _pagination = createPagination(pagination.page, totalTags.length, pagination.limit)
+    return { tags, pagination: _pagination }
+  }
+
+  static async userProgress(params) {
+    const { redeem_type, user, page, limit } = params;
+    const userId = user.id;
+    const pagination = { limit: Number(limit), skip: (page -1 ) * limit, page }
+    
+    if(redeem_type === CONSTANTS.REDEEM_TYPE.PENDING) return this.#getPendingCEprogress({ userId, pagination });
+    if(redeem_type === CONSTANTS.REDEEM_TYPE.REDEEMED)return this.#getRedeemedCEprogress({ userId, pagination })
   }
 }
 module.exports = { UserService };

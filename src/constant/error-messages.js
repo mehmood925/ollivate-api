@@ -4,6 +4,7 @@ module.exports = {
   },
   AUTH_TOKEN_EXPIRED: {
     message: 'Auth Token Expired',
+    code: 401,
   },
   RESET_PASS_LINK_EXPIRED: {
     message: 'Reset password link Expired',
@@ -28,6 +29,7 @@ module.exports = {
   },
   AUTH_TOKEN_INVALID: {
     message: 'Auth Token is invalid!',
+    code: 401,
   },
   CANNOT_DELETE_LOGGED_USER: {
     message: 'Cannot delete logged user!',
@@ -351,6 +353,10 @@ module.exports = {
     message: 'Authorization header is invalid',
     code: 401
   },
+  AUTHORIZATION_HEADER_REQUIRED: {
+    message: 'Authorization header is required',
+    code: 401
+  },
   SOAP_CLIENT_INITIALIZATION_ERROR: {
     message: 'Error initializing SOAP client',
   },
@@ -365,7 +371,7 @@ module.exports = {
     code: 401
   },
   INVALID_CREDIT_SUBMISSION_DATA: {
-    message: "Invalid Credit submission data",
+    message: "Invalid data provided for CE redemption.",
     code: 400
   },
   OFFER_CODE_INVALID: {
@@ -382,6 +388,29 @@ module.exports = {
   },
   INVALID_ROLE_CHOSEN:{
     message: "You've chosen invalid role"
-  }
+  },
+  CE_REDEMPTION_EXPIRED: {
+    message: "CE credit redemption period has expired."
+  },
+  CE_REDEMPTION_ALREADY_REDEEMED: {
+    message: "CE credit has already been redeemed."
+  },
+  CE_INSUFFICIENT_COINS: {
+    message: "Insufficient CE coins."
+  },
+  AANA_STATUS_UNVERIFIRED: {
+    message: "AANA status is unverified"
+  },
 
+  EVALUATION_FORM_ALREADY_COMPLETED: {
+    message: "Evaluation form has already been completed."
+  },
+
+  INVALID_TOPIC_ID: {
+    message: 'Invalid topic id provided!',
+  },
+
+  CERTIFICATE_NOT_AVAILABLE: {
+    message: 'Certificate is not available to download!',
+  },
 };

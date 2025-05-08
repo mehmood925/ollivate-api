@@ -360,13 +360,14 @@ class TagController {
           domainId: req.query.domainId,
         });
         result = result.sort((a, b) => a.sort_order - b.sort_order);
-      } else {
+      } 
+      else {
         result = await TagService.crnaListMapscreenHierarchy({
           userId: req.headers.loggedUser.id,
-          // categoryId: req.query.categoryId,
+          categoryId: req.query.categoryId,
           topicId: req.query.topicId,
         });
-        result = result.sort((a, b) => a.id - b.id);
+        // result = result.sort((a, b) => a.id - b.id);
       }
       return responseHandler({
         response: res,

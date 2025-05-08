@@ -269,6 +269,21 @@ class UserController {
       return next(error);
     }
   }
+
+  static async userProgress(req, res, next) {
+    try {
+      const { headers, query } = req;
+      const { loggedUser: user } = headers;
+
+      const result = await UserService.userProgress({ ...query, user })
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserController };

@@ -6,9 +6,10 @@ exports.iosProducts = [
         "plan": "Month"
     },
     {
-        "price": 97.99,
+        "price": 149.99,
         "ios_subs_id": "ollivate.yearly",
         "product_name": "Olli Super Saver",
         "plan": "Year"
     }
+
 ];

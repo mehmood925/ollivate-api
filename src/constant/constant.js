@@ -79,6 +79,7 @@ module.exports = {
     CARD_DECLINED: 'Your card was declined. Please check your card details or contact your bank.',
     USER_LEADERBOARD_RANKING: 'USER_LEADERBOARD_RANKING',
     FEEDBACK_LESSON:'feedback-lesson',
+    HIERARCHY_TREE: 'hierarchyTree',
     
     IOS: 'ios',
     ANDROID: 'android',
@@ -97,6 +98,7 @@ module.exports = {
         REFUND: 'REFUND',
         REVOKE: 'REVOKE',
         RENEWAL_EXTENDED: 'RENEWAL_EXTENDED',
+        OFFER_REDEEMED: 'OFFER_REDEEMED',
         SUBTYPE: {
           INITIAL_BUY: 'INITIAL_BUY',
           RESUBSCRIBE: 'RESUBSCRIBE',
@@ -106,7 +108,11 @@ module.exports = {
           AUTO_RENEW_DISABLED: 'AUTO_RENEW_DISABLED',
           AUTO_RENEW_ENABLED: 'AUTO_RENEW_ENABLED',
           BILLING_RECOVERY: 'BILLING_RECOVERY',
-          GRACE_PERIOD: 'GRACE_PERIOD'
+          GRACE_PERIOD: 'GRACE_PERIOD',
+          VOLUNTARY: 'VOLUNTARY',
+          BILLING_RETRY: 'BILLING_RETRY',
+          PRICE_INCREASE: 'PRICE_INCREASE',
+
 
         }
       },
@@ -230,7 +236,9 @@ module.exports = {
     SUBSCRIPTION_TYPE:{
       FEE: "Free",
       OLLI_SUPER: "Olli Super",
-      OLLI_SUPER_SAVER: "Olli Super Saver"
+      OLLI_SUPER_SAVER: "Olli Super Saver",
+      OLLI_SUPER_TEST: "ollivate test monthly",
+      OLLI_SUPER_SAVER_TEST: "ollivate test yearly"
     },
     OFFER_CODE_TYPE:{
       PROMOTIONAL: "promotional",
@@ -244,5 +252,20 @@ module.exports = {
     DISCOUNT_PRICE:  10,
     FREE_CE_COIN: 1,
     FREE_HEARTS: 10,
+    REDEEM_TYPE:{
+      REDEEMED: "redeemed",
+      PENDING: "pending"
+    },
+    AANA_STATUSES:{
+      SUCCESS: "success",
+      FAILED: "failed",
+    },
+    AANA_USER_STATUSES:{
+      VERIFIED: "verified",
+      UNVERIFIED: "unverified",
+    },
+    AANA_EVALUATION_FORM_STATUS: 'aana_evaluation_form_status',
+    SRNA: 'srna',
+    CRNA: 'crna'
   },
 };
