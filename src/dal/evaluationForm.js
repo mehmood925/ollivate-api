@@ -181,8 +181,8 @@ class EvaulationFormDal {
     try {
 
       const isCeSubmission = isOnlyAanaSubmission || is_last_question
-      const { userCreditsValue, topicCreditsValue, userCeCoinsValue, aanaId, aanaStatus } =
-        await this.getUserAndTopicDetails(client, user_id, topic_id,);
+      const { userCreditsValue, topicCreditsValue, userCeCoinsValue, aanaId, aanaStatus, lessonId, levelId } =
+        await this.getUserAndTopicDetails(client, user_id, topic_id, level_id, lesson_id);
 
       if (isCeSubmission && userCeCoinsValue < 1) {
         throw new Error(ERROR_CODES.CE_INSUFFICIENT_COINS.message);
@@ -190,6 +190,11 @@ class EvaulationFormDal {
 
       if (aanaStatus === CONSTANTS.AANA_USER_STATUSES.UNVERIFIED || !aanaStatus || !aanaId) {
         throw new Error(ERROR_CODES.AANA_STATUS_UNVERIFIRED.message);
+      }
+
+      if (!lesson_id || !level_id) {
+        lesson_id = lessonId
+        level_id = levelId
       }
 
       // const { submissionDate, daysRemaining, levelTag, lessonTag, submissionStatus} =
@@ -223,7 +228,10 @@ class EvaulationFormDal {
           client,
           user_id,
           topic_id,
-          topicTag
+          topicTag,
+          userCreditsValue,
+          topicCreditsValue,
+          aanaId
         );
         await BaseTransactionDal.commitTransaction(client);
         return aanaSubmission;
@@ -409,7 +417,7 @@ class EvaulationFormDal {
   }
 
 
-  static async getUserAndTopicDetails(client, user_id, topic_id) {
+  static async getUserAndTopicDetails(client, user_id, topic_id, level_id, lesson_id) {
     const userDetailsQuery = `
       SELECT ce_credits, aana_id, aana_status, ce_coins 
       FROM public.user 
@@ -417,25 +425,49 @@ class EvaulationFormDal {
     `;
 
     const topicQuery = `
-      SELECT ce_credits 
-      FROM crna_tag 
-      WHERE id = $1;
-    `;
-  
+    WITH RECURSIVE tag_hierarchy AS (
+    SELECT t.id, t.title, t.type, ttr.parent_id, t.format, t.ce_credits
+    FROM crna_tag t
+    INNER JOIN crna_tag_tag_rel ttr ON ttr.tag_id = t.id
+    WHERE t.id = $1
+
+    UNION ALL
+
+    SELECT ct.id, ct.title, ct.type, ttr.parent_id, ct.format, ct.ce_credits
+    FROM crna_tag ct
+    INNER JOIN crna_tag_tag_rel ttr ON ttr.tag_id = ct.id
+    INNER JOIN tag_hierarchy th ON th.id = ttr.parent_id
+    )
+    SELECT id, title, type, parent_id, ce_credits
+    FROM tag_hierarchy
+    WHERE type IN ('feedback-lesson', 'topic');
+`;
+
+
     const [userResult, topicResult] = await Promise.all([
       client.query(userDetailsQuery, [user_id]),
       client.query(topicQuery, [topic_id]),
     ]);
   
     const user = userResult.rows[0] || {};
-    const topic = topicResult.rows[0] || {};
-  
+    const topic = topicResult.rows.find(t => t.id === topic_id && t.type === CONSTANTS.TOPIC);
+    const lesson = topicResult.rows.find(t => t.type === CONSTANTS.FEEDBACK_LESSON);
+
+    if (!user || !topic || !lesson || lesson.id !== lesson_id || lesson.parent_id !== level_id) {
+      throw new Error(ERROR_CODES.INVALID_DATA.message)
+    }
+
+    const levelId = lesson ? lesson.parent_id : null;
+    const lessonId = lesson ? lesson.id : null;
+
     return {
-      topicCreditsValue: topic.ce_credits ?? 1,
+      topicCreditsValue: topic?.ce_credits ?? 1,
       userCreditsValue: user.ce_credits ?? 0,
       userCeCoinsValue: user.ce_coins ?? 0,
       aanaId: user.aana_id ?? null,
       aanaStatus: user.aana_status ?? null,
+      levelId,
+      lessonId,
     };
   }
   
@@ -665,10 +697,7 @@ class EvaulationFormDal {
     // )
   }
 
-  static async handleAanaOnlySubmission(client, user_id, topic_id, topicTag) {
-
-    const { userCreditsValue, topicCreditsValue, aanaId } =
-      await this.getUserAndTopicDetails(client, user_id, topic_id);
+  static async handleAanaOnlySubmission(client, user_id, topic_id, topicTag, userCreditsValue, topicCreditsValue, aanaId) {
 
     const { updatePayload, aanaMessage, aanaStatus } =
       await this.submitFormToAana(client, topicCreditsValue, topic_id, aanaId, topicTag);
