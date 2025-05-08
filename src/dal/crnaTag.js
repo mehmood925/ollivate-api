@@ -291,7 +291,6 @@ class CrnaTagDal {
     let query = `SELECT 
       ct.id,
       ct.title,
-      ct.type,
       ct.ce_credits,
       cut.aana_evaluation_form_response 
       FROM
@@ -321,9 +320,10 @@ class CrnaTagDal {
     let query = `SELECT 
       ct.id,
       ct.title,
-      ct.type,
       ct.ce_credits,
-      cut.submission_date
+      cut.submission_date,
+      ct.total_no_of_questions,
+      cut.user_answer_count
       FROM
       crna_tag ct
       JOIN crna_user_tag cut 
