@@ -862,7 +862,7 @@ class UserService {
       return {
         ...tag,
         ce_expiring_in_days: ceExpiringIn,
-        progress: progress >= 100 ? 100 : progress,
+        progress,
       };
 
     }));
