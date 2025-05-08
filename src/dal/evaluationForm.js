@@ -338,9 +338,9 @@ class EvaulationFormDal {
         "ceCreditsEarned": topicCreditsValue,
         "apRecordID": aanaDetails.ap_record_id,
       }
-      // const aanaSubmission = await AanaService.submitReport(payload);
-      let aanaSubmission = {}
-      aanaSubmission['IsSubmissionSuccessful'] = true
+      const aanaSubmission = await AanaService.submitReport(payload);
+      // let aanaSubmission = {}
+      // aanaSubmission['IsSubmissionSuccessful'] = true
 
       const newAanaResp = mergeWithTimestamp(
         existingResp || {},
