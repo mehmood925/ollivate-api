@@ -858,14 +858,14 @@ class UserService {
     const tags = await Promise.all(_tags.map(async tag => {
       const ceExpiringIn = tag.submission_date ? getRemainingDays(tag.submission_date) : null;
       const children = await CrnaTagDal.getDirectDescendents(tag.id, userId);
-      let progress = children.reduce((acc, child) => acc + 25 * (child.user_answer_count / child.total_no_of_questions), 0)
-  
+      let progress = children.reduce((acc, child) => acc + (100 / children.length) * (child.user_answer_count / child.total_no_of_questions), 0)
+
       return {
         ...tag,
         ce_expiring_in: ceExpiringIn,
         submission_date: undefined, // removing original field
-        can_redeem_ce: Boolean(tag.submission_date) || progress == 100,
-        progress,
+        can_redeem_ce: Boolean(tag.submission_date) || progress >= 100,
+        progress: progress >= 100 ? 100 : progress,
       };
 
     }));
