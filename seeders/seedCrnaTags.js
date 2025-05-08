@@ -152,10 +152,41 @@ const insertAanaDetails = async (client, aanaDetails, topicId) => {
   return rows[0].id;
 };
 
+const updateAanaDetails = async (client, aanaDetails, aanaDetailsId) => {
+  const {
+    courseId,
+    classId,
+    maxCeCredits,
+    courseStartDate,
+    courseEndDate,
+    apRecordId
+  } = aanaDetails;
+
+  await client.query(
+    `UPDATE aana_details SET
+      course_id = $1,
+      class_id = $2,
+      course_start_date = $3,
+      course_end_date = $4,
+      max_ce_credits = $5,
+      ap_record_id = $6
+    WHERE id = $7`,
+    [
+      courseId,
+      classId,
+      courseStartDate,
+      courseEndDate,
+      maxCeCredits,
+      apRecordId,
+      aanaDetailsId,
+    ],
+  );
+}
+
 const aanaDetailsExists = async (client, topicId, courseId, classId) => {
   const { rows } = await client.query(
-    `SELECT id FROM aana_details WHERE topic_id = $1 AND course_id = $2 AND class_id = $3`,
-    [topicId, courseId, classId],
+    `SELECT id FROM aana_details WHERE topic_id = $1`,
+    [topicId],
   );
   return rows.length > 0 ? rows[0] : null;
 }
@@ -201,6 +232,8 @@ const seedData = async (groupedQuestions, client) => {
         const aanaDetailsAlreadyExists = await aanaDetailsExists(client, topicExists.id, courseId, classId);
         if (!aanaDetailsAlreadyExists) {
           await insertAanaDetails(client, aanaTopicDetails, topicExists.id)
+        } else {
+          await updateAanaDetails(client, aanaTopicDetails, aanaDetailsAlreadyExists.id)
         }
         console.log(`Topic "${topic}" already exists. Skipping...`);
         continue;
@@ -221,9 +254,12 @@ const seedData = async (groupedQuestions, client) => {
       });
 
       const aanaDetailsAlreadyExists = await aanaDetailsExists(client, topicId, courseId, classId);
-        if (!aanaDetailsAlreadyExists) {
-          await insertAanaDetails(client, aanaTopicDetails, topicId)
-        }
+      if (!aanaDetailsAlreadyExists) {
+        await insertAanaDetails(client, aanaTopicDetails, topicId)
+      } else {
+        await updateAanaDetails(client, aanaTopicDetails, aanaDetailsAlreadyExists.id)
+
+      }
 
       const lessons = [];
       for (let i = 0; i < totalQuestions; i += 5) {

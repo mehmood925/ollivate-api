@@ -1,100 +1,100 @@
 {
   "aanaDetails": {
     "Aortic Stenosis Anesthesia Management": {
-      "courseId": 1045647,
-      "classId": 180416,
+      "courseId": 1045477,
+      "classId": 179116,
       "maxCeCredits": 12,
       "courseStartDate": "2025-05-05",
       "courseEndDate": "2028-03-31",
-      "apRecordId": 33455
+      "apRecordId": 33456
     },
     "Heart Failure": {
-      "courseId": 1045647,
-      "classId": 180416,
+      "courseId": 1045477,
+      "classId": 179116,
       "maxCeCredits": 12,
       "courseStartDate": "2025-05-05",
       "courseEndDate": "2028-03-31",
-      "apRecordId": 33455
+      "apRecordId": 33456
     },
     "Mitral Valve Lesions": {
-      "courseId": 1045647,
-      "classId": 180416,
+      "courseId": 1045477,
+      "classId": 179116,
       "maxCeCredits": 12,
       "courseStartDate": "2025-05-05",
       "courseEndDate": "2028-03-31",
-      "apRecordId": 33455
+      "apRecordId": 33456
     },
     "Perioperative Management of PMs and ICDs": {
-      "courseId": 1045647,
-      "classId": 180416,
+      "courseId": 1045477,
+      "classId": 179116,
       "maxCeCredits": 12,
       "courseStartDate": "2025-05-05",
       "courseEndDate": "2028-03-31",
-      "apRecordId": 33455
+      "apRecordId": 33456
     },
     "ACE Inhibitors and Angiotensin Receptor Blockers": {
-      "courseId": 1045647,
-      "classId": 180416,
+      "courseId": 1045477,
+      "classId": 179116,
       "maxCeCredits": 12,
       "courseStartDate": "2025-05-05",
       "courseEndDate": "2028-03-31",
-      "apRecordId": 33455
+      "apRecordId": 33456
     },
     "Dexmedetomidine": {
-      "courseId": 1045647,
-      "classId": 180416,
+      "courseId": 1045477,
+      "classId": 179116,
       "maxCeCredits": 12,
       "courseStartDate": "2025-05-05",
       "courseEndDate": "2028-03-31",
-      "apRecordId": 33455
+      "apRecordId": 33456
     },
     "Remimazolam": {
-      "courseId": 1045647,
-      "classId": 180416,
+      "courseId": 1045477,
+      "classId": 179116,
       "maxCeCredits": 12,
       "courseStartDate": "2025-05-05",
       "courseEndDate": "2028-03-31",
-      "apRecordId": 33455
+      "apRecordId": 33456
     },
     "Insulin & Hypoglycemics": {
-      "courseId": 1045647,
-      "classId": 180416,
+      "courseId": 1045477,
+      "classId": 179116,
       "maxCeCredits": 12,
       "courseStartDate": "2025-05-05",
       "courseEndDate": "2028-03-31",
-      "apRecordId": 33455
+      "apRecordId": 33456
     },
     "PONV and antiemetics": {
-      "courseId": 1045647,
-      "classId": 180416,
+      "courseId": 1045477,
+      "classId": 179116,
       "maxCeCredits": 12,
       "courseStartDate": "2025-05-05",
       "courseEndDate": "2028-03-31",
-      "apRecordId": 33455
+      "apRecordId": 33456
     },
     "ERAS Protocols": {
-      "courseId": 1045647,
-      "classId": 180416,
+      "courseId": 1045477,
+      "classId": 179116,
       "maxCeCredits": 12,
       "courseStartDate": "2025-05-05",
       "courseEndDate": "2028-03-31",
-      "apRecordId": 33455
+      "apRecordId": 33456
     },
     "Myasthenia Gravis": {
-      "courseId": 1045647,
-      "classId": 180416,
+      "courseId": 1045477,
+      "classId": 179116,
       "maxCeCredits": 12,
       "courseStartDate": "2025-05-05",
       "courseEndDate": "2028-03-31",
-      "apRecordId": 33455
+      "apRecordId": 33456
     },
     "Neuromuscular Disorders": {
-      "courseId": 1045647,
-      "classId": 180416,
+      "courseId": 1045477,
+      "classId": 179116,
       "maxCeCredits": 12,
       "courseStartDate": "2025-05-05",
       "courseEndDate": "2028-03-31",
-      "apRecordId": 33455
+      "apRecordId": 33456
     }
   }
 }
