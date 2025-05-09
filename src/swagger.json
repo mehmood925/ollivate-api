@@ -265,6 +265,34 @@
         }
       }
     },
+    "/api/v1/user": {
+      "delete": {
+        "operationId": "Delete Profile/User",
+        "tags": ["User Profile"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/refreshToken": {
       "post": {
         "operationId": "user-token-refresh",
