@@ -453,9 +453,15 @@ class EvaulationFormDal {
     const topic = topicResult.rows.find(t => t.id === topic_id && t.type === CONSTANTS.TOPIC);
     const lesson = topicResult.rows.find(t => t.type === CONSTANTS.FEEDBACK_LESSON);
 
-    if (!user || !topic || !lesson || lesson.id !== lesson_id || lesson.parent_id !== level_id) {
-      throw new Error(ERROR_CODES.INVALID_DATA.message)
-    }
+    if (
+      !user || 
+      !topic || 
+      !lesson || 
+      (lesson_id != null && lesson.id !== lesson_id) || 
+      (level_id != null && lesson.parent_id !== level_id)
+    ) {
+      throw new Error(ERROR_CODES.INVALID_DATA.message);
+    }    
 
     const levelId = lesson ? lesson.parent_id : null;
     const lessonId = lesson ? lesson.id : null;
