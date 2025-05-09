@@ -292,7 +292,8 @@ class CrnaTagDal {
       ct.id,
       ct.title,
       ct.ce_credits,
-      cut.aana_evaluation_form_response 
+      cut.aana_evaluation_form_response,
+      cut.aana_evaluation_form_status
       FROM
       crna_tag ct
       JOIN crna_user_tag cut 
@@ -323,7 +324,8 @@ class CrnaTagDal {
       ct.ce_credits,
       cut.submission_date,
       ct.total_no_of_questions,
-      cut.user_answer_count
+      cut.user_answer_count,
+      cut.aana_evaluation_form_status
       FROM
       crna_tag ct
       JOIN crna_user_tag cut 
