@@ -3772,7 +3772,7 @@
 
     "/api/v1/userResponse/saveExamQuestionResponse": {
       "post": {
-        "tags": ["Exam"],
+        "tags": ["Exam Question"],
         "summary": "Save Exam Question(s)",
         "description": "Save Exam Question(s)",
         "operationId": "save-exam-questions",
@@ -4734,7 +4734,6 @@
           ],
           "responses":{
             "200":{
-                "description":"Payment succeeded and user coins updated",
                 "schema":{
                   "type":"object",
                   "properties":{
@@ -4748,6 +4747,1003 @@
                 }
             }
           }
+      }
+    },
+    "/api/v1/examBuilder/create":{
+      "post":{
+          "tags":["Exams"],
+          "summary":"Create an Exam",
+          "parameters":[
+            {
+                "name":"Authorization",
+                "in":"header",
+                "required":true,
+                "type":"string",
+                "description":"Bearer token for authentication",
+                "default":"Bearer {token}"
+            },
+            {
+                "name":"payload",
+                "in":"body",
+                "required":true,
+                "schema":{
+                  "type":"object",
+                  "example":{
+                    "title": "Exam Mehmood 1 Game Mode",
+                    "isGameMode": true,
+                    "questionCount": 4,
+                    "starred": false,
+                    "notes": false,
+                    "topics": [374],
+                    "timer": 60
+                  }
+                }
+            }
+          ],
+          "responses":{
+            "200":{
+                "schema":{
+                  "type":"object",
+                  "example": {
+                    "code": 200,
+                    "message": "success",
+                    "result": {
+                        "id": 12,
+                        "data": {
+                            "totalQuestions": 4,
+                            "examStartedAt": "2025-05-09T12:33:09.980Z",
+                            "answeredQuestions": 0,
+                            "timer": 60,
+                            "progress": 0,
+                            "correctlyAnsweredQuestions": [],
+                            "incorrectlyAnsweredQuestions": [],
+                            "notAnsweredQuestions": [
+                                {
+                                    "hint": "** Consider the concept of compensation or \"borrowing\" in the brain. In some conditions, certain areas might take on a greater role to compensate for others that are impaired.\n\n**",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Central nervous system",
+                                    "domain": "Basic Sciences",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 1306,
+                                            "optionText": "Shunts blood from healthy areas toward diseased areas"
+                                        },
+                                        {
+                                            "optionId": 1307,
+                                            "optionText": "Shunts blood from diseased areas toward healthy areas"
+                                        },
+                                        {
+                                            "optionId": 1308,
+                                            "optionText": "Equally distributes blood flow across all brain areas"
+                                        },
+                                        {
+                                            "optionId": 1309,
+                                            "optionText": "Increases overall cerebral blood flow"
+                                        }
+                                    ],
+                                    "category": "Anatomy and Physiology",
+                                    "rational": "The Robin Hood effect in the brain refers to the phenomenon where blood is shunted from healthy areas toward diseased areas. This effect can occur when vasodilation in ischemic regions leads to increased blood flow to these areas at the expense of well-perfused regions, thereby improving perfusion to the diseased or ischemic tissues.\n\n**Incorrect Options:**\n- **Shunts blood from diseased areas toward healthy areas** is incorrect; the Robin Hood effect specifically refers to prioritizing blood flow to diseased areas.\n- **Equally distributes blood flow across all brain areas** is incorrect; the Robin Hood effect involves a redistribution of blood flow.\n- **Increases overall cerebral blood flow** is incorrect; the effect is more about redistribution rather than an overall increase in flow.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the Robin Hood effect in the brain?",
+                                    "questionId": 407,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the Robin Hood effect in the brain?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "The location of the ventral respiratory group is related to the primary processing and integration of vital bodily functions, specifically those controlling involuntary actions.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Central nervous system",
+                                    "domain": "Basic Sciences",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 1700,
+                                            "optionText": "In the nucleus ambiguous and nucleus retroambiguus in the medulla"
+                                        },
+                                        {
+                                            "optionId": 1701,
+                                            "optionText": "In the pons"
+                                        },
+                                        {
+                                            "optionId": 1702,
+                                            "optionText": "In the pre-Botzinger complex"
+                                        },
+                                        {
+                                            "optionId": 1703,
+                                            "optionText": "In the cerebral cortex"
+                                        }
+                                    ],
+                                    "category": "Anatomy and Physiology",
+                                    "rational": "The ventral respiratory group is located in the medulla oblongata, specifically in the nucleus ambiguous and nucleus retroambiguus. This group of neurons plays a critical role in controlling voluntary and involuntary respiration, particularly influencing the expiratory phase of the breathing cycle. The ventral respiratory group is responsible for generating the basic rhythm of breathing and sending signals to the respiratory muscles for both inspiration and expiration. It is especially active during increased respiratory demands, such as exercise or respiratory distress. Understanding the location and function of the ventral respiratory group is important in medical fields like neurology, pulmonology, and anesthesiology, as it is essential for the regulation of respiratory function. This knowledge is crucial in managing respiratory care in clinical settings, including during surgical procedures requiring anesthesia and in the treatment of respiratory illnesses.\n\n---",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "Where is the ventral respiratory group located?",
+                                    "questionId": 518,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "Where is the ventral respiratory group located?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "** The cerebral aqueduct is a key structure in the brain's ventricular system that plays a crucial role in the circulation and drainage of cerebrospinal fluid (CSF). Understanding its function requires knowledge of the CSF pathways and how they relate to the overall circulation of this vital fluid.\n\n**",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Central nervous system",
+                                    "domain": "Basic Sciences",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 1294,
+                                            "optionText": "Allows cerebrospinal fluid to flow from the third ventricle to the fourth ventricle"
+                                        },
+                                        {
+                                            "optionId": 1295,
+                                            "optionText": "Allows cerebrospinal fluid to flow from the fourth ventricle to the subarachnoid space"
+                                        },
+                                        {
+                                            "optionId": 1296,
+                                            "optionText": "Allows cerebrospinal fluid to flow from the subarachnoid space to the venous sinuses"
+                                        },
+                                        {
+                                            "optionId": 1297,
+                                            "optionText": "Allows cerebrospinal fluid to flow from the lateral ventricles to the third ventricle"
+                                        }
+                                    ],
+                                    "category": "Anatomy and Physiology",
+                                    "rational": "The cerebral aqueduct of Sylvius allows cerebrospinal fluid (CSF) to flow from the third ventricle to the fourth ventricle. This narrow channel is a crucial part of the ventricular system that connects the third and fourth ventricles, facilitating the circulation of CSF.\n\n**Incorrect Options:**\n- **Allows cerebrospinal fluid to flow from the lateral ventricles to the third ventricle** is incorrect; this flow occurs through the interventricular foramina (foramina of Monro).\n- **Allows cerebrospinal fluid to flow from the fourth ventricle to the subarachnoid space** is incorrect; this flow occurs through the foramina of Luschka and Magendie.\n- **Allows cerebrospinal fluid to flow from the subarachnoid space to the venous sinuses** is incorrect; this absorption occurs via arachnoid granulations.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the function of the cerebral aqueduct of Sylvius?",
+                                    "questionId": 401,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the function of the cerebral aqueduct of Sylvius?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "The structure in question is a key component of the brain's limbic system, which plays a crucial role in processing and storing emotionally charged information.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Central nervous system",
+                                    "domain": "Basic Sciences",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 1423,
+                                            "optionText": "Memory and learning"
+                                        },
+                                        {
+                                            "optionId": 1424,
+                                            "optionText": "Coordination of movement"
+                                        },
+                                        {
+                                            "optionId": 1425,
+                                            "optionText": "Motor control of speech"
+                                        },
+                                        {
+                                            "optionId": 1426,
+                                            "optionText": "Understanding of speech"
+                                        }
+                                    ],
+                                    "category": "Anatomy and Physiology",
+                                    "rational": "The hippocampus is responsible for memory and learning. This part of the brain, located in the medial temporal lobe, plays a crucial role in forming new memories and linking emotions to these memories.\n\n**Incorrect Options:**\n- **Motor control of speech** is incorrect; this function is associated with Broca's area.\n- **Understanding of speech** is incorrect; this function is associated with Wernicke's area.\n- **Coordination of movement** is incorrect; this function is primarily associated with the motor cortex and the cerebellum.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the hippocampus responsible for?",
+                                    "questionId": 438,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the hippocampus responsible for?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                }
+                            ],
+                            "lessonXp": 0
+                        }
+                    }
+                  }
+                }
+            }
+          }
+      }
+    },
+    "/api/v1/examBuilder/listExams":{
+      "post":{
+          "tags":["Exams"],
+          "summary":"List Exams",
+          "parameters":[
+            {
+                "name":"Authorization",
+                "in":"header",
+                "required":true,
+                "type":"string",
+                "description":"Bearer token for authentication",
+                "default":"Bearer {token}"
+            },
+            {
+                "name":"payload",
+                "in":"body",
+                "required":true,
+                "schema":{
+                  "type":"object",
+                  "example":{
+                    "isGameMode": [true, false],
+                    "status": ["open", "inprogress", "complete"],
+                    "title": null,
+                    "page": 1,
+                    "limit": 50
+                  }
+                }
+            }
+          ],
+          "responses":{
+            "200":{
+                "schema":{
+                  "type":"object",
+                "example": {
+                  "code": 200,
+                  "message": "success",
+                  "result": {
+                      "exams": [
+                          {
+                              "id": 1,
+                              "title": "First Test Exam",
+                              "is_game_mode": true,
+                              "question_count": 10,
+                              "hierarchy": {
+                                  "topic": [
+                                      "Patient warming equipment",
+                                      "Obstetrics"
+                                  ],
+                                  "domain": [
+                                      "Equipment, Instrumentation and Technology",
+                                      "Anesthesia for Surgical Procedures and Special Populations"
+                                  ],
+                                  "category": [
+                                      "Patient warming equipment",
+                                      "Obstetrics"
+                                  ]
+                              },
+                              "timer": null,
+                              "created_at": "2025-05-08T05:24:56.729Z",
+                              "status": "in progress",
+                              "exam_started_at": "2025-05-08T05:24:56.729Z",
+                              "is_pre_exam": false,
+                              "is_exam_expired": false
+                          },
+                          {
+                              "id": 13,
+                              "title": "Retake Exam 09/05/2025T17:34:06",
+                              "is_game_mode": true,
+                              "question_count": 10,
+                              "hierarchy": {
+                                  "topic": [
+                                      "Patient warming equipment",
+                                      "Obstetrics"
+                                  ],
+                                  "domain": [
+                                      "Equipment, Instrumentation and Technology",
+                                      "Anesthesia for Surgical Procedures and Special Populations"
+                                  ],
+                                  "category": [
+                                      "Patient warming equipment",
+                                      "Obstetrics"
+                                  ]
+                              },
+                              "timer": null,
+                              "created_at": "2025-05-09T12:34:07.049Z",
+                              "status": "in progress",
+                              "exam_started_at": "2025-05-09T12:34:07.049Z",
+                              "is_pre_exam": false,
+                              "is_exam_expired": false
+                          },
+                          {
+                              "id": 12,
+                              "title": "Exam Mehmood 1 Game Mode",
+                              "is_game_mode": true,
+                              "question_count": 4,
+                              "hierarchy": {
+                                  "topic": [
+                                      "Central nervous system"
+                                  ],
+                                  "domain": [
+                                      "Basic Sciences"
+                                  ],
+                                  "category": [
+                                      "Anatomy and Physiology"
+                                  ]
+                              },
+                              "timer": 60,
+                              "created_at": "2025-05-09T12:33:09.980Z",
+                              "status": "system closed",
+                              "exam_started_at": "2025-05-09T12:33:09.980Z",
+                              "is_pre_exam": false,
+                              "is_exam_expired": true
+                          }
+                      ],
+                      "examsCreatedOnCurrentDate": 2,
+                      "pagination": {
+                          "currentPage": 1,
+                          "totalRecords": 3,
+                          "totalPages": 1,
+                          "recordsPerPage": 50
+                      }
+                  }
+                }
+              }
+            }
+          }
+      }
+    },
+    "/api/v1/examBuilder/retakeExam":{
+      "post":{
+          "tags":["Exams"],
+          "summary":"Retake an Exam",
+          "parameters":[
+            {
+                "name":"Authorization",
+                "in":"header",
+                "required":true,
+                "type":"string",
+                "description":"Bearer token for authentication",
+                "default":"Bearer {token}"
+            },
+            {
+                "name":"payload",
+                "in":"body",
+                "required":true,
+                "schema":{
+                  "type":"object",
+                  "example":{
+                    "examId": 1
+                  }
+                }
+            }
+          ],
+          "responses":{
+            "200":{
+                "schema":{
+                  "type":"object",
+                  "example": {
+                    "code": 200,
+                    "message": "success",
+                    "result": {
+                        "id": 13,
+                        "data": {
+                            "totalQuestions": 10,
+                            "examStartedAt": "2025-05-09T12:34:07.049Z",
+                            "answeredQuestions": 0,
+                            "timer": null,
+                            "progress": 0,
+                            "correctlyAnsweredQuestions": [],
+                            "incorrectlyAnsweredQuestions": [],
+                            "notAnsweredQuestions": [
+                                {
+                                    "hint": "When considering the effects of medications on a developing fetus, it's essential to think about the unique characteristics of the placental barrier and how they influence drug delivery. This will help you understand how certain substances can impact fetal development.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22212,
+                                            "optionText": "Cross the placental barrier"
+                                        },
+                                        {
+                                            "optionId": 22213,
+                                            "optionText": "Are completely metabolized before reaching the placenta"
+                                        },
+                                        {
+                                            "optionId": 22214,
+                                            "optionText": "Do not affect the fetus"
+                                        },
+                                        {
+                                            "optionId": 22215,
+                                            "optionText": "Are excreted unchanged"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "Opioids administered to a pregnant patient can cross the placental barrier and potentially affect the fetus. The lipophilic nature of opioids allows them to pass through the placental membrane, leading to possible fetal sedation, respiratory depression, and alterations in fetal heart rate. Therefore, careful consideration is needed when administering opioids to pregnant patients, especially near the time of delivery.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the effect of opioids administered to a pregnant patient?",
+                                    "questionId": 6892,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the effect of opioids administered to a pregnant patient?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "Effective analgesia during labor requires a deeper understanding of the neural pathways involved in transmitting pain signals from the uterus and birth canal to the brain. Consider how the different stages of labor might affect the types of sensory inputs that need to be blocked.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22392,
+                                            "optionText": "T10L1 for the first stage and T10S4 for the second stage"
+                                        },
+                                        {
+                                            "optionId": 22393,
+                                            "optionText": "T12L2 for the first stage and T12S4 for the second stage"
+                                        },
+                                        {
+                                            "optionId": 22394,
+                                            "optionText": "L1L3 for the first stage and L1S2 for the second stage"
+                                        },
+                                        {
+                                            "optionId": 22395,
+                                            "optionText": "T8L1 for the first stage and T8S4 for the second stage"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "Effective analgesia during labor requires neural blockade at the T10L1 sensory level during the first stage of labor and at the T10S4 sensory level during the second stage. The first stage of labor involves visceral pain from uterine contractions and cervical dilation, which is transmitted by the lower thoracic and upper lumbar nerve roots (T10L1). In the second stage of labor, as the fetus descends through the birth canal, the pain becomes more somatic, involving the perineum and pelvic floor, which are innervated by the sacral nerve roots (S2S4). Therefore, to provide comprehensive pain relief during labor, the epidural or spinal block must cover these specific dermatomes to address both the visceral and somatic components of labor pain.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "Which sensory levels need to be blocked for effective analgesia during the first and second stages of labor?",
+                                    "questionId": 6946,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "Which sensory levels need to be blocked for effective analgesia during the first and second stages of labor?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "In managing preterm premature rupture of membranes (PPROM) before a certain gestational age threshold, a crucial aspect is maintaining a balance between prolonging pregnancy and ensuring fetal health. This involves addressing potential complications that can arise from the premature birth.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22248,
+                                            "optionText": "Antibiotics"
+                                        },
+                                        {
+                                            "optionId": 22249,
+                                            "optionText": "Glucocorticoids"
+                                        },
+                                        {
+                                            "optionId": 22250,
+                                            "optionText": "Magnesium sulfate"
+                                        },
+                                        {
+                                            "optionId": 22251,
+                                            "optionText": "NSAIDs"
+                                        },
+                                        {
+                                            "optionId": 22252,
+                                            "optionText": "Calcium Channel Blockers"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "The management of preterm premature rupture of membranes (PPROM) before 34 weeks involves several strategies to prolong pregnancy and improve neonatal outcomes. \n\n- **Antibiotics** are given to reduce the risk of infection and prolong latency (the period between membrane rupture and delivery).\n- **Glucocorticoids** (like betamethasone or dexamethasone) are administered to accelerate fetal lung maturity and reduce the risk of respiratory distress syndrome, intraventricular hemorrhage, and neonatal mortality.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "The treatment for preterm premature rupture of membranes (PPROM) before 34 weeks of gestation typically includes which of the following? (Select 3)",
+                                    "questionId": 6902,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "The treatment for preterm premature rupture of membranes (PPROM) before 34 weeks of gestation typically includes which of the following? (Select 3)",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "** When considering the effects of hypothermia on the body, think about how it impacts the normal functioning and regulation of various bodily systems. In general, hypothermia tends to disrupt or impair these processes.\n\n**",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Patient warming equipment",
+                                    "domain": "Equipment, Instrumentation and Technology",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 20078,
+                                            "optionText": "Enhanced wound healing"
+                                        },
+                                        {
+                                            "optionId": 20079,
+                                            "optionText": "Impaired renal function"
+                                        },
+                                        {
+                                            "optionId": 20080,
+                                            "optionText": "Cardiac arrhythmias"
+                                        },
+                                        {
+                                            "optionId": 20081,
+                                            "optionText": "Delayed drug metabolism"
+                                        }
+                                    ],
+                                    "category": "Patient warming equipment",
+                                    "rational": "Enhanced wound healing is not a deleterious effect of hypothermia. In fact, hypothermia impairs wound healing. Other adverse effects include cardiac arrhythmias, impaired renal function, and delayed drug metabolism.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "Which condition is NOT a deleterious effect of hypothermia?",
+                                    "questionId": 6209,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "Which condition is NOT a deleterious effect of hypothermia?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "Temperature regulation is a critical aspect of patient care during resuscitation and surgery. Maintaining a stable core temperature is essential to prevent complications that can arise from extreme temperature fluctuations.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Patient warming equipment",
+                                    "domain": "Equipment, Instrumentation and Technology",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 20106,
+                                            "optionText": "18C"
+                                        },
+                                        {
+                                            "optionId": 20107,
+                                            "optionText": "Near body temperature"
+                                        },
+                                        {
+                                            "optionId": 20108,
+                                            "optionText": "Below body temperature"
+                                        },
+                                        {
+                                            "optionId": 20109,
+                                            "optionText": "Room temperature"
+                                        }
+                                    ],
+                                    "category": "Patient warming equipment",
+                                    "rational": "The resuscitation bay and operating room should be maintained near body temperature, which is uncomfortably warm, to prevent hypothermia in patients. This warm environment helps to stabilize the patient's core temperature and reduce the risk of hypothermia during and after surgery.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What temperature should the resuscitation bay and operating room be maintained at to prevent hypothermia?",
+                                    "questionId": 6217,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What temperature should the resuscitation bay and operating room be maintained at to prevent hypothermia?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "Timing considerations in pain management often involve a balance between prompt intervention and allowing physiological processes to unfold naturally. Think about scenarios where delaying treatment can lead to better outcomes.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22552,
+                                            "optionText": "24 hours after the puncture"
+                                        },
+                                        {
+                                            "optionId": 22553,
+                                            "optionText": "Immediately after the puncture"
+                                        },
+                                        {
+                                            "optionId": 22554,
+                                            "optionText": "48 hours after the puncture"
+                                        },
+                                        {
+                                            "optionId": 22555,
+                                            "optionText": "12 hours after the puncture"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "The recommended timing for an epidural blood patch following a postdural puncture to increase its efficacy is 24 hours after the puncture. Delaying the blood patch for 24 hours allows time for the dural hole to stabilize and for any immediate leakage of cerebrospinal fluid to diminish. This increases the likelihood of the blood patch being effective in sealing the puncture site and restoring normal cerebrospinal fluid pressure. Although waiting can be uncomfortable for the patient, especially for a new mother, it significantly improves the success rate of the epidural blood patch in alleviating postdural puncture headaches.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the recommended timing for an epidural blood patch following a postdural puncture to increase its efficacy?",
+                                    "questionId": 6995,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the recommended timing for an epidural blood patch following a postdural puncture to increase its efficacy?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "During phase three of hypothermia, the body's temperature regulation mechanisms have adjusted to a new equilibrium. This adjustment is closely related to the fundamental principles of heat balance and energy expenditure in the human body.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Patient warming equipment",
+                                    "domain": "Equipment, Instrumentation and Technology",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 20062,
+                                            "optionText": "Steady state where heat loss equals metabolic heat production"
+                                        },
+                                        {
+                                            "optionId": 20063,
+                                            "optionText": "Rapid redistribution of heat"
+                                        },
+                                        {
+                                            "optionId": 20064,
+                                            "optionText": "Initial heat loss due to vasodilation"
+                                        },
+                                        {
+                                            "optionId": 20065,
+                                            "optionText": "Increased ambient temperature"
+                                        }
+                                    ],
+                                    "category": "Patient warming equipment",
+                                    "rational": "Phase three of hypothermia during general anesthesia represents a steady state where heat loss equals metabolic heat production. This phase follows the initial rapid decline (phase one) and the gradual decline (phase two), eventually stabilizing the patient's core temperature.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the primary reason for phase three of hypothermia during general anesthesia?",
+                                    "questionId": 6205,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the primary reason for phase three of hypothermia during general anesthesia?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "Consider the physiological changes that occur in a woman's body during labor, and think about which stage of labor would be most relevant to the sensation or pain being targeted by a pudendal nerve block.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22224,
+                                            "optionText": "Only during the second stage of labor"
+                                        },
+                                        {
+                                            "optionId": 22225,
+                                            "optionText": "During both the first and second stages of labor"
+                                        },
+                                        {
+                                            "optionId": 22226,
+                                            "optionText": "During the first stage of labor"
+                                        },
+                                        {
+                                            "optionId": 22227,
+                                            "optionText": "After delivery"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "A pudendal nerve block is most effective during the second stage of labor, providing analgesia for the perineum and lower vagina as the fetus descends through the birth canal. This type of block specifically targets the pudendal nerve, which supplies sensation to the perineal area, and is therefore particularly useful during the pushing phase and delivery.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "When is a pudendal nerve block most effective during labor?",
+                                    "questionId": 6896,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "When is a pudendal nerve block most effective during labor?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "The Apgar score is typically recorded at intervals that mark significant transitions in a newborn's adaptation to the external environment. Think about periods of time when healthcare providers might reassess a baby's condition to ensure they're coping well with these changes.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22307,
+                                            "optionText": "1 minute and 5 minutes"
+                                        },
+                                        {
+                                            "optionId": 22308,
+                                            "optionText": "10 minutes and 15 minutes"
+                                        },
+                                        {
+                                            "optionId": 22309,
+                                            "optionText": "1 minute and 10 minutes"
+                                        },
+                                        {
+                                            "optionId": 22310,
+                                            "optionText": "5 minutes and 10 minutes"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "The Apgar score is a quick assessment tool used to evaluate the health of a newborn immediately after birth. It is typically recorded at **1 minute and 5 minutes** after birth. The score assesses five criteria: heart rate, respiratory effort, muscle tone, reflex irritability, and skin color, with each category scoring between 0 and 2 points. A total score out of 10 is then calculated. The 1-minute score helps determine how well the baby tolerated the birthing process, while the 5-minute score assesses how well the baby is adapting to the new environment. If there are concerns about the baby's condition, additional scores may be recorded at 10 minutes and beyond.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "At which time intervals is the Apgar score typically recorded for a newborn?",
+                                    "questionId": 6920,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "At which time intervals is the Apgar score typically recorded for a newborn?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "Think about the physical forces acting on the fetus during labor that could potentially affect its heart rate. What part of the body is most susceptible to compression or pressure changes during uterine contractions?",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22580,
+                                            "optionText": "Compression of the fetal head"
+                                        },
+                                        {
+                                            "optionId": 22581,
+                                            "optionText": "Placental insufficiency"
+                                        },
+                                        {
+                                            "optionId": 22582,
+                                            "optionText": "Umbilical cord compression"
+                                        },
+                                        {
+                                            "optionId": 22583,
+                                            "optionText": "Maternal hypotension"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "Early decelerations in fetal heart rate are most likely caused by compression of the fetal head during uterine contractions. These decelerations form a smooth mirror image of the contraction and are generally not associated with fetal distress. They occur during the descent of the head and represent a benign vagal response to head compression or neck stretching.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the most likely cause of early decelerations in fetal heart rate during labor?",
+                                    "questionId": 7003,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the most likely cause of early decelerations in fetal heart rate during labor?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                }
+                            ],
+                            "lessonXp": 0
+                        }
+                    }
+                  }
+                }
+            }
+          }
+      }
+    },
+    "/api/v1/examBuilder/getExamById":{
+      "post":{
+          "tags":["Exams"],
+          "summary":"Retake an Exam",
+          "parameters":[
+            {
+                "name":"Authorization",
+                "in":"header",
+                "required":true,
+                "type":"string",
+                "description":"Bearer token for authentication",
+                "default":"Bearer {token}"
+            },
+            {
+              "name":"examId",
+              "in":"query",
+              "required":true,
+              "type":"number",
+              "description":"Exam ID"
+            },
+            {
+              "name":"page",
+              "in":"query",
+              "required":true,
+              "type":"number",
+              "description":"Page number"
+            },
+            {
+              "name":"limit",
+              "in":"query",
+              "required":true,
+              "type":"number",
+              "description":"Limit"
+            }
+          ],
+          "responses":{
+            "200":{
+                "schema":{
+                "type":"object",
+                "example": {
+                  "code": 200,
+                  "message": "success",
+                  "result": {
+                      "exam": {
+                          "id": 1,
+                          "title": "First Test Exam",
+                          "wrongQuestions": [],
+                          "ispreExam": false
+                      },
+                      "pagination": {
+                          "currentPage": 2,
+                          "totalRecords": 0,
+                          "totalPages": 0,
+                          "recordsPerPage": 2
+                      }
+                  }
+                }
+              }
+            }
+          }
+      }
+    },
+    "/api/v1/examBuilder/examSummary":{
+      "post":{
+        "tags":["Exams"],
+        "summary":"Exam Summary",
+        "parameters":[
+          {
+              "name":"Authorization",
+              "in":"header",
+              "required":true,
+              "type":"string",
+              "description":"Bearer token for authentication",
+              "default":"Bearer {token}"
+          },
+          {
+            "name":"examId",
+            "in":"query",
+            "required":true,
+            "type":"number",
+            "description":"Exam ID"
+          }
+        ],
+        "responses":{
+          "200":{
+              "schema":{
+              "type":"object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "id": 1,
+                    "title": "First Test Exam",
+                    "scoreProgress": 0,
+                    "progress": 0,
+                    "xpAchieved": 0,
+                    "totalQuestions": 10,
+                    "stats": [
+                        {
+                            "domain": "Basic Sciences",
+                            "abbreviaiton": null,
+                            "correct": 0,
+                            "incorrect": 0
+                        },
+                        {
+                            "domain": "General Principles of Anesthesia",
+                            "abbreviaiton": null,
+                            "correct": 0,
+                            "incorrect": 0
+                        },
+                        {
+                            "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                            "abbreviaiton": null,
+                            "correct": 0,
+                            "incorrect": 0
+                        },
+                        {
+                            "domain": "Equipment, Instrumentation and Technology",
+                            "abbreviaiton": null,
+                            "correct": 0,
+                            "incorrect": 0
+                        }
+                    ],
+                    "wrongQuestions": [],
+                    "wrongQuestionsCount": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/examBuilder/deleteExam":{
+      "post":{
+        "tags":["Exams"],
+        "summary":"Delete an Exam",
+        "parameters":[
+          {
+              "name":"Authorization",
+              "in":"header",
+              "required":true,
+              "type":"string",
+              "description":"Bearer token for authentication",
+              "default":"Bearer {token}"
+          },
+          {
+            "name":"examId",
+            "in":"query",
+            "required":true,
+            "type":"number",
+            "description":"Exam ID"
+          }
+        ],
+        "responses":{
+          "200":{
+              "schema":{
+              "type":"object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "id": 1
+                }
+              }
+            }
+          },
+          "400":{
+              "schema":{
+              "type":"object",
+              "example": {
+                "code": 400,
+                "message": "Record not found.",
+                "result": null
+              }
+            }
+          }
+        }
       }
     }
 
