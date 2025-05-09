@@ -31,7 +31,7 @@ class ExamService {
       });
       if (currentDateExamCount > CONSTANTS.FREE_USER_EXAMS_LIMIT)
         throw new CustomError(ERROR_CODES.MEMBERSHIP_ERROR_EXAM_CREATE);
-      if (questionCount > 10)
+      if (questionCount > 10 && !preExamId)
         throw new CustomError(
           ERROR_CODES.MEMBERSHIP_ERROR_EXAM_CREATE_QUESTION_COUNT,
         );
@@ -396,8 +396,9 @@ class ExamService {
       questionCount: examData.question_count,
       starred: examData.starred,
       notes: examData.notes,
-      topics: examData.topics,
+      topics: examData.topics ?? [],
       timer: examData.timer,
+      preExamId: examData.pre_exam_id
     };
     const result = await this.createExam({
       data: requestBody,

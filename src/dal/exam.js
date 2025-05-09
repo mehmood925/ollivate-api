@@ -468,6 +468,7 @@ class ExamDal {
         e.starred,
         e.notes,
         e.timer,
+        e.pre_exam_id,
         CASE 
           WHEN COUNT(et.topic_id) = 0 THEN NULL 
           ELSE ARRAY_AGG(et.topic_id) 

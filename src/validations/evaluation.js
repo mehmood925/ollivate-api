@@ -8,16 +8,14 @@ module.exports.submit = Joi.object({
 
 module.exports.getEvaluationForm = Joi.object({
   topic_id: Joi.number().min(1).required(),
-  lesson_id: Joi.number().min(1).allow(null),
+  lesson_id: Joi.number().min(1).allow(null).optional(),
 });
 
 module.exports.submitQuestion = Joi.object({
   isOnlyAanaSubmission: Joi.boolean().default(false),
-
   topic_id: Joi.number().min(1).required(),
-  lesson_id: Joi.number().min(1).required(),
-  level_id: Joi.number().min(1).required(),
-
+  lesson_id: Joi.number().min(1).allow(null).optional(),
+  level_id: Joi.number().min(1).allow(null).optional(),
   question_id: Joi.any().when('isOnlyAanaSubmission', {
     is: true,
     then: Joi.forbidden(),
