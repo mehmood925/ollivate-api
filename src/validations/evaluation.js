@@ -36,7 +36,6 @@ module.exports.submitQuestion = Joi.object({
   is_last_question: Joi.any().when('isOnlyAanaSubmission', {
     is: true,
     then: Joi.forbidden(),
-    otherwise: Joi.boolean().withoutEquals()
-    .withoutBraces().required(),
+    otherwise: Joi.boolean().required(),
   }),
 });
