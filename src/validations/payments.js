@@ -22,13 +22,16 @@ const createPaymentSchema = Joi.object({
       .withoutEquals()
       .required(),
 
-    card: safeString.string()
+    card: safeString .string()
       .htmlStrip()
       .withoutBraces()
       .withoutEquals()
       .required(),
 
     card_last4: safeString.string()
+      .htmlStrip()
+      .withoutBraces()
+      .withoutEquals()
       .length(4)
       .pattern(/^\d+$/)
       .required(),
