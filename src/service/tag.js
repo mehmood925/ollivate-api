@@ -804,7 +804,8 @@ class TagService {
       updated_by: loggedUser.id,
     };
     if (req.file) {
-      if (validateFile(req.file.buffer)) {
+      const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
+      if (isFilePassed) {
         domainObj.icon = await uploadFileToS3(req.file);
       } else {
         throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
