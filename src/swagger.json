@@ -5568,9 +5568,9 @@
       }
     },
     "/api/v1/examBuilder/getExamById":{
-      "post":{
+      "get":{
           "tags":["Exams"],
-          "summary":"Retake an Exam",
+          "summary":"Get Exam by ID",
           "parameters":[
             {
                 "name":"Authorization",
@@ -5630,7 +5630,7 @@
       }
     },
     "/api/v1/examBuilder/examSummary":{
-      "post":{
+      "get":{
         "tags":["Exams"],
         "summary":"Exam Summary",
         "parameters":[
@@ -5700,7 +5700,7 @@
       }
     },
     "/api/v1/examBuilder/deleteExam":{
-      "post":{
+      "delete":{
         "tags":["Exams"],
         "summary":"Delete an Exam",
         "parameters":[
