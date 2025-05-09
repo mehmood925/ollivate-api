@@ -852,7 +852,8 @@ class TagService {
     }
     let url = domain.icon;
     if (req.file) {
-      if (validateFile(req.file.buffer)) {
+      const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
+      if (isFilePassed) {
         if (url) await deleteFromS3(url);
         url = await uploadFileToS3(req.file);
       } else throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
@@ -1618,8 +1619,9 @@ class TagService {
     if (!req.file) {
       throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
     }
-    if (validateFile(req.file.buffer)) {
-      const url = await uploadFileToS3(req.file);
+    const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
+      if (isFilePassed) {
+        const url = await uploadFileToS3(req.file);
       return url;
     } else {
       throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
@@ -1639,7 +1641,8 @@ class TagService {
       await deleteFromS3(url);
     }
     if (req.file) {
-      if (validateFile(req.file.buffer)) {
+      const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
+      if (isFilePassed) {
         updatedUrl = await uploadFileToS3(req.file);
       } else {
         throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
