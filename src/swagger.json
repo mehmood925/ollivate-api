@@ -4070,6 +4070,152 @@
           }
         }
       }
+    },
+    "/api/v1/tag/tutorial": {
+      "get": {
+        "operationId": "Get App Tutorial",
+        "tags": ["App Tutorial"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "dailyQuests": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_dailyQuests_1_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "examBuilder": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_examBuilder_1_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_examBuilder_2_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_examBuilder_3_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_examBuilder_4_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "leaderboard": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_leaderboard_1_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "mapscreen": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_mapscreen_1_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_mapscreen_2_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_mapscreen_3_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_mapscreen_4_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_mapscreen_5_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "myNotes": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_myNotes_1_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "myprogress": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_myprogress_1_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "ollivateCore": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_ollivateCore_1_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_ollivateCore_2_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_ollivateCore_3_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_ollivateCore_4_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_ollivateCore_5_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "starredQuestion": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_starredQuestion_1_.jpg"
+                        ],
+                        "hasCompleted": false
+                    }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "Save User Tutorial Progress",
+        "tags": ["App Tutorial"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "example": {
+                "sectionTitle": "myNotes",
+                "sectionCompleted": true,
+                "tourCompleted": false
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "id": 1,
+                    "user_id": 16,
+                    "title": "myNotes",
+                    "is_completed": true,
+                    "created_at": "2025-05-09T10:29:07.339Z",
+                    "updated_at": "2025-05-09T10:29:07.339Z"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
