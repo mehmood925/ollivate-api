@@ -4,6 +4,7 @@ module.exports = {
   },
   AUTH_TOKEN_EXPIRED: {
     message: 'Auth Token Expired',
+    code: 401,
   },
   RESET_PASS_LINK_EXPIRED: {
     message: 'Reset password link Expired',
@@ -28,6 +29,7 @@ module.exports = {
   },
   AUTH_TOKEN_INVALID: {
     message: 'Auth Token is invalid!',
+    code: 401,
   },
   CANNOT_DELETE_LOGGED_USER: {
     message: 'Cannot delete logged user!',
