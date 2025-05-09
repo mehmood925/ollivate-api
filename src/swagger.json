@@ -4101,6 +4101,7 @@
     },
     "/api/v1/tag/tutorial": {
       "get": {
+        "summary": "List Tutorials",
         "operationId": "Get App Tutorial",
         "tags": ["App Tutorial"],
         "parameters": [
@@ -4198,6 +4199,7 @@
       },
       "post": {
         "operationId": "Save User Tutorial Progress",
+        "summary": "Save User Tutorial Progress",
         "tags": ["App Tutorial"],
         "parameters": [
           {
@@ -4238,6 +4240,90 @@
                     "is_completed": true,
                     "created_at": "2025-05-09T10:29:07.339Z",
                     "updated_at": "2025-05-09T10:29:07.339Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/v1/school": {
+      "get": {
+        "summary": "List Schools",
+        "operationId": "school",
+        "tags": ["Schools"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": [
+                    {
+                        "id": 1,
+                        "name": "Albert",
+                        "created_at": "2025-05-09T10:42:46.436Z",
+                        "updated_at": "2025-05-09T10:42:46.436Z"
+                    }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add School",
+        "operationId": "school",
+        "tags": ["Schools"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "example": {
+                "name": "Albert"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "id": 1,
+                    "name": "Albert",
+                    "created_at": "2025-05-09T10:42:46.436Z",
+                    "updated_at": "2025-05-09T10:42:46.436Z"
                 }
               }
             }
