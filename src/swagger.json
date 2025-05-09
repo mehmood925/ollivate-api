@@ -4330,6 +4330,168 @@
           }
         }
       }
+    },
+    "/api/v1/evaluation/getEvaluationForm": {
+      "get": {
+        "summary": "Get Evaluation Form",
+        "operationId": "evaluation-form",
+        "tags": ["Evaluation Form"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "topic_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code":200,
+                "message":"success",
+                "result":{
+                   "notAnsweredQuestions":[
+                      
+                   ],
+                   "answeredQuestions":[
+                      {
+                         "id":428,
+                         "title":"My personal learning objectives were met",
+                         "format":"M.C.Q",
+                         "parent_id":null
+                      }
+                   ],
+                   "totalQuestions":12,
+                   "progress":100,
+                   "options":[
+                      "Excellent",
+                      "Good",
+                      "Adequate",
+                      "Fair",
+                      "Poor"
+                   ],
+                   "submissionDaysLeft":null,
+                   "aanaSubmissionStatus":"failed",
+                   "aanaSubmissionMessage":"Invalid data provided for CE redemption."
+                }
+             }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/submitQuestion": {
+      "get": {
+        "summary": "Submit Evaluation Question",
+        "operationId": "evaluation-question",
+        "tags": ["Evaluation Question"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "example": {
+                "topic_id":2,
+                "lesson_id":406,
+                "level_id":405,
+                "question_id":428,
+                "feedback":"Good",
+                "is_last_question":false
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code":200,
+                "message":"success",
+                "result": {}
+             }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/aana/submitReport": {
+      "get": {
+        "summary": "Submit CE Report",
+        "operationId": "ce-report",
+        "tags": ["CE Report"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "example": {
+                "aanaMemberID":105743,
+                "aanaCourseID":1045477,
+                "aanaClassID":179116,
+                "beginDate":"2025-05-05",
+                "dateEarned":"2025-05-08",
+                "ceCreditsEarned":1,
+                "apRecordID":33456
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code":200,
+                "message":"success",
+                "result":{
+                   "IsSubmissionSuccessful":false,
+                   "Message":"Duplicate Record Error: Person ID 105743 has already earned 3 credits in Course ID 1045477 and Class ID 179116",
+                   "IsSubmissionValid":true
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
