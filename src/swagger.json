@@ -4492,6 +4492,264 @@
           }
         }
       }
+    },
+    "/api/v1/user/activeQuests": {
+      "get": {
+        "summary": "Get Active Quests",
+        "operationId": "quests",
+        "tags": ["Quests"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/assignRewards": {
+      "post": {
+        "summary": "Assign Rewards",
+        "operationId": "rewards",
+        "tags": ["Rewards"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "example": {
+                "questId": 1,
+                "stageId": 1
+              }
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 400,
+                "message": "You are currently not eligible for this reward.",
+                "result": null
+              }
+            }
+          },
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/package/list-package":{
+      "get":{
+          "tags":[
+            "Packages"
+          ],
+          "summary":"Get list of available packages",
+          "description":"Returns a list of all purchasable CE packages and the user's active package info.",
+          "parameters":[
+            {
+                "name":"Authorization",
+                "in":"header",
+                "required":true,
+                "type":"string",
+                "description":"Bearer token for authentication",
+                "default":"Bearer {token}"
+            }
+          ],
+          "responses":{
+            "200":{
+                "description":"List of packages and user's current package",
+                "schema":{
+                  "type":"object",
+                  "properties":{
+                      "packages":{
+                        "type":"array",
+                        "items":{
+                            "type":"object"
+                        }
+                      },
+                      "userPackage":{
+                        "type":"array",
+                        "items":{
+                            "type":"object"
+                        }
+                      }
+                  },
+                  "example":{
+                      "packages":[
+                        {
+                            "id":1,
+                            "plan_title":"Starter Pack",
+                            "sub_title":"Cheapest Offer",
+                            "package_extra_details":{
+                              "info":"",
+                              "text_color":"#175CD3",
+                              "border_color":"#B2DDFF",
+                              "background_color":"#EFF8FF"
+                            },
+                            "price":"20.00",
+                            "currency":"usd",
+                            "credits":1,
+                            "stripe_product_id":"prod_S0QxdvIPPyYtGt",
+                            "stripe_price_id":"price_1R6Q5EHwcqizzKbfkamxKXSk",
+                            "features":{
+                              "data":[
+                                  "Gamified Learning",
+                                  "Access to all CE content",
+                                  "Automatic submission to the AANA",
+                                  "Certificates of completion",
+                                  "Review previous content any time",
+                                  "Personalized Learning Pathways",
+                                  "Daily Quests & Challenges",
+                                  "Earn CEs On-Demand",
+                                  "Mobile-Friendly & Multi-Device Syncing",
+                                  "CE Progress Tracking & Reporting",
+                                  "Instant Feedback & Explanations",
+                                  "Leaderboard Tracking with your Peers"
+                              ]
+                            },
+                            "package_order":1,
+                            "created_at":"2025-05-08T13:47:58.313Z",
+                            "updated_at":"2025-05-08T13:47:58.313Z",
+                            "ios_package_id":"ollivate_starter_dev"
+                        }
+                      ],
+                      "userPackage":[
+                        {
+                            "id":17,
+                            "package_id":null,
+                            "ce_coins":"1",
+                            "subscription_buying_platform":null
+                        }
+                      ]
+                  }
+                }
+            }
+          }
+      }
+    },
+    "/api/v1/package/buy-package":{
+      "post":{
+          "tags":[
+            "Packages"
+          ],
+          "summary":"Purchase a coin package",
+          "description":"Creates a payment intent and updates user coins after successful purchase.",
+          "parameters":[
+            {
+                "name":"Authorization",
+                "in":"header",
+                "required":true,
+                "type":"string",
+                "description":"Bearer token for authentication",
+                "default":"Bearer {token}"
+            },
+            {
+                "name":"payload",
+                "in":"body",
+                "required":true,
+                "schema":{
+                  "type":"object",
+                  "properties":{
+                      "payment_method_id":{
+                        "type":"string"
+                      },
+                      "meta_data":{
+                        "type":"object",
+                        "properties":{
+                            "first_name":{
+                              "type":"string"
+                            },
+                            "last_name":{
+                              "type":"string"
+                            },
+                            "card_last4":{
+                              "type":"string"
+                            },
+                            "card_type":{
+                              "type":"string"
+                            },
+                            "card":{
+                              "type":"string"
+                            },
+                            "exp_month":{
+                              "type":"string"
+                            },
+                            "exp_year":{
+                              "type":"string"
+                            },
+                            "type":{
+                              "type":"string"
+                            }
+                        }
+                      },
+                      "price_id":{
+                        "type":"string"
+                      }
+                  },
+                  "required":[
+                      "payment_method_id",
+                      "meta_data",
+                      "price_id"
+                  ]
+                }
+            }
+          ],
+          "responses":{
+            "200":{
+                "description":"Payment succeeded and user coins updated",
+                "schema":{
+                  "type":"object",
+                  "properties":{
+                      "userCredits":{
+                        "type":"string"
+                      },
+                      "paymentIntent":{
+                        "type":"object"
+                      }
+                  }
+                }
+            }
+          }
+      }
     }
+
   }
 }
