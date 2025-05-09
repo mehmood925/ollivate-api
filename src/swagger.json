@@ -2820,6 +2820,81 @@
             }
           }
         }
+      },
+      "get": {
+        "tags": ["User Notes"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "limit",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example":{
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "notesQuestions": [
+                        {
+                            "id": 1,
+                            "tag_id": 145,
+                            "question_title": "Which nerve innervates the anterior mucous membranes of the nose?",
+                            "reference": null,
+                            "rationale": "The correct answer is Anterior ethmoidal nerve. This nerve innervates the anterior mucous membranes of the nose. The anterior ethmoidal nerve is a branch of the ophthalmic division of the trigeminal nerve (CN V1). It provides sensory innervation to the anterior and lateral aspects of the nasal cavity.\n\nPosterior ethmoidal nerve: The posterior ethmoidal nerve innervates the posterior ethmoidal air cells and the sphenoidal sinus. It does not innervate the anterior mucous membranes of the nose.\n\nNasopalatine nerve: The nasopalatine nerve innervates the nasal septum and the anterior hard palate. While it does provide sensory innervation to the nasal cavity, it primarily innervates the nasal septum rather than the anterior mucous membranes of the nose.\n\nInfraorbital nerve: The infraorbital nerve is a branch of the maxillary nerve (CN V2) that provides sensory innervation to the lower eyelid, cheek, side of the nose, upper lip, and upper teeth. It does not directly innervate the anterior mucous membranes of the nose.",
+                            "hierarchy_types": [
+                                {
+                                    "type": "category",
+                                    "title": "Airway management and anatomy"
+                                },
+                                {
+                                    "type": "domain",
+                                    "title": "General Principles of Anesthesia"
+                                },
+                                {
+                                    "type": "topic",
+                                    "title": "Airway management and anatomy"
+                                }
+                            ],
+                            "is_starred": false,
+                            "content": "My first note.",
+                            "sort_order": 3,
+                            "is_disable": false
+                        }
+                    ],
+                    "pagination": {
+                        "currentPage": 1,
+                        "totalRecords": 1,
+                        "totalPages": 1,
+                        "recordsPerPage": 10
+                    },
+                    "notesRemainingCount": -1,
+                    "notesCount": 1,
+                    "starCount": 0,
+                    "starRemainingCount": -1
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/userNote/{userNoteId}": {
@@ -2873,6 +2948,47 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": ["User Notes"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "userNoteId",
+            "in": "path",
+            "type": "integer",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": null
+              }
+            }
+          },
+          "400": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 400,
+                "message": "Record not found",
+                "result": null
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/userStarred": {
@@ -2913,6 +3029,110 @@
                   "created_at": "2024-12-18T08:05:04.932Z",
                   "updated_at": "2024-12-18T08:05:04.932Z"
                 }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["User Starred Questions"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "limit",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "code": 200,
+            "message": "success",
+            "result": {
+                "starredQuestions": [
+                    {
+                        "id": 1,
+                        "tag_id": 35,
+                        "question_title": "What mediates chest wall rigidity caused by rapid administration of large doses of fentanyl?",
+                        "hint": "When considering the cause of chest wall rigidity, think about the role of opioid administration on the central nervous system. How do opioids interact with brain structures to produce various effects?",
+                        "rationale": "Chest wall rigidity caused by the rapid administration of large doses of fentanyl is mediated by central  receptors. These receptors, when activated by high doses of fentanyl, can lead to increased muscle tone and rigidity, particularly affecting the chest wall and diaphragm. Peripheral  receptors, central  receptors, and peripheral  receptors do not play a primary role in this specific side effect. Understanding this mechanism helps clinicians manage and anticipate potential complications during anesthesia involving high-dose fentanyl.\n\n---",
+                        "reference": null,
+                        "answer": "Central  receptors",
+                        "hierarchy_types": [
+                            {
+                                "type": "category",
+                                "title": "Pharmacology"
+                            },
+                            {
+                                "type": "domain",
+                                "title": "Basic Sciences"
+                            },
+                            {
+                                "type": "topic",
+                                "title": "Opioid agonists, agonist antagonists, and antagonists"
+                            }
+                        ],
+                        "user_note": null,
+                        "sort_order": 1,
+                        "is_disable": false
+                    }
+                ],
+                "pagination": {
+                    "currentPage": 1,
+                    "totalRecords": 1,
+                    "totalPages": 1,
+                    "recordsPerPage": 10
+                },
+                "starCount": 1,
+                "starRemainingCount": -1,
+                "noteCount": 0,
+                "notesRemainingCount": -1
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/userStarred/{userStarredId}": {
+      "delete": {
+        "tags": ["User Starred Questions"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "userStarredId",
+            "in": "path",
+            "type": "integer",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": true
               }
             }
           }
