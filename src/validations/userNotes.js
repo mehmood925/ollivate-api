@@ -2,12 +2,12 @@ const Joi = require('joi');
 const { safeString } = require('./customValidation');
 
 module.exports.saveUserNotes = Joi.object({
-    content: safeString.string().htmlStrip().max(10000).required(),
+    content: safeString.string().htmlStrip().withoutBraces().withoutEquals().max(10000).required(),
     tag_id: Joi.number().strict().min(1).required()
 });
 
 module.exports.updateUserNotes = Joi.object({
-    content: safeString.string().htmlStrip().max(10000).required()
+    content: safeString.string().htmlStrip().withoutBraces().withoutEquals().max(10000).required()
 });
 
 module.exports.getAllUserNotes = Joi.object({
