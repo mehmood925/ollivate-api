@@ -49,28 +49,17 @@ class EvaulationFormDal {
     return response.rows[0];
   }
   static async getEvaluationFormProgress(id, user_id) {
+    const topicQuery = `SELECT id FROM crna_tag WHERE id = $1 AND type = 'topic'`;
     const staticQuestionsQuery = `
-      SELECT 
-        t.id,
-        t.title,
-        t."type",
-        ttr.parent_id,
-        t."format"
-        FROM crna_tag_tag_rel ttr
-          INNER JOIN crna_tag t ON t.id = ttr.tag_id
-          WHERE ttr."type" = 'question' AND ttr.parent_id IS NULL;`;
-    let submissionDate = null;
-    const topicData = await CrnaTagDal.getDirectDescendents(id, user_id);
-    const levelsIds = topicData.map(item => item.id);
-    const lessonsList = await Promise.all(
-      levelsIds.map(levelId => CrnaTagDal.getDirectDescendents(levelId, user_id))
-    );
-    const lessonWithSubmission = lessonsList.find(
-      ([lesson]) => lesson?.submission_date
-    );
-    if (lessonWithSubmission) {
-      submissionDate = lessonWithSubmission[0].submission_date;
-    }
+    SELECT t.id, t.title, t.type, t.format
+    FROM crna_tag_tag_rel ttr
+    INNER JOIN crna_tag t ON t.id = ttr.tag_id
+    WHERE ttr.type = 'question' AND ttr.parent_id IS NULL;
+  `;
+
+    // Validate topic ID
+    const { rows: topicRows } = await pool.query(topicQuery, [id]);
+    if (topicRows.length === 0) { throw new Error(errorMessages.INVALID_DATA.message); }
 
     const [
       staticQuestionsResult,
@@ -99,7 +88,7 @@ class EvaulationFormDal {
         ? successMessages.CREDIT_SUBMITTED_SUCCESSFULLY.message
         : errorMessages.INVALID_CREDIT_SUBMISSION_DATA.message
       : null;
-
+    const submissionDate = userTag?.submission_date;
     const daysRemaining = submissionDate
       ? getRemainingDays(submissionDate)
       : null;
