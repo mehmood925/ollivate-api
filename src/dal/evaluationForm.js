@@ -170,6 +170,9 @@ class EvaulationFormDal {
     try {
 
       const isCeSubmission = isOnlyAanaSubmission || is_last_question
+      if(question_id) {
+        await this.validateQuestion(client, question_id);
+      }
       const { userCreditsValue, topicCreditsValue, userCeCoinsValue, aanaId, aanaStatus, lessonId, levelId } =
         await this.getUserAndTopicDetails(client, user_id, topic_id, level_id, lesson_id);
 
@@ -736,7 +739,21 @@ class EvaulationFormDal {
     const resultDate = oldest || new Date();
     return resultDate.toISOString().split('T')[0];
   };
-
+  static async validateQuestion(client, question_id) {
+    const query = `
+      SELECT 1
+      FROM crna_tag_tag_rel ttr
+      INNER JOIN crna_tag t ON t.id = ttr.tag_id
+      WHERE ttr.type = 'question' AND ttr.parent_id IS NULL AND t.id = $1
+      LIMIT 1;
+    `;
+    const { rowCount } = await client.query(query, [question_id]);
+  
+    if (rowCount === 0) {
+      throw new Error(errorMessages.INVALID_DATA.message);
+    }
+  }
+  
 
 }
 
