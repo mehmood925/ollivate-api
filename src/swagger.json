@@ -5745,7 +5745,801 @@
           }
         }
       }
+    },
+    "/api/v1/subscrtiptions/listSubscriptions": {
+    "get": {
+      "summary": "List all subscriptions available for the user",
+      "tags": [
+        "Subscriptions"
+      ],
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Successful response with list of subscriptions and user info",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "subscriptions": [
+                    {
+                      "id": 1,
+                      "sub_title": "Free",
+                      "plan_title": "Free",
+                      "price": "0.00",
+                      "currency": "usd",
+                      "stripe_product_id": "prod_RXEoOMbjsTeye1",
+                      "stripe_price_id": "price_1QeAL8HwcqizzKbfHAJ0PWLP",
+                      "features": {
+                        "data": [
+                          "Spaced Repetition of Questions",
+                          "Responsive Question Design",
+                          "Personalized Progress Tracking",
+                          "Access to >6000 questions",
+                          "5 Hearts a day",
+                          "10 notes",
+                          "25 starred questions",
+                          "Practice Quizzes/Exams capped at 10 questions"
+                        ]
+                      },
+                      "android_subs_id": "",
+                      "ios_subs_id": "",
+                      "created_at": "2025-05-08T13:47:58.055Z",
+                      "updated_at": "2025-05-08T13:47:58.055Z",
+                      "old_price": null,
+                      "status": "active",
+                      "is_subscribed": false,
+                      "auto_renew": true,
+                      "expired_date": null
+                    }
+                  ],
+                  "userSubscription": [
+                    {
+                      "id": 0,
+                      "sub_title": "Free",
+                      "plan_title": "Free",
+                      "price": "0.00",
+                      "currency": "usd",
+                      "stripe_product_id": "prod_RXEoOMbjsTeye1",
+                      "stripe_price_id": "price_1QeAL8HwcqizzKbfHAJ0PWLP",
+                      "android_subs_id": "",
+                      "ios_subs_id": "",
+                      "created_at": "2025-05-08T13:47:58.055Z",
+                      "updated_at": "2025-05-08T13:47:58.055Z",
+                      "user_id": 23
+                    }
+                  ],
+                  "userPermissions": [
+                    "leaderboard-standings",
+                    "confirm-user-payment",
+                    "list-user-note"
+                  ],
+                  "premiumUser": {
+                    "id": 23,
+                    "is_premium": false,
+                    "subscription_buying_platform": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
+  },
+  "/api/v1/payment/createUserPayment": {
+    "post": {
+      "summary": "Create a user payment and subscription",
+      "tags": [
+        "Payment"
+      ],
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "meta_data": {
+                  "type": "object",
+                  "properties": {
+                    "card": {
+                      "type": "string"
+                    },
+                    "card_last4": {
+                      "type": "string"
+                    },
+                    "card_type": {
+                      "type": "string"
+                    },
+                    "exp_month": {
+                      "type": "integer"
+                    },
+                    "exp_year": {
+                      "type": "integer"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "card",
+                    "card_last4",
+                    "card_type",
+                    "exp_month",
+                    "exp_year",
+                    "type"
+                  ]
+                },
+                "product_id": {
+                  "type": "string"
+                },
+                "price_id": {
+                  "type": "string"
+                },
+                "payment_method_id": {
+                  "type": "string"
+                },
+                "subscription_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "meta_data",
+                "product_id",
+                "price_id",
+                "payment_method_id",
+                "subscription_id"
+              ]
+            },
+            "example": {
+              "meta_data": {
+                "card": "visa",
+                "card_last4": "1111",
+                "card_type": "credit",
+                "exp_month": 11,
+                "exp_year": 2029,
+                "type": "card"
+              },
+              "product_id": "prod_RWBaOYrYwRp6Ak",
+              "price_id": "price_1RHPSqHwcqizzKbfB7CICr1n",
+              "payment_method_id": "pm_1RMuslHwcqizzKbfZhw8YuIz",
+              "subscription_id": "3"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Payment created successfully",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "client_secret": "pi_3RMusoHwcqizzKbf13AKUkgS_secret_Xa8mcCsQUnP47z5dkzJgQvN38",
+                  "stripe_subscription": "sub_1RMusoHwcqizzKbfad9IrcSF",
+                  "customer_id": "cus_SHTqLfEyJzGp7t",
+                  "invoice_id": "in_1RMusoHwcqizzKbfyMv1Ekzz",
+                  "payment_intent": "pi_3RMusoHwcqizzKbf13AKUkgS",
+                  "subscription_id": 3
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/updateUserSubscription": {
+    "post": {
+      "summary": "Update user subscription plan",
+      "tags": [
+        "Payment"
+      ],
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "subscription_id": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "subscription_id"
+              ]
+            },
+            "example": {
+              "subscription_id": 2
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns new Stripe subscription schedule",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "stripe_sub_sched": "sub_sched_1RMuzb2KQijtBer9Wg96AbTo"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/listUserPaymentMethodHistory": {
+    "get": {
+      "summary": "List user's saved payment method history",
+      "tags": [
+        "Payment"
+      ],
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Returns user's active payment methods",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": [
+                  {
+                    "id": 5,
+                    "user_id": 23,
+                    "stripe_payment_method_id": "pm_1RMuslHwcqizzKbfZhw8YuIz",
+                    "metadata": {
+                      "card": "visa",
+                      "exp_year": 2029,
+                      "card_type": "credit",
+                      "exp_month": 11,
+                      "card_last4": "1111"
+                    },
+                    "status": "active",
+                    "stripe_payment_intent_id": "pi_3RMusoHwcqizzKbf13AKUkgS",
+                    "type": "card",
+                    "created_at": "2025-05-09T17:38:52.790Z",
+                    "updated_at": "2025-05-09T17:38:52.790Z"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/cancelSubscriptionSchedule": {
+    "put": {
+      "summary": "Cancel a scheduled subscription update",
+      "tags": [
+        "Payment"
+      ],
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "subscription_id": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "subscription_id"
+              ]
+            },
+            "example": {
+              "subscription_id": 2
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns cancelled subscription id",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": "sub_1RMuz52KQijtBer9c1V6FJnG"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/cancelSubscription": {
+    "post": {
+      "summary": "Cancel a user's active subscription",
+      "tags": [
+        "Payment"
+      ],
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "subscription_id": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "subscription_id"
+              ]
+            },
+            "example": {
+              "subscription_id": 3
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns subscription cancellation details",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "subscription": {
+                    "id": 8,
+                    "user_id": 60,
+                    "subscription_id": 3,
+                    "subscription_date": "2025-05-09T17:45:21.493Z",
+                    "auto_renewal_date": null,
+                    "status": "active",
+                    "days_to_expire": 31,
+                    "stripe_customer_id": "cus_SHTwSP0AlP11Jc",
+                    "stripe_subscription_id": "sub_1RMuz52KQijtBer9c1V6FJnG",
+                    "stripe_payment_invoice": "in_1RMuz52KQijtBer9Xr54KI32",
+                    "stripe_subscription_status": "paid",
+                    "stripe_payment_intent_id": "pi_3RMuz62KQijtBer905QWFnsz",
+                    "stripe_subscription_scheduled_id": null,
+                    "stripe_scheduled_start_date": null,
+                    "created_at": "2025-05-09T17:45:21.493Z",
+                    "updated_at": "2025-05-09T17:45:29.611Z",
+                    "grace_period_active": false,
+                    "grace_period_end": null,
+                    "grace_period_reason": null,
+                    "ios_original_transaction_id": null,
+                    "ios_transaction_id": null,
+                    "ios_bundle_id": null,
+                    "expired_date": "2025-06-09T17:45:19.000Z",
+                    "ios_web_order_line_item_id": null,
+                    "auto_renew": false,
+                    "stripe_subscription_current_id": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/listUserPaymentHistory": {
+    "get": {
+      "summary": "Get user payment history",
+      "tags": [
+        "Payment"
+      ],
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Returns a list of user's payment transactions",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": [
+                  {
+                    "payment_id": 11,
+                    "plan_id": 3,
+                    "id_type": "subscription",
+                    "amount": "17.99",
+                    "currency": "usd",
+                    "description": "Subscription creation",
+                    "date": "2025-05-09T17:45:29.934Z",
+                    "payment_status": "paid",
+                    "user_payment_method_id": 11,
+                    "payment_stripe_method_id": "pm_1RMuz32KQijtBer91cqsG94m",
+                    "stripe_payment_invoice": "in_1RMuz52KQijtBer9Xr54KI32",
+                    "stripe_payment_intent_id": "pi_3RMuz62KQijtBer905QWFnsz",
+                    "stripe_payment_customer_id": "cus_SHTwSP0AlP11Jc",
+                    "stripe_payment_subscription_id": "sub_1RMuz52KQijtBer9c1V6FJnG",
+                    "payment_created_at": "2025-05-09T17:45:29.934Z",
+                    "payment_method_id": 11,
+                    "metadata": {
+                      "card": "visa",
+                      "exp_year": 2029,
+                      "card_type": "credit",
+                      "exp_month": 11,
+                      "card_last4": "1111"
+                    },
+                    "method_type": "card",
+                    "sub_title": "Olli Super",
+                    "plan_title": "Month"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/addUserPaymentMethod": {
+    "post": {
+      "summary": "Add a new payment method for a user",
+      "tags": [
+        "Payment"
+      ],
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "meta_data": {
+                  "type": "object",
+                  "properties": {
+                    "card": {
+                      "type": "string"
+                    },
+                    "card_last4": {
+                      "type": "string"
+                    },
+                    "card_type": {
+                      "type": "string"
+                    },
+                    "exp_month": {
+                      "type": "integer"
+                    },
+                    "exp_year": {
+                      "type": "integer"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "card",
+                    "card_last4",
+                    "card_type",
+                    "exp_month",
+                    "exp_year",
+                    "type"
+                  ]
+                },
+                "payment_method_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "meta_data",
+                "payment_method_id"
+              ]
+            },
+            "example": {
+              "meta_data": {
+                "card": "diners",
+                "card_last4": "0004",
+                "card_type": "credit",
+                "exp_month": 11,
+                "exp_year": 2029,
+                "type": "card"
+              },
+              "payment_method_id": "pm_1RMv7xHwcqizzKbfcA9LsMPZ"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns the added payment method details",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": 6,
+                  "user_id": 23,
+                  "stripe_payment_method_id": "pm_1RMv7xHwcqizzKbfcA9LsMPZ",
+                  "metadata": {
+                    "card": "diners",
+                    "exp_year": 2029,
+                    "card_type": "credit",
+                    "exp_month": 11,
+                    "card_last4": "0004"
+                  },
+                  "status": "inactive",
+                  "stripe_payment_intent_id": null,
+                  "type": "card",
+                  "created_at": "2025-05-09T17:54:31.314Z",
+                  "updated_at": "2025-05-09T17:54:31.314Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/updateUserPaymentMethod": {
+    "put": {
+      "summary": "Update an existing payment method's metadata",
+      "tags": [
+        "Payment"
+      ],
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "stripe_payment_method_id": {
+                  "type": "string"
+                },
+                "card_last4": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stripe_payment_method_id",
+                "card_last4"
+              ]
+            },
+            "example": {
+              "stripe_payment_method_id": "pm_1RMv9Y2KQijtBer9RqkSqEvZ",
+              "card_last4": "4444"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns updated payment method details",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": 12,
+                  "user_id": 60,
+                  "stripe_payment_method_id": "pm_1RMv9Y2KQijtBer9RqkSqEvZ",
+                  "metadata": {
+                    "card": "mastercard",
+                    "exp_year": 2029,
+                    "card_type": "credit",
+                    "exp_month": 11,
+                    "card_last4": "4444"
+                  },
+                  "status": "active",
+                  "stripe_payment_intent_id": null,
+                  "type": "card",
+                  "created_at": "2025-05-09T17:56:09.623Z",
+                  "updated_at": "2025-05-09T17:56:09.623Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/removeUserPaymentMethod": {
+    "delete": {
+      "summary": "Remove a saved payment method",
+      "tags": [
+        "Payment"
+      ],
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "card_last4": {
+                  "type": "string"
+                },
+                "stripe_payment_method_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "card_last4",
+                "stripe_payment_method_id"
+              ]
+            },
+            "example": {
+              "card_last4": "1111",
+              "stripe_payment_method_id": "pm_1RMuz32KQijtBer91cqsG94m"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns details of the removed payment method",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": 11,
+                  "user_id": 60,
+                  "stripe_payment_method_id": "pm_1RMuz32KQijtBer91cqsG94m",
+                  "metadata": {
+                    "card": "visa",
+                    "exp_year": 2029,
+                    "card_type": "credit",
+                    "exp_month": 11,
+                    "card_last4": "1111"
+                  },
+                  "status": "inactive",
+                  "stripe_payment_intent_id": "pi_3RMuz62KQijtBer905QWFnsz",
+                  "type": "card",
+                  "created_at": "2025-05-09T17:45:21.490Z",
+                  "updated_at": "2025-05-09T17:45:21.490Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/confirmUserPayment": {
+    "post": {
+      "summary": "Confirm a user's payment using payment intent ID",
+      "tags": [
+        "Payment"
+      ],
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "confirmation_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "confirmation_id"
+              ]
+            },
+            "example": {
+              "confirmation_id": "pi_3RMvCkHwcqizzKbf0YpiuIYM"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns confirmed subscription info",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": 12,
+                  "user_id": 23,
+                  "subscription_id": 3,
+                  "subscription_date": "2025-05-09T17:59:29.228Z",
+                  "auto_renewal_date": "2025-06-09T17:59:26.000Z",
+                  "status": "active",
+                  "days_to_expire": 31,
+                  "stripe_customer_id": "cus_SHTqLfEyJzGp7t",
+                  "stripe_subscription_id": "sub_1RMvCkHwcqizzKbfkv9Qlxwb",
+                  "stripe_payment_invoice": "in_1RMvCkHwcqizzKbfJpocaDCa",
+                  "stripe_subscription_status": "incomplete",
+                  "stripe_payment_intent_id": "pi_3RMvCkHwcqizzKbf0YpiuIYM",
+                  "stripe_subscription_scheduled_id": null,
+                  "stripe_scheduled_start_date": null,
+                  "created_at": "2025-05-09T17:59:29.229Z",
+                  "updated_at": "2025-05-09T17:59:33.887Z",
+                  "grace_period_active": false,
+                  "grace_period_end": null,
+                  "grace_period_reason": null,
+                  "ios_original_transaction_id": null,
+                  "ios_transaction_id": null,
+                  "ios_bundle_id": null,
+                  "expired_date": "2025-06-09T17:59:26.000Z",
+                  "ios_web_order_line_item_id": null,
+                  "auto_renew": true,
+                  "stripe_subscription_current_id": null
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 
   }
 }
