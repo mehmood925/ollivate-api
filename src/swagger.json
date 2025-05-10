@@ -3167,541 +3167,6 @@
         }
       }
     },
-    "/api/v1/subscrtiptions/listSubscriptions": {
-      "get": {
-        "operationId": "user-list-subscriptions",
-        "tags": ["Subscriptions"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "code": {
-                  "type": "integer",
-                  "example": 200
-                },
-                "message": {
-                  "type": "string",
-                  "example": "success"
-                },
-                "result": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer",
-                        "example": 1
-                      },
-                      "sub_title": {
-                        "type": "string",
-                        "example": "Oiliver Plan (Free)"
-                      },
-                      "plan_title": {
-                        "type": "string",
-                        "example": "Free"
-                      },
-                      "price": {
-                        "type": "string",
-                        "example": "0.00"
-                      },
-                      "currency": {
-                        "type": "string",
-                        "example": "usd"
-                      },
-                      "stripe_product_id": {
-                        "type": "string",
-                        "example": "prod_RQUyXRyILz1VLV"
-                      },
-                      "stripe_price_id": {
-                        "type": "string",
-                        "example": "price_1QXdyEHwcqizzKbfqmfVzVYd"
-                      },
-                      "features": {
-                        "type": "object",
-                        "properties": {
-                          "data": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            },
-                            "example": [
-                              "Spaced Repetition of Questions",
-                              "Responsive Question Design",
-                              "Personalized Progress Tracking",
-                              "Access to >6000 questions",
-                              "5 Hearts a day",
-                              "10 notes",
-                              "25 starred questions",
-                              "Practice Quizzes/Exams capped at 10 questions"
-                            ]
-                          }
-                        }
-                      },
-                      "is_active": {
-                        "type": "boolean",
-                        "example": true
-                      },
-                      "created_at": {
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2024-12-19T13:49:15.619Z"
-                      },
-                      "updated_at": {
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2024-12-19T13:49:15.619Z"
-                      }
-                    },
-                    "example": {
-                      "id": 1,
-                      "sub_title": "Oiliver Plan (Free)",
-                      "plan_title": "Free",
-                      "price": "0.00",
-                      "currency": "usd",
-                      "stripe_product_id": "prod_RQUyXRyILz1VLV",
-                      "stripe_price_id": "price_1QXdyEHwcqizzKbfqmfVzVYd",
-                      "features": {
-                        "data": [
-                          "Spaced Repetition of Questions",
-                          "Responsive Question Design",
-                          "Personalized Progress Tracking",
-                          "Access to >6000 questions",
-                          "5 Hearts a day",
-                          "10 notes",
-                          "25 starred questions",
-                          "Practice Quizzes/Exams capped at 10 questions"
-                        ]
-                      },
-                      "is_active": true,
-                      "created_at": "2024-12-19T13:49:15.619Z",
-                      "updated_at": "2024-12-19T13:49:15.619Z"
-                    }
-                  }
-                }
-              },
-              "example": {
-                "code": 200,
-                "message": "success",
-                "result": [
-                  {
-                    "id": 1,
-                    "sub_title": "Oiliver Plan (Free)",
-                    "plan_title": "Free",
-                    "price": "0.00",
-                    "currency": "usd",
-                    "stripe_product_id": "prod_RQUyXRyILz1VLV",
-                    "stripe_price_id": "price_1QXdyEHwcqizzKbfqmfVzVYd",
-                    "features": {
-                      "data": [
-                        "Spaced Repetition of Questions",
-                        "Responsive Question Design",
-                        "Personalized Progress Tracking",
-                        "Access to >6000 questions",
-                        "5 Hearts a day",
-                        "10 notes",
-                        "25 starred questions",
-                        "Practice Quizzes/Exams capped at 10 questions"
-                      ]
-                    },
-                    "is_active": true,
-                    "created_at": "2024-12-19T13:49:15.619Z",
-                    "updated_at": "2024-12-19T13:49:15.619Z"
-                  },
-                  {
-                    "id": 2,
-                    "sub_title": "Oiliver Plan (Year)",
-                    "plan_title": "Year",
-                    "price": "149.00",
-                    "currency": "usd",
-                    "stripe_product_id": "prod_RQUsZyakpjIIao",
-                    "stripe_price_id": "price_1QXdsPHwcqizzKbfYeDhs6qt",
-                    "features": {
-                      "data": [
-                        "Spaced Repetition of Questions",
-                        "Responsive Question Design",
-                        "Personalized Progress Tracking",
-                        "Access to >6000 questions",
-                        "Unlimited Hearts",
-                        "Unlimited note taking",
-                        "Unlimited starring of questions",
-                        "Unlimited quizzes and tests",
-                        "Review previous lessons at any time"
-                      ]
-                    },
-                    "is_active": true,
-                    "created_at": "2024-12-19T13:49:15.622Z",
-                    "updated_at": "2024-12-19T13:49:15.622Z"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/payments/createPayment": {
-      "post": {
-        "operationId": "create-payment",
-        "tags": ["Payments"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          },
-          {
-            "name": "loggedUser",
-            "in": "header",
-            "description": "User information from the token.",
-            "required": true,
-            "schema": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "integer",
-                  "example": 10
-                }
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "email": {
-                    "type": "string",
-                    "example": "user@example.com",
-                    "description": "User's email address."
-                  },
-                  "name": {
-                    "type": "string",
-                    "example": "John Doe",
-                    "description": "User's full name."
-                  },
-                  "payment_method_id": {
-                    "type": "string",
-                    "example": "pm_1Example",
-                    "description": "Stripe payment method ID."
-                  },
-                  "price_id": {
-                    "type": "string",
-                    "example": "price_1Example",
-                    "description": "Stripe price ID."
-                  },
-                  "product_id": {
-                    "type": "string",
-                    "example": "prod_1Example",
-                    "description": "Stripe product ID."
-                  },
-                  "meta_data": {
-                    "type": "object",
-                    "properties": {
-                      "card_type": {
-                        "type": "string",
-                        "example": "Visa"
-                      },
-                      "card_last4": {
-                        "type": "string",
-                        "example": "4242"
-                      },
-                      "exp_month": {
-                        "type": "string",
-                        "example": "12"
-                      },
-                      "exp_year": {
-                        "type": "string",
-                        "example": "2025"
-                      }
-                    },
-                    "description": "Metadata containing card details."
-                  }
-                },
-                "required": [
-                  "email",
-                  "name",
-                  "payment_method_id",
-                  "price_id",
-                  "product_id",
-                  "meta_data"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "client_secret": {
-                  "type": "string",
-                  "example": "sk_test_4eC39HqLyjWDarjtT1zdp7dc",
-                  "description": "Stripe client secret for the payment."
-                },
-                "stripe_subscription": {
-                  "type": "string",
-                  "example": "sub_1Example",
-                  "description": "Stripe subscription ID."
-                },
-                "customer_id": {
-                  "type": "string",
-                  "example": "cus_1Example",
-                  "description": "Stripe customer ID."
-                },
-                "invoice_id": {
-                  "type": "string",
-                  "example": "in_1Example",
-                  "description": "Invoice ID for the payment."
-                },
-                "payment_intent": {
-                  "type": "string",
-                  "example": "pi_1Example",
-                  "description": "Payment intent ID."
-                },
-                "subscription_id": {
-                  "type": "string",
-                  "example": "sub_1Example",
-                  "description": "Subscription ID in the database."
-                }
-              },
-              "example": {
-                "client_secret": "sk_test_4eC39HqLyjWDarjtT1zdp7dc",
-                "stripe_subscription": "sub_1Example",
-                "customer_id": "cus_1Example",
-                "invoice_id": "in_1Example",
-                "payment_intent": "pi_1Example",
-                "subscription_id": "sub_1Example"
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request - Invalid input or subscription already active.",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "message": {
-                  "type": "string",
-                  "example": "You already have an active subscription to this plan."
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "message": {
-                  "type": "string",
-                  "example": "Internal server error occurred."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/payments/confirmUserPayment": {
-      "post": {
-        "operationId": "confirm-payment",
-        "tags": ["Payments"],
-        "summary": "Confirm payment and activate user subscription.",
-        "description": "This endpoint confirms a payment using the provided confirmation ID, activates the user's subscription, and updates the payment status.",
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization token (Bearer {token}).",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "loggedUser",
-            "in": "header",
-            "description": "User information from the token.",
-            "required": true,
-            "schema": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "integer",
-                  "example": 10
-                }
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "confirmation_id": {
-                    "type": "string",
-                    "example": "pi_3QZIAXHwcqizzKbf1M0euUwx",
-                    "description": "Stripe payment intent ID used to confirm payment."
-                  }
-                },
-                "required": ["confirmation_id"]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Payment confirmed successfully and subscription activated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "integer",
-                          "example": 1
-                        },
-                        "user_id": {
-                          "type": "integer",
-                          "example": 10
-                        },
-                        "subscription_id": {
-                          "type": "integer",
-                          "example": 3
-                        },
-                        "subscription_date": {
-                          "type": "string",
-                          "format": "date-time",
-                          "example": "2024-12-23T20:24:09.711Z"
-                        },
-                        "auto_renewal_date": {
-                          "type": "string",
-                          "format": "date-time",
-                          "example": "2025-01-23T20:24:01.000Z"
-                        },
-                        "status": {
-                          "type": "string",
-                          "example": "active"
-                        },
-                        "days_to_expire": {
-                          "type": "integer",
-                          "example": 31
-                        },
-                        "stripe_customer_id": {
-                          "type": "string",
-                          "example": "cus_RS5zozu1GAHClb"
-                        },
-                        "stripe_subscription_id": {
-                          "type": "string",
-                          "example": "sub_1QZIAXHwcqizzKbf64S5XQl1"
-                        },
-                        "stripe_payment_invoice": {
-                          "type": "string",
-                          "example": "in_1QZIAXHwcqizzKbfYOLGMQBL"
-                        },
-                        "stripe_subscription_status": {
-                          "type": "string",
-                          "example": "active"
-                        },
-                        "stripe_payment_intent_id": {
-                          "type": "string",
-                          "example": "pi_3QZIAXHwcqizzKbf1M0euUwx"
-                        },
-                        "created_at": {
-                          "type": "string",
-                          "format": "date-time",
-                          "example": "2024-12-23T20:24:09.723Z"
-                        },
-                        "updated_at": {
-                          "type": "string",
-                          "format": "date-time",
-                          "example": "2024-12-23T20:27:16.633Z"
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "result": {
-                    "id": 1,
-                    "user_id": 10,
-                    "subscription_id": 3,
-                    "subscription_date": "2024-12-23T20:24:09.711Z",
-                    "auto_renewal_date": "2025-01-23T20:24:01.000Z",
-                    "status": "active",
-                    "days_to_expire": 31,
-                    "stripe_customer_id": "cus_RS5zozu1GAHClb",
-                    "stripe_subscription_id": "sub_1QZIAXHwcqizzKbf64S5XQl1",
-                    "stripe_payment_invoice": "in_1QZIAXHwcqizzKbfYOLGMQBL",
-                    "stripe_subscription_status": "active",
-                    "stripe_payment_intent_id": "pi_3QZIAXHwcqizzKbf1M0euUwx",
-                    "created_at": "2024-12-23T20:24:09.723Z",
-                    "updated_at": "2024-12-23T20:27:16.633Z"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request - Invalid or missing confirmation ID.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "example": "Invalid confirmation ID."
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "example": "An error occurred while confirming the payment."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/aana/member": {
       "post": {
         "tags": ["Aana Member"],
@@ -5752,11 +5217,16 @@
       "tags": [
         "Subscriptions"
       ],
-      "security": [
-        {
-          "bearerAuth": []
-        }
-      ],
+      "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
       "responses": {
         "200": {
           "description": "Successful response with list of subscriptions and user info",
@@ -5841,11 +5311,16 @@
       "tags": [
         "Payment"
       ],
-      "security": [
-        {
-          "bearerAuth": []
-        }
-      ],
+      "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
       "requestBody": {
         "required": true,
         "content": {
@@ -5951,11 +5426,16 @@
       "tags": [
         "Payment"
       ],
-      "security": [
-        {
-          "bearerAuth": []
-        }
-      ],
+      "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
       "requestBody": {
         "required": true,
         "content": {
@@ -6001,11 +5481,16 @@
       "tags": [
         "Payment"
       ],
-      "security": [
-        {
-          "bearerAuth": []
-        }
-      ],
+      "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
       "responses": {
         "200": {
           "description": "Returns user's active payment methods",
@@ -6046,9 +5531,14 @@
       "tags": [
         "Payment"
       ],
-      "security": [
+      "parameters": [
         {
-          "bearerAuth": []
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
         }
       ],
       "requestBody": {
@@ -6096,9 +5586,14 @@
       "tags": [
         "Payment"
       ],
-      "security": [
+      "parameters": [
         {
-          "bearerAuth": []
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
         }
       ],
       "requestBody": {
@@ -6173,9 +5668,14 @@
       "tags": [
         "Payment"
       ],
-      "security": [
+      "parameters": [
         {
-          "bearerAuth": []
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
         }
       ],
       "responses": {
@@ -6229,9 +5729,14 @@
       "tags": [
         "Payment"
       ],
-      "security": [
+      "parameters": [
         {
-          "bearerAuth": []
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
         }
       ],
       "requestBody": {
@@ -6333,9 +5838,14 @@
       "tags": [
         "Payment"
       ],
-      "security": [
+      "parameters": [
         {
-          "bearerAuth": []
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
         }
       ],
       "requestBody": {
@@ -6402,9 +5912,14 @@
       "tags": [
         "Payment"
       ],
-      "security": [
+      "parameters": [
         {
-          "bearerAuth": []
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
         }
       ],
       "requestBody": {
@@ -6471,9 +5986,14 @@
       "tags": [
         "Payment"
       ],
-      "security": [
+      "parameters": [
         {
-          "bearerAuth": []
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
         }
       ],
       "requestBody": {
