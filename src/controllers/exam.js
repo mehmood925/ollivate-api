@@ -148,11 +148,21 @@ class ExamController {
 
   static async listPreExams(req, res, next) {
     try {
-      const exams = await ExamService.listPreExams(req.body);
+      if (!req.query.page) {
+        req.query.page = 1;
+        req.query.limit = 10;
+      }
+      const exams = await ExamService.listPreExams(req.query);
+      const pagination = createPagination(
+        req.query.page,
+        exams.totalPages,
+        req.query.limit,
+      );
       return responseHandler({
         response: res,
         result: {
-          exams: exams
+          exams: exams.rows,
+          pagination,
         },
       });
     } catch (error) {

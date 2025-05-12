@@ -1,5 +1,6 @@
 const Joi = require('joi');
 const { safeString } = require('./customValidation');
+const { CONSTANTS } = require('../constant/constant');
 
 module.exports.createExamSchema = Joi.object({
   title: safeString
@@ -74,6 +75,7 @@ module.exports.deleteExam = Joi.object({
 });
 
 module.exports.listPreExamsSchema = Joi.object({
-  page: Joi.number().min(1).max(1000).required(),
-  limit: Joi.number().min(1).max(100).required(),
+  page: Joi.number().min(1).max(1000),
+  limit: Joi.number().min(1).max(100),
+  type: safeString.string().valid(CONSTANTS.PRE_EXAM_TYPE.NCE, CONSTANTS.PRE_EXAM_TYPE.SEE).required()
 });
