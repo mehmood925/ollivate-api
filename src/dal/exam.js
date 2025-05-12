@@ -610,7 +610,7 @@ class ExamDal {
     return result.rows[0];
   }
 
-  static async getPreExamsQuery(params) {
+  static async getPreExams(params) {
     const { type, page = 1, limit = 10 } = params;
     const offset = (page - 1) * limit;
   
