@@ -11,6 +11,7 @@ module.exports.listConsoleDomains = Joi.object({
           .string()
           .htmlStrip()
           // .withoutEquals()
+          .withoutBraces()
           .trim()
           .max(80)
           .required(),
@@ -40,6 +41,7 @@ module.exports.listConsoleCategories = Joi.object({
           .string()
           .htmlStrip()
           // .withoutEquals()
+          .withoutBraces()
           .trim()
           .max(80)
           .required(),
@@ -68,6 +70,7 @@ module.exports.createCategory = Joi.object({
     .string()
     .htmlStrip()
     // .withoutEquals()
+    .withoutBraces()
     .trim()
     .max(80)
     .required(),
@@ -80,6 +83,7 @@ module.exports.updateCategory = Joi.object({
     .string()
     .htmlStrip()
     // .withoutEquals()
+    .withoutBraces()
     .max(80)
     .trim()
     .allow(null)
@@ -93,6 +97,7 @@ module.exports.createTopic = Joi.object({
     .string()
     .htmlStrip()
     // .withoutEquals()
+    .withoutBraces()
     .trim()
     .max(80)
     .required(),
@@ -109,6 +114,7 @@ module.exports.listConsoleTopics = Joi.object({
           .string()
           .htmlStrip()
           // .withoutEquals()
+          .withoutBraces()
           .trim()
           .max(80)
           .required(),
@@ -138,6 +144,7 @@ module.exports.updateTopic = Joi.object({
     .string()
     .htmlStrip()
     // .withoutEquals()
+    .withoutBraces()
     .max(80)
     .trim()
     .allow(null)
@@ -156,6 +163,7 @@ module.exports.listConsoleQuestions = Joi.object({
           .string()
           .htmlStrip()
           // .withoutEquals()
+          .withoutBraces()
           .trim()
           .max(100000)
           .required(),
@@ -188,6 +196,7 @@ module.exports.createQuestion = Joi.object({
     .string()
     .htmlStrip()
     // .withoutEquals()
+    .withoutBraces()
     .trim()
     .max(100000)
     .required(),

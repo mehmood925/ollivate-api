@@ -5,32 +5,51 @@ const multer = require('multer');
 const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
 const { DeleteObjectCommand } = require('@aws-sdk/client-s3');
 const { logger } = require('../utils/logger');
+const FileType = require('file-type');
 
 const uploads = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 1 * 1024 * 1024 },
+  limits: { fileSize: 1 * 1024 * 1024 }, // 1MB limit
   fileFilter: (req, file, cb) => {
     const filetypes = /jpeg|jpg|png|svg/;
-    const mimetype = filetypes.test(file.mimetype);
     const extname = filetypes.test(
       path.extname(file.originalname).toLowerCase(),
     );
+    const mimetype = filetypes.test(file.mimetype);
     if (mimetype && extname) {
-      return cb(null, true);
+      return cb(null, true); // defer deep check to validateFile
     }
     return cb(new Error('Only .jpeg, .jpg, .png, and .svg files are allowed!'));
   },
 });
 
-const validateFile = (buffer) => {
-  if (
-    buffer.toString('hex', 0, 4) === '89504e47' ||
-    buffer.toString('hex', 0, 2) === 'ffd8' ||
-    buffer.toString('utf8', 0, 5) === '<?xml' ||
-    buffer.toString('utf8', 0, 4) === '<svg'
-  )
-    return true;
-  else return false;
+const validateFile = async (buffer, originalname) => {
+  const extFromName = path.extname(originalname).toLowerCase();
+  const fileType = await FileType.fromBuffer(buffer);
+  
+  if (!fileType) {
+    return false;
+  }
+
+  const { mime, ext: actualExt } = fileType;
+  
+  // Map actual MIME to expected extension
+  const expectedMimeExtPairs = {
+    'image/jpeg': ['.jpeg', '.jpg'],
+    'image/png': ['.png'],
+    'image/svg+xml': ['.svg'],
+  };
+
+  const validExts = expectedMimeExtPairs[mime];
+  
+  // Strict match: extension must exactly match detected type
+  const isExtensionMatch = validExts?.includes(extFromName);
+  
+  if (!isExtensionMatch) {
+    return false;
+  }
+
+  return true;
 };
 
 const s3Client = new S3Client({
@@ -69,8 +88,8 @@ const deleteFromS3 = async (url) => {
   // };
 
   try {
-//    const command = new DeleteObjectCommand(deleteParams);
-  //  await s3Client.send(command);
+    //    const command = new DeleteObjectCommand(deleteParams);
+    //  await s3Client.send(command);
     return true;
   } catch (err) {
     throw new Error('Failed to delete file from S3');
