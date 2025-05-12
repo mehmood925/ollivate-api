@@ -9,6 +9,7 @@ module.exports.questionStatistics = Joi.object({
       .string()
       .htmlStrip()
       // .withoutEquals()
+      // .withoutBraces()
       .trim()
       .max(100000)
       .allow(null)

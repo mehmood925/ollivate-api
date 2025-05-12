@@ -49,33 +49,22 @@ class EvaulationFormDal {
     return response.rows[0];
   }
   static async getEvaluationFormProgress(id, user_id) {
+    const topicQuery = `SELECT id FROM crna_tag WHERE id = $1 AND type = 'topic'`;
     const staticQuestionsQuery = `
-      SELECT 
-        t.id,
-        t.title,
-        t."type",
-        ttr.parent_id,
-        t."format"
-        FROM crna_tag_tag_rel ttr
-          INNER JOIN crna_tag t ON t.id = ttr.tag_id
-          WHERE ttr."type" = 'question' AND ttr.parent_id IS NULL;`;
-    let submissionDate = null;
-    const topicData = await CrnaTagDal.getDirectDescendents(id, user_id);
-    const levelsIds = topicData.map(item => item.id);
-    const lessonsList = await Promise.all(
-      levelsIds.map(levelId => CrnaTagDal.getDirectDescendents(levelId, user_id))
-    );
-    const lessonWithSubmission = lessonsList.find(
-      ([lesson]) => lesson?.submission_date
-    );
-    if (lessonWithSubmission) {
-      submissionDate = lessonWithSubmission[0].submission_date;
-    }
+    SELECT t.id, t.title, t.type, t.format
+    FROM crna_tag_tag_rel ttr
+    INNER JOIN crna_tag t ON t.id = ttr.tag_id
+    WHERE ttr.type = 'question' AND ttr.parent_id IS NULL;
+  `;
+
+    // Validate topic ID
+    const { rows: topicRows } = await pool.query(topicQuery, [id]);
+    if (topicRows.length === 0) { throw new Error(errorMessages.INVALID_DATA.message); }
 
     const [
       staticQuestionsResult,
       userEvaluationFormResult,
-      userTagResult,
+      topicTagResult,
     ] = await Promise.all([
       pool.query(staticQuestionsQuery),
       pool.query(
@@ -89,17 +78,17 @@ class EvaulationFormDal {
     ]);
 
     const options = getFormOptions();
-    const userTag = userTagResult.rows[0];
+    const topicTag = topicTagResult.rows[0];
     const isLessonCompleted = userEvaluationFormResult.rows.length >= 12
     const aanaSubmissionStatus = isLessonCompleted
-      ? userTag?.aana_evaluation_form_status
+      ? topicTag?.aana_evaluation_form_status
       : null;
     const aanaSubmissionMessage = isLessonCompleted
-      ? userTag?.aana_evaluation_form_status === 'success'
+      ? topicTag?.aana_evaluation_form_status === 'success'
         ? successMessages.CREDIT_SUBMITTED_SUCCESSFULLY.message
         : errorMessages.INVALID_CREDIT_SUBMISSION_DATA.message
       : null;
-
+    const submissionDate = topicTag?.submission_date;
     const daysRemaining = submissionDate
       ? getRemainingDays(submissionDate)
       : null;
@@ -181,6 +170,9 @@ class EvaulationFormDal {
     try {
 
       const isCeSubmission = isOnlyAanaSubmission || is_last_question
+      if(question_id) {
+        await this.validateQuestion(client, question_id);
+      }
       const { userCreditsValue, topicCreditsValue, userCeCoinsValue, aanaId, aanaStatus, lessonId, levelId } =
         await this.getUserAndTopicDetails(client, user_id, topic_id, level_id, lesson_id);
 
@@ -747,7 +739,21 @@ class EvaulationFormDal {
     const resultDate = oldest || new Date();
     return resultDate.toISOString().split('T')[0];
   };
-
+  static async validateQuestion(client, question_id) {
+    const query = `
+      SELECT 1
+      FROM crna_tag_tag_rel ttr
+      INNER JOIN crna_tag t ON t.id = ttr.tag_id
+      WHERE ttr.type = 'question' AND ttr.parent_id IS NULL AND t.id = $1
+      LIMIT 1;
+    `;
+    const { rowCount } = await client.query(query, [question_id]);
+  
+    if (rowCount === 0) {
+      throw new Error(errorMessages.INVALID_DATA.message);
+    }
+  }
+  
 
 }
 

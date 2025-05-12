@@ -7,6 +7,7 @@ module.exports.validateAanaMember = Joi.object({
       .string()
       .htmlStrip()
       .withoutEquals()
+      .withoutBraces()
       .trim()
       .min(2)
       .max(80)

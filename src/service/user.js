@@ -63,7 +63,7 @@ class UserService {
       last_name: params.last_name,
       display_name: params.display_name,
       email: params.email,
-      password: bcrypt.hashSync(params.password, bcrypt.genSaltSync(2)),
+      password: bcrypt.hashSync(params.password, bcrypt.genSaltSync(10)),
       xp_achieved: 0,
       position: 'initial',
       last_active_time: new Date(Date.now()).getTime(),
@@ -461,7 +461,7 @@ class UserService {
     await UserDal.updateById(profile.id, [
       {
         column: 'password',
-        value: bcrypt.hashSync(params.newPassword, bcrypt.genSaltSync(2)),
+        value: bcrypt.hashSync(params.newPassword, bcrypt.genSaltSync(10)),
       },
     ]);
     return true;
@@ -577,7 +577,7 @@ class UserService {
     await UserDal.updateById(profile.id, [
       {
         column: 'password',
-        value: bcrypt.hashSync(params.password, bcrypt.genSaltSync(2)),
+        value: bcrypt.hashSync(params.password, bcrypt.genSaltSync(10)),
       },
       {
         column: 'reset_password_expiry',

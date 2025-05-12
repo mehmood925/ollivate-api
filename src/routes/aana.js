@@ -15,7 +15,7 @@ router.post(
   router.post(
     '/submitReport',
     authMiddleware([CONSTANTS.USER]),
-    // validationMiddleware(aanaValidations.submitCeCredits),
+    validationMiddleware(aanaValidations.submitCeCredits),
     AanaController.submitReport,
   );
 

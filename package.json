@@ -41,6 +41,7 @@
     "dotenv": "^16.0.3",
     "express": "^4.21.2",
     "express-validator": "^7.1.0",
+    "file-type": "^16.5.4",
     "fs": "^0.0.1-security",
     "fs-extra": "^11.3.0",
     "generic-pool": "^3.9.0",
