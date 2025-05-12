@@ -22,18 +22,21 @@ paymentsRouter.post(
 paymentsRouter.post(
   '/updateUserSubscription',
   authMiddleware('update-user-subscription'),
+  validationMiddleware(paymentValidations.cancelUpdateSubscriptionSchema),
   PaymentController.updatePayment,
 );
 
 paymentsRouter.put(
   '/cancelSubscriptionSchedule',
   authMiddleware('subscription:cancel_schedule'),
+  validationMiddleware(paymentValidations.cancelUpdateSubscriptionSchema),
   PaymentController.cancelSubscriptionSchedule,
 );
 
 paymentsRouter.put(
   '/cancelSubscription',
   authMiddleware('subscription:cancel'),
+  validationMiddleware(paymentValidations.cancelUpdateSubscriptionSchema),
   PaymentController.cancelSubscription,
 );
 
@@ -41,6 +44,7 @@ paymentsRouter.put(
 paymentsRouter.post(
   '/cancelSubscription',
   authMiddleware('subscription:cancel'),
+  validationMiddleware(paymentValidations.cancelUpdateSubscriptionSchema),
   PaymentController.cancelSubscription,
 );
 
@@ -54,17 +58,20 @@ paymentsRouter.get(
 paymentsRouter.post(
   '/addUserPaymentMethod',
   authMiddleware('subscription:add_payment_method'),
+  validationMiddleware(paymentValidations.addUserPaymentMethodSchema),
   PaymentController.addUserPaymentMethod,
 )
 
 paymentsRouter.put(
   '/updateUserPaymentMethod',
   authMiddleware('subscription:update_payment_method'),
+  validationMiddleware(paymentValidations.removeUpdatePaymentMethodSchema),
   PaymentController.updateUserPaymentMethod,
 )
 paymentsRouter.delete(
   '/removeUserPaymentMethod',
   authMiddleware('subscription:delete_payment_method'),
+  validationMiddleware(paymentValidations.removeUpdatePaymentMethodSchema),
   PaymentController.removeUserPaymentMethod,
 )
 
