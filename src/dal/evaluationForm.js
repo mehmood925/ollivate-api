@@ -64,7 +64,7 @@ class EvaulationFormDal {
     const [
       staticQuestionsResult,
       userEvaluationFormResult,
-      userTagResult,
+      topicTagResult,
     ] = await Promise.all([
       pool.query(staticQuestionsQuery),
       pool.query(
@@ -78,17 +78,17 @@ class EvaulationFormDal {
     ]);
 
     const options = getFormOptions();
-    const userTag = userTagResult.rows[0];
+    const topicTag = topicTagResult.rows[0];
     const isLessonCompleted = userEvaluationFormResult.rows.length >= 12
     const aanaSubmissionStatus = isLessonCompleted
-      ? userTag?.aana_evaluation_form_status
+      ? topicTag?.aana_evaluation_form_status
       : null;
     const aanaSubmissionMessage = isLessonCompleted
-      ? userTag?.aana_evaluation_form_status === 'success'
+      ? topicTag?.aana_evaluation_form_status === 'success'
         ? successMessages.CREDIT_SUBMITTED_SUCCESSFULLY.message
         : errorMessages.INVALID_CREDIT_SUBMISSION_DATA.message
       : null;
-    const submissionDate = userTag?.submission_date;
+    const submissionDate = topicTag?.submission_date;
     const daysRemaining = submissionDate
       ? getRemainingDays(submissionDate)
       : null;
