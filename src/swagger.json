@@ -835,49 +835,18 @@
             "in": "body",
             "schema": {
               "type": "object",
-              "properties": {
-                "questions": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "questionId": { "type": "integer", "required": true },
-                      "parentId": { "type": "integer", "required": true },
-                      "questionType": { "type": "string", "required": true },
-                      "questionVersion": { "type": "string", "required": true },
-                      "xpLinked": { "type": "integer", "required": true },
-                      "hintChecked": { "type": "boolean", "required": true },
-                      "reportCount": { "type": "integer", "required": true },
-                      "timeSpent": { "type": "integer", "required": true },
-                      "levelId": { "type": "integer", "required": true },
-                      "isLevelCompleted": { "type": "boolean" },
-                      "options": {
-                        "type": "array",
-                        "items": {
-                          "type": "object",
-                          "properties": {
-                            "optionIds": {
-                              "type": "array",
-                              "items": {
-                                "type": "integer"
-                              }
-                            },
-                            "isCorrect": {
-                              "type": "boolean"
-                            }
-                          },
-                          "required": ["optionIds", "isCorrect"]
-                        }
-                      }
-                    }
+                "example": {
+                  "question":{
+                      "levelId": 4,
+                      "lessonId": 5,
+                      "questionId": 9,
+                      "selectedOptions": [
+                          18
+                      ],
+                      "timeSpent": 4488,
+                      "hintChecked": false,
+                      "questionVersion": null
                   }
-                },
-                "levelId": {
-                  "type": "integer"
-                },
-                "lessonId": {
-                  "type": "integer"
-                }
               }
             }
           }
@@ -2869,7 +2838,7 @@
           {
             "name": "limit",
             "in": "query",
-            "type": "limit",
+            "type": "integer",
             "required": true
           }
         ],
@@ -3082,7 +3051,7 @@
           {
             "name": "limit",
             "in": "query",
-            "type": "limit",
+            "type": "integer",
             "required": true
           }
         ],
@@ -5751,6 +5720,16 @@
       "summary": "List all subscriptions available for the user",
       "tags": [
         "Subscriptions"
+      ],
+      "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
       ],
       "security": [
         {
