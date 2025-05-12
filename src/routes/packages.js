@@ -3,6 +3,8 @@ const { PackagesController } = require('../controllers/packages');
 const { authMiddleware } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
 const packagesRouter = express.Router();
+const validationMiddleware = require('../middleware/validation');
+const packageValidations = require('../validations/package');
 
 packagesRouter.get(
   '/list-package',
@@ -13,6 +15,7 @@ packagesRouter.get(
 packagesRouter.post(
   '/buy-package',
   authMiddleware('package:buy'),
+  validationMiddleware(packageValidations.createPackageSchema),
   PackagesController.buyCoins,
 );
 
