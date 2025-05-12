@@ -10,4 +10,5 @@ npm install
 sudo kill -9 $(sudo lsof -t -i:3000) || true
 
 # Start the app in background
-sudo nohup npm start > /dev/null 2>&1 &
+#sudo nohup npm start > /dev/null 2>&1 &
+sudo systemctl restart ollivate-api.service
