@@ -3361,6 +3361,18 @@
         "summary": "List Pre Exams",
         "description": "List Pre Exams",
         "operationId": "list-pre-exams",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Success",
