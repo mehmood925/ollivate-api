@@ -265,6 +265,34 @@
         }
       }
     },
+    "/api/v1/user": {
+      "delete": {
+        "operationId": "Delete Profile/User",
+        "tags": ["User Profile"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": true
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/refreshToken": {
       "post": {
         "operationId": "user-token-refresh",
@@ -2820,6 +2848,81 @@
             }
           }
         }
+      },
+      "get": {
+        "tags": ["User Notes"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "limit",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example":{
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "notesQuestions": [
+                        {
+                            "id": 1,
+                            "tag_id": 145,
+                            "question_title": "Which nerve innervates the anterior mucous membranes of the nose?",
+                            "reference": null,
+                            "rationale": "The correct answer is Anterior ethmoidal nerve. This nerve innervates the anterior mucous membranes of the nose. The anterior ethmoidal nerve is a branch of the ophthalmic division of the trigeminal nerve (CN V1). It provides sensory innervation to the anterior and lateral aspects of the nasal cavity.\n\nPosterior ethmoidal nerve: The posterior ethmoidal nerve innervates the posterior ethmoidal air cells and the sphenoidal sinus. It does not innervate the anterior mucous membranes of the nose.\n\nNasopalatine nerve: The nasopalatine nerve innervates the nasal septum and the anterior hard palate. While it does provide sensory innervation to the nasal cavity, it primarily innervates the nasal septum rather than the anterior mucous membranes of the nose.\n\nInfraorbital nerve: The infraorbital nerve is a branch of the maxillary nerve (CN V2) that provides sensory innervation to the lower eyelid, cheek, side of the nose, upper lip, and upper teeth. It does not directly innervate the anterior mucous membranes of the nose.",
+                            "hierarchy_types": [
+                                {
+                                    "type": "category",
+                                    "title": "Airway management and anatomy"
+                                },
+                                {
+                                    "type": "domain",
+                                    "title": "General Principles of Anesthesia"
+                                },
+                                {
+                                    "type": "topic",
+                                    "title": "Airway management and anatomy"
+                                }
+                            ],
+                            "is_starred": false,
+                            "content": "My first note.",
+                            "sort_order": 3,
+                            "is_disable": false
+                        }
+                    ],
+                    "pagination": {
+                        "currentPage": 1,
+                        "totalRecords": 1,
+                        "totalPages": 1,
+                        "recordsPerPage": 10
+                    },
+                    "notesRemainingCount": -1,
+                    "notesCount": 1,
+                    "starCount": 0,
+                    "starRemainingCount": -1
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/userNote/{userNoteId}": {
@@ -2873,6 +2976,47 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": ["User Notes"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "userNoteId",
+            "in": "path",
+            "type": "integer",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": null
+              }
+            }
+          },
+          "400": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 400,
+                "message": "Record not found",
+                "result": null
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/userStarred": {
@@ -2917,12 +3061,9 @@
             }
           }
         }
-      }
-    },
-    "/api/v1/subscrtiptions/listSubscriptions": {
+      },
       "get": {
-        "operationId": "user-list-subscriptions",
-        "tags": ["Subscriptions"],
+        "tags": ["User Starred Questions"],
         "parameters": [
           {
             "name": "Authorization",
@@ -2931,523 +3072,95 @@
             "type": "string",
             "default": "Bearer {token}",
             "required": true
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "limit",
+            "required": true
           }
         ],
         "responses": {
           "200": {
-            "description": "Success",
+            "code": 200,
+            "message": "success",
+            "result": {
+                "starredQuestions": [
+                    {
+                        "id": 1,
+                        "tag_id": 35,
+                        "question_title": "What mediates chest wall rigidity caused by rapid administration of large doses of fentanyl?",
+                        "hint": "When considering the cause of chest wall rigidity, think about the role of opioid administration on the central nervous system. How do opioids interact with brain structures to produce various effects?",
+                        "rationale": "Chest wall rigidity caused by the rapid administration of large doses of fentanyl is mediated by central  receptors. These receptors, when activated by high doses of fentanyl, can lead to increased muscle tone and rigidity, particularly affecting the chest wall and diaphragm. Peripheral  receptors, central  receptors, and peripheral  receptors do not play a primary role in this specific side effect. Understanding this mechanism helps clinicians manage and anticipate potential complications during anesthesia involving high-dose fentanyl.\n\n---",
+                        "reference": null,
+                        "answer": "Central  receptors",
+                        "hierarchy_types": [
+                            {
+                                "type": "category",
+                                "title": "Pharmacology"
+                            },
+                            {
+                                "type": "domain",
+                                "title": "Basic Sciences"
+                            },
+                            {
+                                "type": "topic",
+                                "title": "Opioid agonists, agonist antagonists, and antagonists"
+                            }
+                        ],
+                        "user_note": null,
+                        "sort_order": 1,
+                        "is_disable": false
+                    }
+                ],
+                "pagination": {
+                    "currentPage": 1,
+                    "totalRecords": 1,
+                    "totalPages": 1,
+                    "recordsPerPage": 10
+                },
+                "starCount": 1,
+                "starRemainingCount": -1,
+                "noteCount": 0,
+                "notesRemainingCount": -1
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/userStarred/{userStarredId}": {
+      "delete": {
+        "tags": ["User Starred Questions"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "userStarredId",
+            "in": "path",
+            "type": "integer",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
             "schema": {
               "type": "object",
-              "properties": {
-                "code": {
-                  "type": "integer",
-                  "example": 200
-                },
-                "message": {
-                  "type": "string",
-                  "example": "success"
-                },
-                "result": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer",
-                        "example": 1
-                      },
-                      "sub_title": {
-                        "type": "string",
-                        "example": "Oiliver Plan (Free)"
-                      },
-                      "plan_title": {
-                        "type": "string",
-                        "example": "Free"
-                      },
-                      "price": {
-                        "type": "string",
-                        "example": "0.00"
-                      },
-                      "currency": {
-                        "type": "string",
-                        "example": "usd"
-                      },
-                      "stripe_product_id": {
-                        "type": "string",
-                        "example": "prod_RQUyXRyILz1VLV"
-                      },
-                      "stripe_price_id": {
-                        "type": "string",
-                        "example": "price_1QXdyEHwcqizzKbfqmfVzVYd"
-                      },
-                      "features": {
-                        "type": "object",
-                        "properties": {
-                          "data": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            },
-                            "example": [
-                              "Spaced Repetition of Questions",
-                              "Responsive Question Design",
-                              "Personalized Progress Tracking",
-                              "Access to >6000 questions",
-                              "5 Hearts a day",
-                              "10 notes",
-                              "25 starred questions",
-                              "Practice Quizzes/Exams capped at 10 questions"
-                            ]
-                          }
-                        }
-                      },
-                      "is_active": {
-                        "type": "boolean",
-                        "example": true
-                      },
-                      "created_at": {
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2024-12-19T13:49:15.619Z"
-                      },
-                      "updated_at": {
-                        "type": "string",
-                        "format": "date-time",
-                        "example": "2024-12-19T13:49:15.619Z"
-                      }
-                    },
-                    "example": {
-                      "id": 1,
-                      "sub_title": "Oiliver Plan (Free)",
-                      "plan_title": "Free",
-                      "price": "0.00",
-                      "currency": "usd",
-                      "stripe_product_id": "prod_RQUyXRyILz1VLV",
-                      "stripe_price_id": "price_1QXdyEHwcqizzKbfqmfVzVYd",
-                      "features": {
-                        "data": [
-                          "Spaced Repetition of Questions",
-                          "Responsive Question Design",
-                          "Personalized Progress Tracking",
-                          "Access to >6000 questions",
-                          "5 Hearts a day",
-                          "10 notes",
-                          "25 starred questions",
-                          "Practice Quizzes/Exams capped at 10 questions"
-                        ]
-                      },
-                      "is_active": true,
-                      "created_at": "2024-12-19T13:49:15.619Z",
-                      "updated_at": "2024-12-19T13:49:15.619Z"
-                    }
-                  }
-                }
-              },
               "example": {
                 "code": 200,
                 "message": "success",
-                "result": [
-                  {
-                    "id": 1,
-                    "sub_title": "Oiliver Plan (Free)",
-                    "plan_title": "Free",
-                    "price": "0.00",
-                    "currency": "usd",
-                    "stripe_product_id": "prod_RQUyXRyILz1VLV",
-                    "stripe_price_id": "price_1QXdyEHwcqizzKbfqmfVzVYd",
-                    "features": {
-                      "data": [
-                        "Spaced Repetition of Questions",
-                        "Responsive Question Design",
-                        "Personalized Progress Tracking",
-                        "Access to >6000 questions",
-                        "5 Hearts a day",
-                        "10 notes",
-                        "25 starred questions",
-                        "Practice Quizzes/Exams capped at 10 questions"
-                      ]
-                    },
-                    "is_active": true,
-                    "created_at": "2024-12-19T13:49:15.619Z",
-                    "updated_at": "2024-12-19T13:49:15.619Z"
-                  },
-                  {
-                    "id": 2,
-                    "sub_title": "Oiliver Plan (Year)",
-                    "plan_title": "Year",
-                    "price": "149.00",
-                    "currency": "usd",
-                    "stripe_product_id": "prod_RQUsZyakpjIIao",
-                    "stripe_price_id": "price_1QXdsPHwcqizzKbfYeDhs6qt",
-                    "features": {
-                      "data": [
-                        "Spaced Repetition of Questions",
-                        "Responsive Question Design",
-                        "Personalized Progress Tracking",
-                        "Access to >6000 questions",
-                        "Unlimited Hearts",
-                        "Unlimited note taking",
-                        "Unlimited starring of questions",
-                        "Unlimited quizzes and tests",
-                        "Review previous lessons at any time"
-                      ]
-                    },
-                    "is_active": true,
-                    "created_at": "2024-12-19T13:49:15.622Z",
-                    "updated_at": "2024-12-19T13:49:15.622Z"
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/payments/createPayment": {
-      "post": {
-        "operationId": "create-payment",
-        "tags": ["Payments"],
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization",
-            "type": "string",
-            "default": "Bearer {token}",
-            "required": true
-          },
-          {
-            "name": "loggedUser",
-            "in": "header",
-            "description": "User information from the token.",
-            "required": true,
-            "schema": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "integer",
-                  "example": 10
-                }
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "email": {
-                    "type": "string",
-                    "example": "user@example.com",
-                    "description": "User's email address."
-                  },
-                  "name": {
-                    "type": "string",
-                    "example": "John Doe",
-                    "description": "User's full name."
-                  },
-                  "payment_method_id": {
-                    "type": "string",
-                    "example": "pm_1Example",
-                    "description": "Stripe payment method ID."
-                  },
-                  "price_id": {
-                    "type": "string",
-                    "example": "price_1Example",
-                    "description": "Stripe price ID."
-                  },
-                  "product_id": {
-                    "type": "string",
-                    "example": "prod_1Example",
-                    "description": "Stripe product ID."
-                  },
-                  "meta_data": {
-                    "type": "object",
-                    "properties": {
-                      "card_type": {
-                        "type": "string",
-                        "example": "Visa"
-                      },
-                      "card_last4": {
-                        "type": "string",
-                        "example": "4242"
-                      },
-                      "exp_month": {
-                        "type": "string",
-                        "example": "12"
-                      },
-                      "exp_year": {
-                        "type": "string",
-                        "example": "2025"
-                      }
-                    },
-                    "description": "Metadata containing card details."
-                  }
-                },
-                "required": [
-                  "email",
-                  "name",
-                  "payment_method_id",
-                  "price_id",
-                  "product_id",
-                  "meta_data"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "client_secret": {
-                  "type": "string",
-                  "example": "sk_test_4eC39HqLyjWDarjtT1zdp7dc",
-                  "description": "Stripe client secret for the payment."
-                },
-                "stripe_subscription": {
-                  "type": "string",
-                  "example": "sub_1Example",
-                  "description": "Stripe subscription ID."
-                },
-                "customer_id": {
-                  "type": "string",
-                  "example": "cus_1Example",
-                  "description": "Stripe customer ID."
-                },
-                "invoice_id": {
-                  "type": "string",
-                  "example": "in_1Example",
-                  "description": "Invoice ID for the payment."
-                },
-                "payment_intent": {
-                  "type": "string",
-                  "example": "pi_1Example",
-                  "description": "Payment intent ID."
-                },
-                "subscription_id": {
-                  "type": "string",
-                  "example": "sub_1Example",
-                  "description": "Subscription ID in the database."
-                }
-              },
-              "example": {
-                "client_secret": "sk_test_4eC39HqLyjWDarjtT1zdp7dc",
-                "stripe_subscription": "sub_1Example",
-                "customer_id": "cus_1Example",
-                "invoice_id": "in_1Example",
-                "payment_intent": "pi_1Example",
-                "subscription_id": "sub_1Example"
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request - Invalid input or subscription already active.",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "message": {
-                  "type": "string",
-                  "example": "You already have an active subscription to this plan."
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "message": {
-                  "type": "string",
-                  "example": "Internal server error occurred."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/payments/confirmUserPayment": {
-      "post": {
-        "operationId": "confirm-payment",
-        "tags": ["Payments"],
-        "summary": "Confirm payment and activate user subscription.",
-        "description": "This endpoint confirms a payment using the provided confirmation ID, activates the user's subscription, and updates the payment status.",
-        "parameters": [
-          {
-            "name": "Authorization",
-            "in": "header",
-            "description": "Authorization token (Bearer {token}).",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "loggedUser",
-            "in": "header",
-            "description": "User information from the token.",
-            "required": true,
-            "schema": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "integer",
-                  "example": 10
-                }
-              }
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "confirmation_id": {
-                    "type": "string",
-                    "example": "pi_3QZIAXHwcqizzKbf1M0euUwx",
-                    "description": "Stripe payment intent ID used to confirm payment."
-                  }
-                },
-                "required": ["confirmation_id"]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Payment confirmed successfully and subscription activated.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "result": {
-                      "type": "object",
-                      "properties": {
-                        "id": {
-                          "type": "integer",
-                          "example": 1
-                        },
-                        "user_id": {
-                          "type": "integer",
-                          "example": 10
-                        },
-                        "subscription_id": {
-                          "type": "integer",
-                          "example": 3
-                        },
-                        "subscription_date": {
-                          "type": "string",
-                          "format": "date-time",
-                          "example": "2024-12-23T20:24:09.711Z"
-                        },
-                        "auto_renewal_date": {
-                          "type": "string",
-                          "format": "date-time",
-                          "example": "2025-01-23T20:24:01.000Z"
-                        },
-                        "status": {
-                          "type": "string",
-                          "example": "active"
-                        },
-                        "days_to_expire": {
-                          "type": "integer",
-                          "example": 31
-                        },
-                        "stripe_customer_id": {
-                          "type": "string",
-                          "example": "cus_RS5zozu1GAHClb"
-                        },
-                        "stripe_subscription_id": {
-                          "type": "string",
-                          "example": "sub_1QZIAXHwcqizzKbf64S5XQl1"
-                        },
-                        "stripe_payment_invoice": {
-                          "type": "string",
-                          "example": "in_1QZIAXHwcqizzKbfYOLGMQBL"
-                        },
-                        "stripe_subscription_status": {
-                          "type": "string",
-                          "example": "active"
-                        },
-                        "stripe_payment_intent_id": {
-                          "type": "string",
-                          "example": "pi_3QZIAXHwcqizzKbf1M0euUwx"
-                        },
-                        "created_at": {
-                          "type": "string",
-                          "format": "date-time",
-                          "example": "2024-12-23T20:24:09.723Z"
-                        },
-                        "updated_at": {
-                          "type": "string",
-                          "format": "date-time",
-                          "example": "2024-12-23T20:27:16.633Z"
-                        }
-                      }
-                    }
-                  }
-                },
-                "example": {
-                  "result": {
-                    "id": 1,
-                    "user_id": 10,
-                    "subscription_id": 3,
-                    "subscription_date": "2024-12-23T20:24:09.711Z",
-                    "auto_renewal_date": "2025-01-23T20:24:01.000Z",
-                    "status": "active",
-                    "days_to_expire": 31,
-                    "stripe_customer_id": "cus_RS5zozu1GAHClb",
-                    "stripe_subscription_id": "sub_1QZIAXHwcqizzKbf64S5XQl1",
-                    "stripe_payment_invoice": "in_1QZIAXHwcqizzKbfYOLGMQBL",
-                    "stripe_subscription_status": "active",
-                    "stripe_payment_intent_id": "pi_3QZIAXHwcqizzKbf1M0euUwx",
-                    "created_at": "2024-12-23T20:24:09.723Z",
-                    "updated_at": "2024-12-23T20:27:16.633Z"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request - Invalid or missing confirmation ID.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "example": "Invalid confirmation ID."
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "example": "An error occurred while confirming the payment."
-                    }
-                  }
-                }
+                "result": true
               }
             }
           }
@@ -3524,7 +3237,7 @@
 
     "/api/v1/userResponse/saveExamQuestionResponse": {
       "post": {
-        "tags": ["Exam"],
+        "tags": ["Exam Question"],
         "summary": "Save Exam Question(s)",
         "description": "Save Exam Question(s)",
         "operationId": "save-exam-questions",
@@ -3850,6 +3563,2503 @@
           }
         }
       }
+    },
+    "/api/v1/tag/tutorial": {
+      "get": {
+        "summary": "List Tutorials",
+        "operationId": "Get App Tutorial",
+        "tags": ["App Tutorial"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "dailyQuests": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_dailyQuests_1_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "examBuilder": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_examBuilder_1_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_examBuilder_2_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_examBuilder_3_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_examBuilder_4_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "leaderboard": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_leaderboard_1_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "mapscreen": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_mapscreen_1_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_mapscreen_2_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_mapscreen_3_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_mapscreen_4_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_mapscreen_5_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "myNotes": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_myNotes_1_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "myprogress": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_myprogress_1_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "ollivateCore": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_ollivateCore_1_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_ollivateCore_2_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_ollivateCore_3_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_ollivateCore_4_.jpg",
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_ollivateCore_5_.jpg"
+                        ],
+                        "hasCompleted": false
+                    },
+                    "starredQuestion": {
+                        "images": [
+                            "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/images/web_starredQuestion_1_.jpg"
+                        ],
+                        "hasCompleted": false
+                    }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "Save User Tutorial Progress",
+        "summary": "Save User Tutorial Progress",
+        "tags": ["App Tutorial"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "example": {
+                "sectionTitle": "myNotes",
+                "sectionCompleted": true,
+                "tourCompleted": false
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "id": 1,
+                    "user_id": 16,
+                    "title": "myNotes",
+                    "is_completed": true,
+                    "created_at": "2025-05-09T10:29:07.339Z",
+                    "updated_at": "2025-05-09T10:29:07.339Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/v1/school": {
+      "get": {
+        "summary": "List Schools",
+        "operationId": "school",
+        "tags": ["Schools"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": [
+                    {
+                        "id": 1,
+                        "name": "Albert",
+                        "created_at": "2025-05-09T10:42:46.436Z",
+                        "updated_at": "2025-05-09T10:42:46.436Z"
+                    }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add School",
+        "operationId": "school",
+        "tags": ["Schools"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "example": {
+                "name": "Albert"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "id": 1,
+                    "name": "Albert",
+                    "created_at": "2025-05-09T10:42:46.436Z",
+                    "updated_at": "2025-05-09T10:42:46.436Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/getEvaluationForm": {
+      "get": {
+        "summary": "Get Evaluation Form",
+        "operationId": "evaluation-form",
+        "tags": ["Evaluation Form"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "topic_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code":200,
+                "message":"success",
+                "result":{
+                   "notAnsweredQuestions":[
+                      
+                   ],
+                   "answeredQuestions":[
+                      {
+                         "id":428,
+                         "title":"My personal learning objectives were met",
+                         "format":"M.C.Q",
+                         "parent_id":null
+                      }
+                   ],
+                   "totalQuestions":12,
+                   "progress":100,
+                   "options":[
+                      "Excellent",
+                      "Good",
+                      "Adequate",
+                      "Fair",
+                      "Poor"
+                   ],
+                   "submissionDaysLeft":null,
+                   "aanaSubmissionStatus":"failed",
+                   "aanaSubmissionMessage":"Invalid data provided for CE redemption."
+                }
+             }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/submitQuestion": {
+      "get": {
+        "summary": "Submit Evaluation Question",
+        "operationId": "evaluation-question",
+        "tags": ["Evaluation Question"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "example": {
+                "topic_id":2,
+                "lesson_id":406,
+                "level_id":405,
+                "question_id":428,
+                "feedback":"Good",
+                "is_last_question":false
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code":200,
+                "message":"success",
+                "result": {}
+             }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/aana/submitReport": {
+      "get": {
+        "summary": "Submit CE Report",
+        "operationId": "ce-report",
+        "tags": ["CE Report"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "example": {
+                "aanaMemberID":105743,
+                "aanaCourseID":1045477,
+                "aanaClassID":179116,
+                "beginDate":"2025-05-05",
+                "dateEarned":"2025-05-08",
+                "ceCreditsEarned":1,
+                "apRecordID":33456
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code":200,
+                "message":"success",
+                "result":{
+                   "IsSubmissionSuccessful":false,
+                   "Message":"Duplicate Record Error: Person ID 105743 has already earned 3 credits in Course ID 1045477 and Class ID 179116",
+                   "IsSubmissionValid":true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/activeQuests": {
+      "get": {
+        "summary": "Get Active Quests",
+        "operationId": "quests",
+        "tags": ["Quests"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/user/assignRewards": {
+      "post": {
+        "summary": "Assign Rewards",
+        "operationId": "rewards",
+        "tags": ["Rewards"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "example": {
+                "questId": 1,
+                "stageId": 1
+              }
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 400,
+                "message": "You are currently not eligible for this reward.",
+                "result": null
+              }
+            }
+          },
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/package/list-package":{
+      "get":{
+          "tags":[
+            "Packages"
+          ],
+          "summary":"Get list of available packages",
+          "description":"Returns a list of all purchasable CE packages and the user's active package info.",
+          "parameters":[
+            {
+                "name":"Authorization",
+                "in":"header",
+                "required":true,
+                "type":"string",
+                "description":"Bearer token for authentication",
+                "default":"Bearer {token}"
+            }
+          ],
+          "responses":{
+            "200":{
+                "description":"List of packages and user's current package",
+                "schema":{
+                  "type":"object",
+                  "properties":{
+                      "packages":{
+                        "type":"array",
+                        "items":{
+                            "type":"object"
+                        }
+                      },
+                      "userPackage":{
+                        "type":"array",
+                        "items":{
+                            "type":"object"
+                        }
+                      }
+                  },
+                  "example":{
+                      "packages":[
+                        {
+                            "id":1,
+                            "plan_title":"Starter Pack",
+                            "sub_title":"Cheapest Offer",
+                            "package_extra_details":{
+                              "info":"",
+                              "text_color":"#175CD3",
+                              "border_color":"#B2DDFF",
+                              "background_color":"#EFF8FF"
+                            },
+                            "price":"20.00",
+                            "currency":"usd",
+                            "credits":1,
+                            "stripe_product_id":"prod_S0QxdvIPPyYtGt",
+                            "stripe_price_id":"price_1R6Q5EHwcqizzKbfkamxKXSk",
+                            "features":{
+                              "data":[
+                                  "Gamified Learning",
+                                  "Access to all CE content",
+                                  "Automatic submission to the AANA",
+                                  "Certificates of completion",
+                                  "Review previous content any time",
+                                  "Personalized Learning Pathways",
+                                  "Daily Quests & Challenges",
+                                  "Earn CEs On-Demand",
+                                  "Mobile-Friendly & Multi-Device Syncing",
+                                  "CE Progress Tracking & Reporting",
+                                  "Instant Feedback & Explanations",
+                                  "Leaderboard Tracking with your Peers"
+                              ]
+                            },
+                            "package_order":1,
+                            "created_at":"2025-05-08T13:47:58.313Z",
+                            "updated_at":"2025-05-08T13:47:58.313Z",
+                            "ios_package_id":"ollivate_starter_dev"
+                        }
+                      ],
+                      "userPackage":[
+                        {
+                            "id":17,
+                            "package_id":null,
+                            "ce_coins":"1",
+                            "subscription_buying_platform":null
+                        }
+                      ]
+                  }
+                }
+            }
+          }
+      }
+    },
+    "/api/v1/package/buy-package":{
+      "post":{
+          "tags":[
+            "Packages"
+          ],
+          "summary":"Purchase a coin package",
+          "description":"Creates a payment intent and updates user coins after successful purchase.",
+          "parameters":[
+            {
+                "name":"Authorization",
+                "in":"header",
+                "required":true,
+                "type":"string",
+                "description":"Bearer token for authentication",
+                "default":"Bearer {token}"
+            },
+            {
+                "name":"payload",
+                "in":"body",
+                "required":true,
+                "schema":{
+                  "type":"object",
+                  "properties":{
+                      "payment_method_id":{
+                        "type":"string"
+                      },
+                      "meta_data":{
+                        "type":"object",
+                        "properties":{
+                            "first_name":{
+                              "type":"string"
+                            },
+                            "last_name":{
+                              "type":"string"
+                            },
+                            "card_last4":{
+                              "type":"string"
+                            },
+                            "card_type":{
+                              "type":"string"
+                            },
+                            "card":{
+                              "type":"string"
+                            },
+                            "exp_month":{
+                              "type":"string"
+                            },
+                            "exp_year":{
+                              "type":"string"
+                            },
+                            "type":{
+                              "type":"string"
+                            }
+                        }
+                      },
+                      "price_id":{
+                        "type":"string"
+                      }
+                  },
+                  "required":[
+                      "payment_method_id",
+                      "meta_data",
+                      "price_id"
+                  ]
+                }
+            }
+          ],
+          "responses":{
+            "200":{
+                "schema":{
+                  "type":"object",
+                  "properties":{
+                      "userCredits":{
+                        "type":"string"
+                      },
+                      "paymentIntent":{
+                        "type":"object"
+                      }
+                  }
+                }
+            }
+          }
+      }
+    },
+    "/api/v1/examBuilder/create":{
+      "post":{
+          "tags":["Exams"],
+          "summary":"Create an Exam",
+          "parameters":[
+            {
+                "name":"Authorization",
+                "in":"header",
+                "required":true,
+                "type":"string",
+                "description":"Bearer token for authentication",
+                "default":"Bearer {token}"
+            },
+            {
+                "name":"payload",
+                "in":"body",
+                "required":true,
+                "schema":{
+                  "type":"object",
+                  "example":{
+                    "title": "Exam Mehmood 1 Game Mode",
+                    "isGameMode": true,
+                    "questionCount": 4,
+                    "starred": false,
+                    "notes": false,
+                    "topics": [374],
+                    "timer": 60
+                  }
+                }
+            }
+          ],
+          "responses":{
+            "200":{
+                "schema":{
+                  "type":"object",
+                  "example": {
+                    "code": 200,
+                    "message": "success",
+                    "result": {
+                        "id": 12,
+                        "data": {
+                            "totalQuestions": 4,
+                            "examStartedAt": "2025-05-09T12:33:09.980Z",
+                            "answeredQuestions": 0,
+                            "timer": 60,
+                            "progress": 0,
+                            "correctlyAnsweredQuestions": [],
+                            "incorrectlyAnsweredQuestions": [],
+                            "notAnsweredQuestions": [
+                                {
+                                    "hint": "** Consider the concept of compensation or \"borrowing\" in the brain. In some conditions, certain areas might take on a greater role to compensate for others that are impaired.\n\n**",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Central nervous system",
+                                    "domain": "Basic Sciences",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 1306,
+                                            "optionText": "Shunts blood from healthy areas toward diseased areas"
+                                        },
+                                        {
+                                            "optionId": 1307,
+                                            "optionText": "Shunts blood from diseased areas toward healthy areas"
+                                        },
+                                        {
+                                            "optionId": 1308,
+                                            "optionText": "Equally distributes blood flow across all brain areas"
+                                        },
+                                        {
+                                            "optionId": 1309,
+                                            "optionText": "Increases overall cerebral blood flow"
+                                        }
+                                    ],
+                                    "category": "Anatomy and Physiology",
+                                    "rational": "The Robin Hood effect in the brain refers to the phenomenon where blood is shunted from healthy areas toward diseased areas. This effect can occur when vasodilation in ischemic regions leads to increased blood flow to these areas at the expense of well-perfused regions, thereby improving perfusion to the diseased or ischemic tissues.\n\n**Incorrect Options:**\n- **Shunts blood from diseased areas toward healthy areas** is incorrect; the Robin Hood effect specifically refers to prioritizing blood flow to diseased areas.\n- **Equally distributes blood flow across all brain areas** is incorrect; the Robin Hood effect involves a redistribution of blood flow.\n- **Increases overall cerebral blood flow** is incorrect; the effect is more about redistribution rather than an overall increase in flow.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the Robin Hood effect in the brain?",
+                                    "questionId": 407,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the Robin Hood effect in the brain?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "The location of the ventral respiratory group is related to the primary processing and integration of vital bodily functions, specifically those controlling involuntary actions.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Central nervous system",
+                                    "domain": "Basic Sciences",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 1700,
+                                            "optionText": "In the nucleus ambiguous and nucleus retroambiguus in the medulla"
+                                        },
+                                        {
+                                            "optionId": 1701,
+                                            "optionText": "In the pons"
+                                        },
+                                        {
+                                            "optionId": 1702,
+                                            "optionText": "In the pre-Botzinger complex"
+                                        },
+                                        {
+                                            "optionId": 1703,
+                                            "optionText": "In the cerebral cortex"
+                                        }
+                                    ],
+                                    "category": "Anatomy and Physiology",
+                                    "rational": "The ventral respiratory group is located in the medulla oblongata, specifically in the nucleus ambiguous and nucleus retroambiguus. This group of neurons plays a critical role in controlling voluntary and involuntary respiration, particularly influencing the expiratory phase of the breathing cycle. The ventral respiratory group is responsible for generating the basic rhythm of breathing and sending signals to the respiratory muscles for both inspiration and expiration. It is especially active during increased respiratory demands, such as exercise or respiratory distress. Understanding the location and function of the ventral respiratory group is important in medical fields like neurology, pulmonology, and anesthesiology, as it is essential for the regulation of respiratory function. This knowledge is crucial in managing respiratory care in clinical settings, including during surgical procedures requiring anesthesia and in the treatment of respiratory illnesses.\n\n---",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "Where is the ventral respiratory group located?",
+                                    "questionId": 518,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "Where is the ventral respiratory group located?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "** The cerebral aqueduct is a key structure in the brain's ventricular system that plays a crucial role in the circulation and drainage of cerebrospinal fluid (CSF). Understanding its function requires knowledge of the CSF pathways and how they relate to the overall circulation of this vital fluid.\n\n**",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Central nervous system",
+                                    "domain": "Basic Sciences",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 1294,
+                                            "optionText": "Allows cerebrospinal fluid to flow from the third ventricle to the fourth ventricle"
+                                        },
+                                        {
+                                            "optionId": 1295,
+                                            "optionText": "Allows cerebrospinal fluid to flow from the fourth ventricle to the subarachnoid space"
+                                        },
+                                        {
+                                            "optionId": 1296,
+                                            "optionText": "Allows cerebrospinal fluid to flow from the subarachnoid space to the venous sinuses"
+                                        },
+                                        {
+                                            "optionId": 1297,
+                                            "optionText": "Allows cerebrospinal fluid to flow from the lateral ventricles to the third ventricle"
+                                        }
+                                    ],
+                                    "category": "Anatomy and Physiology",
+                                    "rational": "The cerebral aqueduct of Sylvius allows cerebrospinal fluid (CSF) to flow from the third ventricle to the fourth ventricle. This narrow channel is a crucial part of the ventricular system that connects the third and fourth ventricles, facilitating the circulation of CSF.\n\n**Incorrect Options:**\n- **Allows cerebrospinal fluid to flow from the lateral ventricles to the third ventricle** is incorrect; this flow occurs through the interventricular foramina (foramina of Monro).\n- **Allows cerebrospinal fluid to flow from the fourth ventricle to the subarachnoid space** is incorrect; this flow occurs through the foramina of Luschka and Magendie.\n- **Allows cerebrospinal fluid to flow from the subarachnoid space to the venous sinuses** is incorrect; this absorption occurs via arachnoid granulations.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the function of the cerebral aqueduct of Sylvius?",
+                                    "questionId": 401,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the function of the cerebral aqueduct of Sylvius?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "The structure in question is a key component of the brain's limbic system, which plays a crucial role in processing and storing emotionally charged information.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Central nervous system",
+                                    "domain": "Basic Sciences",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 1423,
+                                            "optionText": "Memory and learning"
+                                        },
+                                        {
+                                            "optionId": 1424,
+                                            "optionText": "Coordination of movement"
+                                        },
+                                        {
+                                            "optionId": 1425,
+                                            "optionText": "Motor control of speech"
+                                        },
+                                        {
+                                            "optionId": 1426,
+                                            "optionText": "Understanding of speech"
+                                        }
+                                    ],
+                                    "category": "Anatomy and Physiology",
+                                    "rational": "The hippocampus is responsible for memory and learning. This part of the brain, located in the medial temporal lobe, plays a crucial role in forming new memories and linking emotions to these memories.\n\n**Incorrect Options:**\n- **Motor control of speech** is incorrect; this function is associated with Broca's area.\n- **Understanding of speech** is incorrect; this function is associated with Wernicke's area.\n- **Coordination of movement** is incorrect; this function is primarily associated with the motor cortex and the cerebellum.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the hippocampus responsible for?",
+                                    "questionId": 438,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the hippocampus responsible for?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                }
+                            ],
+                            "lessonXp": 0
+                        }
+                    }
+                  }
+                }
+            }
+          }
+      }
+    },
+    "/api/v1/examBuilder/listExams":{
+      "post":{
+          "tags":["Exams"],
+          "summary":"List Exams",
+          "parameters":[
+            {
+                "name":"Authorization",
+                "in":"header",
+                "required":true,
+                "type":"string",
+                "description":"Bearer token for authentication",
+                "default":"Bearer {token}"
+            },
+            {
+                "name":"payload",
+                "in":"body",
+                "required":true,
+                "schema":{
+                  "type":"object",
+                  "example":{
+                    "isGameMode": [true, false],
+                    "status": ["open", "inprogress", "complete"],
+                    "title": null,
+                    "page": 1,
+                    "limit": 50
+                  }
+                }
+            }
+          ],
+          "responses":{
+            "200":{
+                "schema":{
+                  "type":"object",
+                "example": {
+                  "code": 200,
+                  "message": "success",
+                  "result": {
+                      "exams": [
+                          {
+                              "id": 1,
+                              "title": "First Test Exam",
+                              "is_game_mode": true,
+                              "question_count": 10,
+                              "hierarchy": {
+                                  "topic": [
+                                      "Patient warming equipment",
+                                      "Obstetrics"
+                                  ],
+                                  "domain": [
+                                      "Equipment, Instrumentation and Technology",
+                                      "Anesthesia for Surgical Procedures and Special Populations"
+                                  ],
+                                  "category": [
+                                      "Patient warming equipment",
+                                      "Obstetrics"
+                                  ]
+                              },
+                              "timer": null,
+                              "created_at": "2025-05-08T05:24:56.729Z",
+                              "status": "in progress",
+                              "exam_started_at": "2025-05-08T05:24:56.729Z",
+                              "is_pre_exam": false,
+                              "is_exam_expired": false
+                          },
+                          {
+                              "id": 13,
+                              "title": "Retake Exam 09/05/2025T17:34:06",
+                              "is_game_mode": true,
+                              "question_count": 10,
+                              "hierarchy": {
+                                  "topic": [
+                                      "Patient warming equipment",
+                                      "Obstetrics"
+                                  ],
+                                  "domain": [
+                                      "Equipment, Instrumentation and Technology",
+                                      "Anesthesia for Surgical Procedures and Special Populations"
+                                  ],
+                                  "category": [
+                                      "Patient warming equipment",
+                                      "Obstetrics"
+                                  ]
+                              },
+                              "timer": null,
+                              "created_at": "2025-05-09T12:34:07.049Z",
+                              "status": "in progress",
+                              "exam_started_at": "2025-05-09T12:34:07.049Z",
+                              "is_pre_exam": false,
+                              "is_exam_expired": false
+                          },
+                          {
+                              "id": 12,
+                              "title": "Exam Mehmood 1 Game Mode",
+                              "is_game_mode": true,
+                              "question_count": 4,
+                              "hierarchy": {
+                                  "topic": [
+                                      "Central nervous system"
+                                  ],
+                                  "domain": [
+                                      "Basic Sciences"
+                                  ],
+                                  "category": [
+                                      "Anatomy and Physiology"
+                                  ]
+                              },
+                              "timer": 60,
+                              "created_at": "2025-05-09T12:33:09.980Z",
+                              "status": "system closed",
+                              "exam_started_at": "2025-05-09T12:33:09.980Z",
+                              "is_pre_exam": false,
+                              "is_exam_expired": true
+                          }
+                      ],
+                      "examsCreatedOnCurrentDate": 2,
+                      "pagination": {
+                          "currentPage": 1,
+                          "totalRecords": 3,
+                          "totalPages": 1,
+                          "recordsPerPage": 50
+                      }
+                  }
+                }
+              }
+            }
+          }
+      }
+    },
+    "/api/v1/examBuilder/retakeExam":{
+      "post":{
+          "tags":["Exams"],
+          "summary":"Retake an Exam",
+          "parameters":[
+            {
+                "name":"Authorization",
+                "in":"header",
+                "required":true,
+                "type":"string",
+                "description":"Bearer token for authentication",
+                "default":"Bearer {token}"
+            },
+            {
+                "name":"payload",
+                "in":"body",
+                "required":true,
+                "schema":{
+                  "type":"object",
+                  "example":{
+                    "examId": 1
+                  }
+                }
+            }
+          ],
+          "responses":{
+            "200":{
+                "schema":{
+                  "type":"object",
+                  "example": {
+                    "code": 200,
+                    "message": "success",
+                    "result": {
+                        "id": 13,
+                        "data": {
+                            "totalQuestions": 10,
+                            "examStartedAt": "2025-05-09T12:34:07.049Z",
+                            "answeredQuestions": 0,
+                            "timer": null,
+                            "progress": 0,
+                            "correctlyAnsweredQuestions": [],
+                            "incorrectlyAnsweredQuestions": [],
+                            "notAnsweredQuestions": [
+                                {
+                                    "hint": "When considering the effects of medications on a developing fetus, it's essential to think about the unique characteristics of the placental barrier and how they influence drug delivery. This will help you understand how certain substances can impact fetal development.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22212,
+                                            "optionText": "Cross the placental barrier"
+                                        },
+                                        {
+                                            "optionId": 22213,
+                                            "optionText": "Are completely metabolized before reaching the placenta"
+                                        },
+                                        {
+                                            "optionId": 22214,
+                                            "optionText": "Do not affect the fetus"
+                                        },
+                                        {
+                                            "optionId": 22215,
+                                            "optionText": "Are excreted unchanged"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "Opioids administered to a pregnant patient can cross the placental barrier and potentially affect the fetus. The lipophilic nature of opioids allows them to pass through the placental membrane, leading to possible fetal sedation, respiratory depression, and alterations in fetal heart rate. Therefore, careful consideration is needed when administering opioids to pregnant patients, especially near the time of delivery.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the effect of opioids administered to a pregnant patient?",
+                                    "questionId": 6892,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the effect of opioids administered to a pregnant patient?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "Effective analgesia during labor requires a deeper understanding of the neural pathways involved in transmitting pain signals from the uterus and birth canal to the brain. Consider how the different stages of labor might affect the types of sensory inputs that need to be blocked.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22392,
+                                            "optionText": "T10L1 for the first stage and T10S4 for the second stage"
+                                        },
+                                        {
+                                            "optionId": 22393,
+                                            "optionText": "T12L2 for the first stage and T12S4 for the second stage"
+                                        },
+                                        {
+                                            "optionId": 22394,
+                                            "optionText": "L1L3 for the first stage and L1S2 for the second stage"
+                                        },
+                                        {
+                                            "optionId": 22395,
+                                            "optionText": "T8L1 for the first stage and T8S4 for the second stage"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "Effective analgesia during labor requires neural blockade at the T10L1 sensory level during the first stage of labor and at the T10S4 sensory level during the second stage. The first stage of labor involves visceral pain from uterine contractions and cervical dilation, which is transmitted by the lower thoracic and upper lumbar nerve roots (T10L1). In the second stage of labor, as the fetus descends through the birth canal, the pain becomes more somatic, involving the perineum and pelvic floor, which are innervated by the sacral nerve roots (S2S4). Therefore, to provide comprehensive pain relief during labor, the epidural or spinal block must cover these specific dermatomes to address both the visceral and somatic components of labor pain.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "Which sensory levels need to be blocked for effective analgesia during the first and second stages of labor?",
+                                    "questionId": 6946,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "Which sensory levels need to be blocked for effective analgesia during the first and second stages of labor?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "In managing preterm premature rupture of membranes (PPROM) before a certain gestational age threshold, a crucial aspect is maintaining a balance between prolonging pregnancy and ensuring fetal health. This involves addressing potential complications that can arise from the premature birth.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22248,
+                                            "optionText": "Antibiotics"
+                                        },
+                                        {
+                                            "optionId": 22249,
+                                            "optionText": "Glucocorticoids"
+                                        },
+                                        {
+                                            "optionId": 22250,
+                                            "optionText": "Magnesium sulfate"
+                                        },
+                                        {
+                                            "optionId": 22251,
+                                            "optionText": "NSAIDs"
+                                        },
+                                        {
+                                            "optionId": 22252,
+                                            "optionText": "Calcium Channel Blockers"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "The management of preterm premature rupture of membranes (PPROM) before 34 weeks involves several strategies to prolong pregnancy and improve neonatal outcomes. \n\n- **Antibiotics** are given to reduce the risk of infection and prolong latency (the period between membrane rupture and delivery).\n- **Glucocorticoids** (like betamethasone or dexamethasone) are administered to accelerate fetal lung maturity and reduce the risk of respiratory distress syndrome, intraventricular hemorrhage, and neonatal mortality.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "The treatment for preterm premature rupture of membranes (PPROM) before 34 weeks of gestation typically includes which of the following? (Select 3)",
+                                    "questionId": 6902,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "The treatment for preterm premature rupture of membranes (PPROM) before 34 weeks of gestation typically includes which of the following? (Select 3)",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "** When considering the effects of hypothermia on the body, think about how it impacts the normal functioning and regulation of various bodily systems. In general, hypothermia tends to disrupt or impair these processes.\n\n**",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Patient warming equipment",
+                                    "domain": "Equipment, Instrumentation and Technology",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 20078,
+                                            "optionText": "Enhanced wound healing"
+                                        },
+                                        {
+                                            "optionId": 20079,
+                                            "optionText": "Impaired renal function"
+                                        },
+                                        {
+                                            "optionId": 20080,
+                                            "optionText": "Cardiac arrhythmias"
+                                        },
+                                        {
+                                            "optionId": 20081,
+                                            "optionText": "Delayed drug metabolism"
+                                        }
+                                    ],
+                                    "category": "Patient warming equipment",
+                                    "rational": "Enhanced wound healing is not a deleterious effect of hypothermia. In fact, hypothermia impairs wound healing. Other adverse effects include cardiac arrhythmias, impaired renal function, and delayed drug metabolism.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "Which condition is NOT a deleterious effect of hypothermia?",
+                                    "questionId": 6209,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "Which condition is NOT a deleterious effect of hypothermia?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "Temperature regulation is a critical aspect of patient care during resuscitation and surgery. Maintaining a stable core temperature is essential to prevent complications that can arise from extreme temperature fluctuations.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Patient warming equipment",
+                                    "domain": "Equipment, Instrumentation and Technology",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 20106,
+                                            "optionText": "18C"
+                                        },
+                                        {
+                                            "optionId": 20107,
+                                            "optionText": "Near body temperature"
+                                        },
+                                        {
+                                            "optionId": 20108,
+                                            "optionText": "Below body temperature"
+                                        },
+                                        {
+                                            "optionId": 20109,
+                                            "optionText": "Room temperature"
+                                        }
+                                    ],
+                                    "category": "Patient warming equipment",
+                                    "rational": "The resuscitation bay and operating room should be maintained near body temperature, which is uncomfortably warm, to prevent hypothermia in patients. This warm environment helps to stabilize the patient's core temperature and reduce the risk of hypothermia during and after surgery.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What temperature should the resuscitation bay and operating room be maintained at to prevent hypothermia?",
+                                    "questionId": 6217,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What temperature should the resuscitation bay and operating room be maintained at to prevent hypothermia?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "Timing considerations in pain management often involve a balance between prompt intervention and allowing physiological processes to unfold naturally. Think about scenarios where delaying treatment can lead to better outcomes.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22552,
+                                            "optionText": "24 hours after the puncture"
+                                        },
+                                        {
+                                            "optionId": 22553,
+                                            "optionText": "Immediately after the puncture"
+                                        },
+                                        {
+                                            "optionId": 22554,
+                                            "optionText": "48 hours after the puncture"
+                                        },
+                                        {
+                                            "optionId": 22555,
+                                            "optionText": "12 hours after the puncture"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "The recommended timing for an epidural blood patch following a postdural puncture to increase its efficacy is 24 hours after the puncture. Delaying the blood patch for 24 hours allows time for the dural hole to stabilize and for any immediate leakage of cerebrospinal fluid to diminish. This increases the likelihood of the blood patch being effective in sealing the puncture site and restoring normal cerebrospinal fluid pressure. Although waiting can be uncomfortable for the patient, especially for a new mother, it significantly improves the success rate of the epidural blood patch in alleviating postdural puncture headaches.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the recommended timing for an epidural blood patch following a postdural puncture to increase its efficacy?",
+                                    "questionId": 6995,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the recommended timing for an epidural blood patch following a postdural puncture to increase its efficacy?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "During phase three of hypothermia, the body's temperature regulation mechanisms have adjusted to a new equilibrium. This adjustment is closely related to the fundamental principles of heat balance and energy expenditure in the human body.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Patient warming equipment",
+                                    "domain": "Equipment, Instrumentation and Technology",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 20062,
+                                            "optionText": "Steady state where heat loss equals metabolic heat production"
+                                        },
+                                        {
+                                            "optionId": 20063,
+                                            "optionText": "Rapid redistribution of heat"
+                                        },
+                                        {
+                                            "optionId": 20064,
+                                            "optionText": "Initial heat loss due to vasodilation"
+                                        },
+                                        {
+                                            "optionId": 20065,
+                                            "optionText": "Increased ambient temperature"
+                                        }
+                                    ],
+                                    "category": "Patient warming equipment",
+                                    "rational": "Phase three of hypothermia during general anesthesia represents a steady state where heat loss equals metabolic heat production. This phase follows the initial rapid decline (phase one) and the gradual decline (phase two), eventually stabilizing the patient's core temperature.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the primary reason for phase three of hypothermia during general anesthesia?",
+                                    "questionId": 6205,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the primary reason for phase three of hypothermia during general anesthesia?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "Consider the physiological changes that occur in a woman's body during labor, and think about which stage of labor would be most relevant to the sensation or pain being targeted by a pudendal nerve block.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22224,
+                                            "optionText": "Only during the second stage of labor"
+                                        },
+                                        {
+                                            "optionId": 22225,
+                                            "optionText": "During both the first and second stages of labor"
+                                        },
+                                        {
+                                            "optionId": 22226,
+                                            "optionText": "During the first stage of labor"
+                                        },
+                                        {
+                                            "optionId": 22227,
+                                            "optionText": "After delivery"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "A pudendal nerve block is most effective during the second stage of labor, providing analgesia for the perineum and lower vagina as the fetus descends through the birth canal. This type of block specifically targets the pudendal nerve, which supplies sensation to the perineal area, and is therefore particularly useful during the pushing phase and delivery.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "When is a pudendal nerve block most effective during labor?",
+                                    "questionId": 6896,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "When is a pudendal nerve block most effective during labor?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "The Apgar score is typically recorded at intervals that mark significant transitions in a newborn's adaptation to the external environment. Think about periods of time when healthcare providers might reassess a baby's condition to ensure they're coping well with these changes.",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22307,
+                                            "optionText": "1 minute and 5 minutes"
+                                        },
+                                        {
+                                            "optionId": 22308,
+                                            "optionText": "10 minutes and 15 minutes"
+                                        },
+                                        {
+                                            "optionId": 22309,
+                                            "optionText": "1 minute and 10 minutes"
+                                        },
+                                        {
+                                            "optionId": 22310,
+                                            "optionText": "5 minutes and 10 minutes"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "The Apgar score is a quick assessment tool used to evaluate the health of a newborn immediately after birth. It is typically recorded at **1 minute and 5 minutes** after birth. The score assesses five criteria: heart rate, respiratory effort, muscle tone, reflex irritability, and skin color, with each category scoring between 0 and 2 points. A total score out of 10 is then calculated. The 1-minute score helps determine how well the baby tolerated the birthing process, while the 5-minute score assesses how well the baby is adapting to the new environment. If there are concerns about the baby's condition, additional scores may be recorded at 10 minutes and beyond.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "At which time intervals is the Apgar score typically recorded for a newborn?",
+                                    "questionId": 6920,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "At which time intervals is the Apgar score typically recorded for a newborn?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                },
+                                {
+                                    "hint": "Think about the physical forces acting on the fetus during labor that could potentially affect its heart rate. What part of the body is most susceptible to compression or pressure changes during uterine contractions?",
+                                    "icon": "",
+                                    "notes": [],
+                                    "topic": "Obstetrics",
+                                    "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                                    "hintUrl": "",
+                                    "options": [
+                                        {
+                                            "optionId": 22580,
+                                            "optionText": "Compression of the fetal head"
+                                        },
+                                        {
+                                            "optionId": 22581,
+                                            "optionText": "Placental insufficiency"
+                                        },
+                                        {
+                                            "optionId": 22582,
+                                            "optionText": "Umbilical cord compression"
+                                        },
+                                        {
+                                            "optionId": 22583,
+                                            "optionText": "Maternal hypotension"
+                                        }
+                                    ],
+                                    "category": "Obstetrics",
+                                    "rational": "Early decelerations in fetal heart rate are most likely caused by compression of the fetal head during uterine contractions. These decelerations form a smooth mirror image of the contraction and are generally not associated with fetal distress. They occur during the descent of the head and represent a benign vagal response to head compression or neck stretching.",
+                                    "isStarred": false,
+                                    "reference": null,
+                                    "statement": "What is the most likely cause of early decelerations in fetal heart rate during labor?",
+                                    "questionId": 7003,
+                                    "isAttempted": false,
+                                    "xp_achieved": 0,
+                                    "questionType": "M.C.Q",
+                                    "rationaleUrl": "",
+                                    "questionImage": "",
+                                    "questionTitle": "What is the most likely cause of early decelerations in fetal heart rate during labor?",
+                                    "metadataStatus": "active",
+                                    "questionVersion": "new",
+                                    "isAttemptedCorrect": false
+                                }
+                            ],
+                            "lessonXp": 0
+                        }
+                    }
+                  }
+                }
+            }
+          }
+      }
+    },
+    "/api/v1/examBuilder/getExamById":{
+      "get":{
+          "tags":["Exams"],
+          "summary":"Get Exam by ID",
+          "parameters":[
+            {
+                "name":"Authorization",
+                "in":"header",
+                "required":true,
+                "type":"string",
+                "description":"Bearer token for authentication",
+                "default":"Bearer {token}"
+            },
+            {
+              "name":"examId",
+              "in":"query",
+              "required":true,
+              "type":"number",
+              "description":"Exam ID"
+            },
+            {
+              "name":"page",
+              "in":"query",
+              "required":true,
+              "type":"number",
+              "description":"Page number"
+            },
+            {
+              "name":"limit",
+              "in":"query",
+              "required":true,
+              "type":"number",
+              "description":"Limit"
+            }
+          ],
+          "responses":{
+            "200":{
+                "schema":{
+                "type":"object",
+                "example": {
+                  "code": 200,
+                  "message": "success",
+                  "result": {
+                      "exam": {
+                          "id": 1,
+                          "title": "First Test Exam",
+                          "wrongQuestions": [],
+                          "ispreExam": false
+                      },
+                      "pagination": {
+                          "currentPage": 2,
+                          "totalRecords": 0,
+                          "totalPages": 0,
+                          "recordsPerPage": 2
+                      }
+                  }
+                }
+              }
+            }
+          }
+      }
+    },
+    "/api/v1/examBuilder/examSummary":{
+      "get":{
+        "tags":["Exams"],
+        "summary":"Exam Summary",
+        "parameters":[
+          {
+              "name":"Authorization",
+              "in":"header",
+              "required":true,
+              "type":"string",
+              "description":"Bearer token for authentication",
+              "default":"Bearer {token}"
+          },
+          {
+            "name":"examId",
+            "in":"query",
+            "required":true,
+            "type":"number",
+            "description":"Exam ID"
+          }
+        ],
+        "responses":{
+          "200":{
+              "schema":{
+              "type":"object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "id": 1,
+                    "title": "First Test Exam",
+                    "scoreProgress": 0,
+                    "progress": 0,
+                    "xpAchieved": 0,
+                    "totalQuestions": 10,
+                    "stats": [
+                        {
+                            "domain": "Basic Sciences",
+                            "abbreviaiton": null,
+                            "correct": 0,
+                            "incorrect": 0
+                        },
+                        {
+                            "domain": "General Principles of Anesthesia",
+                            "abbreviaiton": null,
+                            "correct": 0,
+                            "incorrect": 0
+                        },
+                        {
+                            "domain": "Anesthesia for Surgical Procedures and Special Populations",
+                            "abbreviaiton": null,
+                            "correct": 0,
+                            "incorrect": 0
+                        },
+                        {
+                            "domain": "Equipment, Instrumentation and Technology",
+                            "abbreviaiton": null,
+                            "correct": 0,
+                            "incorrect": 0
+                        }
+                    ],
+                    "wrongQuestions": [],
+                    "wrongQuestionsCount": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/examBuilder/deleteExam":{
+      "delete":{
+        "tags":["Exams"],
+        "summary":"Delete an Exam",
+        "parameters":[
+          {
+              "name":"Authorization",
+              "in":"header",
+              "required":true,
+              "type":"string",
+              "description":"Bearer token for authentication",
+              "default":"Bearer {token}"
+          },
+          {
+            "name":"examId",
+            "in":"query",
+            "required":true,
+            "type":"number",
+            "description":"Exam ID"
+          }
+        ],
+        "responses":{
+          "200":{
+              "schema":{
+              "type":"object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "id": 1
+                }
+              }
+            }
+          },
+          "400":{
+              "schema":{
+              "type":"object",
+              "example": {
+                "code": 400,
+                "message": "Record not found.",
+                "result": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/subscrtiptions/listSubscriptions": {
+    "get": {
+      "summary": "List all subscriptions available for the user",
+      "tags": [
+        "Subscriptions"
+      ],
+      "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+      "responses": {
+        "200": {
+          "description": "Successful response with list of subscriptions and user info",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "subscriptions": [
+                    {
+                      "id": 1,
+                      "sub_title": "Free",
+                      "plan_title": "Free",
+                      "price": "0.00",
+                      "currency": "usd",
+                      "stripe_product_id": "prod_RXEoOMbjsTeye1",
+                      "stripe_price_id": "price_1QeAL8HwcqizzKbfHAJ0PWLP",
+                      "features": {
+                        "data": [
+                          "Spaced Repetition of Questions",
+                          "Responsive Question Design",
+                          "Personalized Progress Tracking",
+                          "Access to >6000 questions",
+                          "5 Hearts a day",
+                          "10 notes",
+                          "25 starred questions",
+                          "Practice Quizzes/Exams capped at 10 questions"
+                        ]
+                      },
+                      "android_subs_id": "",
+                      "ios_subs_id": "",
+                      "created_at": "2025-05-08T13:47:58.055Z",
+                      "updated_at": "2025-05-08T13:47:58.055Z",
+                      "old_price": null,
+                      "status": "active",
+                      "is_subscribed": false,
+                      "auto_renew": true,
+                      "expired_date": null
+                    }
+                  ],
+                  "userSubscription": [
+                    {
+                      "id": 0,
+                      "sub_title": "Free",
+                      "plan_title": "Free",
+                      "price": "0.00",
+                      "currency": "usd",
+                      "stripe_product_id": "prod_RXEoOMbjsTeye1",
+                      "stripe_price_id": "price_1QeAL8HwcqizzKbfHAJ0PWLP",
+                      "android_subs_id": "",
+                      "ios_subs_id": "",
+                      "created_at": "2025-05-08T13:47:58.055Z",
+                      "updated_at": "2025-05-08T13:47:58.055Z",
+                      "user_id": 23
+                    }
+                  ],
+                  "userPermissions": [
+                    "leaderboard-standings",
+                    "confirm-user-payment",
+                    "list-user-note"
+                  ],
+                  "premiumUser": {
+                    "id": 23,
+                    "is_premium": false,
+                    "subscription_buying_platform": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
+  },
+  "/api/v1/payment/createUserPayment": {
+    "post": {
+      "summary": "Create a user payment and subscription",
+      "tags": [
+        "Payment"
+      ],
+      "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "meta_data": {
+                  "type": "object",
+                  "properties": {
+                    "card": {
+                      "type": "string"
+                    },
+                    "card_last4": {
+                      "type": "string"
+                    },
+                    "card_type": {
+                      "type": "string"
+                    },
+                    "exp_month": {
+                      "type": "integer"
+                    },
+                    "exp_year": {
+                      "type": "integer"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "card",
+                    "card_last4",
+                    "card_type",
+                    "exp_month",
+                    "exp_year",
+                    "type"
+                  ]
+                },
+                "product_id": {
+                  "type": "string"
+                },
+                "price_id": {
+                  "type": "string"
+                },
+                "payment_method_id": {
+                  "type": "string"
+                },
+                "subscription_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "meta_data",
+                "product_id",
+                "price_id",
+                "payment_method_id",
+                "subscription_id"
+              ]
+            },
+            "example": {
+              "meta_data": {
+                "card": "visa",
+                "card_last4": "1111",
+                "card_type": "credit",
+                "exp_month": 11,
+                "exp_year": 2029,
+                "type": "card"
+              },
+              "product_id": "prod_RWBaOYrYwRp6Ak",
+              "price_id": "price_1RHPSqHwcqizzKbfB7CICr1n",
+              "payment_method_id": "pm_1RMuslHwcqizzKbfZhw8YuIz",
+              "subscription_id": "3"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Payment created successfully",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "client_secret": "pi_3RMusoHwcqizzKbf13AKUkgS_secret_Xa8mcCsQUnP47z5dkzJgQvN38",
+                  "stripe_subscription": "sub_1RMusoHwcqizzKbfad9IrcSF",
+                  "customer_id": "cus_SHTqLfEyJzGp7t",
+                  "invoice_id": "in_1RMusoHwcqizzKbfyMv1Ekzz",
+                  "payment_intent": "pi_3RMusoHwcqizzKbf13AKUkgS",
+                  "subscription_id": 3
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/updateUserSubscription": {
+    "post": {
+      "summary": "Update user subscription plan",
+      "tags": [
+        "Payment"
+      ],
+      "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "subscription_id": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "subscription_id"
+              ]
+            },
+            "example": {
+              "subscription_id": 2
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns new Stripe subscription schedule",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "stripe_sub_sched": "sub_sched_1RMuzb2KQijtBer9Wg96AbTo"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/listUserPaymentMethodHistory": {
+    "get": {
+      "summary": "List user's saved payment method history",
+      "tags": [
+        "Payment"
+      ],
+      "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          }
+        ],
+      "responses": {
+        "200": {
+          "description": "Returns user's active payment methods",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": [
+                  {
+                    "id": 5,
+                    "user_id": 23,
+                    "stripe_payment_method_id": "pm_1RMuslHwcqizzKbfZhw8YuIz",
+                    "metadata": {
+                      "card": "visa",
+                      "exp_year": 2029,
+                      "card_type": "credit",
+                      "exp_month": 11,
+                      "card_last4": "1111"
+                    },
+                    "status": "active",
+                    "stripe_payment_intent_id": "pi_3RMusoHwcqizzKbf13AKUkgS",
+                    "type": "card",
+                    "created_at": "2025-05-09T17:38:52.790Z",
+                    "updated_at": "2025-05-09T17:38:52.790Z"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/cancelSubscriptionSchedule": {
+    "put": {
+      "summary": "Cancel a scheduled subscription update",
+      "tags": [
+        "Payment"
+      ],
+      "parameters": [
+        {
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "subscription_id": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "subscription_id"
+              ]
+            },
+            "example": {
+              "subscription_id": 2
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns cancelled subscription id",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": "sub_1RMuz52KQijtBer9c1V6FJnG"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/cancelSubscription": {
+    "post": {
+      "summary": "Cancel a user's active subscription",
+      "tags": [
+        "Payment"
+      ],
+      "parameters": [
+        {
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "subscription_id": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "subscription_id"
+              ]
+            },
+            "example": {
+              "subscription_id": 3
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns subscription cancellation details",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "subscription": {
+                    "id": 8,
+                    "user_id": 60,
+                    "subscription_id": 3,
+                    "subscription_date": "2025-05-09T17:45:21.493Z",
+                    "auto_renewal_date": null,
+                    "status": "active",
+                    "days_to_expire": 31,
+                    "stripe_customer_id": "cus_SHTwSP0AlP11Jc",
+                    "stripe_subscription_id": "sub_1RMuz52KQijtBer9c1V6FJnG",
+                    "stripe_payment_invoice": "in_1RMuz52KQijtBer9Xr54KI32",
+                    "stripe_subscription_status": "paid",
+                    "stripe_payment_intent_id": "pi_3RMuz62KQijtBer905QWFnsz",
+                    "stripe_subscription_scheduled_id": null,
+                    "stripe_scheduled_start_date": null,
+                    "created_at": "2025-05-09T17:45:21.493Z",
+                    "updated_at": "2025-05-09T17:45:29.611Z",
+                    "grace_period_active": false,
+                    "grace_period_end": null,
+                    "grace_period_reason": null,
+                    "ios_original_transaction_id": null,
+                    "ios_transaction_id": null,
+                    "ios_bundle_id": null,
+                    "expired_date": "2025-06-09T17:45:19.000Z",
+                    "ios_web_order_line_item_id": null,
+                    "auto_renew": false,
+                    "stripe_subscription_current_id": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/listUserPaymentHistory": {
+    "get": {
+      "summary": "Get user payment history",
+      "tags": [
+        "Payment"
+      ],
+      "parameters": [
+        {
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Returns a list of user's payment transactions",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": [
+                  {
+                    "payment_id": 11,
+                    "plan_id": 3,
+                    "id_type": "subscription",
+                    "amount": "17.99",
+                    "currency": "usd",
+                    "description": "Subscription creation",
+                    "date": "2025-05-09T17:45:29.934Z",
+                    "payment_status": "paid",
+                    "user_payment_method_id": 11,
+                    "payment_stripe_method_id": "pm_1RMuz32KQijtBer91cqsG94m",
+                    "stripe_payment_invoice": "in_1RMuz52KQijtBer9Xr54KI32",
+                    "stripe_payment_intent_id": "pi_3RMuz62KQijtBer905QWFnsz",
+                    "stripe_payment_customer_id": "cus_SHTwSP0AlP11Jc",
+                    "stripe_payment_subscription_id": "sub_1RMuz52KQijtBer9c1V6FJnG",
+                    "payment_created_at": "2025-05-09T17:45:29.934Z",
+                    "payment_method_id": 11,
+                    "metadata": {
+                      "card": "visa",
+                      "exp_year": 2029,
+                      "card_type": "credit",
+                      "exp_month": 11,
+                      "card_last4": "1111"
+                    },
+                    "method_type": "card",
+                    "sub_title": "Olli Super",
+                    "plan_title": "Month"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/addUserPaymentMethod": {
+    "post": {
+      "summary": "Add a new payment method for a user",
+      "tags": [
+        "Payment"
+      ],
+      "parameters": [
+        {
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "meta_data": {
+                  "type": "object",
+                  "properties": {
+                    "card": {
+                      "type": "string"
+                    },
+                    "card_last4": {
+                      "type": "string"
+                    },
+                    "card_type": {
+                      "type": "string"
+                    },
+                    "exp_month": {
+                      "type": "integer"
+                    },
+                    "exp_year": {
+                      "type": "integer"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "card",
+                    "card_last4",
+                    "card_type",
+                    "exp_month",
+                    "exp_year",
+                    "type"
+                  ]
+                },
+                "payment_method_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "meta_data",
+                "payment_method_id"
+              ]
+            },
+            "example": {
+              "meta_data": {
+                "card": "diners",
+                "card_last4": "0004",
+                "card_type": "credit",
+                "exp_month": 11,
+                "exp_year": 2029,
+                "type": "card"
+              },
+              "payment_method_id": "pm_1RMv7xHwcqizzKbfcA9LsMPZ"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns the added payment method details",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": 6,
+                  "user_id": 23,
+                  "stripe_payment_method_id": "pm_1RMv7xHwcqizzKbfcA9LsMPZ",
+                  "metadata": {
+                    "card": "diners",
+                    "exp_year": 2029,
+                    "card_type": "credit",
+                    "exp_month": 11,
+                    "card_last4": "0004"
+                  },
+                  "status": "inactive",
+                  "stripe_payment_intent_id": null,
+                  "type": "card",
+                  "created_at": "2025-05-09T17:54:31.314Z",
+                  "updated_at": "2025-05-09T17:54:31.314Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/updateUserPaymentMethod": {
+    "put": {
+      "summary": "Update an existing payment method's metadata",
+      "tags": [
+        "Payment"
+      ],
+      "parameters": [
+        {
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "stripe_payment_method_id": {
+                  "type": "string"
+                },
+                "card_last4": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stripe_payment_method_id",
+                "card_last4"
+              ]
+            },
+            "example": {
+              "stripe_payment_method_id": "pm_1RMv9Y2KQijtBer9RqkSqEvZ",
+              "card_last4": "4444"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns updated payment method details",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": 12,
+                  "user_id": 60,
+                  "stripe_payment_method_id": "pm_1RMv9Y2KQijtBer9RqkSqEvZ",
+                  "metadata": {
+                    "card": "mastercard",
+                    "exp_year": 2029,
+                    "card_type": "credit",
+                    "exp_month": 11,
+                    "card_last4": "4444"
+                  },
+                  "status": "active",
+                  "stripe_payment_intent_id": null,
+                  "type": "card",
+                  "created_at": "2025-05-09T17:56:09.623Z",
+                  "updated_at": "2025-05-09T17:56:09.623Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/removeUserPaymentMethod": {
+    "delete": {
+      "summary": "Remove a saved payment method",
+      "tags": [
+        "Payment"
+      ],
+      "parameters": [
+        {
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "card_last4": {
+                  "type": "string"
+                },
+                "stripe_payment_method_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "card_last4",
+                "stripe_payment_method_id"
+              ]
+            },
+            "example": {
+              "card_last4": "1111",
+              "stripe_payment_method_id": "pm_1RMuz32KQijtBer91cqsG94m"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns details of the removed payment method",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": 11,
+                  "user_id": 60,
+                  "stripe_payment_method_id": "pm_1RMuz32KQijtBer91cqsG94m",
+                  "metadata": {
+                    "card": "visa",
+                    "exp_year": 2029,
+                    "card_type": "credit",
+                    "exp_month": 11,
+                    "card_last4": "1111"
+                  },
+                  "status": "inactive",
+                  "stripe_payment_intent_id": "pi_3RMuz62KQijtBer905QWFnsz",
+                  "type": "card",
+                  "created_at": "2025-05-09T17:45:21.490Z",
+                  "updated_at": "2025-05-09T17:45:21.490Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/api/v1/payment/confirmUserPayment": {
+    "post": {
+      "summary": "Confirm a user's payment using payment intent ID",
+      "tags": [
+        "Payment"
+      ],
+      "parameters": [
+        {
+          "name": "Authorization",
+          "in": "header",
+          "description": "Authorization",
+          "type": "string",
+          "default": "Bearer {token}",
+          "required": true
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "confirmation_id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "confirmation_id"
+              ]
+            },
+            "example": {
+              "confirmation_id": "pi_3RMvCkHwcqizzKbf0YpiuIYM"
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Returns confirmed subscription info",
+          "content": {
+            "application/json": {
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                  "id": 12,
+                  "user_id": 23,
+                  "subscription_id": 3,
+                  "subscription_date": "2025-05-09T17:59:29.228Z",
+                  "auto_renewal_date": "2025-06-09T17:59:26.000Z",
+                  "status": "active",
+                  "days_to_expire": 31,
+                  "stripe_customer_id": "cus_SHTqLfEyJzGp7t",
+                  "stripe_subscription_id": "sub_1RMvCkHwcqizzKbfkv9Qlxwb",
+                  "stripe_payment_invoice": "in_1RMvCkHwcqizzKbfJpocaDCa",
+                  "stripe_subscription_status": "incomplete",
+                  "stripe_payment_intent_id": "pi_3RMvCkHwcqizzKbf0YpiuIYM",
+                  "stripe_subscription_scheduled_id": null,
+                  "stripe_scheduled_start_date": null,
+                  "created_at": "2025-05-09T17:59:29.229Z",
+                  "updated_at": "2025-05-09T17:59:33.887Z",
+                  "grace_period_active": false,
+                  "grace_period_end": null,
+                  "grace_period_reason": null,
+                  "ios_original_transaction_id": null,
+                  "ios_transaction_id": null,
+                  "ios_bundle_id": null,
+                  "expired_date": "2025-06-09T17:59:26.000Z",
+                  "ios_web_order_line_item_id": null,
+                  "auto_renew": true,
+                  "stripe_subscription_current_id": null
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
   }
 }
