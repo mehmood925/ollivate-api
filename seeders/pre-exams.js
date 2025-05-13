@@ -126,6 +126,7 @@ const seedPreExams = async (params) => {
         questions: questionsWithDomain,
         question_count: questions.length,
         is_deleted: false,
+        type: examType,
         created_at: new Date(),
         updated_at: new Date(),
       };
