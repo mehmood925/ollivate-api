@@ -267,6 +267,10 @@ module.exports = {
     AANA_EVALUATION_FORM_STATUS: 'aana_evaluation_form_status',
     SRNA: 'srna',
     CRNA: 'crna',
-    FEEDBACK_TOPIC_QUESTIONS: 12
+    FEEDBACK_TOPIC_QUESTIONS: 12,
+    PRE_EXAM_TYPE:{
+      NCE: "NCE",
+      SEE: "SEE",
+    }
   },
 };

@@ -200,7 +200,7 @@ class ExamService {
       response.is_game_mode,
     );
     questions = questions.filter(
-      (item) => item.isAttempted === true && item.xp_achieved === 0,
+      (item) => response.is_pre_exam ? item.isAttempted && item.isAttemptedCorrect === false : item.isAttempted === true && item.xp_achieved === 0,
       // (item) => item.isAttempted === true && item.isAttemptedCorrect === false,
     );
     const updatedQuestions = questions.map((question) => ({
@@ -542,7 +542,7 @@ class ExamService {
     );
     return responseObject;
   }
-  static  async listPreExams(params) {
+  static async listPreExams(params) {
     const result = await ExamDal.getPreExams(params);
     return result;
   }

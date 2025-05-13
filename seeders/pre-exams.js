@@ -17,17 +17,18 @@ async function insertExam(client, params) {
   return response.rows[0];
 }
 
-async function updateExamQuestions(client, { examId, questions, count }) {
+async function updateExam(client, { examId, questions, count ,examType}) {
   const query = `
   UPDATE pre_exam
   SET 
     questions = $1,
     question_count = $2,
+    type = $4,
     updated_at = NOW()
   WHERE id = $3
   RETURNING *;
 `;
-  const values = [questions, count, examId];
+  const values = [questions, count, examId, examType];
   const result = await client.query(query, values);
   return result.rows[0] || null;
 }
@@ -114,9 +115,10 @@ const seedPreExams = async (params) => {
       const { questions } = jsonData;
       const title = file.split('.')[0];
       const alreadyExists = await examExists(params.client, title);
+      const examType = title.split('_')[0]
       const { questions: questionsWithDomain, count } = await getQuestionsDomain(params.client, { questions });
       if (alreadyExists) {
-        await updateExamQuestions(params.client, { examId: alreadyExists.id, questions: questionsWithDomain, count });
+        await updateExam(params.client, { examId: alreadyExists.id, questions: questionsWithDomain, count, examType });
         continue;
       }
       const exam = {
@@ -124,6 +126,7 @@ const seedPreExams = async (params) => {
         questions: questionsWithDomain,
         question_count: questions.length,
         is_deleted: false,
+        type: examType,
         created_at: new Date(),
         updated_at: new Date(),
       };

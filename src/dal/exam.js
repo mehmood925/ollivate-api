@@ -610,12 +610,35 @@ class ExamDal {
     return result.rows[0];
   }
 
-  static async getPreExams() {
+  static async getPreExams(params) {
+    const { type, page = 1, limit = 10 } = params;
+    const offset = (page - 1) * limit;
+  
     const baseQuery = `
-      SELECT id,title,question_count from pre_exam
+      SELECT id, title, question_count
+      FROM pre_exam
+      WHERE type = $1
+      LIMIT $2 OFFSET $3
     `;
-    const result = await pool.query(baseQuery);
-    return result.rows;
+  
+    const countQuery = `
+      SELECT COUNT(*) AS total_row_count
+      FROM pre_exam
+      WHERE type = $1
+    `;
+
+    const [preExamsResult, countResult] = await Promise.all([
+      pool.query(baseQuery, [type, limit, offset]),
+      pool.query(countQuery, [type])
+    ]);
+    const totalRows = countResult.rows[0].total_row_count;
+    const totalPages = Math.ceil(totalRows / limit);
+    return {
+      rows: preExamsResult.rows,
+      totalPages,
+      currentPage: page,
+      totalRows
+    };
   }
 
 
