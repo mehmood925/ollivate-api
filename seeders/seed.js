@@ -38,6 +38,7 @@ const { seedFeedbackLevels } = require('./crnaFeedbackNode');
 const { seedCECredits } = require('./ce-credits');
 const { seedOfferCodes } = require('./offerCodes');
 const { seedCouponsAndPromoCodes } = require('./couponAndPromotion');
+const { updateStripeCustomerPrices } = require('./updateStripeSubscriptionPrices');
 
 
 const seedQuestions = async () => {
@@ -49,43 +50,46 @@ const seedQuestions = async () => {
       user: process.env.DB_USER,
       password: process.env.DB_PASS,
       port: 5432,
+      ssl: {
+        rejectUnauthorized: false, // for self-signed certs; be careful in production
+      },
     });
     const createdAt = new Date();
     await seedPermission({client})
     await seedRole({client})
-    // await seedAdmin({ client });
-    // await seedIcons({ client, createdAt });
-    // await seedTag({ client, createdAt }) // always comment it
-    // await seedTagv2({ client, createdAt }); // always comment it
-    // await seedAbbreviations({ client, createdAt });
-    // await seedRewards({ client });
-    // await seedQuestTypes({ client });
-    // await seedQuests({ client });
-    // await seedQuestStages({ client });
-    // await seedStageValues({ client });
-    // await seedNotifications({ client });
-    // await seedNotificationsData({ client });
-    // await seedDomainOrder({ client });
-    // await seedGateways({client});
-    // await seedSubscriptionsFromGateways({client});
+    await seedAdmin({ client });
+    await seedIcons({ client, createdAt });
+    await seedTag({ client, createdAt }) // always comment it
+    await seedTagv2({ client, createdAt }); // always comment it
+    await seedAbbreviations({ client, createdAt });
+    await seedRewards({ client });
+    await seedQuestTypes({ client });
+    await seedQuests({ client });
+    await seedQuestStages({ client });
+    await seedStageValues({ client });
+    await seedNotifications({ client });
+    await seedNotificationsData({ client });
+    await seedDomainOrder({ client });
+    await seedGateways({client});
+    await seedSubscriptionsFromGateways({client});
     // await seedTutorialImages({client});
     await seedSubsPermission({client})
     await seedRolePermission({client})
-    // await seedSchools({client})
-    // await mobileSubscriptionsProducts({ client })
-    // await userUUIDs({ client });
-    // await wikimediaImages({ client });
-    // await resetDefaultUserSubscriptions({ client });
-    // await seedPackagesFromGateways({client});
-    // await seedIosPackageIds( { client } );
-    // await seedCrnaTags( { client } ); // does not need to comment as it wont duplicate
-    // await addCRNATopicContent({client})
-    // await seedPreExams({ client });
-    // await seedFeedbackLevels({client})
-    // await seedEvaluationFormStaticQuestions({ client });
-    // await seedCECredits({client})
-    // await seedOfferCodes({ client })
-    // await seedCouponsAndPromoCodes({client});
+    await seedSchools({client})
+    await mobileSubscriptionsProducts({ client })
+    await userUUIDs({ client });
+    await wikimediaImages({ client });
+    await resetDefaultUserSubscriptions({ client });
+    await seedPackagesFromGateways({client});
+    await seedIosPackageIds( { client } );
+    await seedCrnaTags( { client } ); // does not need to comment as it wont duplicate
+    await addCRNATopicContent({client})
+    await seedPreExams({ client });
+    await seedFeedbackLevels({client})
+    await seedEvaluationFormStaticQuestions({ client });
+    await seedCECredits({client})
+    await seedOfferCodes({ client })
+    await seedCouponsAndPromoCodes({client});
     client.end();
   } catch (e) {
     logger.error(e);
