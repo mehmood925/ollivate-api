@@ -200,7 +200,19 @@ class ExamService {
       response.is_game_mode,
     );
     questions = questions.filter(
-      (item) => response.is_pre_exam ? item.isAttempted && item.isAttemptedCorrect === false : item.isAttempted === true && item.xp_achieved === 0,
+      (item) => {
+        const { is_pre_exam, timer } = response;
+        if (is_pre_exam) {
+          return timer
+            ? item.isAttemptedCorrect === false
+            : item.isAttempted === true && item.isAttemptedCorrect === false;
+        }
+      
+        return timer
+          ? item.xp_achieved === 0
+          : item.isAttempted === true && item.xp_achieved === 0;
+      }
+      // (item) => item.isAttempted === true && item.xp_achieved === 0
       // (item) => item.isAttempted === true && item.isAttemptedCorrect === false,
     );
     const updatedQuestions = questions.map((question) => ({
@@ -388,6 +400,9 @@ class ExamService {
     const examData = await this.getExamDataById(params);
     if (!examData) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    if(examData.timer) {
+      throw new CustomError(ERROR_CODES.CANNOT_RETAKE_TIMED_EXAM);
     }
     const title = this.getFormattedTime();
     const requestBody = {

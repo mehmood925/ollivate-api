@@ -413,4 +413,8 @@ module.exports = {
   CERTIFICATE_NOT_AVAILABLE: {
     message: 'Certificate is not available to download!',
   },
+  CANNOT_RETAKE_TIMED_EXAM:{
+    message: "You cannot retake timed exam!"
+  }
+
 };
