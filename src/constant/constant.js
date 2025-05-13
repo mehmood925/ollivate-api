@@ -79,7 +79,8 @@ module.exports = {
     CARD_DECLINED: 'Your card was declined. Please check your card details or contact your bank.',
     USER_LEADERBOARD_RANKING: 'USER_LEADERBOARD_RANKING',
     FEEDBACK_LESSON:'feedback-lesson',
-    APP_URL:'https://app.ollivate.com',
+    HIERARCHY_TREE: 'hierarchyTree',
+    
     IOS: 'ios',
     ANDROID: 'android',
     WEB: 'web',
@@ -251,5 +252,21 @@ module.exports = {
     DISCOUNT_PRICE:  10,
     FREE_CE_COIN: 1,
     FREE_HEARTS: 10,
+    REDEEM_TYPE:{
+      REDEEMED: "redeemed",
+      PENDING: "pending"
+    },
+    AANA_STATUSES:{
+      SUCCESS: "success",
+      FAILED: "failed",
+    },
+    AANA_USER_STATUSES:{
+      VERIFIED: "verified",
+      UNVERIFIED: "unverified",
+    },
+    AANA_EVALUATION_FORM_STATUS: 'aana_evaluation_form_status',
+    SRNA: 'srna',
+    CRNA: 'crna',
+    FEEDBACK_TOPIC_QUESTIONS: 12
   },
 };
