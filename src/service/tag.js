@@ -2182,7 +2182,7 @@ class TagService {
       // console.log('inside feedbacklesson')
       // console.log(feedbackTopic)
 
-      tag[CONSTANTS.PROGRESS] = Math.ceil(
+      tag[CONSTANTS.PROGRESS] = Math.floor(
         (tag.user_answer_count / tag.total_no_of_questions) * 100,
       )
 
@@ -2228,7 +2228,7 @@ class TagService {
       }
     
       const finalProgress = childrenWithProgress?.length
-        ? Math.ceil(tagProgressSum / childrenWithProgress.length)
+        ? Math.floor(tagProgressSum / childrenWithProgress.length)
         : 0;
     
       tag[CONSTANTS.PROGRESS] = finalProgress;
