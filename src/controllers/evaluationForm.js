@@ -1,5 +1,6 @@
 const { responseHandler } = require('../utils/response');
 const { EvaluationFormService } = require('../service/evaluationFormService');
+const { CONSTANTS } = require('../constant/constant');
 class EvaluationFormController {
   static async getEvaluationForm(req, res, next) {
     try {
@@ -33,7 +34,7 @@ class EvaluationFormController {
       });
       return responseHandler({
         response: res,
-        code: 200,
+        code: result.aanaStatus === CONSTANTS.AANA_STATUSES.SUCCESS || !result.aanaStatus ? 200 : 400,
         result,
       });
     } catch (error) {
