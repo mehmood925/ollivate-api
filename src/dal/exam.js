@@ -394,6 +394,7 @@ class ExamDal {
     } else {
       baseQuery += ` WHERE e.user_id = ${userId} AND e.is_deleted = false`;
     }
+    baseQuery+=' ORDER BY e.exam_started_at DESC'
     let countQuery = `SELECT COUNT(*) AS total_row_count FROM (${baseQuery}) AS subquery `;
 
     const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
@@ -593,22 +594,55 @@ class ExamDal {
     if (!result.rows.length) return null;
     return result.rows.pop();
   }
-  
-  static async closeExpiredInProgressExams(params) {
 
-    const query = `
-      UPDATE 
-        exam
-      SET 
-        status = $1
-      WHERE 
-        EXTRACT(EPOCH FROM NOW() - exam_started_at) > (question_count * timer)
-        AND status=$2
-    `;
-    const result = await pool.query(query, [CONSTANTS.EXAM_SYSTEM_CLOSED, CONSTANTS.EXAM_IN_PROGRESS]);
-    if (result.rows.length === 0) return null;
-    return result.rows[0];
+  static async closeExpiredInProgressExams() {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      const expiredExamsQuery = `
+        UPDATE exam
+        SET status = $1
+        WHERE EXTRACT(EPOCH FROM NOW() - exam_started_at) > (question_count * timer)
+          AND status = $2
+        RETURNING id
+      `;
+      const expiredExamsResult = await client.query(expiredExamsQuery, [CONSTANTS.EXAM_SYSTEM_CLOSED, CONSTANTS.EXAM_IN_PROGRESS]);
+      const ids = expiredExamsResult.rows.map(row => row.id);
+      if (ids.length === 0) {
+        await client.query('ROLLBACK');
+        return null;
+      }
+
+      const userExamProgressQuery = `
+        SELECT id, questions
+        FROM user_exam_progress
+        WHERE exam_id = ANY($1)
+      `;
+      const progressResult = await client.query(userExamProgressQuery, [ids]);
+
+      const updatePromises = progressResult.rows.map(row => {
+        const updatedQuestions = row.questions.questions.map(q => ({
+          ...q,
+          isAttempted: true,
+        }));
+        return client.query(
+          'UPDATE user_exam_progress SET questions = $1 WHERE id = $2',
+          [{ questions: updatedQuestions }, row.id]
+        );
+      });
+      await Promise.all(updatePromises);
+
+      await client.query('COMMIT');
+      return ids;
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
   }
+
 
   static async getPreExams(params) {
     const { type, page = 1, limit = 10 } = params;
