@@ -1894,6 +1894,13 @@ class TagService {
   static async listMapscreenHierarchy(params) {
     const {userId, domainId} = params;
 
+    if(domainId) {
+      const domain = await TagDal.isTagOfType(domainId, CONSTANTS.DOMAIN)
+      if(!domain) {
+        throw new CustomError(ERROR_CODES.INVALID_DOMAIN_ID)
+      }
+    }
+
     logger.info('******** user id ********* ' , userId)
     
     // Try to get hierarchy tree from cache first

@@ -410,6 +410,10 @@ module.exports = {
     message: 'Invalid topic id provided!',
   },
 
+  INVALID_DOMAIN_ID: {
+    message: 'Invalid domain id provided!',
+  },
+
   CERTIFICATE_NOT_AVAILABLE: {
     message: 'Certificate is not available to download!',
   },

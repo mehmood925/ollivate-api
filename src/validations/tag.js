@@ -1,5 +1,6 @@
 const Joi = require('joi');
 const { safeString } = require('./customValidation');
+const { CONSTANTS } = require('../constant/constant');
 
 module.exports.listConsoleDomains = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
@@ -310,7 +311,7 @@ module.exports.listDataByParentAndType = Joi.object({
     .htmlStrip()
     // .withoutEquals()
     .trim()
-    .max(80)
+    .valid(CONSTANTS.DOMAIN, CONSTANTS.CATEGORY, CONSTANTS.TOPIC, CONSTANTS.LEVEL, CONSTANTS.LESSON, CONSTANTS.QUESTION)
     .required(),
   parentId: Joi.string().min(1).max(1000000).required(),
 });
