@@ -32,6 +32,7 @@ const { getUserPermissions, getUserRole } = require('../utils/authorization');
 const errorMessages = require('../constant/error-messages');
 const { getRemainingDays } = require('../utils/evaluationForm');
 const { createPagination } = require('../utils/common');
+const { TagService } = require('./tag');
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
@@ -847,155 +848,7 @@ class UserService {
       { column: 'aana_name', value: aanaName },
     ]);
   }
-
-  static async crnaCalculateProgressRecursive(
-    tag,
-    userId,
-    allTagsMap,
-    parentChildMap,
-    lessonMap,
-    visitedTags = new Set(),
-    feedbackTopic = undefined
-  ) {
-
-    // console.log('****** feedback *******' + tag.type + ' ' + tag.title)
-    // console.log(feedbackTopic)
-    if (visitedTags.has(tag.id)) return tag;
-    visitedTags.add(tag.id);
-
-    const cacheKey = `${tag.id}`;
-    const childrenWithProgress = [];
-
-    // Handle LESSON tags (Standard or Revised)
-    if (tag.type === CONSTANTS.LESSON) {
-      let lesson = undefined
-      let lessonStr = lessonMap[cacheKey];
-      lesson = lessonStr? JSON.parse(lessonStr) : undefined
   
-      tag[CONSTANTS.PROGRESS] = lesson?.progress || 0;
-    }
-    else if(tag?.type === 'feedback-lesson') {
-      // console.log('inside feedbacklesson')
-      // console.log(feedbackTopic)
-
-      tag[CONSTANTS.PROGRESS] = Math.floor(
-        (tag.user_answer_count / tag.total_no_of_questions) * 100,
-      )
-
-      const daysLeft = getRemainingDays(
-        feedbackTopic?.submission_date,
-      )
-      // console.log('days left')
-      // console.log(daysLeft)
-      if (daysLeft != null) {
-        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = daysLeft
-      }
-
-      if (feedbackTopic && feedbackTopic.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.SUCCESS) {       
-        tag[CONSTANTS.PROGRESS] = 100;
-        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null;
-      } else if (feedbackTopic && feedbackTopic.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.FAILED) {
-        tag[CONSTANTS.PROGRESS] = 99;
-      } 
-    } else {
-      if(tag?.type === 'topic' && tag?.submission_date) {
-        // console.log('inside topic')
-        feedbackTopic = tag
-        // console.log(feedbackTopic)
-
-      } else if (tag?.type === 'topic' && !tag?.submission_date) {
-        feedbackTopic = undefined
-      }
-      const children = (parentChildMap[tag.id] || [])
-      let tagProgressSum = 0;
-    
-      for (const child of children) {
-        const updatedChild = await this.crnaCalculateProgressRecursive(
-          { ...child },
-          userId,
-          allTagsMap,
-          parentChildMap,
-          lessonMap,
-          visitedTags = new Set(),
-          feedbackTopic
-        );
-        tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;
-        childrenWithProgress.push(updatedChild);
-      }
-    
-      const finalProgress = childrenWithProgress?.length
-        ? Math.floor(tagProgressSum / childrenWithProgress.length)
-        : 0;
-    
-      tag[CONSTANTS.PROGRESS] = finalProgress;
-    }
-
-    tag[CONSTANTS.STATUS] = tag[CONSTANTS.PROGRESS] === 100
-          ? CONSTANTS.COMPLETED
-          : tag[CONSTANTS.PROGRESS] > 0
-          ? CONSTANTS.INPROGRESS
-          : CONSTANTS.START;  
-
-    switch (tag.type) {
-      case CONSTANTS.LEVEL:
-        tag[CONSTANTS.LESSONS] = childrenWithProgress;
-        break;
-      case CONSTANTS.TOPIC:
-        tag[CONSTANTS.LEVELS] = childrenWithProgress;
-        break;
-      case CONSTANTS.CATEGORY:
-        tag[CONSTANTS.TOPICS] = childrenWithProgress;
-        break;
-    }
-  
-    return tag;
-  }
-
-  static async buildHierarchyTree(params) {
-
-    let allTags = []
-    const parentChildMap = {};  // parentId -> [children]
-    const allTagsMap = {};      // tagId -> tag data
-    const reviewLessonKeys = [];
-    const revisedLessonKeys = [];
-    const lessonKeys = [];
-    const domains = []
-    const categories = []
-
-    allTags = await CrnaTagDal.getTagHierarchy(params)
-
-    for (const tag of allTags) {
-      allTagsMap[tag.id] = tag;
-  
-      if (!parentChildMap[tag.parent_id]) {
-        parentChildMap[tag.parent_id] = [];
-      }
-      parentChildMap[tag.parent_id].push(tag);
-
-      if (tag.type === CONSTANTS.LESSON ) {
-        if (tag.title === 'Revised Lesson') {
-          revisedLessonKeys.push(`${tag.id}`);
-        } else {
-          lessonKeys.push(`${tag.id}`);
-        }
-      }
-
-      if(tag.type === 'domain' && !tag.parent_id) {
-        domains.push(tag)
-      }      
-
-      if(tag.type === 'category') {
-        categories.push(tag)
-      } 
-    
-    }
-    
-    return { parentChildMap, allTagsMap,
-      reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories };
-    
-  }
-  
-
   static async #getPendingCEprogress(params){
     const { userId , pagination} = params;
     const filter = {
@@ -1005,7 +858,7 @@ class UserService {
     const _tags = await CrnaTagDal.getCEPendingTags({ filter, pagination })
     const tags = await Promise.all(_tags.map(async tag => {
       
-      const topicHierar = await this.buildHierarchyTree([tag.parent_id, userId])
+      const topicHierar = await TagService.buildSingleTagHierarchyTree([tag.parent_id, userId])
       const parentChildMap = topicHierar?.parentChildMap
       const allTagsMap = topicHierar?.allTagsMap
       const lessonKeys = topicHierar?.lessonKeys
@@ -1020,7 +873,7 @@ class UserService {
         .filter(([_, value]) => value !== null && value !== undefined)
       );
 
-      const recProgress = await this.crnaCalculateProgressRecursive(
+      const recProgress = await TagService.crnaCalculateProgressRecursive(
         categories.pop(),
         userId,
         allTagsMap,
