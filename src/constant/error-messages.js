@@ -371,7 +371,7 @@ module.exports = {
     code: 401
   },
   INVALID_CREDIT_SUBMISSION_DATA: {
-    message: "Invalid data provided for CE redemption.",
+    message: "Unable to process CE redemption.",
     code: 400
   },
   OFFER_CODE_INVALID: {
@@ -413,4 +413,8 @@ module.exports = {
   CERTIFICATE_NOT_AVAILABLE: {
     message: 'Certificate is not available to download!',
   },
+  CANNOT_RETAKE_TIMED_EXAM:{
+    message: "You cannot retake timed exam!"
+  }
+
 };
