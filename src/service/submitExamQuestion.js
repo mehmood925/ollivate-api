@@ -243,7 +243,9 @@ class ExamSubmissionService {
       answeredQuestions = examQuestionsObject.questions.filter(
         (obj) => obj.isAttempted,
       ).length;
-
+      const areAllQuestionsAttemptedCorrect = examQuestionsObject.questions.every(
+      (obj) => obj.isAttemptedCorrect,
+    );
       const { is_game_mode, isAttemptedBefore, total_questions } = examQuestionsObject;
       let progress;
       if (is_game_mode && isAttemptedBefore) {
