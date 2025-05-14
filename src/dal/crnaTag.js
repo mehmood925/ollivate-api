@@ -325,11 +325,16 @@ class CrnaTagDal {
       cut.submission_date,
       ct.total_no_of_questions,
       cut.user_answer_count,
-      cut.aana_evaluation_form_status
+      cut.aana_evaluation_form_status,
+      ttr.parent_id
       FROM
       crna_tag ct
       JOIN crna_user_tag cut 
       ON ct.id=cut.tag_id 
+
+      JOIN crna_tag_tag_rel ttr
+      ON ct.id = ttr.tag_id
+      
       WHERE ${whereClauses}
       AND (cut.aana_evaluation_form_status IS NULL OR cut.aana_evaluation_form_status='${CONSTANTS.AANA_STATUSES.FAILED}')
       ORDER BY cut.created_at DESC
@@ -369,6 +374,51 @@ class CrnaTagDal {
       ORDER BY t.id ASC
     `;
     const result = await pool.query(query, [userId]);
+    return result.rows;
+  }
+
+  static async getTagHierarchy(params) {
+
+    const query = `
+        WITH RECURSIVE tag_hierarchy AS (
+        -- Start with the root tag (e.g., topic 27)
+        SELECT 
+          t.id, t.title, t.type, 
+          t.total_no_of_questions,
+          t.status,
+          t.id AS root_id,
+          NULL::INT AS parent_id,
+          0 AS level
+        FROM crna_tag t
+        WHERE t.id = $1
+
+        UNION ALL
+
+        -- Recursively find children of the current tag
+        SELECT 
+          child.id, child.title, child.type,
+          child.total_no_of_questions,
+          child.status,
+          th.root_id,
+          rel.parent_id,
+          th.level + 1
+        FROM crna_tag_tag_rel rel
+        JOIN crna_tag child ON child.id = rel.tag_id
+        JOIN tag_hierarchy th ON rel.parent_id = th.id
+        WHERE child.status = 'active'
+      )
+
+      SELECT 
+        th.*, 
+        ut.user_answer_count, 
+        ut.submission_date, 
+        ut.aana_evaluation_form_status,
+        0 AS progress
+      FROM tag_hierarchy th
+      LEFT JOIN crna_user_tag ut ON th.id = ut.tag_id AND ut.user_id = $2
+      WHERE th.type IN ('topic', 'level', 'lesson', 'feedback-lesson', 'category')
+    `;
+    const result = await pool.query(query, params);
     return result.rows;
   }
 

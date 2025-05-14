@@ -32,6 +32,7 @@ const { getUserPermissions, getUserRole } = require('../utils/authorization');
 const errorMessages = require('../constant/error-messages');
 const { getRemainingDays } = require('../utils/evaluationForm');
 const { createPagination } = require('../utils/common');
+const { TagService } = require('./tag');
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
@@ -847,7 +848,7 @@ class UserService {
       { column: 'aana_name', value: aanaName },
     ]);
   }
-
+  
   static async #getPendingCEprogress(params){
     const { userId , pagination} = params;
     const filter = {
@@ -856,13 +857,42 @@ class UserService {
     }
     const _tags = await CrnaTagDal.getCEPendingTags({ filter, pagination })
     const tags = await Promise.all(_tags.map(async tag => {
-      const ceExpiringIn = tag.submission_date ? getRemainingDays(tag.submission_date) : null;
-      const progress = (tag.user_answer_count/(tag.total_no_of_questions + CONSTANTS.FEEDBACK_TOPIC_QUESTIONS)) * 100
+      
+      const topicHierar = await TagService.buildSingleTagHierarchyTree([tag.parent_id, userId])
+      const parentChildMap = topicHierar?.parentChildMap
+      const allTagsMap = topicHierar?.allTagsMap
+      const lessonKeys = topicHierar?.lessonKeys
+      const categories = topicHierar?.categories
+
+      const [lessons] = await Promise.all([
+        await RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys),
+      ]);
+
+      const lessonMap = Object.fromEntries(
+        lessonKeys.map((key, i) => [key, lessons[i]])
+        .filter(([_, value]) => value !== null && value !== undefined)
+      );
+
+      const recProgress = await TagService.crnaCalculateProgressRecursive(
+        categories.pop(),
+        userId,
+        allTagsMap,
+        parentChildMap,
+        lessonMap
+      )
+      const finalTag = recProgress?.topics?.find(r => r.id == tag.id);
+      const ceExpiringIn = finalTag.submission_date ? getRemainingDays(finalTag.submission_date) : null;
 
       return {
         ...tag,
+        ...finalTag,
+        status: undefined,
+        root_id: undefined,
+        level: undefined,
+        parent_id: undefined,
+        type: undefined,
         ce_expiring_in_days: ceExpiringIn,
-        progress,
+        levels: undefined
       };
 
     }));

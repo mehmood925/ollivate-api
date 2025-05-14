@@ -2182,7 +2182,7 @@ class TagService {
       // console.log('inside feedbacklesson')
       // console.log(feedbackTopic)
 
-      tag[CONSTANTS.PROGRESS] = Math.ceil(
+      tag[CONSTANTS.PROGRESS] = Math.floor(
         (tag.user_answer_count / tag.total_no_of_questions) * 100,
       )
 
@@ -2228,7 +2228,7 @@ class TagService {
       }
     
       const finalProgress = childrenWithProgress?.length
-        ? Math.ceil(tagProgressSum / childrenWithProgress.length)
+        ? Math.floor(tagProgressSum / childrenWithProgress.length)
         : 0;
     
       tag[CONSTANTS.PROGRESS] = finalProgress;
@@ -2815,6 +2815,48 @@ class TagService {
   }
 
   static async getEvaluationQuestions(params) {}
+
+  static async buildSingleTagHierarchyTree(params) {
+
+    let allTags = []
+    const parentChildMap = {};  // parentId -> [children]
+    const allTagsMap = {};      // tagId -> tag data
+    const reviewLessonKeys = [];
+    const revisedLessonKeys = [];
+    const lessonKeys = [];
+    const domains = []
+    const categories = []
+
+    allTags = await CrnaTagDal.getTagHierarchy(params)
+
+    for (const tag of allTags) {
+      allTagsMap[tag.id] = tag;
+  
+      if (!parentChildMap[tag.parent_id]) {
+        parentChildMap[tag.parent_id] = [];
+      }
+      parentChildMap[tag.parent_id].push(tag);
+
+      if (tag.type === CONSTANTS.LESSON ) {
+        if (tag.title === 'Revised Lesson') {
+          revisedLessonKeys.push(`${tag.id}`);
+        } else {
+          lessonKeys.push(`${tag.id}`);
+        }
+      }
+
+      if(tag.type === 'domain' && !tag.parent_id) {
+        domains.push(tag)
+      }      
+
+      if(tag.type === 'category') {
+        categories.push(tag)
+      } 
+    
+    }
+    
+    return { parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories }
+  }
 }
 
 module.exports = { TagService };
