@@ -340,7 +340,7 @@ class EvaulationFormDal {
       }
       // const aanaSubmission = await AanaService.submitReport(payload);
       let aanaSubmission = {};
-        aanaSubmission['IsSubmissionSuccessful'] = Math.random() < 0.8;
+        aanaSubmission['IsSubmissionSuccessful'] = true;
       const newAanaResp = mergeWithTimestamp(
         existingResp || {},
         aanaSubmission ?? {
