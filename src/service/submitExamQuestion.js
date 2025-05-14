@@ -243,13 +243,18 @@ class ExamSubmissionService {
       answeredQuestions = examQuestionsObject.questions.filter(
         (obj) => obj.isAttempted,
       ).length;
-
-    const progress =
-      examQuestionsObject.is_game_mode && examQuestionsObject.isAttemptedBefore
-        ? examQuestionsObject.progress
-        : examQuestionsObject.is_game_mode
-          ? (withXp / examQuestionsObject.total_questions) * 100
-          : (answeredQuestions / examQuestionsObject.total_questions) * 100;
+      const areAllQuestionsAttemptedCorrect = examQuestionsObject.questions.every(
+      (obj) => obj.isAttemptedCorrect,
+    );
+      const { is_game_mode, isAttemptedBefore, total_questions } = examQuestionsObject;
+      let progress;
+      if (is_game_mode && isAttemptedBefore) {
+        progress = areAllQuestionsAttemptedCorrect ? 100 : (withXp / total_questions) * 100;
+      } else if (is_game_mode) {
+        progress = (withXp / total_questions) * 100;
+      } else {
+        progress = (answeredQuestions / total_questions) * 100;
+      }
 
     const xpAchieved = examQuestionsObject.questions
       .filter((obj) => obj.isAttemptedCorrect)

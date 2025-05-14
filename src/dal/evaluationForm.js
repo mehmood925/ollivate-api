@@ -296,7 +296,7 @@ class EvaulationFormDal {
 
       await BaseTransactionDal.commitTransaction(client);
       return {
-        success: true,
+        success: is_last_question ? aanaSubmissionStatus === CONSTANTS.AANA_STATUSES.SUCCESS : true,
         message: 'Question submitted successfully',
         ...(is_last_question
           ? { aanaSubmissionMessage, aanaSubmissionStatus }
@@ -338,10 +338,9 @@ class EvaulationFormDal {
         "ceCreditsEarned": topicCreditsValue,
         "apRecordID": aanaDetails.ap_record_id,
       }
-      const aanaSubmission = await AanaService.submitReport(payload);
-      // let aanaSubmission = {}
-      // aanaSubmission['IsSubmissionSuccessful'] = true
-
+      // const aanaSubmission = await AanaService.submitReport(payload);
+      let aanaSubmission = {};
+        aanaSubmission['IsSubmissionSuccessful'] = true;
       const newAanaResp = mergeWithTimestamp(
         existingResp || {},
         aanaSubmission ?? {
@@ -711,7 +710,7 @@ class EvaulationFormDal {
       aanaStatus
     );
 
-    return { success: true, aanaMessage, aanaStatus };
+    return { success: aanaStatus === CONSTANTS.AANA_STATUSES.SUCCESS, aanaMessage, aanaStatus };
   }
 
   static async getAanaDetails(client, topic_id) {

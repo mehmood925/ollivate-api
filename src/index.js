@@ -1,9 +1,11 @@
 require('dotenv').config();
+const AWSXRay = require('aws-xray-sdk');
 const express = require('express');
 const http = require('http');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const swaggerUi = require('swagger-ui-express');
+const AWS = AWSXRay.captureAWS(require('aws-sdk'));
 const swaggerDocument = require('./swagger.json');
 const { setRouter } = require('./routes/api');
 const { globalErrorHandler } = require('./utils/response');
@@ -43,11 +45,16 @@ if (process.env.ENV === 'development') {
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 }
 
+// SET X-RAY
+app.use(AWSXRay.express.openSegment('Ollivate'));
+
 // SET PUBLIC ROUTER
 setRouter(app);
 
 // GLOBAL ERROR LANDLER AS MIDDLEWARE
 app.use((err, req, res, next) => globalErrorHandler(err, req, res, next));
+
+app.use(AWSXRay.express.closeSegment());
 
 // CRON JOBS
 // DashboardCron.updateDashboardData();

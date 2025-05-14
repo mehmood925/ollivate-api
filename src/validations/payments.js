@@ -70,7 +70,93 @@ const confirmPaymentSchema = Joi.object({
     .required(),
 });
 
+const removeUpdatePaymentMethodSchema = Joi.object({
+  card_last4: safeString.string()
+    .htmlStrip()
+    .withoutBraces()
+    .withoutEquals()
+    .length(4)
+    .pattern(/^\d+$/)
+    .required()
+    .label('Card Last 4'),
+
+  stripe_payment_method_id: safeString.string()
+    .htmlStrip()
+    .withoutBraces()
+    .withoutEquals()
+    .required()
+    .label('Stripe Payment Method ID'),
+});
+
+
+const addUserPaymentMethodSchema = Joi.object({
+  payment_method_id: safeString.string()
+    .htmlStrip()
+    .withoutBraces()
+    .withoutEquals()
+    .required()
+    .label('Payment Method ID'),
+
+  meta_data: Joi.object({
+    card: safeString.string()
+      .htmlStrip()
+      .withoutBraces()
+      .withoutEquals()
+      .required()
+      .label('Card Brand'),
+
+    card_last4: safeString.string()
+      .htmlStrip()
+      .withoutBraces()
+      .withoutEquals()
+      .length(4)
+      .pattern(/^\d+$/)
+      .required()
+      .label('Card Last 4'),
+
+    card_type: safeString.string()
+      .htmlStrip()
+      .withoutBraces()
+      .withoutEquals()
+      .required()
+      .label('Card Type'),
+
+    exp_month: Joi.number()
+      .integer()
+      .min(1)
+      .max(12)
+      .required()
+      .label('Expiration Month'),
+
+    exp_year: Joi.number()
+      .integer()
+      .min(new Date().getFullYear())
+      .required()
+      .label('Expiration Year'),
+
+    type: safeString.string()
+      .htmlStrip()
+      .withoutBraces()
+      .withoutEquals()
+      .required()
+      .label('Payment Type')
+  }).required()
+});
+
+const cancelUpdateSubscriptionSchema = Joi.object({
+  subscription_id: Joi.number()
+    .integer()
+    .positive()
+    .required()
+    .label('Subscription ID')
+});
+
+
+
 module.exports = {
   createPaymentSchema,
   confirmPaymentSchema,
+  removeUpdatePaymentMethodSchema,
+  addUserPaymentMethodSchema,
+  cancelUpdateSubscriptionSchema
 };
