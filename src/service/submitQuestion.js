@@ -363,24 +363,23 @@ class SubmitQuestionService {
           logger.info(
             `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${answerCount}`,
           );
-          // let allLevelsCompleted = false
-          // if (tag.type === CONSTANTS.LESSON && isCorrect) {
-          //   if (answerCount >= tag.total_no_of_questions) {
-          //       // isLessonCompleted = true;
-          //     // allLevelsCompleted = await this.getTopicCompletion(levelId, userId)
+          const isLessonCompleted = (tag.type === CONSTANTS.LESSON && isCorrect && answerCount >= tag.total_no_of_questions)
 
-          //     /** this logic is buggy */
-          //     // const wrongQuestionCount =
-          //     //   await CrnaUserTagDal.getFlawlessQuestionsForLesson(tag.id, userId); // issue in this query
-          //     // if (wrongQuestionCount === 0) isLessonFlawless = true;
-          //     // if (isLessonFlawless) {
-          //     //   await CrnaUserTagDal.updateById(existingUserTag.id, [
-          //     //     { column: 'flawless', value: true },
-          //     //   ]);
-          //     // }
-          //     /*** end of buggy logic */
-          //   }
-          // }
+          if (isLessonCompleted) {
+            const lessonUpdates = [{ column: 'is_lesson_complete', value: true }]
+            logger.info(
+              `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},is_lesson_complete `,
+            );
+            const wrongQuestionCount = await CrnaUserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
+            if (wrongQuestionCount === 0) {
+              lessonUpdates.push({ column: 'flawless', value: true })
+              logger.info(
+                `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},flawless `,
+              );
+            }
+            /* update lesson complete and flawless */
+            await CrnaUserTagDal.updateById(existingUserTag.id, lessonUpdates);
+          }
           /** UPDATE submission_date for crna */
           if(tag.type === CONSTANTS.TOPIC && (answerCount >= tag.total_no_of_questions )) {
             const tagUpdates = [{ column: 'submission_date', value: new Date()}]
