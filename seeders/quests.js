@@ -65,6 +65,9 @@ const seedQuests = async (params) => {
       record.is_active = true;
       record.role_id = roles[record.role];
 
+      /** Deleting role as we got role_id from this and if I don't remove it'll be consider as column of quest table which isn't */
+      delete record.role;
+
       const file = svgFiles.find((icon) => icon === `${record.title}.svg`);
       const filePath = path.join(folderPath, file);
       const url = await uploadToS3(filePath, file);
