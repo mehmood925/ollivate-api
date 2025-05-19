@@ -58,7 +58,7 @@ class CrnaUserTagDal {
       select 
       CAST(COUNT(*) AS INTEGER) AS user_tag_count 
       from "crna_user_tag" ut 
-      inner join tag_tag_rel ttr on (ut.tag_id = ttr.tag_id) 
+      inner join crna_tag_tag_rel ttr on (ut.tag_id = ttr.tag_id) 
       where ut.flawless = false AND ut.user_id = $2 
       and ttr.parent_id = $1
     `;
