@@ -1,4 +1,5 @@
-const { TagDal } = require("../dal");
+const { TagDal, CrnaTagDal } = require("../dal");
+
 const { UserStarredDal } = require("../dal/userStarred");
 
 class UserStarredService {
@@ -30,9 +31,14 @@ class UserStarredService {
     return UserStarredDal.getAllByFilter(filter, pagination)
   }
 
-  static isTagQuestion(params, userType){
-    return TagDal.isTagQuestion(params.tag_id, userType);
+ 
+ static isTagQuestion(params, roleType) {
+    return roleType === CONSTANTS.CRNA
+      ? CrnaTagDal.isTagOfType(params.tag_id, 'question')
+      : TagDal.isTagQuestion(params.tag_id);
   }
+  
+  
 
   static alreadyStared(params){
     return UserStarredDal.getByUserIdAndTagId(params)

@@ -1648,11 +1648,10 @@ class TagDal {
     const result = await pool.query(query, [id]);
     return result;
   }
-  static async isTagQuestion(id, userType) {
-    const tableName = userType === 'crna' ? 'crna_tag' : 'tag';
+  static async isTagQuestion(id) {
   
     const query = `
-      SELECT * FROM ${tableName}
+      SELECT * FROM tag
       WHERE id = $1
         AND type = $2
     `;

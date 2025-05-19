@@ -15,14 +15,8 @@ class UserNotesController {
       const loggedUser = headers.loggedUser;
       let isTagQuestion = null;
       if(!await canUserCreateMoreNote(loggedUser.id, loggedUser.subscription_id)) throw new CustomError(errorMessages.CANT_ADD_MORE_NOTES_UPGRADE_SUBSCRIPTION)
-
-      if(loggedUser.role_title  === CONSTANTS.CRNA){
-        isTagQuestion = await UserNotesService.isTagQuestion(body, CONSTANTS.CRNA);
-      }
-      else {
-        isTagQuestion = await UserNotesService.isTagQuestion(body, CONSTANTS.SRNA)
-      }
-
+      const roleType = loggedUser.role_title === CONSTANTS.CRNA ? CONSTANTS.CRNA : CONSTANTS.SRNA;
+      await UserNotesService.isTagQuestion(body, roleType);
       if(!isTagQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
       const noteAlreadyExists = await UserNotesService.noteAlreadyExist({ tag_id: body.tag_id, user_id: loggedUser.id });
       if(noteAlreadyExists) throw new CustomError(errorMessages.NOTE_ALREADY_EXISTS)

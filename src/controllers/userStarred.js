@@ -15,17 +15,12 @@ class UserStarredController {
       const { headers, body } = req;
       const loggedUser = headers.loggedUser;
       let result = null;
-      let isTagQuestion = null;
       if(body.isStarred) {
         if(!await canUserStarredMoreQuestion(loggedUser.id, loggedUser.subscription_id)) throw new CustomError(errorMessages.CANT_STAR_MORE_QUESTIONS_UPGRADE_SUBSCRIPTION)
 
-        if(loggedUser.role_title  === CONSTANTS.CRNA){
-          isTagQuestion = await UserStarredService.isTagQuestion(body, CONSTANTS.CRNA);
-        }
-        else {
-          isTagQuestion = await UserStarredService.isTagQuestion(body, CONSTANTS.SRNA);
-        }
-
+        const roleType = loggedUser.role_title === CONSTANTS.CRNA ? CONSTANTS.CRNA : CONSTANTS.SRNA;
+        const isTagQuestion = await UserStarredService.isTagQuestion(body, roleType);
+          
        
         
 
