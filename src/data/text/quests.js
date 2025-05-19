@@ -83,6 +83,14 @@ const quests = [
     role: CONSTANTS.ROLE_CRNA,
     is_repeatable: false,
   },
+  {
+    title: 'Flawless Victory',
+    label: 'Complete x Lesson Without Any Incorrect Answers',
+    reward_id: 'xp',
+    type_id: 'daily',
+    role: CONSTANTS.ROLE_CRNA,
+    is_repeatable: true,
+  }
 ];
 
 const questStages = [
@@ -436,6 +444,41 @@ const questStages = [
     reward_value: 20000,
     duration: 1,
   },
+  {
+    quest_id: 'Flawless Victory',
+    title: 'Flawless Victory – Tier 1',
+    criteria: 'Complete 1 Lesson Without Any Incorrect Answers',
+    reward_value: 100,
+    duration: 1,
+  },
+  {
+    quest_id: 'Flawless Victory',
+    title: 'Flawless Victory – Tier 2',
+    criteria: 'Complete 2 Lesson Without Any Incorrect Answers',
+    reward_value: 150,
+    duration: 1,
+  },
+  {
+    quest_id: 'Flawless Victory',
+    title: 'Flawless Victory – Tier 3',
+    criteria: 'Complete 3 Lesson Without Any Incorrect Answers',
+    reward_value: 200,
+    duration: 1,
+  },
+  {
+    quest_id: 'Flawless Victory',
+    title: 'Flawless Victory – Tier 4',
+    criteria: 'Complete 4 Lesson Without Any Incorrect Answers',
+    reward_value: 250,
+    duration: 1,
+  },
+  {
+    quest_id: 'Flawless Victory',
+    title: 'Flawless Victory – Tier 5',
+    criteria: 'Complete 5 Lesson Without Any Incorrect Answers',
+    reward_value: 500,
+    duration: 1,
+  }
 ];
 
 const stageValues = [
@@ -739,6 +782,31 @@ const stageValues = [
     action_item: 'x1',
     value: 20,
   },
+  {
+    stage_id: 'Complete 1 Lesson Without Any Incorrect Answers',
+    action_item: 'x1',
+    value: 1,
+  },
+  {
+    stage_id: 'Complete 2 Lesson Without Any Incorrect Answers',
+    action_item: 'x1',
+    value: 2,
+  },
+  {
+    stage_id: 'Complete 3 Lesson Without Any Incorrect Answers',
+    action_item: 'x1',
+    value: 3,
+  },
+  {
+    stage_id: 'Complete 4 Lesson Without Any Incorrect Answers',
+    action_item: 'x1',
+    value: 4,
+  },
+  {
+    stage_id: 'Complete 5 Lesson Without Any Incorrect Answers',
+    action_item: 'x1',
+    value: 5,
+  }
 ];
 
 module.exports = { quests, questStages, stageValues };
