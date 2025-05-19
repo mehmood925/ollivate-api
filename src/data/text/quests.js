@@ -100,6 +100,7 @@ const questStages = [
     criteria: 'Answer any 10 new questions',
     reward_value: 250,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Daily Explorer',
@@ -107,6 +108,7 @@ const questStages = [
     criteria: 'Answer any 15 new questions',
     reward_value: 375,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Daily Explorer',
@@ -114,6 +116,7 @@ const questStages = [
     criteria: 'Answer any 20 new questions',
     reward_value: 500,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Daily Explorer',
@@ -121,6 +124,7 @@ const questStages = [
     criteria: 'Answer any 25 new questions',
     reward_value: 625,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Daily Explorer',
@@ -128,6 +132,7 @@ const questStages = [
     criteria: 'Answer any 30 new questions',
     reward_value: 750,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Focused Learner',
@@ -135,6 +140,7 @@ const questStages = [
     criteria: 'Spend 10 minutes in lessons',
     reward_value: 50,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Focused Learner',
@@ -142,6 +148,7 @@ const questStages = [
     criteria: 'Spend 15 minutes in lessons',
     reward_value: 75,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Focused Learner',
@@ -149,6 +156,7 @@ const questStages = [
     criteria: 'Spend 20 minutes in lessons',
     reward_value: 100,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Focused Learner',
@@ -156,6 +164,7 @@ const questStages = [
     criteria: 'Spend 25 minutes in lessons',
     reward_value: 125,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Focused Learner',
@@ -163,6 +172,7 @@ const questStages = [
     criteria: 'Spend 30 minutes in lessons',
     reward_value: 150,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Master of Diversity',
@@ -170,6 +180,7 @@ const questStages = [
     criteria: 'Complete 1 lesson from 2 topics',
     reward_value: 400,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Master of Diversity',
@@ -177,6 +188,7 @@ const questStages = [
     criteria: 'Complete 2 lesson from 2 topics',
     reward_value: 800,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Master of Diversity',
@@ -184,6 +196,7 @@ const questStages = [
     criteria: 'Complete 3 lesson from 2 topics',
     reward_value: 1200,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Master of Diversity',
@@ -191,6 +204,7 @@ const questStages = [
     criteria: 'Complete 4 lesson from 2 topics',
     reward_value: 1600,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Master of Diversity',
@@ -198,6 +212,7 @@ const questStages = [
     criteria: 'Complete 5 lesson from 2 topics',
     reward_value: 2000,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Flawless Victory',
@@ -205,6 +220,7 @@ const questStages = [
     criteria: 'Complete 1 lesson without any incorrect answers',
     reward_value: 200,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Flawless Victory',
@@ -212,6 +228,7 @@ const questStages = [
     criteria: 'Complete 2 lesson without any incorrect answers',
     reward_value: 400,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Flawless Victory',
@@ -219,6 +236,7 @@ const questStages = [
     criteria: 'Complete 3 lesson without any incorrect answers',
     reward_value: 600,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Flawless Victory',
@@ -226,6 +244,7 @@ const questStages = [
     criteria: 'Complete 4 lesson without any incorrect answers',
     reward_value: 800,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Flawless Victory',
@@ -233,6 +252,7 @@ const questStages = [
     criteria: 'Complete 5 lesson without any incorrect answers',
     reward_value: 1000,
     duration: 1,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Streak Master',
@@ -240,6 +260,7 @@ const questStages = [
     criteria: 'Complete 3 days streak',
     reward_value: 150,
     duration: 3,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Streak Master',
@@ -247,6 +268,7 @@ const questStages = [
     criteria: 'Complete 6 days streak',
     reward_value: 300,
     duration: 6,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Streak Master',
@@ -254,6 +276,7 @@ const questStages = [
     criteria: 'Complete 9 days streak',
     reward_value: 450,
     duration: 9,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Streak Master',
@@ -261,13 +284,15 @@ const questStages = [
     criteria: 'Complete 12 days streak',
     reward_value: 600,
     duration: 12,
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Streak Master',
     title: '15-Day Streak Master',
     criteria: 'Complete 15 days streak',
     reward_value: 750,
-    duration: 15,
+    duration: 15, 
+    role: CONSTANTS.ROLE_SRNA
   },
   {
     quest_id: 'Accuracy Streak Challenge',
@@ -275,6 +300,7 @@ const questStages = [
     criteria: 'Answer 5 Questions Correctly In A Row',
     reward_value: 250,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Accuracy Streak Challenge',
@@ -282,6 +308,7 @@ const questStages = [
     criteria: 'Answer 10 Questions Correctly In A Row',
     reward_value: 500,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Accuracy Streak Challenge',
@@ -289,6 +316,7 @@ const questStages = [
     criteria: 'Answer 15 Questions Correctly In A Row',
     reward_value: 750,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Accuracy Streak Challenge',
@@ -296,6 +324,7 @@ const questStages = [
     criteria: 'Answer 20 Questions Correctly In A Row',
     reward_value: 1000,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Accuracy Streak Challenge',
@@ -303,6 +332,7 @@ const questStages = [
     criteria: 'Answer 25 Questions Correctly In A Row',
     reward_value: 1500,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Consistency Champ',
@@ -310,6 +340,7 @@ const questStages = [
     criteria: 'Play 2 Days in a Row',
     reward_value: 100,
     duration: 2,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Consistency Champ',
@@ -317,6 +348,7 @@ const questStages = [
     criteria: 'Play 3 Days in a Row',
     reward_value: 150,
     duration: 3,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Consistency Champ',
@@ -324,6 +356,7 @@ const questStages = [
     criteria: 'Play 4 Days in a Row',
     reward_value: 200,
     duration: 4,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Consistency Champ',
@@ -331,6 +364,7 @@ const questStages = [
     criteria: 'Play 5 Days in a Row',
     reward_value: 250,
     duration: 5,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Consistency Champ',
@@ -338,6 +372,7 @@ const questStages = [
     criteria: 'Play 6 Days in a Row',
     reward_value: 300,
     duration: 6,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Diverse Knowledge Explorer',
@@ -345,6 +380,7 @@ const questStages = [
     criteria: 'Complete 1 Lesson in 2 Topics',
     reward_value: 100,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Diverse Knowledge Explorer',
@@ -352,6 +388,7 @@ const questStages = [
     criteria: 'Complete 2 Lesson in 3 Topics',
     reward_value: 150,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Diverse Knowledge Explorer',
@@ -359,6 +396,7 @@ const questStages = [
     criteria: 'Complete 3 Lesson in 5 Topics',
     reward_value: 200,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Diverse Knowledge Explorer',
@@ -366,6 +404,7 @@ const questStages = [
     criteria: 'Complete All Lessons (4) in 3 Topics',
     reward_value: 250,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Diverse Knowledge Explorer',
@@ -373,6 +412,7 @@ const questStages = [
     criteria: 'Complete All Lessons (4) in 5 Topics',
     reward_value: 300,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Daily XP Hustler',
@@ -380,6 +420,7 @@ const questStages = [
     criteria: 'Earn 200 XP Today',
     reward_value: 100,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Daily XP Hustler',
@@ -387,6 +428,7 @@ const questStages = [
     criteria: 'Earn 300 XP Today',
     reward_value: 150,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Daily XP Hustler',
@@ -394,6 +436,7 @@ const questStages = [
     criteria: 'Earn 400 XP Today',
     reward_value: 200,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Daily XP Hustler',
@@ -401,6 +444,7 @@ const questStages = [
     criteria: 'Earn 500 XP Today',
     reward_value: 250,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Daily XP Hustler',
@@ -408,6 +452,7 @@ const questStages = [
     criteria: 'Earn 600 XP Today',
     reward_value: 300,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'CE Submission',
@@ -415,6 +460,7 @@ const questStages = [
     criteria: 'Submit Your First CE',
     reward_value: 1000,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'CE Submission',
@@ -422,6 +468,7 @@ const questStages = [
     criteria: 'Submit 3 CE credits',
     reward_value: 3000,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'CE Submission',
@@ -429,6 +476,7 @@ const questStages = [
     criteria: 'Submit 5 CE credits',
     reward_value: 5000,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'CE Submission',
@@ -436,6 +484,7 @@ const questStages = [
     criteria: 'Submit 10 CE credits',
     reward_value: 10000,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'CE Submission',
@@ -443,6 +492,7 @@ const questStages = [
     criteria: 'Submit 20 CE credits',
     reward_value: 20000,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Flawless Victory',
@@ -450,6 +500,7 @@ const questStages = [
     criteria: 'Complete 1 Lesson Without Any Incorrect Answers',
     reward_value: 100,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Flawless Victory',
@@ -457,6 +508,7 @@ const questStages = [
     criteria: 'Complete 2 Lesson Without Any Incorrect Answers',
     reward_value: 150,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Flawless Victory',
@@ -464,6 +516,7 @@ const questStages = [
     criteria: 'Complete 3 Lesson Without Any Incorrect Answers',
     reward_value: 200,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Flawless Victory',
@@ -471,6 +524,7 @@ const questStages = [
     criteria: 'Complete 4 Lesson Without Any Incorrect Answers',
     reward_value: 250,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   },
   {
     quest_id: 'Flawless Victory',
@@ -478,6 +532,7 @@ const questStages = [
     criteria: 'Complete 5 Lesson Without Any Incorrect Answers',
     reward_value: 500,
     duration: 1,
+    role: CONSTANTS.ROLE_CRNA
   }
 ];
 
