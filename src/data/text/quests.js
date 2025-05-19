@@ -1,3 +1,5 @@
+const { CONSTANTS } = require('../../constant/constant');
+
 require('dotenv').config();
 
 const quests = [
@@ -6,30 +8,48 @@ const quests = [
     label: 'Answer any x new questions',
     reward_id: 'xp',
     type_id: 'daily',
+    role: CONSTANTS.ROLE_SRNA,
+    is_repeatable: true,
   },
   {
     title: 'Focused Learner',
     label: 'Spend x minutes in lessons.',
     reward_id: 'xp',
     type_id: 'daily',
+    role: CONSTANTS.ROLE_SRNA,
+    is_repeatable: true,
   },
   {
     title: 'Master of Diversity',
     label: 'Complete x lesson from y topics',
     reward_id: 'xp',
     type_id: 'daily',
+    role: CONSTANTS.ROLE_SRNA,
+    is_repeatable: true,  
   },
   {
     title: 'Flawless Victory',
     label: 'Complete x lesson without any incorrect answers',
     reward_id: 'xp',
     type_id: 'daily',
+    role: CONSTANTS.ROLE_SRNA,
+    is_repeatable: true,
   },
   {
     title: 'Streak Master',
     label: 'Complete x days streak',
     reward_id: 'xp',
     type_id: 'daily',
+    role: CONSTANTS.ROLE_SRNA,
+    is_repeatable: true,
+  },
+  {
+    title: 'Accuracy Streak Challenge',
+    label: 'Answer x Questions Correctly In A Row',
+    reward_id: 'xp',
+    type_id: 'daily',
+    role: CONSTANTS.ROLE_CRNA,
+    is_repeatable: true,
   },
 ];
 
@@ -209,6 +229,41 @@ const questStages = [
     reward_value: 750,
     duration: 15,
   },
+  {
+    quest_id: 'Accuracy Streak Challenge',
+    title: 'Accuracy Streak Challenge - Tier 1',
+    criteria: 'Answer 5 Questions Correctly In A Row',
+    reward_value: 250,
+    duration: 1,
+  },
+  {
+    quest_id: 'Accuracy Streak Challenge',
+    title: 'Accuracy Streak Challenge - Tier 2',
+    criteria: 'Answer 10 Questions Correctly In A Row',
+    reward_value: 500,
+    duration: 1,
+  },
+  {
+    quest_id: 'Accuracy Streak Challenge',
+    title: 'Accuracy Streak Challenge - Tier 3',
+    criteria: 'Answer 15 Questions Correctly In A Row',
+    reward_value: 750,
+    duration: 1,
+  },
+  {
+    quest_id: 'Accuracy Streak Challenge',
+    title: 'Accuracy Streak Challenge - Tier 4',
+    criteria: 'Answer 20 Questions Correctly In A Row',
+    reward_value: 1000,
+    duration: 1,
+  },
+  {
+    quest_id: 'Accuracy Streak Challenge',
+    title: 'Accuracy Streak Challenge - Tier 5',
+    criteria: 'Answer 25 Questions Correctly In A Row',
+    reward_value: 1500,
+    duration: 1,
+  },
 ];
 
 const stageValues = [
@@ -361,6 +416,31 @@ const stageValues = [
     stage_id: 'Complete 15 days streak',
     action_item: 'x1',
     value: 15,
+  },
+  {
+    stage_id: 'Answer 5 Questions Correctly In A Row',
+    action_item: 'x1',
+    value: 5,
+  },
+  {
+    stage_id: 'Answer 10 Questions Correctly In A Row',
+    action_item: 'x1',
+    value: 10,
+  },
+  {
+    stage_id: 'Answer 15 Questions Correctly In A Row',
+    action_item: 'x1',
+    value: 15,
+  },
+  {
+    stage_id: 'Answer 20 Questions Correctly In A Row',
+    action_item: 'x1',
+    value: 20,
+  },
+  {
+    stage_id: 'Answer 25 Questions Correctly In A Row',
+    action_item: 'x1',
+    value: 25,
   },
 ];
 

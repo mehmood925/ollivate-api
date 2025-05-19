@@ -11,6 +11,16 @@ async function fetchRecord(client, params) {
   return response.rows[0];
 }
 
+async function fetchRoles(client) {
+  const query = `SELECT id, title FROM "role"`;
+  const response = await client.query(query);
+  const roleMap = response.rows.reduce((acc, role) => {
+    acc[role.title] = role.id;
+    return acc;
+  }, {});
+  return roleMap;
+}
+
 async function createRecord(client, params) {
   const { record, table } = params;
   const keys = Object.keys(record).map((key) => `"${key}"`);
@@ -31,6 +41,7 @@ const seedQuests = async (params) => {
   const folderPath = path.join(__dirname, '../src/data/questIcons');
   const fileNames = fs.readdirSync(folderPath); // Read all files in the folder
   const svgFiles = fileNames.filter((file) => path.extname(file) === '.svg'); // Filter SVG files
+  const roles = await fetchRoles(client);
 
   for (let record of quests) {
     const questExists = await fetchRecord(client, {
@@ -52,6 +63,7 @@ const seedQuests = async (params) => {
       record.reward_id = reward_id.id;
       record.type_id = type_id.id;
       record.is_active = true;
+      record.role_id = roles[record.role];
 
       const file = svgFiles.find((icon) => icon === `${record.title}.svg`);
       const filePath = path.join(folderPath, file);
