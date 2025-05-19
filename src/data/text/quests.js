@@ -67,6 +67,14 @@ const quests = [
     role: CONSTANTS.ROLE_CRNA,
     is_repeatable: true,
   },
+  {
+    title: 'Daily XP Hustler',
+    label: 'Earn x XP Today',
+    reward_id: 'xp',
+    type_id: 'daily',
+    role: CONSTANTS.ROLE_CRNA,
+    is_repeatable: true,
+  },
 ];
 
 const questStages = [
@@ -350,6 +358,41 @@ const questStages = [
     reward_value: 300,
     duration: 1,
   },
+  {
+    quest_id: 'Daily XP Hustler',
+    title: 'Daily XP Hustler – Tier 1',
+    criteria: 'Earn 200 XP Today',
+    reward_value: 100,
+    duration: 1,
+  },
+  {
+    quest_id: 'Daily XP Hustler',
+    title: 'Daily XP Hustler – Tier 2',
+    criteria: 'Earn 300 XP Today',
+    reward_value: 150,
+    duration: 1,
+  },
+  {
+    quest_id: 'Daily XP Hustler',
+    title: 'Daily XP Hustler – Tier 3',
+    criteria: 'Earn 400 XP Today',
+    reward_value: 200,
+    duration: 1,
+  },
+  {
+    quest_id: 'Daily XP Hustler',
+    title: 'Daily XP Hustler – Tier 4',
+    criteria: 'Earn 500 XP Today',
+    reward_value: 250,
+    duration: 1,
+  },
+  {
+    quest_id: 'Daily XP Hustler',
+    title: 'Daily XP Hustler – Tier 5',
+    criteria: 'Earn 600 XP Today',
+    reward_value: 300,
+    duration: 1,
+  },
 ];
 
 const stageValues = [
@@ -602,6 +645,31 @@ const stageValues = [
     stage_id: 'Complete All Lessons (4) in 5 Topics',
     action_item: 'x2',
     value: 5,
+  },
+  {
+    stage_id: 'Earn 200 XP Today',
+    action_item: 'x1',
+    value: 200,
+  },
+  {
+    stage_id: 'Earn 300 XP Today',
+    action_item: 'x1',
+    value: 300,
+  },
+  {
+    stage_id: 'Earn 400 XP Today',
+    action_item: 'x1',
+    value: 400,
+  },
+  {
+    stage_id: 'Earn 500 XP Today',
+    action_item: 'x1',
+    value: 500,
+  },
+  {
+    stage_id: 'Earn 600 XP Today',
+    action_item: 'x1',
+    value: 600,
   },
 ];
 
