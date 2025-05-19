@@ -75,6 +75,14 @@ const quests = [
     role: CONSTANTS.ROLE_CRNA,
     is_repeatable: true,
   },
+  {
+    title: 'CE Submission',
+    label: 'Submit x CE credits',
+    reward_id: 'xp',
+    type_id: 'daily',
+    role: CONSTANTS.ROLE_CRNA,
+    is_repeatable: false,
+  },
 ];
 
 const questStages = [
@@ -393,6 +401,41 @@ const questStages = [
     reward_value: 300,
     duration: 1,
   },
+  {
+    quest_id: 'CE Submission',
+    title: 'CE Submission Mastery',
+    criteria: 'Submit Your First CE',
+    reward_value: 1000,
+    duration: 1,
+  },
+  {
+    quest_id: 'CE Submission',
+    title: 'CE Explorer',
+    criteria: 'Submit 3 CE credits',
+    reward_value: 3000,
+    duration: 1,
+  },
+  {
+    quest_id: 'CE Submission',
+    title: 'CE Contributor',
+    criteria: 'Submit 5 CE credits',
+    reward_value: 5000,
+    duration: 1,
+  },
+  {
+    quest_id: 'CE Submission',
+    title: 'CE Enthusiast',
+    criteria: 'Submit 10 CE credits',
+    reward_value: 10000,
+    duration: 1,
+  },
+  {
+    quest_id: 'CE Submission',
+    title: 'CE Completionist',
+    criteria: 'Submit 20 CE credits',
+    reward_value: 20000,
+    duration: 1,
+  },
 ];
 
 const stageValues = [
@@ -670,6 +713,31 @@ const stageValues = [
     stage_id: 'Earn 600 XP Today',
     action_item: 'x1',
     value: 600,
+  },
+  {
+    stage_id: 'Submit Your First CE',
+    action_item: 'x1',
+    value: 1,
+  },
+  {
+    stage_id: 'Submit 3 CE credits',
+    action_item: 'x1',
+    value: 3,
+  },
+  {
+    stage_id: 'Submit 5 CE credits',
+    action_item: 'x1',
+    value: 5,
+  },
+  {
+    stage_id: 'Submit 10 CE credits',
+    action_item: 'x1',
+    value: 10,
+  },
+  {
+    stage_id: 'Submit 20 CE credits',
+    action_item: 'x1',
+    value: 20,
   },
 ];
 
