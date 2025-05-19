@@ -1648,18 +1648,19 @@ class TagDal {
     const result = await pool.query(query, [id]);
     return result;
   }
-
-  static async isTagQuestion(id) {
+  static async isTagQuestion(id, userType) {
+    const tableName = userType === 'crna' ? 'crna_tag' : 'tag';
+  
     const query = `
-      SELECT * FROM tag
-        WHERE 
-          id = $1
-          AND type = $2
+      SELECT * FROM ${tableName}
+      WHERE id = $1
+        AND type = $2
     `;
-
+  
     const result = await pool.query(query, [id, 'question']);
     return result.rows.length;
   }
+  
 
   static async addReasonAndIncrementReportCountById(id, obj) {
     const query = `

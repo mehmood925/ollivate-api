@@ -30,8 +30,8 @@ class UserStarredService {
     return UserStarredDal.getAllByFilter(filter, pagination)
   }
 
-  static isTagQuestion(params){
-    return TagDal.isTagQuestion(params.tag_id);
+  static isTagQuestion(params, userType){
+    return TagDal.isTagQuestion(params.tag_id, userType);
   }
 
   static alreadyStared(params){
