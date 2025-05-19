@@ -59,6 +59,14 @@ const quests = [
     role: CONSTANTS.ROLE_CRNA,
     is_repeatable: true,
   },
+  {
+    title: 'Diverse Knowledge Explorer',
+    label: 'Complete x Lesson in y Topics',
+    reward_id: 'xp',
+    type_id: 'daily',
+    role: CONSTANTS.ROLE_CRNA,
+    is_repeatable: true,
+  },
 ];
 
 const questStages = [
@@ -307,6 +315,41 @@ const questStages = [
     reward_value: 300,
     duration: 6,
   },
+  {
+    quest_id: 'Diverse Knowledge Explorer',
+    title: 'Diverse Knowledge Explorer – Tier 1',
+    criteria: 'Complete 1 Lesson in 2 Topics',
+    reward_value: 100,
+    duration: 1,
+  },
+  {
+    quest_id: 'Diverse Knowledge Explorer',
+    title: 'Diverse Knowledge Explorer – Tier 2',
+    criteria: 'Complete 2 Lesson in 3 Topics',
+    reward_value: 150,
+    duration: 1,
+  },
+  {
+    quest_id: 'Diverse Knowledge Explorer',
+    title: 'Diverse Knowledge Explorer – Tier 3',
+    criteria: 'Complete 3 Lesson in 5 Topics',
+    reward_value: 200,
+    duration: 1,
+  },
+  {
+    quest_id: 'Diverse Knowledge Explorer',
+    title: 'Diverse Knowledge Explorer – Tier 4',
+    criteria: 'Complete All Lessons (4) in 3 Topics',
+    reward_value: 250,
+    duration: 1,
+  },
+  {
+    quest_id: 'Diverse Knowledge Explorer',
+    title: 'Diverse Knowledge Explorer – Tier 5',
+    criteria: 'Complete All Lessons (4) in 5 Topics',
+    reward_value: 300,
+    duration: 1,
+  },
 ];
 
 const stageValues = [
@@ -509,6 +552,56 @@ const stageValues = [
     stage_id: 'Play 6 Days in a Row',
     action_item: 'x1',
     value: 6,
+  },
+  {
+    stage_id: 'Complete 1 Lesson in 2 Topics',
+    action_item: 'x1',
+    value: 1,
+  },
+  {
+    stage_id: 'Complete 1 Lesson in 2 Topics',
+    action_item: 'x2',
+    value: 2,
+  },
+  {
+    stage_id: 'Complete 2 Lesson in 3 Topics',
+    action_item: 'x1',
+    value: 2,
+  },
+  {
+    stage_id: 'Complete 2 Lesson in 3 Topics',
+    action_item: 'x2',
+    value: 3,
+  },
+  {
+    stage_id: 'Complete 3 Lesson in 5 Topics',
+    action_item: 'x1',
+    value: 3,
+  },
+  {
+    stage_id: 'Complete 3 Lesson in 5 Topics',
+    action_item: 'x2',
+    value: 5,
+  },
+  {
+    stage_id: 'Complete All Lessons (4) in 3 Topics',
+    action_item: 'x1',
+    value: 4,
+  },
+  {
+    stage_id: 'Complete All Lessons (4) in 3 Topics',
+    action_item: 'x2',
+    value: 3,
+  },
+  {
+    stage_id: 'Complete All Lessons (4) in 5 Topics',
+    action_item: 'x1',
+    value: 4,
+  },
+  {
+    stage_id: 'Complete All Lessons (4) in 5 Topics',
+    action_item: 'x2',
+    value: 5,
   },
 ];
 
