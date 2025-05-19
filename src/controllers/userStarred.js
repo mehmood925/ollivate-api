@@ -18,9 +18,8 @@ class UserStarredController {
       let isTagQuestion = null;
       if(body.isStarred) {
         if(!await canUserStarredMoreQuestion(loggedUser.id, loggedUser.subscription_id)) throw new CustomError(errorMessages.CANT_STAR_MORE_QUESTIONS_UPGRADE_SUBSCRIPTION)
-        const userRole = await UserDal.getByIndex('id', loggedUser.id);
-        const crnaUser = await RoleDal.getByIndex('title', CONSTANTS.CRNA);
-        if(crnaUser.id === userRole.role_id){
+
+        if(loggedUser.role_title  === CONSTANTS.CRNA){
           isTagQuestion = await UserStarredService.isTagQuestion(body, CONSTANTS.CRNA);
         }
         else {

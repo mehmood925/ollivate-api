@@ -15,11 +15,8 @@ class UserNotesController {
       const loggedUser = headers.loggedUser;
       let isTagQuestion = null;
       if(!await canUserCreateMoreNote(loggedUser.id, loggedUser.subscription_id)) throw new CustomError(errorMessages.CANT_ADD_MORE_NOTES_UPGRADE_SUBSCRIPTION)
-      
 
-      const userRole = await UserDal.getByIndex('id', loggedUser.id);
-      const crnaUser = await RoleDal.getByIndex('title', CONSTANTS.CRNA);
-      if(crnaUser.id === userRole.role_id){
+      if(loggedUser.role_title  === CONSTANTS.CRNA){
         isTagQuestion = await UserNotesService.isTagQuestion(body, CONSTANTS.CRNA);
       }
       else {
