@@ -51,6 +51,14 @@ const quests = [
     role: CONSTANTS.ROLE_CRNA,
     is_repeatable: true,
   },
+  {
+    title: 'Consistency Champ',
+    label: 'Play x Days in a Row',
+    reward_id: 'xp',
+    type_id: 'daily',
+    role: CONSTANTS.ROLE_CRNA,
+    is_repeatable: true,
+  },
 ];
 
 const questStages = [
@@ -264,6 +272,41 @@ const questStages = [
     reward_value: 1500,
     duration: 1,
   },
+  {
+    quest_id: 'Consistency Champ',
+    title: 'Consistency Champ – Tier 1',
+    criteria: 'Play 2 Days in a Row',
+    reward_value: 100,
+    duration: 1,
+  },
+  {
+    quest_id: 'Consistency Champ',
+    title: 'Consistency Champ – Tier 2',
+    criteria: 'Play 3 Days in a Row',
+    reward_value: 150,
+    duration: 1,
+  },
+  {
+    quest_id: 'Consistency Champ',
+    title: 'Consistency Champ – Tier 3',
+    criteria: 'Play 4 Days in a Row',
+    reward_value: 200,
+    duration: 1,
+  },
+  {
+    quest_id: 'Consistency Champ',
+    title: 'Consistency Champ – Tier 4',
+    criteria: 'Play 5 Days in a Row',
+    reward_value: 250,
+    duration: 1,
+  },
+  {
+    quest_id: 'Consistency Champ',
+    title: 'Consistency Champ – Tier 5',
+    criteria: 'Play 6 Days in a Row',
+    reward_value: 300,
+    duration: 1,
+  },
 ];
 
 const stageValues = [
@@ -441,6 +484,31 @@ const stageValues = [
     stage_id: 'Answer 25 Questions Correctly In A Row',
     action_item: 'x1',
     value: 25,
+  },
+  {
+    stage_id: 'Play 2 Days in a Row',
+    action_item: 'x1',
+    value: 2,
+  },
+  {
+    stage_id: 'Play 3 Days in a Row',
+    action_item: 'x1',
+    value: 3,
+  },
+  {
+    stage_id: 'Play 4 Days in a Row',
+    action_item: 'x1',
+    value: 4,
+  },
+  {
+    stage_id: 'Play 5 Days in a Row',
+    action_item: 'x1',
+    value: 5,
+  },
+  {
+    stage_id: 'Play 6 Days in a Row',
+    action_item: 'x1',
+    value: 6,
   },
 ];
 
