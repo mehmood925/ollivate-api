@@ -151,9 +151,15 @@ class SubscriptionService {
         const latestTransaction = receiptValidated?.latest_receipt_info.find(item => item.product_id == productId);
         
         logger.info("USER ID " + userId + "ORIGINAL TRANSACTION ID " + latestTransaction?.original_transaction_id)
+        
+        const subscription = await SubscriptionDal.getByIndex('ios_subs_id', productId)
+        logger.info("Product ID " + productId + "Subscription ID " + subscription?.id)
 
         await UserDal.updateById(userId, [
-          { column: 'ios_transaction_id', value: latestTransaction?.original_transaction_id }
+          { column: 'ios_transaction_id', value: latestTransaction?.original_transaction_id },
+          { column: CONSTANTS.IOS_WEBHOOK.COMMON.IS_PREMIUM, value: true },
+          { column: CONSTANTS.IOS_WEBHOOK.COMMON.HEART, value: -1 },
+          { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: subscription?.id }
         ])
 
         await UserSubscriptionDal.updateUserSubsbyOriginalTransId(userId, latestTransaction?.original_transaction_id)
