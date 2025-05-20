@@ -13,13 +13,18 @@ logger.info(`> Redis Configuration:
   Password Set: ${!!redisPassword}
 `);
 
-const client = createClient({
+const redisOptions = {
   socket: {
     host: redisHost,
     port: redisPort,
   },
-  password: process.env.ENV === 'development' ? redisPassword : undefined,
-});
+};
+
+if (process.env.ENV === 'development') {
+  redisOptions.password = redisPassword;
+}
+
+const client = createClient(redisOptions);
 
 client.on('error', (err) => {
   logger.error('Redis Client Error:', err);
