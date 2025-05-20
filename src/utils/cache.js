@@ -18,7 +18,7 @@ const client = createClient({
     host: redisHost,
     port: redisPort,
   },
-  // password: process.env.ENV === 'development' ? redisPassword : undefined,
+  password: process.env.ENV === 'development' ? redisPassword : undefined,
 });
 
 client.on('error', (err) => {
