@@ -33,6 +33,7 @@ const errorMessages = require('../constant/error-messages');
 const { getRemainingDays } = require('../utils/evaluationForm');
 const { createPagination } = require('../utils/common');
 const { TagService } = require('./tag');
+const { CrnaUserQuestDal } = require('../dal/crnaUserQuest');
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
