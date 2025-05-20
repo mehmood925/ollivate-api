@@ -748,9 +748,16 @@ class UserService {
   }
 
   static async activeQuests(params) {
-    let activeQuests = await UserQuestDal.getActiveQuestsByUserId({
-      userId: params.user.id,
-    });
+    let activeQuests = null;
+    if(params.user?.role_title === CONSTANTS.ROLE_SRNA){
+      activeQuests = await UserQuestDal.getActiveQuestsByUserId({
+        userId: params.user.id,
+      });
+    }else if(params.user?.role_title === CONSTANTS.ROLE_CRNA){
+      activeQuests = await CrnaUserQuestDal.getActiveQuestsByUserId({
+        userId: params.user.id,
+      });
+    }
     if (!activeQuests) {
       return [];
     }
@@ -768,9 +775,16 @@ class UserService {
         else return;
       }),
     );
-    activeQuests = await UserQuestDal.getActiveQuestsByUserId({
-      userId: params.user.id,
-    });
+
+   if(params.user?.role_title === CONSTANTS.ROLE_SRNA){
+      activeQuests = await UserQuestDal.getActiveQuestsByUserId({
+        userId: params.user.id,
+      });
+    }else if(params.user?.role_title === CONSTANTS.ROLE_CRNA){
+      activeQuests = await CrnaUserQuestDal.getActiveQuestsByUserId({
+        userId: params.user.id,
+      });
+    }
     await Promise.all(
       activeQuests.map(async (quest) => {
         if (quest.expires_on > currentTime) {
