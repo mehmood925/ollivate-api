@@ -28,13 +28,13 @@ class UserNotesService {
   }
 
   static getAllUserNotes(params){
-    const { index, value, skip, limit, filter, search } = params;
-    return UserNotesDal.getAllUserNotes(index, value, { skip, limit }, filter, search);
+    const { index, value, skip, limit, filter, search, role } = params;
+    return UserNotesDal.getAllUserNotes(index, value, { skip, limit }, filter, search, role);
   }
 
   static getAllUserNotesCount(params){
-    const { index, value, filter, search } = params;
-    return UserNotesDal.getAllUserNotes(index, value, null, filter, search, true);
+    const { index, value, filter, search, role } = params;
+    return UserNotesDal.getAllUserNotes(index, value, null, filter, search,role, true);
   }
 
   static deleteUserNotes(params){
@@ -52,8 +52,8 @@ class UserNotesService {
   }
 
   static getAllByFilter(params){
-    const { filter, pagination } = params;
-    return UserNotesDal.getAllByFilter(filter, pagination)
+    const { filter, pagination, role=CONSTANTS.CRNA } = params;
+    return UserNotesDal.getAllByFilter(filter, pagination, role)
   }
 }
 

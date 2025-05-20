@@ -14,13 +14,13 @@ class UserStarredService {
   }
 
   static getAllUserStarred(params){
-    const { index, value, skip, limit, filter, search } = params;
-    return UserStarredDal.getAllUserStarred(index, value, { skip, limit }, filter, search);
+    const { index, value, skip, limit, filter, search, role } = params;
+    return UserStarredDal.getAllUserStarred(index, value, { skip, limit }, filter, search, role);
   }
 
   static getAllUserStarredCount(params){
-    const { index, value, filter, search } = params;
-    return UserStarredDal.getAllUserStarred(index, value, null, filter, search, true);
+    const { index, value, filter, search,role } = params;
+    return UserStarredDal.getAllUserStarred(index, value, null, filter, search,role, true);
   }
 
   static deleteUserStarred(params){

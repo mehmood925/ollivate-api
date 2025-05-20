@@ -2,6 +2,8 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
+const { getTableName } = require('../utils/common');
+const { CONSTANTS } = require('../constant/constant');
 
 class UserNotesDal {
   static async create(params) {
@@ -28,7 +30,12 @@ class UserNotesDal {
     return result.rows[0];
   }
 
-  static async getAllUserNotes(index, value, pagination, filter, search, countRecords = false) {
+  static async getAllUserNotes(index, value, pagination, filter, search,role, countRecords = false) {
+     const tagTable = getTableName('tag', role);
+      const userStarredTable = getTableName('user_starred', role);
+      const userNoteTable = getTableName('user_note', role);
+      const tagTagRelTable = getTableName('tag_tag_rel', role);
+      const domain = role === CONSTANTS.CRNA ? 'category' : 'domain';
     const columns = [];
     if(countRecords) columns.push('un.user_id')
     else columns.push(
@@ -43,7 +50,7 @@ class UserNotesDal {
               ELSE FALSE
             END AS is_starred`,
             `un.content AS content`,
-            `COALESCE(th_filtered.sort_order, (SELECT MAX(sort_order) + 1 FROM "tag" WHERE type = 'domain')) AS sort_order`
+            `COALESCE(th_filtered.sort_order, (SELECT MAX(sort_order) + 1 FROM ${tagTable} WHERE type = '${domain}')) AS sort_order`
     )
 
     let whereClause = `${index}=$1`;
@@ -79,9 +86,9 @@ class UserNotesDal {
                 t.id AS root_id,
                 t.sort_order
             FROM 
-                "tag" t
+                ${tagTable} t
             WHERE 
-                t.id IN (SELECT un.tag_id FROM "user_note" un WHERE un.user_id = ${value})
+                t.id IN (SELECT un.tag_id FROM ${userNoteTable} un WHERE un.user_id = ${value})
             UNION ALL
 
             -- Recursively traverse the hierarchy to find all parents
@@ -94,10 +101,10 @@ class UserNotesDal {
             FROM 
                 tag_hierarchy th
             INNER JOIN 
-                "tag_tag_rel" ttr 
+                ${tagTagRelTable} ttr 
                 ON th.tag_id = ttr.tag_id
             INNER JOIN 
-                "tag" t 
+                ${tagTable} t 
                 ON ttr.parent_id = t.id
         ),
         pre_aggregated_hierarchy AS (
@@ -115,14 +122,14 @@ class UserNotesDal {
         SELECT 
             ${columns}
         FROM 
-            "user_note" AS un
-        LEFT JOIN "user_starred" us
+            ${userNoteTable} AS un
+        LEFT JOIN ${userStarredTable} us
           ON un.user_id = us.user_id AND un.tag_id = us.tag_id
         INNER JOIN 
             "user" AS u
             ON un.user_id = u.id
         INNER JOIN 
-            "tag" AS t
+            ${tagTable} AS t
             ON un.tag_id = t.id
         LEFT JOIN 
           pre_aggregated_hierarchy th_filtered
@@ -189,7 +196,8 @@ class UserNotesDal {
     return result.rows[0];
   }
 
-  static async getAllByFilter(filter, pagination=null) {
+  static async getAllByFilter(filter, pagination=null, role) {
+    const table = getTableName("user_note",role);
     const qParams = [];
     let whereClause = '1=1';
     Object.entries(filter).forEach(([key, val], indx) => {
@@ -197,14 +205,15 @@ class UserNotesDal {
       qParams.push(val);
     });
 
-    let query = `SELECT * FROM "user_note" WHERE ${whereClause} ORDER BY created_at DESC`;
+    let query = `SELECT * FROM ${table} WHERE ${whereClause} ORDER BY created_at DESC`;
     if(pagination) query += ` OFFSET ${pagination.skip} LIMIT ${pagination.limit}`
     const result = await pool.query(query, qParams);
     return result.rows;
   }
 
-  static async countAllUserNotesByIndex(index, value) {
-    const query = `SELECT COUNT(*) FROM "user_note" WHERE ${index}=$1`;
+  static async countAllUserNotesByIndex(index, value, role) {
+    const table = getTableName("user_note", role);
+    const query = `SELECT COUNT(*) FROM ${table} WHERE ${index}=$1`;
     const result = await pool.query(query, [value]);
 
     return result.rows[0].count;

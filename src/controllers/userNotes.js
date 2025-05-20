@@ -13,8 +13,8 @@ class UserNotesController {
     try {
       const { headers, body } = req;
       const loggedUser = headers.loggedUser;
-      if(!await canUserCreateMoreNote(loggedUser.id, loggedUser.subscription_id)) throw new CustomError(errorMessages.CANT_ADD_MORE_NOTES_UPGRADE_SUBSCRIPTION)
       const roleType = loggedUser.role_title === CONSTANTS.CRNA ? CONSTANTS.CRNA : CONSTANTS.SRNA;
+      if(!await canUserCreateMoreNote(loggedUser.id, loggedUser.subscription_id, roleType)) throw new CustomError(errorMessages.CANT_ADD_MORE_NOTES_UPGRADE_SUBSCRIPTION)
       const isTagQuestion = await UserNotesService.isTagQuestion(body, roleType);
       if(!isTagQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
       const noteAlreadyExists = await UserNotesService.noteAlreadyExist({ tag_id: body.tag_id, user_id: loggedUser.id });
@@ -55,16 +55,16 @@ class UserNotesController {
       const { page, limit, filter, search } = query;
       const skip = (page -1) * limit;
       const loggedUser = headers.loggedUser;
-
+      const role = loggedUser.role_title
       const freeUserNotesIds = [];
       if(!await hasUserPremiumSubscription(loggedUser.subscription_id)){
-        const freeUserAllowedNotes = await UserNotesService.getAllByFilter({ filter: { user_id: loggedUser.id  }, pagination: { skip: 0, limit: CONSTANTS.FREE_USER_NOTES_LIMIT }});
+        const freeUserAllowedNotes = await UserNotesService.getAllByFilter({ filter: { user_id: loggedUser.id  }, pagination: { skip: 0, limit: CONSTANTS.FREE_USER_NOTES_LIMIT }, role});
         for(const item of freeUserAllowedNotes){
           freeUserNotesIds.push(item.id);
         }
       }
      
-      let notesQuestions = await UserNotesService.getAllUserNotes({ index: 'un.user_id', value: loggedUser.id, skip, limit, filter, search });
+      let notesQuestions = await UserNotesService.getAllUserNotes({ index: 'un.user_id', value: loggedUser.id, skip, limit, filter, search,role });
       notesQuestions = notesQuestions.map(item => {
         let is_disable = false;
         if(freeUserNotesIds.length) is_disable = !freeUserNotesIds.includes(item.id)
@@ -74,11 +74,11 @@ class UserNotesController {
           is_disable
         };
       })
-      const totalRecords = await UserNotesService.getAllUserNotesCount({ index: 'un.user_id', value: loggedUser.id, skip: 0, limit: 0, filter, search });
+      const totalRecords = await UserNotesService.getAllUserNotesCount({ index: 'un.user_id', value: loggedUser.id, skip: 0, limit: 0, filter, search , role});
       const pagination = createPagination(page, totalRecords, limit);
       const notesRemainingCount = await getUserNotesRemainingCount(loggedUser.id)
-      const notesCount = await getUserNotesCount(loggedUser.id)
-      const starCount = await getUserStarCount(loggedUser.id)
+      const notesCount = await getUserNotesCount(loggedUser.id, role)
+      const starCount = await getUserStarCount(loggedUser.id, role)
       const starRemainingCount = await getUserStarRemainingCount(loggedUser.id)
       return responseHandler({
         response: res,
