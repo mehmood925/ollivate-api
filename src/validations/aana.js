@@ -20,7 +20,7 @@ module.exports.validateAanaMember = Joi.object({
     aanaClassID: Joi.number().integer().min(1).required(),
     apRecordID: Joi.number().integer().min(1).required(),
     beginDate: Joi.date().iso().required(),
-    earnedDate: Joi.date()
+    dateEarned: Joi.date()
       .iso()
       .max('now')
       .greater(Joi.ref('beginDate'))
@@ -37,7 +37,6 @@ module.exports.validateAanaMember = Joi.object({
       .min(0)
       .multiple(0.25)
       .max(Joi.ref('ceCreditsEarned'))
-      .required()
       .messages({
         'number.max': 'Pharmacology Credits cannot exceed total CE Credits',
       }),
@@ -47,7 +46,6 @@ module.exports.validateAanaMember = Joi.object({
       .min(0)
       .multiple(0.25)
       .max(Joi.ref('ceCreditsEarned'))
-      .required()
       .messages({ 'number.max': 'Pain Credits cannot exceed total CE Credits' }),
   });
 
