@@ -81,7 +81,7 @@ const quests = [
     reward_id: 'xp',
     type_id: 'daily',
     role: CONSTANTS.ROLE_CRNA,
-    is_repeatable: false,
+    is_repeatable: true,
   },
   {
     title: 'Flawless Victory',
