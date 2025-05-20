@@ -32,6 +32,7 @@ const { CrnaUserTagDal } = require('./crnaUserTag')
 const { CrnaUserQuestionBacklogDal } = require('./crnaUserQuestionBacklog')
 const { CrnaUserQuestionTimelineDal } = require('./crnaUserQuestionTimeline')
 const { CrnaUserResponseDal } = require('./crnaUserResponse')
+const { CrnaUserQuestDal } = require('./crnaUserQuests')
 
 
 // need to fix imports. will be done later.
@@ -68,4 +69,5 @@ module.exports = {
   CrnaUserQuestionBacklogDal,
   CrnaUserQuestionTimelineDal,
   CrnaUserResponseDal,
+  CrnaUserQuestDal
 };

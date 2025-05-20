@@ -408,14 +408,15 @@ class UserTagDal {
   }
 
   static async findFlawlessResponse(params) {
-    const { userId, startLimit } = params;
+    const { userId, startLimit, userType } = params;
+    const tableName = userType === 'crna' ? 'crna_user_tag' : 'user_tag';
     startLimit.setUTCHours(0, 0, 0, 0);
     const formattedDate = startLimit
       .toISOString()
       .slice(0, 19)
       .replace('T', ' ');
 
-    const query = `SELECT * FROM user_tag WHERE user_id = ${userId} AND tag_type = 'lesson' AND flawless = true AND created_at >= '${formattedDate}';`;
+    const query = `SELECT * FROM ${tableName} WHERE user_id = ${userId} AND tag_type = 'lesson' AND flawless = true AND created_at >= '${formattedDate}';`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows.length;
