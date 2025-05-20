@@ -1,6 +1,7 @@
 
 const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
+const { UserDal, RoleDal } = require('../dal');
 const { UserStarredService } = require('../service/userStarred');
 const { getUserStarCount, getUserStarRemainingCount, getUserNotesCount, getUserNotesRemainingCount } = require('../utils/authorization');
 const { createPagination } = require('../utils/common');
@@ -14,11 +15,16 @@ class UserStarredController {
       const { headers, body } = req;
       const loggedUser = headers.loggedUser;
       let result = null;
-
       if(body.isStarred) {
         if(!await canUserStarredMoreQuestion(loggedUser.id, loggedUser.subscription_id)) throw new CustomError(errorMessages.CANT_STAR_MORE_QUESTIONS_UPGRADE_SUBSCRIPTION)
 
-        const isTagQuestion = await UserStarredService.isTagQuestion(body)
+        const roleType = loggedUser.role_title === CONSTANTS.CRNA ? CONSTANTS.CRNA : CONSTANTS.SRNA;
+        const isTagQuestion = await UserStarredService.isTagQuestion(body, roleType);
+          
+       
+        
+
+       
         if(!isTagQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
         const alreadyStared = await UserStarredService.alreadyStared({ tag_id: body.tag_id, user_id: loggedUser.id });
         if(alreadyStared) throw new CustomError(errorMessages.QUESTION_ALREADY_STARRED)

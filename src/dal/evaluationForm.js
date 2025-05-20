@@ -139,7 +139,10 @@ class EvaulationFormDal {
     const notAnsweredQuestions = [];
 
     if (!userAnswers || userAnswers.length === 0) {
-      return { answeredQuestions, notAnsweredQuestions: questions };
+      return {
+        answeredQuestions,
+        notAnsweredQuestions: questions.sort((a, b) => a.id - b.id),
+      };
     }
     const answeredKeySet = new Set(
       userAnswers.map((ans) => `${ans.question_id}`),
@@ -152,7 +155,11 @@ class EvaulationFormDal {
         notAnsweredQuestions.push(question);
       }
     }
-
+  
+    // Sort both arrays by id (ascending)
+    answeredQuestions.sort((a, b) => a.id - b.id);
+    notAnsweredQuestions.sort((a, b) => a.id - b.id);
+  
     return { answeredQuestions, notAnsweredQuestions };
   }
 

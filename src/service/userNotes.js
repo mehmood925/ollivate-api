@@ -1,4 +1,4 @@
-const { TagDal } = require('../dal');
+const { TagDal, CrnaTagDal } = require('../dal');
 const { UserNotesDal } = require('../dal/userNotes');
 
 class UserNotesService {
@@ -39,8 +39,10 @@ class UserNotesService {
     return UserNotesDal.deleteById(params.id);
   }
 
-  static isTagQuestion(params){
-    return TagDal.isTagQuestion(params.tag_id);
+  static isTagQuestion(params, roleType) {
+    return roleType === CONSTANTS.CRNA
+      ? CrnaTagDal.isTagOfType(params.tag_id, 'question')
+      : TagDal.isTagQuestion(params.tag_id);
   }
 
   static noteAlreadyExist(params){
