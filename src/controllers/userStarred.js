@@ -15,22 +15,16 @@ class UserStarredController {
       const { headers, body } = req;
       const loggedUser = headers.loggedUser;
       let result = null;
+      const roleType = loggedUser.role_title === CONSTANTS.CRNA ? CONSTANTS.CRNA : CONSTANTS.SRNA;
       if(body.isStarred) {
         if(!await canUserStarredMoreQuestion(loggedUser.id, loggedUser.subscription_id)) throw new CustomError(errorMessages.CANT_STAR_MORE_QUESTIONS_UPGRADE_SUBSCRIPTION)
-
-        const roleType = loggedUser.role_title === CONSTANTS.CRNA ? CONSTANTS.CRNA : CONSTANTS.SRNA;
         const isTagQuestion = await UserStarredService.isTagQuestion(body, roleType);
-          
-       
-        
-
-       
         if(!isTagQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
         const alreadyStared = await UserStarredService.alreadyStared({ tag_id: body.tag_id, user_id: loggedUser.id });
         if(alreadyStared) throw new CustomError(errorMessages.QUESTION_ALREADY_STARRED)
-        result = await UserStarredService.starQuestion({ tag_id: body.tag_id, user_id: loggedUser.id });
+        result = await UserStarredService.starQuestion({ tag_id: body.tag_id, user_id: loggedUser.id, role:roleType });
       }
-      if(!body.isStarred) result = await UserStarredService.unStarQuestion({ tag_id: body.tag_id, user_id: loggedUser.id });
+      if(!body.isStarred) result = await UserStarredService.unStarQuestion({ tag_id: body.tag_id, user_id: loggedUser.id, role:roleType });
 
       return responseHandler({
         response: res,
