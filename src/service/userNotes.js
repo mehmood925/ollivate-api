@@ -1,3 +1,4 @@
+const { CONSTANTS } = require('../constant/constant');
 const { TagDal, CrnaTagDal } = require('../dal');
 const { UserNotesDal } = require('../dal/userNotes');
 
