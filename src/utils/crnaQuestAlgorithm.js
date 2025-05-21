@@ -116,38 +116,6 @@ const { logger } = require('./logger');
     }
   }
   
-  
-  function checkDates(timestamps) {
-    if (!timestamps || timestamps.length === 0) return false;
-  
-    /* Convert each timestamp into a date while ignoring the time */
-    const dates = timestamps.map((ts) => {
-      let date = new Date(ts);
-      return new Date(
-        date.getUTCFullYear(),
-        date.getUTCMonth(),
-        date.getUTCDate(),
-      );
-    });
-  
-    dates.sort((a, b) => a - b);
-    const earliest = dates[0];
-    const latest = dates[dates.length - 1];
-    let hasMissingDays = false;
-    let currentDate = new Date(earliest);
-  
-    while (currentDate < latest) {
-      currentDate.setDate(currentDate.getDate() + 1);
-      if (!dates.some((date) => date.getTime() === currentDate.getTime())) {
-        hasMissingDays = true;
-        break;
-      }
-    }
-    if (hasMissingDays) return false;
-    const streak = Math.ceil((latest - earliest) / (1000 * 60 * 60 * 24)) + 1;
-    return streak;
-  }
-  
   async function fetchQuestData(params) {
     const { userId, questTitle, roleId } = params;
     try {
