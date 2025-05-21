@@ -271,6 +271,7 @@ module.exports = {
     PRE_EXAM_TYPE:{
       NCE: "NCE",
       SEE: "SEE",
-    }
+    },
+    CRNA_USER_QUESTION_BACKLOG:"crna_user_questions_backlog"
   },
 };
