@@ -955,14 +955,14 @@ WHERE
     return result.rows[0];
   }
 
-  static async getPromoCodeByCode(code) {
+  static async getPromoCodeByCode(code, subscription) {
     const query = `
       SELECT * FROM offer_code
-      WHERE code = $1
+      WHERE code = $1 AND subscription_id = $2
       LIMIT 1;
     `;
 
-    const values = [code];
+    const values = [code, subscription];
     const result = await pool.query(query, values);
 
     return result.rows[0]; // returns undefined if not found
