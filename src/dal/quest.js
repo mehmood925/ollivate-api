@@ -69,7 +69,7 @@ class QuestDal {
     return true;
   }
 
-  static async fetchDailyQuestAndStages() {
+  static async fetchDailyQuestAndStages(roleId) {
     try {
       const query = `select 
       q.id as quest_id, 
@@ -79,9 +79,11 @@ class QuestDal {
       qs.title as stage_title,
       qs.reward_value as stage_reward 
       from quest q inner join quest_stage qs 
-      on (q.id = qs.quest_id) order by q.id, qs.reward_value 
+      on (q.id = qs.quest_id) 
+      where q.role_id = $1
+      order by q.id, qs.reward_value 
     `
-    const result = await pool.query(query);
+    const result = await pool.query(query, [roleId]);
     return result.rows;
     } catch (error) {
         throw new Error(error?.message || 'Error in fetch daily quest and stages') 

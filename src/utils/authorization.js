@@ -169,6 +169,29 @@ const getUserRole = async(roleId)  => {
     return response.rows.pop();
 }
 
+const fetchRoles = async(client) => {
+    const query = `SELECT id, title FROM "role"`;
+    const response = await client.query(query);
+    const roleMap = response.rows.reduce((acc, role) => {
+      acc[role.title] = role.id;
+      return acc;
+    }, {});
+    return roleMap;
+}
+
+const fetchRecord = async(params) => {
+    const { table, filter, client, columns=['id'], singleRecord=true } = params;
+    let qParams = [];
+    let whereClauses = `1=1`;
+      
+    Object.keys(filter).map((col, indx) => whereClauses +=` AND ${col} = $${indx + 1}`)
+    if(Object.values(filter).length) qParams = [...Object.values(filter)]
+  
+    const query = `SELECT ${columns} FROM ${table} WHERE ${whereClauses}`;
+    const response = await client.query(query, qParams);
+    return singleRecord ? response.rows[0] : response.rows;
+}
+
 module.exports = { 
     getUserPermissions, 
     getUserNotesRemainingCount, 
@@ -176,5 +199,7 @@ module.exports = {
     getUserNotesCount, 
     getUserStarCount, 
     getUnclaimedQuestsCount,
-    getUserRole
+    getUserRole,
+    fetchRoles,
+    fetchRecord
 }

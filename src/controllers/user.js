@@ -8,8 +8,8 @@ class UserController {
   static async register(req, res, next) {
     try {
       const result = await UserService.register(req.body);
-      const {accessToken, refreshToken, verificationExpiry, userId, timezone, userUUID} = result
-      await QuestController.assignQuestAtRegisteration(userId, timezone)
+      const {accessToken, refreshToken, verificationExpiry, userId, timezone, userUUID, roleId} = result
+      await QuestController.assignQuestAtRegisteration({ userId, timezone, roleId })
       const permissions = await getUserPermissions(userId)
       delete result?.userId
       return responseHandler({

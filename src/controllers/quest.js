@@ -3,8 +3,9 @@ const moment = require('moment-timezone');
 
 class QuestController {
 
-    static async assignQuestAtRegisteration (userId, timezone) {
-        const questAndstages = await QuestService.fetchQuestAndStages()
+    static async assignQuestAtRegisteration(params) {
+        const { roleId, userId, timezone } = params;
+        const questAndstages = await QuestService.fetchQuestAndStages(roleId)
         let requiredRandSelIds = 3
         let randomSelIdsCount = 0
         let userQuest = []
@@ -26,7 +27,7 @@ class QuestController {
                     is_complete: false,
                     stage_id: stageId
                 }
-                await QuestService.createUserQuest(obj)
+                await QuestService.createUserQuest(obj, roleId)
                 randomSelIdsCount++
                 userQuest.push(questHashObj)
             }

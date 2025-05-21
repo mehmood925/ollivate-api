@@ -33,6 +33,7 @@ const errorMessages = require('../constant/error-messages');
 const { getRemainingDays } = require('../utils/evaluationForm');
 const { createPagination } = require('../utils/common');
 const { TagService } = require('./tag');
+const { CrnaUserQuestDal } = require('../dal/crnaUserQuest');
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
@@ -126,7 +127,8 @@ class UserService {
       verificationExpiry,
       userId: user.id,
       timezone: user.timezone,
-      userUUID: user.uuid
+      userUUID: user.uuid,
+      roleId: user.role_id
     };
   }
 
@@ -747,9 +749,16 @@ class UserService {
   }
 
   static async activeQuests(params) {
-    let activeQuests = await UserQuestDal.getActiveQuestsByUserId({
-      userId: params.user.id,
-    });
+    let activeQuests = null;
+    if(params.user?.role_title === CONSTANTS.ROLE_SRNA){
+      activeQuests = await UserQuestDal.getActiveQuestsByUserId({
+        userId: params.user.id,
+      });
+    }else if(params.user?.role_title === CONSTANTS.ROLE_CRNA){
+      activeQuests = await CrnaUserQuestDal.getActiveQuestsByUserId({
+        userId: params.user.id,
+      });
+    }
     if (!activeQuests) {
       return [];
     }
@@ -767,9 +776,16 @@ class UserService {
         else return;
       }),
     );
-    activeQuests = await UserQuestDal.getActiveQuestsByUserId({
-      userId: params.user.id,
-    });
+
+   if(params.user?.role_title === CONSTANTS.ROLE_SRNA){
+      activeQuests = await UserQuestDal.getActiveQuestsByUserId({
+        userId: params.user.id,
+      });
+    }else if(params.user?.role_title === CONSTANTS.ROLE_CRNA){
+      activeQuests = await CrnaUserQuestDal.getActiveQuestsByUserId({
+        userId: params.user.id,
+      });
+    }
     await Promise.all(
       activeQuests.map(async (quest) => {
         if (quest.expires_on > currentTime) {
