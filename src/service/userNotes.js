@@ -22,9 +22,9 @@ class UserNotesService {
     );
   }
 
-  static getNotesByIndex(params){
+  static getNotesByIndex(params, role){
     const { index, value } = params;
-    return UserNotesDal.getByIndex(index, value);
+    return UserNotesDal.getByIndex(index, value, role);
   }
 
   static getAllUserNotes(params){
@@ -37,8 +37,8 @@ class UserNotesService {
     return UserNotesDal.getAllUserNotes(index, value, null, filter, search,role, true);
   }
 
-  static deleteUserNotes(params){
-    return UserNotesDal.deleteById(params.id);
+  static deleteUserNotes(params, role){
+    return UserNotesDal.deleteById(params.id, role);
   }
 
   static isTagQuestion(params, roleType) {
@@ -53,7 +53,7 @@ class UserNotesService {
 
   static getAllByFilter(params){
     const { filter, pagination, role=CONSTANTS.CRNA } = params;
-    return UserNotesDal.getAllByFilter(filter, pagination, role)
+    return UserNotesDal.getAllByFilter(filter,role, pagination)
   }
 }
 

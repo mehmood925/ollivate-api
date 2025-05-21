@@ -17,7 +17,7 @@ class UserNotesController {
       if(!await canUserCreateMoreNote(loggedUser.id, loggedUser.subscription_id, roleType)) throw new CustomError(errorMessages.CANT_ADD_MORE_NOTES_UPGRADE_SUBSCRIPTION)
       const isTagQuestion = await UserNotesService.isTagQuestion(body, roleType);
       if(!isTagQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
-      const noteAlreadyExists = await UserNotesService.noteAlreadyExist({ tag_id: body.tag_id, user_id: loggedUser.id });
+      const noteAlreadyExists = await UserNotesService.noteAlreadyExist({ tag_id: body.tag_id, user_id: loggedUser.id,role: loggedUser.role_title });
       if(noteAlreadyExists) throw new CustomError(errorMessages.NOTE_ALREADY_EXISTS)
 
       const result = await UserNotesService.saveUserNotes({ ...body, user_id: loggedUser.id, role: loggedUser.role_title });
@@ -36,7 +36,7 @@ class UserNotesController {
       body.id = params.id;
       const loggedUser = headers.loggedUser;
       const role = loggedUser.role_title === CONSTANTS.CRNA ? CONSTANTS.CRNA : CONSTANTS.SRNA;
-      const userNote = await UserNotesService.getNotesByIndex({ index: 'id', value: params.id });
+      const userNote = await UserNotesService.getNotesByIndex({ index: 'id', value: params.id }, role);
       if(!userNote) throw new CustomError(errorMessages.NOTES_NOT_FOUND)
     
       await UserNotesService.updateUserNotes(body, role);
@@ -98,9 +98,9 @@ class UserNotesController {
 
   static async deleteUserNotes(req, res, next) {
     try {
-      const { params }  = req;
-
-      await UserNotesService.deleteUserNotes(params);
+      const { params, headers: {loggedUser} }  = req;
+      const role = loggedUser.role_title
+      await UserNotesService.deleteUserNotes(params, role);
       return responseHandler({
         response: res,
         result: null

@@ -23,13 +23,13 @@ class UserStarredService {
     return UserStarredDal.getAllUserStarred(index, value, null, filter, search,role, true);
   }
 
-  static deleteUserStarred(params){
-    return UserStarredDal.deleteById(params.id);
+  static deleteUserStarred(params, role){
+    return UserStarredDal.deleteById(params.id, role);
   }
 
-  static getAllByFilter(params){
+  static getAllByFilter(params, role){
     const { filter, pagination } = params;
-    return UserStarredDal.getAllByFilter(filter, pagination)
+    return UserStarredDal.getAllByFilter(filter,role, pagination)
   }
 
  
@@ -41,8 +41,8 @@ class UserStarredService {
   
   
 
-  static alreadyStared(params){
-    return UserStarredDal.getByUserIdAndTagId(params)
+  static alreadyStared(params, role = CONSTANTS.SRNA){
+    return UserStarredDal.getByUserIdAndTagId(params, role)
   }
 }
 

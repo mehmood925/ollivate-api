@@ -7,7 +7,7 @@ const { CONSTANTS } = require('../constant/constant');
 
 class UserNotesDal {
   static async create(params) {
-  const tableName = params.role === 'crna' ? 'crna_user_note' : 'user_note';
+  const tableName = getTableName('user_note', params.role);
   delete params.role;
   const keys = Object.keys(params).map((key) => `"${key}"`);
   const values = Object.values(params);
@@ -23,8 +23,9 @@ class UserNotesDal {
 }
 
 
-  static async getByIndex(index, value) {
-    const query = `SELECT * FROM "user_note" WHERE "${index}" = $1`;
+  static async getByIndex(index, value, role = CONSTANTS.SRNA) {
+    const tableName = getTableName('user_note', role);
+    const query = `SELECT * FROM ${tableName} WHERE "${index}" = $1`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -155,7 +156,7 @@ class UserNotesDal {
 
   static async updateById(id, array, role='srna') {
     const qParams = [id];
-    const table = role === 'crna' ? 'crna_user_note' : 'user_note';
+    const table = getTableName('user_note', role);
     let query = `UPDATE "${table}" SET`;
     array.forEach((element) => {
       query += ` ${element.column}= $${qParams.length + 1}`;
@@ -167,9 +168,10 @@ class UserNotesDal {
     return result;
   }
 
-  static async deleteById(id) {
+  static async deleteById(id, role = CONSTANTS.SRNA) {
+    const table = getTableName('user_note', role);
     const result = await pool.query(
-      'DELETE FROM "user_note" WHERE id = $1 RETURNING *',
+      `DELETE FROM ${table} WHERE id = $1 RETURNING *`,
       [id],
     );
     if (result.rows.length === 0) {
@@ -190,13 +192,14 @@ class UserNotesDal {
   }
 
   static async getByUserIdAndTagId(params) {
-    const query = `SELECT id, content AS note FROM "user_note" WHERE user_id = $1 AND tag_id = $2`;
+    const table = getTableName("user_note",params.role);
+    const query = `SELECT id, content AS note FROM ${table} WHERE user_id = $1 AND tag_id = $2`;
     const result = await pool.query(query, [params.user_id, params.tag_id]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
 
-  static async getAllByFilter(filter, pagination=null, role) {
+  static async getAllByFilter(filter, role ,pagination=null) {
     const table = getTableName("user_note",role);
     const qParams = [];
     let whereClause = '1=1';

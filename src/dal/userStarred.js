@@ -7,7 +7,7 @@ const { getTableName } = require('../utils/common');
 
 class UserStarredDal {
   static async create(params) {
-    const table = params.role === CONSTANTS.CRNA ? 'crna_user_starred' : 'user_starred';
+    const table = getTableName('user_starred', params.role);
     delete params.role;
     const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
@@ -53,9 +53,10 @@ class UserStarredDal {
     return result;
   }
 
-  static async deleteById(id) {
+  static async deleteById(id, role) {
+    const table = getTableName("user_starred", role);
     const result = await pool.query(
-      'DELETE FROM "user_starred" WHERE id = $1 RETURNING *',
+      `DELETE FROM '${table}' WHERE id = $1 RETURNING *`,
       [id],
     );
     if (result.rows.length === 0) {
@@ -76,7 +77,7 @@ class UserStarredDal {
   }
 
   static async deleteByFilter(filter) {
-    const table = filter.role === CONSTANTS.CRNA ? 'crna_user_starred' : 'user_starred';
+    const table = getTableName("user_starred", filter.role);
     delete filter.role
     const qParams = [];
     let whereClause = '1=1';
@@ -95,8 +96,9 @@ class UserStarredDal {
     return true;
   }
 
-  static async getByUserIdAndTagId(params) {
-    const query = `SELECT * FROM "user_starred" WHERE user_id = $1 AND tag_id = $2`;
+  static async getByUserIdAndTagId(params, role) {
+    const table = getTableName("user_starred", role);
+    const query = `SELECT * FROM ${table} WHERE user_id = $1 AND tag_id = $2`;
     const result = await pool.query(query, [params.user_id, params.tag_id]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -230,7 +232,8 @@ class UserStarredDal {
     return result.rows[0].count;
   }
 
-  static async getAllByFilter(filter, pagination=null) {
+  static async getAllByFilter(filter,role, pagination=null) {
+    const tableName = getTableName('user_starred', role);
     const qParams = [];
     let whereClause = '1=1';
     Object.entries(filter).forEach(([key, val], indx) => {
@@ -238,7 +241,7 @@ class UserStarredDal {
       qParams.push(val);
     });
 
-    let query = `SELECT * FROM "user_starred" WHERE ${whereClause} ORDER BY created_at DESC`;
+    let query = `SELECT * FROM ${tableName} WHERE ${whereClause} ORDER BY created_at DESC`;
     if(pagination) query += ` OFFSET ${pagination.skip} LIMIT ${pagination.limit}`
     const result = await pool.query(query, qParams);
     return result.rows;
