@@ -292,8 +292,8 @@ class EvaulationFormDal {
           updatePayload,
           aanaStatus,
           is_last_question,
-          [lesson_id,level_id]
-          
+          [lesson_id,level_id],
+          user_id
         );
         
       } 
@@ -628,7 +628,7 @@ class EvaulationFormDal {
     );
   }
 
-  static async updateTagsWithAanaResponseAndCompletion(client, topic_id, updatePayload, aanaStatus, isComplete, tags) {
+  static async updateTagsWithAanaResponseAndCompletion(client, topic_id, updatePayload, aanaStatus, isComplete, tags, userId) {
     await client.query('BEGIN');
     // console.log('*** tags ******')
     // console.log(tags)
@@ -640,8 +640,8 @@ class EvaulationFormDal {
           client.query(
             `UPDATE crna_user_tag
             SET user_answer_count = COALESCE(user_answer_count, 0) + 1
-            WHERE tag_id = $1`,
-            [id],
+            WHERE tag_id = $1 AND user_id = $2`,
+            [id, userId],
           ),
         ),
       );
@@ -653,7 +653,7 @@ class EvaulationFormDal {
             evaluation_form_payload = $3,
             is_lesson_complete = $4,
             updated_at = $5
-        WHERE tag_id = $6`,
+        WHERE tag_id = $6 AND user_id = $7`,
         [
           updatePayload.aana_evaluation_form_response,
           aanaStatus,
@@ -661,6 +661,7 @@ class EvaulationFormDal {
           isComplete,
           new Date(),
           topic_id,
+          userId,
         ],
       );
 
