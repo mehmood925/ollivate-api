@@ -10,10 +10,11 @@ const safeString = Joi.extend((joi) => ({
   },
   rules: {
     htmlStrip: {
-      validate(value, helpers) {
-        const clean = value.replace(/(<([^>]+)>)/gi, '');
-        if (clean === value) {
-          return clean;
+       validate(value, helpers) {
+        const htmlTagRegex = /<\/?[a-z][a-z0-9]*\b[^>]*>/gi;
+        // Test only tags like <b>, <div>, <span class="...">, </tag>, etc.
+        if (!htmlTagRegex.test(value)) {
+          return value;
         }
         return helpers.error('string.htmlStrip');
       },
