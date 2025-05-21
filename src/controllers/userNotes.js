@@ -57,7 +57,7 @@ class UserNotesController {
       const loggedUser = headers.loggedUser;
       const role = loggedUser.role_title
       const freeUserNotesIds = [];
-      if(!await hasUserPremiumSubscription(loggedUser.subscription_id) && role !== CONSTANTS.CRNA){
+      if(!await hasUserPremiumSubscription(loggedUser.subscription_id) ){
         const freeUserAllowedNotes = await UserNotesService.getAllByFilter({ filter: { user_id: loggedUser.id  }, pagination: { skip: 0, limit: CONSTANTS.FREE_USER_NOTES_LIMIT }, role});
         for(const item of freeUserAllowedNotes){
           freeUserNotesIds.push(item.id);
@@ -67,7 +67,7 @@ class UserNotesController {
       let notesQuestions = await UserNotesService.getAllUserNotes({ index: 'un.user_id', value: loggedUser.id, skip, limit, filter, search,role });
       notesQuestions = notesQuestions.map(item => {
         let is_disable = false;
-        if(freeUserNotesIds.length) is_disable = !freeUserNotesIds.includes(item.id)
+        if(freeUserNotesIds.length) is_disable = (!freeUserNotesIds.includes(item.id) && role !== CONSTANTS.CRNA)
 
         return {
           ...item,
