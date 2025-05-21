@@ -43,7 +43,7 @@ class UserStarredController {
       const loggedUser = headers.loggedUser;
       const role = loggedUser.role_title
       const freeUserStarredQuestionsIds = [];
-      if(!await hasUserPremiumSubscription(loggedUser.subscription_id)){
+      if(!await hasUserPremiumSubscription(loggedUser.subscription_id) ){
         const freeUserAllowedStar = await UserStarredService.getAllByFilter({ filter: { user_id: loggedUser.id  }, pagination: { skip: 0, limit: CONSTANTS.FREE_USER_STARRED_LIMIT }, role});
         for(const item of freeUserAllowedStar){
           freeUserStarredQuestionsIds.push(item.id);
@@ -52,7 +52,7 @@ class UserStarredController {
       let starredQuestions = await UserStarredService.getAllUserStarred({ index: 'us.user_id', value: loggedUser.id, skip, limit, search, filter, role });
       starredQuestions = starredQuestions.map(item => {
         let is_disable = false;
-        if(freeUserStarredQuestionsIds.length) is_disable = !freeUserStarredQuestionsIds.includes(item.id)
+        if(freeUserStarredQuestionsIds.length) is_disable = (!freeUserStarredQuestionsIds.includes(item.id) && role !== CONSTANTS.CRNA)
 
         return {
           ...item,

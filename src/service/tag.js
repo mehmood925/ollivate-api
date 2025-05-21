@@ -117,7 +117,7 @@ class TagService {
     return TagDal.getDataByParentAndType(
       params.parentId,
       params.type,
-      params.user.role,
+      params.user.role_title,
     );
   }
 
@@ -148,7 +148,7 @@ class TagService {
     if (!response) {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
-    const lesson = await TagDal.getTagAndTagTagRel(lessonId);
+    const lesson = userRole === CONSTANTS.ROLE_SRNA ? await TagDal.getTagAndTagTagRel(lessonId): await CrnaTagDal.getTagAndTagTagRel(lessonId);
     if (lesson.version === 'revised') {
       logger.info(
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, processing revised lesson`,
