@@ -277,6 +277,7 @@ class SubmitQuestionUtilClass {
         await UserQuestionBacklogDal.findByQuestionIdAndUserId(
           question.questionId,
           userId,
+          CONSTANTS.SRNA
         );
       logger.info(
         `API >> Inserting Records >>> userId: ${userId}, existingBacklogEntryId: ${existingBacklogEntry?.id}`,

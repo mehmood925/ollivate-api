@@ -383,11 +383,11 @@ class TagController {
       const { body, headers, params } = req;
       body.user = headers.loggedUser;
       body.id = params.id;
-
-      const isTagQuestion = await TagService.isTagQuestion(body);
+      const role = headers.loggedUser.role_title;
+      const isTagQuestion = await TagService.isTagQuestion(body, role);
       if (!isTagQuestion)
         throw new CustomError(errorMessages.WRONG_QUESTION_ID);
-      let result = await TagService.reportQuestion(body);
+      let result = await TagService.reportQuestion(body, role);
 
       return responseHandler({
         response: res,
