@@ -6,18 +6,19 @@ class UserNotesService {
 
   static async saveUserNotes(params) {
     const userNote = await UserNotesDal.create(params);
-    TagDal.incrementNotesCountById(params.tag_id);
+    TagDal.incrementNotesCountById(params.tag_id, params.role);
     return userNote;
   }
 
-  static async updateUserNotes(params) {
+  static async updateUserNotes(params, role) {
     const { id, ...data } = params;
  
     return UserNotesDal.updateById(id,
       Object.entries(data).map(([key, value]) => ({
         column: key,
         value: value,
-      }))
+      })),
+      role
     );
   }
 

@@ -20,7 +20,7 @@ class UserNotesController {
       const noteAlreadyExists = await UserNotesService.noteAlreadyExist({ tag_id: body.tag_id, user_id: loggedUser.id });
       if(noteAlreadyExists) throw new CustomError(errorMessages.NOTE_ALREADY_EXISTS)
 
-      const result = await UserNotesService.saveUserNotes({ ...body, user_id: loggedUser.id });
+      const result = await UserNotesService.saveUserNotes({ ...body, user_id: loggedUser.id, role: loggedUser.role_title });
       return responseHandler({
         response: res,
         result,
@@ -32,13 +32,14 @@ class UserNotesController {
 
   static async updateUserNotes(req, res, next) {
     try {
-      const { params, body }  = req;
+      const { params, body, headers }  = req;
       body.id = params.id;
-
+      const loggedUser = headers.loggedUser;
+      const role = loggedUser.role_title === CONSTANTS.CRNA ? CONSTANTS.CRNA : CONSTANTS.SRNA;
       const userNote = await UserNotesService.getNotesByIndex({ index: 'id', value: params.id });
       if(!userNote) throw new CustomError(errorMessages.NOTES_NOT_FOUND)
     
-      await UserNotesService.updateUserNotes(body);
+      await UserNotesService.updateUserNotes(body, role);
       return responseHandler({
         response: res,
         result: { ...userNote, ...body }

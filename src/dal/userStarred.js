@@ -2,18 +2,23 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
+const { CONSTANTS } = require('../constant/constant');
 
 class UserStarredDal {
   static async create(params) {
+    const table = params.role === CONSTANTS.CRNA ? 'crna_user_starred' : 'user_starred';
+    delete params.role;
     const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
     const placeholders = keys.map((_, index) => `$${index + 1}`);
-    const query =
-      'INSERT INTO "user_starred" (' +
-      keys.join(', ') +
-      ') VALUES (' +
-      placeholders.join(', ') +
-      ') RETURNING *;';
+
+        const query = `
+      INSERT INTO "${table}" (
+        ${keys.join(', ')}
+      ) VALUES (
+        ${placeholders.join(', ')}
+      ) RETURNING *;
+    `;
     const response = await pool.query(query, values);
     return response.rows[0];
   }
@@ -70,6 +75,8 @@ class UserStarredDal {
   }
 
   static async deleteByFilter(filter) {
+    const table = filter.role === CONSTANTS.CRNA ? 'crna_user_starred' : 'user_starred';
+    delete filter.role
     const qParams = [];
     let whereClause = '1=1';
     Object.entries(filter).forEach(([key, val], indx) => {
@@ -78,7 +85,7 @@ class UserStarredDal {
     })
     
     const result = await pool.query(
-      `DELETE FROM "user_starred" WHERE ${whereClause} RETURNING *`,
+      `DELETE FROM ${table} WHERE ${whereClause} RETURNING *`,
       qParams,
     );
     if (result.rows.length === 0) {
