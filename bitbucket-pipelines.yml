@@ -103,8 +103,8 @@ pipelines:
                   echo "ANA_WSDL_URL=$ANA_WSDL_URL" >> /home/ubuntu/ollivate-api/.env
                   # Set environment and install node modules
                   cd /home/ubuntu/ollivate-api
-                  rm -rf /home/ubuntu/ollivate-api/node_modules
-                  rm -f /home/ubuntu/ollivate-api/package-lock.json
+                  rimraf /home/ubuntu/ollivate-api/node_modules
+                  rimraf /home/ubuntu/ollivate-api/package-lock.json
                   npm install
 
                   # Run your deploy script
