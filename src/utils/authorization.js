@@ -1,5 +1,6 @@
 const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
+const { getTableName } = require('./common');
 const pool = require('./database');
 const CustomError = require('./error');
 
@@ -76,9 +77,10 @@ const getUserById = async (userId) => {
     }
 }
 
-const getUserNotesCount = async(userId) => {
+const getUserNotesCount = async(userId, role=CONSTANTS.SRNA) => {
     try {
-        const query = `SELECT COUNT(*) FROM "user_note" WHERE user_id=$1`;
+        const table = getTableName("user_note", role)
+        const query = `SELECT COUNT(*) FROM ${table} WHERE user_id=$1`;
         const result = await pool.query(query, [userId]);
     
         return result.rows[0].count;
@@ -87,9 +89,10 @@ const getUserNotesCount = async(userId) => {
     }
 }
 
-const getUserStarCount = async(userId) => {
+const getUserStarCount = async(userId,role=CONSTANTS.SRNA) => {
     try {
-        const query = `SELECT COUNT(*) FROM "user_starred" WHERE user_id=$1`;
+        const table = getTableName("user_starred", role)
+        const query = `SELECT COUNT(*) FROM ${table} WHERE user_id=$1`;
         const result = await pool.query(query, [userId]);
     
         return result.rows[0].count;

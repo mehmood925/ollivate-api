@@ -117,16 +117,12 @@ class StripeService {
       }
 
       
-      const offerCode = await OfferCodeDal.getByFilter({
-        subscription_id: subscription_id,
-        stripe_only: true
+      const bestOfferCode = await UserOfferCodeDal.getBestUserOfferCode({
+        user_id,
+        subscription_id
       });
-      const userCode = await UserOfferCodeDal.getByFilter({
-        user_id: user_id,
-        offer_code_id: offerCode[0].id,
-      });
-      if (offerCode?.length > 0 && userCode?.length > 0) {
-        promo_code = offerCode[0].code;
+      if (bestOfferCode) {
+        promo_code = bestOfferCode.code;
       }
 
       let coupon;
@@ -146,7 +142,7 @@ class StripeService {
         }
 
         const existingPromo =
-          await UserSubscriptionDal.getPromoCodeByCode(promo_code);
+          await UserSubscriptionDal.getPromoCodeByCode(promo_code, subscription_id);
 
         if (!existingPromo) {
           throw new Error(

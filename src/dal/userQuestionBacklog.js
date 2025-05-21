@@ -2,6 +2,7 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
+const { getTableName } = require('../utils/common');
 
 class UserQuestionBacklogDal {
   static async create(params) {
@@ -69,10 +70,11 @@ class UserQuestionBacklogDal {
     return true;
   }
 
-  static async findByQuestionIdAndUserId(questionId, userId) {
+  static async findByQuestionIdAndUserId(questionId, userId, role) {
+    const table = getTableName("user_questions_backlog",role);
     const query = `
       SELECT *
-      FROM "user_questions_backlog"
+      FROM ${table}
       WHERE question_id = $1 AND user_id = $2
       LIMIT 1;
     `;

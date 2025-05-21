@@ -3,8 +3,8 @@ const { SubscriptionDal } = require("../dal/subscriptions");
 const { UserNotesDal } = require("../dal/userNotes");
 const { UserStarredDal } = require("../dal/userStarred");
 
-module.exports.canUserCreateMoreNote = async(userId, subscriptionId) => {
-    const totalNotes = await UserNotesDal.countAllUserNotesByIndex('user_id', userId);
+module.exports.canUserCreateMoreNote = async(userId, subscriptionId, roleType) => {
+    const totalNotes = await UserNotesDal.countAllUserNotesByIndex('user_id', userId, roleType);
     if(totalNotes < CONSTANTS.FREE_USER_NOTES_LIMIT) return true;
     if(!subscriptionId && totalNotes >= CONSTANTS.FREE_USER_NOTES_LIMIT) return false;
     const subscription = await SubscriptionDal.getSubscriptionById(subscriptionId);
@@ -12,8 +12,8 @@ module.exports.canUserCreateMoreNote = async(userId, subscriptionId) => {
     return true;
 }
 
-module.exports.canUserStarredMoreQuestion = async(userId, subscriptionId) => {
-    const totalStarredCount = await UserStarredDal.countAllUserStarredByIndex('user_id', userId)
+module.exports.canUserStarredMoreQuestion = async(userId, subscriptionId,roleType) => {
+    const totalStarredCount = await UserStarredDal.countAllUserStarredByIndex('user_id', userId, roleType)
     if(totalStarredCount < CONSTANTS.FREE_USER_STARRED_LIMIT) return true;
     if(!subscriptionId && totalStarredCount >= CONSTANTS.FREE_USER_STARRED_LIMIT) return false;
     const subscription = await SubscriptionDal.getSubscriptionById(subscriptionId);

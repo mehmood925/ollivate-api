@@ -421,6 +421,16 @@ class CrnaTagDal {
     const result = await pool.query(query, params);
     return result.rows;
   }
+  
+  static async addReasonAndIncrementReportCountById(id, obj) {
+      const query = `
+          UPDATE "crna_tag" 
+          SET flag_reason = flag_reason || $1::jsonb[], report_count = report_count + 1
+          WHERE id = $2;
+      `;
+      const result = await pool.query(query, [[obj], id]);
+      return result;
+    }
 
 }
 
