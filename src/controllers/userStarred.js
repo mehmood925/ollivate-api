@@ -44,7 +44,7 @@ class UserStarredController {
       const role = loggedUser.role_title
       const freeUserStarredQuestionsIds = [];
       if(!await hasUserPremiumSubscription(loggedUser.subscription_id) ){
-        const freeUserAllowedStar = await UserStarredService.getAllByFilter({ filter: { user_id: loggedUser.id  }, pagination: { skip: 0, limit: 1 }, role});
+        const freeUserAllowedStar = await UserStarredService.getAllByFilter({ filter: { user_id: loggedUser.id  }, pagination: { skip: 0, limit: CONSTANTS.FREE_USER_STARRED_LIMIT }, role});
         for(const item of freeUserAllowedStar){
           freeUserStarredQuestionsIds.push(item.id);
         }
