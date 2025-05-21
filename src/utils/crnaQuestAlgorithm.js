@@ -1,3 +1,4 @@
+const { CONSTANTS } = require('../constant/constant');
 const {
     UserTagDal,
     CrnaUserQuestDal,
@@ -25,7 +26,7 @@ async function flawlessVitory(params) {
         const { userId } = params;
         let response = await fetchQuestData({
             userId,
-            questTitle: 'Flawless Victory',
+            questTitle: CONSTANTS.QUESTS.FLAWLESS_VICTORY,
         });
         if (!response) return false;
         const { userActiveQuest, actionValue } = response;
@@ -35,7 +36,7 @@ async function flawlessVitory(params) {
         let userProgress = await UserTagDal.findFlawlessResponse({
             userId,
             startLimit,
-            userType: 'crna'
+            userType: CONSTANTS.CRNA
         });
         logger.info(`PROCESSING CRNA DAILY QUEST:============== Flawless Victory userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}`)
         if (!userProgress) return false;
@@ -58,7 +59,7 @@ async function flawlessVitory(params) {
 }
 
 async function processCeSubmissionQuest(params) {
-  const { userId, ceCredits = 102 } = params;
+  const { userId, ceCredits = 1 } = params;
   const CE_REPETITION_SIZE = 20;
 
   if(!ceCredits) return false;
@@ -66,7 +67,7 @@ async function processCeSubmissionQuest(params) {
   try {
     const response = await fetchQuestData({
       userId,
-      questTitle: 'CE Submission',
+      questTitle: CONSTANTS.QUESTS.CE_SUBMISSION,
     });
 
     if (!response) return false; 
@@ -87,8 +88,6 @@ async function processCeSubmissionQuest(params) {
       (relativeCEs / actionValue) * 100,
       100
     );
-
-    console.log(questProgress)
 
     if (questProgress === currentProgress) return false;
 

@@ -345,16 +345,13 @@ class EvaulationFormDal {
         "ceCreditsEarned": topicCreditsValue,
         "apRecordID": aanaDetails.ap_record_id,
       }
-      // const aanaSubmission = await AanaService.submitReport(payload);
-      let aanaSubmission = {};
-        aanaSubmission['IsSubmissionSuccessful'] = true;
       const newAanaResp = mergeWithTimestamp(
         existingResp || {},
-        aanaSubmission ?? {
+         {
           IsSubmissionSuccessful: false,
           Message:
-            'Something went wrong while submitting the evaluation form. Please try again later.',
-          IsSubmissionValid: false,
+            successMessages.CE_SUBMISSION_SCHEDULED_SUCCESSFULLY.message,
+          IsSubmissionValid: true,
         },
       );
 
@@ -363,18 +360,14 @@ class EvaulationFormDal {
         payload,
       );
 
-      const aanaStatus = aanaSubmission?.IsSubmissionSuccessful
-        ? CONSTANTS.AANA_STATUSES.SUCCESS
-        : CONSTANTS.AANA_STATUSES.FAILED;
+      const aanaStatus = CONSTANTS.AANA_STATUSES.PENDING
 
       const updatePayload = {
         aana_evaluation_form_response: newAanaResp,
         evaluation_form_payload: newPayload,
       };
 
-      const aanaSubmissionMessage = aanaSubmission?.IsSubmissionSuccessful
-        ? successMessages.CREDIT_SUBMITTED_SUCCESSFULLY.message
-        : errorMessages.INVALID_CREDIT_SUBMISSION_DATA.message;
+      const aanaSubmissionMessage = successMessages.CE_SUBMISSION_SCHEDULED_SUCCESSFULLY.message
 
       return {
         updatePayload,

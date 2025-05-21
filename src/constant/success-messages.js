@@ -5,4 +5,7 @@ module.exports = {
   CREDIT_SUBMITTED_SUCCESSFULLY: {
     message: 'Credit submitted successfully.',
   },
+  CE_SUBMISSION_SCHEDULED_SUCCESSFULLY: {
+    message: 'CE submission scheduled successfully.',
+  }
 };
