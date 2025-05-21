@@ -1639,12 +1639,14 @@ class TagDal {
     return result.rows[0].tag_search_index;
   }
 
-  static async incrementNotesCountById(id) {
-    const query = `
-        UPDATE "tag" 
-        SET total_notes = total_notes + 1
-        WHERE id = $1;
-    `;
+  static async incrementNotesCountById(id, role) {
+    const table = role === 'crna' ? 'crna_tag' : 'tag';
+      const query = `
+    UPDATE "${table}" 
+    SET total_notes = total_notes + 1
+    WHERE id = $1;
+  `;
+
     const result = await pool.query(query, [id]);
     return result;
   }

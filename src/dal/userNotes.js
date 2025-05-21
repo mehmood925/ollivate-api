@@ -5,18 +5,21 @@ const pool = require('../utils/database');
 
 class UserNotesDal {
   static async create(params) {
-    const keys = Object.keys(params).map((key) => `"${key}"`);
-    const values = Object.values(params);
-    const placeholders = keys.map((_, index) => `$${index + 1}`);
-    const query =
-      'INSERT INTO "user_note" (' +
-      keys.join(', ') +
-      ') VALUES (' +
-      placeholders.join(', ') +
-      ') RETURNING *;';
-    const response = await pool.query(query, values);
-    return response.rows[0];
-  }
+  const tableName = params.role === 'crna' ? 'crna_user_note' : 'user_note';
+  delete params.role;
+  const keys = Object.keys(params).map((key) => `"${key}"`);
+  const values = Object.values(params);
+  const placeholders = keys.map((_, index) => `$${index + 1}`);
+
+  const query = `
+    INSERT INTO "${tableName}" (${keys.join(', ')})
+    VALUES (${placeholders.join(', ')})
+    RETURNING *;
+  `;
+  const response = await pool.query(query, values);
+  return response.rows[0];
+}
+
 
   static async getByIndex(index, value) {
     const query = `SELECT * FROM "user_note" WHERE "${index}" = $1`;
@@ -143,9 +146,10 @@ class UserNotesDal {
   }
 
 
-  static async updateById(id, array) {
+  static async updateById(id, array, role='srna') {
     const qParams = [id];
-    let query = `UPDATE "user_note" SET`;
+    const table = role === 'crna' ? 'crna_user_note' : 'user_note';
+    let query = `UPDATE "${table}" SET`;
     array.forEach((element) => {
       query += ` ${element.column}= $${qParams.length + 1}`;
       qParams.push(element.value);
