@@ -17,6 +17,16 @@ class CrnaUserResponseDal {
     const response = await pool.query(query, values);
     return response.rows[0];
   }
+
+  static async findUserResponse(params) {
+    const { userId, consecutiveDays } = params;
+
+    const query = `SELECT TO_CHAR(DATE(created_at), 'YYYY-MM-DD') as created_at FROM crna_user_response WHERE user_id = ${userId} AND (${consecutiveDays.map(day => `created_at >= '${day}'`).join(' OR ')}) GROUP BY DATE(created_at) ORDER BY created_at;`;
+    console.log(query);
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
 }
 
 module.exports = { CrnaUserResponseDal };

@@ -100,7 +100,19 @@ class QuestDal {
       throw new Error(error?.message || 'Error in fetchQuestIds') 
     }
   }
-}
 
+  static async getByFilter(params) {
+    const { filter, columns=['id'], singleRecord=true } = params;
+    let qParams = [];
+    let whereClauses = `1=1`;
+      
+    Object.keys(filter).map((col, indx) => whereClauses +=` AND ${col} = $${indx + 1}`)
+    if(Object.values(filter).length) qParams = [...Object.values(filter)]
+  
+    const query = `SELECT ${columns} FROM "quest" WHERE ${whereClauses}`;
+    const response = await pool.query(query, qParams);
+    return singleRecord ? response.rows[0] : response.rows;
+  }
+}
 
 module.exports = { QuestDal };
