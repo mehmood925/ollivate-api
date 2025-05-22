@@ -2,7 +2,7 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
-const { CONSTANTS } = require('../constant/constant');
+const { getTableName } = require('../utils/common');
 
 class UserTagDal {
   static async create(params) {
@@ -409,7 +409,7 @@ class UserTagDal {
 
   static async findFlawlessResponse(params) {
     const { userId, startLimit, userType } = params;
-    const tableName = userType === 'crna' ? 'crna_user_tag' : 'user_tag';
+    const tableName = getTableName("user_tag", userType);
     startLimit.setUTCHours(0, 0, 0, 0);
     const formattedDate = startLimit
       .toISOString()
