@@ -13,6 +13,7 @@ const RedisCache = require('../utils/cache');
 const { UserDal, CrnaTagDal, CrnaUserTagDal } = require('../dal');
 const { getUserRole } = require('../utils/authorization');
 const { TagService } = require('./tag');
+const { processCRNADailyQuests } = require('../utils/crnaQuestAlgorithm');
 
 class SubmitQuestionService {
   static submitQuestionResponse = async (params) => {
@@ -233,6 +234,10 @@ class SubmitQuestionService {
     if(userRole === CONSTANTS.ROLE_SRNA){
       processDailyQuests({
         userId,
+      });
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
+      processCRNADailyQuests({
+        userId
       });
     }
 
