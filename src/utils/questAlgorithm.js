@@ -1,3 +1,4 @@
+const { CONSTANTS } = require('../constant/constant');
 const {
   UserTagDal,
   UserQuestDal,
@@ -119,6 +120,7 @@ async function flawlessVitory(params) {
     let userProgress = await UserTagDal.findFlawlessResponse({
       userId,
       startLimit,
+      userType: CONSTANTS.SRNA
     });
     logger.info(`PROCESSING DAILY QUEST:============== Flawless Victory userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}`)
     if (!userProgress) return false;

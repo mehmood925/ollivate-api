@@ -831,8 +831,13 @@ class UserService {
     if (!reward) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
-    const userQuest =
-      await UserQuestDal.getActiveQuestByQuestIdAndStageId(params);
+    let userQuest = null
+    if(params.role === CONSTANTS.CRNA){
+      userQuest = await  CrnaUserQuestDal.getActiveQuestByQuestIdAndStageId(params);
+    }else if(params.role === CONSTANTS.SRNA){
+      userQuest = await  UserQuestDal.getActiveQuestByQuestIdAndStageId(params);
+    }
+      
     if (!userQuest) {
       throw new CustomError(ERROR_CODES.NOT_ELIGIBLE);
     }
@@ -845,6 +850,7 @@ class UserService {
       rewardValue: reward.reward_value,
       stageId: params.stageId,
       questId: params.questId,
+      role: params.role
     });
     return true;
   }

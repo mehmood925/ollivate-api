@@ -259,6 +259,7 @@ module.exports = {
     AANA_STATUSES:{
       SUCCESS: "success",
       FAILED: "failed",
+      PENDING: 'pending'
     },
     AANA_USER_STATUSES:{
       VERIFIED: "verified",
@@ -271,6 +272,10 @@ module.exports = {
     PRE_EXAM_TYPE:{
       NCE: "NCE",
       SEE: "SEE",
+    },
+    QUESTS:{
+      FLAWLESS_VICTORY: 'Flawless Victory',
+      CE_SUBMISSION:'CE Submission'
     },
     CRNA_USER_QUESTION_BACKLOG:"crna_user_questions_backlog"
   },

@@ -247,6 +247,7 @@ class UserController {
   static async assignRewards(req, res, next) {
     try {
       req.body.userId = req.headers.loggedUser.id;
+      req.body.role = req.headers.loggedUser.role_title;
       const result = await UserService.assignRewards(req.body);
       return responseHandler({
         response: res,

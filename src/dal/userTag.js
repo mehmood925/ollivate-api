@@ -2,7 +2,7 @@ const { DateTime } = require('luxon');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
-const { CONSTANTS } = require('../constant/constant');
+const { getTableName } = require('../utils/common');
 
 class UserTagDal {
   static async create(params) {
@@ -408,14 +408,15 @@ class UserTagDal {
   }
 
   static async findFlawlessResponse(params) {
-    const { userId, startLimit } = params;
+    const { userId, startLimit, userType } = params;
+    const tableName = getTableName("user_tag", userType);
     startLimit.setUTCHours(0, 0, 0, 0);
     const formattedDate = startLimit
       .toISOString()
       .slice(0, 19)
       .replace('T', ' ');
 
-    const query = `SELECT * FROM user_tag WHERE user_id = ${userId} AND tag_type = 'lesson' AND flawless = true AND created_at >= '${formattedDate}';`;
+    const query = `SELECT * FROM ${tableName} WHERE user_id = ${userId} AND tag_type = 'lesson' AND flawless = true AND created_at >= '${formattedDate}';`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows.length;
