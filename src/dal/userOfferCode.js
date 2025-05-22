@@ -30,9 +30,31 @@ class UserOfferCodeDal {
     return result.rows;
   }
 
+  static async getBestUserOfferCode({ user_id, subscription_id }) {
+    const query = `
+      SELECT oc.*
+      FROM offer_code oc
+      JOIN user_offer_code uoc ON uoc.offer_code_id = oc.id
+      WHERE uoc.user_id = $1
+        AND oc.subscription_id = $2
+        AND oc.stripe_only = true
+        AND oc.stripe_valid_from <= NOW()
+        AND oc.stripe_valid_until >= NOW()
+      ORDER BY oc.discount DESC
+      LIMIT 1
+    `;
+  
+    const values = [user_id, subscription_id];
+    const result = await pool.query(query, values);
+    return result.rows[0];
+  }
+  
+  
+  
+
   static async getWithOfferCodeByUserId(userId) {
     const query = `
-      SELECT 
+      SELECT DISTINCT ON (oc.subscription_id)
         uoc.*, 
         oc.id AS offer_code_id,
         oc.code AS offer_code,
@@ -41,10 +63,15 @@ class UserOfferCodeDal {
       FROM "user_offer_code" uoc
       JOIN "offer_code" oc ON uoc.offer_code_id = oc.id
       WHERE uoc.user_id = $1
+        AND oc.stripe_valid_from <= NOW()
+        AND oc.stripe_valid_until >= NOW()
+      ORDER BY oc.subscription_id, oc.discount DESC;
     `;
+    
     const result = await pool.query(query, [userId]);
     return result.rows;
   }
+  
   
 }
 

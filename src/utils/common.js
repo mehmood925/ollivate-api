@@ -3,6 +3,7 @@ const { DateTime } = require('luxon');
 const PizZip = require('pizzip');
 const Docxtemplater = require('docxtemplater');
 const libre = require('libreoffice-convert');
+const { CONSTANTS } = require('../constant/constant');
 
 const readJSONFile = (filePath) => {
     try {
@@ -64,6 +65,8 @@ const generateDocBufferToPdfBuffer = (docxBuf) => {
     });
   });
 }
+const getTableName = (base, role) => role === CONSTANTS.CRNA ? `crna_${base}` : base;
+
 
 module.exports = {
   readJSONFile,
@@ -73,5 +76,6 @@ module.exports = {
   getDaysToExpire,
   jsDateToMillis,
   replaceDocPlaceholders,
-  generateDocBufferToPdfBuffer
+  generateDocBufferToPdfBuffer,
+  getTableName
 }

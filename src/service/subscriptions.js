@@ -88,7 +88,7 @@ class SubscriptionService {
         userCode.forEach((code) => {
           if(code?.subscription_id === subscription.id){
             const price = parseFloat(subscription.price);
-            const discountAmount = price * (CONSTANTS.DISCOUNT_PRICE / 100);
+            const discountAmount = price * (code.discount / 100);
             const discountedPrice = price - discountAmount;
             subscription.old_price = price;
             subscription.price = discountedPrice.toFixed(2); // e.g., "17.99" â†’ "16.19"

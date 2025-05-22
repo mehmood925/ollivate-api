@@ -3,6 +3,7 @@ const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
 const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
+const { getTableName } = require('../utils/common');
 
 class TagDal {
   static async tagReport() {
@@ -41,18 +42,22 @@ class TagDal {
   }
 
   static async getDataByParentAndType(parentId, type, role) {
+    
+    const tagTable = getTableName("tag", role)
+    const tagTagRelTable = getTableName("tag_tag_rel", role)
+
     parentId = parentId.split(",");
     let query = `
         SELECT *
-        FROM tag t 
-        inner join tag_tag_rel ttr 
+        FROM ${tagTable} t 
+        inner join ${tagTagRelTable} ttr 
         on t.id = ttr.tag_id 
         WHERE ttr.parent_id IS NOT NULL
         AND 
         ${parentId.length > 1 ? `ttr.parent_id IN (${parentId.join(', ')})` : `ttr.parent_id = ${parentId}`}
         AND t.type = $1
       `;
-    if (role === CONSTANTS.USER) {
+    if (role === CONSTANTS.CRNA || role === CONSTANTS.SRNA) {
       query += `
           AND t.status = 'active'
         `;
@@ -1639,12 +1644,14 @@ class TagDal {
     return result.rows[0].tag_search_index;
   }
 
-  static async incrementNotesCountById(id) {
-    const query = `
-        UPDATE "tag" 
-        SET total_notes = total_notes + 1
-        WHERE id = $1;
-    `;
+  static async incrementNotesCountById(id, role) {
+    const table = role === 'crna' ? 'crna_tag' : 'tag';
+      const query = `
+    UPDATE "${table}" 
+    SET total_notes = total_notes + 1
+    WHERE id = $1;
+  `;
+
     const result = await pool.query(query, [id]);
     return result;
   }

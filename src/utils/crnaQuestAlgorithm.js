@@ -8,13 +8,20 @@ const {
     StageValueDal,
     UserResponseDal,
     UserQuestionTimelineDal,
+    UserDal,
+    CrnaUserQuestionTimelineDal,
+    CrnaUserResponseDal,
 } = require('../dal');
 const { logger } = require('./logger');
+const { DateTime } = require('luxon');
 
-async function processCrnaDailyQuests(params) {
+async function processCRNADailyQuests (params) {
     try {
-        await flawlessVitory({ userId: params.userId });
-        await processCeSubmissionQuest({ userId: params.userId })
+        const {userId} = params
+        const { role_id: roleId } = await UserDal.getByIndex('id', userId);
+        await accuracyStreakChallenge({ userId, roleId, questTitle: 'Accuracy Streak Challenge' });
+        await consistencyChamp({ userId, roleId, questTitle: 'Consistency Champ' });
+        await flawlessVitory({ userId: params.userId ,roleId});
     } catch (error) {
         logger.error(`Daily Quest Process Error against user ${params.userId}`);
         logger.error(error.message);
@@ -23,10 +30,11 @@ async function processCrnaDailyQuests(params) {
 
 async function flawlessVitory(params) {
     try {
-        const { userId } = params;
+        const { userId,roleId } = params;
         let response = await fetchQuestData({
             userId,
             questTitle: CONSTANTS.QUESTS.FLAWLESS_VICTORY,
+            roleId
         });
         if (!response) return false;
         const { userActiveQuest, actionValue } = response;
@@ -105,17 +113,109 @@ async function processCeSubmissionQuest(params) {
 }
 
 
+ async function consistencyChamp(params) {
+    const { userId, roleId, questTitle } = params;
+    try {
+      let response = await fetchQuestData({
+        userId,
+        questTitle,
+        roleId
+      });
+      if (!response) return false;
+      const { userActiveQuest, actionValue } = response;
+      logger.info(`PROCESSING DAILY QUEST:============== Consistency Champ userId: ${userId}, currentProgress: ${userActiveQuest.progress}`)
+
+      let startLimit = DateTime.fromMillis(userActiveQuest.assigned_on * 1).startOf('day');
+      const consecutiveDays = [startLimit.toISO()?.split('T')[0]];
+      for(let i=1; i < actionValue; i++) {
+        const nextDate = startLimit.plus({ days: i }).toISO()?.split('T')[0];
+        consecutiveDays.push(nextDate);
+      }
+
+      let userProgress = await CrnaUserResponseDal.findUserResponse({
+        userId,
+        consecutiveDays
+      });
+      console.log({userProgress})
+      logger.info(`PROCESSING DAILY QUEST:============== Consistency Champ userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}`)
+      if (!userProgress.length) return false;   
+
+      logger.info(`PROCESSING DAILY QUEST:============== Consistency Champ userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}`)
+
+      let questProgress = (userProgress.length / actionValue) * 100;
+      logger.info(`PROCESSING DAILY QUEST:============== Consistency Champ userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}, questProgress: ${questProgress}`)
+
+      if (Math.floor(questProgress) === Math.floor(userActiveQuest.progress))
+        return false;
+      updateQuestStatus({
+        questProgress,
+        userActiveQuestId: userActiveQuest.id,
+      });
+      logger.info(`PROCESSING DAILY QUEST:============== Consistency Champ userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}, questProgress: ${questProgress}, MARKED QUEST COMPLETED`)
+
+      return true;
+    } catch (error) {
+      logger.error(`Consistency Champ Quest Error against user ${userId}`);
+      logger.error(error.message);
+    }
+  }
+
+  async function accuracyStreakChallenge(params) {
+    const { userId, roleId, questTitle } = params;
+    try {
+      let response = await fetchQuestData({
+        userId,
+        questTitle,
+        roleId
+      });
+      if (!response) return false;
+
+      const { userActiveQuest, actionValue } = response;
+      logger.info(`PROCESSING DAILY QUEST:============== Accuracy Streak Challenge userId: ${userId}, currentProgress: ${userActiveQuest.progress}`)
+
+      let startLimit = new Date(userActiveQuest.assigned_on * 1);
+
+      let userTimeline = await CrnaUserQuestionTimelineDal.getUserQuestionTimeline({
+        userId,
+        startLimit,
+        recordsLimit: actionValue
+      });
+
+      logger.info(`PROCESSING DAILY QUEST:============== Accuracy Streak Challenge userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}`)
+      if (!userTimeline) return false;
+      let flawlessResponse = userTimeline.filter((response) => response.status === CONSTANTS.CORRECT);
+      const userProgress = flawlessResponse.length;
+
+      let questProgress = (userProgress / actionValue) * 100;
+      logger.info(`PROCESSING DAILY QUEST:============== Accuracy Streak Challenge userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}, questProgress: ${questProgress}`)
+
+      if (questProgress === userActiveQuest.progress) return false;
+      updateQuestStatus({
+        questProgress,
+        userActiveQuestId: userActiveQuest.id,
+      });
+      logger.info(`PROCESSING DAILY QUEST:============== Accuracy Streak Challenge userId: ${userId}, currentProgress: ${userActiveQuest.progress}, actionValue: ${actionValue}, current day progress: ${userProgress}, questProgress: ${questProgress}, MARKED QUEST COMPLETED`)
+
+      return true;
+    } catch (error) {
+      logger.error(`Accuracy Streak Challenge Quest Error against user ${userId}`);
+      logger.error(error.message);
+    }
+  }
+
+
+
 
 async function fetchQuestData(params) {
-    const { userId, questTitle } = params;
+    const { userId, questTitle, roleId } = params;
     try {
-        const quest = await CrnaUserQuestDal.getByIndex('title', `${questTitle}`);
+        const quest = await QuestDal.getByFilter({ filter: { title: questTitle, role_id: roleId } });
         const questId = quest.id;
+
         const userActiveQuest = await CrnaUserQuestDal.getActiveQuestByQuestId({
             userId,
             questId,
         });
-
         if (!userActiveQuest) return false;
 
         const stage = await QuestStageDal.getByIndex(
@@ -129,17 +229,17 @@ async function fetchQuestData(params) {
         if (actionValue.length === 1) actionValue = actionValue[0].value;
         return {
             userActiveQuest: {
-                id: userActiveQuest.id,
-                progress: userActiveQuest.progress,
-                assigned_on: userActiveQuest.assigned_on,
+            id: userActiveQuest.id,
+            progress: userActiveQuest.progress,
+            assigned_on: userActiveQuest.assigned_on,
             },
             actionValue,
         };
     } catch (error) {
-        logger.error(`Flawless Victory Quest Error against user ${userId}`);
-        logger.error(error.message);
+      logger.error(`Flawless Victory Quest Error against user ${userId}`);
+      logger.error(error.message);
     }
-}
+  }
 
 async function updateQuestStatus(params) {
     let { questProgress, userActiveQuestId } = params;
@@ -160,4 +260,4 @@ async function updateQuestStatus(params) {
     ]);
 }
 
-module.exports = { processCrnaDailyQuests, processCeSubmissionQuest };
+module.exports = { processCRNADailyQuests , processCeSubmissionQuest };

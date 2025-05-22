@@ -421,6 +421,25 @@ class CrnaTagDal {
     const result = await pool.query(query, params);
     return result.rows;
   }
+  
+  static async addReasonAndIncrementReportCountById(id, obj) {
+      const query = `
+          UPDATE "crna_tag" 
+          SET flag_reason = flag_reason || $1::jsonb[], report_count = report_count + 1
+          WHERE id = $2;
+      `;
+      const result = await pool.query(query, [[obj], id]);
+      return result;
+    }
+
+    static async getTagAndTagTagRel(id) {
+        const query = `SELECT t.*, ttr.tag_search_index, ttr.parent_id, ttr.id as tag_tag_id  FROM "crna_tag" t 
+        INNER JOIN crna_tag_tag_rel ttr on (t.id = ttr.tag_id) 
+        WHERE t.id = $1`;
+        const result = await pool.query(query, [id]);
+        if (result.rows.length === 0) return null;
+        return result.rows[0];
+      }
 
 }
 

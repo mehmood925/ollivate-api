@@ -51,7 +51,7 @@ class OfferCodeService {
     if (!validPromo) {
       throw new Error('Invalid or expired promo code');
     }
-    const existingPromo = await UserSubscriptionDal.getPromoCodeByCode(code);
+    const existingPromo = await UserSubscriptionDal.getPromoCodeByCode(code, subscription);
 
     if (!existingPromo) {
       throw new Error(
@@ -82,7 +82,7 @@ class OfferCodeService {
      if(existingPromo.subscription_id){
       const subscriptionData = await SubscriptionDal.getSubscriptionById(existingPromo.subscription_id);
       const price = parseFloat(subscriptionData.price);
-      const discountAmount = price * (CONSTANTS.DISCOUNT_PRICE / 100);
+      const discountAmount = price * (parseInt(existingPromo.discount) / 100);
       const discountedPrice = price - discountAmount;
       existingPromo.old_price = price;
       existingPromo.price = discountedPrice.toFixed(2); // e.g., "17.99" â†’ "16.19"

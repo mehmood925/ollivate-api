@@ -3,13 +3,14 @@ const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
 const { logger } = require('../utils/logger');
+const { getTableName } = require('../utils/common');
 class TransactionDal {
   static async assignRewards(params) {
     const client = await pool.connect();
-    const { rewardId, userId, rewardValue, stageId, questId } = params;
+    const { rewardId, userId, rewardValue, stageId, questId, role } = params;
     try {
       logger.info(`ASSIGN REWARDS TRANSACTION =============== userId: ${userId},,, questId: ${questId},,, stageId: ${stageId},,,rewardValue: ${rewardValue}`)
-      
+      const questTable = getTableName("user_quest", role)
       await client.query('BEGIN');
 
       const reward = {
@@ -32,7 +33,7 @@ class TransactionDal {
         SET xp_achieved = xp_achieved + ${rewardValue}
         WHERE id = ${userId};`;
         logger.info(`ASSIGN REWARDS TRANSACTION =============== userId: ${userId},,, questId: ${questId},,, stageId: ${stageId},,,rewardValue: ${rewardValue},,, updating reward_claimed = true`)
-        const updateUserQuestQuery = `UPDATE "user_quest"
+        const updateUserQuestQuery = `UPDATE ${questTable}
         SET reward_claimed = true
         WHERE quest_id = ${questId} AND stage_id = ${stageId} AND user_id = ${userId};`;
 

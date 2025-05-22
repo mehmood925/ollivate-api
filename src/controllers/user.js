@@ -8,8 +8,8 @@ class UserController {
   static async register(req, res, next) {
     try {
       const result = await UserService.register(req.body);
-      const {accessToken, refreshToken, verificationExpiry, userId, timezone, userUUID} = result
-      await QuestController.assignQuestAtRegisteration(userId, timezone)
+      const {accessToken, refreshToken, verificationExpiry, userId, timezone, userUUID, roleId} = result
+      await QuestController.assignQuestAtRegisteration({ userId, timezone, roleId })
       const permissions = await getUserPermissions(userId)
       delete result?.userId
       return responseHandler({
@@ -247,6 +247,7 @@ class UserController {
   static async assignRewards(req, res, next) {
     try {
       req.body.userId = req.headers.loggedUser.id;
+      req.body.role = req.headers.loggedUser.role_title;
       const result = await UserService.assignRewards(req.body);
       return responseHandler({
         response: res,

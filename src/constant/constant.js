@@ -276,6 +276,7 @@ module.exports = {
     QUESTS:{
       FLAWLESS_VICTORY: 'Flawless Victory',
       CE_SUBMISSION:'CE Submission'
-    }
+    },
+    CRNA_USER_QUESTION_BACKLOG:"crna_user_questions_backlog"
   },
 };

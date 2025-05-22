@@ -16,6 +16,7 @@ const {
   CrnaUserTagDal,
   CrnaUserStarredDal,
   CrnaUserNotesDal,
+  CrnaUserQuestionBacklogDal,
 } = require('../dal');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { QuestionAnswerDal } = require('../dal/questionAnswer');
@@ -116,7 +117,7 @@ class TagService {
     return TagDal.getDataByParentAndType(
       params.parentId,
       params.type,
-      params.user.role,
+      params.user.role_title,
     );
   }
 
@@ -147,7 +148,7 @@ class TagService {
     if (!response) {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
-    const lesson = await TagDal.getTagAndTagTagRel(lessonId);
+    const lesson = userRole === CONSTANTS.ROLE_SRNA ? await TagDal.getTagAndTagTagRel(lessonId): await CrnaTagDal.getTagAndTagTagRel(lessonId);
     if (lesson.version === 'revised') {
       logger.info(
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, processing revised lesson`,
@@ -2491,20 +2492,33 @@ class TagService {
   //   }
   // }
 
-  static isTagQuestion(params) {
-    return TagDal.isTagQuestion(params.id);
+  static isTagQuestion(params, role = CONSTANTS.SRNA) {
+    return role === CONSTANTS.CRNA
+      ? CrnaTagDal.isTagOfType(params.id, 'question')
+      : TagDal.isTagQuestion(params.id);
   }
 
-  static async reportQuestion(params) {
+  static async reportQuestion(params, role) {
     const { reason, user, id } = params;
     const userBacklogQuestion =
-      await UserQuestionBacklogDal.findByQuestionIdAndUserId(id, user.id);
-    if (userBacklogQuestion)
-      await UserQuestionBacklogDal.updateById(userBacklogQuestion.id, [
+      await UserQuestionBacklogDal.findByQuestionIdAndUserId(id, user.id, role);
+    if (userBacklogQuestion) {
+      const updateFn =
+        role === CONSTANTS.CRNA
+          ? CrnaUserQuestionBacklogDal.updateById
+          : UserQuestionBacklogDal.updateById;
+
+      await updateFn(userBacklogQuestion.id, [
         { column: 'report_count', value: userBacklogQuestion.report_count + 1 },
       ]);
+    }
 
-    await TagDal.addReasonAndIncrementReportCountById(id, {
+    const tagFn =
+      role === CONSTANTS.CRNA
+        ? CrnaTagDal.addReasonAndIncrementReportCountById
+        : TagDal.addReasonAndIncrementReportCountById;
+
+    await tagFn(id, {
       user_id: user.id,
       username: user.display_name,
       reason,
