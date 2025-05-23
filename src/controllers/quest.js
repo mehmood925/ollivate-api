@@ -57,7 +57,6 @@ class QuestController {
         try {
             let questHash = {}
             let questIds = []
-            console.log(questAndstages)
             questAndstages.forEach(obj => {
                 if(questHash[obj.quest_id] === undefined) {
                     questHash[obj.quest_id] = {questId: obj.quest_id, stages: [obj]}
@@ -66,8 +65,6 @@ class QuestController {
                     questHash[obj.quest_id].stages.push(obj)
                 }
             })
-            console.log("QUESTIDS:", questIds);
-            console.log("questHash:", questHash);
             return {questIds, questHash}
         } catch (error) {
             throw new Error(error?.message || 'Error in getDailyQuestIdsAndStages') 
