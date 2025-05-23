@@ -2220,8 +2220,12 @@ class TagService {
       }
       const children = (parentChildMap[tag.id] || [])
       let tagProgressSum = 0;
+      let feedbackChilds = 0;
     
       for (const child of children) {
+        /** Excluding feedbacl lesson and levels will not be included in the progress calculation */
+        if(child.type === 'feedback-lesson' || child.title.includes('Feedback Level')) feedbackChilds++;
+        
         const updatedChild = await this.crnaCalculateProgressRecursive(
           { ...child },
           userId,
@@ -2236,10 +2240,10 @@ class TagService {
       }
     
       const finalProgress = childrenWithProgress?.length
-        ? Math.floor(tagProgressSum / childrenWithProgress.length)
+        ? Math.floor(tagProgressSum / (childrenWithProgress.length - feedbackChilds))
         : 0;
     
-      tag[CONSTANTS.PROGRESS] = finalProgress;
+      tag[CONSTANTS.PROGRESS] = finalProgress >= 0 ? finalProgress : 0;
     }
 
     tag[CONSTANTS.STATUS] = tag[CONSTANTS.PROGRESS] === 100
