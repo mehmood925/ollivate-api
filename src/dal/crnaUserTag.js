@@ -125,6 +125,7 @@ class CrnaUserTagDal {
       FROM crna_user_tag
       WHERE user_id = $1
         AND tag_type = 'lesson'
+        AND is_lesson_complete = true
         AND created_at >= $2
     `;
   
