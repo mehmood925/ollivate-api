@@ -92,33 +92,76 @@ const insertTag = async ({
   images_url = null,
   rationale = null,
 }) => {
-  const { rows } = await client.query(
-    `INSERT INTO crna_tag (
-      title, type, total_no_of_questions, linked_xp, status, version,
-      format, code, reference, images_url, rationale
-    ) VALUES ($1, $2, $3, $4, 'active', $5, $6, $7, $8, $9, $10)
-    RETURNING id`,
-    [
-      title,
-      type,
-      totalQuestions,
-      linkedXp,
-      version,
-      format,
-      code,
-      reference,
-      images_url,
-      rationale,
-    ],
-  );
+  let existingTag;
+    const res = await client.query(
+      `SELECT id FROM crna_tag WHERE type = $1 AND title = $2`,
+      [type, title]
+    );
+    existingTag = res.rows[0];
 
-  const tagId = rows[0].id;
 
-  await client.query(
-    `INSERT INTO crna_tag_tag_rel (tag_id, parent_id, tag_search_index, type)
-     VALUES ($1, $2, $3, $4)`,
-    [tagId, parentId, tagSearchIndex, type],
-  );
+  let tagId;
+
+  
+  if (existingTag) {
+    console.log('existingTag ', existingTag ,title, type);
+    tagId = existingTag.id;
+
+    await client.query(
+      `UPDATE crna_tag SET
+        title = $1,
+        total_no_of_questions = $2,
+        linked_xp = $3,
+        version = $4,
+        format = $5,
+        reference = $6,
+        rationale = $7,
+        images_url = $8
+       WHERE id = $9`,
+      [
+        title,
+        totalQuestions,
+        linkedXp,
+        version,
+        format,
+        reference,
+        rationale,
+        images_url,
+        tagId
+      ]
+    );
+
+  } else {
+    console.log('inserting new tag', title, type);
+    
+    const { rows } = await client.query(
+      `INSERT INTO crna_tag (
+        title, type, total_no_of_questions, linked_xp, status, version,
+        format, code, reference, images_url, rationale
+      ) VALUES ($1, $2, $3, $4, 'active', $5, $6, $7, $8, $9, $10)
+      RETURNING id`,
+      [
+        title,
+        type,
+        totalQuestions,
+        linkedXp,
+        version,
+        format,
+        code,
+        reference,
+        images_url,
+        rationale,
+      ]
+    );
+
+    tagId = rows[0].id;
+
+    await client.query(
+      `INSERT INTO crna_tag_tag_rel (tag_id, parent_id, tag_search_index, type)
+       VALUES ($1, $2, $3, $4)`,
+      [tagId, parentId, tagSearchIndex, type]
+    );
+  }
 
   return tagId;
 };
@@ -235,8 +278,6 @@ const seedData = async (groupedQuestions, client) => {
         } else {
           await updateAanaDetails(client, aanaTopicDetails, aanaDetailsAlreadyExists.id)
         }
-        console.log(`Topic "${topic}" already exists. Skipping...`);
-        continue;
       }
 
       const totalQuestions = questions.length;
