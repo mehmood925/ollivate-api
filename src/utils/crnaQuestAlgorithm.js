@@ -11,6 +11,8 @@ const {
     UserDal,
     CrnaUserQuestionTimelineDal,
     CrnaUserResponseDal,
+    CrnaUserTagDal,
+    CrnaTagDal,
 } = require('../dal');
 const { logger } = require('./logger');
 const { DateTime } = require('luxon');
@@ -19,13 +21,62 @@ async function processCRNADailyQuests (params) {
     try {
         const {userId} = params
         const { role_id: roleId } = await UserDal.getByIndex('id', userId);
+        await dailyXPHustler({ userId, roleId, questTitle: 'Daily XP Hustler' });
         await accuracyStreakChallenge({ userId, roleId, questTitle: 'Accuracy Streak Challenge' });
         await consistencyChamp({ userId, roleId, questTitle: 'Consistency Champ' });
         await flawlessVitory({ userId: params.userId ,roleId});
+        await diverseKnowledgeExplorer({ userId, roleId, questTitle: 'Diverse Knowledge Explorer' });
     } catch (error) {
         logger.error(`Daily Quest Process Error against user ${params.userId}`);
         logger.error(error.message);
     }
+}
+
+async function dailyXPHustler(params) {
+  const { userId, roleId, questTitle } = params;
+
+  try {
+    let response = await fetchQuestData({
+      userId,
+      questTitle,
+      roleId,
+    });
+    if (!response) return false;
+
+    const { userActiveQuest, actionValue } = response;
+
+    const assignedFrom = new Date(userActiveQuest.assigned_on * 1);
+
+    const userProgress = await CrnaUserQuestionTimelineDal.getCrnaUserXPCount({
+      userId,
+      assignedFrom,
+    });
+
+    logger.info(
+      `XP CHECK: userId: ${userId}, Earned XP: ${userProgress}, Required XP: ${actionValue}`,
+    );
+
+    const questProgress = Math.min((userProgress / actionValue) * 100, 100);
+
+    logger.info(
+      `QUEST PROGRESS %: userId: ${userId}, questProgress: ${questProgress}`,
+    );
+    if (questProgress === userActiveQuest.progress) return false;
+
+    updateQuestStatus({
+      questProgress,
+      userActiveQuestId: userActiveQuest.id,
+    });
+
+    logger.info(
+      `✅ QUEST COMPLETED: userId: ${userId}, questProgress: ${questProgress}`,
+    );
+    return true;
+  } catch (error) {
+    logger.error(`❌ Daily Explorer Quest Error for user ${userId}`);
+    logger.error(error.message);
+    return false;
+  }
 }
 
 async function flawlessVitory(params) {
@@ -64,6 +115,51 @@ async function flawlessVitory(params) {
         logger.error(`CRNA Flawless Victory Quest Error against user ${userId}`);
         logger.error(error.message);
     }
+}
+
+
+
+async function diverseKnowledgeExplorer(params){
+  const { userId, roleId, questTitle } = params;
+  try{
+
+    let response = await fetchQuestData({
+      userId,
+      questTitle,
+      roleId,
+    });
+    if (!response) return false;
+    const { userActiveQuest, actionValue } = response;
+    const requiredLessonCount = actionValue[0].value;
+    const requiredTopicCount = actionValue[1].value;
+    logger.info(`PROCESSING DAILY QUEST:============== Master of Diversity userId: ${userId}, currentProgress: ${userActiveQuest.progress}, requiredLessonCount: ${requiredLessonCount}, requiredTopicCount: ${requiredTopicCount}`)
+    let startLimit = new Date(userActiveQuest.assigned_on * 1);
+
+    let userProgress = await CrnaUserTagDal.findUserCompletedLessonsData({userId, startLimit})
+    logger.info(`PROCESSING DAILY QUEST:============== Master of Diversity userId: ${userId}, currentProgress: ${userActiveQuest.progress}, requiredLessonCount: ${requiredLessonCount}, requiredTopicCount: ${requiredTopicCount}, userProgress:${userProgress}`)
+    if (!userProgress) return false;
+
+    const userCompletedTopics = await getTopicCountFromLessonsCrna(userProgress);
+
+    const questProgress = calculateProgress(
+      requiredTopicCount,
+      requiredLessonCount,
+      userCompletedTopics,
+    );
+
+    logger.info(`PROCESSING DAILY QUEST:============== Master of Diversity userId: ${userId}, currentProgress: ${userActiveQuest.progress}, requiredLessonCount: ${requiredLessonCount}, requiredTopicCount: ${requiredTopicCount}, userProgress:${userProgress}, questProgress:${questProgress}`)
+
+    if (questProgress === userActiveQuest.progress) return false;
+    updateQuestStatus({
+      questProgress,
+      userActiveQuestId: userActiveQuest.id,
+    });
+
+  }
+  catch (error) {
+    logger.error(`Diverse Knowledge Explorer Quest Error against user ${userId}`);
+    logger.error(error.message);
+  }
 }
 
 async function processCeSubmissionQuest(params) {
@@ -258,6 +354,42 @@ async function updateQuestStatus(params) {
             value: isQuestCompleted,
         },
     ]);
+}
+
+async function  getTopicCountFromLessonsCrna(params) {
+  try {
+    let topics = {};
+    await Promise.all(
+      params.map(async (lesson) => {
+        const tagSearchIndex = await CrnaTagDal.getCrnaTagSearchIndex(lesson.tag_id);
+        const topicName = [tagSearchIndex.split('-')[2]];
+        if (!topics[topicName]) topics[topicName] = 1;
+        else topics[topicName] = topics[topicName] + 1;
+      }),
+    );
+    return topics;
+  } catch (error) {
+    logger.error(error.message);
+  }
+}
+
+function calculateProgress(
+  totalRequiredTopicValue,
+  totalRequiredLessonValue,
+  lessonsByTopic,
+) {
+  const lessonsArray = Object.values(lessonsByTopic).sort((a, b) => b - a);
+
+  let totalLessons = 0;
+
+  for (let i = 0; i < totalRequiredTopicValue && i < lessonsArray.length; i++) {
+    totalLessons += Math.min(lessonsArray[i], totalRequiredLessonValue);
+  }
+
+  const maxPossibleLessons = totalRequiredLessonValue * totalRequiredTopicValue;
+  const progress = (totalLessons / maxPossibleLessons) * 100;
+
+  return Math.min(progress, 100);
 }
 
 module.exports = { processCRNADailyQuests , processCeSubmissionQuest };
