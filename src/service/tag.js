@@ -1639,6 +1639,7 @@ class TagService {
     );
     const { type, questionId, url } = queryParams;
     let updatedUrl = url ?? null;
+    logger.info(`Updating Question Icon for type: ${type}, question_id: ${questionId} and url is: ${url}`)
     // if (url) {
     //   await deleteFromS3(url);
     // }
@@ -2888,7 +2889,7 @@ class TagService {
     const { questionId, type } = params;
     const notValidQuestion = await TagDal.isTagOfType(questionId, CONSTANTS.QUESTION)
     if(!notValidQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
-    
+    logger.info(`Deleting icon for SRNA for type: ${type} and questionId: ${questionId}`)
     if (type === 'icon') {
       await TagDal.updateById(questionId, [
         {
@@ -2905,13 +2906,15 @@ class TagService {
         },
       ]);
     }
+    logger.info(`${type} deleted`)
   }
 
   static async #doDeleteQuestionIconActionForCRNA(params){
     const { questionId, type } = params;
+    
     const notValidQuestion = await CrnaTagDal.isTagOfType(questionId, CONSTANTS.QUESTION)
     if(!notValidQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
-
+    logger.info(`Deleting icon for CRNA for type: ${type} and questionId: ${questionId}`)
     if (type === 'icon') {
       await CrnaTagDal.updateById(questionId, [
         {
@@ -2928,11 +2931,13 @@ class TagService {
         },
       ]);
     }
+    logger.info(`${type} deleted`)
   }
 
   static async deleteQuestionIcon(params) {
     const { targetRole, url } = params;
     // await deleteFromS3(url);
+    logger.info(`Deleting Question icon for targetRole: ${targetRole}`)
     if(targetRole === CONSTANTS.SRNA) await this.#doDeleteQuestionIconActionForSRNA(params)
     if(targetRole === CONSTANTS.CRNA) await this.#doDeleteQuestionIconActionForCRNA(params)
 
