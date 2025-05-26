@@ -3,6 +3,7 @@ const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
 const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
+const { logger } = require('../utils/logger');
 
 class CrnaTagDal {
   static async getAllByIndex(index, value, role) {
@@ -423,31 +424,58 @@ class CrnaTagDal {
   }
   
   static async addReasonAndIncrementReportCountById(id, obj) {
-      const query = `
-          UPDATE "crna_tag" 
-          SET flag_reason = flag_reason || $1::jsonb[], report_count = report_count + 1
-          WHERE id = $2;
-      `;
-      const result = await pool.query(query, [[obj], id]);
-      return result;
-    }
+    const query = `
+        UPDATE "crna_tag" 
+        SET flag_reason = flag_reason || $1::jsonb[], report_count = report_count + 1
+        WHERE id = $2;
+    `;
+    const result = await pool.query(query, [[obj], id]);
+    return result;
+  }
 
-    static async getTagAndTagTagRel(id) {
-        const query = `SELECT t.*, ttr.tag_search_index, ttr.parent_id, ttr.id as tag_tag_id  FROM "crna_tag" t 
-        INNER JOIN crna_tag_tag_rel ttr on (t.id = ttr.tag_id) 
-        WHERE t.id = $1`;
-        const result = await pool.query(query, [id]);
-        if (result.rows.length === 0) return null;
-        return result.rows[0];
-      }
+  static async getTagAndTagTagRel(id) {
+      const query = `SELECT t.*, ttr.tag_search_index, ttr.parent_id, ttr.id as tag_tag_id  FROM "crna_tag" t 
+      INNER JOIN crna_tag_tag_rel ttr on (t.id = ttr.tag_id) 
+      WHERE t.id = $1`;
+      const result = await pool.query(query, [id]);
+      if (result.rows.length === 0) return null;
+      return result.rows[0];
+  }
 
-      static async getCrnaTagSearchIndex(params) {
-        const query = `SELECT tag_search_index FROM "crna_tag_tag_rel" WHERE tag_id = ${params}`;
-        const result = await pool.query(query);
-        if (result.rows.length === 0) return null;
-        return result.rows[0].tag_search_index;
-      }
+  static async getCrnaTagSearchIndex(params) {
+    const query = `SELECT tag_search_index FROM "crna_tag_tag_rel" WHERE tag_id = ${params}`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0].tag_search_index;
+  }
       
+  static async updateById(id, array) {
+    logger.info(`Updating crna_tag having id: ${id} with data: ${JSON.stringify(array)}`)
+    let columns = '';
+    array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value},`;
+      else columns += `"${element.column}" = '${element.value}',`;
+    });
+    columns += `"updated_at" = '${DateTime.now().toFormat(
+      'yyyy-MM-dd HH:mm:ss.SSS',
+    )}'`;
+    const query = `UPDATE "crna_tag" SET ${columns} WHERE id = ${id}`;
+    const result = await pool.query(query);
+    logger.info(`Result of updateById is: ${JSON.stringify(result.rows)}`)
+    return result;
+  }
+
+  static async updateJSONById(id, array) {
+    logger.info(`Updating crna_tag having id: ${id} with data: ${JSON.stringify(array)}`)
+    let value = array[0].value === 'null' ? 'null' : `$1::jsonb`;
+    logger.info(`value in updateJSONById is: ${value}`)
+    const query = `UPDATE "crna_tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', ${value}, true) WHERE id = ${id};`;
+    const params = array[0].value === 'null' ? [] : [JSON.stringify(array[0].value)];
+    const result = await pool.query(query, params);
+    logger.info(`Result of updateJSONById is: ${JSON.stringify(result.rows)}`)
+    return result;
+  }
 
 }
 

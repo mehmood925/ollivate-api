@@ -111,5 +111,6 @@
     {"id": 110, "title": "offer_code:validate", "api-endpoint": "/:code/:subscription/:platform"},
     {"id": 111, "title": "exam:list_pre_exams", "api-endpoint": "/listPreExams"},
     {"id": 112, "title": "user:progress", "api-endpoint": "/progress"},
-    {"id": 113, "title": "aana-certificate", "api-endpoint": "/:topic_id/certificate"}
+    {"id": 113, "title": "aana-certificate", "api-endpoint": "/:topic_id/certificate"},
+    {"id": 114, "title": "delete-question-icon", "api-endpoint": "/admin/deleteQuestionIcon"}
 ]
