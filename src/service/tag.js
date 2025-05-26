@@ -36,6 +36,7 @@ const { getRemainingDays } = require('../utils/evaluationForm');
 const axios = require('axios');
 const constant = require('../constant/constant');
 const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
+const errorMessages = require('../constant/error-messages');
 class TagService {
   static async isValidUrl(url) {
     if (!url || url.trim() === '') return false;
@@ -1638,17 +1639,17 @@ class TagService {
     );
     const { type, questionId, url } = queryParams;
     let updatedUrl = url ?? null;
-    if (url) {
-      await deleteFromS3(url);
-    }
-    if (req.file) {
-      const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
-      if (isFilePassed) {
-        updatedUrl = await uploadFileToS3(req.file);
-      } else {
-        throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
-      }
-    }
+    // if (url) {
+    //   await deleteFromS3(url);
+    // }
+    // if (req.file) {
+    //   const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
+    //   if (isFilePassed) {
+    //     updatedUrl = await uploadFileToS3(req.file);
+    //   } else {
+    //     throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+    //   }
+    // }
     if (type === 'icon') {
       await TagDal.updateById(questionId, [
         {
@@ -2881,6 +2882,61 @@ class TagService {
     }
     
     return { parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories }
+  }
+
+  static async #doDeleteQuestionIconActionForSRNA(params){
+    const { questionId, type } = params;
+    const notValidQuestion = await TagDal.isTagOfType(questionId, CONSTANTS.QUESTION)
+    if(!notValidQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
+    
+    if (type === 'icon') {
+      await TagDal.updateById(questionId, [
+        {
+          column: type,
+          value: null,
+        },
+      ]);
+    } else {
+      await TagDal.updateJSONById(questionId, [
+        {
+          column: 'images_url',
+          nested: type,
+          value: null,
+        },
+      ]);
+    }
+  }
+
+  static async #doDeleteQuestionIconActionForCRNA(params){
+    const { questionId, type } = params;
+    const notValidQuestion = await CrnaTagDal.isTagOfType(questionId, CONSTANTS.QUESTION)
+    if(!notValidQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
+
+    if (type === 'icon') {
+      await CrnaTagDal.updateById(questionId, [
+        {
+          column: type,
+          value: null,
+        },
+      ]);
+    } else {
+      await CrnaTagDal.updateJSONById(questionId, [
+        {
+          column: 'images_url',
+          nested: type,
+          value: null,
+        },
+      ]);
+    }
+  }
+
+  static async deleteQuestionIcon(params) {
+    const { targetRole, url } = params;
+    // await deleteFromS3(url);
+    if(targetRole === CONSTANTS.SRNA) await this.#doDeleteQuestionIconActionForSRNA(params)
+    if(targetRole === CONSTANTS.CRNA) await this.#doDeleteQuestionIconActionForCRNA(params)
+
+    return true;
   }
 }
 
