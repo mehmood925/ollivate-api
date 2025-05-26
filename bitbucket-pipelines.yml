@@ -170,6 +170,7 @@ pipelines:
                 -  export APPLE_SHARED_SECRET=$APPLE_SHARED_SECRET
                 -  export APPLE_RECEIPT_VALIDATION_URL=$APPLE_RECEIPT_VALIDATION_URL
                 -  export ALLOW_SEEDER_TO_REWRITE=$ALLOW_SEEDER_TO_REWRITE
+                -  export ANA_WSDL_URL=$ANA_WSDL_URL
                   
          
                 -  echo "Writing environment variables to .env file..."
@@ -210,6 +211,7 @@ pipelines:
                 -  echo "APPLE_SHARED_SECRET=$APPLE_SHARED_SECRET" >> .env
                 -  echo "APPLE_RECEIPT_VALIDATION_URL=$APPLE_RECEIPT_VALIDATION_URL" >> .env
                 -  echo "ALLOW_SEEDER_TO_REWRITE=$ALLOW_SEEDER_TO_REWRITE" >> .env
+                -  echo "ANA_WSDL_URL=$ANA_WSDL_URL" >> .env
                 -  cat .env
                 -  npm install
                 -  apt-get update && apt-get install -y zip

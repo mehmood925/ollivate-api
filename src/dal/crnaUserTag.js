@@ -5,6 +5,7 @@ const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
 
 class CrnaUserTagDal {
+  
   static async create(params) {
     const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
@@ -102,6 +103,42 @@ class CrnaUserTagDal {
     const result = await pool.query(query, [tagId, userId]);
     return result.rows[0];
   }
+
+  static async findUserCompletedLessonsData({ userId, startLimit }) {
+    startLimit.setUTCHours(0, 0, 0, 0);
+    const formattedDate = startLimit
+    .toISOString()
+    .slice(0, 19)
+    .replace('T', ' ');
+
+    // const query = `
+    //   SELECT tag_id
+    //   FROM crna_user_tag
+    //   WHERE user_id = $1
+    //     AND tag_type = 'lesson'
+    //     AND is_lesson_complete = true
+    //     AND created_at >= $2
+    // `;
+  
+    const query = `
+      SELECT tag_id
+      FROM crna_user_tag
+      WHERE user_id = $1
+        AND tag_type = 'lesson'
+        AND is_lesson_complete = true
+        AND created_at >= $2
+    `;
+  
+    const result = await pool.query(query, [userId, formattedDate]);
+    return result.rows.length ? result.rows : null;
+  }
+  
+ 
+
+
+ 
+
+  
 }
 
 module.exports = { CrnaUserTagDal };

@@ -441,6 +441,14 @@ class CrnaTagDal {
         return result.rows[0];
       }
 
+      static async getCrnaTagSearchIndex(params) {
+        const query = `SELECT tag_search_index FROM "crna_tag_tag_rel" WHERE tag_id = ${params}`;
+        const result = await pool.query(query);
+        if (result.rows.length === 0) return null;
+        return result.rows[0].tag_search_index;
+      }
+      
+
 }
 
 module.exports = { CrnaTagDal };
