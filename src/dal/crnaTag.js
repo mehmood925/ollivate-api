@@ -3,6 +3,7 @@ const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
 const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
+const { logger } = require('../utils/logger');
 
 class CrnaTagDal {
   static async getAllByIndex(index, value, role) {
@@ -449,6 +450,7 @@ class CrnaTagDal {
   }
       
   static async updateById(id, array) {
+    logger.info(`Updating crna_tag having id: ${id} with data: ${JSON.stringify(array)}`)
     let columns = '';
     array.forEach((element) => {
       if (typeof element.value !== 'string')
@@ -460,14 +462,18 @@ class CrnaTagDal {
     )}'`;
     const query = `UPDATE "crna_tag" SET ${columns} WHERE id = ${id}`;
     const result = await pool.query(query);
+    logger.info(`Result of updateById is: ${JSON.stringify(result.rows)}`)
     return result;
   }
 
   static async updateJSONById(id, array) {
+    logger.info(`Updating crna_tag having id: ${id} with data: ${JSON.stringify(array)}`)
     let value = array[0].value === 'null' ? 'null' : `$1::jsonb`;
+    logger.info(`value in updateJSONById is: ${value}`)
     const query = `UPDATE "crna_tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', ${value}, true) WHERE id = ${id};`;
     const params = array[0].value === 'null' ? [] : [JSON.stringify(array[0].value)];
     const result = await pool.query(query, params);
+    logger.info(`Result of updateJSONById is: ${JSON.stringify(result.rows)}`)
     return result;
   }
 
