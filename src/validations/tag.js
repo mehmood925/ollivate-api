@@ -321,6 +321,7 @@ module.exports.updateQuestionIcon = Joi.object({
   action: Joi.string().valid("create", "update").required(),
   url: safeString.string().htmlStrip().withoutBraces().withoutEquals().trim().required(),
   type: Joi.string().valid('icon', 'hintUrl', 'rationaleUrl').required(), // Always required
+  targetRole: safeString.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required()
 });
 
 module.exports.deleteQuestionIcon = Joi.object({

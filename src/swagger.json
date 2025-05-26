@@ -5822,6 +5822,143 @@
           }
         }
       }
+    },
+
+    "/api/v1/tag/admin/updateQuestionIcon": {
+      "post": {
+        "tags": ["Question Icon"],
+        "summary": "Update Question ICON",
+        "description": "Update Icon for a question",
+        "operationId": "update-question-icon",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "url",
+            "in": "query",
+            "description": "Url of image/icon",
+            "required": true
+          },
+          {
+            "name": "questionId",
+            "in": "query",
+            "description": "ID of target question",
+            "required": true
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Type of icon, which we're gonna update",
+            "required": true
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "Action can be create or update",
+            "required": true
+          },
+          {
+            "name": "targetRole",
+            "in": "query",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema":{
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": "https://ollivate-dev-frontend-admin.s3.ap-southeast-1.amazonaws.com/1748253384939_9e550abf5adb_Haan-tu-dekh-mere-liye-bhi-dekh.jpg"
+              }
+            }
+          },
+          "400": {
+            "schema":{
+              "type": "object",
+              "example": {
+                "code": 400,
+                "message": "\"targetRole\" must be one of [crna, srna]",
+                "result": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/admin/deleteQuestionIcon": {
+      "delete": {
+        "tags": ["Question Icon"],
+        "summary": "Delete Question ICON",
+        "description": "Delete Icon of a question",
+        "operationId": "delete-question-icon",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "Bearer {token}"
+            }
+          },
+          {
+            "name": "url",
+            "in": "query",
+            "description": "Url of image/icon",
+            "required": true
+          },
+          {
+            "name": "questionId",
+            "in": "query",
+            "description": "ID of target question",
+            "required": true
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Type of icon, which we're gonna update",
+            "required": true
+          },
+          {
+            "name": "targetRole",
+            "in": "query",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema":{
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": true
+              }
+            }
+          },
+          "400": {
+            "schema":{
+              "type": "object",
+              "example": {
+                "code": 400,
+                "message": "\"targetRole\" must be one of [crna, srna]",
+                "result": null
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
