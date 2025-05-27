@@ -452,19 +452,6 @@ class TagController {
       return next(error);
     }
   }
-
-  static async deleteQuestionIcon(req, res, next) {
-    try {
-      const { query } = req;
-      const result = await TagService.deleteQuestionIcon(query);
-      return responseHandler({
-        response: res,
-        result: result,
-      });
-    } catch (error) {
-      return next(error);
-    }
-  }
 }
 
 module.exports = { TagController };

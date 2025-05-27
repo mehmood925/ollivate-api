@@ -151,7 +151,8 @@ tagRouter.post(
 tagRouter.post(
   '/admin/updateQuestionIcon',
   authMiddleware('update-question-icon'),
-  validationMiddleware(tagValidations.updateQuestionIcon, true),
+  uploads.single('file'),
+  validationMiddleware(tagValidations.updateQuestionIcon),
   TagController.updateQuestionIcon,
 );
 
@@ -206,13 +207,6 @@ tagRouter.post(
   authMiddleware('tutorial:save_progress'),
   validationMiddleware(tagValidations.saveTutorialProgress),
   TagController.saveTutorialProgress,
-);
-
-tagRouter.delete(
-  '/admin/deleteQuestionIcon',
-  authMiddleware('delete-question-icon'),
-  validationMiddleware(tagValidations.deleteQuestionIcon, true),
-  TagController.deleteQuestionIcon,
 );
 
 module.exports = tagRouter;
