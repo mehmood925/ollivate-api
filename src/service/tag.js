@@ -36,7 +36,6 @@ const { getRemainingDays } = require('../utils/evaluationForm');
 const axios = require('axios');
 const constant = require('../constant/constant');
 const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
-const errorMessages = require('../constant/error-messages');
 class TagService {
   static async isValidUrl(url) {
     if (!url || url.trim() === '') return false;
@@ -1637,24 +1636,35 @@ class TagService {
         value === 'null' ? null : value,
       ]),
     );
-    const { type, questionId, url, targetRole } = queryParams;
+    const { type, questionId, url } = queryParams;
     let updatedUrl = url ?? null;
-    logger.info(`Updating Question Icon for type: ${type}, question_id: ${questionId} and url is: ${url}`)
-    // if (url) {
-    //   await deleteFromS3(url);
-    // }
-    // if (req.file) {
-    //   const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
-    //   if (isFilePassed) {
-    //     updatedUrl = await uploadFileToS3(req.file);
-    //   } else {
-    //     throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
-    //   }
-    // }
-    if(targetRole === CONSTANTS.SRNA) await this.#updateTagIcon({ tagId: questionId, type, url: updatedUrl, Dal: TagDal })
-    if(targetRole === CONSTANTS.CRNA) await this.#updateTagIcon({ tagId: questionId, type, url: updatedUrl, Dal: CrnaTagDal })
-      
-    logger.info(`${type} update for targetRole: ${targetRole}, updated value is: ${updatedUrl}`)
+    if (url) {
+      await deleteFromS3(url);
+    }
+    if (req.file) {
+      const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
+      if (isFilePassed) {
+        updatedUrl = await uploadFileToS3(req.file);
+      } else {
+        throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+      }
+    }
+    if (type === 'icon') {
+      await TagDal.updateById(questionId, [
+        {
+          column: type,
+          value: updatedUrl,
+        },
+      ]);
+    } else {
+      await TagDal.updateJSONById(questionId, [
+        {
+          column: 'images_url',
+          nested: type,
+          value: updatedUrl,
+        },
+      ]);
+    }
     return updatedUrl;
   }
 
@@ -2871,55 +2881,6 @@ class TagService {
     }
     
     return { parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories }
-  }
-
-  static async #updateTagIcon(params){
-    const { tagId, type, url, Dal } = params;
-
-    if (type === 'icon') {
-      await Dal.updateById(tagId, [
-        {
-          column: type,
-          value: url,
-        },
-      ]);
-    } else {
-      await Dal.updateJSONById(tagId, [
-        {
-          column: 'images_url',
-          nested: type,
-          value: url,
-        },
-      ]);
-    }
-  }
-
-  static async #doDeleteQuestionIconActionForSRNA(params){
-    const { questionId, type } = params;
-    const notValidQuestion = await TagDal.isTagOfType(questionId, CONSTANTS.QUESTION)
-    if(!notValidQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
-    logger.info(`Deleting icon for SRNA for type: ${type} and questionId: ${questionId}`)
-    await this.#updateTagIcon({ tagId: questionId, type, url: null, Dal: TagDal })
-    logger.info(`${type} deleted`)
-  }
-
-  static async #doDeleteQuestionIconActionForCRNA(params){
-    const { questionId, type } = params;
-    const notValidQuestion = await CrnaTagDal.isTagOfType(questionId, CONSTANTS.QUESTION)
-    if(!notValidQuestion) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
-    logger.info(`Deleting icon for CRNA for type: ${type} and questionId: ${questionId}`)
-    await this.#updateTagIcon({ tagId: questionId, type, url: null, Dal: CrnaTagDal })
-    logger.info(`${type} deleted`)
-  }
-
-  static async deleteQuestionIcon(params) {
-    const { targetRole, url } = params;
-    // await deleteFromS3(url);
-    logger.info(`Deleting Question icon for targetRole: ${targetRole}`)
-    if(targetRole === CONSTANTS.SRNA) await this.#doDeleteQuestionIconActionForSRNA(params)
-    if(targetRole === CONSTANTS.CRNA) await this.#doDeleteQuestionIconActionForCRNA(params)
-
-    return true;
   }
 }
 
