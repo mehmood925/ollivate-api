@@ -5,6 +5,7 @@ const http = require('http');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const swaggerUi = require('swagger-ui-express');
+const helmet = require("helmet")
 const AWS = AWSXRay.captureAWS(require('aws-sdk'));
 const swaggerDocument = require('./swagger.json');
 const { setRouter } = require('./routes/api');
@@ -20,6 +21,9 @@ const app = express();
 app.server = http.createServer(app);
 
 app.post('/api/v1/payment/webhook', bodyParser.raw({ type: 'application/json' }), WebhookController.handleStripeWebhook )
+
+// Helmet middleware
+app.use(helmet())
 
 // BODY PARSER
 app.use(bodyParser.urlencoded({ extended: false }));
