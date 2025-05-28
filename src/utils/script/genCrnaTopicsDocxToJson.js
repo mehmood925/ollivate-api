@@ -186,7 +186,10 @@ function parseTextToJSON(text) {
     
              
     });
-
+    // collect last question reference
+    if (collectingReference && referenceBuffer.length > 0) {
+        currentQuestion.reference = referenceBuffer;
+    }
     if (Object.keys(currentQuestion).length > 0) {
         questions.push(currentQuestion);
     }

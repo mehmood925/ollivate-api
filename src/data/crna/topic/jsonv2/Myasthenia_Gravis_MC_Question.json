@@ -560,7 +560,14 @@
         "Electively admit the patient two days prior for plasmapheresis",
         "Avoid steroid stress dosing, as prednisone does not cause adrenal suppression at low doses"
       ],
-      "reference": [],
+      "reference": [
+        "Barash P, Cullen B, Stoelting, R, et al. Clinical Anesthesia. 8th ed. Philadelphia, PA: Wolters Kluwer; 2017.",
+        "Kveraga R, Pawlowski J. Anesthesia for the patient with myasthenia gravis. UpToDate website. https://www.uptodate.com/contents/anesthesia-for-the-patient-with-myasthenia-gravis. Updated May 20, 2019.",
+        "Katz J, Murphy GS. Anesthetic consideration for neuromuscular diseases. Curr Opin Anaesthesiol. 2017;30(3):435-440.",
+        "Lerman J. Perioperative management of the paediatric patient with coexisting neuromuscular disease. Br J Anaesth. 2011;107(suppl 1):i79-89.",
+        "Nagelhout J, Elisha S, eds. Nurse Anesthesia. 6th ed. St Louis, MO: Elsevier; 2018.",
+        "Weingarten TN, Araka CN, Mogensen ME, et al. Lambert-Eaton myasthenic syndrome during anesthesia: a report of 37 patients. J Clin Anesth. 2014;26(8):648-653. doi:10.1016/j.jclinane.2014.09.009"
+      ],
       "images": [],
       "assigned_topics": [
         "Myasthenia Gravis"

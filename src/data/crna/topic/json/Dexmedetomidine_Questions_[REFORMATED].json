@@ -510,7 +510,9 @@
         "Diazepam",
         "Blood or plasma products"
       ],
-      "reference": [],
+      "reference": [
+        "Drug compatibility chart and dexmedetomidine infusion guidelines"
+      ],
       "images": [],
       "assigned_topics": [
         "Dexmedetomidine"

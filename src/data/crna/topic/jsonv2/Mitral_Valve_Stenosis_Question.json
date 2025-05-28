@@ -390,7 +390,9 @@
         "Start a phenylephrine infusion to maintain blood pressure",
         "Give a fluid bolus to stabilize hemodynamics"
       ],
-      "reference": [],
+      "reference": [
+        "Morgan & Mikhail’s Clinical Anesthesiology"
+      ],
       "images": [],
       "assigned_topics": [
         "Mitral Valve Lesions"
