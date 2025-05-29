@@ -4,6 +4,8 @@ const PizZip = require('pizzip');
 const Docxtemplater = require('docxtemplater');
 const libre = require('libreoffice-convert');
 const { CONSTANTS } = require('../constant/constant');
+const path = require('path');
+const { logger } = require('./logger');
 
 const readJSONFile = (filePath) => {
     try {
@@ -68,6 +70,32 @@ const generateDocBufferToPdfBuffer = (docxBuf) => {
 const getTableName = (base, role) => role === CONSTANTS.CRNA ? `crna_${base}` : base;
 
 
+const cleanString = (str) => {
+  return str.replace(/[^a-zA-Z0-9\-_ ]/g, '').trim();
+}
+
+const getFileExtension = (file) => {
+  if (file?.originalname) {
+    return path.extname(file.originalname).slice(1).toLowerCase();
+  }
+  if (file?.mimetype) {
+    return file.mimetype.split('/')[1]?.toLowerCase() || '';
+  }
+  return '';
+}
+
+const getCleanFileName = (params) => {
+  let fileName = null;
+  try{
+    const { name, type, file } = params;
+    fileName = `${type}_${cleanString(name)}_.${getFileExtension(file)}`
+  }catch(err){
+    logger.info(`Error while generating clean file name: ${err.message}`)
+  }
+  logger.info(`file name is: ${fileName}`)
+  return fileName;
+}
+
 module.exports = {
   readJSONFile,
   createPagination,
@@ -77,5 +105,6 @@ module.exports = {
   jsDateToMillis,
   replaceDocPlaceholders,
   generateDocBufferToPdfBuffer,
-  getTableName
+  getTableName,
+  getCleanFileName
 }

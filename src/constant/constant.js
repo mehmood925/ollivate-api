@@ -277,6 +277,11 @@ module.exports = {
       FLAWLESS_VICTORY: 'Flawless Victory',
       CE_SUBMISSION:'CE Submission'
     },
-    CRNA_USER_QUESTION_BACKLOG:"crna_user_questions_backlog"
+    CRNA_USER_QUESTION_BACKLOG:"crna_user_questions_backlog",
+    IMAGES_TYPE:{
+      ICON: 'icon',
+      HINT_URL: 'hintUrl',
+      RATIONALE_URL: 'rationaleUrl'
+    }
   },
 };
