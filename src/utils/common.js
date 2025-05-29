@@ -3,12 +3,9 @@ const { DateTime } = require('luxon');
 const PizZip = require('pizzip');
 const Docxtemplater = require('docxtemplater');
 const libre = require('libreoffice-convert');
-<<<<<<< Updated upstream
 const { CONSTANTS } = require('../constant/constant');
-=======
 const path = require('path');
 const { logger } = require('./logger');
->>>>>>> Stashed changes
 
 const readJSONFile = (filePath) => {
     try {
