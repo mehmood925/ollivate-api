@@ -60,10 +60,10 @@ const s3Client = new S3Client({
   },
 });
 
-const uploadFileToS3 = async (file) => {
+const uploadFileToS3 = async (file, fileName=null) => {
   const params = {
     Bucket: process.env.AWS_S3_BUCKET_NAME,
-    Key: `${Date.now()}_9e550abf5adb_${file.originalname}`,
+    Key: `${Date.now()}_9e550abf5adb_${fileName ?? file.originalname}`,
     Body: file.buffer,
     ContentType: file.mimetype,
   };

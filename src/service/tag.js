@@ -36,6 +36,7 @@ const { getRemainingDays } = require('../utils/evaluationForm');
 const axios = require('axios');
 const constant = require('../constant/constant');
 const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
+const { getCleanFileName } = require('../utils/common');
 class TagService {
   static async isValidUrl(url) {
     if (!url || url.trim() === '') return false;
@@ -1622,7 +1623,8 @@ class TagService {
     }
     const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        const url = await uploadFileToS3(req.file);
+        let fileName = getCleanFileName({ file: req.file, ...req.query });
+        const url = await uploadFileToS3(req.file, fileName);
       return url;
     } else {
       throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
@@ -1636,7 +1638,12 @@ class TagService {
         value === 'null' ? null : value,
       ]),
     );
+<<<<<<< Updated upstream
     const { type, questionId, url, action } = queryParams;
+=======
+    const { type, questionId, url, action, name } = queryParams;
+    logger.info(`API >> update Question Icon >> type: ${type}, questionId: ${questionId}, existing url: ${url}`);
+>>>>>>> Stashed changes
     let updatedUrl = url ?? null;
 
     if(action === "delete")  updatedUrl = null;
@@ -1647,6 +1654,12 @@ class TagService {
       const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
         updatedUrl = await uploadFileToS3(req.file);
+        logger.info(`API >> update Question Icon >> Validating uploaded file`);
+        const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
+        if (isFilePassed) {
+          const fileName = getCleanFileName({ file: req.file, name, type })
+          logger.info(`API >> update Question Icon >> Uploading file to S3`);
+          updatedUrl = await uploadFileToS3(req.file, fileName);
       } else {
         throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
       }
