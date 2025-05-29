@@ -43,7 +43,6 @@ async function updateQuestion(id, inputRationaleUrl, client) {
     id,
     updatedImagesUrl: newImagesUrl,
   };
-  
 }
 
 const readJSONFile = (filePath) => {
@@ -94,7 +93,7 @@ const syncRationaleImages = async (params) => {
   // Initialize found counter
   console.log('Validating all urls...');
   let found = 0;
-  let matchedTitle = 0;
+  let updated_in_db = 0;
   for (let i = 0; i < prod_url_rationals.length; i++) {
     const question = prod_url_rationals[i];
 
@@ -109,12 +108,13 @@ const syncRationaleImages = async (params) => {
           question.rationale_image,
           client,
         );
+        updated_in_db += 1;
       }
     }
   }
 
   console.log('Found in DB:', found);
-  console.log('Matched titles in DB:', matchedTitle);
+  console.log('Updated rows in DB:', updated_in_db);
 };
 
 async function checkImageExists(url) {
