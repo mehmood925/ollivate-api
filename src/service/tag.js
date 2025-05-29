@@ -1636,8 +1636,10 @@ class TagService {
         value === 'null' ? null : value,
       ]),
     );
-    const { type, questionId, url } = queryParams;
+    const { type, questionId, url, action } = queryParams;
     let updatedUrl = url ?? null;
+
+    if(action === "delete")  updatedUrl = null;
     if (url) {
       await deleteFromS3(url);
     }
