@@ -1649,13 +1649,9 @@ class TagService {
     if (req.file) {
       const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        updatedUrl = await uploadFileToS3(req.file);
-        logger.info(`API >> update Question Icon >> Validating uploaded file`);
-        const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
-        if (isFilePassed) {
-          const fileName = getCleanFileName({ file: req.file, name, type })
-          logger.info(`API >> update Question Icon >> Uploading file to S3`);
-          updatedUrl = await uploadFileToS3(req.file, fileName);
+        const fileName = getCleanFileName({ file: req.file, name, type })
+        logger.info(`API >> update Question Icon >> Uploading file to S3`);
+        updatedUrl = await uploadFileToS3(req.file, fileName);
       } else {
         throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
       }
