@@ -1638,12 +1638,8 @@ class TagService {
         value === 'null' ? null : value,
       ]),
     );
-<<<<<<< Updated upstream
-    const { type, questionId, url, action } = queryParams;
-=======
     const { type, questionId, url, action, name } = queryParams;
     logger.info(`API >> update Question Icon >> type: ${type}, questionId: ${questionId}, existing url: ${url}`);
->>>>>>> Stashed changes
     let updatedUrl = url ?? null;
 
     if(action === "delete")  updatedUrl = null;
