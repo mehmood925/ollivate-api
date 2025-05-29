@@ -114,7 +114,7 @@ const syncRationaleImages = async (params) => {
   }
 
   console.log('Found in DB:', found);
-  console.log('Updated titles in DB:', updated_in_db);
+  console.log('Updated rows in DB:', updated_in_db);
 };
 
 async function checkImageExists(url) {
