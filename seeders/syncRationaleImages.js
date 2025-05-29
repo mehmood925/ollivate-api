@@ -8,43 +8,41 @@ async function fetchQuestion(id, client) {
   else return null;
 }
 
-async function updateQuestion(id, title, inputRationaleUrl, client) {
+async function updateQuestion(id, inputRationaleUrl, client) {
   // Check if the question exists
   const selectQuery = `SELECT id, images_url FROM tag WHERE type = 'question' AND id = $1`;
   const result = await client.query(selectQuery, [id]);
 
   if (result.rows.length === 0) return null;
+  const _question = result.rows[0];
+    const existingImagesUrl = _question.images_url;
 
-  const existingImagesUrl = result.rows[0].images_url;
+    let newImagesUrl;
 
-  let newImagesUrl;
+    if (!existingImagesUrl) {
+      // If images_url is null, create a new object
+      newImagesUrl = {
+        hintUrl: '',
+        rationaleUrl: inputRationaleUrl,
+      };
+    } else {
+      // If images_url exists, update only the rationaleUrl
+      newImagesUrl = { ...existingImagesUrl, rationaleUrl: inputRationaleUrl };
+    }
 
-  if (!existingImagesUrl) {
-    // If images_url is null, create a new object
-    newImagesUrl = {
-      hintUrl: '',
-      rationaleUrl: inputRationaleUrl,
+    const updateQuery = `
+      UPDATE tag
+      SET images_url = $1
+      WHERE id = $2 AND type = 'question'
+    `;
+
+    await client.query(updateQuery, [newImagesUrl, id]);
+
+    return {
+      id,
+      updatedImagesUrl: newImagesUrl,
     };
-  } else {
-    // If images_url exists, update only the rationaleUrl
-    newImagesUrl = { ...existingImagesUrl, rationaleUrl: inputRationaleUrl };
-  }
-
-  // Update the title and images_url
-  const updateQuery = `
-    UPDATE tag
-    SET title = $1,
-        images_url = $2
-    WHERE id = $3 AND type = 'question'
-  `;
-
-  await client.query(updateQuery, [title, newImagesUrl, id]);
-
-  return {
-    id,
-    updatedTitle: title,
-    updatedImagesUrl: newImagesUrl,
-  };
+ 
 }
 
 const readJSONFile = (filePath) => {
@@ -106,7 +104,6 @@ const syncRationaleImages = async (params) => {
         matchedTitle += 1;
         await updateQuestion(
           question.question_id,
-          question.question_title,
           question.rationale_image,
           client,
         );
