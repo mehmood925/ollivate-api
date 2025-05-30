@@ -1333,9 +1333,9 @@ class TagService {
         params,
       );
       const question = await TagService.handleTag(params, lessonId, loggedUser);
-      // await TagService.handleAllOptions(params, question);
-      // await TagDal.updateQuestionCount(lessonId);
-      // await TagDal.updateLessonXP(lessonId);
+      await TagService.handleAllOptions(params, question);
+      await TagDal.updateQuestionCount(lessonId);
+      await TagDal.updateLessonXP(lessonId);
       return question;
     } else {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
@@ -1457,7 +1457,7 @@ class TagService {
       tag_search_index: `${tag_search_index}-${params.title}`,
       type: CONSTANTS.QUESTION,
     });
-    return tag;
+    return _tag;
   }
 
   static async createTagSearchIndexFromLessonId(lessonId) {
