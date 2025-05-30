@@ -35,9 +35,10 @@ tagRouter.post(
 );
 
 tagRouter.get(
-  '/admin/listDomains',
-  authMiddleware('list-domain'),
-  TagController.listDomains,
+  '/admin/listByType',
+  authMiddleware('list-by-type'),
+  validationMiddleware(tagValidations.listByType, isGet = true),
+  TagController.listByType,
 );
 
 tagRouter.get(

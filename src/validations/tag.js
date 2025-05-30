@@ -350,4 +350,14 @@ module.exports.uploadQuestionIcon = Joi.object({
   type: safeString.string().valid(CONSTANTS.IMAGES_TYPE.ICON, CONSTANTS.IMAGES_TYPE.HINT_URL, CONSTANTS.IMAGES_TYPE.RATIONALE_URL).required(),
 })
 
+module.exports.listByType = Joi.object({
+  type: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .valid(CONSTANTS.DOMAIN, CONSTANTS.CATEGORY)
+    .required(),
+  targetRole: safeString.string().valid(CONSTANTS.SRNA, CONSTANTS.CRNA).required(),
+});
 

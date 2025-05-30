@@ -3,7 +3,7 @@
     {"id": 1, "title": "questions-by-lesson", "api-endpoint": "/listQuestionsByLesson"},
     {"id": 2, "title": "user-stats", "api-endpoint": "/userStats"},
     {"id": 3, "title": "create-domain", "api-endpoint": "/admin/createDomain"},
-    {"id": 4, "title": "list-domain", "api-endpoint": "/admin/listDomains"},
+    {"id": 4, "title": "list-by-type", "api-endpoint": "/admin/listByType"},
     {"id": 5, "title": "list-data-by-parent-type", "api-endpoint": "/admin/listDataByParentAndType"},
     {"id": 6, "title": "list-console-domains", "api-endpoint": "/admin/listConsoleDomains"},
     {"id": 7, "title": "update-domain", "api-endpoint": "/admin/updateDomain"},

@@ -110,8 +110,13 @@ class TagService {
     // currupted images array
   }
 
-  static async listDomains(loggedUser) {
-    return TagDal.getAllByIndex('type', CONSTANTS.DOMAIN, loggedUser.role);
+  static async listByType(params, loggedUser) {
+    const { type, targetRole } = params
+    if (targetRole === CONSTANTS.SRNA) {
+      return TagDal.getAllByIndex('type', type, loggedUser.role);
+    } else if (targetRole === CONSTANTS.CRNA) {
+      return CrnaTagDal.getAllByIndex('type', type, loggedUser.role);
+    }
   }
 
   static async listDataByParentAndType(params) {
