@@ -36,6 +36,7 @@ const { getRemainingDays } = require('../utils/evaluationForm');
 const axios = require('axios');
 const constant = require('../constant/constant');
 const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
+const { TempFileService } = require('./tempFile');
 
 class TagService {
   static async isValidUrl(url) {
@@ -1332,9 +1333,9 @@ class TagService {
         params,
       );
       const question = await TagService.handleTag(params, lessonId, loggedUser);
-      await TagService.handleAllOptions(params, question);
-      await TagDal.updateQuestionCount(lessonId);
-      await TagDal.updateLessonXP(lessonId);
+      // await TagService.handleAllOptions(params, question);
+      // await TagDal.updateQuestionCount(lessonId);
+      // await TagDal.updateLessonXP(lessonId);
       return question;
     } else {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
@@ -1412,7 +1413,7 @@ class TagService {
   // }
 
   static async handleTag(params, lessonId, loggedUser) {
-    const tag = await TagDal.create({
+    const _tag = await TagDal.create({
       title: params.title,
       type: CONSTANTS.QUESTION,
       format: params.format,
@@ -1430,10 +1431,28 @@ class TagService {
       rationale: params.rational,
       reference: params?.reference,
     });
+
+    const tagUpdateFields = [];
+    const files = await TempFileService.getFiles({ filter: { title: params.title } })
+    await Promise.all(files.map(async (file) => {
+      let key;
+      if (file.image_type === CONSTANTS.IMAGES_TYPE.ICON) {
+        key = file.image_type;
+      } else {
+        key = 'images_url';
+      }
+    
+      const uploadResult = await uploadFileToS3(file, `${_tag?.id}_${file.file_name}`);
+      tagUpdateFields.push({ column: key, value: file.image_type === CONSTANTS.IMAGES_TYPE.ICON ? uploadResult : { [file.image_type]: uploadResult } })
+    }));
+
+    const tag = await TagDal.updateByFilter({ id: _tag?.id }, tagUpdateFields);
+    await TempFileService.deleteFiles({ filter: { title: params.title } })
+
     const tag_search_index =
       await this.createTagSearchIndexFromLessonId(lessonId);
     await TagDal.createTagTagRel({
-      tag_id: tag.id,
+      tag_id: _tag.id,
       parent_id: lessonId,
       tag_search_index: `${tag_search_index}-${params.title}`,
       type: CONSTANTS.QUESTION,
@@ -1623,12 +1642,15 @@ class TagService {
     }
     const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        let fileName = ''
-        const url = await uploadFileToS3(req.file, fileName);
-      return url;
-    } else {
-      throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
-    }
+        const { name, type } = req.body;
+        const { originalname, mimetype: mime_type, buffer } = req.file;
+        const fileName = `${type}_${originalname}`;
+        await TempFileService.create({ title: name,file_name: fileName, mime_type, buffer, image_type: type })
+
+        return '';
+      } else {
+        throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+      }
   }
 
   static async updateQuestionIcon(req) {
