@@ -341,7 +341,6 @@ module.exports.updateQuestionIcon = Joi.object({
       "any.only": "File must be null for delete action.",
     }),
   }),
-  name: safeString.string().htmlStrip().min(1).required(),
   type: safeString.string().valid(CONSTANTS.IMAGES_TYPE.ICON, CONSTANTS.IMAGES_TYPE.HINT_URL, CONSTANTS.IMAGES_TYPE.RATIONALE_URL).required(),
 });
 

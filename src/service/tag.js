@@ -36,7 +36,7 @@ const { getRemainingDays } = require('../utils/evaluationForm');
 const axios = require('axios');
 const constant = require('../constant/constant');
 const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
-const { getCleanFileName } = require('../utils/common');
+
 class TagService {
   static async isValidUrl(url) {
     if (!url || url.trim() === '') return false;
@@ -1623,7 +1623,7 @@ class TagService {
     }
     const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        let fileName = getCleanFileName({ file: req.file, ...req.query });
+        let fileName = ''
         const url = await uploadFileToS3(req.file, fileName);
       return url;
     } else {
@@ -1638,7 +1638,7 @@ class TagService {
         value === 'null' ? null : value,
       ]),
     );
-    const { type, questionId, url, action, name } = queryParams;
+    const { type, questionId, url, action } = queryParams;
     logger.info(`API >> update Question Icon >> type: ${type}, questionId: ${questionId}, existing url: ${url}`);
     let updatedUrl = url ?? null;
 
@@ -1649,7 +1649,7 @@ class TagService {
     if (req.file) {
       const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        const fileName = getCleanFileName({ file: req.file, name, type })
+        const fileName = `${questionId}_${type}_${req.file.originalname}`;
         logger.info(`API >> update Question Icon >> Uploading file to S3`);
         updatedUrl = await uploadFileToS3(req.file, fileName);
       } else {
