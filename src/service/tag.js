@@ -1439,15 +1439,21 @@ class TagService {
       if (file.image_type === CONSTANTS.IMAGES_TYPE.ICON) {
         key = file.image_type;
       } else {
-        key = 'images_url';
+        key = "images_url";
       }
-    
-      const uploadResult = await uploadFileToS3(file, `${_tag?.id}_${file.file_name}`);
-      tagUpdateFields.push({ column: key, value: file.image_type === CONSTANTS.IMAGES_TYPE.ICON ? uploadResult : { [file.image_type]: uploadResult } })
-    }));
 
-    const tag = await TagDal.updateByFilter({ id: _tag?.id }, tagUpdateFields);
-    await TempFileService.deleteFiles({ filter: { title: params.title } })
+      const uploadResult = await uploadFileToS3(file, `${_tag?.id}_${file.file_name}`);
+      if (key === "images_url") {
+        (tagUpdateFields.images_url ??= {})[file.image_type] = uploadResult;
+      } else {
+        tagUpdateFields[key] = uploadResult;
+      }
+      
+    }),
+  );
+
+  await TagDal.updateByFilter({ id: _tag?.id }, tagUpdateFields);
+  await TempFileService.deleteFiles({ filter: { title: params.title } });
 
     const tag_search_index =
       await this.createTagSearchIndexFromLessonId(lessonId);

@@ -1810,33 +1810,31 @@ class TagDal {
     return result.rows.length;
   }
 
-  static async updateByFilter(filter = {}, array = []) {
+  static async updateByFilter(filter = {}, data = {}) {
     if (!filter || Object.keys(filter).length === 0) return 0;
-    if (!Array.isArray(array) || array.length === 0) return 0;
+    if (!data || Object.keys(data).length === 0) return 0;
   
     const setClauses = [];
     const values = [];
   
     // Prepare SET clauses
-    array.forEach((element, idx) => {
-      let val = element.value;
-      // Check if the value is an object (likely JSON)
-      if (typeof val === 'object' && val !== null) {
-        val = JSON.stringify(val);
+    Object.entries(data).forEach(([column, value], idx) => {
+      // Check if value is an object (e.g., JSON column), convert to string
+      if (typeof value === 'object' && value !== null) {
+        value = JSON.stringify(value);
       }
-
-      setClauses.push(`"${element.column}" = $${idx + 1}`);
-      values.push(val);
+  
+      setClauses.push(`"${column}" = $${idx + 1}`);
+      values.push(value);
     });
-
+  
     // Prepare WHERE clauses
     const filterKeys = Object.keys(filter);
     const whereClauses = filterKeys.map(
-      (key, idx) => `"${key}" = $${idx + array.length + 1}`
+      (key, idx) => `"${key}" = $${idx + Object.keys(data).length + 1}`
     );
-
-    const filterValues = Object.values(filter);
   
+    const filterValues = Object.values(filter);
     values.push(...filterValues);
   
     const query = `
@@ -1844,10 +1842,10 @@ class TagDal {
       SET ${setClauses.join(', ')}
       WHERE ${whereClauses.join(' AND ')}
     `;
-
+  
     const result = await pool.query(query, values);
     return result.rowCount; // Number of rows updated
-  }  
+  }
 
 }
 
