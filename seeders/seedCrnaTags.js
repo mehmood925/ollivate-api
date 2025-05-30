@@ -367,6 +367,22 @@ const seedData = async (groupedQuestions, client) => {
           ];
 
           for (const opt of allOptions) {
+          const existing = await client.query(
+            `SELECT * FROM crna_question_option 
+            WHERE question_id = $1 AND option = $2`,
+            [questionTagId, opt.text]
+          );
+
+          if (existing.rows.length > 0) {
+            // Update existing option
+            await client.query(
+              `UPDATE crna_question_option 
+              SET option_status = $1 
+              WHERE question_id = $2 AND option = $3`,
+              [opt.status, questionTagId, opt.text]
+            );
+          } else {
+            // Insert new option
             await client.query(
               `INSERT INTO crna_question_option (
                 question_id, question_type, option, option_status
@@ -374,6 +390,8 @@ const seedData = async (groupedQuestions, client) => {
               [questionTagId, opt.text, opt.status],
             );
           }
+        }
+
         }
       }
     }
