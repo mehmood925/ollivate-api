@@ -1810,6 +1810,43 @@ class TagDal {
     return result.rows.length;
   }
 
+  static async updateByFilter(filter = {}, data = {}) {
+    if (!filter || Object.keys(filter).length === 0) return 0;
+    if (!data || Object.keys(data).length === 0) return 0;
+  
+    const setClauses = [];
+    const values = [];
+  
+    // Prepare SET clauses
+    Object.entries(data).forEach(([column, value], idx) => {
+      // Check if value is an object (e.g., JSON column), convert to string
+      if (typeof value === 'object' && value !== null) {
+        value = JSON.stringify(value);
+      }
+  
+      setClauses.push(`"${column}" = $${idx + 1}`);
+      values.push(value);
+    });
+  
+    // Prepare WHERE clauses
+    const filterKeys = Object.keys(filter);
+    const whereClauses = filterKeys.map(
+      (key, idx) => `"${key}" = $${idx + Object.keys(data).length + 1}`
+    );
+  
+    const filterValues = Object.values(filter);
+    values.push(...filterValues);
+  
+    const query = `
+      UPDATE "tag"
+      SET ${setClauses.join(', ')}
+      WHERE ${whereClauses.join(' AND ')}
+    `;
+  
+    const result = await pool.query(query, values);
+    return result.rowCount; // Number of rows updated
+  }
+
 }
 
 module.exports = { TagDal };

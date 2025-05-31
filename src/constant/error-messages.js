@@ -419,6 +419,9 @@ module.exports = {
   },
   CANNOT_RETAKE_TIMED_EXAM:{
     message: "You cannot retake timed exam!"
+  },
+  CORS_ERROR: {
+    message: 'CORS policy: Not allowed by CORS',
   }
 
 };
