@@ -41,9 +41,10 @@ class TagController {
     }
   }
 
-  static async listDomains(req, res, next) {
+  static async listByType(req, res, next) {
     try {
-      const result = await TagService.listDomains(req.headers.loggedUser);
+      const params = req.query
+      const result = await TagService.listByType(params,req.headers.loggedUser);
       return responseHandler({
         response: res,
         result,
