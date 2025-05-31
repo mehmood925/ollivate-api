@@ -14,7 +14,8 @@ const { globalErrorHandler } = require('./utils/response');
 const { InactivityNotifications } = require('./crons/inactivityNotifications');
 const { logger } = require('./utils/logger');
 const { WebhookController } = require('./controllers/webhookController');
-const errorMessages = require('./constant/error-messages');
+const errorMessages = require('./constant/error-messages');;
+const { CeSubmissionCron } = require('./crons/ce-submission/ce-submission');
 
 // require('../src/utils/cache');
 // EXPRESS APP
@@ -89,6 +90,7 @@ app.use(AWSXRay.express.closeSegment());
 // CRON JOBS
 // DashboardCron.updateDashboardData();
 InactivityNotifications.processInactivityNotifications();
+CeSubmissionCron.scheduleCeSubmissionProcessing()
 
 // EXPRESS APP SERVER
 app.server.listen(process.env.PORT || 3000, () => {

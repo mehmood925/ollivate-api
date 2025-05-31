@@ -422,6 +422,9 @@ module.exports = {
   },
   CORS_ERROR: {
     message: 'CORS policy: Not allowed by CORS',
+  },
+  CE_SUBMISSION: {
+    message: "CE submission failed"
   }
 
 };

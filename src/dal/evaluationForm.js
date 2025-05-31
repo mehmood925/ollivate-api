@@ -275,11 +275,9 @@ class EvaulationFormDal {
       if (is_last_question && topicTag) {
         
         const { updatePayload, aanaMessage, aanaStatus } =
-          await this.submitFormToAana(client, topicCreditsValue, topic_id, aanaId, topicTag);
+          await this.prepareAanaSubmission(client, topicCreditsValue, topic_id, aanaId, topicTag);
 
-        if (aanaStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
-          await this.updateUserCredits(client, user_id, userCreditsValue, topicCreditsValue);
-        }
+          await this.deductUserCECoins(client, user_id);
         aanaSubmissionStatus = aanaStatus;
         aanaSubmissionMessage = aanaMessage;
 
@@ -320,7 +318,7 @@ class EvaulationFormDal {
     }
   }
 
-  static async submitFormToAana(client,topicCreditsValue, topic_id, aanaId, topicTag) {
+  static async prepareAanaSubmission(client,topicCreditsValue, topic_id, aanaId, topicTag) {
     try {
       const now = new Date();
 
@@ -396,16 +394,15 @@ class EvaulationFormDal {
     ]);
   }
 
-  static async updateUserCredits(client, user_id, userCreditsValue, topicCreditsValue) {
-    await client.query(
-      `UPDATE public."user"
-         SET ce_coins = ce_coins - 1,
-             ce_credits = $1,
-             updated_at = $2
-         WHERE id = $3`,
-      [userCreditsValue + topicCreditsValue, new Date(), user_id],
-    );
-  }
+  static async deductUserCECoins(client, user_id) {
+  await client.query(
+    `UPDATE public."user"
+       SET ce_coins = ce_coins - 1,
+           updated_at = $1
+     WHERE id = $2`,
+    [new Date(), user_id],
+  );
+}
 
 
   static async getUserAndTopicDetails(client, user_id, topic_id, level_id, lesson_id) {
@@ -698,11 +695,9 @@ class EvaulationFormDal {
   static async handleAanaOnlySubmission(client, user_id, topic_id, topicTag, userCreditsValue, topicCreditsValue, aanaId) {
 
     const { updatePayload, aanaMessage, aanaStatus } =
-      await this.submitFormToAana(client, topicCreditsValue, topic_id, aanaId, topicTag);
+      await this.prepareAanaSubmission(client, topicCreditsValue, topic_id, aanaId, topicTag);
 
-    if (aanaStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
-      await this.updateUserCredits(client, user_id, userCreditsValue, topicCreditsValue);
-    }
+      await this.deductUserCECoins(client, user_id);
 
     await this.updateTagsWithAanaResponse(
       client,
