@@ -448,6 +448,156 @@ class CrnaTagDal {
         return result.rows[0].tag_search_index;
       }
       
+  static generateListQuestionsQuery(params) {
+    const { page, limit, filters } = params;
+    let { name, status, fromDate, toDate, topicId, type, flagged, hasImage } = filters;
+    const offset = (page - 1) * limit;
+    let baseQuery = `
+    WITH RECURSIVE tag_hierarchy AS (
+    SELECT 
+      q.id AS question_id,
+      q.title AS question_title,
+      COALESCE(q.icon, '') AS icon,
+      COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
+      COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
+      q.format,
+      q.created_by,
+      q.created_at,
+      q.status,
+      q.report_count,
+      q.flag_reason,
+      ttr.tag_id,
+      ttr.parent_id
+    FROM 
+      crna_tag q
+    INNER JOIN 
+      crna_tag_tag_rel ttr ON q.id = ttr.tag_id
+    WHERE 
+      q.type = 'question'
+
+    UNION ALL
+    SELECT 
+      th.question_id,
+      th.question_title,
+      th.icon,
+      th.hint_url,
+      th.rationale_url,
+      th.format,
+      th.created_by,
+      th.created_at,
+      th.status,
+      th.report_count,
+      th.flag_reason,
+      ttr.tag_id,
+      ttr.parent_id
+    FROM 
+      tag_hierarchy th
+    INNER JOIN 
+      crna_tag_tag_rel ttr ON th.parent_id = ttr.tag_id
+    )
+
+    SELECT 
+      th.question_id, 
+      th.question_title, 
+      th.icon,
+      th.hint_url,
+      th.rationale_url,
+      th.format, 
+      th.created_by, 
+      th.created_at, 
+      th.status, 
+      th.report_count,
+      th.flag_reason,
+      t.id AS topic_id, 
+      t.title AS topic_title
+
+    FROM 
+      tag_hierarchy th
+    INNER JOIN 
+      crna_tag t ON th.parent_id = t.id AND t.type = 'topic'
+    LEFT JOIN 
+      "user" u ON th.created_by = u.id
+    `;
+    const whereClauses = [];
+
+    if (Array.isArray(name) && name.length > 0) {
+      const nameConditions = name.map(
+        (n) => `th.question_title ILIKE '%${n.replace(/'/g, "''")}%'`,
+      );
+      whereClauses.push(`(${nameConditions.join(' OR ')})`);
+    }
+    if (Array.isArray(status) && status.length > 0) {
+      const statusList = status.map((n) => `'${n}'`).join(', ');
+      whereClauses.push(`th.status IN (${statusList})`);
+    }
+    if (flagged === true) {
+      whereClauses.push(`th.report_count > 0`);
+    } else if (flagged === false) {
+      whereClauses.push(`th.report_count = 0`);
+    }
+    if (Array.isArray(type) && type.length > 0) {
+      const typeList = type.map((n) => `'${n}'`).join(', ');
+      whereClauses.push(`th.format IN (${typeList})`);
+    }
+    if (topicId && Array.isArray(topicId) && topicId.length > 0) {
+      const topicIdList = topicId.join(', ');
+      whereClauses.push(`t.id IN (${topicIdList})`);
+    }
+
+    if(typeof hasImage === "boolean") {
+      whereClauses.push(`
+          ${hasImage
+            ? "(th.rationale_url <> '' OR th.hint_url <> '' OR th.icon <> '')" 
+            : "(th.rationale_url = '' AND th.hint_url = '' AND th.icon = '')"}
+      `)
+    }
+
+
+    if (fromDate) {
+      fromDate = new Date(fromDate);
+      fromDate = fromDate.toISOString().slice(0, 19).replace('T', ' ');
+    }
+
+    if (toDate) {
+      toDate = new Date(toDate);
+      toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
+    }
+
+    if (fromDate && toDate) {
+      whereClauses.push(`th.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+    } else if (fromDate) {
+      whereClauses.push(`th.created_at >= '${fromDate}'`);
+    } else if (toDate) {
+      whereClauses.push(`th.created_at <= '${toDate}'`);
+    }
+
+    if (whereClauses.length > 0) {
+      baseQuery += ' WHERE ' + whereClauses.join(' AND ');
+    }
+
+    let countQuery = `SELECT COUNT(*) AS total_row_count 
+    FROM (${baseQuery}) AS subquery `;
+
+    const paginatedQuery = `${baseQuery} 
+    ORDER BY 
+      th.question_id
+    LIMIT ${limit} OFFSET ${offset};`;
+    return {
+      paginatedQuery,
+      countQuery,
+    };
+  }
+
+  static async fetchByQuery(query) {
+    const { paginatedQuery, countQuery } = query;
+    const result = await pool.query(paginatedQuery);
+    const count = await pool.query(countQuery);
+    return {
+      row_count: result.rowCount,
+      total_row_count: count.rows[0].total_row_count * 1,
+      rows: result.rows,
+    };
+  }
 
 }
 
