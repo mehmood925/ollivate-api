@@ -57,4 +57,33 @@ const getRemainingDays = (submissionDate) => {
   return Math.max(0, daysRemaining);
 };
 
-module.exports = { getAanaSamplePayload, getFormOptions, getRemainingDays };
+function mergeWithTimestamp(existing = {}, newData = {}) {
+    const now = new Date();
+    return {
+        ...existing,
+        [now.toISOString()]: newData,
+    };
+}
+
+const getCreditsFromOldestPayload = (submission) => {
+    const payloads = submission.evaluation_form_payload || {};
+    const timestamps = Object.keys(payloads);
+    if (timestamps.length === 0) return 0;
+
+    const oldestTimestamp = timestamps.sort()[0]; // ISO strings sort chronologically
+    const oldestPayload = payloads[oldestTimestamp];
+
+    return oldestPayload.ceCreditsEarned ?? 1; // default 1 
+};
+
+function getLatestTimestamp(obj) {
+    const timestamps = Object.keys(obj);
+    if (timestamps.length === 0) return null;
+    return timestamps.reduce((latest, current) => {
+        const latestDate = new Date(latest);
+        const currentDate = new Date(current);
+        return currentDate > latestDate ? current : latest;
+    }, timestamps[0]);
+}
+
+module.exports = { getAanaSamplePayload, getFormOptions, getRemainingDays, mergeWithTimestamp, getCreditsFromOldestPayload, getLatestTimestamp };

@@ -135,9 +135,61 @@ class CrnaUserTagDal {
   
  
 
-
+static async getPendingCESubmissions(userIds) {
+    const query = `
+        SELECT id, user_id, evaluation_form_payload, aana_evaluation_form_response FROM "crna_user_tag"
+        WHERE aana_evaluation_form_status = 'pending'
+        AND tag_type = 'topic'
+        AND user_id = ANY($1::int[])
+    `;
+    const result = await pool.query(query, [userIds]);
+    return result.rows
+}
  
+static async UpdateCrnaUserTags(userSubmissions, status, payload, response) {
+    if (userSubmissions.length === 0) return;
 
+    const now = new Date();
+
+    const values = userSubmissions.map(submission => [
+        submission.id,
+        status,
+        JSON.stringify(mergeWithTimestamp(submission.evaluation_form_payload || {}, payload)),
+        JSON.stringify(mergeWithTimestamp(submission.aana_evaluation_form_response || {}, response)),
+        now,
+    ]);
+
+
+    // Step 2: Generate placeholders
+    const placeholders = values
+        .map((_, i) => `($${i * 5 + 1}::INT, $${i * 5 + 2}::aana_evaluation_form_status_enum, $${i * 5 + 3}::JSONB, $${i * 5 + 4}::JSONB, $${i * 5 + 5}::TIMESTAMP)`)
+        .join(', ');
+
+    values.map((value) => console.log(value[3]))
+    // Step 3: Build SQL query
+    const updateQuery = `
+    UPDATE crna_user_tag AS t
+    SET
+      aana_evaluation_form_status = v.status::aana_evaluation_form_status_enum,
+      evaluation_form_payload = v.payload,
+      aana_evaluation_form_response = v.response,
+      updated_at = v.updated_at::timestamp
+    FROM (
+      VALUES ${placeholders}
+    ) AS v(id, status, payload, response, updated_at)
+    WHERE t.id = v.id :: integer
+  `;
+
+    // Step 4: Flatten values for query
+    const flatValues = values.flat();
+
+    // console.log("flatValues", flatValues)
+
+    const rs = await pool.query(updateQuery, flatValues);
+    console.log("updated")
+    console.log(rs)
+
+}
   
 }
 

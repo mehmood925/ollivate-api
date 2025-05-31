@@ -419,6 +419,9 @@ module.exports = {
   },
   CANNOT_RETAKE_TIMED_EXAM:{
     message: "You cannot retake timed exam!"
+  },
+  CE_SUBMISSION: {
+    message: "CE submission failed"
   }
 
 };
