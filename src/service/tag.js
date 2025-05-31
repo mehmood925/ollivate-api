@@ -36,7 +36,8 @@ const { getRemainingDays } = require('../utils/evaluationForm');
 const axios = require('axios');
 const constant = require('../constant/constant');
 const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
-const { getCleanFileName } = require('../utils/common');
+const { TempFileService } = require('./tempFile');
+
 class TagService {
   static async isValidUrl(url) {
     if (!url || url.trim() === '') return false;
@@ -110,8 +111,13 @@ class TagService {
     // currupted images array
   }
 
-  static async listDomains(loggedUser) {
-    return TagDal.getAllByIndex('type', CONSTANTS.DOMAIN, loggedUser.role);
+  static async listByType(params, loggedUser) {
+    const { type, targetRole } = params
+    if (targetRole === CONSTANTS.SRNA) {
+      return TagDal.getAllByIndex('type', type, loggedUser.role);
+    } else if (targetRole === CONSTANTS.CRNA) {
+      return CrnaTagDal.getAllByIndex('type', type, loggedUser.role);
+    }
   }
 
   static async listDataByParentAndType(params) {
@@ -1412,7 +1418,7 @@ class TagService {
   // }
 
   static async handleTag(params, lessonId, loggedUser) {
-    const tag = await TagDal.create({
+    const _tag = await TagDal.create({
       title: params.title,
       type: CONSTANTS.QUESTION,
       format: params.format,
@@ -1430,15 +1436,39 @@ class TagService {
       rationale: params.rational,
       reference: params?.reference,
     });
+
+    const tagUpdateFields = [];
+    const files = await TempFileService.getFiles({ filter: { title: params.title } })
+    await Promise.all(files.map(async (file) => {
+      let key;
+      if (file.image_type === CONSTANTS.IMAGES_TYPE.ICON) {
+        key = file.image_type;
+      } else {
+        key = "images_url";
+      }
+
+      const uploadResult = await uploadFileToS3(file, `${_tag?.id}_${file.file_name}`);
+      if (key === "images_url") {
+        (tagUpdateFields.images_url ??= {})[file.image_type] = uploadResult;
+      } else {
+        tagUpdateFields[key] = uploadResult;
+      }
+      
+    }),
+  );
+
+  await TagDal.updateByFilter({ id: _tag?.id }, tagUpdateFields);
+  await TempFileService.deleteFiles({ filter: { title: params.title } });
+
     const tag_search_index =
       await this.createTagSearchIndexFromLessonId(lessonId);
     await TagDal.createTagTagRel({
-      tag_id: tag.id,
+      tag_id: _tag.id,
       parent_id: lessonId,
       tag_search_index: `${tag_search_index}-${params.title}`,
       type: CONSTANTS.QUESTION,
     });
-    return tag;
+    return _tag;
   }
 
   static async createTagSearchIndexFromLessonId(lessonId) {
@@ -1623,12 +1653,15 @@ class TagService {
     }
     const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        let fileName = getCleanFileName({ file: req.file, ...req.query });
-        const url = await uploadFileToS3(req.file, fileName);
-      return url;
-    } else {
-      throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
-    }
+        const { name, type } = req.body;
+        const { originalname, mimetype: mime_type, buffer } = req.file;
+        const fileName = `${type}_${originalname}`;
+        await TempFileService.create({ title: name,file_name: fileName, mime_type, buffer, image_type: type })
+
+        return '';
+      } else {
+        throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+      }
   }
 
   static async updateQuestionIcon(req) {
@@ -1638,7 +1671,7 @@ class TagService {
         value === 'null' ? null : value,
       ]),
     );
-    const { type, questionId, url, action, name } = queryParams;
+    const { type, questionId, url, action } = queryParams;
     logger.info(`API >> update Question Icon >> type: ${type}, questionId: ${questionId}, existing url: ${url}`);
     let updatedUrl = url ?? null;
 
@@ -1649,7 +1682,7 @@ class TagService {
     if (req.file) {
       const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        const fileName = getCleanFileName({ file: req.file, name, type })
+        const fileName = `${questionId}_${type}_${req.file.originalname}`;
         logger.info(`API >> update Question Icon >> Uploading file to S3`);
         updatedUrl = await uploadFileToS3(req.file, fileName);
       } else {

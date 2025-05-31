@@ -2152,11 +2152,29 @@
       }
     },
 
-    "/api/v1/tag/admin/listDomains": {
+    "/api/v1/tag/admin/listByType": {
       "get": {
-        "operationId": "list-domains",
+        "operationId": "list-by-type",
         "tags": ["Tag"],
         "parameters": [
+          {
+        "name": "type",
+        "in": "query",
+        "description": "Tag type to filter (e.g., category, domain, etc.)",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      {
+        "name": "targetRole",
+        "in": "query",
+        "description": "Role to target (e.g., crna, admin)",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
           {
             "name": "Authorization",
             "in": "header",

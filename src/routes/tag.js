@@ -35,9 +35,10 @@ tagRouter.post(
 );
 
 tagRouter.get(
-  '/admin/listDomains',
-  authMiddleware('list-domain'),
-  TagController.listDomains,
+  '/admin/listByType',
+  authMiddleware('list-by-type'),
+  validationMiddleware(tagValidations.listByType, isGet = true),
+  TagController.listByType,
 );
 
 tagRouter.get(
@@ -145,7 +146,7 @@ tagRouter.post(
   '/admin/uploadQuestionIcon',
   authMiddleware('upload-question-icon'),
   uploads.single('file'),
-  validationMiddleware(tagValidations.uploadQuestionIcon, true),
+  validationMiddleware(tagValidations.uploadQuestionIcon),
   TagController.uploadQuestionIcon,
 );
 

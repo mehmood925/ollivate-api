@@ -341,13 +341,29 @@ module.exports.updateQuestionIcon = Joi.object({
       "any.only": "File must be null for delete action.",
     }),
   }),
-  name: safeString.string().htmlStrip().min(1).required(),
   type: safeString.string().valid(CONSTANTS.IMAGES_TYPE.ICON, CONSTANTS.IMAGES_TYPE.HINT_URL, CONSTANTS.IMAGES_TYPE.RATIONALE_URL).required(),
 });
 
 module.exports.uploadQuestionIcon = Joi.object({
   name: safeString.string().htmlStrip().min(1).required(),
   type: safeString.string().valid(CONSTANTS.IMAGES_TYPE.ICON, CONSTANTS.IMAGES_TYPE.HINT_URL, CONSTANTS.IMAGES_TYPE.RATIONALE_URL).required(),
+  file: Joi.object({
+    fieldname: Joi.string().required(),
+    originalname: Joi.string().required(),
+    encoding: Joi.string().required(),
+    mimetype: Joi.string().required(),
+    buffer: Joi.binary().required(),
+    size: Joi.number().positive().required(),
+  })
 })
-
+module.exports.listByType = Joi.object({
+  type: safeString
+    .string()
+    .htmlStrip()
+    .withoutEquals()
+    .trim()
+    .valid(CONSTANTS.DOMAIN, CONSTANTS.CATEGORY)
+    .required(),
+  targetRole: safeString.string().valid(CONSTANTS.SRNA, CONSTANTS.CRNA).required(),
+});
 
