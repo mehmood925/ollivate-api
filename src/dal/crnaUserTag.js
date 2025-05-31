@@ -3,6 +3,7 @@ const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
+const { mergeWithTimestamp } = require('../utils/evaluationForm');
 
 class CrnaUserTagDal {
   
@@ -160,13 +161,12 @@ static async UpdateCrnaUserTags(userSubmissions, status, payload, response) {
     ]);
 
 
-    // Step 2: Generate placeholders
+    //  Generate placeholders
     const placeholders = values
         .map((_, i) => `($${i * 5 + 1}::INT, $${i * 5 + 2}::aana_evaluation_form_status_enum, $${i * 5 + 3}::JSONB, $${i * 5 + 4}::JSONB, $${i * 5 + 5}::TIMESTAMP)`)
         .join(', ');
 
     values.map((value) => console.log(value[3]))
-    // Step 3: Build SQL query
     const updateQuery = `
     UPDATE crna_user_tag AS t
     SET
@@ -180,14 +180,9 @@ static async UpdateCrnaUserTags(userSubmissions, status, payload, response) {
     WHERE t.id = v.id :: integer
   `;
 
-    // Step 4: Flatten values for query
     const flatValues = values.flat();
 
-    // console.log("flatValues", flatValues)
-
-    const rs = await pool.query(updateQuery, flatValues);
-    console.log("updated")
-    console.log(rs)
+    await pool.query(updateQuery, flatValues);
 
 }
   

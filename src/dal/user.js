@@ -475,16 +475,23 @@ static async deductHearts({ userId }) {
       await pool.query(query, values);
   }
 
+  /**
+   * Fetches user IDs for CE submissions at specific time windows.
+   * 
+   * Retrieves user IDs for users whose current local time is either:
+   * 1. Between 23:00 and 23:59 in their local timezone, or
+   * 2. Exactly at 00:00 in their local timezone
+   */
   static async fetchUsersForCeSubmissions ()  {
     const query = `
         SELECT id FROM "user"
         WHERE (
-            EXTRACT(HOUR FROM CURRENT_TIMESTAMP AT TIME ZONE COALESCE(timezone, 'UTC')::text) = 11
-            AND EXTRACT(MINUTE FROM CURRENT_TIMESTAMP AT TIME ZONE COALESCE(timezone, 'UTC')::text) >= 30
+            EXTRACT(HOUR FROM CURRENT_TIMESTAMP AT TIME ZONE COALESCE(timezone, 'UTC')::text) = 23
+            AND EXTRACT(MINUTE FROM CURRENT_TIMESTAMP AT TIME ZONE COALESCE(timezone, 'UTC')::text) >= 00
         )
         OR (
             EXTRACT(HOUR FROM CURRENT_TIMESTAMP AT TIME ZONE COALESCE(timezone, 'UTC')::text) = 0
-            AND EXTRACT(MINUTE FROM CURRENT_TIMESTAMP AT TIME ZONE COALESCE(timezone, 'UTC')::text) = 5
+            AND EXTRACT(MINUTE FROM CURRENT_TIMESTAMP AT TIME ZONE COALESCE(timezone, 'UTC')::text) = 0
         );
     `;
 
