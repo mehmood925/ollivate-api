@@ -8,6 +8,9 @@ const pool = new Pool({
   user: process.env.DB_USER,
   password: process.env.DB_PASS,
   port: 5432,
+  ssl: {
+    rejectUnauthorized: false, // for self-signed certs; be careful in production
+  },
 });
 
 module.exports = pool;

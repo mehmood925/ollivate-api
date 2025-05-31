@@ -1,8 +1,8 @@
 const router = require('../tag');
 
 describe('route/tag', () => {
-  it('should have expected /listDomains route', async () => {
-    const path = '/listDomains';
+  it('should have expected /listByType route', async () => {
+    const path = '/listByType';
     const result = router.stack.find((s) => s.route.path === path);
     expect(result).not.toBeUndefined();
     expect(result.route.path).toEqual(path);
@@ -169,8 +169,8 @@ describe('route/tag', () => {
     expect(result.route.methods).toEqual({ post: true });
   });
 
-  it('should have expected /admin/listDomains route', async () => {
-    const path = '/admin/listDomains';
+  it('should have expected /admin/listByType route', async () => {
+    const path = '/admin/listByType';
     const result = router.stack.find((s) => s.route.path === path);
     expect(result).not.toBeUndefined();
     expect(result.route.path).toEqual(path);

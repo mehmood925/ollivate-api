@@ -46,6 +46,7 @@ module.exports = {
     CRNA: 'crna',
     STUDENT: 'student',
     PROGRESS: 'progress',
+    SUBMISSION_DAYS_LEFT:'submissionDaysLeft',
     CATEGORIES: 'categories',
     TOPICS: 'topics',
     DOMAINS: 'domains',
@@ -77,7 +78,8 @@ module.exports = {
     DO_NOT_HONOR: 'Your bank declined the transaction. Please contact your bank.',
     CARD_DECLINED: 'Your card was declined. Please check your card details or contact your bank.',
     USER_LEADERBOARD_RANKING: 'USER_LEADERBOARD_RANKING',
-
+    FEEDBACK_LESSON:'feedback-lesson',
+    HIERARCHY_TREE: 'hierarchyTree',
     
     IOS: 'ios',
     ANDROID: 'android',
@@ -96,6 +98,7 @@ module.exports = {
         REFUND: 'REFUND',
         REVOKE: 'REVOKE',
         RENEWAL_EXTENDED: 'RENEWAL_EXTENDED',
+        OFFER_REDEEMED: 'OFFER_REDEEMED',
         SUBTYPE: {
           INITIAL_BUY: 'INITIAL_BUY',
           RESUBSCRIBE: 'RESUBSCRIBE',
@@ -105,7 +108,11 @@ module.exports = {
           AUTO_RENEW_DISABLED: 'AUTO_RENEW_DISABLED',
           AUTO_RENEW_ENABLED: 'AUTO_RENEW_ENABLED',
           BILLING_RECOVERY: 'BILLING_RECOVERY',
-          GRACE_PERIOD: 'GRACE_PERIOD'
+          GRACE_PERIOD: 'GRACE_PERIOD',
+          VOLUNTARY: 'VOLUNTARY',
+          BILLING_RETRY: 'BILLING_RETRY',
+          PRICE_INCREASE: 'PRICE_INCREASE',
+
 
         }
       },
@@ -177,7 +184,7 @@ module.exports = {
       },
       SUBSCRIPTION_RENEW: {
         BODY: (user) =>
-          `Hi ${user?.first_name} ${user?.last_name}, Your subscription plan has been successfully auto-renewed, and your premium benefits continue without interruption. Let’s keep progressing on your learning journey!`,
+          `Hi ${user?.first_name} ${user?.last_name}, Your subscription plan has been successfully auto-renewed, and your premium benefits continue without interruption. Letâ€™s keep progressing on your learning journey!`,
         SUBJECT: "Renewal of Premium Package",
       },
       SUBSCRIPTION_EXPIRED: {
@@ -205,7 +212,7 @@ module.exports = {
       },
       SUBSCRIPTION_GRACE_PERIOD_EXPIRATION: {
         BODY: (user) =>
-          `Hi ${user?.first_name} ${user?.last_name},\n\nYour grace period for premium access is almost over! To avoid interruption in your exclusive benefits, renew your subscription today. Without renewal, you’ll lose:\n\n- Unlimited hearts to keep learning.\n- Access to the Exam Builder for smarter preparation.\n- The ability to star and make notes on questions.\n\nStay ahead in your learning journey and secure your subscription now!`,
+          `Hi ${user?.first_name} ${user?.last_name},\n\nYour grace period for premium access is almost over! To avoid interruption in your exclusive benefits, renew your subscription today. Without renewal, youâ€™ll lose:\n\n- Unlimited hearts to keep learning.\n- Access to the Exam Builder for smarter preparation.\n- The ability to star and make notes on questions.\n\nStay ahead in your learning journey and secure your subscription now!`,
         SUBJECT: "Your Premium Benefits Are About to Expire!",
       },
     },
@@ -222,7 +229,59 @@ module.exports = {
     FREE_SUBSCRIPTION: 'free',
     SUCCESS_COINS: 'succeeded',
     ROLE_CRNA_ID: 3,
-    CURRENCY: "USD"
-    
+    CURRENCY: "USD",
+    EXAM_IN_PROGRESS: 'in progress',
+    EXAM_COMPLETED: 'completed',
+    EXAM_SYSTEM_CLOSED: 'system closed',
+    SUBSCRIPTION_TYPE:{
+      FEE: "Free",
+      OLLI_SUPER: "Olli Super",
+      OLLI_SUPER_SAVER: "Olli Super Saver",
+      OLLI_SUPER_TEST: "ollivate test monthly",
+      OLLI_SUPER_SAVER_TEST: "ollivate test yearly"
+    },
+    OFFER_CODE_TYPE:{
+      PROMOTIONAL: "promotional",
+      REDEEM: "redeem"
+    },
+    IN_APP_PURCHASE_PLATFORMS:{
+      IOS: 'ios',
+      ANDROID: 'android',
+      STRIPE: 'stripe'
+    },
+    DISCOUNT_PRICE:  10,
+    FREE_CE_COIN: 1,
+    FREE_HEARTS: 10,
+    REDEEM_TYPE:{
+      REDEEMED: "redeemed",
+      PENDING: "pending"
+    },
+    AANA_STATUSES:{
+      SUCCESS: "success",
+      FAILED: "failed",
+      PENDING: 'pending'
+    },
+    AANA_USER_STATUSES:{
+      VERIFIED: "verified",
+      UNVERIFIED: "unverified",
+    },
+    AANA_EVALUATION_FORM_STATUS: 'aana_evaluation_form_status',
+    SRNA: 'srna',
+    CRNA: 'crna',
+    FEEDBACK_TOPIC_QUESTIONS: 12,
+    PRE_EXAM_TYPE:{
+      NCE: "NCE",
+      SEE: "SEE",
+    },
+    QUESTS:{
+      FLAWLESS_VICTORY: 'Flawless Victory',
+      CE_SUBMISSION:'CE Submission'
+    },
+    CRNA_USER_QUESTION_BACKLOG:"crna_user_questions_backlog",
+    IMAGES_TYPE:{
+      ICON: 'icon',
+      HINT_URL: 'hintUrl',
+      RATIONALE_URL: 'rationaleUrl'
+    }
   },
 };

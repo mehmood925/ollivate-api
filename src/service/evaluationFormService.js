@@ -1,10 +1,19 @@
 const { EvaulationFormDal } = require('../dal/evaluationForm');
 
 class EvaluationFormService {
-  static async create(EvaulationFormObj) {
-    //Todo: integrate with AANA SubmitCeCredits API
+  static async getEvaluationForm(topic_id, user_id) {
+    const result = await EvaulationFormDal.getEvaluationFormProgress(
+      topic_id,
+      user_id
+    );
+    return result;
+  }
 
-    return EvaulationFormDal.create(EvaulationFormObj);
+  static async submitQuestion(data) {
+
+    const result = await EvaulationFormDal.submitQuestion(data);
+
+    return result;
   }
 }
 

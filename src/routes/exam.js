@@ -56,4 +56,11 @@ router.get(
   ExamController.listQuestionsByExam,
 );
 
+router.get(
+  '/listPreExams',
+  authMiddleware('exam:list_pre_exams'),
+  validationMiddleware(examValidations.listPreExamsSchema, (isGet = true)),
+  ExamController.listPreExams,
+);
+
 module.exports = router;

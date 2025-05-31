@@ -1,118 +1,140 @@
 require('dotenv').config();
-const cacheClient = require('async-redis');
+const { createClient } = require('redis');
 const { logger } = require('./logger');
 
 const redisHost = process.env.REDIS_HOST;
 const redisPassword = process.env.REDIS_PASSWORD;
 const redisPort = process.env.REDIS_PORT;
 
-logger.info(`> Redis Host: ${redisHost}`);
+logger.info(`> Redis Configuration:
+  Host: ${redisHost}
+  Port: ${redisPort}
+  Environment: ${process.env.ENV}
+  Password Set: ${!!redisPassword}
+`);
 
-logger.info('* Using only host and port to connect to redis...');
-const clientOptions = {
-  host: redisHost,
-  port: redisPort
+const redisOptions = {
+  socket: {
+    host: redisHost,
+    port: redisPort,
+  },
 };
+
 if (process.env.ENV === 'development') {
-  clientOptions.password = redisPassword;
+  redisOptions.password = redisPassword;
 }
 
-const client = cacheClient.createClient(clientOptions);
+const client = createClient(redisOptions);
 
 client.on('error', (err) => {
-  logger.error(err.message);
+  logger.error('Redis Client Error:', err);
+  logger.error('Redis Error Details:', {
+    code: err.code,
+    message: err.message,
+    stack: err.stack
+  });
+});
+
+client.on('connect', () => {
+  logger.info('Connecting to Redis...');
 });
 
 client.on('ready', () => {
   logger.info('Redis connection successful');
 });
 
+client.connect(); // returns a promise — don't await here to avoid blocking
+
 class RedisCache {
-  static set(moduleName, key, value) {
+  static async set(moduleName, key, value) {
     try {
-      if (typeof value !== 'string') {
-        client.set(moduleName + key, JSON.stringify(value));
-      } else {
-        client.set(moduleName + key, value);
-      }
+      const val = typeof value === 'string' ? value : JSON.stringify(value);
+      await client.set(`${moduleName}${key}`, val);
       return true;
     } catch (error) {
+      logger.error('Redis set error:', error);
       return false;
     }
   }
 
-  static setWithExpiry(moduleName, key, value, seconds) {
+  static async setWithExpiry(moduleName, key, value, seconds) {
     try {
-      if (typeof value !== 'string') {
-        client.set(moduleName + key, JSON.stringify(value), 'EX', seconds);
-      } else {
-        client.set(moduleName + key, value, 'EX', seconds);
-      }
+      const val = typeof value === 'string' ? value : JSON.stringify(value);
+      await client.set(`${moduleName}${key}`, val, {
+        EX: parseInt(seconds),
+      });
       return true;
     } catch (error) {
+      logger.error('Redis setWithExpiry error:', error);
       return false;
     }
   }
 
-  static setWithOriginalExpiry(moduleName, key, value) {
+  static async setWithOriginalExpiry(moduleName, key, value) {
     try {
-      if (typeof value !== 'string') {
-        client.set(moduleName + key, JSON.stringify(value), 'KEEPTTL');
-      } else {
-        client.set(moduleName + key, value, 'KEEPTTL');
-      }
+      const val = typeof value === 'string' ? value : JSON.stringify(value);
+      await client.set(`${moduleName}${key}`, val, {
+        KEEPTTL: true,
+      });
       return true;
     } catch (error) {
+      logger.error('Redis setWithOriginalExpiry error:', error);
       return false;
     }
   }
 
-  static incrementWithOriginalExpiry(moduleName, key) {
+  static async incrementWithOriginalExpiry(moduleName, key) {
     try {
-      client.incr(moduleName + key);
+      await client.incr(`${moduleName}${key}`);
       return true;
     } catch (error) {
+      logger.error('Redis incrementWithOriginalExpiry error:', error);
       return false;
     }
   }
 
   static async get(moduleName, key) {
     try {
-      return await client.get(moduleName + key);
+      return await client.get(`${moduleName}${key}`);
     } catch (error) {
+      logger.error('Redis get error:', error);
       return false;
     }
   }
 
   static async getTTl(moduleName, key) {
     try {
-      return await client.ttl(moduleName + key);
+      return await client.ttl(`${moduleName}${key}`);
     } catch (error) {
+      logger.error('Redis getTTl error:', error);
       return false;
     }
   }
 
   static async del(moduleName, key) {
     try {
-      return JSON.parse(await client.del(moduleName + key));
+      return await client.del(`${moduleName}${key}`);
     } catch (error) {
+      logger.error('Redis del error:', error);
       return false;
     }
   }
 
   static async insertList(moduleName, key, list) {
     try {
-      await client.rpush(`${moduleName}${key}`, list);
+      await client.rPush(`${moduleName}${key}`, list);
       return true;
     } catch (error) {
+      logger.error('Redis insertList error:', error);
       return false;
     }
   }
 
   static async getList(moduleName, key) {
     try {
-      return await client.lrange(moduleName + key, 0, -1);
+      return await client.lRange(`${moduleName}${key}`, 0, -1);
     } catch (error) {
+      logger.error('Redis getList error:', error);
       return false;
     }
   }
@@ -120,82 +142,112 @@ class RedisCache {
   static async getListWithModuleStart(moduleName, key = '') {
     try {
       if (key) {
-        return await client.get(moduleName + key);
+        return await client.get(`${moduleName}${key}`);
       }
 
       const pattern = `${moduleName}*`;
       const keys = [];
-      let cursor = '0';
-
+      let cursor = "0";
       do {
-        const reply = await client.scan(cursor, 'MATCH', pattern, 'COUNT', 100);
-        cursor = reply[0];
-        keys.push(...reply[1]);
-      } while (cursor !== '0');
+        const reply = await client.scan(cursor, {
+          MATCH: pattern,
+          COUNT: 100,
+        });
+        cursor = reply.cursor
+        keys.push(...reply.keys);
+      } while (cursor !== "0");
 
       if (keys.length > 0) {
-        const values = await client.mget(keys); 
-        return values;
+        return await client.mGet(keys);
       } else {
         return [];
       }
     } catch (error) {
+      logger.error('Redis getListWithModuleStart error:', error);
       return false;
     }
   }
 
   static async flushAll() {
     try {
-      return JSON.parse(await client.flushdb());
+      await client.flushDb();
+      return true;
     } catch (error) {
+      logger.error('Redis flushAll error:', error);
       return false;
     }
   }
 
   static async lPush(moduleName, key, value) {
     try {
-      return await client.lpush(moduleName + key, value);
+      return await client.lPush(`${moduleName}${key}`, value);
     } catch (error) {
+      logger.error('Redis lPush error:', error);
       return false;
     }
   }
 
   static async lRem(moduleName, key, value) {
     try {
-      return await client.lrem(moduleName + key, -1, value);
+      return await client.lRem(`${moduleName}${key}`, -1, value);
     } catch (error) {
+      logger.error('Redis lRem error:', error);
       return false;
     }
   }
 
   static async hmset(tableName, uniqueValue, object, expireTime) {
     try {
-      await client.hmset(tableName, uniqueValue, JSON.stringify(object));
-      if (expireTime) await client.expire(tableName, +expireTime);
-
+      await client.hSet(tableName, uniqueValue, JSON.stringify(object));
+      if (expireTime) {
+        await client.expire(tableName, parseInt(expireTime));
+      }
       return true;
-    } catch (err) {
+    } catch (error) {
+      logger.error('Redis hmset error:', error);
       return false;
     }
   }
 
   static async hget(tableName, uniqueValue) {
     try {
-      const result = await client.hget(tableName, uniqueValue);
-      return JSON.parse(result);
-    } catch (err) {
+      const result = await client.hGet(tableName, uniqueValue);
+      return result ? JSON.parse(result) : null;
+    } catch (error) {
+      logger.error('Redis hget error:', error);
       return false;
     }
   }
 
   static async hdel(moduleName, key) {
-    const result = await client.hdel(moduleName, key);
-    return result === 1;
+    try {
+      const result = await client.hDel(moduleName, key);
+      return result === 1;
+    } catch (error) {
+      logger.error('Redis hdel error:', error);
+      return false;
+    }
   }
 
   static async ping() {
-    const pingResult = await client.ping();
-    return pingResult;
+    try {
+      return await client.ping();
+    } catch (error) {
+      logger.error('Redis ping error:', error);
+      return false;
+    }
+  }
+
+  static async mget(moduleName, keys = []) {
+    try {
+      if (!Array.isArray(keys) || keys.length === 0) return [];
+      const fullKeys = keys.map(key => `${moduleName}:${key}`);
+      return await client.mGet(fullKeys);
+    } catch (error) {
+      logger.error('Redis mget error:', error);
+      return [];
+    }
   }
 }
+
 module.exports = RedisCache;

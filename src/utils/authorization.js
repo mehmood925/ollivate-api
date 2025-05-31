@@ -1,6 +1,8 @@
 const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
+const { getTableName } = require('./common');
 const pool = require('./database');
+const CustomError = require('./error');
 
 const userPermByRoleSubscription = async (roleId, subscriptionId, roleType) => {
     try {
@@ -75,9 +77,10 @@ const getUserById = async (userId) => {
     }
 }
 
-const getUserNotesCount = async(userId) => {
+const getUserNotesCount = async(userId, role=CONSTANTS.SRNA) => {
     try {
-        const query = `SELECT COUNT(*) FROM "user_note" WHERE user_id=$1`;
+        const table = getTableName("user_note", role)
+        const query = `SELECT COUNT(*) FROM ${table} WHERE user_id=$1`;
         const result = await pool.query(query, [userId]);
     
         return result.rows[0].count;
@@ -86,9 +89,10 @@ const getUserNotesCount = async(userId) => {
     }
 }
 
-const getUserStarCount = async(userId) => {
+const getUserStarCount = async(userId,role=CONSTANTS.SRNA) => {
     try {
-        const query = `SELECT COUNT(*) FROM "user_starred" WHERE user_id=$1`;
+        const table = getTableName("user_starred", role)
+        const query = `SELECT COUNT(*) FROM ${table} WHERE user_id=$1`;
         const result = await pool.query(query, [userId]);
     
         return result.rows[0].count;
@@ -159,7 +163,33 @@ const getUnclaimedQuestsCount = async(user) => {
 const getUserRole = async(roleId)  => {
     const query = `SELECT title FROM "role" WHERE id='${roleId}'`;
     const response = await pool.query(query);
+    if(!response.rows.length){
+        throw new CustomError(errorMessages.INVALID_ROLE_CHOSEN)
+    }
     return response.rows.pop();
+}
+
+const fetchRoles = async(client) => {
+    const query = `SELECT id, title FROM "role"`;
+    const response = await client.query(query);
+    const roleMap = response.rows.reduce((acc, role) => {
+      acc[role.title] = role.id;
+      return acc;
+    }, {});
+    return roleMap;
+}
+
+const fetchRecord = async(params) => {
+    const { table, filter, client, columns=['id'], singleRecord=true } = params;
+    let qParams = [];
+    let whereClauses = `1=1`;
+      
+    Object.keys(filter).map((col, indx) => whereClauses +=` AND ${col} = $${indx + 1}`)
+    if(Object.values(filter).length) qParams = [...Object.values(filter)]
+  
+    const query = `SELECT ${columns} FROM ${table} WHERE ${whereClauses}`;
+    const response = await client.query(query, qParams);
+    return singleRecord ? response.rows[0] : response.rows;
 }
 
 module.exports = { 
@@ -169,5 +199,7 @@ module.exports = {
     getUserNotesCount, 
     getUserStarCount, 
     getUnclaimedQuestsCount,
-    getUserRole
+    getUserRole,
+    fetchRoles,
+    fetchRecord
 }

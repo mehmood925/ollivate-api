@@ -6,6 +6,8 @@ const { logger } = require('../utils/logger');
 const { processDailyQuests } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
 const { SubmitQuestionUtilClass } = require('./submitQuestionUtil');
+const { DateTime  } = require('luxon');
+const { UserDal } = require('../dal');
 
 class ExamSubmissionService {
   static submitExamQuestion = async (params) => {
@@ -111,22 +113,20 @@ class ExamSubmissionService {
     logger.info(
       `API >> Save Exam Response >> userId: ${userId}, questionId: ${question.questionId}, examId: ${examId},  processExamMCQQuestion, isCorrect: ${isCorrect}, hintChecked: ${hintChecked}`,
     );
+    const isCorrectTmp = isCorrect;
     
-    // TIMER CHECK
-    let timerCheck = false;
     const _exam = await ExamDal.getExamById({ examId, userId });
+    let examTimeExpired = false;
+
     if (_exam.timer) {  
-    timerCheck = question.isTimerUp
-        ? false
-        : _exam.timer > question.timeSpent / 1000
-          ? isCorrect
-          : false;
+      const totalTimeSpentOnExam = (DateTime.utc() - DateTime.fromJSDate(_exam.exam_started_at, { zone: 'utc' })) / 1000  // This is total time(In seconds) user spends on exam from time he started exam
+      const totalExamTime = _exam.timer * _exam.question_count // This is total time(In seconds) user choose for an exam
+      examTimeExpired = totalTimeSpentOnExam > totalExamTime;
     }
-    isCorrect = timerCheck ? isCorrect : false;
+    isCorrect = !examTimeExpired ? isCorrect : false;
     
     /* Question reward calculation */
-
-    let xp = await SubmitQuestionUtilClass.calculateXp(
+    let xp = _exam?.is_pre_exam ? 0 : await SubmitQuestionUtilClass.calculateXp(
       question,
       isCorrect,
       examQuestionsObject.isAttemptedBefore,
@@ -139,7 +139,7 @@ class ExamSubmissionService {
     /* Streak Calculation */
     const { streak, isUpdated, streakPopup } =
       await SubmitQuestionUtilClass.processStreak({
-        userId,
+        userId,isPreExam: _exam?.is_pre_exam,
       });
     logger.info(
       `API >> Save Exam Response >> userId: ${userId}, questionId: ${question.questionId}, examId: ${examId}, streak: ${streak}`,
@@ -150,12 +150,19 @@ class ExamSubmissionService {
       userId,
       examId,
       examQuestionsObject,
-      isCorrect,
+      isCorrect: isCorrectTmp,
       xp,
     });
     logger.info(
       `API >> Save Exam Response >> userId: ${userId}, questionId: ${question.questionId}, examId: ${examId}, isReviewLevelComplete: ${isExamComplete}`,
     );
+
+    /* Updating timestamp and exam status in exam table against given Exam */
+    await ExamDal.updateExamByFilter({ 
+      filter: { id: examId },
+      data: { last_question_attempted_at: new Date(), status: isExamComplete ? CONSTANTS.EXAM_COMPLETED : CONSTANTS.EXAM_IN_PROGRESS }
+     });
+
     /* Database records preparation */
     await SubmitQuestionUtilClass.inserRecords({
       question,
@@ -192,7 +199,7 @@ class ExamSubmissionService {
     }
 
     return {
-      isCorrect: examQuestionsObject.is_game_mode ? isCorrect : null,
+      isCorrect: examQuestionsObject.is_game_mode ? isCorrectTmp : null,
       correctAnswers: examQuestionsObject.is_game_mode ? correctAnswers : null,
       streak,
       isStreakUpdated: isUpdated,
@@ -200,6 +207,7 @@ class ExamSubmissionService {
       isExamCompleted: isExamComplete,
       lessonXp: xpAchieved,
       isFirstLesson: isExamComplete ? streakPopup : false,
+      examTimeExpired
     };
   };
 
@@ -235,13 +243,18 @@ class ExamSubmissionService {
       answeredQuestions = examQuestionsObject.questions.filter(
         (obj) => obj.isAttempted,
       ).length;
-
-    const progress =
-      examQuestionsObject.is_game_mode && examQuestionsObject.isAttemptedBefore
-        ? examQuestionsObject.progress
-        : examQuestionsObject.is_game_mode
-          ? (withXp / examQuestionsObject.total_questions) * 100
-          : (answeredQuestions / examQuestionsObject.total_questions) * 100;
+      const areAllQuestionsAttemptedCorrect = examQuestionsObject.questions.every(
+      (obj) => obj.isAttemptedCorrect,
+    );
+      const { is_game_mode, isAttemptedBefore, total_questions } = examQuestionsObject;
+      let progress;
+      if (is_game_mode && isAttemptedBefore) {
+        progress = areAllQuestionsAttemptedCorrect ? 100 : (withXp / total_questions) * 100;
+      } else if (is_game_mode) {
+        progress = (withXp / total_questions) * 100;
+      } else {
+        progress = (answeredQuestions / total_questions) * 100;
+      }
 
     const xpAchieved = examQuestionsObject.questions
       .filter((obj) => obj.isAttemptedCorrect)

@@ -31,10 +31,15 @@ const { resetDefaultUserSubscriptions } = require('./resetDefaultUserSubscriptio
 const { seedIosPackageIds } = require('./mobilePackage');
 const { seedCrnaTags } = require('./seedCrnaTags');
 const { seedPreExams } = require('./pre-exams');
-
+const { seedEvaluationFormStaticQuestions } = require('./EvaluationFromStaticQuestions');
 const { logger } = require('../src/utils/logger');
 const { addCRNATopicContent } = require('./crnaTopicContent');
 const { seedFeedbackLevels } = require('./crnaFeedbackNode');
+const { seedCECredits } = require('./ce-credits');
+const { seedOfferCodes } = require('./offerCodes');
+const { seedCouponsAndPromoCodes } = require('./couponAndPromotion');
+const { updateStripeCustomerPrices } = require('./updateStripeSubscriptionPrices');
+
 
 const seedQuestions = async () => {
   try {
@@ -45,6 +50,9 @@ const seedQuestions = async () => {
       user: process.env.DB_USER,
       password: process.env.DB_PASS,
       port: 5432,
+      ssl: {
+        rejectUnauthorized: false, // for self-signed certs; be careful in production
+      },
     });
     const createdAt = new Date();
     // await seedPermission({client})
@@ -56,15 +64,15 @@ const seedQuestions = async () => {
     // await seedAbbreviations({ client, createdAt });
     // await seedRewards({ client });
     // await seedQuestTypes({ client });
-    // await seedQuests({ client });
-    // await seedQuestStages({ client });
-    // await seedStageValues({ client });
+    await seedQuests({ client });
+    await seedQuestStages({ client });
+    await seedStageValues({ client });
     // await seedNotifications({ client });
     // await seedNotificationsData({ client });
     // await seedDomainOrder({ client });
     // await seedGateways({client});
     // await seedSubscriptionsFromGateways({client});
-    // await seedTutorialImages({client});
+    // // await seedTutorialImages({client});
     // await seedSubsPermission({client})
     // await seedRolePermission({client})
     // await seedSchools({client})
@@ -78,6 +86,10 @@ const seedQuestions = async () => {
     // await addCRNATopicContent({client})
     // await seedPreExams({ client });
     // await seedFeedbackLevels({client})
+    // await seedEvaluationFormStaticQuestions({ client });
+    // await seedCECredits({client})
+    await seedOfferCodes({ client })
+    await seedCouponsAndPromoCodes({client});
     client.end();
   } catch (e) {
     logger.error(e);

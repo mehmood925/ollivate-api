@@ -4,6 +4,7 @@ module.exports = {
   },
   AUTH_TOKEN_EXPIRED: {
     message: 'Auth Token Expired',
+    code: 401,
   },
   RESET_PASS_LINK_EXPIRED: {
     message: 'Reset password link Expired',
@@ -28,6 +29,7 @@ module.exports = {
   },
   AUTH_TOKEN_INVALID: {
     message: 'Auth Token is invalid!',
+    code: 401,
   },
   CANNOT_DELETE_LOGGED_USER: {
     message: 'Cannot delete logged user!',
@@ -351,6 +353,10 @@ module.exports = {
     message: 'Authorization header is invalid',
     code: 401
   },
+  AUTHORIZATION_HEADER_REQUIRED: {
+    message: 'Authorization header is required',
+    code: 401
+  },
   SOAP_CLIENT_INITIALIZATION_ERROR: {
     message: 'Error initializing SOAP client',
   },
@@ -364,5 +370,58 @@ module.exports = {
     message: "jwt expired",
     code: 401
   },
-  
+  INVALID_CREDIT_SUBMISSION_DATA: {
+    message: "Unable to process CE redemption.",
+    code: 400
+  },
+  OFFER_CODE_INVALID: {
+    message: "Code is invalid or has been expired!"
+  },
+  OFFER_CODE_ALREADY_AVAILED: {
+    message: "Code has been already availed by you, can't use more than 1 time!"
+  },
+  OFFER_CODE_REACHED_LIMIT: {
+    message: "Code has reached it's max redemptions, sorry you can't avail discount"
+  },
+  CANT_CHOOSE_THIS_ROLE:{
+    message: "You don't have enough permissions to choose this role"
+  },
+  INVALID_ROLE_CHOSEN:{
+    message: "You've chosen invalid role"
+  },
+  CE_REDEMPTION_EXPIRED: {
+    message: "CE credit redemption period has expired."
+  },
+  CE_REDEMPTION_ALREADY_REDEEMED: {
+    message: "CE credit has already been redeemed."
+  },
+  CE_INSUFFICIENT_COINS: {
+    message: "Insufficient CE coins."
+  },
+  AANA_STATUS_UNVERIFIRED: {
+    message: "AANA status is unverified"
+  },
+
+  EVALUATION_FORM_ALREADY_COMPLETED: {
+    message: "Evaluation form has already been completed."
+  },
+
+  INVALID_TOPIC_ID: {
+    message: 'Invalid topic id provided!',
+  },
+
+  INVALID_DOMAIN_ID: {
+    message: 'Invalid domain id provided!',
+  },
+
+  CERTIFICATE_NOT_AVAILABLE: {
+    message: 'Certificate is not available to download!',
+  },
+  CANNOT_RETAKE_TIMED_EXAM:{
+    message: "You cannot retake timed exam!"
+  },
+  CORS_ERROR: {
+    message: 'CORS policy: Not allowed by CORS',
+  }
+
 };

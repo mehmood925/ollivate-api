@@ -87,7 +87,7 @@ class PackagesService {
         };
       }
 
-      // **Update user_credit after successful payment**
+      // **Update ce_coins after successful payment**
       if (paymentIntent.status === CONSTANTS.SUCCESS_COINS) {
         
        
@@ -127,7 +127,7 @@ class PackagesService {
       }
       const response = await PackagesDal.getUserCredits(user_id);
       await BaseTransactionDal.commitTransaction(client);
-      return {userCredits: response.user_credit, paymentIntent};
+      return {userCredits: response.ce_coins, paymentIntent};
     } catch (error) {
       await BaseTransactionDal.rollbackTransaction(client);
       logger.error('Error in buyCoins:', error);
@@ -155,7 +155,7 @@ class PackagesService {
       const { credits, price, id: package_id } = await PackagesDal.getPackageByProductId(product_id);
       const amountInCoins = price;
 
-      // **Update user_credit after successful payment**
+      // **Update ce_coins after successful payment**
       const userPayment = {
         user_id: user_id,
         subscription_id: 1,
@@ -186,7 +186,8 @@ class PackagesService {
       logger.info(`User credit updated: +${credits} for User ID: ${user_id}`);
       const response = await PackagesDal.getUserCredits(user_id);
       await BaseTransactionDal.commitTransaction(client);
-      return {userCredits: response.user_credit};
+      //Change
+      return {userCredits: response.ce_coins};
     } catch (error) {
       await BaseTransactionDal.rollbackTransaction(client);
       logger.error('Error in buyCoins:', error);

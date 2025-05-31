@@ -10,6 +10,9 @@ const client = new Client({
   user: process.env.DB_USER,
   password: process.env.DB_PASS,
   port: 5432,
+  ssl: {
+    rejectUnauthorized: false, // for self-signed certs; be careful in production
+  },
 });
 
 const runMigrations = async () => {
@@ -23,6 +26,7 @@ const runMigrations = async () => {
       .filter((file) => file.endsWith('.js'));
     migrationFiles = migrationFiles.reverse();
     for (let file of migrationFiles) {
+     
       const migration = require(path.join(migrationDir, file));
       await client.query(migration.down);
     }

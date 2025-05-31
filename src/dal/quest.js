@@ -69,7 +69,7 @@ class QuestDal {
     return true;
   }
 
-  static async fetchDailyQuestAndStages() {
+  static async fetchDailyQuestAndStages(roleId) {
     try {
       const query = `select 
       q.id as quest_id, 
@@ -79,9 +79,11 @@ class QuestDal {
       qs.title as stage_title,
       qs.reward_value as stage_reward 
       from quest q inner join quest_stage qs 
-      on (q.id = qs.quest_id) order by q.id, qs.reward_value 
+      on (q.id = qs.quest_id) 
+      where q.role_id = $1
+      order by q.id, qs.reward_value 
     `
-    const result = await pool.query(query);
+    const result = await pool.query(query, [roleId]);
     return result.rows;
     } catch (error) {
         throw new Error(error?.message || 'Error in fetch daily quest and stages') 
@@ -98,7 +100,19 @@ class QuestDal {
       throw new Error(error?.message || 'Error in fetchQuestIds') 
     }
   }
-}
 
+  static async getByFilter(params) {
+    const { filter, columns=['id'], singleRecord=true } = params;
+    let qParams = [];
+    let whereClauses = `1=1`;
+      
+    Object.keys(filter).map((col, indx) => whereClauses +=` AND ${col} = $${indx + 1}`)
+    if(Object.values(filter).length) qParams = [...Object.values(filter)]
+  
+    const query = `SELECT ${columns} FROM "quest" WHERE ${whereClauses}`;
+    const response = await pool.query(query, qParams);
+    return singleRecord ? response.rows[0] : response.rows;
+  }
+}
 
 module.exports = { QuestDal };

@@ -2,7 +2,8 @@ require('dotenv').config();
 const { Pool } = require('pg');
 const ERROR_CODES = require('../src/constant/error-messages');
 const CustomError = require('../src/utils/error');
-const { syncDatabase } = require('./syncDatabase');
+// const { syncDatabase } = require('./syncDatabase');
+const { syncRationaleImages } = require('./syncRationaleImages');
 
 const { logger } = require('../src/utils/logger');
 
@@ -16,7 +17,8 @@ const syncDB = async () => {
       password: process.env.DB_PASS,
       port: 5432,
     });
-    await syncDatabase({ client });
+   // await syncDatabase({ client });
+    await syncRationaleImages({ client });
     client.end();
   } catch (e) {
     logger.error(e);

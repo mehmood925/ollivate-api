@@ -10,6 +10,12 @@ const { uploads } = require('../utils/s3BucketConfig');
 const tagRouter = express.Router();
 
 tagRouter.get(
+  '/tagReport',
+  //authMiddleware('questions-by-lesson'),
+  TagController.tagReport,
+);
+
+tagRouter.get(
   '/listQuestionsByLesson',
   authMiddleware('questions-by-lesson'),
   TagController.listQuestionsByLesson,
@@ -29,9 +35,10 @@ tagRouter.post(
 );
 
 tagRouter.get(
-  '/admin/listDomains',
-  authMiddleware('list-domain'),
-  TagController.listDomains,
+  '/admin/listByType',
+  authMiddleware('list-by-type'),
+  validationMiddleware(tagValidations.listByType, isGet = true),
+  TagController.listByType,
 );
 
 tagRouter.get(
@@ -139,6 +146,7 @@ tagRouter.post(
   '/admin/uploadQuestionIcon',
   authMiddleware('upload-question-icon'),
   uploads.single('file'),
+  validationMiddleware(tagValidations.uploadQuestionIcon),
   TagController.uploadQuestionIcon,
 );
 

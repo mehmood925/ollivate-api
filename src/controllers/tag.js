@@ -13,6 +13,18 @@ const { responseHandler } = require('../utils/response');
 const { PackagesController } = require('./packages');
 
 class TagController {
+  static async tagReport(req, res, next) {
+    try {
+      const result = await TagService.tagReport();
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
   static async listQuestionsByLesson(req, res, next) {
     try {
       const result = await TagService.listQuestionsByLesson({
@@ -29,9 +41,10 @@ class TagController {
     }
   }
 
-  static async listDomains(req, res, next) {
+  static async listByType(req, res, next) {
     try {
-      const result = await TagService.listDomains(req.headers.loggedUser);
+      const params = req.query
+      const result = await TagService.listByType(params,req.headers.loggedUser);
       return responseHandler({
         response: res,
         result,
@@ -69,7 +82,7 @@ class TagController {
       const remainingStarCount = await getUserStarRemainingCount(user.id);
       const unClaimedQuestsCount = await getUnclaimedQuestsCount({ user });
       const userCoins = (await PackagesService.listPackages(user));
-      const totalCoins = userCoins?.userPackage[0]?.user_credit || 0;
+      const totalCoins = userCoins?.userPackage[0]?.ce_coins || 0;
       return responseHandler({
         response: res,
         result: {
@@ -348,12 +361,14 @@ class TagController {
           domainId: req.query.domainId,
         });
         result = result.sort((a, b) => a.sort_order - b.sort_order);
-      } else {
+      } 
+      else {
         result = await TagService.crnaListMapscreenHierarchy({
           userId: req.headers.loggedUser.id,
+          categoryId: req.query.categoryId,
           topicId: req.query.topicId,
         });
-        result = result.sort((a, b) => a.id - b.id);
+        // result = result.sort((a, b) => a.id - b.id);
       }
       return responseHandler({
         response: res,
@@ -369,11 +384,11 @@ class TagController {
       const { body, headers, params } = req;
       body.user = headers.loggedUser;
       body.id = params.id;
-
-      const isTagQuestion = await TagService.isTagQuestion(body);
+      const role = headers.loggedUser.role_title;
+      const isTagQuestion = await TagService.isTagQuestion(body, role);
       if (!isTagQuestion)
         throw new CustomError(errorMessages.WRONG_QUESTION_ID);
-      let result = await TagService.reportQuestion(body);
+      let result = await TagService.reportQuestion(body, role);
 
       return responseHandler({
         response: res,

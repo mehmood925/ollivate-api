@@ -1,11 +1,13 @@
 const Joi = require('joi');
 const { safeString } = require('./customValidation');
+const { CONSTANTS } = require('../constant/constant');
 
 module.exports.register = Joi.object({
   first_name: safeString
     .string()
     .htmlStrip()
     .withoutEquals()
+    .withoutBraces()
     .trim()
     .min(2)
     .max(80)
@@ -14,6 +16,7 @@ module.exports.register = Joi.object({
     .string()
     .htmlStrip()
     .withoutEquals()
+    .withoutBraces()
     .trim()
     .min(2)
     .max(80)
@@ -22,6 +25,7 @@ module.exports.register = Joi.object({
     .string()
     .htmlStrip()
     .withoutEquals()
+    .withoutBraces()
     .trim()
     .min(2)
     .max(80)
@@ -89,6 +93,7 @@ module.exports.updateProfile = Joi.object({
     .string()
     .htmlStrip()
     .withoutEquals()
+    .withoutBraces()
     .trim()
     .min(2)
     .max(80)
@@ -97,6 +102,7 @@ module.exports.updateProfile = Joi.object({
     .string()
     .htmlStrip()
     .withoutEquals()
+    .withoutBraces()
     .trim()
     .min(2)
     .max(80)
@@ -105,6 +111,7 @@ module.exports.updateProfile = Joi.object({
     .string()
     .htmlStrip()
     .withoutEquals()
+    .withoutBraces()
     .trim()
     .min(2)
     .max(80)
@@ -116,6 +123,7 @@ module.exports.updateProfile = Joi.object({
     .string()
     .htmlStrip()
     .withoutEquals()
+    .withoutBraces()
     .trim()
     .min(3)
     .max(80)
@@ -134,7 +142,10 @@ module.exports.forgetPassword = Joi.object({
     .max(324)
     .trim()
     .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
-    .required(),
+    .required()
+    .messages({
+      'string.pattern.base': 'Invalid email address',
+    }),
 });
 
 module.exports.verifyForgetPasswordCode = Joi.object({
@@ -211,6 +222,7 @@ module.exports.updateUser = Joi.object({
     .string()
     .htmlStrip()
     .withoutEquals()
+    .withoutBraces()
     .trim()
     .min(2)
     .max(80)
@@ -223,6 +235,7 @@ module.exports.updateUser = Joi.object({
     .string()
     .htmlStrip()
     .withoutEquals()
+    .withoutBraces()
     .trim()
     .min(2)
     .max(80)
@@ -232,6 +245,7 @@ module.exports.updateUser = Joi.object({
     .string()
     .htmlStrip()
     .withoutEquals()
+    .withoutBraces()
     .trim()
     .min(2)
     .max(80)
@@ -242,4 +256,10 @@ module.exports.updateUser = Joi.object({
 module.exports.assignRewards = Joi.object({
   questId: Joi.number().min(1).max(10000).required(),
   stageId: Joi.number().min(1).max(10000).required(),
+});
+
+module.exports.userProgress = Joi.object({
+  redeem_type: safeString.string().valid(CONSTANTS.REDEEM_TYPE.PENDING, CONSTANTS.REDEEM_TYPE.REDEEMED).required(),
+  page: Joi.number().min(1).required(),
+  limit: Joi.number().min(1).required(),
 });

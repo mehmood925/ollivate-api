@@ -3,8 +3,9 @@ const moment = require('moment-timezone');
 
 class QuestController {
 
-    static async assignQuestAtRegisteration (userId, timezone) {
-        const questAndstages = await QuestService.fetchQuestAndStages()
+    static async assignQuestAtRegisteration(params) {
+        const { roleId, userId, timezone } = params;
+        const questAndstages = await QuestService.fetchQuestAndStages(roleId)
         let requiredRandSelIds = 3
         let randomSelIdsCount = 0
         let userQuest = []
@@ -16,7 +17,8 @@ class QuestController {
                 const questHashObj = questHash[selectedId]
                 let questId = questHashObj.questId
                 let stageId = questHashObj.stages[0].stage_id
-                const {assignTimeUTC, expireTimeUTC} = QuestController.calculateNextAssignExpireTime(timezone, 1)
+                let duration = questHashObj.stages[0].duration
+                const {assignTimeUTC, expireTimeUTC} = QuestController.calculateNextAssignExpireTime(timezone, duration)
                 const obj = {
                     quest_id: questId,
                     user_id: userId,
@@ -26,7 +28,7 @@ class QuestController {
                     is_complete: false,
                     stage_id: stageId
                 }
-                await QuestService.createUserQuest(obj)
+                await QuestService.createUserQuest(obj, roleId)
                 randomSelIdsCount++
                 userQuest.push(questHashObj)
             }
@@ -38,7 +40,7 @@ class QuestController {
     static calculateNextAssignExpireTime = (userTimezone, duration) => {
         try {
             const currentTime = moment.tz(userTimezone);    
-            const comingMidnight = currentTime.clone().endOf('day').add(1, 'second');
+            const comingMidnight = currentTime.clone().endOf('day').add(duration - 1,'day').add(1, 'second');
     
             // Step 4: Convert both to UTC
             const assignTimeUTC = currentTime.clone().utc().valueOf();

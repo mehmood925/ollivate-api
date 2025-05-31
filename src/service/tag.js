@@ -16,6 +16,7 @@ const {
   CrnaUserTagDal,
   CrnaUserStarredDal,
   CrnaUserNotesDal,
+  CrnaUserQuestionBacklogDal,
 } = require('../dal');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { QuestionAnswerDal } = require('../dal/questionAnswer');
@@ -31,17 +32,99 @@ const { UserNotesDal } = require('../dal/userNotes');
 const RedisCache = require('../utils/cache');
 const { checkMembership } = require('../utils/heart');
 const { getUserRole } = require('../utils/authorization');
+const { getRemainingDays } = require('../utils/evaluationForm');
+const axios = require('axios');
+const constant = require('../constant/constant');
+const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
+const { TempFileService } = require('./tempFile');
 
 class TagService {
-  static async listDomains(loggedUser) {
-    return TagDal.getAllByIndex('type', CONSTANTS.DOMAIN, loggedUser.role);
+  static async isValidUrl(url) {
+    if (!url || url.trim() === '') return false;
+    try {
+      const response = await axios.head(url, { timeout: 5000 });
+      return response.status === 200;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  static async tagReport() {
+    const records = await TagDal.tagReport();
+    console.log({ records: records.length });
+    let urlCount = 0;
+    let curruptedUrls = [];
+    let count = 0;
+    for (let item of records) {
+      count += 1;
+      console.log('==============');
+      console.log({ records: records.length });
+      console.log({ count });
+      console.log({ urlCount });
+      console.log({ curruptedUrls: curruptedUrls.length });
+      const results = {};
+
+      if (item.icon && item.icon.trim() !== '') {
+        results.icon = await this.isValidUrl(item.icon);
+        urlCount += 1;
+        if (results.icon === false) {
+          curruptedUrls.push(item.icon);
+        }
+      } else {
+        results.icon = null;
+      }
+
+      if (item.hint_url && item.hint_url.trim() !== '') {
+        results.hint_url = await this.isValidUrl(item.hint_url);
+        urlCount += 1;
+        if (results.hint_url === false) {
+          curruptedUrls.push(item.hint_url);
+        }
+      } else {
+        results.hint_url = null;
+      }
+
+      if (item.rationale_url && item.rationale_url.trim() !== '') {
+        results.rationale_url = await this.isValidUrl(item.rationale_url);
+        urlCount += 1;
+        if (results.rationale_url === false) {
+          curruptedUrls.push(item.rationale_url);
+        }
+      } else {
+        results.rationale_url = null;
+      }
+      item.status = results;
+    }
+    const failedStatus = records.filter((item) => {
+      return Object.values(item.status).some((val) => val === false);
+    });
+    return {
+      total_questions: records.length,
+      total_images: urlCount,
+      currupted_or_deleted_images: curruptedUrls.length,
+      currupted_urls: curruptedUrls,
+      question_data_with_currupted_urls: failedStatus,
+    };
+    // total number of images in database
+    // total questions that have images
+    // total currupted images number
+    // currupted images array
+  }
+
+  static async listByType(params, loggedUser) {
+    const { type, targetRole } = params
+    if (targetRole === CONSTANTS.SRNA) {
+      return TagDal.getAllByIndex('type', type, loggedUser.role);
+    } else if (targetRole === CONSTANTS.CRNA) {
+      return CrnaTagDal.getAllByIndex('type', type, loggedUser.role);
+    }
   }
 
   static async listDataByParentAndType(params) {
     return TagDal.getDataByParentAndType(
       params.parentId,
       params.type,
-      params.user.role,
+      params.user.role_title,
     );
   }
 
@@ -59,11 +142,11 @@ class TagService {
     }
     const { title: userRole } = await getUserRole(roleId);
     let response = null;
-    if(userRole === CONSTANTS.ROLE_SRNA){
+    if (userRole === CONSTANTS.ROLE_SRNA) {
       response = await TagDal.verifyTagExistance([
         { id: lessonId, type: CONSTANTS.LESSON },
       ]);
-    }else if(userRole === CONSTANTS.ROLE_CRNA){
+    } else if (userRole === CONSTANTS.ROLE_CRNA) {
       response = await CrnaTagDal.verifyTagExistance([
         { id: lessonId, type: CONSTANTS.LESSON },
       ]);
@@ -72,7 +155,7 @@ class TagService {
     if (!response) {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
-    const lesson = await TagDal.getTagAndTagTagRel(lessonId);
+    const lesson = userRole === CONSTANTS.ROLE_SRNA ? await TagDal.getTagAndTagTagRel(lessonId): await CrnaTagDal.getTagAndTagTagRel(lessonId);
     if (lesson.version === 'revised') {
       logger.info(
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, processing revised lesson`,
@@ -91,9 +174,9 @@ class TagService {
         `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions not found in cache`,
       );
       let newQuestions = [];
-      if(userRole === CONSTANTS.ROLE_SRNA){
+      if (userRole === CONSTANTS.ROLE_SRNA) {
         newQuestions = await TagDal.listQuestionsByLesson(lessonId);
-      }else if(userRole === CONSTANTS.ROLE_CRNA){
+      } else if (userRole === CONSTANTS.ROLE_CRNA) {
         newQuestions = await CrnaTagDal.listQuestionsByLesson(lessonId);
       }
 
@@ -103,11 +186,11 @@ class TagService {
       const processedNewQuestions = await this.processQuestionList(
         newQuestions,
         userId,
-        userRole
+        userRole,
       );
-      
+
       let processedRevisedQuestions = [];
-      if(userRole === CONSTANTS.ROLE_SRNA){
+      if (userRole === CONSTANTS.ROLE_SRNA) {
         const { spacedRepititionQuestions, length } =
           await getSpacedRepetitionQuestions({
             userId,
@@ -120,7 +203,7 @@ class TagService {
           processedRevisedQuestions = await this.processQuestionList(
             spacedRepititionQuestions,
             userId,
-            userRole
+            userRole,
           );
         }
       }
@@ -169,7 +252,11 @@ class TagService {
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions contain revised questions`,
           );
           questions = [...cacheQuestions];
-          questions = await this.refreshQuestionList(questions, userId, userRole);
+          questions = await this.refreshQuestionList(
+            questions,
+            userId,
+            userRole,
+          );
           RedisCache.set(CONSTANTS.CACHE_LESSON, `${userId}:${lessonId}`, {
             totalQuestions: questions.length,
             answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect)
@@ -189,7 +276,7 @@ class TagService {
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, cache questions does not contain revised questions`,
           );
           let processedRevisedQuestions = [];
-          if(userRole === CONSTANTS.ROLE_SRNA){
+          if (userRole === CONSTANTS.ROLE_SRNA) {
             const { spacedRepititionQuestions, length } =
               await getSpacedRepetitionQuestions({
                 userId,
@@ -221,7 +308,11 @@ class TagService {
           logger.info(
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, finalised questions length after removing duplicates: ${questions.length}`,
           );
-          questions = await this.refreshQuestionList(questions, userId, userRole);
+          questions = await this.refreshQuestionList(
+            questions,
+            userId,
+            userRole,
+          );
           logger.info(
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, questions refreshed`,
           );
@@ -454,37 +545,41 @@ class TagService {
     return responseObject;
   }
 
-  static async processQuestionList(questions, userId, userRole=CONSTANTS.ROLE_SRNA) {
-
+  static async processQuestionList(
+    questions,
+    userId,
+    userRole = CONSTANTS.ROLE_SRNA,
+  ) {
     return await Promise.all(
       questions.map(async (question) => {
         let isStarred = false;
         let notes = [];
-        let starredData = null, questionNotes = null;
-        if(userRole === CONSTANTS.ROLE_SRNA){
+        let starredData = null,
+          questionNotes = null;
+        if (userRole === CONSTANTS.ROLE_SRNA) {
           starredData = await UserStarredDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.question_id,
           });
-        }else if(userRole === CONSTANTS.ROLE_CRNA){
+        } else if (userRole === CONSTANTS.ROLE_CRNA) {
           starredData = await CrnaUserStarredDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.question_id,
           });
         }
 
-        if(userRole === CONSTANTS.ROLE_SRNA){
+        if (userRole === CONSTANTS.ROLE_SRNA) {
           questionNotes = await UserNotesDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.question_id,
           });
-        } else if(userRole === CONSTANTS.ROLE_CRNA){
+        } else if (userRole === CONSTANTS.ROLE_CRNA) {
           questionNotes = await CrnaUserNotesDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.question_id,
           });
-        } 
-        
+        }
+
         if (starredData) isStarred = true;
         if (questionNotes) notes = questionNotes;
 
@@ -513,47 +608,52 @@ class TagService {
     );
   }
 
-  static async refreshQuestionList(questions, userId, userRole=CONSTANTS.ROLE_SRNA) {
-    
+  static async refreshQuestionList(
+    questions,
+    userId,
+    userRole = CONSTANTS.ROLE_SRNA,
+  ) {
     return await Promise.all(
       questions.map(async (question) => {
-        let _question = null, starredData = null, questionNotes = null;
-        if(userRole === CONSTANTS.ROLE_SRNA){
+        let _question = null,
+          starredData = null,
+          questionNotes = null;
+        if (userRole === CONSTANTS.ROLE_SRNA) {
           _question = await TagDal.getByIndexWithOptions(
             'id',
             question.questionId,
           );
-        }else if(userRole === CONSTANTS.ROLE_CRNA){
+        } else if (userRole === CONSTANTS.ROLE_CRNA) {
           _question = await CrnaTagDal.getByIndexWithOptions(
             'id',
             question.questionId,
           );
         }
 
-        if(userRole === CONSTANTS.ROLE_SRNA){
+        if (userRole === CONSTANTS.ROLE_SRNA) {
           starredData = await UserStarredDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.questionId,
           });
-        }else if(userRole === CONSTANTS.ROLE_CRNA){
+        } else if (userRole === CONSTANTS.ROLE_CRNA) {
           starredData = await CrnaUserStarredDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.questionId,
           });
         }
 
-        if(userRole === CONSTANTS.ROLE_SRNA){
+        if (userRole === CONSTANTS.ROLE_SRNA) {
           questionNotes = await UserNotesDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.questionId,
           });
-        }else if(userRole === CONSTANTS.ROLE_CRNA){
+        } else if (userRole === CONSTANTS.ROLE_CRNA) {
           questionNotes = await CrnaUserNotesDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.questionId,
           });
         }
-        
+
         question.questionTitle = _question.title;
         question.statement = _question.title;
         question.icon = _question.icon ? _question.icon : '';
@@ -621,6 +721,9 @@ class TagService {
       xpAchieved: _user.xp_achieved,
       heart: _user.heart,
       isPremium: _user.is_premium,
+      isAanaVerified: _user.aana_status === CONSTANTS.AANA_USER_STATUSES.VERIFIED,
+      ceCredits: _user.ce_credits,
+      aanaId: _user.aana_id,
     };
   }
 
@@ -709,7 +812,8 @@ class TagService {
       updated_by: loggedUser.id,
     };
     if (req.file) {
-      if (validateFile(req.file.buffer)) {
+      const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
+      if (isFilePassed) {
         domainObj.icon = await uploadFileToS3(req.file);
       } else {
         throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
@@ -756,7 +860,8 @@ class TagService {
     }
     let url = domain.icon;
     if (req.file) {
-      if (validateFile(req.file.buffer)) {
+      const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
+      if (isFilePassed) {
         if (url) await deleteFromS3(url);
         url = await uploadFileToS3(req.file);
       } else throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
@@ -1313,7 +1418,7 @@ class TagService {
   // }
 
   static async handleTag(params, lessonId, loggedUser) {
-    const tag = await TagDal.create({
+    const _tag = await TagDal.create({
       title: params.title,
       type: CONSTANTS.QUESTION,
       format: params.format,
@@ -1331,15 +1436,39 @@ class TagService {
       rationale: params.rational,
       reference: params?.reference,
     });
+
+    const tagUpdateFields = [];
+    const files = await TempFileService.getFiles({ filter: { title: params.title } })
+    await Promise.all(files.map(async (file) => {
+      let key;
+      if (file.image_type === CONSTANTS.IMAGES_TYPE.ICON) {
+        key = file.image_type;
+      } else {
+        key = "images_url";
+      }
+
+      const uploadResult = await uploadFileToS3(file, `${_tag?.id}_${file.file_name}`);
+      if (key === "images_url") {
+        (tagUpdateFields.images_url ??= {})[file.image_type] = uploadResult;
+      } else {
+        tagUpdateFields[key] = uploadResult;
+      }
+      
+    }),
+  );
+
+  await TagDal.updateByFilter({ id: _tag?.id }, tagUpdateFields);
+  await TempFileService.deleteFiles({ filter: { title: params.title } });
+
     const tag_search_index =
       await this.createTagSearchIndexFromLessonId(lessonId);
     await TagDal.createTagTagRel({
-      tag_id: tag.id,
+      tag_id: _tag.id,
       parent_id: lessonId,
       tag_search_index: `${tag_search_index}-${params.title}`,
       type: CONSTANTS.QUESTION,
     });
-    return tag;
+    return _tag;
   }
 
   static async createTagSearchIndexFromLessonId(lessonId) {
@@ -1522,12 +1651,17 @@ class TagService {
     if (!req.file) {
       throw new CustomError(ERROR_CODES.FILE_NOT_FOUND);
     }
-    if (validateFile(req.file.buffer)) {
-      const url = await uploadFileToS3(req.file);
-      return url;
-    } else {
-      throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
-    }
+    const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
+      if (isFilePassed) {
+        const { name, type } = req.body;
+        const { originalname, mimetype: mime_type, buffer } = req.file;
+        const fileName = `${type}_${originalname}`;
+        await TempFileService.create({ title: name,file_name: fileName, mime_type, buffer, image_type: type })
+
+        return '';
+      } else {
+        throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+      }
   }
 
   static async updateQuestionIcon(req) {
@@ -1537,14 +1671,20 @@ class TagService {
         value === 'null' ? null : value,
       ]),
     );
-    const { type, questionId, url } = queryParams;
-    let updatedUrl = null;
+    const { type, questionId, url, action } = queryParams;
+    logger.info(`API >> update Question Icon >> type: ${type}, questionId: ${questionId}, existing url: ${url}`);
+    let updatedUrl = url ?? null;
+
+    if(action === "delete")  updatedUrl = null;
     if (url) {
       await deleteFromS3(url);
     }
     if (req.file) {
-      if (validateFile(req.file.buffer)) {
-        updatedUrl = await uploadFileToS3(req.file);
+      const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
+      if (isFilePassed) {
+        const fileName = `${questionId}_${type}_${req.file.originalname}`;
+        logger.info(`API >> update Question Icon >> Uploading file to S3`);
+        updatedUrl = await uploadFileToS3(req.file, fileName);
       } else {
         throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
       }
@@ -1791,315 +1931,638 @@ class TagService {
       await Promise.all(otherOptionsPromises);
     }
   }
-
+  
   static async listMapscreenHierarchy(params) {
-    const { userId, domainId } = params;
-    const pong = await RedisCache.ping();
-    if (!pong) {
-      throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
-    }
-    let data = [];
-    let domains = [];
-    if (!domainId) {
-      domains = await TagDal.getDomains();
-    } else {
-      const response = await TagDal.verifyTagExistance([
-        { id: domainId, type: 'domain' },
-      ]);
-      if (!response) {
-        throw new CustomError(ERROR_CODES.INVALID_DATA);
+    const {userId, domainId} = params;
+
+    if(domainId) {
+      const domain = await TagDal.isTagOfType(domainId, CONSTANTS.DOMAIN)
+      if(!domain) {
+        throw new CustomError(ERROR_CODES.INVALID_DOMAIN_ID)
       }
-      domains = await TagDal.getDomainByIdForMapscreen(domainId);
     }
-    if (domains.length > 0) {
-      data = this.mapScreenAndCalculation({
-        domains,
-        userId,
-      });
-    }
-    return data;
-  }
 
-  static async mapScreenAndCalculation(params) {
-    const { domains, userId } = params;
-    const finalResult = await Promise.all(
-      domains.map(async (domain) => {
-        const domainData = await UserTagDal.getTagUserTag(domain.id, userId);
-        const result = await this.calculateProgressRecursive(
-          domainData,
-          userId,
-        );
-        result.sort_order = domain.sort_order;
-        result[CONSTANTS.STATUS] =
-          result?.progress === 0
-            ? CONSTANTS.START
-            : result?.progress > 0 && result?.progress < 100
-              ? CONSTANTS.INPROGRESS
-              : CONSTANTS.COMPLETED;
-        return result;
-      }),
+    logger.info('******** user id ********* ' , userId)
+    
+    // Try to get hierarchy tree from cache first
+    let hierarchyTree = await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_SRNA);
+    let parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains;
+
+    if (!hierarchyTree) {
+      // Build new hierarchy tree
+      const result = await this.buildHierarchyTree(userId, CONSTANTS.ROLE_SRNA);
+      
+      // Cache the hierarchy tree with a longer expiry
+      await RedisCache.setWithExpiry(
+        CONSTANTS.HIERARCHY_TREE, 
+        CONSTANTS.ROLE_SRNA, 
+        JSON.stringify(result), 
+        1800 // 30 minutes cache
+      );
+      
+      ({ parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains } = result);
+    } else {
+      // Parse cached hierarchy tree
+      const parsedTree = JSON.parse(hierarchyTree);
+      ({ parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains } = parsedTree);
+    }
+
+    logger.info('****** lessons keys list in db ******* ' , JSON.stringify(lessonKeys))
+
+    const [reviewLessons, revisedLessons, lessons] = await Promise.all([
+      reviewLessonKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_REVIEW_LESSON}${userId}`, reviewLessonKeys) : [],
+      revisedLessonKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_REVISED_LESSON}${userId}`, revisedLessonKeys) : [],
+      lessonKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys) : []
+    ]);
+
+    logger.info(`****** cache user lessons  ******* userId ${userId}` , JSON.stringify(lessons))
+
+    const reviewLessonMap = Object.fromEntries(
+      reviewLessonKeys.map((key, i) => [key, reviewLessons[i]])
+        .filter(([_, value]) => value !== null && value !== undefined)
     );
-    return finalResult;
-  }
+    const revisedLessonMap = Object.fromEntries(
+      revisedLessonKeys.map((key, i) => [key, revisedLessons[i]])
+        .filter(([_, value]) => value !== null && value !== undefined)
+    );
+    const lessonMap = Object.fromEntries(
+      lessonKeys.map((key, i) => [key, lessons[i]])
+        .filter(([_, value]) => value !== null && value !== undefined)
+    );
 
+    logger.info(` *********** LessonMap *********** => UserId ${userId}`, JSON.stringify(lessonMap) )
+
+    // Filter domains if domainId is provided
+    if (domainId) {
+      if (!allTagsMap[domainId]) throw new CustomError(ERROR_CODES.INVALID_DATA);
+      domains = [allTagsMap[domainId]];
+    }
+
+    // Process hierarchy in parallel with timeout
+    const hierarchy = await Promise.all(
+      domains.map(domain =>
+        this.calculateProgressRecursive(
+          { ...domain },
+          userId,
+          allTagsMap,
+          parentChildMap,
+          reviewLessonMap,
+          lessonMap,
+          revisedLessonMap
+        )
+      )
+    );
+
+    return hierarchy;
+  }
+  
+  static async buildHierarchyTree(userId, role) {
+    let allTags = []
+    const parentChildMap = {};  // parentId -> [children]
+    const allTagsMap = {};      // tagId -> tag data
+    const reviewLessonKeys = [];
+    const revisedLessonKeys = [];
+    const lessonKeys = [];
+    const domains = []
+    const categories = []
+
+    if(role === CONSTANTS.SRNA) {
+      allTags = await TagDal.getAllTagsHierarchy(userId);
+    } else if(role === CONSTANTS.CRNA) {
+      allTags = await CrnaTagDal.getAllTagsHierarchy(userId)
+    }
+
+    for (const tag of allTags) {
+      allTagsMap[tag.id] = tag;
+  
+      if (!parentChildMap[tag.parent_id]) {
+        parentChildMap[tag.parent_id] = [];
+      }
+      parentChildMap[tag.parent_id].push(tag);
+
+      if (tag.type === CONSTANTS.LEVEL && role === CONSTANTS.SRNA) {
+        reviewLessonKeys.push(`${tag.id}`);
+      }
+
+      if (tag.type === CONSTANTS.LESSON ) {
+        if (tag.title === 'Revised Lesson') {
+          revisedLessonKeys.push(`${tag.id}`);
+        } else {
+          lessonKeys.push(`${tag.id}`);
+        }
+      }
+
+      if(tag.type === 'domain' && !tag.parent_id) {
+        domains.push(tag)
+      }
+
+      if(tag.type === 'category') {
+        categories.push(tag)
+      } 
+    }
+  
+    return { parentChildMap, allTagsMap,
+      reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories };
+    
+  }
+  
   static async calculateProgressRecursive(
     tag,
     userId,
-    visitedTags = new Set(),
+    tagMap,
+    childrenMap,
+    reviewLessonMap,
+    lessonMap,
+    revisedLessonMap,
+    visitedTags = new Set()
   ) {
-    // Check if the tag has already been visited to prevent circular references
-    if (visitedTags.has(tag.id)) {
-      return tag; // Return the tag as-is without further processing
-    }
-    // Mark the tag as visited
+    if (visitedTags.has(tag.id)) return tag;
     visitedTags.add(tag.id);
-
-    /* this block calculates review lesson progress. No need to update this for sync */
-    if (tag?.type === CONSTANTS.LEVEL) {
-      tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = false;
-      tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = 0;
-      let reviewLesson = await RedisCache.get(
-        CONSTANTS.CACHE_REVIEW_LESSON,
-        `${userId}:${tag.id}`,
-      );
-      if (reviewLesson) {
-        const questions = JSON.parse(reviewLesson);
-        tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = questions.progress;
-        if (questions.progress === 100) {
-          tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = true;
-        }
+  
+    const cacheKey = `${tag.id}`;
+  
+    // Handle LEVEL tags (Review Lesson)
+    if (tag.type === CONSTANTS.LEVEL) {
+      let reviewLesson = undefined;
+      if(reviewLessonMap[cacheKey]) {
+        reviewLesson = JSON.parse(reviewLessonMap[cacheKey]);
       }
+      
+      tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = reviewLesson?.progress === 100;
+      tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = reviewLesson?.progress || 0;
     }
-    if (tag?.type === CONSTANTS.LESSON) {
-      let lesson;
-      let cacheObj;
-      if (tag.title === 'Revised Lesson') {
-        lesson = await RedisCache.get(
-          CONSTANTS.CACHE_REVISED_LESSON,
-          `${userId}:${tag.id}`,
-        );
-      } else {
-        lesson = await RedisCache.get(
-          CONSTANTS.CACHE_LESSON,
-          `${userId}:${tag.id}`,
-        );
-      }
-      if (!lesson) {
-        tag[CONSTANTS.PROGRESS] = 0;
-      } else {
-        cacheObj = JSON.parse(lesson);
-        tag[CONSTANTS.PROGRESS] = cacheObj.progress;
-      }
+  
+    // Handle LESSON tags (Standard or Revised)
+    if (tag.type === CONSTANTS.LESSON) {
+        let lesson
+        let lessonStr = tag.title === 'Revised Lesson'
+          ? revisedLessonMap[cacheKey]
+          : lessonMap[cacheKey];
+
+        if (lessonStr) {
+          lesson = JSON.parse(lessonStr);
+          tag[CONSTANTS.PROGRESS] = lesson?.progress || 0;
+        } else {
+          tag[CONSTANTS.PROGRESS] = 0;
+        }
+      
+  
       tag[CONSTANTS.STATUS] =
         tag[CONSTANTS.PROGRESS] === 100
           ? CONSTANTS.COMPLETED
           : tag[CONSTANTS.PROGRESS] > 0
-            ? CONSTANTS.INPROGRESS
-            : CONSTANTS.START;
-      return tag;
-    } else {
-      let tagProgressSum = 0;
-      let finalProgress = 0;
-      let childrenWithProgress = [];
-
-      const children = await TagDal.getDirectDescendents(tag.id, userId);
-      if (children !== null) {
-        // Recursively calculate children's progress
-        childrenWithProgress = await Promise.all(
-          children.map((child) => {
-            return this.calculateProgressRecursive(child, userId, visitedTags);
-          }),
-        );
-        if (childrenWithProgress && childrenWithProgress.length > 0) {
-          childrenWithProgress.forEach((child) => {
-            tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
-          });
-          finalProgress = Math.ceil(
-            tagProgressSum / childrenWithProgress.length,
-          );
-        }
-      }
-
-      tag[CONSTANTS.PROGRESS] = finalProgress;
-      tag[CONSTANTS.STATUS] =
-        finalProgress === 100
-          ? CONSTANTS.COMPLETED
-          : finalProgress > 0
-            ? CONSTANTS.INPROGRESS
-            : CONSTANTS.START;
-
-      switch (tag?.type) {
-        case CONSTANTS.LEVEL:
-          tag[CONSTANTS.LESSONS] = childrenWithProgress;
-          break;
-        case CONSTANTS.TOPIC:
-          tag[CONSTANTS.LEVELS] = childrenWithProgress;
-          break;
-        case CONSTANTS.CATEGORY:
-          tag[CONSTANTS.TOPICS] = childrenWithProgress;
-          break;
-        case CONSTANTS.DOMAIN:
-          tag[CONSTANTS.CATEGORIES] = childrenWithProgress;
-          break;
-      }
+          ? CONSTANTS.INPROGRESS
+          : CONSTANTS.START;
+  
       return tag;
     }
+  
+    const children = (childrenMap[tag.id] || []);
+    const childrenWithProgress = [];
+    let tagProgressSum = 0;
+  
+    for (const child of children) {
+      const updatedChild = await this.calculateProgressRecursive(
+        { ...child },
+        userId,
+        tagMap,
+        childrenMap,
+        reviewLessonMap,
+        lessonMap,
+        revisedLessonMap,
+        visitedTags
+      );
+      tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;
+      childrenWithProgress.push(updatedChild);
+    }
+  
+    const finalProgress = childrenWithProgress?.length
+      ? Math.ceil(tagProgressSum / childrenWithProgress.length)
+      : 0;
+  
+    tag[CONSTANTS.PROGRESS] = finalProgress;
+    tag[CONSTANTS.STATUS] =
+      finalProgress === 100
+        ? CONSTANTS.COMPLETED
+        : finalProgress > 0
+        ? CONSTANTS.INPROGRESS
+        : CONSTANTS.START;
+  
+    switch (tag.type) {
+      case CONSTANTS.LEVEL:
+        tag[CONSTANTS.LESSONS] = childrenWithProgress;
+        break;
+      case CONSTANTS.TOPIC:
+        tag[CONSTANTS.LEVELS] = childrenWithProgress;
+        break;
+      case CONSTANTS.CATEGORY:
+        tag[CONSTANTS.TOPICS] = childrenWithProgress;
+        break;
+      case CONSTANTS.DOMAIN:
+        tag[CONSTANTS.CATEGORIES] = childrenWithProgress;
+        break;
+    }
+  
+    return tag;
   }
 
   static async crnaListMapscreenHierarchy(params) {
-    const { userId, topicId } = params;
+    const { userId, categoryId } = params;
 
-    let data = [];
-    let topics = [];
-    if (!topicId) {
-      topics = await CrnaTagDal.getTopics();
-    } else {
-      const response = await CrnaTagDal.verifyTagExistance([
-        { id: topicId, type: 'topic' },
-      ]);
-      if (!response) {
-        throw new CustomError(ERROR_CODES.INVALID_DATA);
-      }
-      topics = await CrnaTagDal.getTopicByIdForMapscreen(topicId);
-    }
-    if (topics.length > 0) {
-      data = this.crnaMapScreenAndCalculation({
-        topics,
-        userId,
-      });
-    }
-    return data;
-  }
+    const result = await this.buildHierarchyTree(userId, CONSTANTS.ROLE_CRNA);
+    const parentChildMap = result?.parentChildMap
+    const allTagsMap = result?.allTagsMap
+    const lessonKeys = result?.lessonKeys
+    const categories = result?.categories
 
-  static async crnaMapScreenAndCalculation(params) {
-    const { topics, userId } = params;
-    const finalResult = await Promise.all(
-      topics.map(async (topic) => {
-        const topicData = await CrnaUserTagDal.getTagUserTag(topic.id, userId);
-        const result = await this.crnaCalculateProgressRecursive(
-          topicData,
-          userId,
-        );
-        // result.sort_order = topic.sort_order;
-        result[CONSTANTS.STATUS] =
-          result?.progress === 0
-            ? CONSTANTS.START
-            : result?.progress > 0 && result?.progress < 100
-              ? CONSTANTS.INPROGRESS
-              : CONSTANTS.COMPLETED;
-        return result;
-      }),
+    const [lessons] = await Promise.all([
+      await RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys),
+    ]);
+
+    const lessonMap = Object.fromEntries(
+      lessonKeys.map((key, i) => [key, lessons[i]])
+      .filter(([_, value]) => value !== null && value !== undefined)
     );
-    return finalResult;
+
+    const hierarchy = await Promise.all(
+      categories.map(category =>
+        this.crnaCalculateProgressRecursive(
+          { ...category },
+          userId,
+          allTagsMap,
+          parentChildMap,
+          lessonMap
+        )
+      )
+    );
+    return hierarchy;
+
   }
+
 
   static async crnaCalculateProgressRecursive(
     tag,
     userId,
+    allTagsMap,
+    parentChildMap,
+    lessonMap,
     visitedTags = new Set(),
+    feedbackTopic = undefined
   ) {
-    // Check if the tag has already been visited to prevent circular references
-    if (visitedTags.has(tag.id)) {
-      return tag; // Return the tag as-is without further processing
-    }
-    // Mark the tag as visited
+
+    // console.log('****** feedback *******' + tag.type + ' ' + tag.title)
+    // console.log(feedbackTopic)
+    if (visitedTags.has(tag.id)) return tag;
     visitedTags.add(tag.id);
-    if (tag?.type === CONSTANTS.LESSON) {
-      let lesson;
-      let cacheObj;
-      lesson = await RedisCache.get(
-        CONSTANTS.CACHE_LESSON,
-        `${userId}:${tag.id}`,
-      );
-      if (!lesson) {
-        tag[CONSTANTS.PROGRESS] = 0;
-      } else {
-        cacheObj = JSON.parse(lesson);
-        tag[CONSTANTS.PROGRESS] = cacheObj.progress;
+
+    const cacheKey = `${tag.id}`;
+    const childrenWithProgress = [];
+
+    // Handle LESSON tags (Standard or Revised)
+    if (tag.type === CONSTANTS.LESSON) {
+      let lesson = undefined
+      let lessonStr = lessonMap[cacheKey];
+      lesson = lessonStr? JSON.parse(lessonStr) : undefined
+  
+      tag[CONSTANTS.PROGRESS] = lesson?.progress || 0;
+    }
+    else if(tag?.type === 'feedback-lesson') {
+      // console.log('inside feedbacklesson')
+      // console.log(feedbackTopic)
+
+      tag[CONSTANTS.PROGRESS] = Math.floor(
+        (tag.user_answer_count / tag.total_no_of_questions) * 100,
+      )
+
+      const daysLeft = getRemainingDays(
+        feedbackTopic?.submission_date,
+      )
+      // console.log('days left')
+      // console.log(daysLeft)
+      if (daysLeft != null) {
+        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = daysLeft
       }
-      tag[CONSTANTS.STATUS] =
-        tag[CONSTANTS.PROGRESS] === 100
+
+      if (feedbackTopic && feedbackTopic.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.SUCCESS) {       
+        tag[CONSTANTS.PROGRESS] = 100;
+        tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null;
+      } else if (feedbackTopic && feedbackTopic.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.FAILED) {
+        tag[CONSTANTS.PROGRESS] = 99;
+      } 
+    } else {
+      if(tag?.type === 'topic' && tag?.submission_date) {
+        // console.log('inside topic')
+        feedbackTopic = tag
+        // console.log(feedbackTopic)
+
+      } else if (tag?.type === 'topic' && !tag?.submission_date) {
+        feedbackTopic = undefined
+      }
+      const children = (parentChildMap[tag.id] || [])
+      let tagProgressSum = 0;
+      let feedbackChilds = 0;
+    
+      for (const child of children) {
+        /** Excluding feedbacl lesson and levels will not be included in the progress calculation */
+        if(child.type === 'feedback-lesson' || child.title.includes('Feedback Level')) feedbackChilds++;
+        
+        const updatedChild = await this.crnaCalculateProgressRecursive(
+          { ...child },
+          userId,
+          allTagsMap,
+          parentChildMap,
+          lessonMap,
+          visitedTags = new Set(),
+          feedbackTopic
+        );
+        tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;
+        childrenWithProgress.push(updatedChild);
+      }
+    
+      const finalProgress = childrenWithProgress?.length
+        ? Math.floor(tagProgressSum / (childrenWithProgress.length - feedbackChilds))
+        : 0;
+    
+      tag[CONSTANTS.PROGRESS] = finalProgress >= 0 ? finalProgress : 0;
+    }
+
+    tag[CONSTANTS.STATUS] = tag[CONSTANTS.PROGRESS] === 100
           ? CONSTANTS.COMPLETED
           : tag[CONSTANTS.PROGRESS] > 0
-            ? CONSTANTS.INPROGRESS
-            : CONSTANTS.START;
-      return tag;
-    }else{
-      let tagProgressSum = 0;
-      let finalProgress = 0;
-      let childrenWithProgress = [];
-      const children = await CrnaTagDal.getDirectDescendents(tag.id, userId);
-      if (children !== null) {
-        childrenWithProgress = await Promise.all(
-          children.map((child) => {
-            return this.crnaCalculateProgressRecursive(child, userId, visitedTags);
-          }),
-        );
-        if (childrenWithProgress && childrenWithProgress.length > 0) {
-          childrenWithProgress.forEach((child) => {
-            tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
-          });
-          finalProgress = Math.ceil(
-            tagProgressSum / childrenWithProgress.length,
-          );
-        }
-      }
-      let tagProgress = 0
-      if(tag.type === 'question') {
-        tagProgress = 100
-      } else {
-        if(tag.user_answer_count) {
+          ? CONSTANTS.INPROGRESS
+          : CONSTANTS.START;  
 
-          if(tag.aana_evaluation_form_status === 'success') {
-            tagProgress = 100
-          } else if(tag.aana_evaluation_form_status === 'failed') {
-            tagProgress = 99
-          } else {
-            tagProgress = (tag.user_answer_count / tag.total_no_of_questions * 100)
-          }
-        }
-      }
-      // const tagProgress = tag.type === 'question' ? 100 : tag.user_answer_count ?
-      //   tag.type === 'feedback-lesson' ? tag.anna_feedback_status === 'success' ?
-      //  (tag.user_answer_count / tag.total_no_of_questions * 100) : 0;
-      tag[CONSTANTS.PROGRESS] = finalProgress;
-      tag[CONSTANTS.STATUS] =
-      finalProgress === 100
-          ? CONSTANTS.COMPLETED
-          : finalProgress > 0
-            ? CONSTANTS.INPROGRESS
-            : CONSTANTS.START;
-      // if(tag.type !== 'topic') {
-      //   delete tag.user_answer_count;
-      //   delete tag.total_no_of_questions;
-      // }
-     
-        switch (tag?.type) {
-        case CONSTANTS.LEVEL:
-          tag[CONSTANTS.LESSONS] = childrenWithProgress;
-          break;
-        case CONSTANTS.TOPIC:
-          tag[CONSTANTS.LEVELS] = childrenWithProgress;
-          break;
-      }
-      return tag;
+    switch (tag.type) {
+      case CONSTANTS.LEVEL:
+        tag[CONSTANTS.LESSONS] = childrenWithProgress;
+        break;
+      case CONSTANTS.TOPIC:
+        tag[CONSTANTS.LEVELS] = childrenWithProgress;
+        break;
+      case CONSTANTS.CATEGORY:
+        tag[CONSTANTS.TOPICS] = childrenWithProgress;
+        break;
     }
+  
+    return tag;
   }
 
-  static isTagQuestion(params) {
-    return TagDal.isTagQuestion(params.id);
+  // static async crnaListMapscreenHierarchy(params) {
+  //   const { userId, categoryId } = params;
+  //   // const { userId, topicId } = params;
+
+  //   let data = [];
+  //   let categories = [];
+  //   // let topics = [];
+  //   if (!categoryId) {
+  //     // if (!topicId) {
+  //     categories = await CrnaTagDal.getCategories();
+  //     // topics = await CrnaTagDal.getTopics();
+  //   } else {
+  //     const response = await CrnaTagDal.verifyTagExistance([
+  //       { id: categoryId, type: 'category' },
+  //     ]);
+  //     // const response = await CrnaTagDal.verifyTagExistance([
+  //     //   { id: topicId, type: 'topic' },
+  //     // ]);
+  //     if (!response) {
+  //       throw new CustomError(ERROR_CODES.INVALID_DATA);
+  //     }
+  //     categories = await CrnaTagDal.getCategoryByIdForMapscreen(categoryId);
+  //     // topics = await CrnaTagDal.getTopicByIdForMapscreen(topicId);
+  //   }
+  //   if (categories.length > 0) {
+  //     // if (topics.length > 0) {
+  //     data = this.crnaMapScreenAndCalculation({
+  //       categories,
+  //       userId,
+  //     });
+  //     // data = this.crnaMapScreenAndCalculation({
+  //     //   topics,
+  //     //   userId,
+  //     // });
+  //   }
+  //   return data;
+  // }
+
+  // static async crnaMapScreenAndCalculation(params) {
+  //   const { categories, userId } = params;
+  //   // const { topics, userId } = params;
+  //   const finalResult = await Promise.all(
+  //     categories.map(async (category) => {
+  //       // topics.map(async (topic) => {
+  //       const categoryData = await CrnaUserTagDal.getTagUserTag(
+  //         category.id,
+  //         userId,
+  //       );
+  //       // const topicData = await CrnaUserTagDal.getTagUserTag(topic.id, userId);
+  //       const result = await this.crnaCalculateProgressRecursive(
+  //         categoryData,
+  //         userId,
+  //       );
+  //       // const result = await this.crnaCalculateProgressRecursive(
+  //       //   topicData,
+  //       //   userId,
+  //       // );
+  //       // result.sort_order = topic.sort_order;
+  //       result[CONSTANTS.STATUS] =
+  //         result?.progress === 0
+  //           ? CONSTANTS.START
+  //           : result?.progress > 0 && result?.progress < 100
+  //             ? CONSTANTS.INPROGRESS
+  //             : CONSTANTS.COMPLETED;
+  //       return result;
+  //     }),
+  //   );
+  //   return finalResult;
+  // }
+
+  // static async crnaCalculateProgressRecursive(
+  //   tag,
+  //   userId,
+  //   visitedTags = new Set(),
+  // ) {
+  //   // Check if the tag has already been visited to prevent circular references
+  //   if (visitedTags.has(tag.id)) {
+  //     return tag; // Return the tag as-is without further processing
+  //   }
+  //   // Mark the tag as visited
+  //   visitedTags.add(tag.id);
+  //   if (tag?.type === CONSTANTS.LESSON) {
+  //     let lesson;
+  //     let cacheObj;
+  //     lesson = await RedisCache.get(
+  //       CONSTANTS.CACHE_LESSON,
+  //       `${userId}:${tag.id}`,
+  //     );
+  //     const daysLeft = getRemainingDays(
+  //       tag.submission_date,
+  //     )
+  //     if (daysLeft != null) {
+  //       tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = daysLeft
+  //     }
+      
+  //     // First check if we have evaluation form status for this lesson
+  //     if (tag.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.SUCCESS) {       
+  //       tag[CONSTANTS.PROGRESS] = 100;
+  //       tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null;
+  //     } else if (tag.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.FAILED) {
+  //       tag[CONSTANTS.PROGRESS] = 99;
+  //     } else if (!lesson) {
+  //       // If no evaluation status and no cached lesson, check if we have user_answer_count
+  //       if (tag.user_answer_count && tag.total_no_of_questions) {
+  //         tag[CONSTANTS.PROGRESS] = Math.min(
+  //           100,
+  //           Math.ceil(
+  //             (tag.user_answer_count / tag.total_no_of_questions) * 100,
+  //           ),
+  //         );
+  //       } else {
+  //         tag[CONSTANTS.PROGRESS] = 0;
+  //       }
+  //     } else {
+  //       cacheObj = JSON.parse(lesson);
+  //       tag[CONSTANTS.PROGRESS] = cacheObj.progress;
+  //     }
+  //     tag[CONSTANTS.STATUS] =
+  //       tag[CONSTANTS.PROGRESS] === 100
+  //         ? CONSTANTS.COMPLETED
+  //         : tag[CONSTANTS.PROGRESS] > 0
+  //           ? CONSTANTS.INPROGRESS
+  //           : CONSTANTS.START;
+  //     delete tag.user_answer_count;
+  //     delete tag.total_no_of_questions;
+
+  //     return tag;
+  //   } else {
+  //     let tagProgressSum = 0;
+  //     let finalProgress = 0;
+  //     let childrenWithProgress = [];
+  //     let submissionDaysLeft = null
+  //     const children = await CrnaTagDal.getDirectDescendents(tag.id, userId);
+  //     if (children !== null) {
+  //       childrenWithProgress = await Promise.all(
+  //         children.map((child) => {
+  //           return this.crnaCalculateProgressRecursive(
+  //             child,
+  //             userId,
+  //             visitedTags,
+  //           );
+  //         }),
+  //       );
+  //       if (childrenWithProgress && childrenWithProgress.length > 0) {
+  //         childrenWithProgress.forEach((child) => {
+  //           tagProgressSum += child[CONSTANTS.PROGRESS] || 0;
+  //           const daysLeft = child[CONSTANTS.SUBMISSION_DAYS_LEFT];
+  //           if (daysLeft !== null) {
+  //             submissionDaysLeft = daysLeft;
+  //           }
+  //         });
+  //         finalProgress = Math.ceil(
+  //           tagProgressSum / childrenWithProgress.length,
+  //         );
+  //       }
+  //     }
+  //     let tagProgress = 0;
+  //     if (tag.type === 'question') {
+  //       tagProgress = 100;
+  //     } else {
+  //       if (tag.user_answer_count) {
+  //         if (tag[CONSTANTS.AANA_EVALUATION_FORM_STATUS] === CONSTANTS.AANA_STATUSES.SUCCESS) {
+  //           tagProgress = 100;
+  //           submissionDaysLeft = null;
+  //         } else if (tag[CONSTANTS.AANA_EVALUATION_FORM_STATUS] === CONSTANTS.AANA_STATUSES.FAILED) {
+  //           tagProgress = 99;
+  //         } else {
+  //           tagProgress =
+  //             (tag.user_answer_count / tag.total_no_of_questions) * 100;
+  //         }
+  //       }
+  //     }
+  //     // updated status and submission days of the topic on the basis of evaluation form status
+  //     if (tag?.type === CONSTANTS.TOPIC) {
+  //       const evaluationFormChild = childrenWithProgress.find(child =>
+  //         child.lessons.some(lesson => lesson.type === CONSTANTS.FEEDBACK_LESSON)
+  //       );
+  //       if (evaluationFormChild) {
+  //         const childStatus = evaluationFormChild[CONSTANTS.AANA_EVALUATION_FORM_STATUS];
+  //         if (childStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
+  //           submissionDaysLeft = null;
+  //           tagProgress = finalProgress = 100;
+  //           tag.aana_evaluation_form_status = 'success';
+  //         } else if (childStatus === CONSTANTS.AANA_STATUSES.FAILED) {
+  //           tagProgress = finalProgress = 99;
+  //           tag.aana_evaluation_form_status = 'failed';
+  //         }
+  //       }
+  //     }
+      
+
+  //     // const tagProgress = tag.type === 'question' ? 100 : tag.user_answer_count ?
+  //     //   tag.type === 'feedback-lesson' ? tag.anna_feedback_status === 'success' ?
+  //     //  (tag.user_answer_count / tag.total_no_of_questions * 100) : 0;
+  //     tag[CONSTANTS.PROGRESS] =
+  //       tag.type === CONSTANTS.FEEDBACK_LESSON ? tagProgress : finalProgress;
+  //     tag[CONSTANTS.STATUS] =
+  //       tag.type === CONSTANTS.FEEDBACK_LESSON
+  //         ? tagProgress === 100
+  //           ? CONSTANTS.COMPLETED
+  //           : tagProgress > 0
+  //             ? CONSTANTS.INPROGRESS
+  //             : CONSTANTS.START
+  //         : finalProgress === 100
+  //           ? CONSTANTS.COMPLETED
+  //           : finalProgress > 0
+  //             ? CONSTANTS.INPROGRESS
+  //             : CONSTANTS.START;
+  //     tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = submissionDaysLeft;
+  //     // if(tag.type !== 'topic') {
+  //     delete tag.user_answer_count;
+  //     delete tag.total_no_of_questions;
+  //     // }
+
+  //     switch (tag?.type) {
+  //       case CONSTANTS.LEVEL:
+  //         tag[CONSTANTS.LESSONS] = childrenWithProgress;
+  //         break;
+  //       case CONSTANTS.TOPIC:
+  //         tag[CONSTANTS.LEVELS] = childrenWithProgress;
+  //         break;
+  //       case CONSTANTS.CATEGORY:
+  //         tag[CONSTANTS.TOPICS] = childrenWithProgress;
+  //         break;
+  //     }
+  //     return tag;
+  //   }
+  // }
+
+  static isTagQuestion(params, role = CONSTANTS.SRNA) {
+    return role === CONSTANTS.CRNA
+      ? CrnaTagDal.isTagOfType(params.id, 'question')
+      : TagDal.isTagQuestion(params.id);
   }
 
-  static async reportQuestion(params) {
+  static async reportQuestion(params, role) {
     const { reason, user, id } = params;
     const userBacklogQuestion =
-      await UserQuestionBacklogDal.findByQuestionIdAndUserId(id, user.id);
-    if (userBacklogQuestion)
-      await UserQuestionBacklogDal.updateById(userBacklogQuestion.id, [
+      await UserQuestionBacklogDal.findByQuestionIdAndUserId(id, user.id, role);
+    if (userBacklogQuestion) {
+      const updateFn =
+        role === CONSTANTS.CRNA
+          ? CrnaUserQuestionBacklogDal.updateById
+          : UserQuestionBacklogDal.updateById;
+
+      await updateFn(userBacklogQuestion.id, [
         { column: 'report_count', value: userBacklogQuestion.report_count + 1 },
       ]);
+    }
 
-    await TagDal.addReasonAndIncrementReportCountById(id, {
+    const tagFn =
+      role === CONSTANTS.CRNA
+        ? CrnaTagDal.addReasonAndIncrementReportCountById
+        : TagDal.addReasonAndIncrementReportCountById;
+
+    await tagFn(id, {
       user_id: user.id,
       username: user.display_name,
       reason,
@@ -2416,8 +2879,48 @@ class TagService {
     return TagDal.saveTutorialProgress({ ...restParams, user_id: userId });
   }
 
-  static async getEvaluationQuestions(params) {
+  static async getEvaluationQuestions(params) {}
 
+  static async buildSingleTagHierarchyTree(params) {
+
+    let allTags = []
+    const parentChildMap = {};  // parentId -> [children]
+    const allTagsMap = {};      // tagId -> tag data
+    const reviewLessonKeys = [];
+    const revisedLessonKeys = [];
+    const lessonKeys = [];
+    const domains = []
+    const categories = []
+
+    allTags = await CrnaTagDal.getTagHierarchy(params)
+
+    for (const tag of allTags) {
+      allTagsMap[tag.id] = tag;
+  
+      if (!parentChildMap[tag.parent_id]) {
+        parentChildMap[tag.parent_id] = [];
+      }
+      parentChildMap[tag.parent_id].push(tag);
+
+      if (tag.type === CONSTANTS.LESSON ) {
+        if (tag.title === 'Revised Lesson') {
+          revisedLessonKeys.push(`${tag.id}`);
+        } else {
+          lessonKeys.push(`${tag.id}`);
+        }
+      }
+
+      if(tag.type === 'domain' && !tag.parent_id) {
+        domains.push(tag)
+      }      
+
+      if(tag.type === 'category') {
+        categories.push(tag)
+      } 
+    
+    }
+    
+    return { parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories }
   }
 }
 

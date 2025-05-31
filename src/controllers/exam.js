@@ -145,6 +145,30 @@ class ExamController {
       return next(error);
     }
   }
+
+  static async listPreExams(req, res, next) {
+    try {
+      if (!req.query.page) {
+        req.query.page = 1;
+        req.query.limit = 10;
+      }
+      const exams = await ExamService.listPreExams(req.query);
+      const pagination = createPagination(
+        req.query.page,
+        exams.totalPages,
+        req.query.limit,
+      );
+      return responseHandler({
+        response: res,
+        result: {
+          exams: exams.rows,
+          pagination,
+        },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { ExamController };

@@ -3,8 +3,32 @@ const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
 const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
+const { getTableName } = require('../utils/common');
 
 class TagDal {
+  static async tagReport() {
+    let query = `
+    SELECT
+      id,
+      title,
+      "type",
+      icon,
+      images_url->>'hintUrl' AS hint_url,
+      images_url->>'rationaleUrl' AS rationale_url
+    FROM tag
+    WHERE "type" = 'question'
+      AND (
+        (icon IS NOT NULL AND icon <> '')
+        OR (images_url->>'hintUrl' IS NOT NULL AND images_url->>'hintUrl' <> '')
+        OR (images_url->>'rationaleUrl' IS NOT NULL AND images_url->>'rationaleUrl' <> '')
+      )
+      ORDER BY id;
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
   static async getAllByIndex(index, value, role) {
     let query = `SELECT * FROM "tag" WHERE "${index}" = $1`;
     if (role === CONSTANTS.USER) {
@@ -18,18 +42,22 @@ class TagDal {
   }
 
   static async getDataByParentAndType(parentId, type, role) {
+    
+    const tagTable = getTableName("tag", role)
+    const tagTagRelTable = getTableName("tag_tag_rel", role)
+
     parentId = parentId.split(",");
     let query = `
         SELECT *
-        FROM tag t 
-        inner join tag_tag_rel ttr 
+        FROM ${tagTable} t 
+        inner join ${tagTagRelTable} ttr 
         on t.id = ttr.tag_id 
         WHERE ttr.parent_id IS NOT NULL
         AND 
         ${parentId.length > 1 ? `ttr.parent_id IN (${parentId.join(', ')})` : `ttr.parent_id = ${parentId}`}
         AND t.type = $1
       `;
-    if (role === CONSTANTS.USER) {
+    if (role === CONSTANTS.CRNA || role === CONSTANTS.SRNA) {
       query += `
           AND t.status = 'active'
         `;
@@ -1525,6 +1553,21 @@ class TagDal {
     return result.rows;
   }
 
+  static async getAllTagsHierarchy(userId) {
+    const query = `
+      SELECT 
+        t.id, t.title, t.type, ttr.parent_id, t.sort_order,
+        t.abbreviation, t.icon,
+        t.total_no_of_questions
+      FROM tag t
+      INNER JOIN tag_tag_rel ttr ON t.id = ttr.tag_id 
+      WHERE t.status = 'active' AND t.type IN ('domain', 'category', 'topic', 'level', 'lesson' )
+      ORDER BY t.type, t.title
+    `;
+    const result = await pool.query(query)
+    return result.rows;
+  }
+  
   static async getParentDataInHierarchy(directParentId) {
     const query = `
     WITH RECURSIVE ancestors AS (
@@ -1601,27 +1644,29 @@ class TagDal {
     return result.rows[0].tag_search_index;
   }
 
-  static async incrementNotesCountById(id) {
-    const query = `
-        UPDATE "tag" 
-        SET total_notes = total_notes + 1
-        WHERE id = $1;
-    `;
+  static async incrementNotesCountById(id, role) {
+    const table = role === 'crna' ? 'crna_tag' : 'tag';
+      const query = `
+    UPDATE "${table}" 
+    SET total_notes = total_notes + 1
+    WHERE id = $1;
+  `;
+
     const result = await pool.query(query, [id]);
     return result;
   }
-
   static async isTagQuestion(id) {
+  
     const query = `
       SELECT * FROM tag
-        WHERE 
-          id = $1
-          AND type = $2
+      WHERE id = $1
+        AND type = $2
     `;
-
+  
     const result = await pool.query(query, [id, 'question']);
     return result.rows.length;
   }
+  
 
   static async addReasonAndIncrementReportCountById(id, obj) {
     const query = `
@@ -1752,6 +1797,56 @@ class TagDal {
     if (!result.rows.length) return null;
     return result.rows[0];
   }
+
+  static async isTagOfType(id, type) {
+    const query = `
+      SELECT * FROM tag
+        WHERE 
+          id = $1
+          AND type = $2
+    `;
+
+    const result = await pool.query(query, [id, type]);
+    return result.rows.length;
+  }
+
+  static async updateByFilter(filter = {}, data = {}) {
+    if (!filter || Object.keys(filter).length === 0) return 0;
+    if (!data || Object.keys(data).length === 0) return 0;
+  
+    const setClauses = [];
+    const values = [];
+  
+    // Prepare SET clauses
+    Object.entries(data).forEach(([column, value], idx) => {
+      // Check if value is an object (e.g., JSON column), convert to string
+      if (typeof value === 'object' && value !== null) {
+        value = JSON.stringify(value);
+      }
+  
+      setClauses.push(`"${column}" = $${idx + 1}`);
+      values.push(value);
+    });
+  
+    // Prepare WHERE clauses
+    const filterKeys = Object.keys(filter);
+    const whereClauses = filterKeys.map(
+      (key, idx) => `"${key}" = $${idx + Object.keys(data).length + 1}`
+    );
+  
+    const filterValues = Object.values(filter);
+    values.push(...filterValues);
+  
+    const query = `
+      UPDATE "tag"
+      SET ${setClauses.join(', ')}
+      WHERE ${whereClauses.join(' AND ')}
+    `;
+  
+    const result = await pool.query(query, values);
+    return result.rowCount; // Number of rows updated
+  }
+
 }
 
 module.exports = { TagDal };

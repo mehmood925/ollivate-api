@@ -24,7 +24,7 @@ const verifyAuthToken = async (token) => {
 };
 
 const validateAuthToken = (token) => {
-  if (!token) throw new Error('Authorization header is required');
+  if (!token) throw new CustomError(errorMessages.AUTHORIZATION_HEADER_REQUIRED);
   const [bearer, authToken] = token.split(' ');
   if (bearer !== 'Bearer' || !authToken) return null;
   return authToken;

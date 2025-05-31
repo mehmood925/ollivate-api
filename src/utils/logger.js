@@ -3,7 +3,12 @@ const DailyRotateFile = require('winston-daily-rotate-file');
 const path = require('path');
 const fs = require('fs');
 
-const logDirectory = path.join(__dirname, '../../logs');
+let logDirectory = ''
+if(process.env.ENV === 'qa') {
+  logDirectory = '/var/log/ollivate-api'
+} else {
+  logDirectory = path.join(__dirname, '../../logs');
+}
 if (!fs.existsSync(logDirectory)) {
   fs.mkdirSync(logDirectory);
 }
@@ -28,7 +33,7 @@ const allTransports = [
     filename: 'application-%DATE%.log',
     datePattern: 'YYYY-MM-DD',
     maxSize: '20m',
-    maxFiles: '14d',
+    maxFiles: '60d',
     format: format.combine(
       format.timestamp(),
       customFormat

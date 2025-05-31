@@ -16,14 +16,20 @@ const { StreakHistoryDal } = require('../dal/streakHistory');
 class SubmitQuestionUtilClass {
   static bruteForceCheck = async (userId) => {
     /* Brute Force Attack Prevention Check */
+    console.log('before brute force check')
     const duplicateCheck = await RedisCache.get(
       CONSTANTS.SAVE_USER_RESPONSE,
       userId,
     );
+
+    console.log(duplicateCheck)
+
     if (duplicateCheck != null) {
       throw new CustomError(ERROR_CODES.BRUTE_FORCE_PREVENTION);
     }
-    RedisCache.setWithExpiry(CONSTANTS.SAVE_USER_RESPONSE, userId, true, 1);
+
+    await RedisCache.setWithExpiry(CONSTANTS.SAVE_USER_RESPONSE, userId, true, 1);
+    console.log('after set with expiry')
   };
 
   static validateInput = async (lessonId, levelId, userRole=CONSTANTS.ROLE_SRNA) => {
@@ -33,11 +39,14 @@ class SubmitQuestionUtilClass {
         { id: levelId, type: 'level' },
         { id: lessonId, type: 'lesson' },
       ]);
-    }else if(userRole === CONSTANTS.ROLE_CRNA){
+    }
+    else if(userRole === CONSTANTS.ROLE_CRNA){
+
       response = await CrnaTagDal.verifyTagExistance([
         { id: levelId, type: 'level' },
         { id: lessonId, type: 'lesson' },
       ]);
+
     }
 
     if (!response) {
@@ -48,7 +57,9 @@ class SubmitQuestionUtilClass {
     if(userRole === CONSTANTS.ROLE_SRNA){
       lesson = await TagDal.getByIndex('id', lessonId);
     }else if(userRole === CONSTANTS.ROLE_CRNA){
+
       lesson = await CrnaTagDal.getByIndex('id', lessonId);
+
     }
 
     if (!lesson) {
@@ -63,7 +74,6 @@ class SubmitQuestionUtilClass {
       questionData = await TagDal.getByIndex('id', questionId);
     }else if(userRole === CONSTANTS.ROLE_CRNA){
       questionData = await CrnaTagDal.getByIndex('id', questionId);
-
     }
     
     if (!questionData || questionData.type !== CONSTANTS.QUESTION)
@@ -104,6 +114,7 @@ class SubmitQuestionUtilClass {
     const correctAnswers = options
       .filter((opt) => opt.option_status === 'correct')
       .map((option) => ({ id: option.id, title: option.option }));
+
     return {
       isCorrect,
       hintChecked: question.hintChecked,
@@ -164,7 +175,7 @@ class SubmitQuestionUtilClass {
     const cols = [];
     const now = Date.now();
 
-    if (lastLessonDate !== currentLocalDate) {
+    if (lastLessonDate !== currentLocalDate && !params.isPreExam) {
       isUpdated = true;
       logger.info(
         `API >> processing Streak  >> userId: ${params.userId}, currentLocalDate: ${currentLocalDate}`,
@@ -238,6 +249,7 @@ class SubmitQuestionUtilClass {
         status: responseStatus,
       });
     }else if(userRole === CONSTANTS.ROLE_CRNA){
+
       await CrnaUserQuestionTimelineDal.create({
         question_id: question.questionId,
         user_id: userId,
@@ -265,6 +277,7 @@ class SubmitQuestionUtilClass {
         await UserQuestionBacklogDal.findByQuestionIdAndUserId(
           question.questionId,
           userId,
+          CONSTANTS.SRNA
         );
       logger.info(
         `API >> Inserting Records >>> userId: ${userId}, existingBacklogEntryId: ${existingBacklogEntry?.id}`,
@@ -319,6 +332,7 @@ class SubmitQuestionUtilClass {
         totalTimeSpent: question.timeSpent,
         hintCount: isCorrect ? 1 : 0,
       });
+
     }
 
     logger.info(
@@ -336,6 +350,7 @@ class SubmitQuestionUtilClass {
       );
     }
     if (!isCorrect && !isPremium) {
+      
       await UserDal.deductHearts({
         userId,
       });
@@ -370,12 +385,14 @@ class SubmitQuestionUtilClass {
         option_id: optionId,
         user_id: userId,
       });
+
       await CrnaQuestionOptionDal.updateOptionSelectionCounter(
         question.questionId,
         format,
         optionId,
         userRole
       );
+
     }
   };
 

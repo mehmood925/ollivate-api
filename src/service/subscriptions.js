@@ -2,6 +2,9 @@ const { CONSTANTS } = require('../constant/constant');
 const { UserDal, RoleDal } = require('../dal');
 const { PackagesDal } = require('../dal/packages');
 const { SubscriptionDal } = require('../dal/subscriptions');
+const { UserOfferCodeDal } = require('../dal/userOfferCode');
+const { PaymentDal } = require('../dal/userPaymentDal');
+const { UserSubscriptionDal } = require('../dal/userSubscription');
 const { getUserPermissions } = require('../utils/authorization');
 const { logger } = require('../utils/logger');
 const { PackagesService } = require('./packages');
@@ -26,12 +29,17 @@ class SubscriptionService {
       (userSub) => (userSub.stripe_subscription_status === CONSTANTS.PAID ||  (userSub.ios_original_transaction_id != null)),
     );
 
+    const userCode = await UserOfferCodeDal.getWithOfferCodeByUserId(user_id.id);
+
+  
+
     subscriptions.forEach((subscription) => {
       const userSub = userSubscription.find(
         (userSub) => userSub.subscription_id === subscription.id,
       );
       if (subscription && subscription.plan_title && subscription.plan_title.toLowerCase() === 'year') {
-        subscription.old_price = CONSTANTS.NEW_YEARLY_PRICE;
+        // subscription.old_price = CONSTANTS.NEW_YEARLY_PRICE;
+        subscription.old_price = null;
       }
       else {
         subscription.old_price = null;
@@ -73,6 +81,21 @@ class SubscriptionService {
       } else {
         subscription.is_subscribed = !!userSub;
       }
+
+      
+      
+      if(userCode?.length > 0){
+        userCode.forEach((code) => {
+          if(code?.subscription_id === subscription.id){
+            const price = parseFloat(subscription.price);
+            const discountAmount = price * (code.discount / 100);
+            const discountedPrice = price - discountAmount;
+            subscription.old_price = price;
+            subscription.price = discountedPrice.toFixed(2); // e.g., "17.99" â†’ "16.19"
+          }
+        });
+      }
+      
      
     });
 
@@ -124,14 +147,23 @@ class SubscriptionService {
       const userRole = await UserDal.getByIndex('id', userId);
 
       logger.info(receiptValidated)
-      if(receiptValidated?.receipt?.in_app?.length && crnaUser.id !== userRole.role_id){
-        const latestTransaction = receiptValidated?.receipt?.in_app?.[0];
+      if(receiptValidated?.latest_receipt_info?.length && crnaUser.id !== userRole.role_id){
+        const latestTransaction = receiptValidated?.latest_receipt_info.find(item => item.product_id == productId);
         
         logger.info("USER ID " + userId + "ORIGINAL TRANSACTION ID " + latestTransaction?.original_transaction_id)
+        
+        const subscription = await SubscriptionDal.getByIndex('ios_subs_id', productId)
+        logger.info("Product ID " + productId + "Subscription ID " + subscription?.id)
 
         await UserDal.updateById(userId, [
-          { column: 'ios_transaction_id', value: latestTransaction?.original_transaction_id }
+          { column: 'ios_transaction_id', value: latestTransaction?.original_transaction_id },
+          { column: CONSTANTS.IOS_WEBHOOK.COMMON.IS_PREMIUM, value: true },
+          { column: CONSTANTS.IOS_WEBHOOK.COMMON.HEART, value: -1 },
+          { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: subscription?.id }
         ])
+
+        await UserSubscriptionDal.updateUserSubsbyOriginalTransId(userId, latestTransaction?.original_transaction_id)
+        await PaymentDal.updateUserSubsbyOriginalTransId(userId, latestTransaction?.original_transaction_id)
       }
       if(crnaUser.id === userRole.role_id){
         const latestTransaction = receiptValidated?.receipt;

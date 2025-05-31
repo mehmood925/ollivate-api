@@ -20,6 +20,7 @@ const streakHistoryRouter = require('./streakHistory');
 const packageRouter = require('./packages');
 const aanaRouter = require('./aana');
 const evaluationFormRouter = require('./evaluationForm');
+const offerCodeRouter = require('./offerCode');
 
 const router = express.Router();
 const setRouter = (app) => {
@@ -47,6 +48,7 @@ const setRouter = (app) => {
   router.use('/package', packageRouter);
   router.use('/aana', aanaRouter);
   router.use('/evaluation', evaluationFormRouter);
+  router.use('/offerCode', offerCodeRouter);
 
   app.use('/api/v1', router);
 

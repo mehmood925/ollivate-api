@@ -5,6 +5,7 @@ const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
 
 class CrnaUserTagDal {
+  
   static async create(params) {
     const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
@@ -58,7 +59,7 @@ class CrnaUserTagDal {
       select 
       CAST(COUNT(*) AS INTEGER) AS user_tag_count 
       from "crna_user_tag" ut 
-      inner join tag_tag_rel ttr on (ut.tag_id = ttr.tag_id) 
+      inner join crna_tag_tag_rel ttr on (ut.tag_id = ttr.tag_id) 
       where ut.flawless = false AND ut.user_id = $2 
       and ttr.parent_id = $1
     `;
@@ -70,9 +71,17 @@ class CrnaUserTagDal {
   static async updateById(id, array) {
     let columns = '';
     array.forEach((element) => {
-      if (typeof element.value !== 'string')
-        columns += `"${element.column}" = ${element.value},`;
-      else columns += `"${element.column}" = '${element.value}',`;
+      let value = element.value;
+      // Format DateTime/Date objects to ISO
+      if (value instanceof Date || DateTime.isDateTime(value)) {
+        value = DateTime.fromJSDate(new Date(value)).toFormat('yyyy-MM-dd HH:mm:ss.SSS');
+      }
+  
+      if (typeof value === 'string') {
+        columns += `"${element.column}" = '${value}',`;
+      } else {
+        columns += `"${element.column}" = ${value},`;
+      }
     });
     columns += `"updated_at" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS',
@@ -81,6 +90,55 @@ class CrnaUserTagDal {
     const result = await pool.query(query);
     return result;
   }
+
+  static async getTagUserTagColsSpecific(params) {
+    const { tagId, userId, cols=['*'] } = params;
+    const query = `
+      SELECT 
+        ${cols}
+        from crna_tag t inner join crna_tag_tag_rel ttr on (t.id = ttr.tag_id) 
+        left join crna_user_tag ut on (t.id = ut.tag_id) AND ut.user_id = $2
+        where t.id = $1 
+    `;
+    const result = await pool.query(query, [tagId, userId]);
+    return result.rows[0];
+  }
+
+  static async findUserCompletedLessonsData({ userId, startLimit }) {
+    startLimit.setUTCHours(0, 0, 0, 0);
+    const formattedDate = startLimit
+    .toISOString()
+    .slice(0, 19)
+    .replace('T', ' ');
+
+    // const query = `
+    //   SELECT tag_id
+    //   FROM crna_user_tag
+    //   WHERE user_id = $1
+    //     AND tag_type = 'lesson'
+    //     AND is_lesson_complete = true
+    //     AND created_at >= $2
+    // `;
+  
+    const query = `
+      SELECT tag_id
+      FROM crna_user_tag
+      WHERE user_id = $1
+        AND tag_type = 'lesson'
+        AND is_lesson_complete = true
+        AND created_at >= $2
+    `;
+  
+    const result = await pool.query(query, [userId, formattedDate]);
+    return result.rows.length ? result.rows : null;
+  }
+  
+ 
+
+
+ 
+
+  
 }
 
 module.exports = { CrnaUserTagDal };
