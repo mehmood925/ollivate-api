@@ -142,7 +142,10 @@ module.exports.forgetPassword = Joi.object({
     .max(324)
     .trim()
     .regex(/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/)
-    .required(),
+    .required()
+    .messages({
+      'string.pattern.base': 'Invalid email address',
+    }),
 });
 
 module.exports.verifyForgetPasswordCode = Joi.object({
