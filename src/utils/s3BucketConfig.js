@@ -63,7 +63,7 @@ const s3Client = new S3Client({
 const uploadFileToS3 = async (file, fileName=null) => {
   const params = {
     Bucket: process.env.AWS_S3_BUCKET_NAME,
-    Key: `${Date.now()}_9e550abf5adb_${fileName ?? file.originalname}`,
+    Key: fileName ?? `${Date.now()}_9e550abf5adb_${file.originalname}`,
     Body: file.buffer,
     ContentType: file.mimetype,
   };
@@ -78,18 +78,18 @@ const uploadFileToS3 = async (file, fileName=null) => {
 };
 
 const deleteFromS3 = async (url) => {
-  // const urlParts = new URL(url);
-  // const bucket = urlParts.hostname.split('.')[0];
-  // const key = decodeURIComponent(urlParts.pathname.substring(1));
+  const urlParts = new URL(url);
+  const bucket = urlParts.hostname.split('.')[0];
+  const key = decodeURIComponent(urlParts.pathname.substring(1));
 
-  // const deleteParams = {
-  //   Bucket: bucket,
-  //   Key: key,
-  // };
+  const deleteParams = {
+    Bucket: bucket,
+    Key: key,
+  };
 
   try {
-    //    const command = new DeleteObjectCommand(deleteParams);
-    //  await s3Client.send(command);
+    const command = new DeleteObjectCommand(deleteParams);
+    await s3Client.send(command);
     return true;
   } catch (err) {
     throw new Error('Failed to delete file from S3');
