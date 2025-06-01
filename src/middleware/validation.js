@@ -20,7 +20,11 @@ const validationMiddleware =
        if (req.file) {
           body.file = req.file; // Single file
         } else if (req.files) {
-          body.file = req.files; // Multiple files (array)
+          // body.file = req.files; // Multiple files (array)
+          Object.entries(req.files).forEach(([key, value]) => {
+          // Each key is like 'horizontal_image', value is an array
+          body[key] = value[0]; // assign the first file from Multer array
+  });
         } else {
           if(body.file === '' || body.file === 'null') body.file = null
         }

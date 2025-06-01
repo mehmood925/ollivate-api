@@ -139,7 +139,15 @@ class TagController {
   static async createCategory(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.createCategory(req.body);
+      const roleType = req.body.roleType;
+      let result;
+      if(roleType !== 'crna'){
+         result = await TagService.createCategory(req.body);
+      }
+      else{
+        result = await TagService.createCrnaCategory(req.body);
+      }
+     
       return responseHandler({
         response: res,
         result,
@@ -152,7 +160,15 @@ class TagController {
   static async listConsoleCategories(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.listConsoleCategories(req.body);
+      const roleType = req.body.roleType
+      let result;
+      if(roleType !== 'crna'){
+         result = await TagService.listConsoleCategories(req.body);
+      }
+      else {
+        result = await TagService.listConsoleCrnaCategories(req.body);
+      }
+     
       return responseHandler({
         response: res,
         result,
@@ -180,8 +196,15 @@ class TagController {
   static async updateCategory(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
+      let result;
+      if(req.body.roleType === 'srna'){
+        result = await TagService.updateCategory(req.body);
+      }
+      else{
+        result = await TagService.updateCrnaCategory(req.body);    
+      }
 
-      const result = await TagService.updateCategory(req.body);
+  
       return responseHandler({
         response: res,
         result,
@@ -207,7 +230,7 @@ class TagController {
   static async listConsoleTopics(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.listConsoleTopics(req.body);
+      const result = await TagService.listConsoleTopics(req.body, req.body?.roleType);
       return responseHandler({
         response: res,
         result,
@@ -220,7 +243,7 @@ class TagController {
   static async getTopicById(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getTopicById({ id: req.query.id });
+      const result = await TagService.getTopicById({ id: req.query.id, roleType: req.query?.roleType });
       return responseHandler({
         response: res,
         result,

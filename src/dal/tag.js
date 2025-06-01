@@ -647,24 +647,33 @@ class TagDal {
     return result.rows;
   }
 
-  static async getCategoryById(value) {
-    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.id = $1 AND t.type = 'category'`;
+  static async getCategoryById(value, roleType) {
+    const tagTable = roleType === 'crna' ? 'crna_tag' : 'tag';
+    const tagRelTable = roleType === 'crna' ? 'crna_tag_tag_rel' : 'tag_tag_rel';
+    const query = `SELECT * FROM ${tagTable} t INNER JOIN ${tagRelTable} ttr ON t.id = ttr.tag_id WHERE t.id = $1 AND t.type = 'category'`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+}
+
+
+ 
+static async getTopicByName(name, tagSearchIndex, roleType) {
+  const tagRelTable = roleType === 'crna' ? 'crna_tag_tag_rel' : 'tag_tag_rel';
+
+  let query = `SELECT * FROM tag t INNER JOIN ${tagRelTable} ttr ON t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'topic'`;
+  let params = [name];
+  if (tagSearchIndex) {
+    params.push(tagSearchIndex);
+    query += ` AND ttr.tag_search_index = $2`;
   }
 
-  static async getTopicByName(name, tagSearchIndex) {
-    let query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'topic' `;
-    let params = [name];
-    if (tagSearchIndex) {
-      params.push(tagSearchIndex);
-      query = query + ` AND ttr.tag_search_index = $2`;
-    }
-    const result = await pool.query(query, params);
-    if (result.rows.length === 0) return null;
-    return result.rows[0];
-  }
+  const result = await pool.query(query, params);
+  if (result.rows.length === 0) return null;
+  return result.rows[0];
+}
+
+
 
   static async getTopicsByParentId(value) {
     const query = `SELECT * FROM "tag" WHERE "parent_id" = $1 AND "type" = 'topic'`;
@@ -1501,6 +1510,11 @@ class TagDal {
       client.release();
     }
   }
+
+
+ 
+
+
 
   static async updateStats({
     questionId,

@@ -2,7 +2,7 @@ require('dotenv').config();
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
-const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
+const { S3Client, PutObjectCommand, HeadObjectCommand } = require('@aws-sdk/client-s3');
 const { DeleteObjectCommand } = require('@aws-sdk/client-s3');
 const { logger } = require('../utils/logger');
 const FileType = require('file-type');
@@ -11,7 +11,7 @@ const uploads = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 1 * 1024 * 1024 }, // 1MB limit
   fileFilter: (req, file, cb) => {
-    const filetypes = /jpeg|jpg|png|svg/;
+    const filetypes = /jpeg|jpg|png|svg|pdf/;
     const extname = filetypes.test(
       path.extname(file.originalname).toLowerCase(),
     );
@@ -38,6 +38,7 @@ const validateFile = async (buffer, originalname) => {
     'image/jpeg': ['.jpeg', '.jpg'],
     'image/png': ['.png'],
     'image/svg+xml': ['.svg'],
+    'application/pdf': ['.pdf'],
   };
 
   const validExts = expectedMimeExtPairs[mime];
@@ -167,6 +168,40 @@ const uploadJpgToS3 = async (filePath, fileName) => {
   }
 };
 
+
+const uploadPdfToS3FromBuffer = async (fileBuffer, s3Key, contentType = 'application/pdf') => {
+  try {
+    // Check if file already exists
+    await s3Client.send(
+      new HeadObjectCommand({ Bucket: process.env.AWS_S3_BUCKET_NAME, Key: s3Key })
+    );
+    logger.info(`🟡 File already exists in S3: ${s3Key}`);
+    return `https://${process.env.AWS_S3_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/${s3Key}`;
+  } catch (err) {
+    if (err.name === 'NotFound' || err.$metadata?.httpStatusCode === 404) {
+      // Upload file
+      const command = new PutObjectCommand({
+        Bucket: process.env.AWS_S3_BUCKET_NAME,
+        Key: s3Key,
+        Body: fileBuffer,
+        ContentType: contentType,
+      });
+
+      await s3Client.send(command);
+      const location = `https://${process.env.AWS_S3_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/${s3Key}`;
+      logger.info(`🟢 Uploaded to S3: ${location}`);
+      return location;
+    } else {
+      throw err;
+    }
+  }
+};
+
+module.exports = { uploadPdfToS3FromBuffer };
+
+
+
+
 module.exports = {
   uploads,
   uploadFileToS3,
@@ -175,4 +210,5 @@ module.exports = {
   uploadToS3,
   validateFile,
   uploadJpgToS3,
+  uploadPdfToS3FromBuffer
 };
