@@ -4,7 +4,8 @@ const path = require('path');
 
 
 
-
+// Securely checks if a file is a real PDF by reading its content header (first 5 bytes).
+// Requires multer.memoryStorage() so the file is available in memory via file.buffer
 const isValidPDFFile = (file) => {
   const buffer = file?.buffer;
   if (!buffer || buffer.length < 5) return false;
