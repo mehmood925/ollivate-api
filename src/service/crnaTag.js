@@ -26,8 +26,6 @@ const {
 const { OptionResponseSummaryDal } = require('../dal/optionResponseSummary');
 const { UserTagDal } = require('../dal/userTag');
 const { logger } = require('../utils/logger');
-const { UserStarredDal } = require('../dal/userStarred');
-const { UserNotesDal } = require('../dal/userNotes');
 const RedisCache = require('../utils/cache');
 const { checkMembership } = require('../utils/heart');
 const { getUserRole } = require('../utils/authorization');
@@ -551,7 +549,7 @@ class CrnaTagService {
         let starredData = null,
           questionNotes = null;
         if (userRole === CONSTANTS.ROLE_SRNA) {
-          starredData = await UserStarredDal.getByUserIdAndTagId({
+          starredData = await CrnaUserStarredDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.question_id,
           });
@@ -563,7 +561,7 @@ class CrnaTagService {
         }
 
         if (userRole === CONSTANTS.ROLE_SRNA) {
-          questionNotes = await UserNotesDal.getByUserIdAndTagId({
+          questionNotes = await CrnaUserNotesDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.question_id,
           });
@@ -625,7 +623,7 @@ class CrnaTagService {
         }
 
         if (userRole === CONSTANTS.ROLE_SRNA) {
-          starredData = await UserStarredDal.getByUserIdAndTagId({
+          starredData = await CrnaUserStarredDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.questionId,
           });
@@ -637,7 +635,7 @@ class CrnaTagService {
         }
 
         if (userRole === CONSTANTS.ROLE_SRNA) {
-          questionNotes = await UserNotesDal.getByUserIdAndTagId({
+          questionNotes = await CrnaUserNotesDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.questionId,
           });
@@ -674,13 +672,13 @@ class CrnaTagService {
         let isStarred = false;
         let notes = [];
 
-        const starredData = await UserStarredDal.getByUserIdAndTagId({
+        const starredData = await CrnaUserStarredDal.getByUserIdAndTagId({
           user_id: userId,
           tag_id: question.questionId,
         });
         if (starredData) isStarred = true;
 
-        const questionNotes = await UserNotesDal.getByUserIdAndTagId({
+        const questionNotes = await CrnaUserNotesDal.getByUserIdAndTagId({
           user_id: userId,
           tag_id: question.questionId,
         });
@@ -2403,13 +2401,13 @@ class CrnaTagService {
           let isStarred = false;
           let notes = [];
 
-          const starredData = await UserStarredDal.getByUserIdAndTagId({
+          const starredData = await CrnaUserStarredDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.question_id,
           });
           if (starredData) isStarred = true;
 
-          const questionNotes = await UserNotesDal.getByUserIdAndTagId({
+          const questionNotes = await CrnaUserNotesDal.getByUserIdAndTagId({
             user_id: userId,
             tag_id: question.question_id,
           });
