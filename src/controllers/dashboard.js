@@ -16,7 +16,7 @@ class DashboardController {
 
   static async userBreakdown(req, res, next) {
     try {
-      const result = await DashboardService.userBreakdown();
+      const result = await DashboardService.userBreakdown({ role: req.query.role});
       return responseHandler({
         response: res,
         result,

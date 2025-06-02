@@ -37,3 +37,7 @@ module.exports.dropdownCategories = Joi.object({
   page: Joi.number().min(1).max(100).required(),
   limit: Joi.number().min(1).max(100).required(),
 });
+
+module.exports.userBreakdown = Joi.object({
+  role: Joi.string().valid('srna', 'crna').required(),
+});

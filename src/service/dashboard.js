@@ -16,13 +16,14 @@ class DashboardService {
     return { userCount, crnaCount };
   }
 
-  static async userBreakdown() {
-    const allUserCount = await UserDal.getAllUserCount();
+  static async userBreakdown(params) {
+    const { role } = params;
+    const allUserCount = await UserDal.getCountByType({ role });
     const currentDate = new Date();
     const pastDate = new Date();
     pastDate.setDate(currentDate.getDate() - 30);
     const formattedDate = `${pastDate.getFullYear()}-${('0' + (pastDate.getMonth() + 1)).slice(-2)}-${('0' + pastDate.getDate()).slice(-2)}`;
-    const newUserCount = await UserDal.getNewUserCount(formattedDate);
+    const newUserCount = await UserDal.getNewUserCount({date: formattedDate, role});
     const oldUserCount = allUserCount - newUserCount;
     return { newUserCount, oldUserCount };
   }

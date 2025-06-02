@@ -14,6 +14,7 @@ router.get(
 router.get(
   '/admin/userBreakdown',
   authMiddleware('admin-user-breakdown'),
+  validationMiddleware(dashboardValidations.userBreakdown, (isGet = true)),
   DashboardController.userBreakdown,
 );
 
