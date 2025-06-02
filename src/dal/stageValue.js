@@ -68,6 +68,13 @@ class StageValueDal {
     }
     return true;
   }
+
+  static async getAllByQuestIds(questIds) {
+        if (!Array.isArray(questIds) || questIds.length === 0) return [];
+        const query = `SELECT * FROM "stage_value" WHERE "stage_id" = ANY($1)`;
+        const result = await pool.query(query, [questIds]);
+        return result.rows;
+    }
 }
 
 module.exports = { StageValueDal };

@@ -392,4 +392,4 @@ function calculateProgress(
   return Math.min(progress, 100);
 }
 
-module.exports = { processCRNADailyQuests , processCeSubmissionQuest };
+module.exports = { processCRNADailyQuests , processCeSubmissionQuest, updateCrnaQuestStatus: updateQuestStatus };

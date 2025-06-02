@@ -4,16 +4,34 @@ const ERROR_CODES = require('../../constant/error-messages');
 const { logger } = require('../../utils/logger');
 const fetchPendingCeSubmissions = require('./tasks/fetchPendingCeSubmissions');
 const processCeSubmissions = require('./tasks/processCeSubmissions');
-
+const fetchUsersQuests = require('./tasks/fetchQuestsData');
+const processCeSubmissionQuest = require('./tasks/processUserQuest');
 class CeSubmissionCron {
   static async scheduleCeSubmissionProcessing() {
-    cron.schedule('*/15 * * * *', async () => {
+    cron.schedule('*/1 * * * *', async () => {
       try {
         logger.info('CE SUBMISSION CRON JOB EXECUTED');
         const pendingSubmissions = await fetchPendingCeSubmissions();
+        const successfulCeSubmissionsUsers = []
         for (const [userId, submissions] of Object.entries(pendingSubmissions)) {
-          await processCeSubmissions(userId, submissions);
+          const IsSubmissionSuccessful = await processCeSubmissions(parseInt(userId), submissions);
+          // process ce quest if submission is successful
+          if (IsSubmissionSuccessful) {
+            successfulCeSubmissionsUsers.push(parseInt(userId))
+          }
         }
+        console.log(successfulCeSubmissionsUsers)
+        const usersQuests = await fetchUsersQuests({userIds: successfulCeSubmissionsUsers});
+        logger.info('Successful Ce Submissions Users',successfulCeSubmissionsUsers, usersQuests)
+        await Promise.all(
+          usersQuests.map(userQuest => { 
+            return processCeSubmissionQuest({
+              userId: userQuest.userId,
+              ceCredits: userQuest.ceCredits,
+              data: userQuest
+            });
+          })
+        );
       } catch (error) {
         logger.error('Error in CE Submission Cron:', error.message);
         throw new CustomError(ERROR_CODES.CE_SUBMISSION.message);
