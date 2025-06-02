@@ -132,13 +132,13 @@ function parseTextToJSON(text) {
 
                 /** set variables for correct answer explanation */
                 collectingCorrectAnsExp = true
-                correctAnsExpBuffer = line.split(":")?.slice(1)?.join(":")?.trim().replace(regaxExpToRemoveChar(), "")
+                correctAnsExpBuffer = line.split(":")[1]?.trim().replace(regaxExpToRemoveChar(), "")
             } else {
                 wrongOptionsBuffer[wrongOptionsBuffer.length - 1] += " " + line.trim();
             }
         } else if(line.startsWith("correct_answer_explanation:")) {
             collectingCorrectAnsExp = true
-            correctAnsExpBuffer = line.split(":")?.slice(1).join(":").trim().replace(regaxExpToRemoveChar(), "")
+            correctAnsExpBuffer = line.split(":")[1]?.trim().replace(regaxExpToRemoveChar(), "")
         } else if(collectingCorrectAnsExp) {
             if(line.startsWith("images:")) {
                 collectingCorrectAnsExp = false
@@ -186,10 +186,7 @@ function parseTextToJSON(text) {
     
              
     });
-    // collect last question reference
-    if (collectingReference && referenceBuffer.length > 0) {
-        currentQuestion.reference = referenceBuffer;
-    }
+
     if (Object.keys(currentQuestion).length > 0) {
         questions.push(currentQuestion);
     }

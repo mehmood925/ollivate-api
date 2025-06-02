@@ -378,7 +378,7 @@
         "Mitral Valve Lesions – Anesthetic Management"
       ],
       "question": "A 70-year-old man with severe mitral regurgitation and an ejection fraction of 35% is undergoing carotid endarterectomy. His BP is 125/75 mmHg, HR 88 bpm, and SpO₂ 97%. During surgery, his blood pressure rises to 180/100 mmHg, and his heart rate decreases to 55 bpm. What is the most appropriate initial intervention?",
-      "correct_answer_explanation": "Administering a vasodilator is the best intervention to reduce afterload, improve forward flow, and minimize mitral regurgitation volume. Mitral regurgitation (MR) results in backflow of blood into the left atrium, leading to volume overload and left ventricular dilation. Management focuses on reducing afterload and maintaining an adequate heart rate to optimize forward cardiac output. A sudden increase in blood pressure (afterload) worsens MR, as it forces more blood backward into the LA instead of forward into systemic circulation. Vasodilators (e.g., nitroprusside or nicardipine) decrease SVR, improving forward stroke volume and reducing left atrial overload. Giving atropine to increase heart rate: The patient’s bradycardia is secondary to hypertension (baroreceptor response). The primary issue is afterload, not heart rate. Increasing preload with a rapid fluid bolus: Excess volume worsens pulmonary congestion in MR. Treating hypertension with phenylephrine: Phenylephrine increases afterload, worsening MR hemodynamics."
+      "correct_answer_explanation": "Administering a vasodilator is the best intervention to reduce afterload, improve forward flow, and minimize mitral regurgitation volume. Mitral regurgitation (MR) results in backflow of blood into the left atrium, leading to volume overload and left ventricular dilation. Management focuses on reducing afterload and maintaining an adequate heart rate to optimize forward cardiac output. A sudden increase in blood pressure (afterload) worsens MR, as it forces more blood backward into the LA instead of forward into systemic circulation. Vasodilators (e.g., nitroprusside or nicardipine) decrease SVR, improving forward stroke volume and reducing left atrial overload. Giving atropine to increase heart rate"
     },
     {
       "question_id": "mitral_020",
@@ -390,9 +390,7 @@
         "Start a phenylephrine infusion to maintain blood pressure",
         "Give a fluid bolus to stabilize hemodynamics"
       ],
-      "reference": [
-        "Morgan & Mikhail’s Clinical Anesthesiology"
-      ],
+      "reference": [],
       "images": [],
       "assigned_topics": [
         "Mitral Valve Lesions – Anesthetic Management"
