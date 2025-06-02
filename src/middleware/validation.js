@@ -1,9 +1,7 @@
 const path = require('path');
 
+// Only allow PDF
 const expectedMimeExtPairs = {
-  'image/jpeg': ['.jpeg', '.jpg'],
-  'image/png': ['.png'],
-  'image/svg+xml': ['.svg'],
   'application/pdf': ['.pdf'],
 };
 
@@ -30,26 +28,26 @@ const validationMiddleware =
         ? { ...req.params, ...queryParams }
         : req.params;
     } else {
-      // Handle POST/PUT/etc. with optional query merging
+      // Handle POST/PUT with optional query merging
       body = Object.keys(req.query).length
         ? { ...req.body, ...queryParams }
         : req.body;
 
-      // Handle file validation (single or multiple)
+      // File validation
       if (req.file) {
         body.file = req.file;
       } else if (req.files) {
-        Object.entries(req.files).forEach(([key, value]) => {
+        for (const [key, value] of Object.entries(req.files)) {
           const file = value[0];
           if (!isValidFile(file)) {
             return res.status(400).send({
               code: 400,
-              message: `${key} must be a valid PDF or image with correct extension`,
+              message: `${key} must be a PDF (.pdf)`,
               result: null,
             });
           }
           body[key] = file;
-        });
+        }
       } else {
         if (body.file === '' || body.file === 'null') {
           body.file = null;
