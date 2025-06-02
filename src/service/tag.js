@@ -2312,7 +2312,7 @@ class TagService {
           visitedTags = new Set(),
           feedbackTopic
         );
-        if(child.type === 'feedback-lesson' || child.title.includes('Feedback Level')) {feedbackChilds++;}
+        if(child.title.includes('Feedback Level')) {feedbackChilds++;}
         else { tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;}
         childrenWithProgress.push(updatedChild);
       }
