@@ -1505,39 +1505,76 @@ class TagService {
     let levelId;
     let lessonId;
     if (!lastLevel) {
-      ({ levelId, lessonId } =
-        await TagService.createFirstLevelAndLesson(params));
-      await TagService.createRevisedLesson(levelId);
+      const obj =
+        await TagService.createFirstLevelAndLesson(params);
+        levelId = obj.levelId
+        lessonId = obj.lessonId
+        await TagService.createRevisedLesson(levelId);
+
     } else {
       levelId = lastLevel.id;
       const lessons = await TagDal.getLessonByLevelId(lastLevel.id);
       const newLessonCount = lessons?.length || 0;
-      if (newLessonCount === 3) {
-        if (lessons[0].total_no_of_questions === 8) {
-          const levelTitle = TagService.createLevelAndLessonTitle(
-            'Level',
-            lastLevel.title,
+      const _lessonId = lessons[0].tag_id;
+      const userTagExistance = await UserTagDal.getByIndex('tag_id', _lessonId)
+      if (!userTagExistance) { 
+        if (newLessonCount === 3) {
+          if (lessons[0].total_no_of_questions === 8) {
+            const levelTitle = TagService.createLevelAndLessonTitle(
+              'Level',
+              lastLevel.title,
+            );
+            const obj = await TagService.createNextLevelAndLesson(
+              levelTitle,
+              params,
+            );
+            levelId = obj.levelId
+            lessonId = obj.lessonId
+            await TagService.createRevisedLesson(levelId);
+          } else {
+            lessonId = lessons[0].tag_id;
+          }
+        } else if (newLessonCount < 3 && lessons[0].total_no_of_questions < 8) {
+          lessonId = lessons[0].tag_id;
+        } else {
+          const previousLesson = lessons[0];
+          const lessonTitle = TagService.createLevelAndLessonTitle(
+            'Lesson',
+            previousLesson.title,
           );
-          ({ levelId } = await TagService.createNextLevelAndLesson(
-            levelTitle,
-            params,
-          ));
-          await TagService.createRevisedLesson(levelId);
-        }
-        lessonId = lessons[0].tag_id;
-      } else if (newLessonCount < 3 && lessons[0].total_no_of_questions < 8) {
-        lessonId = lessons[0].tag_id;
-      } else {
-        const previousLesson = lessons[0];
-        const lessonTitle = TagService.createLevelAndLessonTitle(
-          'Lesson',
-          previousLesson.title,
-        );
 
-        lessonId = await TagService.createNewLessonInExistingLevel(
-          lessonTitle,
-          levelId,
-        );
+          lessonId = await TagService.createNewLessonInExistingLevel(
+            lessonTitle,
+            levelId,
+          );
+        }  
+      } 
+      else {
+        if (newLessonCount === 3) {
+            const levelTitle = TagService.createLevelAndLessonTitle(
+              'Level',
+              lastLevel.title,
+            );
+            const obj = await TagService.createNextLevelAndLesson(
+              levelTitle,
+              params,
+            );
+            levelId = obj.levelId
+            lessonId = obj.lessonId
+            await TagService.createRevisedLesson(levelId);
+          
+        } else {
+          const previousLesson = lessons[0];
+          const lessonTitle = TagService.createLevelAndLessonTitle(
+            'Lesson',
+            previousLesson.title,
+          );
+
+          lessonId = await TagService.createNewLessonInExistingLevel(
+            lessonTitle,
+            levelId,
+          );
+        } 
       }
     }
     return lessonId;
@@ -2420,8 +2457,8 @@ class TagService {
 
       for (const child of children) {
         /** Excluding feedbacl lesson and levels will not be included in the progress calculation */
-        if (child.type === 'feedback-lesson' || child.title.includes('Feedback Level')) feedbackChilds++;
-
+        
+        
         const updatedChild = await this.crnaCalculateProgressRecursive(
           { ...child },
           userId,
@@ -2431,7 +2468,8 @@ class TagService {
           visitedTags = new Set(),
           feedbackTopic
         );
-        tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;
+        if(child.type === 'feedback-lesson' || child.title.includes('Feedback Level')) {feedbackChilds++;}
+        else { tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;}
         childrenWithProgress.push(updatedChild);
       }
 
