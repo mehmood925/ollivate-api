@@ -1141,7 +1141,7 @@ class TagService {
 
 
   static async createTopic(params) {
-    const { name, categoryId, loggedUser, roleType, horizontal_image, vertical_image  } = params;
+    const { name, categoryId, loggedUser, roleType, horizontal_pdf, vertical_pdf  } = params;
 
     const dal = roleType === 'crna' ? CrnaTagDal : TagDal;
 
@@ -1179,23 +1179,23 @@ class TagService {
     };
 
     if (roleType === 'crna') {
-  // horizontal_image
-  const isHorizontalValid = await validateFile(horizontal_image.buffer, horizontal_image.originalname);
+  // horizontal_pdf
+  const isHorizontalValid = await validateFile(horizontal_pdf.buffer, horizontal_pdf.originalname);
   if (!isHorizontalValid) throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
 
-  const horizontalKey = `crna/topic/${getCleanFileName({ file: horizontal_image, name, type: 'horizontal_url' })}`;
+  const horizontalKey = `crna/topic/${getCleanFileName({ file: horizontal_pdf, name, type: 'horizontal_url' })}`;
   
-  const horizontalUrl = await uploadPdfToS3FromBuffer(horizontal_image.buffer, horizontalKey, horizontal_image.mimetype);
+  const horizontalUrl = await uploadPdfToS3FromBuffer(horizontal_pdf.buffer, horizontalKey, horizontal_pdf.mimetype);
   topicPayload.topic.content = {
     horizontal_url: horizontalUrl
   }
 
-  // vertical_image
-  const isVerticalValid = await validateFile(vertical_image.buffer, vertical_image.originalname);
+  // vertical_pdf
+  const isVerticalValid = await validateFile(vertical_pdf.buffer, vertical_pdf.originalname);
   if (!isVerticalValid) throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
 
-  const verticalKey   = `crna/topic/${getCleanFileName({ file: vertical_image, name, type: 'vertical_url' })}`;
-  const verticalUrl = await uploadPdfToS3FromBuffer(vertical_image.buffer, verticalKey, vertical_image.mimetype);
+  const verticalKey   = `crna/topic/${getCleanFileName({ file: vertical_pdf, name, type: 'vertical_url' })}`;
+  const verticalUrl = await uploadPdfToS3FromBuffer(vertical_pdf.buffer, verticalKey, vertical_pdf.mimetype);
   topicPayload.topic.content.vertical_url = verticalUrl;
 
   return await CrnaTagDal.createCrnaTopic(topicPayload);
@@ -1332,7 +1332,7 @@ class TagService {
   }
 
   static async updateTopic(params) {
-  const { id, name, status, categoryId, loggedUser, roleType, horizontal_image, vertical_image } = params;
+  const { id, name, status, categoryId, loggedUser, roleType, horizontal_pdf, vertical_pdf } = params;
 
   const dal = roleType === 'crna' ? CrnaTagDal : TagDal;
 
@@ -1389,19 +1389,19 @@ class TagService {
     const existingContent = topic.content || {};
     const content = { ...existingContent };
 
-    if (horizontal_image) {
-      const isHorizontalValid = await validateFile(horizontal_image.buffer, horizontal_image.originalname);
+    if (horizontal_pdf) {
+      const isHorizontalValid = await validateFile(horizontal_pdf.buffer, horizontal_pdf.originalname);
       if (!isHorizontalValid) throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
-      const horizontalKey = `crna/topic/${getCleanFileName({ file: horizontal_image, name, type: 'horizontal_url' })}`;
-      const horizontalUrl = await uploadPdfToS3FromBuffer(horizontal_image.buffer, horizontalKey, horizontal_image.mimetype);
+      const horizontalKey = `crna/topic/${getCleanFileName({ file: horizontal_pdf, name, type: 'horizontal_url' })}`;
+      const horizontalUrl = await uploadPdfToS3FromBuffer(horizontal_pdf.buffer, horizontalKey, horizontal_pdf.mimetype);
       content.horizontal_url = horizontalUrl;
     }
 
-    if (vertical_image) {
-      const isVerticalValid = await validateFile(vertical_image.buffer, vertical_image.originalname);
+    if (vertical_pdf) {
+      const isVerticalValid = await validateFile(vertical_pdf.buffer, vertical_pdf.originalname);
       if (!isVerticalValid) throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
-      const verticalKey = `crna/topic/${getCleanFileName({ file: vertical_image, name, type: 'vertical_url' })}`;
-      const verticalUrl = await uploadPdfToS3FromBuffer(vertical_image.buffer, verticalKey, vertical_image.mimetype);
+      const verticalKey = `crna/topic/${getCleanFileName({ file: vertical_pdf, name, type: 'vertical_url' })}`;
+      const verticalUrl = await uploadPdfToS3FromBuffer(vertical_pdf.buffer, verticalKey, vertical_pdf.mimetype);
       content.vertical_url = verticalUrl;
     }
 

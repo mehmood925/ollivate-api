@@ -94,8 +94,8 @@ tagRouter.post(
   '/admin/createTopic',
 
   uploads.fields([
-    { name: 'horizontal_image', maxCount: 1 },
-    { name: 'vertical_image', maxCount: 1 },
+    { name: 'horizontal_pdf', maxCount: 1 },
+    { name: 'vertical_pdf', maxCount: 1 },
   ]),
   authMiddleware('create-topic'),
   validationMiddleware(tagValidations.createTopic),
@@ -120,8 +120,8 @@ tagRouter.get(
 tagRouter.post(
   '/admin/updateTopic',
   uploads.fields([
-    { name: 'horizontal_image', maxCount: 1 },
-    { name: 'vertical_image', maxCount: 1 },
+    { name: 'horizontal_pdf', maxCount: 1 },
+    { name: 'vertical_pdf', maxCount: 1 },
   ]),
   authMiddleware('update-topic'),
   validationMiddleware(tagValidations.updateTopic),

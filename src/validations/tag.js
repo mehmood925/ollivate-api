@@ -156,13 +156,13 @@ module.exports.createTopic = Joi.object({
   roleType: Joi.string().valid('crna', 'srna').default('srna'),
 
 
-  horizontal_image: Joi.when('roleType', {
+  horizontal_pdf: Joi.when('roleType', {
     is: 'crna',
     then: fileSchema.required(),
     otherwise: Joi.any().optional(), // if missing or 'srna', optional
   }),
 
-  vertical_image: Joi.when('roleType', {
+  vertical_pdf: Joi.when('roleType', {
     is: 'crna',
     then: fileSchema.required(),
     otherwise: Joi.any().optional(),
@@ -221,13 +221,13 @@ module.exports.updateTopic = Joi.object({
   roleType: Joi.string().valid('crna', 'srna').default('srna'),
 
 
-  horizontal_image: Joi.when('roleType', {
+  horizontal_pdf: Joi.when('roleType', {
     is: 'crna',
     then: fileSchema.required(),
     otherwise: Joi.any().optional(), // if missing or 'srna', optional
   }),
 
-  vertical_image: Joi.when('roleType', {
+  vertical_pdf: Joi.when('roleType', {
     is: 'crna',
     then: fileSchema.required(),
     otherwise: Joi.any().optional(),
