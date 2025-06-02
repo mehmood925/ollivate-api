@@ -72,7 +72,7 @@ module.exports = {
       "version" VARCHAR(7),
       "code" VARCHAR(255),
       "linked_xp" INTEGER DEFAULT 0,
-      "images_url" TEXT,
+      "images_url" jsonb,
       "hint" TEXT,
       "rationale" TEXT,
       "abbreviation" VARCHAR(255),
