@@ -16,6 +16,7 @@ const {
   CrnaUserStarredDal,
   CrnaUserNotesDal,
   CrnaUserQuestionBacklogDal,
+  TagDal,
 } = require('../dal');
 const { CrnaQuestionOptionDal } = require('../dal/crnaQuestionOption');
 const { QuestionAnswerDal } = require('../dal/questionAnswer');
@@ -108,7 +109,7 @@ class CrnaTagService {
   static async listByType(params, loggedUser) {
     const { type, targetRole } = params
     if (targetRole === CONSTANTS.SRNA) {
-      return CrnaTagDal.getAllByIndex('type', type, loggedUser.role);
+      return TagDal.getAllByIndex('type', type, loggedUser.role);
     } else if (targetRole === CONSTANTS.CRNA) {
       return CrnaTagDal.getAllByIndex('type', type, loggedUser.role);
     }
@@ -2008,7 +2009,7 @@ class CrnaTagService {
     const categories = []
 
     if(role === CONSTANTS.SRNA) {
-      allTags = await CrnaTagDal.getAllTagsHierarchy(userId);
+      allTags = await TagDal.getAllTagsHierarchy(userId);
     } else if(role === CONSTANTS.CRNA) {
       allTags = await CrnaTagDal.getAllTagsHierarchy(userId)
     }
@@ -2291,7 +2292,7 @@ class CrnaTagService {
   static isTagQuestion(params, role = CONSTANTS.SRNA) {
     return role === CONSTANTS.CRNA
       ? CrnaTagDal.isTagOfType(params.id, 'question')
-      : CrnaTagDal.isTagOfType(params.id);
+      : TagDal.isTagOfType(params.id);
   }
 
   static async reportQuestion(params, role) {
@@ -2312,7 +2313,7 @@ class CrnaTagService {
     const tagFn =
       role === CONSTANTS.CRNA
         ? CrnaTagDal.addReasonAndIncrementReportCountById
-        : CrnaTagDal.addReasonAndIncrementReportCountById;
+        : TagDal.addReasonAndIncrementReportCountById;
 
     await tagFn(id, {
       user_id: user.id,

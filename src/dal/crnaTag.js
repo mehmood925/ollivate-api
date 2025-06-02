@@ -608,7 +608,7 @@ class CrnaTagDal {
       icon,
       images_url->>'hintUrl' AS hint_url,
       images_url->>'rationaleUrl' AS rationale_url
-    FROM tag
+    FROM crna_tag
     WHERE "type" = 'question'
       AND (
         (icon IS NOT NULL AND icon <> '')
@@ -1494,7 +1494,7 @@ class CrnaTagDal {
 
   static async fetchByTypeAndPath(params) {
     const { client, tag_search_index, type } = params;
-    const query = `SELECT tag.id, total_no_of_questions FROM "crna_tag_tag_rel"  inner join "crna_tag" on (crna_tag_tag_rel.tag_id = crna_tag.id) WHERE crna_tag_tag_rel.tag_search_index = '${tag_search_index}' AND crna_tag_tag_rel.type = '${type}'`;
+    const query = `SELECT crna_tag.id, total_no_of_questions FROM "crna_tag_tag_rel"  inner join "crna_tag" on (crna_tag_tag_rel.tag_id = crna_tag.id) WHERE crna_tag_tag_rel.tag_search_index = '${tag_search_index}' AND tag_tag_rel.type = '${type}'`;
     const response = await client.query(query);
     return response.rows[0];
   }
