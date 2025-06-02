@@ -1,6 +1,6 @@
 module.exports = {
   up: `
-    CREATE TABLE temp_files (
+    CREATE TABLE IF NOT EXISTS temp_files (
       id SERIAL PRIMARY KEY,
       title VARCHAR(255) NOT NULL,
       file_name VARCHAR(255) NOT NULL,
