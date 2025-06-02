@@ -2301,7 +2301,7 @@ class TagService {
     
       for (const child of children) {
         /** Excluding feedbacl lesson and levels will not be included in the progress calculation */
-        if(child.type === 'feedback-lesson' || child.title.includes('Feedback Level')) feedbackChilds++;
+        
         
         const updatedChild = await this.crnaCalculateProgressRecursive(
           { ...child },
@@ -2312,7 +2312,8 @@ class TagService {
           visitedTags = new Set(),
           feedbackTopic
         );
-        tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;
+        if(child.type === 'feedback-lesson' || child.title.includes('Feedback Level')) {feedbackChilds++;}
+        else { tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;}
         childrenWithProgress.push(updatedChild);
       }
     
