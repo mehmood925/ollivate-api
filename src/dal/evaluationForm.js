@@ -301,7 +301,7 @@ class EvaulationFormDal {
 
       await BaseTransactionDal.commitTransaction(client);
       return {
-        success: is_last_question ? aanaSubmissionStatus === CONSTANTS.AANA_STATUSES.SUCCESS : true,
+        success: is_last_question ? aanaSubmissionStatus === CONSTANTS.AANA_STATUSES.SUCCESS ||  aanaSubmissionStatus === CONSTANTS.AANA_STATUSES.PENDING: true,
         message: 'Question submitted successfully',
         ...(is_last_question
           ? { aanaSubmissionMessage, aanaSubmissionStatus }

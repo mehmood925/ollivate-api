@@ -71,6 +71,12 @@ app.use(
 //   cors(corsOptions)(req, res, next);
 // });
 
+app.use(
+  cors({
+    maxAge: process.env.CORS_MAX_AGE_SEC,
+  }),
+);
+
 // SWAGGER UI
 if (process.env.ENV === 'development') {
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
