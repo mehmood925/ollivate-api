@@ -148,7 +148,7 @@ class CrnaTagDal {
         ) AS options
         FROM crna_tag t
         JOIN crna_tag_tag_rel ttr ON t.id = ttr.tag_id 
-        LEFT JOIN crna_question_option qo ON qo.question_id = t.id
+        LEFT JOIN crna_question_option qo ON t.id = qo.question_id
         WHERE t.${index} = $1 
         GROUP BY t.id, ttr.tag_search_index
     `;
@@ -650,7 +650,7 @@ class CrnaTagDal {
 
 
   static async getTopicByIndex(index, value) {
-    const query = `SELECT t.*, ttr.tag_search_index FROM tag t inner join tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.${index} = $1 and t.type = 'topic'`;
+    const query = `SELECT t.*, ttr.tag_search_index FROM crna_tag t inner join crna_tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.${index} = $1 and t.type = 'topic'`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -659,8 +659,8 @@ class CrnaTagDal {
   static async getTopicByTitle(value) {
     const query = `
     SELECT t.*, ttr.tag_search_index 
-    FROM tag t 
-    INNER JOIN tag_tag_rel ttr ON t.id = ttr.tag_id 
+    FROM crna_tag t 
+    INNER JOIN crna_tag_tag_rel ttr ON t.id = ttr.tag_id 
     WHERE t.title ILIKE $1 AND t.type = 'topic'
   `;
   const result = await pool.query(query, [`%${value}%`]);
@@ -672,8 +672,8 @@ class CrnaTagDal {
   static async getQuestionByTitle(value) {
     const query = `
     SELECT t.*, ttr.tag_search_index 
-    FROM tag t 
-    INNER JOIN tag_tag_rel ttr ON t.id = ttr.tag_id 
+    FROM crna_tag t 
+    INNER JOIN crna_tag_tag_rel ttr ON t.id = ttr.tag_id 
     WHERE t.title ILIKE $1 AND t.type = 'question'
   `;
   
@@ -688,7 +688,7 @@ class CrnaTagDal {
     SELECT
       CAST(COUNT(*) AS INTEGER) AS level_count
     FROM
-      tag t
+      crna_tag t
     WHERE
       t.parent_id = $1;
   `;
@@ -702,7 +702,7 @@ class CrnaTagDal {
     SELECT
       CAST(COUNT(*) AS INTEGER) AS tag_count 
     FROM
-      tag t inner join tag_tag_rel ttr on 
+      crna_tag t inner join crna_tag_tag_rel ttr on 
       (t.id = ttr.tag_id)
     WHERE
       ttr.parent_id = $1;
@@ -734,9 +734,9 @@ class CrnaTagDal {
         )
     ) AS options
     FROM 
-      tag q 
-      INNER JOIN tag_tag_rel ttr on q.id = ttr.tag_id 
-      INNER JOIN question_option qo ON q.id = qo.question_id
+      crna_tag q 
+      INNER JOIN crna_tag_tag_rel ttr on q.id = ttr.tag_id 
+      INNER JOIN crna_question_option qo ON q.id = qo.question_id
     WHERE 
         q.id = $1 AND q.format = $2 AND q.status = 'active'
     GROUP BY 
@@ -762,14 +762,14 @@ class CrnaTagDal {
     columns += `"updated_at" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS',
     )}'`;
-    const query = `UPDATE "tag" SET ${columns} WHERE id = ${id}`;
+    const query = `UPDATE "crna_tag" SET ${columns} WHERE id = ${id}`;
     const result = await pool.query(query);
     return result;
   }
 
   static async updateJSONById(id, array) {
     let value = array[0].value === 'null' ? 'null' : `$1::jsonb`;
-    const query = `UPDATE "tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', ${value}, true) WHERE id = ${id};`;
+    const query = `UPDATE "crna_tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', ${value}, true) WHERE id = ${id};`;
     const params = array[0].value === 'null' ? [] : [JSON.stringify(array[0].value)];
     const result = await pool.query(query, params);
     return result;
@@ -777,7 +777,7 @@ class CrnaTagDal {
 
   static async addReasonById(id, obj) {
     const query = `
-        UPDATE "tag" 
+        UPDATE "crna_tag" 
         SET flag_reason = flag_reason || $1::jsonb[]
         WHERE id = $2;
     `;
@@ -787,7 +787,7 @@ class CrnaTagDal {
 
   static async resetReasonById(id) {
     const query = `
-    UPDATE "tag" 
+    UPDATE "crna_tag" 
       SET flag_reason = '{}'::jsonb[] 
     WHERE id = $1;
   `;
@@ -803,7 +803,7 @@ class CrnaTagDal {
       else columns += `"${element.column}" = '${element.value}',`;
     });
     columns = columns.slice(0, -1);
-    const query = `UPDATE "tag_tag_rel" SET ${columns} WHERE id = ${id}`;
+    const query = `UPDATE "crna_tag_tag_rel" SET ${columns} WHERE id = ${id}`;
     const result = await pool.query(query);
     return result;
   }
@@ -818,7 +818,7 @@ class CrnaTagDal {
     columns += `"updated_at" = '${DateTime.now().toFormat(
       'yyyy-MM-dd HH:mm:ss.SSS',
     )}'`;
-    const query = `UPDATE "tag_tag_rel" SET ${columns} WHERE tag_id = ${tagId}`;
+    const query = `UPDATE "crna_tag_tag_rel" SET ${columns} WHERE tag_id = ${tagId}`;
     const result = await pool.query(query);
     return result;
   }
@@ -835,15 +835,15 @@ class CrnaTagDal {
         domain_tag.user_answer_count AS domain_answer_count,
         domain.total_no_of_questions AS domain_total_questions
       FROM 
-        tag AS topic
+        crna_tag AS topic
       JOIN 
         user_tag AS topic_tag ON topic.id = topic_tag.tag_id AND topic_tag.user_id = $2
       JOIN 
-        tag AS category ON topic.parent_id = category.id
+        crna_tag AS category ON topic.parent_id = category.id
       JOIN 
         user_tag AS category_tag ON category.id = category_tag.tag_id AND category_tag.user_id = $2
       JOIN 
-        tag AS domain ON category.parent_id = domain.id
+        crna_tag AS domain ON category.parent_id = domain.id
       JOIN 
         user_tag AS domain_tag ON domain.id = domain_tag.tag_id AND domain_tag.user_id = $2
       WHERE 
@@ -860,7 +860,7 @@ class CrnaTagDal {
     SELECT
       CAST(COUNT(*) AS INTEGER) AS current_count
     FROM
-      tag t
+      crna_tag t
     WHERE
       t.created_at = $1;
   `;
@@ -874,7 +874,7 @@ class CrnaTagDal {
     const values = Object.values(params);
     const placeholders = keys.map((_, index) => `$${index + 1}`);
     const query =
-      'INSERT INTO "tag" (' +
+      'INSERT INTO "crna_tag" (' +
       keys.join(', ') +
       ') VALUES (' +
       placeholders.join(', ') +
@@ -888,7 +888,7 @@ class CrnaTagDal {
     const values = Object.values(params);
     const placeholders = keys.map((_, index) => `$${index + 1}`);
     const query =
-      'INSERT INTO "tag_tag_rel" (' +
+      'INSERT INTO "crna_tag_tag_rel" (' +
       keys.join(', ') +
       ') VALUES (' +
       placeholders.join(', ') +
@@ -941,8 +941,8 @@ class CrnaTagDal {
     const { page, limit } = params;
     let { fromDate, toDate } = params.filters;
     const offset = (page - 1) * limit;
-    let baseQuery = `SELECT t.id, t.title, t.status, t.icon, ttr.parent_id, t.created_by, t.created_at FROM tag t 
-    inner join tag_tag_rel ttr on (t.id = ttr.tag_id) `;
+    let baseQuery = `SELECT t.id, t.title, t.status, t.icon, ttr.parent_id, t.created_by, t.created_at FROM crna_tag t 
+    inner join crna_tag_tag_rel ttr on (t.id = ttr.tag_id) `;
     let whereClauses = this.consoleTagQueryFilteration(params);
 
     if (fromDate) {
@@ -1018,7 +1018,7 @@ class CrnaTagDal {
     const offset = (page - 1) * limit;
     let baseQuery = `SELECT t.id, t.title, t.type, t.status, t.icon, t.created_by,
        t.created_at, ttr.tag_search_index, 
-       ttr.parent_id FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id`;
+       ttr.parent_id FROM crna_tag t INNER JOIN crna_tag_tag_rel ttr on t.id = ttr.tag_id`;
     let whereClauses = this.consoleTagQueryFilteration(params);
 
     if (fromDate) {
@@ -1053,42 +1053,42 @@ class CrnaTagDal {
     const query = `SELECT 
       MIN(created_at) AS earliest_created_at, 
       MAX(created_at) AS latest_created_at
-      FROM "tag" WHERE type = '${params.type}'`;
+      FROM "crna_tag" WHERE type = '${params.type}'`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
 
   static async getDomainById(value) {
-    const query = `SELECT * FROM "tag" WHERE "id" = $1 AND "type" = 'domain'`;
+    const query = `SELECT * FROM "crna_tag" WHERE "id" = $1 AND "type" = 'domain'`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
 
   static async getDomainByName(name) {
-    const query = `SELECT * FROM "tag" WHERE "title" = $1 AND "type" = 'domain'`;
+    const query = `SELECT * FROM "crna_tag" WHERE "title" = $1 AND "type" = 'domain'`;
     const result = await pool.query(query, [name]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
 
   static async getCategoryByName(name) {
-    const query = `SELECT * FROM "tag" WHERE "title" = $1 AND "type" = 'category'`;
+    const query = `SELECT * FROM "crna_tag" WHERE "title" = $1 AND "type" = 'category'`;
     const result = await pool.query(query, [name]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
 
   static async getCategoryByNameTagTagRel(name) {
-    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'category'`;
+    const query = `SELECT * FROM crna_tag t INNER JOIN crna_tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'category'`;
     const result = await pool.query(query, [name]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
 
   static async getDomainByNameTagTagRel(name) {
-    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'domain'`;
+    const query = `SELECT * FROM crna_tag t INNER JOIN crna_tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'domain'`;
     const result = await pool.query(query, [name]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -1098,7 +1098,7 @@ class CrnaTagDal {
     const { page, limit, type } = params;
     const offset = (page - 1) * limit;
     const query = `SELECT id, title
-      FROM "tag" WHERE type = '${type}' LIMIT ${limit} OFFSET ${offset}`;
+      FROM "crna_tag" WHERE type = '${type}' LIMIT ${limit} OFFSET ${offset}`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows;
@@ -1107,21 +1107,21 @@ class CrnaTagDal {
   static async getAllDropdownTitles(params) {
     const { type } = params;
     const query = `SELECT id, title
-      FROM "tag" WHERE type = '${type}'`;
+      FROM "crna_tag" WHERE type = '${type}'`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows;
   }
 
   static async getCategoryById(value) {
-    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.id = $1 AND t.type = 'category'`;
+    const query = `SELECT * FROM crna_tag t INNER JOIN crna_tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.id = $1 AND t.type = 'category'`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
 
   static async getTopicByName(name, tagSearchIndex) {
-    let query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'topic' `;
+    let query = `SELECT * FROM crna_tag t INNER JOIN crna_tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'topic' `;
     let params = [name];
     if (tagSearchIndex) {
       params.push(tagSearchIndex);
@@ -1133,14 +1133,14 @@ class CrnaTagDal {
   }
 
   static async getTopicsByParentId(value) {
-    const query = `SELECT * FROM "tag" WHERE "parent_id" = $1 AND "type" = 'topic'`;
+    const query = `SELECT * FROM "crna_tag" WHERE "parent_id" = $1 AND "type" = 'topic'`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
 
   static async getTopicById(value) {
-    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.id = $1 AND t.type = 'topic'`;
+    const query = `SELECT * FROM crna_tag t INNER JOIN crna_tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.id = $1 AND t.type = 'topic'`;
 
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
@@ -1164,11 +1164,11 @@ class CrnaTagDal {
       q.report_count, 
       t.id AS topic_id, 
       t.title AS topic_title  
-      from tag q 
+      from crna_tag q 
       inner join  
-      tag_tag_rel ttr on (q.id = ttr.tag_id) 
+      crna_tag_tag_rel ttr on (q.id = ttr.tag_id) 
       inner join 
-      tag t ON split_part(ttr.tag_search_index, '-', 3)  = t.title 
+      crna_tag t ON split_part(ttr.tag_search_index, '-', 3)  = t.title 
       AND t.type = 'topic'
       AND q.type = 'question' 
       left join "user" u on (q.created_by = u.id) 
@@ -1210,19 +1210,19 @@ class CrnaTagDal {
         domain.id AS domain_id,
         domain.title AS domain_name
     FROM 
-      tag t
+      crna_tag t
     INNER JOIN 
-      tag_tag_rel ttr on (t.id = ttr.tag_id)
+      crna_tag_tag_rel ttr on (t.id = ttr.tag_id)
     INNER JOIN 
-      tag topic ON topic.id = $2
+      crna_tag topic ON topic.id = $2
     INNER JOIN 
-      tag_tag_rel topic_ttr on (topic.id = topic_ttr.tag_id)
+      crna_tag_tag_rel topic_ttr on (topic.id = topic_ttr.tag_id)
     INNER JOIN 
-        tag category ON topic_ttr.parent_id = category.id
+        crna_tag category ON topic_ttr.parent_id = category.id
     INNER JOIN 
-      tag_tag_rel category_ttr on (category.id = category_ttr.tag_id)
+      crna_tag_tag_rel category_ttr on (category.id = category_ttr.tag_id)
     INNER JOIN 
-        tag domain ON category_ttr.parent_id = domain.id
+        crna_tag domain ON category_ttr.parent_id = domain.id
     WHERE 
         t.id = $1 AND t.type = 'question';
   `;
@@ -1233,7 +1233,7 @@ class CrnaTagDal {
   }
 
   static async getQuestionByName(name) {
-    const query = `SELECT * FROM "tag" WHERE "title" = $1 AND "type" = 'question'`;
+    const query = `SELECT * FROM "crna_tag" WHERE "title" = $1 AND "type" = 'question'`;
     const result = await pool.query(query, [name]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -1245,8 +1245,8 @@ class CrnaTagDal {
         t.id AS id,
         t.title AS title 
       FROM 
-        tag t 
-      INNER JOIN tag_tag_rel ttr 
+        crna_tag t 
+      INNER JOIN crna_tag_tag_rel ttr 
       on (t.id = ttr.tag_id)
       WHERE 
         t.type = 'level' AND
@@ -1263,8 +1263,8 @@ class CrnaTagDal {
 
   static async getLessonByLevelId(levelId) {
     const query = ` 
-    SELECT * FROM tag t 
-    inner join tag_tag_rel ttr 
+    SELECT * FROM crna_tag t 
+    inner join crna_tag_tag_rel ttr 
     on (t.id = ttr.tag_id)
     WHERE 
       t.type = 'lesson' AND
@@ -1284,8 +1284,8 @@ class CrnaTagDal {
         t.id, 
         ttr.parent_id
       FROM 
-        tag t 
-        inner join tag_tag_rel ttr on (t.id = ttr.tag_id)
+        crna_tag t 
+        inner join crna_tag_tag_rel ttr on (t.id = ttr.tag_id)
       WHERE 
         t.id = $1
       UNION ALL
@@ -1294,8 +1294,8 @@ class CrnaTagDal {
         t.id, 
         ttr.parent_id
       FROM 
-        tag t
-      inner join tag_tag_rel ttr on (t.id = ttr.tag_id)
+        crna_tag t
+      inner join crna_tag_tag_rel ttr on (t.id = ttr.tag_id)
 
       INNER JOIN 
         hierarchy h 
@@ -1303,7 +1303,7 @@ class CrnaTagDal {
         t.id = h.parent_id
       
     )
-    UPDATE tag t
+    UPDATE crna_tag t
     SET total_no_of_questions = total_no_of_questions + 1
     FROM hierarchy h
     WHERE t.id = h.id
@@ -1316,7 +1316,7 @@ class CrnaTagDal {
 
   static async updateLessonXP(tagId) {
     const query = `
-    UPDATE tag
+    UPDATE crna_tag
     SET linked_xp = linked_xp + 20
     WHERE id = $1 AND type = 'lesson';
     `;
@@ -1331,8 +1331,8 @@ class CrnaTagDal {
         t.id, 
         ttr.parent_id
       FROM 
-        tag t
-      INNER JOIN tag_tag_rel ttr 
+        crna_tag t
+      INNER JOIN crna_tag_tag_rel ttr 
         ON (t.id = ttr.tag_id)
       WHERE 
         t.id = $1
@@ -1343,15 +1343,15 @@ class CrnaTagDal {
         t.id, 
         ttr.parent_id
       FROM 
-        tag t
-      INNER JOIN tag_tag_rel ttr 
+        crna_tag t
+      INNER JOIN crna_tag_tag_rel ttr 
         ON (t.id = ttr.tag_id)
       INNER JOIN 
         hierarchy h 
       ON 
         t.id = h.parent_id
     )
-    UPDATE tag t
+    UPDATE crna_tag t
     SET total_no_of_questions = total_no_of_questions - 1
     FROM hierarchy h
     WHERE t.id = h.id
@@ -1364,7 +1364,7 @@ class CrnaTagDal {
 
   static async decreaseLessonXP(tagId) {
     const query = `
-    UPDATE tag
+    UPDATE crna_tag
     SET linked_xp = linked_xp - 20
     WHERE id = $1 AND type = 'lesson';
     `;
@@ -1373,7 +1373,7 @@ class CrnaTagDal {
   }
 
   static async getNameById(id) {
-    const query = `SELECT title FROM "tag" WHERE id = ${id}`;
+    const query = `SELECT title FROM "crna_tag" WHERE id = ${id}`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows[0].title;
@@ -1387,9 +1387,9 @@ class CrnaTagDal {
         d.id AS domain_id,
         d.title AS domain_title
       FROM
-        "tag" c
+        "crna_tag" c
       LEFT JOIN
-        "tag" d ON c.parent_id = d.id AND d.type = 'domain'
+        "crna_tag" d ON c.parent_id = d.id AND d.type = 'domain'
       WHERE
         c.id = $1 AND c.type = 'category';
       ;
@@ -1421,18 +1421,18 @@ class CrnaTagDal {
         qo4.option AS option_4_title,
         COALESCE((qo4.option_selected_count * 100 / NULLIF(t.total_attempts, 0)), 0) AS option_4_percentage
 
-        FROM tag t
+        FROM crna_tag t
         
-        INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id
+        INNER JOIN crna_tag_tag_rel ttr on t.id = ttr.tag_id
         
-        LEFT JOIN question_option qo1 ON t.id = qo1.question_id AND qo1.id = (
-          SELECT qo.id FROM question_option qo WHERE qo.question_id = t.id ORDER BY qo.id LIMIT 1 OFFSET 0)
-        LEFT JOIN question_option qo2 ON t.id = qo2.question_id AND qo2.id = (
-          SELECT qo.id FROM question_option qo WHERE qo.question_id = t.id ORDER BY qo.id LIMIT 1 OFFSET 1)
-        LEFT JOIN question_option qo3 ON t.id = qo3.question_id AND qo3.id = (
-          SELECT qo.id FROM question_option qo WHERE qo.question_id = t.id ORDER BY qo.id LIMIT 1 OFFSET 2)
-        LEFT JOIN question_option qo4 ON t.id = qo4.question_id AND qo4.id = (
-          SELECT qo.id FROM question_option qo WHERE qo.question_id = t.id ORDER BY qo.id LIMIT 1 OFFSET 3)
+        LEFT JOIN crna_question_option qo1 ON t.id = qo1.question_id AND qo1.id = (
+          SELECT qo.id FROM crna_question_option qo WHERE qo.question_id = t.id ORDER BY qo.id LIMIT 1 OFFSET 0)
+        LEFT JOIN crna_question_option qo2 ON t.id = qo2.question_id AND qo2.id = (
+          SELECT qo.id FROM crna_question_option qo WHERE qo.question_id = t.id ORDER BY qo.id LIMIT 1 OFFSET 1)
+        LEFT JOIN crna_question_option qo3 ON t.id = qo3.question_id AND qo3.id = (
+          SELECT qo.id FROM crna_question_option qo WHERE qo.question_id = t.id ORDER BY qo.id LIMIT 1 OFFSET 2)
+        LEFT JOIN crna_question_option qo4 ON t.id = qo4.question_id AND qo4.id = (
+          SELECT qo.id FROM crna_question_option qo WHERE qo.question_id = t.id ORDER BY qo.id LIMIT 1 OFFSET 3)
 
         WHERE t.type = 'question'
       `;
@@ -1446,8 +1446,8 @@ class CrnaTagDal {
     const query = `
       SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, t.sort_order,
       t.abbreviation, t.icon, 0 AS progress  
-      FROM "tag" t 
-      inner join "tag_tag_rel" ttr 
+      FROM "crna_tag" t 
+      inner join "crna_tag_tag_rel" ttr 
       on (t.id = ttr.tag_id) 
       WHERE t.type = 'domain'
       AND t.status = 'active' 
@@ -1462,7 +1462,7 @@ class CrnaTagDal {
     const query = `
       SELECT t.id, t.title, t.type, ttr.parent_id, t.total_no_of_questions, t.sort_order, 
       t.abbreviation, t.icon, 0 AS progress 
-      FROM "tag" t inner join "tag_tag_rel" ttr 
+      FROM "crna_tag" t inner join "crna_tag_tag_rel" ttr 
       on (t.id = ttr.tag_id) 
       WHERE t.type = 'domain'
       AND t.status = 'active'
@@ -1477,7 +1477,7 @@ class CrnaTagDal {
   static async getTagByParentId(id) {
     const query = `
       SELECT id, title, type, parent_id, total_no_of_questions, abbreviation, icon, 0 AS progress
-      FROM "tag"
+      FROM "crna_tag"
       WHERE parent_id = ${id}
       AND status = 'active'
     `;
@@ -1487,21 +1487,21 @@ class CrnaTagDal {
 
   static async fetchByNameAndType(params) {
     const { client, title, type } = params;
-    const query = `SELECT id, title FROM "tag" WHERE title = '${title}' AND type = '${type}'`;
+    const query = `SELECT id, title FROM "crna_tag" WHERE title = '${title}' AND type = '${type}'`;
     const response = await client.query(query);
     return response.rows[0];
   }
 
   static async fetchByTypeAndPath(params) {
     const { client, tag_search_index, type } = params;
-    const query = `SELECT tag.id, total_no_of_questions FROM "tag_tag_rel"  inner join "tag" on (tag_tag_rel.tag_id = tag.id) WHERE tag_tag_rel.tag_search_index = '${tag_search_index}' AND tag_tag_rel.type = '${type}'`;
+    const query = `SELECT tag.id, total_no_of_questions FROM "crna_tag_tag_rel"  inner join "crna_tag" on (crna_tag_tag_rel.tag_id = crna_tag.id) WHERE crna_tag_tag_rel.tag_search_index = '${tag_search_index}' AND crna_tag_tag_rel.type = '${type}'`;
     const response = await client.query(query);
     return response.rows[0];
   }
 
   static async fetchByQuestionCode(params) {
     const { client, code } = params;
-    const query = `SELECT id, title FROM "tag" WHERE question_code = '${code}'`;
+    const query = `SELECT id, title FROM "crna_tag" WHERE question_code = '${code}'`;
     const response = await client.query(query);
     return response.rows[0];
   }
@@ -1519,7 +1519,7 @@ class CrnaTagDal {
       linkedXp,
     } = params;
     const res = await params.client.query(
-      `INSERT INTO "tag" (title, icon, type, total_no_of_questions, status, created_at, updated_at, linked_xp) 
+      `INSERT INTO "crna_tag" (title, icon, type, total_no_of_questions, status, created_at, updated_at, linked_xp) 
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
       [
         title,
@@ -1538,7 +1538,7 @@ class CrnaTagDal {
   static async insertTagTagRel(params) {
     const { tagId, parentId, tagSearchIndex, tagSearchIndexId, type } = params;
     const res = await params.client.query(
-      `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
+      `INSERT INTO "crna_tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
          VALUES ($1, $2, $3, $4) RETURNING id`,
       [tagId, parentId, tagSearchIndex, type],
     );
@@ -1556,7 +1556,7 @@ class CrnaTagDal {
       linkedXp,
     } = params;
     const res = await params.client.query(
-      `INSERT INTO "tag" (title, type, total_no_of_questions, status, created_at, updated_at, linked_xp) 
+      `INSERT INTO "crna_tag" (title, type, total_no_of_questions, status, created_at, updated_at, linked_xp) 
          VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
       [
         title,
@@ -1585,7 +1585,7 @@ class CrnaTagDal {
       linkedXp,
     } = params;
     const res = await params.client.query(
-      `INSERT INTO "tag" (title, icon, type, total_no_of_questions, status, created_at, updated_at, linked_xp) 
+      `INSERT INTO "crna_tag" (title, icon, type, total_no_of_questions, status, created_at, updated_at, linked_xp) 
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id`,
       [
         title,
@@ -1616,7 +1616,7 @@ class CrnaTagDal {
       updatedAt,
     } = params;
     const res = await params.client.query(
-      `INSERT INTO "tag" (title, type, total_no_of_questions,version, status, created_at, updated_at) 
+      `INSERT INTO "crna_tag" (title, type, total_no_of_questions,version, status, created_at, updated_at) 
          VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
       [title, type, questionCount, version, status, createdAt, updatedAt],
     );
@@ -1645,7 +1645,7 @@ class CrnaTagDal {
    // console.log({params})
    try{ 
    const res = await params.client.query(
-      `INSERT INTO "tag" (title, type, total_no_of_questions, status, format, version, code, created_at, updated_at, linked_xp, icon, rationale, hint) 
+      `INSERT INTO "crna_tag" (title, type, total_no_of_questions, status, format, version, code, created_at, updated_at, linked_xp, icon, rationale, hint) 
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING id`,
       [
         title,
@@ -1672,34 +1672,34 @@ class CrnaTagDal {
 
   static async updateTagQuestionCount(params) {
     const { client, tagId, questionCount } = params;
-    const query = 'UPDATE tag SET total_no_of_questions = $1 WHERE id = $2';
+    const query = 'UPDATE crna_tag SET total_no_of_questions = $1 WHERE id = $2';
     const values = [questionCount, tagId];
     await client.query(query, values);
   }
 
   static async updateXP(client, tagId, totalXP) {
-    const query = 'UPDATE tag SET linked_xp = linked_xp + $1 WHERE id = $2';
+    const query = 'UPDATE crna_tag SET linked_xp = linked_xp + $1 WHERE id = $2';
     const values = [totalXP, tagId];
     await client.query(query, values);
   }
 
   static async incrementTotalQuestions(params) {
     const { client, tagId, questionCount } = params;
-    const query = 'UPDATE tag SET total_no_of_questions = total_no_of_questions + $1 WHERE id = $2';
+    const query = 'UPDATE crna_tag SET total_no_of_questions = total_no_of_questions + $1 WHERE id = $2';
     const values = [questionCount, tagId];
     await client.query(query, values);
   }
 
   // static async updateDirectChildren(client, tagId, directChildCount) {
   //   const query =
-  //     'UPDATE tag SET direct_children = direct_children + $1 WHERE id = $2';
+  //     'UPDATE crna_tag SET direct_children = direct_children + $1 WHERE id = $2';
   //   const values = [directChildCount, tagId];
   //   await client.query(query, values);
   // }
 
   static async fetchRelByPathAndType(params) {
     const { path, type } = params;
-    const query = `SELECT * FROM "tag_tag_rel" WHERE tag_search_index = '${path}' AND type = '${type}'`;
+    const query = `SELECT * FROM "crna_tag_tag_rel" WHERE tag_search_index = '${path}' AND type = '${type}'`;
     const response = await pool.query(query);
     return response.rows[0];
   }
@@ -1714,7 +1714,7 @@ class CrnaTagDal {
       const tagPlaceholders = tagKeys.map((_, index) => `$${index + 1}`);
 
       const tagQuery =
-        'INSERT INTO "tag" (' +
+        'INSERT INTO "crna_tag" (' +
         tagKeys.join(', ') +
         ') VALUES (' +
         tagPlaceholders.join(', ') +
@@ -1723,7 +1723,7 @@ class CrnaTagDal {
       const tagResponse = await client.query(tagQuery, tagValues);
       const tag = tagResponse.rows[0];
 
-      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
+      const tagTagRelQuery = `INSERT INTO "crna_tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
          VALUES ($1, $2, $3, $4) RETURNING id`;
 
       const tagTagRelValues = [tag.id, null, params.title, CONSTANTS.DOMAIN];
@@ -1748,7 +1748,7 @@ class CrnaTagDal {
       const tagPlaceholders = tagKeys.map((_, index) => `$${index + 1}`);
 
       const tagQuery =
-        'INSERT INTO "tag" (' +
+        'INSERT INTO "crna_tag" (' +
         tagKeys.join(', ') +
         ') VALUES (' +
         tagPlaceholders.join(', ') +
@@ -1757,7 +1757,7 @@ class CrnaTagDal {
       const tagResponse = await client.query(tagQuery, tagValues);
       const tag = tagResponse.rows[0];
 
-      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
+      const tagTagRelQuery = `INSERT INTO "crna_tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
       VALUES ($1, $2, $3, $4) RETURNING id`;
 
       const tagSearchIndex = `${params.domain.title}-${params.category.title}`;
@@ -1790,7 +1790,7 @@ class CrnaTagDal {
       const tagPlaceholders = tagKeys.map((_, index) => `$${index + 1}`);
 
       const tagQuery =
-        'INSERT INTO "tag" (' +
+        'INSERT INTO "crna_tag" (' +
         tagKeys.join(', ') +
         ') VALUES (' +
         tagPlaceholders.join(', ') +
@@ -1799,7 +1799,7 @@ class CrnaTagDal {
       const tagResponse = await client.query(tagQuery, tagValues);
       const tag = tagResponse.rows[0];
 
-      const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
+      const tagTagRelQuery = `INSERT INTO "crna_tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
       VALUES ($1, $2, $3, $4) RETURNING id`;
 
       const tagSearchIndex = `${params.domain.title}-${params.category.title}-${params.topic.title}`;
@@ -1823,7 +1823,7 @@ class CrnaTagDal {
   }
 
   static async getParentId(params) {
-    const query = `SELECT id, parent_id FROM "tag_tag_rel" WHERE tag_id = $1`;
+    const query = `SELECT id, parent_id FROM "crna_tag_tag_rel" WHERE tag_id = $1`;
     const result = await pool.query(query, [params.id]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -1831,14 +1831,14 @@ class CrnaTagDal {
 
 
   static async getTagSearchIndex(params) {
-    const query = `SELECT tag_search_index FROM "tag_tag_rel" WHERE tag_id = ${params}`;
+    const query = `SELECT tag_search_index FROM "crna_tag_tag_rel" WHERE tag_id = ${params}`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows[0].tag_search_index;
   }
 
   static async incrementNotesCountById(id, role) {
-    const table = role === 'crna' ? 'crna_tag' : 'tag';
+    const table = role === 'crna' ? 'crna_tag' : 'crna_tag';
       const query = `
     UPDATE "${table}" 
     SET total_notes = total_notes + 1
@@ -1851,7 +1851,7 @@ class CrnaTagDal {
   static async isTagQuestion(id) {
   
     const query = `
-      SELECT * FROM tag
+      SELECT * FROM crna_tag
       WHERE id = $1
         AND type = $2
     `;
@@ -1861,7 +1861,7 @@ class CrnaTagDal {
   }
 
   static async getByTagIdAndParentId(params) {
-    const query = `SELECT *  FROM "tag_tag_rel" 
+    const query = `SELECT *  FROM "crna_tag_tag_rel" 
     WHERE tag_id = $1 AND parent_id = $2`;
     const result = await pool.query(query, [params.tagId, params.parentId]);
     if (result.rows.length === 0) return null;
@@ -1894,7 +1894,7 @@ class CrnaTagDal {
 
   static async getLessonXp(questionIds) {
     let query = `SELECT SUM(linked_xp) AS xp
-      FROM tag
+      FROM crna_tag
     WHERE id = ANY ($1);`;
     const result = await pool.query(query, [questionIds]);
     if (result.rows.length === 0) return [];
@@ -1902,14 +1902,14 @@ class CrnaTagDal {
   }
 
   static async getAllLessonsByLevelId(value) {
-    let query = `SELECT ttr.* FROM tag_tag_rel ttr INNER JOIN tag t on ttr.tag_id = t.id WHERE "parent_id" = $1 AND t.title <> 'Revised Lesson'`;
+    let query = `SELECT ttr.* FROM crna_tag_tag_rel ttr INNER JOIN crna_tag t on ttr.tag_id = t.id WHERE "parent_id" = $1 AND t.title <> 'Revised Lesson'`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return [];
     return result.rows;
   }
 
   static async getRevisedLessonByLevelId(value) {
-    let query = `SELECT ttr.* FROM tag_tag_rel ttr INNER JOIN tag t on ttr.tag_id = t.id WHERE "parent_id" = $1 AND t.title = 'Revised Lesson'`;
+    let query = `SELECT ttr.* FROM crna_tag_tag_rel ttr INNER JOIN crna_tag t on ttr.tag_id = t.id WHERE "parent_id" = $1 AND t.title = 'Revised Lesson'`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return [];
     return result.rows;
@@ -1934,15 +1934,15 @@ class CrnaTagDal {
     let query = `
       WITH RECURSIVE tag_hierarchy AS (
         SELECT t.id, t.title, t.type, ttr.parent_id
-        FROM tag t
-        LEFT JOIN tag_tag_rel ttr ON ttr.tag_id = t.id
+        FROM crna_tag t
+        LEFT JOIN crna_tag_tag_rel ttr ON ttr.tag_id = t.id
         ${topicsPlaceholders ? `WHERE t.id IN (${topicsPlaceholders})` : ''}
 
         UNION ALL
 
         SELECT t.id, t.title, t.type, ttr.parent_id
-        FROM tag t
-        LEFT JOIN tag_tag_rel ttr ON ttr.tag_id = t.id
+        FROM crna_tag t
+        LEFT JOIN crna_tag_tag_rel ttr ON ttr.tag_id = t.id
         INNER JOIN tag_hierarchy th ON th.parent_id = t.id
       )
     
@@ -1986,7 +1986,7 @@ class CrnaTagDal {
     values.push(...filterValues);
   
     const query = `
-      UPDATE "tag"
+      UPDATE "crna_tag"
       SET ${setClauses.join(', ')}
       WHERE ${whereClauses.join(' AND ')}
     `;
