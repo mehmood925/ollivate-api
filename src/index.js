@@ -49,27 +49,27 @@ app.use(
 
 
 // CORS
-app.use((req, res, next) => {
-  const agent = req.headers['user-agent'] || '';
-  const isMobile = /Mobile|Android|iP(hone|od|ad)/i.test(agent);
-  const allowedOrigins = [process.env.REACT_APP_URL];
+// app.use((req, res, next) => {
+//   const agent = req.headers['user-agent'] || '';
+//   const isMobile = /Mobile|Android|iP(hone|od|ad)/i.test(agent);
+//   const allowedOrigins = [process.env.REACT_APP_URL];
 
-  const corsOptions = {
-    origin: (origin, callback) => {
-      if (isMobile) {
-        return callback(null, true); // allow mobile app
-      }
+//   const corsOptions = {
+//     origin: (origin, callback) => {
+//       if (isMobile) {
+//         return callback(null, true); // allow mobile app
+//       }
 
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true); // allow listed domains
-      }
+//       if (!origin || allowedOrigins.includes(origin)) {
+//         return callback(null, true); // allow listed domains
+//       }
 
-      return callback(new Error(errorMessages.CORS_ERROR.message));
-    },
-    maxAge: process.env.CORS_MAX_AGE_SEC || 86400,
-  };
-  cors(corsOptions)(req, res, next);
-});
+//       return callback(new Error(errorMessages.CORS_ERROR.message));
+//     },
+//     maxAge: process.env.CORS_MAX_AGE_SEC || 86400,
+//   };
+//   cors(corsOptions)(req, res, next);
+// });
 
 // SWAGGER UI
 if (process.env.ENV === 'development') {
