@@ -34,7 +34,7 @@ class EvaluationFormController {
       });
       return responseHandler({
         response: res,
-        code: result.aanaStatus === CONSTANTS.AANA_STATUSES.FAILED || !result.aanaStatus ? 400 : 200,
+        code: result.aanaStatus === CONSTANTS.AANA_STATUSES.FAILED  ? 400 : 200,
         result,
       });
     } catch (error) {
