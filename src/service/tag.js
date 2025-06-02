@@ -1351,10 +1351,10 @@ class TagService {
     let levelId;
     let lessonId;
     if (!lastLevel) {
-      const objj =
+      const obj =
         await TagService.createFirstLevelAndLesson(params);
-        levelId = objj.levelId
-        lessonId = objj.lessonId
+        levelId = obj.levelId
+        lessonId = obj.lessonId
         await TagService.createRevisedLesson(levelId);
 
     } else {
@@ -1370,12 +1370,12 @@ class TagService {
               'Level',
               lastLevel.title,
             );
-            const objj = await TagService.createNextLevelAndLesson(
+            const obj = await TagService.createNextLevelAndLesson(
               levelTitle,
               params,
             );
-            levelId = objj.levelId
-            lessonId = objj.lessonId
+            levelId = obj.levelId
+            lessonId = obj.lessonId
             await TagService.createRevisedLesson(levelId);
           } else {
             lessonId = lessons[0].tag_id;
@@ -1401,12 +1401,12 @@ class TagService {
               'Level',
               lastLevel.title,
             );
-            const objj = await TagService.createNextLevelAndLesson(
+            const obj = await TagService.createNextLevelAndLesson(
               levelTitle,
               params,
             );
-            levelId = objj.levelId
-            lessonId = objj.lessonId
+            levelId = obj.levelId
+            lessonId = obj.lessonId
             await TagService.createRevisedLesson(levelId);
           
         } else {
