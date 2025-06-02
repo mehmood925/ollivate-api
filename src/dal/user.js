@@ -272,8 +272,10 @@ class UserDal {
 
   static async getCountByType(params) {
     const query = `
-      SELECT COUNT(*) AS count FROM "user"
-      WHERE is_active = true AND "role" = '${params.role}'
+      SELECT COUNT(*) AS count
+      FROM "user" u
+      JOIN "role" r ON u.role_id = r.id
+      WHERE u.is_active = true AND r.title = '${params.role}'
     `;
     const result = await pool.query(query);
     if (result.rows.length === 0) return [];
@@ -451,6 +453,53 @@ static async deductHearts({ userId }) {
     }
     return bestFilter;
   }
+
+  static async  incrementCeCredits(userId, credits) {
+    const query = `
+        UPDATE public."user"
+        SET ce_credits = ce_credits + $1,
+            updated_at = $2
+        WHERE id = $3
+    `;
+    const values = [credits, new Date(), userId];
+    await pool.query(query, values);
+  }
+
+
+  static async  incrementCeCoins( userId, coins) {
+      const query = `
+          UPDATE public."user"
+          SET ce_coins = ce_coins + $1,
+              updated_at = $2
+          WHERE id = $3
+      `;
+      const values = [coins, new Date(), userId];
+      await pool.query(query, values);
+  }
+
+  /**
+   * Fetches user IDs for CE submissions at specific time windows.
+   * 
+   * Retrieves user IDs for users whose current local time is either:
+   * 1. Between 23:00 and 23:59 in their local timezone, or
+   * 2. Exactly at 00:00 in their local timezone
+   */
+  static async fetchUsersForCeSubmissions ()  {
+    const query = `
+        SELECT id FROM "user"
+        WHERE (
+            EXTRACT(HOUR FROM CURRENT_TIMESTAMP AT TIME ZONE COALESCE(timezone, 'UTC')::text) = 23
+            AND EXTRACT(MINUTE FROM CURRENT_TIMESTAMP AT TIME ZONE COALESCE(timezone, 'UTC')::text) >= 00
+        )
+        OR (
+            EXTRACT(HOUR FROM CURRENT_TIMESTAMP AT TIME ZONE COALESCE(timezone, 'UTC')::text) = 0
+            AND EXTRACT(MINUTE FROM CURRENT_TIMESTAMP AT TIME ZONE COALESCE(timezone, 'UTC')::text) = 0
+        );
+    `;
+
+    const { rows } = await pool.query(query);
+    return rows.map(row => row.id);
+};
 
 }
 module.exports = { UserDal };

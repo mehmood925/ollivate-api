@@ -60,6 +60,7 @@ pipelines:
                   export APPLE_RECEIPT_VALIDATION_URL=$APPLE_RECEIPT_VALIDATION_URL
                   export ALLOW_SEEDER_TO_REWRITE=$ALLOW_SEEDER_TO_REWRITE
                   export ANA_WSDL_URL=$ANA_WSDL_URL
+                  export REACT_APP_URL=$REACT_APP_URL
 
                   # Now create the .env file on EC2 and set the variables
                   echo "Writing environment variables to .env file..."
@@ -101,6 +102,7 @@ pipelines:
                   echo "APPLE_RECEIPT_VALIDATION_URL=$APPLE_RECEIPT_VALIDATION_URL" >> /home/ubuntu/ollivate-api/.env
                   echo "ALLOW_SEEDER_TO_REWRITE=$ALLOW_SEEDER_TO_REWRITE" >> /home/ubuntu/ollivate-api/.env
                   echo "ANA_WSDL_URL=$ANA_WSDL_URL" >> /home/ubuntu/ollivate-api/.env
+                  echo "REACT_APP_URL=$REACT_APP_URL" >> /home/ubuntu/ollivate-api/.env
                   # Set environment and install node modules
                   cd /home/ubuntu/ollivate-api
                   rimraf /home/ubuntu/ollivate-api/node_modules

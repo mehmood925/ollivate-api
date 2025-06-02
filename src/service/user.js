@@ -954,5 +954,15 @@ class UserService {
     if(redeem_type === CONSTANTS.REDEEM_TYPE.PENDING) return this.#getPendingCEprogress({ userId, pagination });
     if(redeem_type === CONSTANTS.REDEEM_TYPE.REDEEMED)return this.#getRedeemedCEprogress({ userId, pagination })
   }
+
+  static async updateUserCredits(userId, ceCredits, isSubmissionSuccessful) {
+    if (isSubmissionSuccessful) {
+        await UserDal.incrementCeCredits( userId, ceCredits);
+    } else {
+        await UserDal.incrementCeCoins(userId, ceCredits);
+    }
+  }
+  
 }
+
 module.exports = { UserService };
