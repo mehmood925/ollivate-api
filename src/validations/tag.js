@@ -285,6 +285,7 @@ module.exports.updateQuestion = Joi.object({
     .required()
     .allow(null),
   reference: safeString.string().htmlStrip().allow(null, '').required(),
+  targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA),
 });
 
 module.exports.listFlaggedQuestions = Joi.object({
