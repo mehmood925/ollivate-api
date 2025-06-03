@@ -21,22 +21,25 @@ class CeSubmissionCron {
             successfulCeSubmissionsUsers.push(parseInt(userId))
           }
         }
-        console.log(successfulCeSubmissionsUsers)
-        const usersQuests = await fetchUsersQuests({userIds: successfulCeSubmissionsUsers});
+        if (successfulCeSubmissionsUsers.length === 0) { return }
+        const usersQuests = await fetchUsersQuests({ userIds: successfulCeSubmissionsUsers });
         const ceSubmissionHistroy = await CeSubmissionHistoryDal.getByIndexes({
-          user_id: successfulCeSubmissionsUsers
+          index: {
+            user_id: successfulCeSubmissionsUsers
+          }
         });
-        
-        // logger.info('Successful Ce Submissions Users',successfulCeSubmissionsUsers, usersQuests)
-        // await Promise.all(
-        //   usersQuests.map(userQuest => { 
-        //     return processCeSubmissionQuest({
-        //       userId: userQuest.userId,
-        //       ceCredits: userQuest.ceCredits,
-        //       data: userQuest
-        //     });
-        //   })
-        // );
+        logger.info('Successful Ce Submissions Users', JSON.stringify(successfulCeSubmissionsUsers));
+        await Promise.all(
+          usersQuests.map(userQuest => {
+            return processCeSubmissionQuest({
+              userId: userQuest.userId,
+              ceCredits: userQuest.ceCredits,
+              data: userQuest,
+              ceSubmissionHistroy
+            });
+          })
+        );
+
       } catch (error) {
         logger.error('Error in CE Submission Cron:', error.message);
         throw new CustomError(ERROR_CODES.CE_SUBMISSION.message);

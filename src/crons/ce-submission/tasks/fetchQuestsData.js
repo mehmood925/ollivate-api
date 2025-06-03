@@ -23,13 +23,11 @@ async function fetchQuestData(params) {
         if (!quest?.id) return [];
 
         const questId = quest.id;
-        console.log(questId)
         const [usersActiveQuests, allQuestStages, users] = await Promise.all([
             CrnaUserQuestDal.getUsersActiveQuestsByQuestId({ userIds, questId }),
             QuestStageDal.getAllByIndex("quest_id", questId),
             UserDal.getUsersByIds(userIds)
         ]);
-        // console.log(usersActiveQuests)
         if (!usersActiveQuests.length || !allQuestStages.length) return [];
 
         const stageIdToStageMap = new Map(allQuestStages.map(stage => [stage.id, stage]));
@@ -50,11 +48,8 @@ async function fetchQuestData(params) {
         for (const userQuest of usersActiveQuests) {
             const ceCredits = users.find(user => user.id === userQuest.user_id)?.ce_credits;
             const stage = stageIdToStageMap.get(userQuest.stage_id);
-            console.log(stage)
             if (!stage) continue;
-
             const values = stageIdToValuesMap.get(stage.id);
-            console.log(values)
             if (!values || values.length === 0) continue;
 
             results.push({

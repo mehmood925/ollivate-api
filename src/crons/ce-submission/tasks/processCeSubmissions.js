@@ -1,6 +1,6 @@
 const { CONSTANTS } = require('../../../constant/constant');
 const { CrnaUserTagDal } = require('../../../dal');
-const { CeSubmissionHistory } = require('../../../dal/ceSubmissionHistory');
+const {  CeSubmissionHistoryDal } = require('../../../dal/ceSubmissionHistory');
 const AanaService = require('../../../service/aana');
 const { UserService } = require('../../../service/user');
 
@@ -15,8 +15,6 @@ async function processUserSubmissions(userId, userSubmissions) {
             return total + getCreditsFromOldestPayload(submission);
         }, 0);
 
-        // console.log('Credit Earned:', { userId, earnedDate: evaluation_form_payload.earnedDate, totalCreditsEarned });
-
         const ceCreditsEarned = totalCreditsEarned;
         const latestDate = getLatestTimestamp(evaluation_form_payload);
         const payload = {
@@ -24,26 +22,26 @@ async function processUserSubmissions(userId, userSubmissions) {
             ceCreditsEarned,
         };
 
-        // const resp = await AanaService.submitReport(payload); // TODO: Uncomment this
-        const resp = {
-            "IsSubmissionSuccessful": true,
-            "Message": "Credit submitted successfully.",
-            "IsSubmissionValid": true
-        }
+        const resp = await AanaService.submitReport(payload);
+        // const resp = {
+        //     "IsSubmissionSuccessful": true,
+        //     "Message": "Credit submitted successfully.",
+        //     "IsSubmissionValid": true
+        // }
         const { IsSubmissionSuccessful } = resp;
         const status = IsSubmissionSuccessful ? CONSTANTS.AANA_STATUSES.SUCCESS : CONSTANTS.AANA_STATUSES.FAILED;
 
         await CrnaUserTagDal.UpdateCrnaUserTags(userSubmissions, status, payload, resp);
         await UserService.updateUserCredits(userId, ceCreditsEarned, IsSubmissionSuccessful);
         if (IsSubmissionSuccessful) {
-            await CeSubmissionHistory.create({
+            await CeSubmissionHistoryDal.create({
                 user_id: userId,
                 ce_credits: ceCreditsEarned,
-                awarded_date: Math.floor(Date.now() / 1000),
+                awarded_at: Date.now(),
             })
         }
 
-        // console.log(`Processed submissions for user ${userId} successfully`);
+        console.log(`Processed submissions for user ${userId} successfully`);
 
         return IsSubmissionSuccessful
     } catch (error) {
