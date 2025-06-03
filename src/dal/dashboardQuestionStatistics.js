@@ -46,7 +46,7 @@ class DashboardQuestionStatisticsDal {
     };
   }
 
-  static async generateQuestionStatisticsQueryWithCategory(params) {
+  static async generateQuestionStatisticsQuery(params) {
     const { page, limit, filters } = params;
     const { name, categoryId, sortBy, sortByTime, flagged } = filters;
     const offset = (page - 1) * limit;

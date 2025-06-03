@@ -51,7 +51,13 @@ class DashboardController {
 
   static async questionStatistics(req, res, next) {
     try {
-      const result = await DashboardService.questionStatistics(req.body);
+      const { role } = req.body.filters;
+      let result;
+      if (role === CONSTANTS.ROLE_SRNA) {
+        result = await DashboardService.questionStatisticsSRNA(req.body);
+      } else {
+        result = await DashboardService.questionStatisticsCRNA(req.body);
+      }
       return responseHandler({
         response: res,
         result,
