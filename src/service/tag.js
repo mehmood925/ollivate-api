@@ -127,6 +127,7 @@ class TagService {
       params.parentId,
       params.type,
       params.user.role_title,
+      params.targetRole,
     );
   }
 

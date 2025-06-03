@@ -397,6 +397,7 @@ module.exports.listDataByParentAndType = Joi.object({
     .valid(CONSTANTS.DOMAIN, CONSTANTS.CATEGORY, CONSTANTS.TOPIC, CONSTANTS.LEVEL, CONSTANTS.LESSON, CONSTANTS.QUESTION)
     .required(),
   parentId: Joi.string().min(1).max(1000000).required(),
+  targetRole: safeString.string().valid(CONSTANTS.CRNA, CONSTANTS.SRNA),
 });
 
 module.exports.updateQuestionIcon = Joi.object({
