@@ -4,7 +4,6 @@ const {
     CrnaUserQuestDal,
     QuestStageDal,
     RoleDal,
-    QuestValueDal,
     UserDal,
     StageValueDal
 } = require("../../../dal");
@@ -24,7 +23,7 @@ async function fetchQuestData(params) {
 
         const questId = quest.id;
         const [usersActiveQuests, allQuestStages, users] = await Promise.all([
-            CrnaUserQuestDal.getUsersActiveQuestsByQuestId({ userIds, questId }),
+            CrnaUserQuestDal.getUsersWithActiveNonExpiringQuestById({ userIds, questId }),
             QuestStageDal.getAllByIndex("quest_id", questId),
             UserDal.getUsersByIds(userIds)
         ]);

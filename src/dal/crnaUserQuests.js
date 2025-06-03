@@ -78,7 +78,7 @@ class CrnaUserQuestDal {
     return result.rows[0];
   }
 
-  static async getUsersActiveQuestsByQuestId(params) {
+  static async getUsersWithActiveNonExpiringQuestById(params) {
     const { userIds, questId } = params;
     if (!userIds || !Array.isArray(userIds) || userIds.length === 0) {
       return [];
