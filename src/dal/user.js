@@ -272,8 +272,10 @@ class UserDal {
 
   static async getCountByType(params) {
     const query = `
-      SELECT COUNT(*) AS count FROM "user"
-      WHERE is_active = true AND "role" = '${params.role}'
+      SELECT COUNT(*) AS count
+      FROM "user" u
+      JOIN "role" r ON u.role_id = r.id
+      WHERE u.is_active = true AND r.title = '${params.role}'
     `;
     const result = await pool.query(query);
     if (result.rows.length === 0) return [];

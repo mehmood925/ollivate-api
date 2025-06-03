@@ -70,7 +70,7 @@
         "Heart Failure- Anesthetic Management"
       ],
       "question": "Which risk model is preferred for estimating perioperative risk in heart failure patients undergoing noncardiac surgery?",
-      "correct_answer_explanation": "The Revised Cardiac Risk Index (RCRI) is a validated tool that predicts perioperative cardiac complications in noncardiac surgery. It incorporates six key predictors: 1. High-risk surgery 2. History of ischemic heart disease 3. Heart failure 4. Cerebrovascular disease 5. Diabetes requiring insulin 6. Preoperative creatinine >2.0 mg/dL. Patients with heart failure score higher on the RCRI, highlighting the importance of careful perioperative optimization."
+      "correct_answer_explanation": "The Revised Cardiac Risk Index (RCRI) is a validated tool that predicts perioperative cardiac complications in noncardiac surgery. It incorporates six key predictors"
     },
     {
       "question_id": "HF_AM_005",
@@ -124,7 +124,7 @@
         "Heart Failure- Anesthetic Management"
       ],
       "question": "Which preoperative intervention is most appropriate for a patient with newly diagnosed heart failure with reduced ejection fraction (HFrEF) scheduled for elective noncardiac surgery?",
-      "correct_answer_explanation": "Newly diagnosed HFrEF carries a high perioperative risk of decompensation, arrhythmias, and mortality. Surgery induces physiologic stress, exacerbating fluid shifts, hemodynamic instability, and myocardial ischemia. Clinical guidelines recommend delaying elective surgery for at least three months to allow medical optimization with: • Beta-blockers (if tolerated) • ACE inhibitors/ARNIs • Diuretics (as needed) • Mineralocorticoid receptor antagonists (as indicated)."
+      "correct_answer_explanation": "Newly diagnosed HFrEF carries a high perioperative risk of decompensation, arrhythmias, and mortality. Surgery induces physiologic stress, exacerbating fluid shifts, hemodynamic instability, and myocardial ischemia. Clinical guidelines recommend delaying elective surgery for at least three months to allow medical optimization with"
     },
     {
       "question_id": "HF_AM_008",
@@ -142,7 +142,7 @@
         "Heart Failure- Anesthetic Management"
       ],
       "question": "Which anesthetic agent is preferred for induction in a patient with severe heart failure undergoing noncardiac surgery?",
-      "correct_answer_explanation": "Patients with severe HF are at risk for hypotension and hemodynamic instability during anesthetic induction. Etomidate is ideal because it: • Maintains hemodynamic stability • Does not depress myocardial contractility • Minimizes vasodilation"
+      "correct_answer_explanation": "Patients with severe HF are at risk for hypotension and hemodynamic instability during anesthetic induction. Etomidate is ideal because it"
     },
     {
       "question_id": "HF_AM_009",
@@ -160,7 +160,7 @@
         "Heart Failure- Anesthetic Management"
       ],
       "question": "Which of the following strategies is most appropriate for postoperative fluid management in a patient with heart failure?",
-      "correct_answer_explanation": "Heart failure patients are highly susceptible to fluid overload due to reduced cardiac reserve and impaired natriuresis. The best approach is goal-directed fluid therapy (GDFT), which involves: • Hemodynamic monitoring to assess volume status • Careful fluid administration based on cardiac function • Early use of diuretics to prevent pulmonary edema"
+      "correct_answer_explanation": "Heart failure patients are highly susceptible to fluid overload due to reduced cardiac reserve and impaired natriuresis. The best approach is goal-directed fluid therapy (GDFT), which involves"
     },
     {
       "question_id": "HF_AM_010",
@@ -196,7 +196,7 @@
         "Heart Failure- Anesthetic Management"
       ],
       "question": "Which preoperative assessment factor is most predictive of adverse cardiac events in heart failure patients undergoing noncardiac surgery?",
-      "correct_answer_explanation": "Functional status is a key determinant of perioperative risk in heart failure (HF) patients. A self-reported inability to walk four blocks or climb two flights of stairs without significant symptoms is associated with increased perioperative complications, including: • Higher rates of perioperative heart failure exacerbation • Increased risk of myocardial infarction and arrhythmias • Greater likelihood of postoperative mechanical ventilation"
+      "correct_answer_explanation": "Functional status is a key determinant of perioperative risk in heart failure (HF) patients. A self-reported inability to walk four blocks or climb two flights of stairs without significant symptoms is associated with increased perioperative complications, including"
     },
     {
       "question_id": "HF_AM_012",
@@ -250,7 +250,7 @@
         "Heart Failure- Anesthetic Management"
       ],
       "question": "Which of the following postoperative complications is most concerning in a heart failure patient following noncardiac surgery?",
-      "correct_answer_explanation": "Pulmonary edema is the most serious complication due to: • Increased capillary hydrostatic pressure from elevated left ventricular end-diastolic pressure • Reduced left ventricular compliance leading to fluid backup • Postoperative fluid administration exacerbating volume overload"
+      "correct_answer_explanation": "Pulmonary edema is the most serious complication due to"
     },
     {
       "question_id": "HF_AM_015",
