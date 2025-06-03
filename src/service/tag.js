@@ -17,6 +17,7 @@ const {
   CrnaUserStarredDal,
   CrnaUserNotesDal,
   CrnaUserQuestionBacklogDal,
+  CrnaQuestionOptionDal,
 } = require('../dal');
 const { QuestionOptionDal } = require('../dal/questionOption');
 const { QuestionAnswerDal } = require('../dal/questionAnswer');
@@ -1492,28 +1493,34 @@ class TagService {
   }
 
   static async getQuestionById(params) {
-    const existance = await TagDal.verifyTagExistance([
+    const targetRole = getDefaultTargetRole(params.targetRole);
+    const TargetTagDal = targetRole === CONSTANTS.ROLE_SRNA ? TagDal : CrnaTagDal;
+    const TargetQuestionOptionDal = targetRole === CONSTANTS.ROLE_SRNA ? QuestionOptionDal : CrnaQuestionOptionDal;
+
+    const existance = await TargetTagDal.verifyTagExistance([
       { id: params.id, type: 'question' },
     ]);
     if (existance) {
-      const questionWithSearchIndex = await TagDal.getTagAndTagTagRel(
+      const questionWithSearchIndex = await TargetTagDal.getTagAndTagTagRel(
         params.id,
       );
       const tagSearchIndex =
         questionWithSearchIndex.tag_search_index.split('-');
-      const topicTitle = tagSearchIndex[2];
-      const topic = await TagDal.getTopicByName(
-        topicTitle,
-        `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}`,
+      const topicTitle = tagSearchIndex[targetRole === CONSTANTS.ROLE_SRNA ? 2 : 1];
+      const topicSearchIndex = targetRole === CONSTANTS.ROLE_SRNA ? `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}` : `${tagSearchIndex[0]}-${tagSearchIndex[1]}`
+
+      const topic = await TargetTagDal.getTopicByName(
+        topicTitle?.trim(),
+        topicSearchIndex?.trim()
       );
-      const questionDetails = await TagDal.getQuestionById(params.id, topic.id);
+      const questionDetails = await TargetTagDal.getQuestionById(params.id, topic.id);
       if (questionDetails) {
         if (questionDetails.icon) {
           const res = questionDetails.icon?.split('_9e550abf5adb_');
           questionDetails.file_name = res[1];
         }
-        const optionsResult = await QuestionOptionDal.getOptions(params.id);
-        const answerResult = await QuestionOptionDal.getCorrectOptions(
+        const optionsResult = await TargetQuestionOptionDal.getOptions(params.id);
+        const answerResult = await TargetQuestionOptionDal.getCorrectOptions(
           params.id,
         );
         questionDetails.options = optionsResult;

@@ -145,6 +145,7 @@ tagRouter.get(
 tagRouter.get(
   '/admin/getQuestionById',
   authMiddleware('get-question-by-id'),
+  validationMiddleware(tagValidations.getQuestionById),
   TagController.getQuestionById,
 );
 

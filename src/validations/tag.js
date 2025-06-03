@@ -305,6 +305,7 @@ module.exports.createQuestion = Joi.object({
   reference: safeString.string().htmlStrip().allow(null, '').required(),
   hintUrl: safeString.string().htmlStrip().allow(null).required(),
   rationaleUrl: safeString.string().htmlStrip().allow(null).required(),
+  targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA)
 });
 
 module.exports.updateQuestion = Joi.object({
@@ -449,3 +450,7 @@ module.exports.listByType = Joi.object({
   targetRole: safeString.string().valid(CONSTANTS.SRNA, CONSTANTS.CRNA).required(),
 });
 
+module.exports.getQuestionById = Joi.object({
+  id: Joi.number().min(1).required(),
+  targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA),
+});

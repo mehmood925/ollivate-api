@@ -1459,7 +1459,7 @@ class CrnaTagService {
     const topic = await CrnaTagDal.getTagAndTagTagRel(level.parent_id);
     const category = await CrnaTagDal.getTagAndTagTagRel(topic.parent_id);
     const domain = await CrnaTagDal.getTagAndTagTagRel(category.parent_id);
-    return `${domain.title}-${category.title}-${topic.title}-${level.title}-${lesson.title}`;
+    return `${category.title}-${topic.title}-${level.title}-${lesson.title}`;
   }
 
   static async handleOptionResponseSummary(optionsData, question) {
