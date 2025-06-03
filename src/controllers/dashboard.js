@@ -1,3 +1,4 @@
+const { CONSTANTS } = require('../constant/constant');
 const { DashboardService } = require('../service/dashboard');
 const { responseHandler } = require('../utils/response');
 
@@ -28,9 +29,17 @@ class DashboardController {
 
   static async questionStats(req, res, next) {
     try {
-      const result = await DashboardService.questionStats({
-        domainId: req.query.domainId,
-      });
+      const { role, domainId, categoryId } = req.query;
+      let result;
+      if (role === CONSTANTS.ROLE_SRNA) {
+        result = await DashboardService.questionStatsSRNA({
+          domainId,
+        });
+      } else {
+        result = await DashboardService.questionStatsCRNA({
+          categoryId,
+        });  
+      }
       return responseHandler({
         response: res,
         result,
