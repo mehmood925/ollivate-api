@@ -48,6 +48,39 @@ class CrnaUserQuestionTimelineDal {
     const result = await pool.query(query, [userId, formattedDate]);
     return parseInt(result.rows[0]?.count ?? 0, 10);
   }
+
+  static async generateReportQueryWithCategoryId(params) {
+    const { startDate, endDate } = params.range;
+    const { category } = params;
+    const query = `
+      SELECT 
+        cuqt.question_id AS id,
+        cuqt.status
+        FROM
+        crna_user_question_timeline cuqt
+      INNER JOIN crna_tag ct on cuqt.question_id = ct.id
+      INNER JOIN crna_tag_tag_rel cttr on ct.id = cttr.tag_id
+      WHERE 
+      TRIM(split_part(cttr.tag_search_index, '-', 1)) = '${category}'
+      AND cuqt.created_at BETWEEN '${startDate}' AND '${endDate}'
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
+
+  static async generateReportQueryWithoutCategoryId(params) {
+    const { startDate, endDate } = params.range;
+    const query = `
+    SELECT 
+      question_id AS id, status
+    FROM 
+      crna_user_question_timeline
+    WHERE 
+    created_at BETWEEN '${startDate}' AND '${endDate}'
+    `;
+    const result = await pool.query(query);
+    return result.rows;
+  }
   
 }
 
