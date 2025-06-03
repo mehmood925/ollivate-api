@@ -57,3 +57,7 @@ module.exports.questionStats = Joi.object({
   }
   return value;
 });
+
+module.exports.userBreakdown = Joi.object({
+  role: Joi.string().valid('srna', 'crna').required(),
+});

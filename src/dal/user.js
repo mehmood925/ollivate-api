@@ -303,9 +303,17 @@ class UserDal {
     return result.rows[0].count * 1;
   }
 
-  static async getNewUserCount(date) {
+  static async getNewUserCount(params) {
+    const { date, role } = params;
     const query = `
-     SELECT COUNT(*) AS count FROM "user" WHERE is_active = true AND created_at >= '${date}'
+     SELECT COUNT(*) AS count 
+     FROM "user" u 
+     JOIN "role" r ON u.role_id = r.id 
+     WHERE u.is_active = true 
+     AND 
+     r.title = '${role}' 
+     AND 
+     u.created_at >= '${date}'
     `;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
