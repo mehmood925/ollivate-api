@@ -1293,7 +1293,7 @@ class TagService {
       let result = await dal.getTopicById(params.id);
       const tags = result.tag_search_index.split('-');
       let domain; 
-      if(params.roleType === CONSTANTS.CRNA){
+      if(params.roleType !== CONSTANTS.CRNA){
          domain = await TagDal.getDomainByName(tags[0]);
          result.domain_title = domain.title;
          result.domain_id = domain.id;

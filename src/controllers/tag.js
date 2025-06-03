@@ -183,7 +183,7 @@ class TagController {
   static async getFilterDropdownData(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const roleType = req.query.type;
+      const roleType = req.query.roleType;
       let result;
       if(roleType !== CONSTANTS.CRNA){
           result = await TagService.getFilterDropdownData({
