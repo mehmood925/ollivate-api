@@ -729,6 +729,26 @@ static generateListConsoleCrnaTagsQuery(params) {
 }
 
 
+static async getFirstAndLastEntry(params) {
+    const query = `SELECT 
+      MIN(created_at) AS earliest_created_at, 
+      MAX(created_at) AS latest_created_at
+      FROM "crna_tag" WHERE type = '${params.type}'`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getDropdownTitles(params) {
+    const { page, limit, type } = params;
+    const offset = (page - 1) * limit;
+    const query = `SELECT id, title
+      FROM "crna_tag" WHERE type = '${type}' LIMIT ${limit} OFFSET ${offset}`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows;
+  }
+
 }
 
 module.exports = { CrnaTagDal };

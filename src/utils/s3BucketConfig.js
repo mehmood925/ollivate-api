@@ -199,6 +199,12 @@ const uploadPdfToS3FromBuffer = async (fileBuffer, s3Key, contentType = 'applica
 
 module.exports = { uploadPdfToS3FromBuffer };
 
+const getCleanFileName = ({ file, name, type }) => {
+  const extension = file?.originalname?.split('.').pop()?.toLowerCase() || 'pdf';
+  const safeName = name?.toString().trim().replace(/[^\w\-]+/g, '-').toLowerCase() || 'file';
+  const timestamp = Date.now();
+  return `${safeName}-${type}-${timestamp}.${extension}`;
+};
 
 
 
@@ -210,5 +216,6 @@ module.exports = {
   uploadToS3,
   validateFile,
   uploadJpgToS3,
-  uploadPdfToS3FromBuffer
+  uploadPdfToS3FromBuffer,
+  getCleanFileName
 };

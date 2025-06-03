@@ -181,9 +181,20 @@ class TagController {
   static async getFilterDropdownData(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getFilterDropdownData({
+      const roleType = req.query.type;
+      let result;
+      if(roleType !== 'crna'){
+          result = await TagService.getFilterDropdownData({
         type: req.query.type,
       });
+      }
+     
+      else{
+         result = await TagService.getFilterDropdownDataCrna({
+        type: req.query.type,
+      });
+        
+      }
       return responseHandler({
         response: res,
         result,
@@ -217,6 +228,10 @@ class TagController {
   static async createTopic(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
+      if(req.files){
+          req.body.horizontal_pdf = req.files.horizontal_pdf[0];
+          req.body.vertical_pdf = req.files.vertical_pdf[0]; 
+      }
       const result = await TagService.createTopic(req.body);
       return responseHandler({
         response: res,
@@ -256,6 +271,10 @@ class TagController {
   static async updateTopic(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
+       if(req.files){
+          req.body.horizontal_pdf = req.files.horizontal_pdf[0];
+          req.body.vertical_pdf = req.files.vertical_pdf[0]; 
+      }
       const result = await TagService.updateTopic(req.body);
       return responseHandler({
         response: res,

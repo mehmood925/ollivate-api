@@ -6,7 +6,7 @@ const {
   shuffleLevel,
   shuffleAndReturnList,
 } = require('../utils/shuffle');
-const { uploadFileToS3, deleteFromS3, uploadPdfToS3FromBuffer } = require('../utils/s3BucketConfig');
+const { uploadFileToS3, deleteFromS3, uploadPdfToS3FromBuffer, getCleanFileName } = require('../utils/s3BucketConfig');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const {
@@ -1014,6 +1014,41 @@ class TagService {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
     }
   }
+
+  static async getFilterDropdownDataCrna(params) {
+    params.page = 1;
+    params.limit = 100;
+    let categoryDropdown = null;
+    if (
+      params.type === CONSTANTS.CATEGORY ||
+      params.type === CONSTANTS.TOPIC ||
+      params.type === CONSTANTS.QUESTION
+    ) {
+      const adminList = await UserDal.listAllAdmins(params);
+      const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
+      const creationTimeRange = await CrnaTagDal.getFirstAndLastEntry(params);
+      const titles = await CrnaTagDal.getDropdownTitles(params);
+      if (params.type === CONSTANTS.TOPIC) {
+        categoryDropdown = await CrnaTagDal.getDropdownTitles({
+          ...params,
+          type: CONSTANTS.CATEGORY,
+        });
+      }
+      return {
+        consoleManagementType: params.type,
+        titles,
+        status,
+        categoryDropdown,
+        adminList,
+        creationTimeRange,
+      };
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
+  }
+
+
+
 
   static async updateCategory(params) {
     const { id, name, status, domainId, loggedUser } = params;
@@ -3116,6 +3151,7 @@ class TagService {
 
     return { parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories }
   }
+
 
 
  
