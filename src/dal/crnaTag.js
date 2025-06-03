@@ -837,15 +837,15 @@ class CrnaTagDal {
       FROM 
         crna_tag AS topic
       JOIN 
-        user_tag AS topic_tag ON topic.id = topic_tag.tag_id AND topic_tag.user_id = $2
+        crna_user_tag AS topic_tag ON topic.id = topic_tag.tag_id AND topic_tag.user_id = $2
       JOIN 
         crna_tag AS category ON topic.parent_id = category.id
       JOIN 
-        user_tag AS category_tag ON category.id = category_tag.tag_id AND category_tag.user_id = $2
-      JOIN 
+        crna_user_tag AS category_tag ON category.id = category_tag.tag_id AND category_tag.user_id = $2
+      LEFT JOIN 
         crna_tag AS domain ON category.parent_id = domain.id
       JOIN 
-        user_tag AS domain_tag ON domain.id = domain_tag.tag_id AND domain_tag.user_id = $2
+        crna_user_tag AS domain_tag ON domain.id = domain_tag.tag_id AND domain_tag.user_id = $2
       WHERE 
         topic.id = $1;
     `;
@@ -1221,7 +1221,7 @@ class CrnaTagDal {
         crna_tag category ON topic_ttr.parent_id = category.id
     INNER JOIN 
       crna_tag_tag_rel category_ttr on (category.id = category_ttr.tag_id)
-    INNER JOIN 
+    LEFT JOIN 
         crna_tag domain ON category_ttr.parent_id = domain.id
     WHERE 
         t.id = $1 AND t.type = 'question';
@@ -1802,7 +1802,7 @@ class CrnaTagDal {
       const tagTagRelQuery = `INSERT INTO "crna_tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
       VALUES ($1, $2, $3, $4) RETURNING id`;
 
-      const tagSearchIndex = `${params.domain.title}-${params.category.title}-${params.topic.title}`;
+      const tagSearchIndex = `${params.category.title}-${params.topic.title}`;
 
       const tagTagRelValues = [
         tag.id,
@@ -1952,7 +1952,7 @@ class CrnaTagDal {
         th.type
       FROM tag_hierarchy th
       WHERE 
-        th.type IN ('domain', 'category', 'topic')
+        th.type IN ('category', 'topic')
     `;
     const response = await pool.query(query);
     return response.rows;
