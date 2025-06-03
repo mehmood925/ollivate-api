@@ -286,7 +286,9 @@ class TagController {
 
   static async createQuestion(req, res, next) {
     try {
-      const result = await TagService.createQuestion(
+      const targetRole = getDefaultTargetRole(req.query?.targetRole)
+      const TargetTagService = targetRole === CONSTANTS.ROLE_SRNA ? TagService : CrnaTagService;
+      const result = await TargetTagService.createQuestion(
         req.body,
         req.headers.loggedUser,
       );
