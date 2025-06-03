@@ -818,22 +818,22 @@ const stageValues = [
     value: 1,
   },
   {
-    stage_id: 'Submit 3 CE credits',
+    stage_id: 'Submit 2 CE credits',
     action_item: 'x1',
     value: 2,
   },
   {
-    stage_id: 'Submit 5 CE credits',
+    stage_id: 'Submit 3 CE credits',
     action_item: 'x1',
     value: 3,
   },
   {
-    stage_id: 'Submit 10 CE credits',
+    stage_id: 'Submit 4 CE credits',
     action_item: 'x1',
     value: 4,
   },
   {
-    stage_id: 'Submit 20 CE credits',
+    stage_id: 'Submit 5 CE credits',
     action_item: 'x1',
     value: 5,
   },
