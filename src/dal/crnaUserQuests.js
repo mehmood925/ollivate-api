@@ -89,9 +89,10 @@ class CrnaUserQuestDal {
     WHERE user_id = ANY($1)
       AND quest_id = $2
       AND is_complete = false
+      AND expires_on = $3
   `;
 
-    const values = [userIds, questId];
+    const values = [userIds, questId, -1];
     const result = await pool.query(query, values);
 
     return result.rows;
