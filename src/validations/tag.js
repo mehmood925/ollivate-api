@@ -158,6 +158,7 @@ module.exports.listConsoleQuestions = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
   limit: Joi.number().min(1).max(1000).required(),
   filters: Joi.object({
+    targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA),
     name: Joi.array()
       .items(
         safeString
@@ -284,6 +285,7 @@ module.exports.updateQuestion = Joi.object({
     .required()
     .allow(null),
   reference: safeString.string().htmlStrip().allow(null, '').required(),
+  targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA),
 });
 
 module.exports.listFlaggedQuestions = Joi.object({

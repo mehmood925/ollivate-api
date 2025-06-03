@@ -37,6 +37,7 @@ const axios = require('axios');
 const constant = require('../constant/constant');
 const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
 const { TempFileService } = require('./tempFile');
+const { getDefaultTargetRole } = require('../utils/common');
 
 class TagService {
   static async isValidUrl(url) {
@@ -1266,8 +1267,18 @@ class TagService {
   }
 
   static async listConsoleQuestions(params) {
-    const query = TagDal.generateListQuestionsQuery(params);
-    const result = await TagDal.fetchByQuery(query);
+    let result = null;
+    const targetRole = getDefaultTargetRole(params.filters.targetRole);
+    if(targetRole === CONSTANTS.ROLE_SRNA){
+      const query = TagDal.generateListQuestionsQuery(params);
+      result = await TagDal.fetchByQuery(query);
+    }
+
+    if(targetRole === CONSTANTS.ROLE_CRNA){
+      const query = CrnaTagDal.generateListQuestionsQuery(params);
+      result = await CrnaTagDal.fetchByQuery(query);
+    }
+
     return result;
   }
 
