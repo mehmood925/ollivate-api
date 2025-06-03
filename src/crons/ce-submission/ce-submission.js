@@ -9,7 +9,7 @@ const processCeSubmissionQuest = require('./tasks/processUserQuest');
 const { CeSubmissionHistoryDal } = require('../../dal/ceSubmissionHistory');
 class CeSubmissionCron {
   static async scheduleCeSubmissionProcessing() {
-    cron.schedule('*/1 * * * *', async () => {
+    cron.schedule('*/15 * * * *', async () => {
       try {
         logger.info('CE SUBMISSION CRON JOB EXECUTED');
         const pendingSubmissions = await fetchPendingCeSubmissions();
