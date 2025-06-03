@@ -24,9 +24,6 @@ class AanaService {
 
   static async verfiyAanaMember(params) {
     try {
-      if (params.aana_status === CONSTANTS.AANA_USER_STATUSES.VERIFIED) {
-        return true
-      }
       const client = await this.getClient();
       const result = await client.callMethod('IsValidAanaMemberAsync', {
         aanaMemberID: params.aanaMemberID,

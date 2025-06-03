@@ -336,7 +336,7 @@ class CrnaTagDal {
       ON ct.id = ttr.tag_id
       
       WHERE ${whereClauses}
-      AND (cut.aana_evaluation_form_status IS NULL OR cut.aana_evaluation_form_status='${CONSTANTS.AANA_STATUSES.FAILED}')
+      AND (cut.aana_evaluation_form_status IS NULL OR cut.aana_evaluation_form_status <> '${CONSTANTS.AANA_STATUSES.SUCCESS}')
       ORDER BY cut.created_at DESC
     `;
 

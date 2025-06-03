@@ -2290,13 +2290,13 @@ class TagService {
       if (daysLeft != null) {
         tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = daysLeft
       }
-
-      if (feedbackTopic && feedbackTopic.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.SUCCESS) {       
+      const aanaStatus = feedbackTopic && feedbackTopic?.aana_evaluation_form_status;
+      if (aanaStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
         tag[CONSTANTS.PROGRESS] = 100;
         tag[CONSTANTS.SUBMISSION_DAYS_LEFT] = null;
-      } else if (feedbackTopic && feedbackTopic.aana_evaluation_form_status === CONSTANTS.AANA_STATUSES.FAILED) {
+      } else if (aanaStatus === CONSTANTS.AANA_STATUSES.FAILED || aanaStatus === CONSTANTS.AANA_STATUSES.PENDING) {
         tag[CONSTANTS.PROGRESS] = 99;
-      } 
+      }
     } else {
       if(tag?.type === 'topic' && tag?.submission_date) {
         // console.log('inside topic')
@@ -2323,7 +2323,7 @@ class TagService {
           visitedTags = new Set(),
           feedbackTopic
         );
-        if(child.type === 'feedback-lesson' || child.title.includes('Feedback Level')) {feedbackChilds++;}
+        if(child.title.includes('Feedback Level')) {feedbackChilds++;}
         else { tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;}
         childrenWithProgress.push(updatedChild);
       }
