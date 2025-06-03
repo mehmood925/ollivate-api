@@ -2,6 +2,17 @@ const Joi = require('joi');
 const { safeString } = require('./customValidation');
 const { CONSTANTS } = require('../constant/constant');
 
+
+
+const fileSchema = Joi.object({
+  fieldname: Joi.string().required(),
+  originalname: Joi.string().required(),
+  encoding: Joi.string().required(),
+  mimetype: Joi.string().required(),
+  buffer: Joi.binary().required(),
+  size: Joi.number().positive().required(),
+});
+
 module.exports.listConsoleDomains = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
   limit: Joi.number().min(1).max(1000).required(),
@@ -35,36 +46,46 @@ module.exports.listConsoleDomains = Joi.object({
 module.exports.listConsoleCategories = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
   limit: Joi.number().min(1).max(1000).required(),
+
+  roleType: Joi.string().valid(CONSTANTS.CRNA, CONSTANTS.SRNA).default(CONSTANTS.SRNA),
+
   filters: Joi.object({
     name: Joi.array()
       .items(
         safeString
           .string()
           .htmlStrip()
-          // .withoutEquals()
           .withoutBraces()
           .trim()
           .max(80)
-          .required(),
+          .required()
       )
       .allow(null)
       .required(),
+
     status: Joi.array()
       .items(Joi.string().valid('active', 'inactive').required())
       .allow(null)
       .required(),
+
     createdBy: Joi.array()
       .items(Joi.number().integer().max(100000).required())
       .allow(null)
       .required(),
-    domainId: Joi.array()
-      .items(Joi.number().integer().max(100000).required())
-      .allow(null)
-      .required(),
+
+    domainId: Joi.alternatives().conditional(Joi.ref('roleType'), {
+      is: 'srna',
+      then: Joi.array()
+        .items(Joi.number().integer().max(100000).required())
+        .required(),
+      otherwise: Joi.optional(),
+    }),
+
     fromDate: Joi.date().iso().allow(null).required(),
     toDate: Joi.date().iso().allow(null).required(),
   }).required(),
 });
+
 
 module.exports.createCategory = Joi.object({
   name: safeString
@@ -75,11 +96,22 @@ module.exports.createCategory = Joi.object({
     .trim()
     .max(80)
     .required(),
-  domainId: Joi.number().min(1).max(100000).required(),
+
+  roleType: Joi.string()
+    .valid(CONSTANTS.CRNA, CONSTANTS.SRNA)
+    .default(CONSTANTS.SRNA),
+
+  domainId: Joi.alternatives().conditional('roleType', {
+    is: CONSTANTS.SRNA,
+    then: Joi.number().min(1).max(100000).required(),
+    otherwise: Joi.optional()
+  }),
 });
+
 
 module.exports.updateCategory = Joi.object({
   id: Joi.number().min(1).max(100000).required(),
+
   name: safeString
     .string()
     .htmlStrip()
@@ -89,25 +121,58 @@ module.exports.updateCategory = Joi.object({
     .trim()
     .allow(null)
     .required(),
-  status: Joi.string().valid('active', 'inactive').allow(null).required(),
-  domainId: Joi.number().integer().allow(null).required(),
+
+  status: Joi.string()
+    .valid('active', 'inactive')
+    .allow(null)
+    .required(),
+
+  roleType: Joi.string()
+    .valid(CONSTANTS.CRNA, CONSTANTS.SRNA)
+    .default(CONSTANTS.SRNA),
+
+  domainId: Joi.alternatives().conditional('roleType', {
+    is: CONSTANTS.SRNA,
+    then: Joi.number().integer().min(1).max(100000).required(),
+    otherwise: Joi.any().valid(null).optional(),
+  }),
 });
+
+
+
 
 module.exports.createTopic = Joi.object({
   name: safeString
     .string()
     .htmlStrip()
-    // .withoutEquals()
     .withoutBraces()
     .trim()
     .max(80)
     .required(),
+
   categoryId: Joi.number().min(1).max(100000).required(),
+
+  // Optional roleType — defaults to "srna" behavior (no required files)
+  roleType: Joi.string().valid(CONSTANTS.CRNA, CONSTANTS.SRNA).default(CONSTANTS.SRNA),
+
+
+  horizontal_pdf: Joi.when('roleType', {
+    is: CONSTANTS.CRNA,
+    then: fileSchema.required(),
+    otherwise: Joi.any().optional(), // if missing or 'srna', optional
+  }),
+
+  vertical_pdf: Joi.when('roleType', {
+    is: CONSTANTS.CRNA,
+    then: fileSchema.required(),
+    otherwise: Joi.any().optional(),
+  })
 });
 
 module.exports.listConsoleTopics = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
   limit: Joi.number().min(1).max(1000).required(),
+  roleType: Joi.string().valid(CONSTANTS.CRNA, CONSTANTS.SRNA).default(CONSTANTS.SRNA),
   filters: Joi.object({
     name: Joi.array()
       .items(
@@ -152,6 +217,21 @@ module.exports.updateTopic = Joi.object({
     .required(),
   status: Joi.string().valid('active', 'inactive').allow(null).required(),
   categoryId: Joi.number().integer().allow(null).required(),
+  // Optional roleType — defaults to "srna" behavior (no required files)
+  roleType: Joi.string().valid(CONSTANTS.CRNA, CONSTANTS.SRNA).default(CONSTANTS.SRNA),
+
+
+  horizontal_pdf: Joi.when('roleType', {
+    is: CONSTANTS.CRNA,
+    then: fileSchema.required(),
+    otherwise: Joi.any().optional(), // if missing or 'srna', optional
+  }),
+
+  vertical_pdf: Joi.when('roleType', {
+    is: CONSTANTS.CRNA,
+    then: fileSchema.required(),
+    otherwise: Joi.any().optional(),
+  })
 });
 
 module.exports.listConsoleQuestions = Joi.object({
