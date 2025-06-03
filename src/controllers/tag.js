@@ -1,5 +1,6 @@
 const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
+const { CrnaTagService } = require('../service/crnaTag');
 const { PackagesService } = require('../service/packages');
 const { TagService } = require('../service/tag');
 const {
@@ -8,6 +9,7 @@ const {
   getUserStarRemainingCount,
   getUnclaimedQuestsCount,
 } = require('../utils/authorization');
+const { getDefaultTargetRole } = require('../utils/common');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 const { PackagesController } = require('./packages');
@@ -141,7 +143,7 @@ class TagController {
       req.body.loggedUser = req.headers.loggedUser;
       const roleType = req.body.roleType;
       let result;
-      if(roleType !== 'crna'){
+      if(roleType !== CONSTANTS.CRNA){
          result = await TagService.createCategory(req.body);
       }
       else{
@@ -162,7 +164,7 @@ class TagController {
       req.body.loggedUser = req.headers.loggedUser;
       const roleType = req.body.roleType
       let result;
-      if(roleType !== 'crna'){
+      if(roleType !== CONSTANTS.CRNA){
          result = await TagService.listConsoleCategories(req.body);
       }
       else {
@@ -183,7 +185,7 @@ class TagController {
       req.body.loggedUser = req.headers.loggedUser;
       const roleType = req.query.type;
       let result;
-      if(roleType !== 'crna'){
+      if(roleType !== CONSTANTS.CRNA){
           result = await TagService.getFilterDropdownData({
         type: req.query.type,
       });
@@ -208,7 +210,7 @@ class TagController {
     try {
       req.body.loggedUser = req.headers.loggedUser;
       let result;
-      if(req.body.roleType === 'srna'){
+      if(req.body.roleType !== CONSTANTS.CRNA){
         result = await TagService.updateCategory(req.body);
       }
       else{
@@ -381,10 +383,13 @@ class TagController {
 
   static async updateQuestion(req, res, next) {
     try {
-      const result = await TagService.updateQuestion(
+      const targetRole = getDefaultTargetRole(req.query?.targetRole);
+      const TargetService = targetRole === CONSTANTS.SRNA ? TagService : CrnaTagService;
+      let result = await TargetService.updateQuestion(
         req.body,
         req.headers.loggedUser,
       );
+
       return responseHandler({
         response: res,
         result,

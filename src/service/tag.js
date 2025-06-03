@@ -37,6 +37,7 @@ const axios = require('axios');
 const constant = require('../constant/constant');
 const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
 const { TempFileService } = require('./tempFile');
+const { getDefaultTargetRole } = require('../utils/common');
 
 class TagService {
   static async isValidUrl(url) {
@@ -1178,7 +1179,7 @@ class TagService {
   static async createTopic(params) {
     const { name, categoryId, loggedUser, roleType, horizontal_pdf, vertical_pdf  } = params;
 
-    const dal = roleType === 'crna' ? CrnaTagDal : TagDal;
+    const dal = roleType === CONSTANTS.CRNA ? CrnaTagDal : TagDal;
 
     const existance = await dal.verifyTagExistance([
       { id: categoryId, type: 'category' },
@@ -1213,7 +1214,7 @@ class TagService {
       category,
     };
 
-    if (roleType === 'crna') {
+    if (roleType === CONSTANTS.CRNA) {
   // horizontal_pdf
   const isHorizontalValid = await validateFile(horizontal_pdf.buffer, horizontal_pdf.originalname);
   if (!isHorizontalValid) throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
@@ -1260,7 +1261,7 @@ class TagService {
     }
 
     
-    const dal = params.roleType === 'crna' ? CrnaTagDal : TagDal;
+    const dal = params.roleType === CONSTANTS.CRNA ? CrnaTagDal : TagDal;
     const existance = await dal.verifyTagExistance(categories);
     if (existance) {
       const query = dal.generateListConsoleTagsQuery(params);
@@ -1284,7 +1285,7 @@ class TagService {
   }
 
   static async getTopicById(params) {
-    const dal = params.roleType === 'crna' ? CrnaTagDal : TagDal;
+    const dal = params.roleType === CONSTANTS.CRNA ? CrnaTagDal : TagDal;
     const existance = await dal.verifyTagExistance([
       { id: params.id, type: 'topic' },
     ]);
@@ -1292,7 +1293,7 @@ class TagService {
       let result = await dal.getTopicById(params.id);
       const tags = result.tag_search_index.split('-');
       let domain; 
-      if(params.roleType === 'crna'){
+      if(params.roleType === CONSTANTS.CRNA){
          domain = await TagDal.getDomainByName(tags[0]);
          result.domain_title = domain.title;
          result.domain_id = domain.id;
@@ -1369,7 +1370,7 @@ class TagService {
   static async updateTopic(params) {
   const { id, name, status, categoryId, loggedUser, roleType, horizontal_pdf, vertical_pdf } = params;
 
-  const dal = roleType === 'crna' ? CrnaTagDal : TagDal;
+  const dal = roleType === CONSTANTS.CRNA ? CrnaTagDal : TagDal;
 
   const existance = await dal.verifyTagExistance([
     { id: categoryId, type: 'category' },
@@ -1392,7 +1393,7 @@ class TagService {
   }
 
   let domain;
-  if (roleType !== 'crna') {
+  if (roleType !== CONSTANTS.CRNA) {
     domain = await TagDal.getDomainById(category.parent_id);
     if (!domain) {
       throw new CustomError(ERROR_CODES.DOMAIN_NOT_FOUND);
@@ -1401,7 +1402,7 @@ class TagService {
 
   let tagSearchIndex = topic.tag_search_index;
   if (categoryId !== topic.parent_id) {
-    if (roleType !== 'crna') {
+    if (roleType !== CONSTANTS.CRNA) {
       tagSearchIndex = `${domain.title}-${category.title}-${name}`;
       const { toCategory, fromCategory } = await this.updateTopicScenario(params, roleType);
       if (fromCategory.parent_id !== toCategory.parent_id) {
@@ -1420,7 +1421,7 @@ class TagService {
     { column: 'updated_by', value: loggedUser.id },
   ];
 
-  if (roleType === 'crna') {
+  if (roleType === CONSTANTS.CRNA) {
     const existingContent = topic.content || {};
     const content = { ...existingContent };
 
@@ -1455,8 +1456,18 @@ class TagService {
 
 
   static async listConsoleQuestions(params) {
-    const query = TagDal.generateListQuestionsQuery(params);
-    const result = await TagDal.fetchByQuery(query);
+    let result = null;
+    const targetRole = getDefaultTargetRole(params.filters.targetRole);
+    if(targetRole === CONSTANTS.ROLE_SRNA){
+      const query = TagDal.generateListQuestionsQuery(params);
+      result = await TagDal.fetchByQuery(query);
+    }
+
+    if(targetRole === CONSTANTS.ROLE_CRNA){
+      const query = CrnaTagDal.generateListQuestionsQuery(params);
+      result = await CrnaTagDal.fetchByQuery(query);
+    }
+
     return result;
   }
 

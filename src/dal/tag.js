@@ -648,8 +648,8 @@ class TagDal {
   }
 
   static async getCategoryById(value, roleType) {
-    const tagTable = roleType === 'crna' ? 'crna_tag' : 'tag';
-    const tagRelTable = roleType === 'crna' ? 'crna_tag_tag_rel' : 'tag_tag_rel';
+    const tagTable = roleType === CONSTANTS.CRNA ? 'crna_tag' : 'tag';
+    const tagRelTable = roleType === CONSTANTS.CRNA ? 'crna_tag_tag_rel' : 'tag_tag_rel';
     const query = `SELECT * FROM ${tagTable} t INNER JOIN ${tagRelTable} ttr ON t.id = ttr.tag_id WHERE t.id = $1 AND t.type = 'category'`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
@@ -659,7 +659,7 @@ class TagDal {
 
  
 static async getTopicByName(name, tagSearchIndex, roleType) {
-  const tagRelTable = roleType === 'crna' ? 'crna_tag_tag_rel' : 'tag_tag_rel';
+  const tagRelTable = roleType === CONSTANTS.CRNA ? 'crna_tag_tag_rel' : 'tag_tag_rel';
 
   let query = `SELECT * FROM tag t INNER JOIN ${tagRelTable} ttr ON t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'topic'`;
   let params = [name];
@@ -1659,7 +1659,7 @@ static async getTopicByName(name, tagSearchIndex, roleType) {
   }
 
   static async incrementNotesCountById(id, role) {
-    const table = role === 'crna' ? 'crna_tag' : 'tag';
+    const table = role === CONSTANTS.CRNA ? 'crna_tag' : 'tag';
       const query = `
     UPDATE "${table}" 
     SET total_notes = total_notes + 1

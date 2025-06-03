@@ -47,7 +47,7 @@ module.exports.listConsoleCategories = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
   limit: Joi.number().min(1).max(1000).required(),
 
-  roleType: Joi.string().valid('crna', 'srna').default('srna'),
+  roleType: Joi.string().valid(CONSTANTS.CRNA, CONSTANTS.SRNA).default(CONSTANTS.SRNA),
 
   filters: Joi.object({
     name: Joi.array()
@@ -98,11 +98,11 @@ module.exports.createCategory = Joi.object({
     .required(),
 
   roleType: Joi.string()
-    .valid('crna', 'srna')
-    .default('srna'),
+    .valid(CONSTANTS.CRNA, CONSTANTS.SRNA)
+    .default(CONSTANTS.SRNA),
 
   domainId: Joi.alternatives().conditional('roleType', {
-    is: 'srna',
+    is: CONSTANTS.SRNA,
     then: Joi.number().min(1).max(100000).required(),
     otherwise: Joi.optional()
   }),
@@ -128,11 +128,11 @@ module.exports.updateCategory = Joi.object({
     .required(),
 
   roleType: Joi.string()
-    .valid('crna', 'srna')
-    .default('srna'),
+    .valid(CONSTANTS.CRNA, CONSTANTS.SRNA)
+    .default(CONSTANTS.SRNA),
 
   domainId: Joi.alternatives().conditional('roleType', {
-    is: 'srna',
+    is: CONSTANTS.SRNA,
     then: Joi.number().integer().min(1).max(100000).required(),
     otherwise: Joi.any().valid(null).optional(),
   }),
@@ -153,17 +153,17 @@ module.exports.createTopic = Joi.object({
   categoryId: Joi.number().min(1).max(100000).required(),
 
   // Optional roleType — defaults to "srna" behavior (no required files)
-  roleType: Joi.string().valid('crna', 'srna').default('srna'),
+  roleType: Joi.string().valid(CONSTANTS.CRNA, CONSTANTS.SRNA).default(CONSTANTS.SRNA),
 
 
   horizontal_pdf: Joi.when('roleType', {
-    is: 'crna',
+    is: CONSTANTS.CRNA,
     then: fileSchema.required(),
     otherwise: Joi.any().optional(), // if missing or 'srna', optional
   }),
 
   vertical_pdf: Joi.when('roleType', {
-    is: 'crna',
+    is: CONSTANTS.CRNA,
     then: fileSchema.required(),
     otherwise: Joi.any().optional(),
   })
@@ -172,7 +172,7 @@ module.exports.createTopic = Joi.object({
 module.exports.listConsoleTopics = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
   limit: Joi.number().min(1).max(1000).required(),
-  roleType: Joi.string().valid('crna', 'srna').default('srna'),
+  roleType: Joi.string().valid(CONSTANTS.CRNA, CONSTANTS.SRNA).default(CONSTANTS.SRNA),
   filters: Joi.object({
     name: Joi.array()
       .items(
@@ -218,17 +218,17 @@ module.exports.updateTopic = Joi.object({
   status: Joi.string().valid('active', 'inactive').allow(null).required(),
   categoryId: Joi.number().integer().allow(null).required(),
   // Optional roleType — defaults to "srna" behavior (no required files)
-  roleType: Joi.string().valid('crna', 'srna').default('srna'),
+  roleType: Joi.string().valid(CONSTANTS.CRNA, CONSTANTS.SRNA).default(CONSTANTS.SRNA),
 
 
   horizontal_pdf: Joi.when('roleType', {
-    is: 'crna',
+    is: CONSTANTS.CRNA,
     then: fileSchema.required(),
     otherwise: Joi.any().optional(), // if missing or 'srna', optional
   }),
 
   vertical_pdf: Joi.when('roleType', {
-    is: 'crna',
+    is: CONSTANTS.CRNA,
     then: fileSchema.required(),
     otherwise: Joi.any().optional(),
   })
@@ -238,6 +238,7 @@ module.exports.listConsoleQuestions = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
   limit: Joi.number().min(1).max(1000).required(),
   filters: Joi.object({
+    targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA),
     name: Joi.array()
       .items(
         safeString
@@ -364,6 +365,7 @@ module.exports.updateQuestion = Joi.object({
     .required()
     .allow(null),
   reference: safeString.string().htmlStrip().allow(null, '').required(),
+  targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA),
 });
 
 module.exports.listFlaggedQuestions = Joi.object({
