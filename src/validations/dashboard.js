@@ -38,6 +38,26 @@ module.exports.dropdownCategories = Joi.object({
   limit: Joi.number().min(1).max(100).required(),
 });
 
+module.exports.questionStats = Joi.object({
+  role: Joi.string().valid('srna', 'crna').required(),
+  domainId: Joi.number().min(1).max(1000000),
+  categoryId: Joi.number().min(1).max(1000000),
+}).custom((value, helpers) => {
+  const { role, domainId, categoryId } = value;
+  if (role === 'srna') {
+    if (categoryId) {
+      return helpers.message('"categoryId" is not allowed when role is srna');
+    }
+  }
+
+  if (role === 'crna') {
+    if (domainId) {
+      return helpers.message('"domainId" is not allowed when role is crna');
+    }
+  }
+  return value;
+});
+
 module.exports.userBreakdown = Joi.object({
   role: Joi.string().valid('srna', 'crna').required(),
 });

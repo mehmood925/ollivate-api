@@ -8,6 +8,7 @@ const CustomError = require('../utils/error');
 const {
   DashboardQuestionStatisticsDal,
 } = require('../dal/dashboardQuestionStatistics');
+const { CrnaTagDal, CrnaUserQuestionTimelineDal } = require('../dal');
 
 class DashboardService {
   static async userCount() {
@@ -28,7 +29,7 @@ class DashboardService {
     return { newUserCount, oldUserCount };
   }
 
-  static async questionStats(params) {
+  static async questionStatsSRNA(params) {
     const { domainId } = params;
     const monthlyRanges = this.getLastTwelveMonths();
     let response;
@@ -51,6 +52,38 @@ class DashboardService {
         monthlyRanges.map(async (range) => {
           const data =
             await UserQuestionTimelineDal.generateReportQueryWithoutDomainId({
+              range,
+            });
+          return { month: range.month, ...this.processStatusData(data) };
+        }),
+      );
+    }
+    return { response };
+  }
+
+  static async questionStatsCRNA(params) {
+    const { categoryId } = params;
+    const monthlyRanges = this.getLastTwelveMonths();
+    let response;
+    if (categoryId) {
+      const category = await CrnaTagDal.getByIndex('id', categoryId);
+      if (category.type !== CONSTANTS.CATEGORY)
+        throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+      response = await Promise.all(
+        monthlyRanges.map(async (range) => {
+          const data =
+            await CrnaUserQuestionTimelineDal.generateReportQueryWithCategoryId({
+              category: category.title,
+              range,
+            });
+            return { month: range.month, ...this.processStatusData(data) };
+        }),
+      );
+    } else {
+      response = await Promise.all(
+        monthlyRanges.map(async (range) => {
+          const data =
+            await CrnaUserQuestionTimelineDal.generateReportQueryWithoutCategoryId({
               range,
             });
           return { month: range.month, ...this.processStatusData(data) };

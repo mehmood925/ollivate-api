@@ -69,6 +69,8 @@ const generateDocBufferToPdfBuffer = (docxBuf) => {
 }
 const getTableName = (base, role) => role === CONSTANTS.CRNA ? `crna_${base}` : base;
 
+const getDefaultTargetRole = (currentRole=null) => currentRole ?? CONSTANTS.ROLE_SRNA;
+
 module.exports = {
   readJSONFile,
   createPagination,
@@ -78,5 +80,6 @@ module.exports = {
   jsDateToMillis,
   replaceDocPlaceholders,
   generateDocBufferToPdfBuffer,
-  getTableName
+  getTableName,
+  getDefaultTargetRole
 }

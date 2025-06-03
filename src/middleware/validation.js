@@ -1,40 +1,81 @@
+const pdfParse = require('pdf-parse');
+
+// ✅ Validates PDF content by parsing it using pdf-parse
+const isValidPDFFile = async (file) => {
+  const buffer = file.buffer;
+  if (!buffer || buffer.length < 5) return false;
+
+  try {
+    await pdfParse(buffer); // Throws error if not a valid/readable PDF
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 const validationMiddleware =
   (validationObject, isGet = false) =>
-  (req, res, next) => {
-    // const body = isGet ? Object.keys(req.query).length  ? req.query : req.params : req.body;
+  async (req, res, next) => {
+    let body;
+
+    // Normalize "null" query string values into null
     const queryParams = Object.fromEntries(
-      Object.entries(req.query).map(([key, value]) => [key, value === "null" ? null : value])
+      Object.entries(req.query).map(([key, value]) => [
+        key,
+        value === 'null' ? null : value,
+      ])
     );
-    
+
+    // 🟩 GET Requests
     if (isGet) {
-      body = Object.keys(req.query).length 
-        ? { ...req.params, ...queryParams } 
+      body = Object.keys(req.query).length
+        ? { ...req.params, ...queryParams }
         : req.params;
     } else {
+      // 🟩 POST/PUT Requests
       body = Object.keys(req.query).length
-        ? { ...req.body, ...queryParams } 
-        : req.body;
+        ? { ...req.body, ...queryParams }
+        : { ...req.body };
 
-       // Handle file from formData (conditionally add file)
-       if (req.file) {
-          body.file = req.file; // Single file
-        } else if (req.files) {
-          body.file = req.files; // Multiple files (array)
-        } else {
-          if(body.file === '' || body.file === 'null') body.file = null
+      // ✅ Handle single file upload (req.file)
+      if (req.file) {
+        body.file = req.file;
+      }
+
+      // ✅ Handle multiple file fields (req.files)
+      else if (req.files && Object.keys(req.files).length > 0) {
+        for (const [key, value] of Object.entries(req.files)) {
+          const file = value[0]; // Multer gives file arrays
+          const isValid = await isValidPDFFile(file);
+          if (!isValid) {
+            return res.status(400).send({
+              code: 400,
+              message: `${key} must be a valid, readable PDF`,
+              result: null,
+            });
+          }
+          body[key] = file;
         }
+      }
+
+      // ✅ Normalize empty or "null" string files
+      else if (body.file === '' || body.file === 'null') {
+        body.file = null;
+      }
     }
-    
+
+    // ✅ Joi Schema Validation
     const { error } = validationObject.validate(body);
     if (error) {
-      let errMessage = error.details[0].message
-        ? error.details[0].message
-        : error.message;
-      return res
-        .status(400)
-        .send({ code: 400, message: errMessage, result: null });
+      const errMessage =
+        error.details?.[0]?.message || error.message || 'Validation failed';
+      return res.status(400).send({
+        code: 400,
+        message: errMessage,
+        result: null,
+      });
     }
+
     return next();
   };
 

@@ -4,6 +4,7 @@ const CustomError = require('../utils/error');
 const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
+const { getTableName } = require('../utils/common');
 
 class UserDal {
   static async create(params) {
@@ -142,7 +143,7 @@ class UserDal {
       // Add date filter to the WHERE clause
       whereClause += ` AND EXISTS (
           SELECT 1 
-          FROM user_response ur
+          FROM ${getTableName('user_response', user.role_title)} ur
           WHERE ur.user_id = u.id
             AND ur.created_at BETWEEN $${qParams.length + 1} AND $${qParams.length + 2}
       )`;

@@ -21,6 +21,7 @@ router.get(
 router.get(
   '/admin/questionStats',
   authMiddleware('admin-question-stats'),
+  validationMiddleware(dashboardValidations.questionStats, (isGet = true)),
   DashboardController.questionStats,
 );
 
