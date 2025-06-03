@@ -41,10 +41,16 @@ class TagDal {
     return result.rows;
   }
 
-  static async getDataByParentAndType(parentId, type, role) {
-    
-    const tagTable = getTableName("tag", role)
-    const tagTagRelTable = getTableName("tag_tag_rel", role)
+  static async getDataByParentAndType(parentId, type, userRole, targetRole) {
+    if((userRole === CONSTANTS.CRNA || userRole === CONSTANTS.SRNA) && targetRole){
+        return []
+    } 
+    if (userRole === CONSTANTS.ADMIN && !targetRole) {
+        targetRole = CONSTANTS.SRNA
+    }
+    const effectiveRole = targetRole || userRole;
+    const tagTable = getTableName("tag", effectiveRole);
+    const tagTagRelTable = getTableName("tag_tag_rel", effectiveRole);
 
     parentId = parentId.split(",");
     let query = `
@@ -57,7 +63,7 @@ class TagDal {
         ${parentId.length > 1 ? `ttr.parent_id IN (${parentId.join(', ')})` : `ttr.parent_id = ${parentId}`}
         AND t.type = $1
       `;
-    if (role === CONSTANTS.CRNA || role === CONSTANTS.SRNA) {
+    if (userRole === CONSTANTS.CRNA || userRole === CONSTANTS.SRNA) {
       query += `
           AND t.status = 'active'
         `;

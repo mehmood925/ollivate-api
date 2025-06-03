@@ -62,6 +62,7 @@ class TagController {
         parentId: req.query.parentId,
         type: req.query.type,
         user: req.headers.loggedUser,
+        targetRole: req.query.targetRole,
       });
       return responseHandler({
         response: res,
