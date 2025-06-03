@@ -274,7 +274,7 @@ class TagController {
   static async getQuestionById(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getQuestionById({ id: req.query.id });
+      const result = await TagService.getQuestionById(req.query);
       return responseHandler({
         response: res,
         result,

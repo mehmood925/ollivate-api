@@ -369,3 +369,7 @@ module.exports.listByType = Joi.object({
   targetRole: safeString.string().valid(CONSTANTS.SRNA, CONSTANTS.CRNA).required(),
 });
 
+module.exports.getQuestionById = Joi.object({
+  id: Joi.number().min(1).required(),
+  targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA),
+});
