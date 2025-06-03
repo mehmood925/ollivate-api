@@ -203,8 +203,10 @@ const uploadPdfToS3FromBuffer = async (fileBuffer, s3Key, contentType = 'applica
 module.exports = { uploadPdfToS3FromBuffer };
 
 const getCleanFileName = ({ file, name, type }) => {
-  const extension = file?.originalname?.split('.').pop()?.toLowerCase() || 'pdf';
-  const safeName = name?.toString().trim().replace(/[^\w\-]+/g, '-').toLowerCase() || 'file';
+  // Default to pdf if no file is provided or extension can't be determined
+  const extension = file?.originalname?.split('.')?.pop()?.toLowerCase() || type?.toLowerCase() || 'pdf';
+  // Ensure we have a valid name, defaulting to type-timestamp if not provided
+  const safeName = name ? name.toString().trim().replace(/[^\w\-]+/g, '-').toLowerCase() : (type?.toLowerCase() || 'file');
   const timestamp = Date.now();
   return `${safeName}-${type}-${timestamp}.${extension}`;
 };

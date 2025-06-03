@@ -1427,25 +1427,47 @@ class TagService {
     const content = { ...existingContent };
 
     if (horizontal_pdf) {
-      const isHorizontalValid = await validateFile(horizontal_pdf.buffer, horizontal_pdf.originalname);
-      if (!isHorizontalValid) throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
-      const horizontalKey = `crna/topic/${getCleanFileName({ file: horizontal_pdf, name, type: 'horizontal_url' })}`;
-      const horizontalUrl = await uploadPdfToS3FromBuffer(horizontal_pdf.buffer, horizontalKey, horizontal_pdf.mimetype);
-      content.horizontal_url = horizontalUrl;
-    }
+  if (horizontal_pdf.buffer && horizontal_pdf.originalname) {
+    // It's a file object
+    const isHorizontalValid = await validateFile(horizontal_pdf.buffer, horizontal_pdf.originalname);
+    if (!isHorizontalValid) throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
 
-    if (vertical_pdf) {
-      const isVerticalValid = await validateFile(vertical_pdf.buffer, vertical_pdf.originalname);
-      if (!isVerticalValid) throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
-      const verticalKey = `crna/topic/${getCleanFileName({ file: vertical_pdf, name, type: 'vertical_url' })}`;
-      const verticalUrl = await uploadPdfToS3FromBuffer(vertical_pdf.buffer, verticalKey, vertical_pdf.mimetype);
-      content.vertical_url = verticalUrl;
-    }
+    const horizontalKey = `crna/topic/${getCleanFileName({ file: horizontal_pdf, name, type: 'horizontal_url' })}`;
+    const horizontalUrl = await uploadPdfToS3FromBuffer(horizontal_pdf.buffer, horizontalKey, horizontal_pdf.mimetype);
+    content.horizontal_url = horizontalUrl;
+  } else if (typeof horizontal_pdf === 'string') {
+    // It's a URL
+    content.horizontal_url = horizontal_pdf;
+  }
+}
+
+if (vertical_pdf) {
+  if (vertical_pdf.buffer && vertical_pdf.originalname) {
+    // It's a file object
+    const isVerticalValid = await validateFile(vertical_pdf.buffer, vertical_pdf.originalname);
+    if (!isVerticalValid) throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
+
+    const verticalKey = `crna/topic/${getCleanFileName({ file: vertical_pdf, name, type: 'vertical_url' })}`;
+    const verticalUrl = await uploadPdfToS3FromBuffer(vertical_pdf.buffer, verticalKey, vertical_pdf.mimetype);
+    content.vertical_url = verticalUrl;
+  } else if (typeof vertical_pdf === 'string') {
+    // It's a URL
+    content.vertical_url = vertical_pdf;
+  }
+}
+
 
     updates.push({ column: 'content', value: content });
   }
 
-  await dal.updateById(id, updates);
+  if(roleType !== CONSTANTS.CRNA){
+    await TagDal.updateById(id, updates);
+  }
+  else{
+    await CrnaTagDal.updateById(id, updates);
+  }
+
+  
 
   await dal.updateTagRelById(topic.record_id, [
     { column: 'tag_search_index', value: tagSearchIndex },

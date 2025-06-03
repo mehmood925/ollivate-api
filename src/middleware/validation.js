@@ -43,7 +43,7 @@ const validationMiddleware =
       }
 
       // ✅ Handle multiple file fields (req.files)
-      else if (req.files && Object.keys(req.files).length > 0) {
+      else if (req.files && typeof req.files === 'object' && Object.keys(req.files).length > 0) {
         for (const [key, value] of Object.entries(req.files)) {
           const file = value[0]; // Multer gives file arrays
           const isValid = await isValidPDFFile(file);

@@ -217,22 +217,32 @@ module.exports.updateTopic = Joi.object({
     .required(),
   status: Joi.string().valid('active', 'inactive').allow(null).required(),
   categoryId: Joi.number().integer().allow(null).required(),
-  // Optional roleType — defaults to "srna" behavior (no required files)
-  roleType: Joi.string().valid(CONSTANTS.CRNA, CONSTANTS.SRNA).default(CONSTANTS.SRNA),
 
+  roleType: Joi.string()
+    .valid(CONSTANTS.CRNA, CONSTANTS.SRNA)
+    .default(CONSTANTS.SRNA),
 
   horizontal_pdf: Joi.when('roleType', {
     is: CONSTANTS.CRNA,
-    then: fileSchema.required(),
-    otherwise: Joi.any().optional(), // if missing or 'srna', optional
+    then: Joi.alternatives()
+      .try(fileSchema, Joi.string().uri())
+      .required(),
+    otherwise: Joi.alternatives()
+      .try(fileSchema, Joi.string().uri())
+      .optional(),
   }),
 
   vertical_pdf: Joi.when('roleType', {
     is: CONSTANTS.CRNA,
-    then: fileSchema.required(),
-    otherwise: Joi.any().optional(),
-  })
+    then: Joi.alternatives()
+      .try(fileSchema, Joi.string().uri())
+      .required(),
+    otherwise: Joi.alternatives()
+      .try(fileSchema, Joi.string().uri())
+      .optional(),
+  }),
 });
+
 
 module.exports.listConsoleQuestions = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
