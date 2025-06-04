@@ -160,7 +160,7 @@ tagRouter.post(
   '/admin/uploadQuestionIcon',
   authMiddleware('upload-question-icon'),
   uploads.single('file'),
-  validationMiddleware(tagValidations.uploadQuestionIcon),
+  // validationMiddleware(tagValidations.uploadQuestionIcon),
   TagController.uploadQuestionIcon,
 );
 

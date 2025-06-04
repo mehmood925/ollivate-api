@@ -1550,14 +1550,28 @@ if (vertical_pdf) {
       const questionWithSearchIndex = await TargetTagDal.getTagAndTagTagRel(
         params.id,
       );
+      console.log("questionWithSearchIndex", questionWithSearchIndex);
       const tagSearchIndex =
         questionWithSearchIndex.tag_search_index.split('-');
+      console.log("tagSearchIndex", tagSearchIndex);
       const topicTitle = tagSearchIndex[targetRole === CONSTANTS.ROLE_SRNA ? 2 : 1];
-      const topicSearchIndex = targetRole === CONSTANTS.ROLE_SRNA ? `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}` : `${tagSearchIndex[0]} - ${tagSearchIndex[1]}`
-      const topic = await TargetTagDal.getTopicByName(
+      console.log("topicTitle", topicTitle);
+      let topicSearchIndex = targetRole === CONSTANTS.ROLE_SRNA ? `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}` : `${tagSearchIndex[0]} - ${tagSearchIndex[1]}`
+      console.log("topicSearchIndex", topicSearchIndex);
+      let topic = await TargetTagDal.getTopicByName(
         topicTitle?.trim(),
         topicSearchIndex?.trim()
       );
+      console.log("topic", topic);
+      if (!topic) {
+        topicSearchIndex = targetRole === CONSTANTS.ROLE_SRNA ? `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}` : `${tagSearchIndex[0]}-${tagSearchIndex[1]}`
+        console.log("topicSearchIndex", topicSearchIndex);
+        topic = await TargetTagDal.getTopicByName(
+          topicTitle?.trim(),
+          topicSearchIndex?.trim()
+        );
+        console.log("topic", topic);
+      }
       const questionDetails = await TargetTagDal.getQuestionById(params.id, topic.id);
       if (questionDetails) {
         if (questionDetails.icon) {
@@ -1942,12 +1956,15 @@ if (vertical_pdf) {
     }
     const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        const { name, type } = req.body;
-        const { originalname, mimetype: mime_type, buffer } = req.file;
-        const fileName = `${type}_${originalname}`;
-        await TempFileService.create({ title: name,file_name: fileName, mime_type, buffer, image_type: type })
+        // const { name, type } = req.body;
+        // const { originalname, mimetype: mime_type, buffer } = req.file;
+        // const fileName = `${type}_${originalname}`;
+        // await TempFileService.create({ title: name,file_name: fileName, mime_type, buffer, image_type: type })
 
-        return '';
+        // return '';
+
+        const url = await uploadFileToS3(req.file);
+        return url;
       } else {
         throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
       }
