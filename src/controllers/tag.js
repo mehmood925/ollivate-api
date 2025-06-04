@@ -45,8 +45,11 @@ class TagController {
 
   static async listByType(req, res, next) {
     try {
-      const params = req.query
-      const result = await TagService.listByType(params,req.headers.loggedUser);
+      const params = req.query;
+      const result = await TagService.listByType(
+        params,
+        req.headers.loggedUser,
+      );
       return responseHandler({
         response: res,
         result,
@@ -84,7 +87,7 @@ class TagController {
       const remainingNoteCount = await getUserNotesRemainingCount(user.id);
       const remainingStarCount = await getUserStarRemainingCount(user.id);
       const unClaimedQuestsCount = await getUnclaimedQuestsCount({ user });
-      const userCoins = (await PackagesService.listPackages(user));
+      const userCoins = await PackagesService.listPackages(user);
       const totalCoins = userCoins?.userPackage[0]?.ce_coins || 0;
       return responseHandler({
         response: res,
@@ -94,7 +97,7 @@ class TagController {
           remainingNoteCount,
           remainingStarCount,
           unClaimedQuestsCount,
-          totalCoins
+          totalCoins,
         },
       });
     } catch (error) {
@@ -144,13 +147,12 @@ class TagController {
       req.body.loggedUser = req.headers.loggedUser;
       const roleType = req.body.roleType;
       let result;
-      if(roleType !== CONSTANTS.CRNA){
-         result = await TagService.createCategory(req.body);
-      }
-      else{
+      if (roleType !== CONSTANTS.CRNA) {
+        result = await TagService.createCategory(req.body);
+      } else {
         result = await TagService.createCrnaCategory(req.body);
       }
-     
+
       return responseHandler({
         response: res,
         result,
@@ -163,15 +165,14 @@ class TagController {
   static async listConsoleCategories(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const roleType = req.body.roleType
+      const roleType = req.body.roleType;
       let result;
-      if(roleType !== CONSTANTS.CRNA){
-         result = await TagService.listConsoleCategories(req.body);
-      }
-      else {
+      if (roleType !== CONSTANTS.CRNA) {
+        result = await TagService.listConsoleCategories(req.body);
+      } else {
         result = await TagService.listConsoleCrnaCategories(req.body);
       }
-     
+
       return responseHandler({
         response: res,
         result,
@@ -186,17 +187,14 @@ class TagController {
       req.body.loggedUser = req.headers.loggedUser;
       const roleType = req.query.roleType;
       let result;
-      if(roleType !== CONSTANTS.CRNA){
-          result = await TagService.getFilterDropdownData({
-        type: req.query.type,
-      });
-      }
-     
-      else{
-         result = await TagService.getFilterDropdownDataCrna({
-        type: req.query.type,
-      });
-        
+      if (roleType !== CONSTANTS.CRNA) {
+        result = await TagService.getFilterDropdownData({
+          type: req.query.type,
+        });
+      } else {
+        result = await TagService.getFilterDropdownDataCrna({
+          type: req.query.type,
+        });
       }
       return responseHandler({
         response: res,
@@ -211,14 +209,12 @@ class TagController {
     try {
       req.body.loggedUser = req.headers.loggedUser;
       let result;
-      if(req.body.roleType !== CONSTANTS.CRNA){
+      if (req.body.roleType !== CONSTANTS.CRNA) {
         result = await TagService.updateCategory(req.body);
-      }
-      else{
-        result = await TagService.updateCrnaCategory(req.body);    
+      } else {
+        result = await TagService.updateCrnaCategory(req.body);
       }
 
-  
       return responseHandler({
         response: res,
         result,
@@ -231,9 +227,12 @@ class TagController {
   static async createTopic(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      if(req.files){
-          req.body.horizontal_pdf = req.files.horizontal_pdf[0];
-          req.body.vertical_pdf = req.files.vertical_pdf[0]; 
+      if (req.files?.horizontal_pdf?.[0]) {
+        req.body.horizontal_pdf = req.files.horizontal_pdf[0];
+      }
+
+      if (req.files?.vertical_pdf?.[0]) {
+        req.body.vertical_pdf = req.files.vertical_pdf[0];
       }
       const result = await TagService.createTopic(req.body);
       return responseHandler({
@@ -248,7 +247,10 @@ class TagController {
   static async listConsoleTopics(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.listConsoleTopics(req.body, req.body?.roleType);
+      const result = await TagService.listConsoleTopics(
+        req.body,
+        req.body?.roleType,
+      );
       return responseHandler({
         response: res,
         result,
@@ -261,7 +263,10 @@ class TagController {
   static async getTopicById(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getTopicById({ id: req.query.id, roleType: req.query?.roleType });
+      const result = await TagService.getTopicById({
+        id: req.query.id,
+        roleType: req.query?.roleType,
+      });
       return responseHandler({
         response: res,
         result,
@@ -274,9 +279,12 @@ class TagController {
   static async updateTopic(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-       if(req.files){
-          req.body.horizontal_pdf = req.files.horizontal_pdf[0];
-          req.body.vertical_pdf = req.files.vertical_pdf[0]; 
+      if (req.files?.horizontal_pdf?.[0]) {
+        req.body.horizontal_pdf = req.files.horizontal_pdf[0];
+      }
+
+      if (req.files?.vertical_pdf?.[0]) {
+        req.body.vertical_pdf = req.files.vertical_pdf[0];
       }
       const result = await TagService.updateTopic(req.body);
       return responseHandler({
@@ -329,8 +337,9 @@ class TagController {
 
   static async createQuestion(req, res, next) {
     try {
-      const targetRole = getDefaultTargetRole(req.query?.targetRole)
-      const TargetTagService = targetRole === CONSTANTS.ROLE_SRNA ? TagService : CrnaTagService;
+      const targetRole = getDefaultTargetRole(req.query?.targetRole);
+      const TargetTagService =
+        targetRole === CONSTANTS.ROLE_SRNA ? TagService : CrnaTagService;
       const result = await TargetTagService.createQuestion(
         req.body,
         req.headers.loggedUser,
@@ -387,7 +396,8 @@ class TagController {
   static async updateQuestion(req, res, next) {
     try {
       const targetRole = getDefaultTargetRole(req.query?.targetRole);
-      const TargetService = targetRole === CONSTANTS.SRNA ? TagService : CrnaTagService;
+      const TargetService =
+        targetRole === CONSTANTS.SRNA ? TagService : CrnaTagService;
       let result = await TargetService.updateQuestion(
         req.body,
         req.headers.loggedUser,
@@ -411,8 +421,7 @@ class TagController {
           domainId: req.query.domainId,
         });
         result = result.sort((a, b) => a.sort_order - b.sort_order);
-      } 
-      else {
+      } else {
         result = await TagService.crnaListMapscreenHierarchy({
           userId: req.headers.loggedUser.id,
           categoryId: req.query.categoryId,

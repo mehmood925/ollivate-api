@@ -504,30 +504,40 @@ class CrnaTagDal {
     return result.rows[0];
   }
 
- static async updateById(id, array) {
-  let columns = '';
+  static async updateById(id, array) {
+    try {
+      const setClauses = [];
+      const values = [];
+      let paramCount = 1;
 
-  array.forEach((element) => {
-    let value = element.value;
+      array.forEach((element) => {
+        let value = element.value;
+        
+        // Handle arrays and objects by converting them to JSON strings
+        if (typeof value === 'object' && value !== null) {
+          value = JSON.stringify(value);
+        }
+        
+        // Add the column to SET clause using parameter
+        setClauses.push(`"${element.column}" = $${paramCount}`);
+        values.push(value);
+        paramCount++;
+      });
 
-    if (typeof value === 'object' && value !== null) {
-      // Handle objects (e.g. JSONB) by stringifying
-      value = `'${JSON.stringify(value)}'`;
-    } else if (typeof value === 'string') {
-      // Safely escape single quotes in string values
-      value = `'${value.replace(/'/g, "''")}'`;
+      // Add updated_at timestamp
+      setClauses.push(`"updated_at" = $${paramCount}`);
+      values.push(new Date());
+
+      const query = `UPDATE "crna_tag" SET ${setClauses.join(', ')} WHERE id = $${paramCount + 1}`;
+      values.push(id);
+
+      const result = await pool.query(query, values);
+      return result;
+    } catch(err) {
+      console.log("ERROR:::", err);
+      throw err;  // Re-throw to handle it in the service layer
     }
-
-    columns += `"${element.column}" = ${value},`;
-  });
-
-  // Add updated_at timestamp
-  columns += `"updated_at" = '${DateTime.now().toFormat('yyyy-MM-dd HH:mm:ss.SSS')}'`;
-
-  const query = `UPDATE "crna_tag" SET ${columns} WHERE id = ${id}`;
-  const result = await pool.query(query);
-  return result;
-}
+  }
 
   static async updateTagRelById(id, array) {
     let columns = '';
@@ -1054,18 +1064,38 @@ static async getFirstAndLastEntry(params) {
   }
 
   static async updateById(id, array) {
-    let columns = '';
-    array.forEach((element) => {
-      if (typeof element.value !== 'string')
-        columns += `"${element.column}" = ${element.value},`;
-      else columns += `"${element.column}" = '${element.value}',`;
-    });
-    columns += `"updated_at" = '${DateTime.now().toFormat(
-      'yyyy-MM-dd HH:mm:ss.SSS',
-    )}'`;
-    const query = `UPDATE "crna_tag" SET ${columns} WHERE id = ${id}`;
-    const result = await pool.query(query);
-    return result;
+    try {
+      const setClauses = [];
+      const values = [];
+      let paramCount = 1;
+
+      array.forEach((element) => {
+        let value = element.value;
+        
+        // Handle arrays and objects by converting them to JSON strings
+        if (typeof value === 'object' && value !== null) {
+          value = JSON.stringify(value);
+        }
+        
+        // Add the column to SET clause using parameter
+        setClauses.push(`"${element.column}" = $${paramCount}`);
+        values.push(value);
+        paramCount++;
+      });
+
+      // Add updated_at timestamp
+      setClauses.push(`"updated_at" = $${paramCount}`);
+      values.push(new Date());
+
+      const query = `UPDATE "crna_tag" SET ${setClauses.join(', ')} WHERE id = $${paramCount + 1}`;
+      values.push(id);
+
+      const result = await pool.query(query, values);
+      return result;
+    } catch(err) {
+      console.log("ERROR:::", err);
+      throw err;  // Re-throw to handle it in the service layer
+    }
   }
 
   static async updateJSONById(id, array) {
