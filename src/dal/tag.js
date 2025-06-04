@@ -6,6 +6,38 @@ const ERROR_CODES = require('../constant/error-messages');
 const { getTableName } = require('../utils/common');
 
 class TagDal {
+
+  static async sequenceHandler(_pool) {
+      const query = `
+        DO $$
+        DECLARE
+          seq_name TEXT;
+          max_id BIGINT;
+        BEGIN
+          SELECT pg_get_serial_sequence('tag', 'id') INTO seq_name;
+          SELECT COALESCE(MAX(id), 0) INTO max_id FROM tag;
+          IF seq_name IS NOT NULL THEN
+            EXECUTE format('SELECT setval(%L, %s)', seq_name, max_id);
+          END IF;
+        END$$;
+      `;
+      await _pool.query(query);
+      const queryttr = `
+        DO $$
+        DECLARE
+          seq_name TEXT;
+          max_id BIGINT;
+        BEGIN
+          SELECT pg_get_serial_sequence('tag_tag_rel', 'id') INTO seq_name;
+          SELECT COALESCE(MAX(id), 0) INTO max_id FROM tag_tag_rel;
+          IF seq_name IS NOT NULL THEN
+            EXECUTE format('SELECT setval(%L, %s)', seq_name, max_id);
+          END IF;
+        END$$;
+      `;
+      await _pool.query(queryttr);
+  }
+  
   static async tagReport() {
     let query = `
     SELECT
@@ -399,6 +431,7 @@ class TagDal {
   }
 
   static async create(params) {
+    await this.sequenceHandler(pool);
     const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
     const placeholders = keys.map((_, index) => `$${index + 1}`);
@@ -413,6 +446,7 @@ class TagDal {
   }
 
   static async createTagTagRel(params) {
+    await this.sequenceHandler(pool);
     const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
     const placeholders = keys.map((_, index) => `$${index + 1}`);
@@ -1202,6 +1236,7 @@ static async getTopicByName(name, tagSearchIndex, roleType) {
   }
 
   static async insertDomain(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       // tag_search_index,
@@ -1231,6 +1266,7 @@ static async getTopicByName(name, tagSearchIndex, roleType) {
   }
 
   static async insertTagTagRel(params) {
+    await this.sequenceHandler(params.client);
     const { tagId, parentId, tagSearchIndex, tagSearchIndexId, type } = params;
     const res = await params.client.query(
       `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
@@ -1241,6 +1277,7 @@ static async getTopicByName(name, tagSearchIndex, roleType) {
   }
 
   static async insertLevel(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       type,
@@ -1267,6 +1304,7 @@ static async getTopicByName(name, tagSearchIndex, roleType) {
   }
 
   static async insertCategoryOrTopic(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       // tag_search_index,
@@ -1299,6 +1337,7 @@ static async getTopicByName(name, tagSearchIndex, roleType) {
   }
 
   static async insertLesson(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       // tag_search_index,
@@ -1319,6 +1358,7 @@ static async getTopicByName(name, tagSearchIndex, roleType) {
   }
 
   static async insertQuestion(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       // tag_search_index,
@@ -1401,32 +1441,39 @@ static async getTopicByName(name, tagSearchIndex, roleType) {
 
   static async createDomain(params) {
     const client = await pool.connect();
+    await this.sequenceHandler(pool);
     try {
       await client.query('BEGIN');
 
       const tagKeys = Object.keys(params).map((key) => `"${key}"`);
       const tagValues = Object.values(params);
       const tagPlaceholders = tagKeys.map((_, index) => `$${index + 1}`);
-
+      console.log('tagKeys', tagKeys);
+      console.log('tagValues', tagValues);
+      console.log('tagPlaceholders', tagPlaceholders);
       const tagQuery =
         'INSERT INTO "tag" (' +
         tagKeys.join(', ') +
         ') VALUES (' +
         tagPlaceholders.join(', ') +
         ') RETURNING *;';
-
+      console.log('tagQuery', tagQuery);  
       const tagResponse = await client.query(tagQuery, tagValues);
+      console.log('tagResponse', tagResponse);
       const tag = tagResponse.rows[0];
-
+      console.log('tag', tag);
       const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
          VALUES ($1, $2, $3, $4) RETURNING id`;
-
+      console.log('tagTagRelQuery', tagTagRelQuery);
       const tagTagRelValues = [tag.id, null, params.title, CONSTANTS.DOMAIN];
+      console.log('tagTagRelValues', tagTagRelValues);
       await client.query(tagTagRelQuery, tagTagRelValues);
+      console.log('tagTagRelValues', tagTagRelValues);
       await client.query('COMMIT');
       return tag;
     } catch (error) {
       await client.query('ROLLBACK');
+      console.log('error in create domain', error);
       throw new CustomError(ERROR_CODES.COULD_NOT_SAVE_DATA_IN_DB);
     } finally {
       client.release();
@@ -1435,6 +1482,7 @@ static async getTopicByName(name, tagSearchIndex, roleType) {
 
   static async createCategory(params) {
     const client = await pool.connect();
+    await TagDal.sequenceHandler(pool);
     try {
       await client.query('BEGIN');
 
@@ -1477,6 +1525,7 @@ static async getTopicByName(name, tagSearchIndex, roleType) {
 
   static async createTopic(params) {
     const client = await pool.connect();
+    await TagDal.sequenceHandler(pool);
     try {
       await client.query('BEGIN');
 

@@ -315,7 +315,7 @@ module.exports.createQuestion = Joi.object({
   reference: safeString.string().htmlStrip().allow(null, '').required(),
   hintUrl: safeString.string().htmlStrip().allow(null).required(),
   rationaleUrl: safeString.string().htmlStrip().allow(null).required(),
-  targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA)
+  targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
 });
 
 module.exports.updateQuestion = Joi.object({
