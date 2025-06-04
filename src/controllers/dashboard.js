@@ -71,7 +71,7 @@ class DashboardController {
     try {
       const targetRole = req.query;
       let result;
-      if(targetRole.role !== undefined){
+      if(targetRole.role === CONSTANTS.SRNA){
          result = await DashboardService.dropdownCategories();
       }
       else {
