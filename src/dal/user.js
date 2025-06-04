@@ -510,5 +510,16 @@ static async deductHearts({ userId }) {
     return rows.map(row => row.id);
 };
 
+static async getUsersByIds (ids) {
+  const query = `
+    SELECT id, ce_credits, ce_coins
+    FROM "user"
+    WHERE id = ANY($1)
+  `;
+  const values = [ids];
+  const result = await pool.query(query, values);
+  return result.rows;
+}
+
 }
 module.exports = { UserDal };

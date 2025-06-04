@@ -788,12 +788,14 @@ class UserService {
     }
     await Promise.all(
       activeQuests.map(async (quest) => {
-        if (quest.expires_on > currentTime) {
+        const isCeSubmissionQuest = quest.title === CONSTANTS.QUESTS.CE_SUBMISSION;
+        const isNonExpiringCeQuest = isCeSubmissionQuest && parseInt(quest.expires_on) === -1;
+        if (quest.expires_on > currentTime || isNonExpiringCeQuest) {
           quest.assigned_on = this.convertTimeToLocal({
             time: quest.assigned_on,
             timezone: params.user.timezone,
           });
-          quest.expires_on = this.convertTimeToLocal({
+          quest.expires_on = isNonExpiringCeQuest ? null:  this.convertTimeToLocal({
             time: quest.expires_on,
             timezone: params.user.timezone,
           });
