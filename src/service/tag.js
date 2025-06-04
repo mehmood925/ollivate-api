@@ -1530,8 +1530,7 @@ if (vertical_pdf) {
       const tagSearchIndex =
         questionWithSearchIndex.tag_search_index.split('-');
       const topicTitle = tagSearchIndex[targetRole === CONSTANTS.ROLE_SRNA ? 2 : 1];
-      const topicSearchIndex = targetRole === CONSTANTS.ROLE_SRNA ? `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}` : `${tagSearchIndex[0]}-${tagSearchIndex[1]}`
-
+      const topicSearchIndex = targetRole === CONSTANTS.ROLE_SRNA ? `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}` : `${tagSearchIndex[0]} - ${tagSearchIndex[1]}`
       const topic = await TargetTagDal.getTopicByName(
         topicTitle?.trim(),
         topicSearchIndex?.trim()
@@ -1548,7 +1547,7 @@ if (vertical_pdf) {
         );
         questionDetails.options = optionsResult;
         questionDetails.answers = answerResult;
-      }
+      } 
       return questionDetails;
     } else {
       throw new CustomError(ERROR_CODES.INVALID_DATA);
