@@ -2370,7 +2370,16 @@ static async getFirstAndLastEntry(params) {
     const result = await pool.query(query, values);
     return result.rowCount; // Number of rows updated
   }
+
+  static async getCategoriesForDropdown() {
+    const query = `SELECT id, title FROM "crna_tag" WHERE "type" = 'category'`;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return [];
+    return result.rows;
+  }
   
 }
+
+
 
 module.exports = { CrnaTagDal };
