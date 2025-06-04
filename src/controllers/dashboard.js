@@ -69,7 +69,15 @@ class DashboardController {
 
   static async dropdownCategories(req, res, next) {
     try {
-      const result = await DashboardService.dropdownCategories();
+      const targetRole = req.query;
+      let result;
+      if(targetRole.role === CONSTANTS.SRNA){
+         result = await DashboardService.dropdownCategories();
+      }
+      else {
+        result = await DashboardService.dropdownCategoriesCrna();
+      }
+      
       return responseHandler({
         response: res,
         result,

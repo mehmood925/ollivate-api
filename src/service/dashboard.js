@@ -232,5 +232,10 @@ class DashboardService {
     const categories = await TagDal.getCategoriesForDropdown();
     return categories;
   }
+  static async dropdownCategoriesCrna() {
+    const categories = await CrnaTagDal.getCategoriesForDropdown();
+    return categories;
+  }
+  
 }
 module.exports = { DashboardService };
