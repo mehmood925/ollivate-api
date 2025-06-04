@@ -30,6 +30,7 @@ module.exports.questionStatistics = Joi.object({
       )
       .required(),
     sortByTime: Joi.string().valid('maximum', 'minimum').allow(null).required(),
+    role: Joi.string().valid('srna', 'crna').required(),
   }).required(),
 });
 

@@ -7,7 +7,8 @@ const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const {
   DashboardQuestionStatisticsDal,
-} = require('../dal/dashboardQuestionStatistics');
+  CRNADashboardQuestionStatisticsDal,
+} = require('../dal');
 const { CrnaTagDal, CrnaUserQuestionTimelineDal } = require('../dal');
 
 class DashboardService {
@@ -93,12 +94,21 @@ class DashboardService {
     return { response };
   }
 
-  static async questionStatistics(params) {
+  static async questionStatisticsSRNA(params) {
     const query =
-      await DashboardQuestionStatisticsDal.generateQuestionStatisticsQueryWithCategory(
+      await DashboardQuestionStatisticsDal.generateQuestionStatisticsQuery(
         params,
       );
     const result = await DashboardQuestionStatisticsDal.fetchByQuery(query);
+    return result;
+  }
+
+  static async questionStatisticsCRNA(params) {
+    const query =
+      await CRNADashboardQuestionStatisticsDal.generateQuestionStatisticsQuery(
+        params,
+      );
+    const result = await CRNADashboardQuestionStatisticsDal.fetchByQuery(query);
     return result;
   }
 

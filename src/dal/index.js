@@ -1,6 +1,9 @@
 const {
   DashboardQuestionStatisticsDal,
 } = require('./dashboardQuestionStatistics');
+const {
+  CRNADashboardQuestionStatisticsDal,
+} = require('./crnaDashboardQuestionStatistics');
 const { OptionResponseSummaryDal } = require('./optionResponseSummary');
 const { QuestionAnswerDal } = require('./questionAnswer');
 const { QuestionMetaDataDal } = require('./questionMetaData');
@@ -38,6 +41,7 @@ const { CrnaUserQuestDal } = require('./crnaUserQuests')
 // need to fix imports. will be done later.
 module.exports = {
   DashboardQuestionStatisticsDal,
+  CRNADashboardQuestionStatisticsDal,
   OptionResponseSummaryDal,
   QuestionAnswerDal,
   QuestionMetaDataDal,
