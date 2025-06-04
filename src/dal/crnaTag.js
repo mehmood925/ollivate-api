@@ -5,6 +5,38 @@ const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
 
 class CrnaTagDal {
+
+  static async sequenceHandler(_pool) {
+    const query = `
+      DO $$
+      DECLARE
+        seq_name TEXT;
+        max_id BIGINT;
+      BEGIN
+        SELECT pg_get_serial_sequence('crna_tag', 'id') INTO seq_name;
+        SELECT COALESCE(MAX(id), 0) INTO max_id FROM crna_tag;
+        IF seq_name IS NOT NULL THEN
+          EXECUTE format('SELECT setval(%L, %s)', seq_name, max_id);
+        END IF;
+      END$$;
+    `;
+    await _pool.query(query);
+    const queryttr = `
+      DO $$
+      DECLARE
+        seq_name TEXT;
+        max_id BIGINT;
+      BEGIN
+        SELECT pg_get_serial_sequence('crna_tag_tag_rel', 'id') INTO seq_name;
+        SELECT COALESCE(MAX(id), 0) INTO max_id FROM crna_tag_tag_rel;
+        IF seq_name IS NOT NULL THEN
+          EXECUTE format('SELECT setval(%L, %s)', seq_name, max_id);
+        END IF;
+      END$$;
+    `;
+    await _pool.query(queryttr);
+  }
+  
   static async getAllByIndex(index, value, role) {
     let query = `SELECT * FROM "crna_tag" WHERE "${index}" = $1`;
     if (role === CONSTANTS.USER) {
@@ -451,6 +483,7 @@ class CrnaTagDal {
 
   static async createCrnaTopic(params) {
     const client = await pool.connect();
+    await this.sequenceHandler(pool);
     try {
       await client.query('BEGIN');
 
@@ -644,6 +677,7 @@ class CrnaTagDal {
 
      static async createCrnaCategory(params) {
   const client = await pool.connect();
+  await this.sequenceHandler(pool);
   try {
     await client.query('BEGIN');
 
@@ -1201,6 +1235,7 @@ static async getFirstAndLastEntry(params) {
   }
 
   static async create(params) {
+    await this.sequenceHandler(pool);
     const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
     const placeholders = keys.map((_, index) => `$${index + 1}`);
@@ -1215,6 +1250,7 @@ static async getFirstAndLastEntry(params) {
   }
 
   static async createTagTagRel(params) {
+    await this.sequenceHandler(pool);
     const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
     const placeholders = keys.map((_, index) => `$${index + 1}`);
@@ -1838,6 +1874,7 @@ static async getFirstAndLastEntry(params) {
   }
 
   static async insertDomain(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       // tag_search_index,
@@ -1867,6 +1904,7 @@ static async getFirstAndLastEntry(params) {
   }
 
   static async insertTagTagRel(params) {
+    await this.sequenceHandler(params.client);
     const { tagId, parentId, tagSearchIndex, tagSearchIndexId, type } = params;
     const res = await params.client.query(
       `INSERT INTO "crna_tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
@@ -1877,6 +1915,7 @@ static async getFirstAndLastEntry(params) {
   }
 
   static async insertLevel(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       type,
@@ -1903,6 +1942,7 @@ static async getFirstAndLastEntry(params) {
   }
 
   static async insertCategoryOrTopic(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       // tag_search_index,
@@ -1935,6 +1975,7 @@ static async getFirstAndLastEntry(params) {
   }
 
   static async insertLesson(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       // tag_search_index,
@@ -1955,6 +1996,7 @@ static async getFirstAndLastEntry(params) {
   }
 
   static async insertQuestion(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       // tag_search_index,
@@ -2037,6 +2079,7 @@ static async getFirstAndLastEntry(params) {
 
   static async createDomain(params) {
     const client = await pool.connect();
+    await this.sequenceHandler(pool);
     try {
       await client.query('BEGIN');
 
@@ -2071,6 +2114,7 @@ static async getFirstAndLastEntry(params) {
 
   static async createCategory(params) {
     const client = await pool.connect();
+    await this.sequenceHandler(pool);
     try {
       await client.query('BEGIN');
 
@@ -2113,6 +2157,7 @@ static async getFirstAndLastEntry(params) {
 
   static async createTopic(params) {
     const client = await pool.connect();
+    await this.sequenceHandler(pool);
     try {
       await client.query('BEGIN');
 
