@@ -412,6 +412,7 @@ module.exports.listDataByParentAndType = Joi.object({
 
 module.exports.updateQuestionIcon = Joi.object({
   questionId: Joi.string().required(),
+  targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
   action: Joi.string().valid("create", "update", "delete").required(),
   url: Joi.alternatives().conditional("action", {
      is: "create",
