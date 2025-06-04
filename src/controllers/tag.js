@@ -312,7 +312,14 @@ class TagController {
   static async getQuestionsFilterDropdownData(req, res, next) {
     try {
       req.body.loggedUser = req.headers.loggedUser;
-      const result = await TagService.getQuestionsFilterDropdownData();
+      let result;
+      if(req.query.targetRole === CONSTANTS.SRNA){
+          result = await TagService.getQuestionsFilterDropdownData();
+      }
+      else{
+        result = await TagService.getQuestionsFilterDropdownDataCrna();
+      }
+      
       return responseHandler({
         response: res,
         result,
