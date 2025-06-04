@@ -1515,6 +1515,29 @@ if (vertical_pdf) {
     };
   }
 
+
+  static async getQuestionsFilterDropdownDataCrna() {
+    const params = {
+      type: CONSTANTS.QUESTION,
+    };
+    const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
+    const questionTypes = [CONSTANTS.MCQ];
+    const creationTimeRange = await CrnaTagDal.getFirstAndLastEntry(params);
+    const questions = await CrnaTagDal.getAllDropdownTitles(params);
+    params.type = CONSTANTS.TOPIC;
+    const topics = await CrnaTagDal.getAllDropdownTitles(params);
+    return {
+      consoleManagementType: CONSTANTS.QUESTION,
+      questions,
+      topics,
+      status,
+      creationTimeRange,
+      questionTypes,
+    };
+  }
+
+  
+
   static async getQuestionById(params) {
     const targetRole = getDefaultTargetRole(params.targetRole);
     const TargetTagDal = targetRole === CONSTANTS.ROLE_SRNA ? TagDal : CrnaTagDal;
