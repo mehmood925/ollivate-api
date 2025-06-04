@@ -1664,7 +1664,7 @@ class CrnaTagService {
     if (req.file) {
       const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        const fileName = `${questionId}_${type}_${req.file.originalname}`;
+        const fileName = `${questionId}_${type}_${CONSTANTS.ROLE_CRNA}_${req.file.originalname}`;
         logger.info(`API >> update Question Icon >> Uploading file to S3`);
         updatedUrl = await uploadFileToS3(req.file, fileName);
       } else {

@@ -368,7 +368,12 @@ class TagController {
 
   static async updateQuestionIcon(req, res, next) {
     try {
-      const result = await TagService.updateQuestionIcon(req);
+      let result;
+      if (req.body.targetRole === CONSTANTS.ROLE_SRNA) {
+        result = await TagService.updateQuestionIcon(req);
+      } else {
+        result = await CrnaTagService.updateQuestionIcon(req);
+      }
       return responseHandler({
         response: res,
         result: result ?? true,
