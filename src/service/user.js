@@ -680,10 +680,6 @@ class UserService {
   static async listFilterDropDownData(params = {}) {
     const { targetRole } = params;
     
-    // Validate targetRole
-    if (targetRole && ![CONSTANTS.ADMIN, CONSTANTS.SRNA, CONSTANTS.CRNA].includes(targetRole)) {
-      throw new CustomError(ERROR_CODES.INVALID_DATA);
-    }
 
     const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
     const creationTimeRange = await UserDal.getFirstAndLastEntry();

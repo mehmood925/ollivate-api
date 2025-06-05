@@ -75,6 +75,7 @@ adminRouter.post(
 adminRouter.get(
   '/admin/listFilterDropDownData',
   authMiddleware('admin-list-filter-dropdown-data'),
+  validationMiddleware(userValidations.listFilterDropDownData, (isGet = true)),
   UserController.listFilterDropDownData,
 );
 
