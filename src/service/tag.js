@@ -39,6 +39,7 @@ const constant = require('../constant/constant');
 const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
 const { TempFileService } = require('./tempFile');
 const { getDefaultTargetRole } = require('../utils/common');
+const { v4: uuidv4 } = require('uuid');
 
 class TagService {
   static async isValidUrl(url) {
@@ -1715,6 +1716,8 @@ if (vertical_pdf) {
   // }
 
   static async handleTag(params, lessonId, loggedUser) {
+    const questionCode = uuidv4()?.replace(/-/g, '_');
+    
     const _tag = await TagDal.create({
       title: params.title,
       type: CONSTANTS.QUESTION,
@@ -1732,6 +1735,7 @@ if (vertical_pdf) {
       hint: params.hint,
       rationale: params.rational,
       reference: params?.reference,
+      code: questionCode
     });
 
     const tagUpdateFields = [];
@@ -1762,7 +1766,7 @@ if (vertical_pdf) {
     await TagDal.createTagTagRel({
       tag_id: _tag.id,
       parent_id: lessonId,
-      tag_search_index: `${tag_search_index}-${params.title}`,
+      tag_search_index: `${tag_search_index}-${questionCode}`,
       type: CONSTANTS.QUESTION,
     });
     return _tag;
