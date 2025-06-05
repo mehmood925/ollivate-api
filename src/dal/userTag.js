@@ -5,7 +5,25 @@ const pool = require('../utils/database');
 const { getTableName } = require('../utils/common');
 
 class UserTagDal {
+  static async sequenceHandler(_pool) {
+    const query = `
+      DO $$
+      DECLARE
+        seq_name TEXT;
+        max_id BIGINT;
+      BEGIN
+        SELECT pg_get_serial_sequence('user_tag', 'id') INTO seq_name;
+        SELECT COALESCE(MAX(id), 0) INTO max_id FROM user_tag;
+        IF seq_name IS NOT NULL THEN
+          EXECUTE format('SELECT setval(%L, %s)', seq_name, max_id);
+        END IF;
+      END$$;
+    `;
+    await _pool.query(query);
+  }
+
   static async create(params) {
+    await this.sequenceHandler(pool);
     const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
     const placeholders = keys.map((_, index) => `$${index + 1}`);

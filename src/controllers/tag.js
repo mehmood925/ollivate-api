@@ -376,7 +376,7 @@ class TagController {
   static async updateQuestionIcon(req, res, next) {
     try {
       let result;
-      if (req.body.targetRole === CONSTANTS.ROLE_SRNA) {
+      if (req.query.targetRole === CONSTANTS.ROLE_SRNA) {
         result = await TagService.updateQuestionIcon(req);
       } else {
         result = await CrnaTagService.updateQuestionIcon(req);
@@ -392,7 +392,9 @@ class TagController {
 
   static async listFlaggedQuestions(req, res, next) {
     try {
-      const result = await TagService.listFlaggedQuestions(
+      const targetRole = req.body;
+      const TargetTagService = targetRole === CONSTANTS.SRNA ? TagService : CrnaTagService;
+      const result = await TargetTagService.listFlaggedQuestions(
         req.body,
         req.headers.loggedUser,
       );
