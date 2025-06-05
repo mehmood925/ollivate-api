@@ -832,14 +832,14 @@ class TagService {
     const result = await TagDal.fetchByQuery(query);
     result.rows = await Promise.all(
       result.rows.map(async (tag) => {
-        if (tag.type === CONSTANTS.DOMAIN) {
+        //if (tag.type === CONSTANTS.DOMAIN) {
           if (tag.icon) {
             const res = tag.icon?.split('_9e550abf5adb_');
             tag.file_name = res[1];
           } else {
             tag.file_name = null;
           }
-        }
+        //}
         if (tag.created_by) {
           tag.created_by = await UserDal.getNameById(tag.created_by);
         }
@@ -1553,12 +1553,20 @@ if (vertical_pdf) {
       const tagSearchIndex =
         questionWithSearchIndex.tag_search_index.split('-');
       const topicTitle = tagSearchIndex[targetRole === CONSTANTS.ROLE_SRNA ? 2 : 1];
-      const topicSearchIndex = targetRole === CONSTANTS.ROLE_SRNA ? `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}` : `${tagSearchIndex[0]} - ${tagSearchIndex[1]}`
-      const topic = await TargetTagDal.getTopicByName(
+      let topicSearchIndex = targetRole === CONSTANTS.ROLE_SRNA ? `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}` : `${tagSearchIndex[0]} - ${tagSearchIndex[1]}`
+      let topic = await TargetTagDal.getTopicByName(
         topicTitle?.trim(),
         topicSearchIndex?.trim()
       );
+      if (!topic) {
+        topicSearchIndex = targetRole === CONSTANTS.ROLE_SRNA ? `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}` : `${tagSearchIndex[0]}-${tagSearchIndex[1]}`
+        topic = await TargetTagDal.getTopicByName(
+          topicTitle?.trim(),
+          topicSearchIndex?.trim()
+        );
+      }
       const questionDetails = await TargetTagDal.getQuestionById(params.id, topic.id);
+      console.log("questionDetails", questionDetails);
       if (questionDetails) {
         if (questionDetails.icon) {
           const res = questionDetails.icon?.split('_9e550abf5adb_');
@@ -1942,25 +1950,32 @@ if (vertical_pdf) {
     }
     const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        const { name, type } = req.body;
-        const { originalname, mimetype: mime_type, buffer } = req.file;
-        const fileName = `${type}_${originalname}`;
-        await TempFileService.create({ title: name,file_name: fileName, mime_type, buffer, image_type: type })
+        // const { name, type } = req.body;
+        // const { originalname, mimetype: mime_type, buffer } = req.file;
+        // const fileName = `${type}_${originalname}`;
+        // await TempFileService.create({ title: name,file_name: fileName, mime_type, buffer, image_type: type })
 
-        return '';
+        // return '';
+
+        const fileName = `questionId_${req.body.targetRole}_${req.body.type}_${req.file.originalname}`;
+        const url = await uploadFileToS3(req.file, fileName);
+        return url;
       } else {
         throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
       }
   }
 
   static async updateQuestionIcon(req) {
+    if (!req.query.targetRole) {
+      throw new CustomError(ERROR_CODES.INVALID_ROLE_CHOSEN);
+    }
     const queryParams = Object.fromEntries(
       Object.entries(req.query).map(([key, value]) => [
         key,
         value === 'null' ? null : value,
       ]),
     );
-    const { type, questionId, url, action } = queryParams;
+    const { type, questionId, url, action, targetRole } = queryParams;
     logger.info(`API >> update Question Icon >> type: ${type}, questionId: ${questionId}, existing url: ${url}`);
     let updatedUrl = url ?? null;
 
@@ -1971,7 +1986,7 @@ if (vertical_pdf) {
     if (req.file) {
       const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        const fileName = `${questionId}_${type}_${req.file.originalname}`;
+        const fileName = `${questionId}_${targetRole}_${type}_${req.file.originalname}`;
         logger.info(`API >> update Question Icon >> Uploading file to S3`);
         updatedUrl = await uploadFileToS3(req.file, fileName);
       } else {
