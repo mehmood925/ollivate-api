@@ -193,9 +193,7 @@ class UserController {
 
   static async listFilterDropDownData(req, res, next) {
     try {
-      const result = await UserService.listFilterDropDownData({
-        targetRole: req.query.targetRole
-      });
+      const result = await UserService.listFilterDropDownData();
       return responseHandler({
         response: res,
         result,
