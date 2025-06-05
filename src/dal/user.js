@@ -341,6 +341,25 @@ class UserDal {
     return result.rows;
   }
 
+  // static async listUserNamesByRole(targetRole) {
+  //   let query = `
+  //     SELECT 
+  //       u.id, 
+  //       CONCAT(u.first_name, ' ', u.last_name) AS name
+  //     FROM "user" u
+  //     JOIN "role" r ON u.role_id = r.id
+  //   `;
+
+  //   if (targetRole) {
+  //     query += ` WHERE r.title = $1`;
+  //     const result = await pool.query(query, [targetRole]);
+  //     return result.rows;
+  //   }
+
+  //   const result = await pool.query(query);
+  //   return result.rows;
+  // }
+
   static async fetchByQuery(query) {
     const { paginatedQuery, countQuery } = query;
     const result = await pool.query(paginatedQuery);
@@ -352,7 +371,7 @@ class UserDal {
     };
   }
 
- static generateUserListingQuery(params) {
+  static generateUserListingQuery(params) {
   const { page, limit } = params;
   let { name, isActive, role, fromDate, toDate } = params.filters;
 
@@ -372,7 +391,7 @@ class UserDal {
       u.id,
       CONCAT(u.first_name, ' ', u.last_name) AS name,
       u.email,
-      u.role,
+      r.title AS "role",
       u.created_at,
       u.is_active,
       u.display_name,
@@ -386,6 +405,7 @@ class UserDal {
       s.sub_title,
       s.plan_title
     FROM "user" u
+    LEFT JOIN "role" r ON u.role_id = r.id
     LEFT JOIN "user" creator ON u.created_by = creator.id
     LEFT JOIN user_subscription us ON u.id = us.user_id 
     LEFT JOIN "subscription" s ON s.id = u.subscription_id
@@ -406,7 +426,7 @@ class UserDal {
   }
   if (Array.isArray(role) && role.length > 0) {
     const roleList = role.map((r) => `'${r}'`).join(', ');
-    whereClauses.push(`u.role IN (${roleList})`);
+    whereClauses.push(`r.title IN (${roleList})`);
   }
   
   if (fromDate && toDate) {
@@ -417,7 +437,7 @@ class UserDal {
     whereClauses.push(`u.created_at <= '${toDate}'`);
   }
 
-  let countQuery = 'SELECT COUNT(*) AS total_row_count FROM "user" u';
+  let countQuery = 'SELECT COUNT(*) AS total_row_count FROM "user" u LEFT JOIN "role" r ON u.role_id = r.id';
   if (whereClauses.length > 0) {
     const whereClause = ' WHERE ' + whereClauses.join(' AND ');
     baseQuery += whereClause;

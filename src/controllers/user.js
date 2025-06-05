@@ -193,7 +193,9 @@ class UserController {
 
   static async listFilterDropDownData(req, res, next) {
     try {
-      const result = await UserService.listFilterDropDownData();
+      const result = await UserService.listFilterDropDownData({
+        targetRole: req.query.targetRole
+      });
       return responseHandler({
         response: res,
         result,
@@ -214,7 +216,7 @@ class UserController {
       return next(error);
     }
   }
-
+  
   static async updateUser(req, res, next) {
     try {
       const result = await UserService.updateUser(

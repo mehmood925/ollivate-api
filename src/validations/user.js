@@ -209,11 +209,12 @@ module.exports.listConsoleUsers = Joi.object({
       .allow(null)
       .required(),
     role: Joi.array()
-      .items(Joi.string().valid('user', 'admin').required())
+      .items(Joi.string().valid(CONSTANTS.ADMIN, CONSTANTS.SRNA, CONSTANTS.CRNA).required())
       .allow(null)
       .required(),
     fromDate: Joi.date().iso().allow(null).required(),
     toDate: Joi.date().iso().allow(null).required(),
+    targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
   }).required(),
 });
 
@@ -230,7 +231,7 @@ module.exports.updateUser = Joi.object({
     .required(),
   userId: Joi.number().min(1).max(100000).required(),
   isActive: Joi.string().valid(true, false).allow(null).required(),
-  role: Joi.string().valid('user', 'admin').allow(null).required(),
+  role: Joi.string().valid(CONSTANTS.ADMIN, CONSTANTS.CRNA, CONSTANTS.SRNA).allow(null).required(),
   firstName: safeString
     .string()
     .htmlStrip()

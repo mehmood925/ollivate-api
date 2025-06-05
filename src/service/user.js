@@ -677,17 +677,26 @@ class UserService {
     });
   }
 
-  static async listFilterDropDownData() {
+  static async listFilterDropDownData(params = {}) {
+    const { targetRole } = params;
+    
+    // Validate targetRole
+    if (targetRole && ![CONSTANTS.ADMIN, CONSTANTS.SRNA, CONSTANTS.CRNA].includes(targetRole)) {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
+
     const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
     const creationTimeRange = await UserDal.getFirstAndLastEntry();
-    const userType = [CONSTANTS.ADMIN, CONSTANTS.STUDENT];
-    const users = await UserDal.listUserNames();
+     const userType = [CONSTANTS.ADMIN, CONSTANTS.SRNA, CONSTANTS.CRNA];
+    // Get users based on role
+    // const users = await UserDal.listUserNamesByRole(targetRole);
+
     return {
       consoleManagementType: CONSTANTS.USER,
       status,
       creationTimeRange,
       userType,
-      users,
+      // users,
     };
   }
 
@@ -696,7 +705,7 @@ class UserService {
     const result = await UserDal.fetchByQuery(query);
     return result;
   }
-
+  
   static async updateUser(params, loggedUser) {
     const user = await UserDal.getByIndex('id', params.userId);
     if (!user) {

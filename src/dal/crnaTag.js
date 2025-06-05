@@ -1097,41 +1097,7 @@ static async getFirstAndLastEntry(params) {
     return result.rows;
   }
 
-  static async updateById(id, array) {
-    try {
-      const setClauses = [];
-      const values = [];
-      let paramCount = 1;
-
-      array.forEach((element) => {
-        let value = element.value;
-        
-        // Handle arrays and objects by converting them to JSON strings
-        if (typeof value === 'object' && value !== null) {
-          value = JSON.stringify(value);
-        }
-        
-        // Add the column to SET clause using parameter
-        setClauses.push(`"${element.column}" = $${paramCount}`);
-        values.push(value);
-        paramCount++;
-      });
-
-      // Add updated_at timestamp
-      setClauses.push(`"updated_at" = $${paramCount}`);
-      values.push(new Date());
-
-      const query = `UPDATE "crna_tag" SET ${setClauses.join(', ')} WHERE id = $${paramCount + 1}`;
-      values.push(id);
-
-      const result = await pool.query(query, values);
-      return result;
-    } catch(err) {
-      console.log("ERROR:::", err);
-      throw err;  // Re-throw to handle it in the service layer
-    }
-  }
-
+ 
   static async updateJSONById(id, array) {
     let value = array[0].value === 'null' ? 'null' : `$1::jsonb`;
     const query = `UPDATE "crna_tag" SET ${array[0].column} = jsonb_set(COALESCE(${array[0].column}, '{}'), '{${array[0].nested}}', ${value}, true) WHERE id = ${id};`;
