@@ -392,7 +392,9 @@ class TagController {
 
   static async listFlaggedQuestions(req, res, next) {
     try {
-      const result = await TagService.listFlaggedQuestions(
+      const targetRole = req.body;
+      const TargetTagService = targetRole === CONSTANTS.SRNA ? TagService : CrnaTagService;
+      const result = await TargetTagService.listFlaggedQuestions(
         req.body,
         req.headers.loggedUser,
       );
