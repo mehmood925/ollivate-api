@@ -14,12 +14,14 @@ router.get(
 router.get(
   '/admin/userBreakdown',
   authMiddleware('admin-user-breakdown'),
+  validationMiddleware(dashboardValidations.userBreakdown, (isGet = true)),
   DashboardController.userBreakdown,
 );
 
 router.get(
   '/admin/questionStats',
   authMiddleware('admin-question-stats'),
+  validationMiddleware(dashboardValidations.questionStats, (isGet = true)),
   DashboardController.questionStats,
 );
 

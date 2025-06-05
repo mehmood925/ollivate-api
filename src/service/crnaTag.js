@@ -816,14 +816,14 @@ class CrnaTagService {
     const result = await CrnaTagDal.fetchByQuery(query);
     result.rows = await Promise.all(
       result.rows.map(async (tag) => {
-        if (tag.type === CONSTANTS.DOMAIN) {
+        //if (tag.type === CONSTANTS.DOMAIN) {
           if (tag.icon) {
             const res = tag.icon?.split('_9e550abf5adb_');
             tag.file_name = res[1];
           } else {
             tag.file_name = null;
           }
-        }
+        //}
         if (tag.created_by) {
           tag.created_by = await UserDal.getNameById(tag.created_by);
         }
@@ -1419,32 +1419,33 @@ class CrnaTagService {
       reference: params?.reference,
     });
 
-    const tagUpdateFields = [];
-    const files = await TempFileService.getFiles({ filter: { title: params.title } })
-    await Promise.all(files.map(async (file) => {
-      let key;
-      if (file.image_type === CONSTANTS.IMAGES_TYPE.ICON) {
-        key = file.image_type;
-      } else {
-        key = "images_url";
-      }
+  //   const tagUpdateFields = [];
+  //   const files = await TempFileService.getFiles({ filter: { title: params.title } })
+  //   await Promise.all(files.map(async (file) => {
+  //     let key;
+  //     if (file.image_type === CONSTANTS.IMAGES_TYPE.ICON) {
+  //       key = file.image_type;
+  //     } else {
+  //       key = "images_url";
+  //     }
 
-      const uploadResult = await uploadFileToS3(file, `${_tag?.id}_${file.file_name}`);
-      if (key === "images_url") {
-        (tagUpdateFields.images_url ??= {})[file.image_type] = uploadResult;
-      } else {
-        tagUpdateFields[key] = uploadResult;
-      }
+  //     const uploadResult = await uploadFileToS3(file, `${_tag?.id}_${file.file_name}`);
+  //     if (key === "images_url") {
+  //       (tagUpdateFields.images_url ??= {})[file.image_type] = uploadResult;
+  //     } else {
+  //       tagUpdateFields[key] = uploadResult;
+  //     }
       
-    }),
-  );
+  //   }),
+  // );
 
-  await CrnaTagDal.updateByFilter({ id: _tag?.id }, tagUpdateFields);
-  await TempFileService.deleteFiles({ filter: { title: params.title } });
+  // await CrnaTagDal.updateByFilter({ id: _tag?.id }, tagUpdateFields);
+  // await TempFileService.deleteFiles({ filter: { title: params.title } });
 
     const tag_search_index =
       await this.createTagSearchIndexFromLessonId(lessonId);
-    await CrnaTagDal.createTagTagRel({
+    console.log("tag_search_index_while_creating_question", tag_search_index);
+      await CrnaTagDal.createTagTagRel({
       tag_id: _tag.id,
       parent_id: lessonId,
       tag_search_index: `${tag_search_index}-${params.title}`,
@@ -1458,7 +1459,7 @@ class CrnaTagService {
     const level = await CrnaTagDal.getTagAndTagTagRel(lesson.parent_id);
     const topic = await CrnaTagDal.getTagAndTagTagRel(level.parent_id);
     const category = await CrnaTagDal.getTagAndTagTagRel(topic.parent_id);
-    const domain = await CrnaTagDal.getTagAndTagTagRel(category.parent_id);
+    //const domain = await CrnaTagDal.getTagAndTagTagRel(category.parent_id);
     return `${category.title}-${topic.title}-${level.title}-${lesson.title}`;
   }
 
@@ -1647,13 +1648,16 @@ class CrnaTagService {
   }
 
   static async updateQuestionIcon(req) {
+    if (!req.query.targetRole) {
+      throw new CustomError(ERROR_CODES.INVALID_ROLE_CHOSEN);
+    }
     const queryParams = Object.fromEntries(
       Object.entries(req.query).map(([key, value]) => [
         key,
         value === 'null' ? null : value,
       ]),
     );
-    const { type, questionId, url, action } = queryParams;
+    const { type, questionId, url, action, targetRole } = queryParams;
     logger.info(`API >> update Question Icon >> type: ${type}, questionId: ${questionId}, existing url: ${url}`);
     let updatedUrl = url ?? null;
 
@@ -1664,7 +1668,7 @@ class CrnaTagService {
     if (req.file) {
       const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        const fileName = `${questionId}_${type}_${req.file.originalname}`;
+        const fileName = `${questionId}_${targetRole}_${type}_${req.file.originalname}`;
         logger.info(`API >> update Question Icon >> Uploading file to S3`);
         updatedUrl = await uploadFileToS3(req.file, fileName);
       } else {

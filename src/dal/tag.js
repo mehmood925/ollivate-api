@@ -6,6 +6,38 @@ const ERROR_CODES = require('../constant/error-messages');
 const { getTableName } = require('../utils/common');
 
 class TagDal {
+
+  static async sequenceHandler(_pool) {
+      const query = `
+        DO $$
+        DECLARE
+          seq_name TEXT;
+          max_id BIGINT;
+        BEGIN
+          SELECT pg_get_serial_sequence('tag', 'id') INTO seq_name;
+          SELECT COALESCE(MAX(id), 0) INTO max_id FROM tag;
+          IF seq_name IS NOT NULL THEN
+            EXECUTE format('SELECT setval(%L, %s)', seq_name, max_id);
+          END IF;
+        END$$;
+      `;
+      await _pool.query(query);
+      const queryttr = `
+        DO $$
+        DECLARE
+          seq_name TEXT;
+          max_id BIGINT;
+        BEGIN
+          SELECT pg_get_serial_sequence('tag_tag_rel', 'id') INTO seq_name;
+          SELECT COALESCE(MAX(id), 0) INTO max_id FROM tag_tag_rel;
+          IF seq_name IS NOT NULL THEN
+            EXECUTE format('SELECT setval(%L, %s)', seq_name, max_id);
+          END IF;
+        END$$;
+      `;
+      await _pool.query(queryttr);
+  }
+  
   static async tagReport() {
     let query = `
     SELECT
@@ -41,10 +73,16 @@ class TagDal {
     return result.rows;
   }
 
-  static async getDataByParentAndType(parentId, type, role) {
-    
-    const tagTable = getTableName("tag", role)
-    const tagTagRelTable = getTableName("tag_tag_rel", role)
+  static async getDataByParentAndType(parentId, type, userRole, targetRole) {
+    if((userRole === CONSTANTS.CRNA || userRole === CONSTANTS.SRNA) && targetRole){
+        return []
+    } 
+    if (userRole === CONSTANTS.ADMIN && !targetRole) {
+        targetRole = CONSTANTS.SRNA
+    }
+    const effectiveRole = targetRole || userRole;
+    const tagTable = getTableName("tag", effectiveRole);
+    const tagTagRelTable = getTableName("tag_tag_rel", effectiveRole);
 
     parentId = parentId.split(",");
     let query = `
@@ -57,7 +95,7 @@ class TagDal {
         ${parentId.length > 1 ? `ttr.parent_id IN (${parentId.join(', ')})` : `ttr.parent_id = ${parentId}`}
         AND t.type = $1
       `;
-    if (role === CONSTANTS.CRNA || role === CONSTANTS.SRNA) {
+    if (userRole === CONSTANTS.CRNA || userRole === CONSTANTS.SRNA) {
       query += `
           AND t.status = 'active'
         `;
@@ -393,6 +431,7 @@ class TagDal {
   }
 
   static async create(params) {
+    await this.sequenceHandler(pool);
     const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
     const placeholders = keys.map((_, index) => `$${index + 1}`);
@@ -407,6 +446,7 @@ class TagDal {
   }
 
   static async createTagTagRel(params) {
+    await this.sequenceHandler(pool);
     const keys = Object.keys(params).map((key) => `"${key}"`);
     const values = Object.values(params);
     const placeholders = keys.map((_, index) => `$${index + 1}`);
@@ -647,24 +687,33 @@ class TagDal {
     return result.rows;
   }
 
-  static async getCategoryById(value) {
-    const query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.id = $1 AND t.type = 'category'`;
+  static async getCategoryById(value, roleType) {
+    const tagTable = roleType === CONSTANTS.CRNA ? 'crna_tag' : 'tag';
+    const tagRelTable = roleType === CONSTANTS.CRNA ? 'crna_tag_tag_rel' : 'tag_tag_rel';
+    const query = `SELECT * FROM ${tagTable} t INNER JOIN ${tagRelTable} ttr ON t.id = ttr.tag_id WHERE t.id = $1 AND t.type = 'category'`;
     const result = await pool.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];
+}
+
+
+ 
+static async getTopicByName(name, tagSearchIndex, roleType) {
+  const tagRelTable = roleType === CONSTANTS.CRNA ? 'crna_tag_tag_rel' : 'tag_tag_rel';
+
+  let query = `SELECT * FROM tag t INNER JOIN ${tagRelTable} ttr ON t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'topic'`;
+  let params = [name];
+  if (tagSearchIndex) {
+    params.push(tagSearchIndex);
+    query += ` AND ttr.tag_search_index = $2`;
   }
 
-  static async getTopicByName(name, tagSearchIndex) {
-    let query = `SELECT * FROM tag t INNER JOIN tag_tag_rel ttr on t.id = ttr.tag_id WHERE t.title = $1 AND t.type = 'topic' `;
-    let params = [name];
-    if (tagSearchIndex) {
-      params.push(tagSearchIndex);
-      query = query + ` AND ttr.tag_search_index = $2`;
-    }
-    const result = await pool.query(query, params);
-    if (result.rows.length === 0) return null;
-    return result.rows[0];
-  }
+  const result = await pool.query(query, params);
+  if (result.rows.length === 0) return null;
+  return result.rows[0];
+}
+
+
 
   static async getTopicsByParentId(value) {
     const query = `SELECT * FROM "tag" WHERE "parent_id" = $1 AND "type" = 'topic'`;
@@ -1187,6 +1236,7 @@ class TagDal {
   }
 
   static async insertDomain(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       // tag_search_index,
@@ -1216,6 +1266,7 @@ class TagDal {
   }
 
   static async insertTagTagRel(params) {
+    await this.sequenceHandler(params.client);
     const { tagId, parentId, tagSearchIndex, tagSearchIndexId, type } = params;
     const res = await params.client.query(
       `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
@@ -1226,6 +1277,7 @@ class TagDal {
   }
 
   static async insertLevel(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       type,
@@ -1252,6 +1304,7 @@ class TagDal {
   }
 
   static async insertCategoryOrTopic(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       // tag_search_index,
@@ -1284,6 +1337,7 @@ class TagDal {
   }
 
   static async insertLesson(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       // tag_search_index,
@@ -1304,6 +1358,7 @@ class TagDal {
   }
 
   static async insertQuestion(params) {
+    await this.sequenceHandler(params.client);
     const {
       title,
       // tag_search_index,
@@ -1386,32 +1441,39 @@ class TagDal {
 
   static async createDomain(params) {
     const client = await pool.connect();
+    await this.sequenceHandler(pool);
     try {
       await client.query('BEGIN');
 
       const tagKeys = Object.keys(params).map((key) => `"${key}"`);
       const tagValues = Object.values(params);
       const tagPlaceholders = tagKeys.map((_, index) => `$${index + 1}`);
-
+      console.log('tagKeys', tagKeys);
+      console.log('tagValues', tagValues);
+      console.log('tagPlaceholders', tagPlaceholders);
       const tagQuery =
         'INSERT INTO "tag" (' +
         tagKeys.join(', ') +
         ') VALUES (' +
         tagPlaceholders.join(', ') +
         ') RETURNING *;';
-
+      console.log('tagQuery', tagQuery);  
       const tagResponse = await client.query(tagQuery, tagValues);
+      console.log('tagResponse', tagResponse);
       const tag = tagResponse.rows[0];
-
+      console.log('tag', tag);
       const tagTagRelQuery = `INSERT INTO "tag_tag_rel" (tag_id, parent_id, tag_search_index, type) 
          VALUES ($1, $2, $3, $4) RETURNING id`;
-
+      console.log('tagTagRelQuery', tagTagRelQuery);
       const tagTagRelValues = [tag.id, null, params.title, CONSTANTS.DOMAIN];
+      console.log('tagTagRelValues', tagTagRelValues);
       await client.query(tagTagRelQuery, tagTagRelValues);
+      console.log('tagTagRelValues', tagTagRelValues);
       await client.query('COMMIT');
       return tag;
     } catch (error) {
       await client.query('ROLLBACK');
+      console.log('error in create domain', error);
       throw new CustomError(ERROR_CODES.COULD_NOT_SAVE_DATA_IN_DB);
     } finally {
       client.release();
@@ -1420,6 +1482,7 @@ class TagDal {
 
   static async createCategory(params) {
     const client = await pool.connect();
+    await TagDal.sequenceHandler(pool);
     try {
       await client.query('BEGIN');
 
@@ -1462,6 +1525,7 @@ class TagDal {
 
   static async createTopic(params) {
     const client = await pool.connect();
+    await TagDal.sequenceHandler(pool);
     try {
       await client.query('BEGIN');
 
@@ -1501,6 +1565,11 @@ class TagDal {
       client.release();
     }
   }
+
+
+ 
+
+
 
   static async updateStats({
     questionId,
@@ -1645,7 +1714,7 @@ class TagDal {
   }
 
   static async incrementNotesCountById(id, role) {
-    const table = role === 'crna' ? 'crna_tag' : 'tag';
+    const table = role === CONSTANTS.CRNA ? 'crna_tag' : 'tag';
       const query = `
     UPDATE "${table}" 
     SET total_notes = total_notes + 1

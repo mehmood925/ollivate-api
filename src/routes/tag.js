@@ -89,12 +89,20 @@ tagRouter.post(
   TagController.updateCategory,
 );
 
+
 tagRouter.post(
   '/admin/createTopic',
+
+  uploads.fields([
+    { name: 'horizontal_pdf', maxCount: 1 },
+    { name: 'vertical_pdf', maxCount: 1 },
+  ]),
   authMiddleware('create-topic'),
   validationMiddleware(tagValidations.createTopic),
-  TagController.createTopic,
+  TagController.createTopic
 );
+
+
 
 tagRouter.post(
   '/admin/listConsoleTopics',
@@ -111,10 +119,15 @@ tagRouter.get(
 
 tagRouter.post(
   '/admin/updateTopic',
+  uploads.fields([
+    { name: 'horizontal_pdf', maxCount: 1 },
+    { name: 'vertical_pdf', maxCount: 1 },
+  ]),
   authMiddleware('update-topic'),
   validationMiddleware(tagValidations.updateTopic),
   TagController.updateTopic,
 );
+
 
 tagRouter.post(
   '/admin/listConsoleQuestions',

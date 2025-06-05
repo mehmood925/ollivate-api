@@ -78,6 +78,27 @@ class CrnaUserQuestDal {
     return result.rows[0];
   }
 
+  static async getUsersWithActiveNonExpiringQuestById(params) {
+    const { userIds, questId } = params;
+    if (!userIds || !Array.isArray(userIds) || userIds.length === 0) {
+      return [];
+    }
+
+    const query = `
+    SELECT * FROM "crna_user_quest"
+    WHERE user_id = ANY($1)
+      AND quest_id = $2
+      AND is_complete = false
+      AND expires_on = $3
+  `;
+
+    const values = [userIds, questId, -1];
+    const result = await pool.query(query, values);
+
+    return result.rows;
+  }
+
+
   static async getActiveQuestsByUserId(params) {
     const { userId } = params;
     const currentTime = Date.now();

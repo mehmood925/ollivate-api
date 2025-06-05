@@ -7,7 +7,9 @@ const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const {
   DashboardQuestionStatisticsDal,
-} = require('../dal/dashboardQuestionStatistics');
+  CRNADashboardQuestionStatisticsDal,
+} = require('../dal');
+const { CrnaTagDal, CrnaUserQuestionTimelineDal } = require('../dal');
 
 class DashboardService {
   static async userCount() {
@@ -16,18 +18,19 @@ class DashboardService {
     return { userCount, crnaCount };
   }
 
-  static async userBreakdown() {
-    const allUserCount = await UserDal.getAllUserCount();
+  static async userBreakdown(params) {
+    const { role } = params;
+    const allUserCount = await UserDal.getCountByType({ role });
     const currentDate = new Date();
     const pastDate = new Date();
     pastDate.setDate(currentDate.getDate() - 30);
     const formattedDate = `${pastDate.getFullYear()}-${('0' + (pastDate.getMonth() + 1)).slice(-2)}-${('0' + pastDate.getDate()).slice(-2)}`;
-    const newUserCount = await UserDal.getNewUserCount(formattedDate);
+    const newUserCount = await UserDal.getNewUserCount({date: formattedDate, role});
     const oldUserCount = allUserCount - newUserCount;
     return { newUserCount, oldUserCount };
   }
 
-  static async questionStats(params) {
+  static async questionStatsSRNA(params) {
     const { domainId } = params;
     const monthlyRanges = this.getLastTwelveMonths();
     let response;
@@ -59,12 +62,53 @@ class DashboardService {
     return { response };
   }
 
-  static async questionStatistics(params) {
+  static async questionStatsCRNA(params) {
+    const { categoryId } = params;
+    const monthlyRanges = this.getLastTwelveMonths();
+    let response;
+    if (categoryId) {
+      const category = await CrnaTagDal.getByIndex('id', categoryId);
+      if (category.type !== CONSTANTS.CATEGORY)
+        throw new CustomError(ERROR_CODES.CATEGORY_NOT_FOUND);
+      response = await Promise.all(
+        monthlyRanges.map(async (range) => {
+          const data =
+            await CrnaUserQuestionTimelineDal.generateReportQueryWithCategoryId({
+              category: category.title,
+              range,
+            });
+            return { month: range.month, ...this.processStatusData(data) };
+        }),
+      );
+    } else {
+      response = await Promise.all(
+        monthlyRanges.map(async (range) => {
+          const data =
+            await CrnaUserQuestionTimelineDal.generateReportQueryWithoutCategoryId({
+              range,
+            });
+          return { month: range.month, ...this.processStatusData(data) };
+        }),
+      );
+    }
+    return { response };
+  }
+
+  static async questionStatisticsSRNA(params) {
     const query =
-      await DashboardQuestionStatisticsDal.generateQuestionStatisticsQueryWithCategory(
+      await DashboardQuestionStatisticsDal.generateQuestionStatisticsQuery(
         params,
       );
     const result = await DashboardQuestionStatisticsDal.fetchByQuery(query);
+    return result;
+  }
+
+  static async questionStatisticsCRNA(params) {
+    const query =
+      await CRNADashboardQuestionStatisticsDal.generateQuestionStatisticsQuery(
+        params,
+      );
+    const result = await CRNADashboardQuestionStatisticsDal.fetchByQuery(query);
     return result;
   }
 
@@ -188,5 +232,10 @@ class DashboardService {
     const categories = await TagDal.getCategoriesForDropdown();
     return categories;
   }
+  static async dropdownCategoriesCrna() {
+    const categories = await CrnaTagDal.getCategoriesForDropdown();
+    return categories;
+  }
+  
 }
 module.exports = { DashboardService };

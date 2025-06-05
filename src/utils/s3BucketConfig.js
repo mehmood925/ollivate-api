@@ -2,16 +2,19 @@ require('dotenv').config();
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
-const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
+const { S3Client, PutObjectCommand, HeadObjectCommand } = require('@aws-sdk/client-s3');
 const { DeleteObjectCommand } = require('@aws-sdk/client-s3');
 const { logger } = require('../utils/logger');
 const FileType = require('file-type');
 
 const uploads = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 1 * 1024 * 1024 }, // 1MB limit
+  // Default 1MB limit is too small for PDF files which often contain images, 
+  // multiple pages, or high-quality content. 10MB allows for more complex documents
+  // while still maintaining reasonable server load and upload times.
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit // 1MB limit
   fileFilter: (req, file, cb) => {
-    const filetypes = /jpeg|jpg|png|svg/;
+    const filetypes = /jpeg|jpg|png|svg|pdf/;
     const extname = filetypes.test(
       path.extname(file.originalname).toLowerCase(),
     );
@@ -38,6 +41,7 @@ const validateFile = async (buffer, originalname) => {
     'image/jpeg': ['.jpeg', '.jpg'],
     'image/png': ['.png'],
     'image/svg+xml': ['.svg'],
+    'application/pdf': ['.pdf'],
   };
 
   const validExts = expectedMimeExtPairs[mime];
@@ -61,9 +65,14 @@ const s3Client = new S3Client({
 });
 
 const uploadFileToS3 = async (file, fileName=null) => {
+  if (!fileName) {
+    file.originalname = `9e550abf5adb_${file.originalname}`;
+  }
+  const _fileName = fileName ?? file.originalname;
+  const _filteredFileName = `${Date.now()}_${_fileName.replace(/[^a-zA-Z0-9_]/g, '')}`;
   const params = {
     Bucket: process.env.AWS_S3_BUCKET_NAME,
-    Key: fileName ?? `${Date.now()}_9e550abf5adb_${file.originalname}`,
+    Key: _filteredFileName,
     Body: file.buffer,
     ContentType: file.mimetype,
   };
@@ -167,6 +176,48 @@ const uploadJpgToS3 = async (filePath, fileName) => {
   }
 };
 
+
+const uploadPdfToS3FromBuffer = async (fileBuffer, s3Key, contentType = 'application/pdf') => {
+  try {
+    // Check if file already exists
+    await s3Client.send(
+      new HeadObjectCommand({ Bucket: process.env.AWS_S3_BUCKET_NAME, Key: s3Key })
+    );
+    logger.info(`🟡 File already exists in S3: ${s3Key}`);
+    return `https://${process.env.AWS_S3_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/${s3Key}`;
+  } catch (err) {
+    if (err.name === 'NotFound' || err.$metadata?.httpStatusCode === 404) {
+      // Upload file
+      const command = new PutObjectCommand({
+        Bucket: process.env.AWS_S3_BUCKET_NAME,
+        Key: s3Key,
+        Body: fileBuffer,
+        ContentType: contentType,
+      });
+
+      await s3Client.send(command);
+      const location = `https://${process.env.AWS_S3_BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/${s3Key}`;
+      logger.info(`🟢 Uploaded to S3: ${location}`);
+      return location;
+    } else {
+      throw err;
+    }
+  }
+};
+
+module.exports = { uploadPdfToS3FromBuffer };
+
+const getCleanFileName = ({ file, name, type }) => {
+  // Default to pdf if no file is provided or extension can't be determined
+  const extension = file?.originalname?.split('.')?.pop()?.toLowerCase() || type?.toLowerCase() || 'pdf';
+  // Ensure we have a valid name, defaulting to type-timestamp if not provided
+  const safeName = name ? name.toString().trim().replace(/[^\w\-]+/g, '-').toLowerCase() : (type?.toLowerCase() || 'file');
+  const timestamp = Date.now();
+  return `${safeName}-${type}-${timestamp}.${extension}`;
+};
+
+
+
 module.exports = {
   uploads,
   uploadFileToS3,
@@ -175,4 +226,6 @@ module.exports = {
   uploadToS3,
   validateFile,
   uploadJpgToS3,
+  uploadPdfToS3FromBuffer,
+  getCleanFileName
 };
