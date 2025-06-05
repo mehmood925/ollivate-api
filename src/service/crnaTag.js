@@ -816,14 +816,14 @@ class CrnaTagService {
     const result = await CrnaTagDal.fetchByQuery(query);
     result.rows = await Promise.all(
       result.rows.map(async (tag) => {
-        if (tag.type === CONSTANTS.DOMAIN) {
+        //if (tag.type === CONSTANTS.DOMAIN) {
           if (tag.icon) {
             const res = tag.icon?.split('_9e550abf5adb_');
             tag.file_name = res[1];
           } else {
             tag.file_name = null;
           }
-        }
+        //}
         if (tag.created_by) {
           tag.created_by = await UserDal.getNameById(tag.created_by);
         }

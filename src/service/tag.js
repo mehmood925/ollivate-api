@@ -832,14 +832,14 @@ class TagService {
     const result = await TagDal.fetchByQuery(query);
     result.rows = await Promise.all(
       result.rows.map(async (tag) => {
-        if (tag.type === CONSTANTS.DOMAIN) {
+        //if (tag.type === CONSTANTS.DOMAIN) {
           if (tag.icon) {
             const res = tag.icon?.split('_9e550abf5adb_');
             tag.file_name = res[1];
           } else {
             tag.file_name = null;
           }
-        }
+        //}
         if (tag.created_by) {
           tag.created_by = await UserDal.getNameById(tag.created_by);
         }
@@ -1566,6 +1566,7 @@ if (vertical_pdf) {
         );
       }
       const questionDetails = await TargetTagDal.getQuestionById(params.id, topic.id);
+      console.log("questionDetails", questionDetails);
       if (questionDetails) {
         if (questionDetails.icon) {
           const res = questionDetails.icon?.split('_9e550abf5adb_');
