@@ -1419,32 +1419,33 @@ class CrnaTagService {
       reference: params?.reference,
     });
 
-    const tagUpdateFields = [];
-    const files = await TempFileService.getFiles({ filter: { title: params.title } })
-    await Promise.all(files.map(async (file) => {
-      let key;
-      if (file.image_type === CONSTANTS.IMAGES_TYPE.ICON) {
-        key = file.image_type;
-      } else {
-        key = "images_url";
-      }
+  //   const tagUpdateFields = [];
+  //   const files = await TempFileService.getFiles({ filter: { title: params.title } })
+  //   await Promise.all(files.map(async (file) => {
+  //     let key;
+  //     if (file.image_type === CONSTANTS.IMAGES_TYPE.ICON) {
+  //       key = file.image_type;
+  //     } else {
+  //       key = "images_url";
+  //     }
 
-      const uploadResult = await uploadFileToS3(file, `${_tag?.id}_${file.file_name}`);
-      if (key === "images_url") {
-        (tagUpdateFields.images_url ??= {})[file.image_type] = uploadResult;
-      } else {
-        tagUpdateFields[key] = uploadResult;
-      }
+  //     const uploadResult = await uploadFileToS3(file, `${_tag?.id}_${file.file_name}`);
+  //     if (key === "images_url") {
+  //       (tagUpdateFields.images_url ??= {})[file.image_type] = uploadResult;
+  //     } else {
+  //       tagUpdateFields[key] = uploadResult;
+  //     }
       
-    }),
-  );
+  //   }),
+  // );
 
-  await CrnaTagDal.updateByFilter({ id: _tag?.id }, tagUpdateFields);
-  await TempFileService.deleteFiles({ filter: { title: params.title } });
+  // await CrnaTagDal.updateByFilter({ id: _tag?.id }, tagUpdateFields);
+  // await TempFileService.deleteFiles({ filter: { title: params.title } });
 
     const tag_search_index =
       await this.createTagSearchIndexFromLessonId(lessonId);
-    await CrnaTagDal.createTagTagRel({
+    console.log("tag_search_index_while_creating_question", tag_search_index);
+      await CrnaTagDal.createTagTagRel({
       tag_id: _tag.id,
       parent_id: lessonId,
       tag_search_index: `${tag_search_index}-${params.title}`,
@@ -1458,7 +1459,7 @@ class CrnaTagService {
     const level = await CrnaTagDal.getTagAndTagTagRel(lesson.parent_id);
     const topic = await CrnaTagDal.getTagAndTagTagRel(level.parent_id);
     const category = await CrnaTagDal.getTagAndTagTagRel(topic.parent_id);
-    const domain = await CrnaTagDal.getTagAndTagTagRel(category.parent_id);
+    //const domain = await CrnaTagDal.getTagAndTagTagRel(category.parent_id);
     return `${category.title}-${topic.title}-${level.title}-${lesson.title}`;
   }
 
