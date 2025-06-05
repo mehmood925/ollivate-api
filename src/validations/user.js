@@ -187,6 +187,10 @@ module.exports.verifyEmail = Joi.object({
   code: Joi.string().min(4).max(4).required(),
 });
 
+module.exports.listFilterDropDownData = Joi.object({
+   targetRole: Joi.string().valid(CONSTANTS.ADMIN, CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
+});
+
 module.exports.listConsoleUsers = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
   limit: Joi.number().min(1).max(100).required(),
@@ -209,11 +213,12 @@ module.exports.listConsoleUsers = Joi.object({
       .allow(null)
       .required(),
     role: Joi.array()
-      .items(Joi.string().valid('user', 'admin').required())
+      .items(Joi.string().valid(CONSTANTS.ADMIN, CONSTANTS.ROLE_SRNA, CONSTANTS.ROLE_CRNA).required())
       .allow(null)
       .required(),
     fromDate: Joi.date().iso().allow(null).required(),
     toDate: Joi.date().iso().allow(null).required(),
+    targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
   }).required(),
 });
 
@@ -230,7 +235,7 @@ module.exports.updateUser = Joi.object({
     .required(),
   userId: Joi.number().min(1).max(100000).required(),
   isActive: Joi.string().valid(true, false).allow(null).required(),
-  role: Joi.string().valid('user', 'admin').allow(null).required(),
+  role: Joi.string().valid(CONSTANTS.ADMIN, CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).allow(null).required(),
   firstName: safeString
     .string()
     .htmlStrip()

@@ -320,11 +320,12 @@ class UserDal {
     return result.rows[0].count * 1;
   }
 
-  static async getFirstAndLastEntry() {
+  static async getFirstAndLastEntry(targetRole) {
+    
     const query = `SELECT 
-      MIN(created_at) AS earliest_created_at, 
-      MAX(created_at) AS latest_created_at
-      FROM "user"`;
+      MIN(u.created_at) AS earliest_created_at, 
+      MAX(u.created_at) AS latest_created_at
+      FROM user u inner JOIN role r on r.id = u.role_id where r.title = ${targetRole}`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows[0];
@@ -341,6 +342,25 @@ class UserDal {
     return result.rows;
   }
 
+  // static async listUserNamesByRole(targetRole) {
+  //   let query = `
+  //     SELECT 
+  //       u.id, 
+  //       CONCAT(u.first_name, ' ', u.last_name) AS name
+  //     FROM "user" u
+  //     JOIN "role" r ON u.role_id = r.id
+  //   `;
+
+  //   if (targetRole) {
+  //     query += ` WHERE r.title = $1`;
+  //     const result = await pool.query(query, [targetRole]);
+  //     return result.rows;
+  //   }
+
+  //   const result = await pool.query(query);
+  //   return result.rows;
+  // }
+
   static async fetchByQuery(query) {
     const { paginatedQuery, countQuery } = query;
     const result = await pool.query(paginatedQuery);
@@ -352,87 +372,92 @@ class UserDal {
     };
   }
 
- static generateUserListingQuery(params) {
-  const { page, limit } = params;
-  let { name, isActive, role, fromDate, toDate } = params.filters;
+  static generateUserListingQuery(params) {
+    const { page, limit } = params;
+    let { name, isActive, role, fromDate, toDate, targetRole } = params.filters;
 
-  if (fromDate) {
-    fromDate = new Date(fromDate);
-    fromDate = fromDate.toISOString().slice(0, 19).replace('T', ' ');
+    if (fromDate) {
+      fromDate = new Date(fromDate);
+      fromDate = fromDate.toISOString().slice(0, 19).replace('T', ' ');
+    }
+
+    if (toDate) {
+      toDate = new Date(toDate);
+      toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
+    }
+
+    const offset = (page - 1) * limit;
+    let baseQuery = `
+      SELECT
+        u.id,
+        CONCAT(u.first_name, ' ', u.last_name) AS name,
+        u.email,
+        r.title AS "role",
+        u.created_at,
+        u.is_active,
+        u.display_name,
+        u.created_by,
+        u.xp_achieved,
+        CONCAT(creator.first_name, ' ', creator.last_name) AS created_by_name,
+        u.subscription_buying_platform,
+        us.status AS subscription_status,
+        us.subscription_date AS subscription_start_date,
+        us.expired_date AS subscription_expire_date,
+        s.sub_title,
+        s.plan_title
+      FROM "user" u
+      LEFT JOIN "role" r ON u.role_id = r.id
+      LEFT JOIN "user" creator ON u.created_by = creator.id
+      LEFT JOIN user_subscription us ON u.id = us.user_id 
+      LEFT JOIN "subscription" s ON s.id = u.subscription_id
+    `;
+    const whereClauses = [];
+
+    if (Array.isArray(name) && name.length > 0) {
+      const nameConditions = name.map(
+        (n) => `(u.first_name || ' ' || u.last_name) ILIKE '%${n}%'`,
+      );
+      whereClauses.push(`(${nameConditions.join(' OR ')})`);
+    }
+    if (Array.isArray(isActive) && isActive.length > 0) {
+      const isActiveList = isActive
+        .map((s) => (s ? 'true' : 'false'))
+        .join(', ');
+      whereClauses.push(`u.is_active IN (${isActiveList})`);
+    }
+    if (Array.isArray(role) && role.length > 0) {
+      const roleList = role.map((r) => `'${r}'`).join(', ');
+      whereClauses.push(`r.title IN (${roleList})`);
+    }
+    
+    if (targetRole) {
+      whereClauses.push(`r.title = '${targetRole}'`);
+    }
+    
+    if (fromDate && toDate) {
+      whereClauses.push(`u.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+    } else if (fromDate) {
+      whereClauses.push(`u.created_at >= '${fromDate}'`);
+    } else if (toDate) {
+      whereClauses.push(`u.created_at <= '${toDate}'`);
+    }
+
+    let countQuery = 'SELECT COUNT(*) AS total_row_count FROM "user" u LEFT JOIN "role" r ON u.role_id = r.id';
+    if (whereClauses.length > 0) {
+      const whereClause = ' WHERE ' + whereClauses.join(' AND ');
+      baseQuery += whereClause;
+      countQuery += whereClause;
+    }
+
+    const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
+    return { paginatedQuery, countQuery };
   }
 
-  if (toDate) {
-    toDate = new Date(toDate);
-    toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
+  static async deductHearts({ userId }) {
+    const query = `UPDATE "user" SET "heart" = "heart" - 1 WHERE id = ${userId}`;
+    const result = await pool.query(query);
+    return result.rows[0];
   }
-
-  const offset = (page - 1) * limit;
-  let baseQuery = `
-    SELECT
-      u.id,
-      CONCAT(u.first_name, ' ', u.last_name) AS name,
-      u.email,
-      u.role,
-      u.created_at,
-      u.is_active,
-      u.display_name,
-      u.created_by,
-      u.xp_achieved,
-      CONCAT(creator.first_name, ' ', creator.last_name) AS created_by_name,
-      u.subscription_buying_platform,
-      us.status AS subscription_status,
-      us.subscription_date AS subscription_start_date,
-      us.expired_date AS subscription_expire_date,
-      s.sub_title,
-      s.plan_title
-    FROM "user" u
-    LEFT JOIN "user" creator ON u.created_by = creator.id
-    LEFT JOIN user_subscription us ON u.id = us.user_id 
-    LEFT JOIN "subscription" s ON s.id = u.subscription_id
-  `;
-  const whereClauses = [];
-
-  if (Array.isArray(name) && name.length > 0) {
-    const nameConditions = name.map(
-      (n) => `(u.first_name || ' ' || u.last_name) ILIKE '%${n}%'`,
-    );
-    whereClauses.push(`(${nameConditions.join(' OR ')})`);
-  }
-  if (Array.isArray(isActive) && isActive.length > 0) {
-    const isActiveList = isActive
-      .map((s) => (s ? 'true' : 'false'))
-      .join(', ');
-    whereClauses.push(`u.is_active IN (${isActiveList})`);
-  }
-  if (Array.isArray(role) && role.length > 0) {
-    const roleList = role.map((r) => `'${r}'`).join(', ');
-    whereClauses.push(`u.role IN (${roleList})`);
-  }
-  
-  if (fromDate && toDate) {
-    whereClauses.push(`u.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
-  } else if (fromDate) {
-    whereClauses.push(`u.created_at >= '${fromDate}'`);
-  } else if (toDate) {
-    whereClauses.push(`u.created_at <= '${toDate}'`);
-  }
-
-  let countQuery = 'SELECT COUNT(*) AS total_row_count FROM "user" u';
-  if (whereClauses.length > 0) {
-    const whereClause = ' WHERE ' + whereClauses.join(' AND ');
-    baseQuery += whereClause;
-    countQuery += whereClause;
-  }
-
-  const paginatedQuery = `${baseQuery} LIMIT ${limit} OFFSET ${offset};`;
-  return { paginatedQuery, countQuery };
-}
-
-static async deductHearts({ userId }) {
-  const query = `UPDATE "user" SET "heart" = "heart" - 1 WHERE id = ${userId}`;
-  const result = await pool.query(query);
-  return result.rows[0];
-}
 
   static async getBestFilterForUser(user) {
     const mainFilters = ['state', 'school', 'graduation_year', 'all'];
