@@ -1168,7 +1168,7 @@ class CrnaTagDal {
       inner join  
       crna_tag_tag_rel ttr on (q.id = ttr.tag_id) 
       inner join 
-      crna_tag t ON split_part(ttr.tag_search_index, '-', 3)  = t.title 
+      crna_tag t ON trim(split_part(ttr.tag_search_index, '-', 2))  = trim(t.title)
       AND t.type = 'topic'
       AND q.type = 'question' 
       left join "user" u on (q.created_by = u.id) 
