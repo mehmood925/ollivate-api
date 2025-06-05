@@ -537,18 +537,53 @@ class CrnaTagDal {
     return result.rows[0];
   }
 
-  // static async updateTagRelById(id, array) {
-  //   let columns = '';
-  //   array.forEach((element) => {
-  //     if (typeof element.value !== 'string')
-  //       columns += `"${element.column}" = ${element.value},`;
-  //     else columns += `"${element.column}" = '${element.value}',`;
-  //   });
-  //   columns = columns.slice(0, -1);
-  //   const query = `UPDATE "crna_tag_tag_rel" SET ${columns} WHERE id = ${id}`;
-  //   const result = await pool.query(query);
-  //   return result;
-  // }
+  static async updateById(id, array) {
+    try {
+      const setClauses = [];
+      const values = [];
+      let paramCount = 1;
+
+      array.forEach((element) => {
+        let value = element.value;
+        
+        // Handle arrays and objects by converting them to JSON strings
+        if (typeof value === 'object' && value !== null) {
+          value = JSON.stringify(value);
+        }
+        
+        // Add the column to SET clause using parameter
+        setClauses.push(`"${element.column}" = $${paramCount}`);
+        values.push(value);
+        paramCount++;
+      });
+
+      // Add updated_at timestamp
+      setClauses.push(`"updated_at" = $${paramCount}`);
+      values.push(new Date());
+
+      const query = `UPDATE "crna_tag" SET ${setClauses.join(', ')} WHERE id = $${paramCount + 1}`;
+      values.push(id);
+
+      const result = await pool.query(query, values);
+      return result;
+    } catch(err) {
+      console.log("ERROR:::", err);
+      throw err;  // Re-throw to handle it in the service layer
+    }
+  }
+
+  static async updateTagRelById(id, array) {
+    let columns = '';
+    array.forEach((element) => {
+      if (typeof element.value !== 'string')
+        columns += `"${element.column}" = ${element.value},`;
+      else columns += `"${element.column}" = '${element.value}',`;
+    });
+    columns = columns.slice(0, -1);
+    const query = `UPDATE "crna_tag_tag_rel" SET ${columns} WHERE id = ${id}`;
+    const result = await pool.query(query);
+    return result;
+  }
    static generateListConsoleTagsQuery(params) {
     const { page, limit } = params;
     let { fromDate, toDate } = params.filters;
@@ -1500,7 +1535,7 @@ static async getFirstAndLastEntry(params) {
       inner join  
       crna_tag_tag_rel ttr on (q.id = ttr.tag_id) 
       inner join 
-      crna_tag t ON trim(split_part(ttr.tag_search_index, '-', 2))  = trim(t.title)
+      crna_tag t ON split_part(ttr.tag_search_index, '-', 3)  = t.title 
       AND t.type = 'topic'
       AND q.type = 'question' 
       left join "user" u on (q.created_by = u.id) 
