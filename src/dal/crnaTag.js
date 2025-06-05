@@ -537,18 +537,18 @@ class CrnaTagDal {
     return result.rows[0];
   }
 
-  static async updateTagRelById(id, array) {
-    let columns = '';
-    array.forEach((element) => {
-      if (typeof element.value !== 'string')
-        columns += `"${element.column}" = ${element.value},`;
-      else columns += `"${element.column}" = '${element.value}',`;
-    });
-    columns = columns.slice(0, -1);
-    const query = `UPDATE "crna_tag_tag_rel" SET ${columns} WHERE id = ${id}`;
-    const result = await pool.query(query);
-    return result;
-  }
+  // static async updateTagRelById(id, array) {
+  //   let columns = '';
+  //   array.forEach((element) => {
+  //     if (typeof element.value !== 'string')
+  //       columns += `"${element.column}" = ${element.value},`;
+  //     else columns += `"${element.column}" = '${element.value}',`;
+  //   });
+  //   columns = columns.slice(0, -1);
+  //   const query = `UPDATE "crna_tag_tag_rel" SET ${columns} WHERE id = ${id}`;
+  //   const result = await pool.query(query);
+  //   return result;
+  // }
    static generateListConsoleTagsQuery(params) {
     const { page, limit } = params;
     let { fromDate, toDate } = params.filters;
