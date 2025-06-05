@@ -36,6 +36,7 @@ const constant = require('../constant/constant');
 const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
 const { TempFileService } = require('./tempFile');
 const { getDefaultTargetRole } = require('../utils/common');
+const { v4: uuidv4 } = require('uuid');
 
 class CrnaTagService {
   static async isValidUrl(url) {
@@ -1400,6 +1401,8 @@ class CrnaTagService {
   }
 
   static async handleTag(params, lessonId, loggedUser) {
+    const questionCode = uuidv4()?.replace(/-/g, '_');
+
     const _tag = await CrnaTagDal.create({
       title: params.title,
       type: CONSTANTS.QUESTION,
@@ -1417,6 +1420,7 @@ class CrnaTagService {
       hint: params.hint,
       rationale: params.rational,
       reference: params?.reference,
+      code: questionCode
     });
 
   //   const tagUpdateFields = [];
@@ -1444,11 +1448,11 @@ class CrnaTagService {
 
     const tag_search_index =
       await this.createTagSearchIndexFromLessonId(lessonId);
-    console.log("tag_search_index_while_creating_question", tag_search_index);
+
       await CrnaTagDal.createTagTagRel({
       tag_id: _tag.id,
       parent_id: lessonId,
-      tag_search_index: `${tag_search_index}-${params.title}`,
+      tag_search_index: `${tag_search_index}-${questionCode}`,
       type: CONSTANTS.QUESTION,
     });
     return _tag;
