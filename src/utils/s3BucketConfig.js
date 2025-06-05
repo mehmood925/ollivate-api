@@ -65,9 +65,11 @@ const s3Client = new S3Client({
 });
 
 const uploadFileToS3 = async (file, fileName=null) => {
+  const _fileName = fileName ?? file.originalname;
+  const _filteredFileName = `${Date.now()}_${_fileName.replace(/[^a-zA-Z0-9_]/g, '')}`;
   const params = {
     Bucket: process.env.AWS_S3_BUCKET_NAME,
-    Key: fileName ?? `${Date.now()}_9e550abf5adb_${file.originalname}`,
+    Key: _filteredFileName,
     Body: file.buffer,
     ContentType: file.mimetype,
   };

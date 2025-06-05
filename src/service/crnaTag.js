@@ -1648,13 +1648,16 @@ class CrnaTagService {
   }
 
   static async updateQuestionIcon(req) {
+    if (!req.query.targetRole) {
+      throw new CustomError(ERROR_CODES.INVALID_ROLE_CHOSEN);
+    }
     const queryParams = Object.fromEntries(
       Object.entries(req.query).map(([key, value]) => [
         key,
         value === 'null' ? null : value,
       ]),
     );
-    const { type, questionId, url, action } = queryParams;
+    const { type, questionId, url, action, targetRole } = queryParams;
     logger.info(`API >> update Question Icon >> type: ${type}, questionId: ${questionId}, existing url: ${url}`);
     let updatedUrl = url ?? null;
 
@@ -1665,7 +1668,7 @@ class CrnaTagService {
     if (req.file) {
       const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        const fileName = `${questionId}_${type}_${req.file.originalname}`;
+        const fileName = `${questionId}_${targetRole}_${type}_${req.file.originalname}`;
         logger.info(`API >> update Question Icon >> Uploading file to S3`);
         updatedUrl = await uploadFileToS3(req.file, fileName);
       } else {

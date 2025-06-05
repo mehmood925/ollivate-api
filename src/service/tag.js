@@ -1550,27 +1550,20 @@ if (vertical_pdf) {
       const questionWithSearchIndex = await TargetTagDal.getTagAndTagTagRel(
         params.id,
       );
-      console.log("questionWithSearchIndex", questionWithSearchIndex);
       const tagSearchIndex =
         questionWithSearchIndex.tag_search_index.split('-');
-      console.log("tagSearchIndex", tagSearchIndex);
       const topicTitle = tagSearchIndex[targetRole === CONSTANTS.ROLE_SRNA ? 2 : 1];
-      console.log("topicTitle", topicTitle);
       let topicSearchIndex = targetRole === CONSTANTS.ROLE_SRNA ? `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}` : `${tagSearchIndex[0]} - ${tagSearchIndex[1]}`
-      console.log("topicSearchIndex", topicSearchIndex);
       let topic = await TargetTagDal.getTopicByName(
         topicTitle?.trim(),
         topicSearchIndex?.trim()
       );
-      console.log("topic", topic);
       if (!topic) {
         topicSearchIndex = targetRole === CONSTANTS.ROLE_SRNA ? `${tagSearchIndex[0]}-${tagSearchIndex[1]}-${tagSearchIndex[2]}` : `${tagSearchIndex[0]}-${tagSearchIndex[1]}`
-        console.log("topicSearchIndex", topicSearchIndex);
         topic = await TargetTagDal.getTopicByName(
           topicTitle?.trim(),
           topicSearchIndex?.trim()
         );
-        console.log("topic", topic);
       }
       const questionDetails = await TargetTagDal.getQuestionById(params.id, topic.id);
       if (questionDetails) {
@@ -1963,7 +1956,8 @@ if (vertical_pdf) {
 
         // return '';
 
-        const url = await uploadFileToS3(req.file);
+        const fileName = `questionId_${req.body.targetRole}_${req.body.type}_${req.file.originalname}`;
+        const url = await uploadFileToS3(req.file, fileName);
         return url;
       } else {
         throw new CustomError(ERROR_CODES.INVALID_FILE_TYPE);
@@ -1971,13 +1965,16 @@ if (vertical_pdf) {
   }
 
   static async updateQuestionIcon(req) {
+    if (!req.query.targetRole) {
+      throw new CustomError(ERROR_CODES.INVALID_ROLE_CHOSEN);
+    }
     const queryParams = Object.fromEntries(
       Object.entries(req.query).map(([key, value]) => [
         key,
         value === 'null' ? null : value,
       ]),
     );
-    const { type, questionId, url, action } = queryParams;
+    const { type, questionId, url, action, targetRole } = queryParams;
     logger.info(`API >> update Question Icon >> type: ${type}, questionId: ${questionId}, existing url: ${url}`);
     let updatedUrl = url ?? null;
 
@@ -1988,7 +1985,7 @@ if (vertical_pdf) {
     if (req.file) {
       const isFilePassed = await validateFile(req.file.buffer, req.file.originalname)
       if (isFilePassed) {
-        const fileName = `${questionId}_${type}_${req.file.originalname}`;
+        const fileName = `${questionId}_${targetRole}_${type}_${req.file.originalname}`;
         logger.info(`API >> update Question Icon >> Uploading file to S3`);
         updatedUrl = await uploadFileToS3(req.file, fileName);
       } else {
