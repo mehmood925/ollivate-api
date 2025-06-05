@@ -320,12 +320,11 @@ class UserDal {
     return result.rows[0].count * 1;
   }
 
-  static async getFirstAndLastEntry(targetRole) {
-    
+  static async getFirstAndLastEntry() {
     const query = `SELECT 
-      MIN(u.created_at) AS earliest_created_at, 
-      MAX(u.created_at) AS latest_created_at
-      FROM user u inner JOIN role r on r.id = u.role_id where r.title = ${targetRole}`;
+      MIN(created_at) AS earliest_created_at, 
+      MAX(created_at) AS latest_created_at
+      FROM "user"`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return null;
     return result.rows[0];

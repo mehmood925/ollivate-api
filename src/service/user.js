@@ -678,14 +678,9 @@ class UserService {
   }
 
   static async listFilterDropDownData(params = {}) {
-    const { targetRole } = params;
-    
-
+   
     const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
-
-    
-
-    const creationTimeRange = await UserDal.getFirstAndLastEntry(targetRole);
+    const creationTimeRange = await UserDal.getFirstAndLastEntry();
      const userType = [CONSTANTS.ADMIN, CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA];
     // Get users based on role
     // const users = await UserDal.listUserNamesByRole(targetRole);
