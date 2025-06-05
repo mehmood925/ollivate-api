@@ -373,7 +373,7 @@ class UserDal {
 
   static generateUserListingQuery(params) {
     const { page, limit } = params;
-    let { name, isActive, role, fromDate, toDate, targetRole } = params.filters;
+    let { name, isActive, role, fromDate, toDate } = params.filters;
 
     if (fromDate) {
       fromDate = new Date(fromDate);
@@ -429,9 +429,9 @@ class UserDal {
       whereClauses.push(`r.title IN (${roleList})`);
     }
     
-    if (targetRole) {
-      whereClauses.push(`r.title = '${targetRole}'`);
-    }
+    // if (targetRole) {
+    //   whereClauses.push(`r.title = '${targetRole}'`);
+    // }
     
     if (fromDate && toDate) {
       whereClauses.push(`u.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
