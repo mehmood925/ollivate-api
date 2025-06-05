@@ -440,7 +440,8 @@ module.exports.updateQuestionIcon = Joi.object({
 });
 
 module.exports.uploadQuestionIcon = Joi.object({
-  name: safeString.string().htmlStrip().min(1).required(),
+  // name: safeString.string().htmlStrip().min(1).required(),
+  targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
   type: safeString.string().valid(CONSTANTS.IMAGES_TYPE.ICON, CONSTANTS.IMAGES_TYPE.HINT_URL, CONSTANTS.IMAGES_TYPE.RATIONALE_URL).required(),
   file: Joi.object({
     fieldname: Joi.string().required(),
