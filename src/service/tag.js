@@ -3249,26 +3249,15 @@ if (vertical_pdf) {
     }
   }
 
-  static async #doDeleteQuestionIconActionForSRNA(params){
-    const { questionId, type } = params;
-    const tag = await TagDal.getByIndex('id', questionId)
+  static async #doDeleteQuestionImageOrIconAction(params){
+    const { questionId, type, targetRole } = params;
+    const TargetTagDal = targetRole === CONSTANTS.SRNA ? TagDal : CrnaTagDal;
+    const tag = await TargetTagDal.getByIndex('id', questionId)
     if(!tag) throw new CustomError(errorMessages.RECORD_NOT_FOUND)
 
     if(tag.type != CONSTANTS.QUESTION) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
-    logger.info(`Deleting icon for SRNA for type: ${type} and questionId: ${questionId}`)
-    await this.#updateTagImageOrIcon({ tagId: questionId, type, url: null, TargetTagDal: TagDal })
-    logger.info(`${type} deleted from DB`)
-    return tag
-  }
-
-  static async #doDeleteQuestionIconActionForCRNA(params){
-    const { questionId, type } = params;
-    const tag = await CrnaTagDal.getByIndex('id', questionId)
-    if(!tag) throw new CustomError(errorMessages.RECORD_NOT_FOUND)
-    if(tag.type != CONSTANTS.QUESTION) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
-
-    logger.info(`Deleting icon for CRNA for type: ${type} and questionId: ${questionId}`)
-    await this.#updateTagImageOrIcon({ tagId: questionId, type, url: null, TargetTagDal: CrnaTagDal })
+    logger.info(`Deleting icon for ${targetRole} for type: ${type} and questionId: ${questionId}`)
+    await this.#updateTagImageOrIcon({ tagId: questionId, type, url: null, TargetTagDal })
     logger.info(`${type} deleted from DB`)
     return tag
   }
@@ -3276,9 +3265,8 @@ if (vertical_pdf) {
   static async deleteQuestionIcon(params) {
     const { targetRole, type } = params;
     let question = {};
-    logger.info(`Deleting Question icon for targetRole: ${targetRole}`)
-    if(targetRole === CONSTANTS.SRNA) question = await this.#doDeleteQuestionIconActionForSRNA(params)
-    if(targetRole === CONSTANTS.CRNA) question = await this.#doDeleteQuestionIconActionForCRNA(params)
+    question = await this.#doDeleteQuestionImageOrIconAction(params)
+   
     /** Getting url to delete from S3 */
     let url = ''
     if(type) url = question[type]
