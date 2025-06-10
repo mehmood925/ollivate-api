@@ -468,3 +468,9 @@ module.exports.getQuestionById = Joi.object({
   id: Joi.number().min(1).required(),
   targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
 });
+
+module.exports.deleteQuestionIcon = Joi.object({
+  type: Joi.string().valid('icon', 'hintUrl', 'rationaleUrl').required(),
+  questionId: Joi.number().required(),
+  targetRole: safeString.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required()
+});

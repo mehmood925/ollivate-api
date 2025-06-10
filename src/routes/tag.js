@@ -225,4 +225,11 @@ tagRouter.post(
   TagController.saveTutorialProgress,
 );
 
+tagRouter.delete(
+  '/admin/deleteQuestionIcon',
+  authMiddleware('delete-question-icon'),
+  validationMiddleware(tagValidations.deleteQuestionIcon, true),
+  TagController.deleteQuestionIcon,
+);
+
 module.exports = tagRouter;

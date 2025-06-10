@@ -40,6 +40,7 @@ const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
 const { TempFileService } = require('./tempFile');
 const { getDefaultTargetRole } = require('../utils/common');
 const { v4: uuidv4 } = require('uuid');
+const errorMessages = require('../constant/error-messages');
 
 class TagService {
   static async isValidUrl(url) {
@@ -3227,9 +3228,68 @@ if (vertical_pdf) {
     return { parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories }
   }
 
-
-
+  static async #updateTagImageOrIcon(params){
+    const { tagId, type, url, TargetTagDal } = params;
  
+    if (type === 'icon') {
+      await TargetTagDal.updateById(tagId, [
+        {
+          column: type,
+          value: url,
+        },
+      ]);
+    } else {
+      await TargetTagDal.updateJSONById(tagId, [
+        {
+          column: 'images_url',
+          nested: type,
+          value: url,
+        }
+      ]);
+    }
+  }
+
+  static async #doDeleteQuestionIconActionForSRNA(params){
+    const { questionId, type } = params;
+    const tag = await TagDal.getByIndex('id', questionId)
+    if(!tag) throw new CustomError(errorMessages.RECORD_NOT_FOUND)
+
+    if(tag.type != CONSTANTS.QUESTION) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
+    logger.info(`Deleting icon for SRNA for type: ${type} and questionId: ${questionId}`)
+    await this.#updateTagImageOrIcon({ tagId: questionId, type, url: null, TargetTagDal: TagDal })
+    logger.info(`${type} deleted from DB`)
+    return tag
+  }
+
+  static async #doDeleteQuestionIconActionForCRNA(params){
+    const { questionId, type } = params;
+    const tag = await CrnaTagDal.getByIndex('id', questionId)
+    if(!tag) throw new CustomError(errorMessages.RECORD_NOT_FOUND)
+    if(tag.type != CONSTANTS.QUESTION) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
+
+    logger.info(`Deleting icon for CRNA for type: ${type} and questionId: ${questionId}`)
+    await this.#updateTagImageOrIcon({ tagId: questionId, type, url: null, TargetTagDal: CrnaTagDal })
+    logger.info(`${type} deleted from DB`)
+    return tag
+  }
+
+  static async deleteQuestionIcon(params) {
+    const { targetRole, type } = params;
+    let question = {};
+    logger.info(`Deleting Question icon for targetRole: ${targetRole}`)
+    if(targetRole === CONSTANTS.SRNA) question = await this.#doDeleteQuestionIconActionForSRNA(params)
+    if(targetRole === CONSTANTS.CRNA) question = await this.#doDeleteQuestionIconActionForCRNA(params)
+    /** Getting url to delete from S3 */
+    let url = ''
+    if(type) url = question[type]
+    else url = question['images_url'][type]
+    logger.info(`Deleting url:${url} from S3`)
+
+    /** Deleting from S3 */
+    if(url) await deleteFromS3(url);
+    return true;
+  }
+
 }
 
 module.exports = { TagService };
