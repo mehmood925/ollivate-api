@@ -1429,7 +1429,7 @@ class CrnaTagService {
 
     const medias = []
     for(const [mediaType, media] of Object.entries(files)){
-      const file = media[0];
+      const file = Array.isArray(media) && media.length ? media[0] : media;
       const url = await uploadFileToS3(file, `${_tag.id}_${params?.targetRole}_${mediaType}_${file.originalname}`)
       logger.info(`Media ${mediaType} uploaded to S3, url is: ${url} for quetion id: ${_tag.id}`)
       medias.push({ mediaType, url })
