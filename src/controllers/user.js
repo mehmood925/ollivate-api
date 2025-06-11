@@ -4,6 +4,8 @@ const { logger } = require('../utils/logger');
 const { responseHandler } = require('../utils/response');
 const { QuestController } = require('./quest');
 const { Parser } = require('json2csv');
+const CustomError = require('../utils/error');
+const errorMessages = require('../constant/error-messages');
 const parser = new Parser();
 
 class UserController {
@@ -216,27 +218,38 @@ class UserController {
       return next(error);
     }
   }
-   static async exportConsoleVUsersCsv (req, res) {
-   try {
-    const users = await UserService.exportConsoleVUsersCsv(req.body);
+  
 
-    if (!users || users.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: 'No users found matching the filters.'
-      });
+  static async exportConsoleVUsersCsv(req, res, next) {
+    try {
+        const users = await UserService.exportConsoleVUsersCsv(req.body);
+
+        if (!users || users.length === 0) {
+            throw new CustomError({
+                message: errorMessages.RECORD_NOT_FOUND.message,
+                code: 404
+            });
+        }
+
+        const csv = parser.parse(users);
+
+        // Set headers for file download
+        res.setHeader('Content-Disposition', 'attachment; filename=console_users.csv');
+        res.setHeader('Content-Type', 'text/csv');
+
+        // Use responseHandler with CSV content type
+        return responseHandler({
+            response: res,
+            result: csv,
+            message: 'CSV exported successfully',
+            contentType: 'text/csv'
+        });
+
+    } catch (error) {
+        logger.error('Error exporting CSV:', error);
+        return next(error);
     }
-    const csv = parser.parse(users);
-
-    res.setHeader('Content-Disposition', 'attachment; filename=console_users.csv');
-    res.setHeader('Content-Type', 'text/csv');
-    return res.status(200).send(csv);
-
-  } catch (err) {
-    console.error('❌ Error exporting CSV:', err);
-    return res.status(500).json({ success: false, message: 'CSV export failed' });
   }
-  };
   
 
   static async updateUser(req, res, next) {
