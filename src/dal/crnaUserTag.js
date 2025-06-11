@@ -122,34 +122,43 @@ class CrnaUserTagDal {
     return result.rows[0];
   }
 
-  static async findUserCompletedLessonsData({ userId, startLimit }) {
-    startLimit.setUTCHours(0, 0, 0, 0);
-    const formattedDate = startLimit
+ static async findUserCompletedLessonsData({ userId, startLimit }) {
+  startLimit.setUTCHours(0, 0, 0, 0);
+  const formattedDate = startLimit
     .toISOString()
     .slice(0, 19)
     .replace('T', ' ');
 
-    // const query = `
-    //   SELECT tag_id
-    //   FROM crna_user_tag
-    //   WHERE user_id = $1
-    //     AND tag_type = 'lesson'
-    //     AND is_lesson_complete = true
-    //     AND created_at >= $2
-    // `;
-  
-    const query = `
-      SELECT tag_id
+  const query = `
+    WITH completed_lessons AS (
+      SELECT tag_id AS lesson_id
       FROM crna_user_tag
       WHERE user_id = $1
         AND tag_type = 'lesson'
         AND is_lesson_complete = true
         AND created_at >= $2
-    `;
-  
-    const result = await pool.query(query, [userId, formattedDate]);
-    return result.rows.length ? result.rows : null;
-  }
+    ),
+    tag_path AS (
+      SELECT r.tag_id, r.parent_id, r.type, r.tag_id AS lesson_id
+      FROM crna_tag_tag_rel r
+      WHERE r.tag_id IN (SELECT lesson_id FROM completed_lessons)
+
+      UNION ALL
+
+      SELECT r.tag_id, r.parent_id, r.type, tp.lesson_id
+      FROM crna_tag_tag_rel r
+      JOIN tag_path tp ON r.tag_id = tp.parent_id
+    )
+    SELECT DISTINCT
+      lesson_id,
+      tag_id
+    FROM tag_path
+    WHERE type = 'topic';
+  `;
+
+  const result = await pool.query(query, [userId, formattedDate]);
+  return result.rows.length ? result.rows : null;
+}
   
  
 
