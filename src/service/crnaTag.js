@@ -1694,7 +1694,7 @@ class CrnaTagService {
     return result;
   }
 
-  static async updateQuestion(params, loggedUser) {
+  static async updateQuestion(params, loggedUser, files) {
     const existance = await CrnaTagDal.verifyTagExistance([
       {
         id: params.questionId,
@@ -1746,6 +1746,15 @@ class CrnaTagService {
         ]);
       }
       CrnaTagService.updateQuestionTag(params, loggedUser, tagUpdates);
+      const medias = []
+      for(const [mediaType, media] of Object.entries(files)){
+        const file = Array.isArray(media) && media.length ? media[0] : media;
+        const url = await uploadFileToS3(file, `${params.questionId}_${params?.targetRole}_${mediaType}_${file.originalname}`)
+        logger.info(`Media ${mediaType} uploaded to S3, url is: ${url} for quetion id: ${params.questionId}`)
+        medias.push({ mediaType, url })
+      }
+      await Promise.all(medias.map(({ mediaType, url }) => TagService.updateTagImageOrIcon({ tagId: params.questionId, type: mediaType, url, TargetTagDal: CrnaTagDal }) ))
+
       if (tagUpdates.length > 0) {
         await CrnaTagDal.updateById(params.questionId, tagUpdates);
         if (params?.tagTagId) {

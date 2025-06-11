@@ -187,6 +187,11 @@ tagRouter.post(
 tagRouter.post(
   '/admin/updateQuestion',
   authMiddleware('update-question'),
+  uploads.fields([
+    { name: 'icon' },
+    { name: 'hintUrl' },
+    { name: 'rationaleUrl' }
+  ]),
   validationMiddleware(tagValidations.updateQuestion),
   TagController.updateQuestion,
 );

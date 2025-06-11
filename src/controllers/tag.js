@@ -410,12 +410,23 @@ class TagController {
 
   static async updateQuestion(req, res, next) {
     try {
-      const targetRole = getDefaultTargetRole(req.query?.targetRole);
-      const TargetService =
-        targetRole === CONSTANTS.SRNA ? TagService : CrnaTagService;
+      const { headers, body, files } = req;
+      const { targetRole } = body;
+      /** Converting formdata string null('null') to pure null as we're having logics for pure null value */
+      Object.keys(body).forEach(key => {
+        if (body[key] === 'null') body[key] = null;
+      });
+
+      if(body.correctOptions && (typeof body.correctOptions === "string")) body.correctOptions = JSON.parse(body.correctOptions)
+      if(body.otherOptions && (typeof body.otherOptions === "string")) body.otherOptions = JSON.parse(body.otherOptions)
+      if(body.deletedCorrectOptions && (typeof body.deletedCorrectOptions === "string")) body.deletedCorrectOptions = JSON.parse(body.deletedCorrectOptions)
+      if(body.deletedOtherOptions && (typeof body.deletedOtherOptions === "string")) body.deletedOtherOptions = JSON.parse(body.deletedOtherOptions)
+
+      const TargetService = targetRole === CONSTANTS.SRNA ? TagService : CrnaTagService;
       let result = await TargetService.updateQuestion(
-        req.body,
-        req.headers.loggedUser,
+        body,
+        headers.loggedUser,
+        files
       );
 
       return responseHandler({
