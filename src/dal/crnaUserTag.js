@@ -16,7 +16,11 @@ class CrnaUserTagDal {
         SELECT pg_get_serial_sequence('crna_user_tag', 'id') INTO seq_name;
         SELECT COALESCE(MAX(id), 0) INTO max_id FROM crna_user_tag;
         IF seq_name IS NOT NULL THEN
-          EXECUTE format('SELECT setval(%L, %s)', seq_name, max_id);
+          IF max_id = 0 THEN
+            EXECUTE format('SELECT setval(%L, 1, false)', seq_name);
+          ELSE
+            EXECUTE format('SELECT setval(%L, %s)', seq_name, max_id);
+          END IF;
         END IF;
       END$$;
     `;
