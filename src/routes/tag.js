@@ -152,6 +152,11 @@ tagRouter.get(
 tagRouter.post(
   '/admin/createQuestion',
   authMiddleware('create-question'),
+  uploads.fields([
+    { name: 'icon' },
+    { name: 'hintUrl' },
+    { name: 'rationaleUrl' }
+  ]),
   validationMiddleware(tagValidations.createQuestion),
   TagController.createQuestion,
 );

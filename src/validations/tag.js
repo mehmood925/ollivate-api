@@ -283,6 +283,28 @@ module.exports.listConsoleQuestions = Joi.object({
   }).required(),
 });
 
+const parseJsonArray = (value, helpers) => {
+  try {
+    const parsed = JSON.parse(value);
+    if (!Array.isArray(parsed)) {
+      return helpers.error('any.invalid', { message: 'Must be an array' });
+    }
+
+    if (parsed.length < 1) {
+      return helpers.error('any.invalid', { message: 'Array must have at least one item' });
+    }
+
+    if (!parsed.every(item => typeof item === 'string')) {
+      return helpers.error('any.invalid', { message: 'All array items must be strings' });
+    }
+
+    return value;
+  } catch (e) {
+    console.log(e)
+    return helpers.error('any.invalid', { message: 'Invalid JSON' });
+  }
+};
+
 module.exports.createQuestion = Joi.object({
   title: safeString
     .string()
@@ -309,13 +331,36 @@ module.exports.createQuestion = Joi.object({
     .trim()
     .max(100000)
     .required(),
-  icon: safeString.string().htmlStrip().allow(null).required(),
-  correctOptions: Joi.array().items(Joi.string()).min(1).required(),
-  otherOptions: Joi.array().items(Joi.string()).min(1).required(),
   reference: safeString.string().htmlStrip().allow(null, '').required(),
-  hintUrl: safeString.string().htmlStrip().allow(null).required(),
-  rationaleUrl: safeString.string().htmlStrip().allow(null).required(),
   targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
+
+  // Files: skip or allow
+  icon: Joi.object({
+    fieldname: Joi.string().required(),
+    originalname: Joi.string().required(),
+    encoding: Joi.string().required(),
+    mimetype: Joi.string().required(),
+    buffer: Joi.binary().required(),
+    size: Joi.number().positive().required(),
+  }).optional(),
+  hintUrl: Joi.object({
+    fieldname: Joi.string().required(),
+    originalname: Joi.string().required(),
+    encoding: Joi.string().required(),
+    mimetype: Joi.string().required(),
+    buffer: Joi.binary().required(),
+    size: Joi.number().positive().required(),
+  }).optional(),
+  rationaleUrl: Joi.object({
+    fieldname: Joi.string().required(),
+    originalname: Joi.string().required(),
+    encoding: Joi.string().required(),
+    mimetype: Joi.string().required(),
+    buffer: Joi.binary().required(),
+    size: Joi.number().positive().required(),
+  }).optional(),
+  correctOptions: Joi.string().required().custom(parseJsonArray, 'validate JSON array'),
+  otherOptions: Joi.string().required().custom(parseJsonArray, 'validate JSON array'),
 });
 
 module.exports.updateQuestion = Joi.object({

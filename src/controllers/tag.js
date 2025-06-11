@@ -350,6 +350,7 @@ class TagController {
       const result = await TargetTagService.createQuestion(
         req.body,
         req.headers.loggedUser,
+        req.files
       );
       return responseHandler({
         response: res,

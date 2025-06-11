@@ -1587,7 +1587,10 @@ if (vertical_pdf) {
     }
   }
 
-  static async createQuestion(params, loggedUser) {
+  static async createQuestion(params, loggedUser, files) {
+    params.correctOptions = JSON.parse(params.correctOptions)
+    params.otherOptions = JSON.parse(params.otherOptions)
+
     const existance = await TagDal.verifyTagExistance([
       { id: params.topicId, type: 'topic' },
       { id: params.categoryId, type: 'category' },
@@ -1599,7 +1602,7 @@ if (vertical_pdf) {
         lastLevel,
         params,
       );
-      const question = await TagService.handleTag(params, lessonId, loggedUser);
+      const question = await TagService.handleTag(params, lessonId, loggedUser, files);
       await TagService.handleAllOptions(params, question);
       await TagDal.updateQuestionCount(lessonId);
       await TagDal.updateLessonXP(lessonId);
@@ -1716,7 +1719,7 @@ if (vertical_pdf) {
   //   });
   // }
 
-  static async handleTag(params, lessonId, loggedUser) {
+  static async handleTag(params, lessonId, loggedUser, files) {
     const questionCode = uuidv4()?.replace(/-/g, '_');
     
     const _tag = await TagDal.create({
@@ -1730,8 +1733,8 @@ if (vertical_pdf) {
       total_no_of_questions: 0,
       linked_xp: 20,
       images_url: {
-        hintUrl: params.hintUrl,
-        rationaleUrl: params.rationaleUrl,
+        hintUrl: null,
+        rationaleUrl: null,
       },
       hint: params.hint,
       rationale: params.rational,
@@ -1739,28 +1742,14 @@ if (vertical_pdf) {
       code: questionCode
     });
 
-    const tagUpdateFields = [];
-    const files = await TempFileService.getFiles({ filter: { title: params.title } })
-    await Promise.all(files.map(async (file) => {
-      let key;
-      if (file.image_type === CONSTANTS.IMAGES_TYPE.ICON) {
-        key = file.image_type;
-      } else {
-        key = "images_url";
-      }
-
-      const uploadResult = await uploadFileToS3(file, `${_tag?.id}_${file.file_name}`);
-      if (key === "images_url") {
-        (tagUpdateFields.images_url ??= {})[file.image_type] = uploadResult;
-      } else {
-        tagUpdateFields[key] = uploadResult;
-      }
-      
-    }),
-  );
-
-  await TagDal.updateByFilter({ id: _tag?.id }, tagUpdateFields);
-  await TempFileService.deleteFiles({ filter: { title: params.title } });
+    const medias = []
+    for(const [mediaType, media] of Object.entries(files)){
+      const file = media[0];
+      const url = await uploadFileToS3(file, `${_tag.id}_${params?.targetRole}_${mediaType}_${file.originalname}`)
+      logger.info(`Media ${mediaType} uploaded to S3, url is: ${url} for quetion id: ${_tag.id}`)
+      medias.push({ mediaType, url })
+    }
+    await Promise.all(medias.map(({ mediaType, url }) => this.updateTagImageOrIcon({ tagId: _tag.id, type: mediaType, url, TargetTagDal: TagDal }) ))
 
     const tag_search_index =
       await this.createTagSearchIndexFromLessonId(lessonId);
@@ -3228,7 +3217,7 @@ if (vertical_pdf) {
     return { parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories }
   }
 
-  static async #updateTagImageOrIcon(params){
+  static async updateTagImageOrIcon(params){
     const { tagId, type, url, TargetTagDal } = params;
  
     if (type === 'icon') {
@@ -3257,7 +3246,7 @@ if (vertical_pdf) {
 
     if(tag.type != CONSTANTS.QUESTION) throw new CustomError(errorMessages.WRONG_QUESTION_ID);
     logger.info(`Deleting icon for ${targetRole} for type: ${type} and questionId: ${questionId}`)
-    await this.#updateTagImageOrIcon({ tagId: questionId, type, url: null, TargetTagDal })
+    await this.updateTagImageOrIcon({ tagId: questionId, type, url: null, TargetTagDal })
     logger.info(`${type} deleted from DB`)
     return tag
   }
@@ -3269,7 +3258,7 @@ if (vertical_pdf) {
    
     /** Getting url to delete from S3 */
     let url = ''
-    if(type) url = question[type]
+    if(type === CONSTANTS.IMAGES_TYPE.ICON) url = question[type]
     else url = question['images_url'][type]
     logger.info(`Deleting url:${url} from S3`)
 

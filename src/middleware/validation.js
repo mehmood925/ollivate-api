@@ -1,4 +1,5 @@
 const pdfParse = require('pdf-parse');
+const { CONSTANTS } = require('../constant/constant');
 
 // ✅ Validates PDF content by parsing it using pdf-parse
 const isValidPDFFile = async (file) => {
@@ -46,6 +47,8 @@ const validationMiddleware =
       else if (req.files && typeof req.files === 'object' && Object.keys(req.files).length > 0) {
         for (const [key, value] of Object.entries(req.files)) {
           const file = value[0]; // Multer gives file arrays
+          // Skip PDF validation for questions icon/images field
+          if ([CONSTANTS.IMAGES_TYPE.ICON, CONSTANTS.IMAGES_TYPE.HINT_URL, CONSTANTS.IMAGES_TYPE.RATIONALE_URL].includes(key)) continue;
           const isValid = await isValidPDFFile(file);
           if (!isValid) {
             return res.status(400).send({
