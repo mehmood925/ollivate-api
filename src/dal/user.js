@@ -545,5 +545,84 @@ static async getUsersByIds (ids) {
   return result.rows;
 }
 
+static async fetchAllByQuery({ fullQuery }) {
+  const result = await pool.query(fullQuery);
+  return result.rows;
+}
+
+static exportCsvQuery(params) {
+    let { name, isActive, role, fromDate, toDate } = params.filters;
+
+    if (fromDate) {
+      fromDate = new Date(fromDate);
+      fromDate = fromDate.toISOString().slice(0, 19).replace('T', ' ');
+    }
+
+    if (toDate) {
+      toDate = new Date(toDate);
+      toDate = toDate.toISOString().slice(0, 19).replace('T', ' ');
+    }
+
+    let baseQuery = `
+      SELECT
+        u.id,
+        CONCAT(u.first_name, ' ', u.last_name) AS name,
+        u.email,
+        r.title AS "role",
+        u.created_at,
+        u.is_active,
+        u.display_name,
+        u.created_by,
+        u.xp_achieved,
+        CONCAT(creator.first_name, ' ', creator.last_name) AS created_by_name,
+        u.subscription_buying_platform,
+        us.status AS subscription_status,
+        us.subscription_date AS subscription_start_date,
+        us.expired_date AS subscription_expire_date,
+        s.sub_title,
+        s.plan_title
+      FROM "user" u
+      LEFT JOIN "role" r ON u.role_id = r.id
+      LEFT JOIN "user" creator ON u.created_by = creator.id
+      LEFT JOIN user_subscription us ON u.id = us.user_id 
+      LEFT JOIN "subscription" s ON s.id = u.subscription_id
+    `;
+    const whereClauses = [];
+
+    if (Array.isArray(name) && name.length > 0) {
+      const nameConditions = name.map(
+        (n) => `(u.first_name || ' ' || u.last_name) ILIKE '%${n}%'`,
+      );
+      whereClauses.push(`(${nameConditions.join(' OR ')})`);
+    }
+    if (Array.isArray(isActive) && isActive.length > 0) {
+      const isActiveList = isActive
+        .map((s) => (s ? 'true' : 'false'))
+        .join(', ');
+      whereClauses.push(`u.is_active IN (${isActiveList})`);
+    }
+    if (Array.isArray(role) && role.length > 0) {
+      const roleList = role.map((r) => `'${r}'`).join(', ');
+      whereClauses.push(`r.title IN (${roleList})`);
+    }
+    
+    if (fromDate && toDate) {
+      whereClauses.push(`u.created_at BETWEEN '${fromDate}' AND '${toDate}'`);
+    } else if (fromDate) {
+      whereClauses.push(`u.created_at >= '${fromDate}'`);
+    } else if (toDate) {
+      whereClauses.push(`u.created_at <= '${toDate}'`);
+    }
+
+    if (whereClauses.length > 0) {
+      const whereClause = ' WHERE ' + whereClauses.join(' AND ');
+      baseQuery += whereClause;
+    }
+    return { fullQuery: `${baseQuery};` };
+  }
+
+
+
+
 }
 module.exports = { UserDal };

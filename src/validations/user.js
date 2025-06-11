@@ -222,6 +222,34 @@ module.exports.listConsoleUsers = Joi.object({
   }).required(),
 });
 
+module.exports.exportConsoleUsers = Joi.object({
+  filters: Joi.object({
+    name: Joi.array()
+      .items(
+        safeString
+          .string()
+          .htmlStrip()
+          .withoutEquals()
+          .withoutBraces()
+          .trim()
+          .max(80)
+          .required(),
+      )
+      .allow(null)
+      .required(),
+    isActive: Joi.array()
+      .items(Joi.string().valid(true, false).required())
+      .allow(null)
+      .required(),
+    role: Joi.array()
+      .items(Joi.string().valid(CONSTANTS.ADMIN, CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required())
+      .allow(null)
+      .required(),
+    fromDate: Joi.date().iso().allow(null).required(),
+    toDate: Joi.date().iso().allow(null).required(),
+  }).required(),
+});
+
 module.exports.updateUser = Joi.object({
   displayName: safeString
     .string()
