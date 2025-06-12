@@ -22,7 +22,7 @@ const redisOptions = {
 
 if (process.env.ENV === 'development') {
   redisOptions.password = redisPassword;
-}
+} 
 
 const client = createClient(redisOptions);
 
