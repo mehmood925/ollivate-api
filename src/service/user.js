@@ -700,6 +700,13 @@ class UserService {
     return result;
   }
   
+
+  static async exportConsoleVUsersCsv(params) {
+    const query = UserDal.exportCsvQuery(params);
+    const result = await UserDal.fetchAllByQuery(query);
+    return result;
+  }
+ 
   static async updateUser(params, loggedUser) {
     const user = await UserDal.getByIndex('id', params.userId);
     if (!user) {

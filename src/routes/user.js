@@ -87,6 +87,13 @@ adminRouter.post(
 );
 
 adminRouter.post(
+  '/admin/exportCSVUsers',
+  authMiddleware('admin-export-console-user'),
+  validationMiddleware(userValidations.exportConsoleUsers),
+  UserController.exportConsoleVUsersCsv
+);
+
+adminRouter.post(
   '/admin/updateUser',
   authMiddleware('update-user'),
   validationMiddleware(userValidations.updateUser),

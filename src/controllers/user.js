@@ -3,6 +3,10 @@ const { getUserPermissions } = require('../utils/authorization');
 const { logger } = require('../utils/logger');
 const { responseHandler } = require('../utils/response');
 const { QuestController } = require('./quest');
+const { Parser } = require('json2csv');
+const CustomError = require('../utils/error');
+const errorMessages = require('../constant/error-messages');
+const parser = new Parser();
 
 class UserController {
   static async register(req, res, next) {
@@ -215,6 +219,39 @@ class UserController {
     }
   }
   
+
+  static async exportConsoleVUsersCsv(req, res, next) {
+    try {
+        const users = await UserService.exportConsoleVUsersCsv(req.body);
+
+        if (!users || users.length === 0) {
+            throw new CustomError({
+                message: errorMessages.RECORD_NOT_FOUND.message,
+                code: 404
+            });
+        }
+
+        const csv = parser.parse(users);
+
+        // Set headers for file download
+        res.setHeader('Content-Disposition', 'attachment; filename=console_users.csv');
+        res.setHeader('Content-Type', 'text/csv');
+
+        // Use responseHandler with CSV content type
+        return responseHandler({
+            response: res,
+            result: csv,
+            message: 'CSV exported successfully',
+            contentType: 'text/csv'
+        });
+
+    } catch (error) {
+        logger.error('Error exporting CSV:', error);
+        return next(error);
+    }
+  }
+  
+
   static async updateUser(req, res, next) {
     try {
       const result = await UserService.updateUser(
