@@ -126,47 +126,47 @@ class CrnaUserTagDal {
     return result.rows[0];
   }
 
- static async findUserCompletedLessonsData({ userId, startLimit }) {
-  startLimit.setUTCHours(0, 0, 0, 0);
-  const formattedDate = startLimit
-    .toISOString()
-    .slice(0, 19)
-    .replace('T', ' ');
+  static async findUserCompletedLessonsData({ userId, startLimit }) {
+    startLimit.setUTCHours(0, 0, 0, 0);
+    const formattedDate = startLimit
+      .toISOString()
+      .slice(0, 19)
+      .replace('T', ' ');
 
-  const query = `
-    WITH completed_lessons AS (
-      SELECT tag_id AS lesson_id
-      FROM crna_user_tag
-      WHERE user_id = $1
-        AND tag_type = 'lesson'
-        AND is_lesson_complete = true
-        AND created_at >= $2
-    ),
-    tag_path AS (
-      SELECT r.tag_id, r.parent_id, r.type, r.tag_id AS lesson_id
-      FROM crna_tag_tag_rel r
-      WHERE r.tag_id IN (SELECT lesson_id FROM completed_lessons)
+    const query = `
+      WITH RECURSIVE completed_lessons AS (
+        SELECT tag_id AS lesson_id
+        FROM crna_user_tag
+        WHERE user_id = $1
+          AND tag_type = 'lesson'
+          AND is_lesson_complete = true
+          AND created_at >= $2
+      ),
+      tag_path AS (
+        -- Initial query: get immediate relationships
+        SELECT r.tag_id, r.parent_id, r.type, r.tag_id AS lesson_id
+        FROM crna_tag_tag_rel r
+        WHERE r.tag_id IN (SELECT lesson_id FROM completed_lessons)
 
-      UNION ALL
+        UNION ALL
 
-      SELECT r.tag_id, r.parent_id, r.type, tp.lesson_id
-      FROM crna_tag_tag_rel r
-      JOIN tag_path tp ON r.tag_id = tp.parent_id
-    )
-    SELECT DISTINCT
-      lesson_id,
-      tag_id
-    FROM tag_path
-    WHERE type = 'topic';
-  `;
+        -- Recursive part: get parent relationships
+        SELECT r.tag_id, r.parent_id, r.type, tp.lesson_id
+        FROM crna_tag_tag_rel r
+        INNER JOIN tag_path tp ON r.tag_id = tp.parent_id
+      )
+      SELECT DISTINCT
+        lesson_id,
+        tag_id
+      FROM tag_path
+      WHERE type = 'topic'
+    `;
 
-  const result = await pool.query(query, [userId, formattedDate]);
-  return result.rows.length ? result.rows : null;
-}
+    const result = await pool.query(query, [userId, formattedDate]);
+    return result.rows.length ? result.rows : null;
+  }
   
- 
-
-static async getPendingCESubmissions(userIds) {
+  static async getPendingCESubmissions(userIds) {
     const query = `
         SELECT id, user_id, evaluation_form_payload, aana_evaluation_form_response FROM "crna_user_tag"
         WHERE aana_evaluation_form_status = 'pending'
@@ -175,9 +175,9 @@ static async getPendingCESubmissions(userIds) {
     `;
     const result = await pool.query(query, [userIds]);
     return result.rows
-}
- 
-static async UpdateCrnaUserTags(userSubmissions, status, payload, response) {
+  }
+  
+  static async UpdateCrnaUserTags(userSubmissions, status, payload, response) {
     if (userSubmissions.length === 0) return;
 
     const now = new Date();
@@ -189,7 +189,6 @@ static async UpdateCrnaUserTags(userSubmissions, status, payload, response) {
         JSON.stringify(mergeWithTimestamp(submission.aana_evaluation_form_response || {}, response)),
         now,
     ]);
-
 
     //  Generate placeholders
     const placeholders = values
@@ -213,9 +212,7 @@ static async UpdateCrnaUserTags(userSubmissions, status, payload, response) {
     const flatValues = values.flat();
 
     await pool.query(updateQuery, flatValues);
-
-}
-  
+  }
 }
 
 module.exports = { CrnaUserTagDal };
