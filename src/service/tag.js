@@ -2071,7 +2071,7 @@ if (vertical_pdf) {
         logger.info(`Media ${mediaType} uploaded to S3, url is: ${url} for quetion id: ${params.questionId}`)
         medias.push({ mediaType, url })
       }
-      await Promise.all(medias.map(({ mediaType, url }) => this.updateTagImageOrIcon({ tagId: params.questionId, type: mediaType, url, TargetTagDal: CrnaTagDal }) ))
+      await Promise.all(medias.map(({ mediaType, url }) => this.updateTagImageOrIcon({ tagId: params.questionId, type: mediaType, url, TargetTagDal: TagDal }) ))
 
       if (tagUpdates.length > 0) {
         await TagDal.updateById(params.questionId, tagUpdates);
