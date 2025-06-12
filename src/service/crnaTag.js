@@ -37,6 +37,7 @@ const { ConversationRelay } = require('twilio/lib/twiml/VoiceResponse');
 const { TempFileService } = require('./tempFile');
 const { getDefaultTargetRole } = require('../utils/common');
 const { v4: uuidv4 } = require('uuid');
+const { TagService } = require('./tag');
 
 class CrnaTagService {
   static async isValidUrl(url) {
@@ -1323,7 +1324,10 @@ class CrnaTagService {
     }
   }
 
-  static async createQuestion(params, loggedUser) {
+  static async createQuestion(params, loggedUser, files) {
+    params.correctOptions = JSON.parse(params.correctOptions)
+    params.otherOptions = JSON.parse(params.otherOptions)
+
     const existance = await CrnaTagDal.verifyTagExistance([
       { id: params.topicId, type: 'topic' },
       { id: params.categoryId, type: 'category' },
@@ -1335,7 +1339,7 @@ class CrnaTagService {
         lastLevel,
         params,
       );
-      const question = await CrnaTagService.handleTag(params, lessonId, loggedUser);
+      const question = await CrnaTagService.handleTag(params, lessonId, loggedUser, files);
       await CrnaTagService.handleAllOptions(params, question);
       await CrnaTagDal.updateQuestionCount(lessonId);
       await CrnaTagDal.updateLessonXP(lessonId);
@@ -1400,7 +1404,7 @@ class CrnaTagService {
     });
   }
 
-  static async handleTag(params, lessonId, loggedUser) {
+  static async handleTag(params, lessonId, loggedUser, files) {
     const questionCode = uuidv4()?.replace(/-/g, '_');
 
     const _tag = await CrnaTagDal.create({
@@ -1414,8 +1418,8 @@ class CrnaTagService {
       total_no_of_questions: 0,
       linked_xp: 20,
       images_url: {
-        hintUrl: params.hintUrl,
-        rationaleUrl: params.rationaleUrl,
+        hintUrl: null,
+        rationaleUrl: null,
       },
       hint: params.hint,
       rationale: params.rational,
@@ -1423,28 +1427,14 @@ class CrnaTagService {
       code: questionCode
     });
 
-  //   const tagUpdateFields = [];
-  //   const files = await TempFileService.getFiles({ filter: { title: params.title } })
-  //   await Promise.all(files.map(async (file) => {
-  //     let key;
-  //     if (file.image_type === CONSTANTS.IMAGES_TYPE.ICON) {
-  //       key = file.image_type;
-  //     } else {
-  //       key = "images_url";
-  //     }
-
-  //     const uploadResult = await uploadFileToS3(file, `${_tag?.id}_${file.file_name}`);
-  //     if (key === "images_url") {
-  //       (tagUpdateFields.images_url ??= {})[file.image_type] = uploadResult;
-  //     } else {
-  //       tagUpdateFields[key] = uploadResult;
-  //     }
-      
-  //   }),
-  // );
-
-  // await CrnaTagDal.updateByFilter({ id: _tag?.id }, tagUpdateFields);
-  // await TempFileService.deleteFiles({ filter: { title: params.title } });
+    const medias = []
+    for(const [mediaType, media] of Object.entries(files)){
+      const file = Array.isArray(media) && media.length ? media[0] : media;
+      const url = await uploadFileToS3(file, `${_tag.id}_${params?.targetRole}_${mediaType}_${file.originalname}`)
+      logger.info(`Media ${mediaType} uploaded to S3, url is: ${url} for quetion id: ${_tag.id}`)
+      medias.push({ mediaType, url })
+    }
+    await Promise.all(medias.map(({ mediaType, url }) => TagService.updateTagImageOrIcon({ tagId: _tag.id, type: mediaType, url, TargetTagDal: CrnaTagDal }) ))
 
     const tag_search_index =
       await this.createTagSearchIndexFromLessonId(lessonId);
@@ -1704,7 +1694,7 @@ class CrnaTagService {
     return result;
   }
 
-  static async updateQuestion(params, loggedUser) {
+  static async updateQuestion(params, loggedUser, files) {
     const existance = await CrnaTagDal.verifyTagExistance([
       {
         id: params.questionId,
@@ -1756,6 +1746,15 @@ class CrnaTagService {
         ]);
       }
       CrnaTagService.updateQuestionTag(params, loggedUser, tagUpdates);
+      const medias = []
+      for(const [mediaType, media] of Object.entries(files)){
+        const file = Array.isArray(media) && media.length ? media[0] : media;
+        const url = await uploadFileToS3(file, `${params.questionId}_${params?.targetRole}_${mediaType}_${file.originalname}`)
+        logger.info(`Media ${mediaType} uploaded to S3, url is: ${url} for quetion id: ${params.questionId}`)
+        medias.push({ mediaType, url })
+      }
+      await Promise.all(medias.map(({ mediaType, url }) => TagService.updateTagImageOrIcon({ tagId: params.questionId, type: mediaType, url, TargetTagDal: CrnaTagDal }) ))
+
       if (tagUpdates.length > 0) {
         await CrnaTagDal.updateById(params.questionId, tagUpdates);
         if (params?.tagTagId) {

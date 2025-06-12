@@ -113,4 +113,5 @@
     {"id": 112, "title": "user:progress", "api-endpoint": "/progress"},
     {"id": 113, "title": "aana-certificate", "api-endpoint": "/:topic_id/certificate"},
     {"id": 114, "title": "admin-export-console-user", "api-endpoint": "/admin/exportCSVUsers"},
+    {"id": 115, "title": "delete-question-icon", "api-endpoint": "/admin/deleteQuestionIcon"}
 ]

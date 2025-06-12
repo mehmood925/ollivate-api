@@ -152,6 +152,11 @@ tagRouter.get(
 tagRouter.post(
   '/admin/createQuestion',
   authMiddleware('create-question'),
+  uploads.fields([
+    { name: 'icon' },
+    { name: 'hintUrl' },
+    { name: 'rationaleUrl' }
+  ]),
   validationMiddleware(tagValidations.createQuestion),
   TagController.createQuestion,
 );
@@ -182,6 +187,11 @@ tagRouter.post(
 tagRouter.post(
   '/admin/updateQuestion',
   authMiddleware('update-question'),
+  uploads.fields([
+    { name: 'icon' },
+    { name: 'hintUrl' },
+    { name: 'rationaleUrl' }
+  ]),
   validationMiddleware(tagValidations.updateQuestion),
   TagController.updateQuestion,
 );
@@ -223,6 +233,13 @@ tagRouter.post(
   authMiddleware('tutorial:save_progress'),
   validationMiddleware(tagValidations.saveTutorialProgress),
   TagController.saveTutorialProgress,
+);
+
+tagRouter.delete(
+  '/admin/deleteQuestionIcon',
+  authMiddleware('delete-question-icon'),
+  validationMiddleware(tagValidations.deleteQuestionIcon, true),
+  TagController.deleteQuestionIcon,
 );
 
 module.exports = tagRouter;

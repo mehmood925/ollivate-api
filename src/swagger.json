@@ -5840,6 +5840,53 @@
           }
         }
       }
+    },
+    
+    "/api/v1/tag/admin/deleteQuestionIcon": {
+      "delete": {
+        "tags": ["Image/Icons"],
+        "summary": "Delete Image/Icons",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer token for authentication",
+            "default": "Bearer {token}"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "type of image/icon it must be one of [icon, hintUrl, rationaleUrl]",
+            "required": true
+          },
+          {
+            "name": "questionId",
+            "in": "query",
+            "description": "Question ID",
+            "required": true
+          },
+          {
+            "name": "targetRole",
+            "in": "query",
+            "description": "It must be one of [crna, srna]",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": true
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

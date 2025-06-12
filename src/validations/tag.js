@@ -283,6 +283,30 @@ module.exports.listConsoleQuestions = Joi.object({
   }).required(),
 });
 
+const parseJsonArray = (value, helpers) => {
+  try {
+    if(!value || value === 'null') return true;
+
+    const parsed = JSON.parse(value);
+    if (!Array.isArray(parsed)) {
+      return helpers.error('any.invalid', { message: 'Must be an array' });
+    }
+
+    if (parsed.length < 1) {
+      return helpers.error('any.invalid', { message: 'Array must have at least one item' });
+    }
+
+    if (!parsed.every(item => typeof item === 'string' || typeof item === 'object')) {
+      return helpers.error('any.invalid', { message: 'All array items must be strings or object' });
+    }
+
+    return value;
+  } catch (e) {
+    console.log(e)
+    return helpers.error('any.invalid', { message: 'Invalid JSON' });
+  }
+};
+
 module.exports.createQuestion = Joi.object({
   title: safeString
     .string()
@@ -309,14 +333,44 @@ module.exports.createQuestion = Joi.object({
     .trim()
     .max(100000)
     .required(),
-  icon: safeString.string().htmlStrip().allow(null).required(),
-  correctOptions: Joi.array().items(Joi.string()).min(1).required(),
-  otherOptions: Joi.array().items(Joi.string()).min(1).required(),
   reference: safeString.string().htmlStrip().allow(null, '').required(),
-  hintUrl: safeString.string().htmlStrip().allow(null).required(),
-  rationaleUrl: safeString.string().htmlStrip().allow(null).required(),
   targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
+
+  icon: Joi.object({
+    fieldname: Joi.string().required(),
+    originalname: Joi.string().required(),
+    encoding: Joi.string().required(),
+    mimetype: Joi.string().required(),
+    buffer: Joi.binary().required(),
+    size: Joi.number().positive().required(),
+  }).optional(),
+  hintUrl: Joi.object({
+    fieldname: Joi.string().required(),
+    originalname: Joi.string().required(),
+    encoding: Joi.string().required(),
+    mimetype: Joi.string().required(),
+    buffer: Joi.binary().required(),
+    size: Joi.number().positive().required(),
+  }).optional(),
+  rationaleUrl: Joi.object({
+    fieldname: Joi.string().required(),
+    originalname: Joi.string().required(),
+    encoding: Joi.string().required(),
+    mimetype: Joi.string().required(),
+    buffer: Joi.binary().required(),
+    size: Joi.number().positive().required(),
+  }).optional(),
+  correctOptions: Joi.string().required().custom(parseJsonArray, 'validate JSON array'),
+  otherOptions: Joi.string().required().custom(parseJsonArray, 'validate JSON array'),
 });
+
+const stringOrNullNumber = () => Joi.alternatives().try(
+  Joi.string().valid('null').strip().default(null),
+  Joi.number(),
+  Joi.string().pattern(/^\d+$/).custom((value, helpers) => {
+    return Number(value);
+  }, 'String to number conversion')
+);
 
 module.exports.updateQuestion = Joi.object({
   questionId: Joi.number().required(),
@@ -344,39 +398,42 @@ module.exports.updateQuestion = Joi.object({
     .max(100000)
     .required()
     .allow(null),
-  correctOptions: Joi.array()
-    .items(
-      Joi.object({
-        id: Joi.number().min(1).max(1000000).allow(null),
-        title: safeString.string().htmlStrip().max(100000).required(),
-      }),
-    )
-    .required()
-    .allow(null),
-  otherOptions: Joi.array()
-    .items(
-      Joi.object({
-        id: Joi.number().min(1).max(100000).allow(null),
-        title: safeString.string().htmlStrip().max(100000).required(),
-      }),
-    )
-    .required()
-    .allow(null),
   flagged: Joi.number().integer().min(0).max(1000000).required(),
   status: Joi.string().valid('active', 'inactive').required().allow(null),
   format: Joi.string().valid('M.C.Q').required(),
-  updatedTopicId: Joi.number().min(1).max(100000).required().allow(null),
+  updatedTopicId: stringOrNullNumber().allow(null),
   lessonId: Joi.number().min(1).max(100000).required().allow(null),
-  deletedCorrectOptions: Joi.array()
-    .items(Joi.number().min(1).max(1000000))
-    .required()
-    .allow(null),
-  deletedOtherOptions: Joi.array()
-    .items(Joi.number().min(1).max(1000000))
-    .required()
-    .allow(null),
   reference: safeString.string().htmlStrip().allow(null, '').required(),
   targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
+  
+  icon: Joi.object({
+    fieldname: Joi.string().required(),
+    originalname: Joi.string().required(),
+    encoding: Joi.string().required(),
+    mimetype: Joi.string().required(),
+    buffer: Joi.binary().required(),
+    size: Joi.number().positive().required(),
+  }).optional(),
+  hintUrl: Joi.object({
+    fieldname: Joi.string().required(),
+    originalname: Joi.string().required(),
+    encoding: Joi.string().required(),
+    mimetype: Joi.string().required(),
+    buffer: Joi.binary().required(),
+    size: Joi.number().positive().required(),
+  }).optional(),
+  rationaleUrl: Joi.object({
+    fieldname: Joi.string().required(),
+    originalname: Joi.string().required(),
+    encoding: Joi.string().required(),
+    mimetype: Joi.string().required(),
+    buffer: Joi.binary().required(),
+    size: Joi.number().positive().required(),
+  }).optional(),
+  correctOptions: Joi.string().required().custom(parseJsonArray, 'validate JSON array'),
+  otherOptions: Joi.string().required().custom(parseJsonArray, 'validate JSON array'),
+  deletedCorrectOptions: Joi.string().required().custom(parseJsonArray, 'validate JSON array'),
+  deletedOtherOptions: Joi.string().required().custom(parseJsonArray, 'validate JSON array'),
 });
 
 module.exports.listFlaggedQuestions = Joi.object({
@@ -467,4 +524,10 @@ module.exports.listByType = Joi.object({
 module.exports.getQuestionById = Joi.object({
   id: Joi.number().min(1).required(),
   targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
+});
+
+module.exports.deleteQuestionIcon = Joi.object({
+  type: Joi.string().valid('icon', 'hintUrl', 'rationaleUrl').required(),
+  questionId: Joi.number().required(),
+  targetRole: safeString.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required()
 });
