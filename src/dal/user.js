@@ -389,7 +389,8 @@ class UserDal {
     let baseQuery = `
       SELECT
         u.id,
-        CONCAT(u.first_name, ' ', u.last_name) AS name,
+        u.first_name,
+        u.last_name,
         u.email,
         r.title AS "role",
         u.created_at,
