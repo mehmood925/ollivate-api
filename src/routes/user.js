@@ -126,4 +126,11 @@ adminRouter.get(
   UserController.userProgress,
 );
 
+adminRouter.post(
+  '/updateFcmToken',
+  authMiddleware('update-fcmToken'),
+  validationMiddleware(userValidations.updateFcmToken),
+  UserController.updateFcmToken,
+);
+
 module.exports = adminRouter;

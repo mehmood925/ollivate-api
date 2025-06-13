@@ -974,6 +974,33 @@ class UserService {
         await UserDal.incrementCeCoins(userId, ceCredits);
     }
   }
+
+  static async updateFcmToken(params) {
+    const { loggedUser, type, token } = params;
+    const profile = await UserDal.getByIndex('id', loggedUser.id);
+    if (!profile) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    const fcm_token = profile.fcm_token;
+    console.log("type", type);
+    console.log("token", token);
+    console.log("fcm_token", fcm_token);
+    if(type === 'web'){
+      fcm_token.web = token;
+    }else if(type === 'mobile'){
+      fcm_token.mobile = token;
+    }
+    console.log("fcm_token", fcm_token);
+    await UserDal.updateJSONById(
+      loggedUser.id,[
+      {
+        column: 'fcm_token',
+        nested: type,
+        value: token
+      }
+    ]);
+    return true;
+  }
   
 }
 
