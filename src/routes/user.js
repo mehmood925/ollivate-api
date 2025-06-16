@@ -133,4 +133,11 @@ adminRouter.post(
   UserController.updateFcmToken,
 );
 
+adminRouter.post(
+  '/sendPushNotification',
+  // authMiddleware('send-fcm-notification'),
+  validationMiddleware(userValidations.sendPushNotification),
+  UserController.sendPushNotification,
+);
+
 module.exports = adminRouter;

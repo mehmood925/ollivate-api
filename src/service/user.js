@@ -2,6 +2,7 @@ const bcrypt = require('bcrypt');
 require('dotenv').config();
 const jwt = require('jsonwebtoken');
 const passCom = require('joi-password-complexity');
+const { FcmService } = require('../utils/fcm');
 const ERROR_CODES = require('../constant/error-messages');
 const CustomError = require('../utils/error');
 const { EmailService } = require('../utils/email');
@@ -1002,6 +1003,10 @@ class UserService {
     return true;
   }
   
+  static async sendPushNotification(params) {
+    await FcmService.sendPushNotification(params)
+    return true;
+  }
 }
 
 module.exports = { UserService };

@@ -67,3 +67,5 @@ package-lock.json
 test.js
 
 logs/
+
+firebaseServiceAccountKey.json

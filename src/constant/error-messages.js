@@ -425,6 +425,10 @@ module.exports = {
   },
   CE_SUBMISSION: {
     message: "CE submission failed"
-  }
+  },
+  INVALID_API_KEY: {
+    message: 'Invalid API key',
+    code: 400
+  },
 
 };
