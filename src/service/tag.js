@@ -172,6 +172,8 @@ class TagService {
       CONSTANTS.CACHE_LESSON,
       `${userId}:${lessonId}`,
     );
+    logger.info('***** cache questions ')
+    logger.info(cacheQuestions)
     let questions = [];
     let parsedObj;
     if (!cacheQuestions) {
@@ -183,16 +185,23 @@ class TagService {
         newQuestions = await TagDal.listQuestionsByLesson(lessonId);
         //if no question found
         if(newQuestions.length === 0) {
+          logger.info('******* new questions not found *******')
+          logger.info(newQuestions)
           const { spacedRepititionQuestions, length } =
           await getSpacedRepetitionQuestions({
             userId,
             spacedRepititionLimit: 1,
           });
+          logger.info('****** space repetition questions found *******')
+          logger.info(spacedRepititionQuestions)
           logger.info(
             `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched user questions from backlog when no active question found in lesson length: ${spacedRepititionQuestions.length}`,
           );
           if(length > 0) {
+            logger.info('****** space repetition question length greater than 0 ****')
             newQuestions = spacedRepititionQuestions
+            logger.info('NEW QUESTIONS ')
+            logger.info(newQuestions)
           }
           
         }
