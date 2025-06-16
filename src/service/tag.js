@@ -181,6 +181,21 @@ class TagService {
       let newQuestions = [];
       if (userRole === CONSTANTS.ROLE_SRNA) {
         newQuestions = await TagDal.listQuestionsByLesson(lessonId);
+        //if no question found
+        if(newQuestions.length === 0) {
+          const { spacedRepititionQuestions, length } =
+          await getSpacedRepetitionQuestions({
+            userId,
+            spacedRepititionLimit: 1,
+          });
+          logger.info(
+            `API >> List Questions >> userId: ${userId}, lessonId: ${lessonId}, fetched user questions from backlog when no active question found in lesson length: ${spacedRepititionQuestions.length}`,
+          );
+          if(length > 0) {
+            newQuestions = spacedRepititionQuestions
+          }
+          
+        }
       } else if (userRole === CONSTANTS.ROLE_CRNA) {
         newQuestions = await CrnaTagDal.listQuestionsByLesson(lessonId);
       }
