@@ -305,10 +305,3 @@ module.exports.updateFcmToken = Joi.object({
     .trim()
     .required()
 });
-
-module.exports.sendPushNotification = Joi.object({
-  apiKey: Joi.string().max(10).required(),
-  message: Joi.string().max(5000).required(),
-  title: Joi.string().max(500).required(),
-  tokens: Joi.array().items(Joi.string().max(1000).trim()).required(),
-});
