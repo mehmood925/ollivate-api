@@ -21,6 +21,7 @@ const packageRouter = require('./packages');
 const aanaRouter = require('./aana');
 const evaluationFormRouter = require('./evaluationForm');
 const offerCodeRouter = require('./offerCode');
+const fcmRouter = require('./fcm');
 
 const router = express.Router();
 const setRouter = (app) => {
@@ -49,7 +50,8 @@ const setRouter = (app) => {
   router.use('/aana', aanaRouter);
   router.use('/evaluation', evaluationFormRouter);
   router.use('/offerCode', offerCodeRouter);
-
+  router.use('/fcm', fcmRouter);
+  
   app.use('/api/v1', router);
 
   app.get('/', (req, res) => res.send('ok'));

@@ -622,6 +622,40 @@ static exportCsvQuery(params) {
     return { fullQuery: `${baseQuery};` };
   }
 
+  static async updateJSONById(id, updates) {
+    if (!updates || !Array.isArray(updates) || updates.length === 0) {
+      throw new Error("Invalid updates array");
+    }
+  
+    const sets = [];
+    const params = [];
+  
+    updates.forEach((update, idx) => {
+      const { column, nested, value } = update;
+      const paramIndex = value === 'null' ? null : `$${params.length + 1}`;
+  
+      const jsonbSet = value === 'null'
+        ? `'null'`
+        : `${paramIndex}::jsonb`;
+  
+      sets.push(
+        `${column} = jsonb_set(COALESCE(${column}, '{}'), '{${nested}}', ${jsonbSet}, true)`
+      );
+  
+      if (value !== 'null') {
+        params.push(JSON.stringify(value));
+      }
+    });
+  
+    const setClause = sets.join(', ');
+    const query = `UPDATE "user" SET ${setClause} WHERE id = $${params.length + 1};`;
+    params.push(id);
+  
+    const result = await pool.query(query, params);
+    return result;
+  }
+  
+
 
 
 

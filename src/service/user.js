@@ -974,6 +974,23 @@ class UserService {
         await UserDal.incrementCeCoins(userId, ceCredits);
     }
   }
+
+  static async updateFcmToken(params) {
+    const { loggedUser, type, token } = params;
+    const profile = await UserDal.getByIndex('id', loggedUser.id);
+    if (!profile) {
+      throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
+    }
+    await UserDal.updateJSONById(
+      loggedUser.id,[
+      {
+        column: 'fcm_token',
+        nested: type,
+        value: token
+      }
+    ]);
+    return true;
+  }
   
 }
 
