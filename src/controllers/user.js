@@ -322,6 +322,37 @@ class UserController {
       return next(error);
     }
   }
+
+  static async updateFcmToken(req, res, next) {
+    try {
+      req.body.loggedUser = req.headers.loggedUser;
+      const result = await UserService.updateFcmToken(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async sendPushNotification(req, res, next) {
+    try {
+      if (req.body.apiKey !== process.env.FCM_API_KEY) {
+        throw new CustomError({
+          message: errorMessages.INVALID_API_KEY.message,
+          code: 400
+        });
+      }
+      const result = await UserService.sendPushNotification(req.body);
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { UserController };

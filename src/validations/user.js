@@ -296,3 +296,19 @@ module.exports.userProgress = Joi.object({
   page: Joi.number().min(1).required(),
   limit: Joi.number().min(1).required(),
 });
+
+module.exports.updateFcmToken = Joi.object({
+  type: Joi.string().valid('web', 'mobile').required(),
+  token: safeString.string()
+    .htmlStrip()
+    .max(1000)
+    .trim()
+    .required()
+});
+
+module.exports.sendPushNotification = Joi.object({
+  apiKey: Joi.string().max(10).required(),
+  message: Joi.string().max(5000).required(),
+  title: Joi.string().max(500).required(),
+  tokens: Joi.array().items(Joi.string().max(1000).trim()).required(),
+});
