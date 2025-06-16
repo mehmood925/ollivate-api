@@ -17,11 +17,13 @@ const redisOptions = {
   socket: {
     host: redisHost,
     port: redisPort,
+    
   },
 };
 
 if (process.env.ENV === 'development') {
   redisOptions.password = redisPassword;
+  redisOptions.username = process.env.REDIS_USERNAME
 } 
 
 const client = createClient(redisOptions);
