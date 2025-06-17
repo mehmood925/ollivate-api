@@ -1915,6 +1915,42 @@ static async getTopicByName(name, tagSearchIndex, roleType) {
     return result.rowCount; // Number of rows updated
   }
 
+  static async getCategoryNameByLevelId(levelId) {
+    const query = `
+    WITH RECURSIVE upward_hierarchy AS (
+    -- Start from the given level ID
+      SELECT
+        t.id AS tag_id,
+        t.title,
+        t.type,
+        rel.parent_id
+      FROM tag t
+      JOIN tag_tag_rel rel ON rel.tag_id = t.id
+      WHERE t.id = ${levelId}
+
+      UNION ALL
+
+      -- Traverse upwards using parent_id
+      SELECT
+        parent.id,
+        parent.title,
+        parent.type,
+        rel.parent_id
+      FROM upward_hierarchy uh
+      JOIN tag_tag_rel rel ON rel.tag_id = uh.parent_id
+      JOIN tag parent ON parent.id = rel.parent_id
+    )
+
+    -- Final output: get the category in the hierarchy
+    SELECT title
+    FROM upward_hierarchy
+    WHERE type = 'category';
+    `;
+    const result = await pool.query(query);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
 }
 
 module.exports = { TagDal };
