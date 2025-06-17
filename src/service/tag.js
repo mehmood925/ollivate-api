@@ -753,6 +753,9 @@ class TagService {
       isAanaVerified: _user.aana_status === CONSTANTS.AANA_USER_STATUSES.VERIFIED,
       ceCredits: _user.ce_credits,
       aanaId: _user.aana_id,
+      freeTrialAvailed: _user.free_trial_availed,
+      trialStartDate: _user.trial_start_date,
+      trialEndDate: _user.trial_end_date 
     };
   }
 

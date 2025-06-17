@@ -50,12 +50,12 @@ const seedQuestions = async () => {
       user: process.env.DB_USER,
       password: process.env.DB_PASS,
       port: 5432,
-      ssl: {
-        rejectUnauthorized: false, // for self-signed certs; be careful in production
-      },
+      // ssl: {
+      //   rejectUnauthorized: false, // for self-signed certs; be careful in production
+      // },
     });
     const createdAt = new Date();
-    // await seedPermission({client})
+    await seedPermission({client})
     // await seedRole({client})
     // await seedAdmin({ client });
     // await seedIcons({ client, createdAt });
@@ -64,17 +64,17 @@ const seedQuestions = async () => {
     // await seedAbbreviations({ client, createdAt });
     // await seedRewards({ client });
     // await seedQuestTypes({ client });
-    await seedQuests({ client });
-    await seedQuestStages({ client });
-    await seedStageValues({ client });
+    // await seedQuests({ client });
+    // await seedQuestStages({ client });
+    // await seedStageValues({ client });
     // await seedNotifications({ client });
     // await seedNotificationsData({ client });
     // await seedDomainOrder({ client });
     // await seedGateways({client});
     // await seedSubscriptionsFromGateways({client});
     // // await seedTutorialImages({client});
-    // await seedSubsPermission({client})
-    // await seedRolePermission({client})
+    await seedSubsPermission({client})
+    await seedRolePermission({client})
     // await seedSchools({client})
     // await mobileSubscriptionsProducts({ client })
     // await userUUIDs({ client });
@@ -88,8 +88,8 @@ const seedQuestions = async () => {
     // await seedFeedbackLevels({client})
     // await seedEvaluationFormStaticQuestions({ client });
     // await seedCECredits({client})
-    await seedOfferCodes({ client })
-    await seedCouponsAndPromoCodes({client});
+    // await seedOfferCodes({ client })
+    // await seedCouponsAndPromoCodes({client});
     client.end();
   } catch (e) {
     logger.error(e);

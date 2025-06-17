@@ -5,132 +5,138 @@ const userValidations = require('../validations/user');
 const { authMiddleware } = require('../middleware/auth');
 const { CONSTANTS } = require('../constant/constant');
 
-const adminRouter = express.Router();
-adminRouter.post(
+const userRouter = express.Router();
+userRouter.post(
   '/register',
   validationMiddleware(userValidations.register),
   UserController.register,
 );
-adminRouter.post(
+userRouter.post(
   '/login',
   validationMiddleware(userValidations.login),
   UserController.login,
 );
-adminRouter.post(
+userRouter.post(
   '/verifyEmail',
   validationMiddleware(userValidations.verifyEmail, (isGet = true)),
   UserController.verifyEmail,
 );
-adminRouter.post('/resendCode', UserController.resendCode);
-adminRouter.post(
+userRouter.post('/resendCode', UserController.resendCode);
+userRouter.post(
   '/logout',
   authMiddleware('logout'),
   UserController.logout,
 );
-adminRouter.get(
+userRouter.get(
   '/getProfile',
   authMiddleware('get-profile'),
   UserController.getProfile,
 );
-adminRouter.patch(
+userRouter.patch(
   '/updateProfile',
   authMiddleware('update-profile'),
   validationMiddleware(userValidations.updateProfile),
   UserController.updateProfile,
 );
-adminRouter.patch(
+userRouter.patch(
   '/updatePassword',
   authMiddleware('update-password'),
   validationMiddleware(userValidations.updatePassword),
   UserController.updatePassword,
 );
-adminRouter.post(
+userRouter.post(
   '/forgetPassword',
   validationMiddleware(userValidations.forgetPassword),
   UserController.forgetPassword,
 );
-adminRouter.post(
+userRouter.post(
   '/verifyForgetPasswordCode',
   validationMiddleware(userValidations.verifyForgetPasswordCode),
   UserController.verifyForgetPasswordCode,
 );
-adminRouter.post(
+userRouter.post(
   '/resetPassword',
   validationMiddleware(userValidations.resetPassword),
   UserController.resetPassword,
 );
 
-adminRouter.post(
+userRouter.post(
   '/admin/login',
   validationMiddleware(userValidations.login),
   UserController.adminLogin,
 );
 
-adminRouter.post(
+userRouter.post(
   '/admin/logout',
   authMiddleware('admin-logout'),
   UserController.logout,
 );
 
-adminRouter.get(
+userRouter.get(
   '/admin/listFilterDropDownData',
   authMiddleware('admin-list-filter-dropdown-data'),
   // validationMiddleware(userValidations.listFilterDropDownData, (isGet = true)),
   UserController.listFilterDropDownData,
 );
 
-adminRouter.post(
+userRouter.post(
   '/admin/listConsoleUsers',
   authMiddleware('admin-list-console-user'),
   validationMiddleware(userValidations.listConsoleUsers),
   UserController.listConsoleUsers,
 );
 
-adminRouter.post(
+userRouter.post(
   '/admin/exportCSVUsers',
   authMiddleware('admin-export-console-user'),
   validationMiddleware(userValidations.exportConsoleUsers),
   UserController.exportConsoleVUsersCsv
 );
 
-adminRouter.post(
+userRouter.post(
   '/admin/updateUser',
   authMiddleware('update-user'),
   validationMiddleware(userValidations.updateUser),
   UserController.updateUser,
 );
 
-adminRouter.get(
+userRouter.get(
   '/activeQuests',
   authMiddleware('active-quests'),
   UserController.activeQuests,
 );
 
-adminRouter.post(
+userRouter.post(
   '/assignRewards',
   authMiddleware('assign-rewards'),
   validationMiddleware(userValidations.assignRewards),
   UserController.assignRewards,
 );
 
-adminRouter.delete(
+userRouter.delete(
   '/',
   authMiddleware('user:delete'),
   UserController.deleteUser,
 );
 
-adminRouter.get(
+userRouter.get(
   '/progress',
   authMiddleware('user:progress'),
   validationMiddleware(userValidations.userProgress, true),
   UserController.userProgress,
 );
 
-adminRouter.post(
+userRouter.post(
   '/updateFcmToken',
   authMiddleware('update-fcmToken'),
   validationMiddleware(userValidations.updateFcmToken),
   UserController.updateFcmToken,
 );
 
-module.exports = adminRouter;
+userRouter.post(
+  '/userFreeTrial',
+  authMiddleware('user-free-trial'),
+  UserController.userFreeTrial,
+)
+
+module.exports = userRouter;

@@ -80,6 +80,7 @@ module.exports = {
     USER_LEADERBOARD_RANKING: 'USER_LEADERBOARD_RANKING',
     FEEDBACK_LESSON:'feedback-lesson',
     HIERARCHY_TREE: 'hierarchyTree',
+    FREE_TRIAL_ERROR: 'Error in free trial',
     
     IOS: 'ios',
     ANDROID: 'android',
@@ -282,6 +283,10 @@ module.exports = {
       ICON: 'icon',
       HINT_URL: 'hintUrl',
       RATIONALE_URL: 'rationaleUrl'
+    },
+    FREE_TRIAL_ERROR: {
+      CODE: 301,
+      MESSAGE: 'Error in free trial'
     }
   },
 };

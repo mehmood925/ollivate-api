@@ -336,6 +336,19 @@ class UserController {
     }
   }
 
+  static async userFreeTrial(req, res, next) {
+    try {
+      const user = req.headers.loggedUser;
+      const result = await UserService.userFreeTrial(user)
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
 }
 
 module.exports = { UserController };

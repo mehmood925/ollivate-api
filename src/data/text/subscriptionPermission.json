@@ -327,5 +327,10 @@
     {"id":321,"subscription_id":3,"permission_id":110,"allowed":true},
     {"id":322,"subscription_id":1,"permission_id":111,"allowed":true},
     {"id":323,"subscription_id":2,"permission_id":111,"allowed":true},
-    {"id":324,"subscription_id":3,"permission_id":111,"allowed":true}
+    {"id":324,"subscription_id":3,"permission_id":111,"allowed":true},
+
+    {"id":325,"subscription_id":1,"permission_id":116,"allowed":true},
+    {"id":326,"subscription_id":2,"permission_id":116,"allowed":true},
+    {"id":327,"subscription_id":3,"permission_id":116,"allowed":true}
+
 ]

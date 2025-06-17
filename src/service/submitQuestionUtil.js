@@ -84,7 +84,7 @@ class SubmitQuestionUtilClass {
   static validateHearts = async (params) => {
     const user = await UserDal.getByIndex('id', params.userId);
     if (!user) throw new CustomError(ERROR_CODES.INSUFFICIENT_HEARTS);
-    if (!user.is_premium && user.heart < 1)
+    if (!user.is_premium && user.heart < 1 && user.heart != -1)
       throw new CustomError(ERROR_CODES.INSUFFICIENT_HEARTS);
     return user.is_premium;
   };
