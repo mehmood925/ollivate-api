@@ -6,36 +6,35 @@ const ERROR_CODES = require('../constant/error-messages');
 const { getTableName } = require('../utils/common');
 
 class TagDal {
-
   static async sequenceHandler(_pool) {
-      const query = `
-        DO $$
-        DECLARE
-          seq_name TEXT;
-          max_id BIGINT;
-        BEGIN
-          SELECT pg_get_serial_sequence('tag', 'id') INTO seq_name;
-          SELECT COALESCE(MAX(id), 0) INTO max_id FROM tag;
-          IF seq_name IS NOT NULL THEN
-            EXECUTE format('SELECT setval(%L, %s)', seq_name, max_id);
-          END IF;
-        END$$;
-      `;
-      await _pool.query(query);
-      const queryttr = `
-        DO $$
-        DECLARE
-          seq_name TEXT;
-          max_id BIGINT;
-        BEGIN
-          SELECT pg_get_serial_sequence('tag_tag_rel', 'id') INTO seq_name;
-          SELECT COALESCE(MAX(id), 0) INTO max_id FROM tag_tag_rel;
-          IF seq_name IS NOT NULL THEN
-            EXECUTE format('SELECT setval(%L, %s)', seq_name, max_id);
-          END IF;
-        END$$;
-      `;
-      await _pool.query(queryttr);
+    const query = `
+      DO $$
+      DECLARE
+        seq_name TEXT;
+        max_id BIGINT;
+      BEGIN
+        SELECT pg_get_serial_sequence('tag', 'id') INTO seq_name;
+        SELECT COALESCE(MAX(id), 0) INTO max_id FROM tag;
+        IF seq_name IS NOT NULL THEN
+          EXECUTE format('SELECT setval(%L, %s)', seq_name, GREATEST(1, max_id + 1));
+        END IF;
+      END$$;
+    `;
+    await _pool.query(query);
+    const queryttr = `
+      DO $$
+      DECLARE
+        seq_name TEXT;
+        max_id BIGINT;
+      BEGIN
+        SELECT pg_get_serial_sequence('tag_tag_rel', 'id') INTO seq_name;
+        SELECT COALESCE(MAX(id), 0) INTO max_id FROM tag_tag_rel;
+        IF seq_name IS NOT NULL THEN
+          EXECUTE format('SELECT setval(%L, %s)', seq_name, GREATEST(1, max_id + 1));
+        END IF;
+      END$$;
+    `;
+    await _pool.query(queryttr);
   }
   
   static async tagReport() {
