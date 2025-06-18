@@ -1008,8 +1008,11 @@ class UserService {
             {column: 'free_trial_availed', value: true},
             {column: 'trial_start_date', value: trialStartDate},
             {column: 'trial_end_date', value: trialEndDate},
+            {column: 'free_trial_status', value: 'active'},
         ])
+      return true
     }
+    return false
   }
   
 }

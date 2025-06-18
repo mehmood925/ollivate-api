@@ -3,7 +3,6 @@ const errorMessages = require('../constant/error-messages');
 const { CrnaTagService } = require('../service/crnaTag');
 const { PackagesService } = require('../service/packages');
 const { TagService } = require('../service/tag');
-const { UserService } = require('../service/user');
 const {
   getUserPermissions,
   getUserNotesRemainingCount,

@@ -755,7 +755,8 @@ class TagService {
       aanaId: _user.aana_id,
       freeTrialAvailed: _user.free_trial_availed,
       trialStartDate: _user.trial_start_date,
-      trialEndDate: _user.trial_end_date 
+      trialEndDate: _user.trial_end_date,
+      free_trial_status: _user.free_trial_status
     };
   }
 
