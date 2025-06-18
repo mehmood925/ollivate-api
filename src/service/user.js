@@ -991,6 +991,29 @@ class UserService {
     ]);
     return true;
   }
+
+  static async userFreeTrial(user) {
+    if (
+    user.heart === 0 &&
+    user.is_premium === false &&
+    user.free_trial_availed === false
+    ) {
+        // Calculate dates in UTC
+        const now = moment.utc();
+        const trialStartDate = now.toISOString();
+        const trialEndDate = now.add(10, 'days').toISOString();
+        
+        await UserDal.updateById(user.id, [
+            {column: 'heart', value: -1},
+            {column: 'free_trial_availed', value: true},
+            {column: 'trial_start_date', value: trialStartDate},
+            {column: 'trial_end_date', value: trialEndDate},
+            {column: 'free_trial_status', value: 'active'},
+        ])
+      return true
+    }
+    return false
+  }
   
 }
 
