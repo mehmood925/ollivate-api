@@ -61,6 +61,7 @@ pipelines:
                   export ALLOW_SEEDER_TO_REWRITE=$ALLOW_SEEDER_TO_REWRITE
                   export ANA_WSDL_URL=$ANA_WSDL_URL
                   export REACT_APP_URL=$REACT_APP_URL
+                  export FCM_API_KEY=$FCM_API_KEY
 
                   # Now create the .env file on EC2 and set the variables
                   echo "Writing environment variables to .env file..."
@@ -103,6 +104,7 @@ pipelines:
                   echo "ALLOW_SEEDER_TO_REWRITE=$ALLOW_SEEDER_TO_REWRITE" >> /home/ubuntu/ollivate-api/.env
                   echo "ANA_WSDL_URL=$ANA_WSDL_URL" >> /home/ubuntu/ollivate-api/.env
                   echo "REACT_APP_URL=$REACT_APP_URL" >> /home/ubuntu/ollivate-api/.env
+                  echo "FCM_API_KEYL=$FCM_API_KEY" >> /home/ubuntu/ollivate-api/.env
                   # Set environment and install node modules
                   cd /home/ubuntu/ollivate-api
                   rimraf /home/ubuntu/ollivate-api/node_modules
