@@ -8,17 +8,31 @@ if (!admin.apps.length) {
 }
 
 class FcmService {
+
+  static sanitizeFCMData(data) {
+    const sanitized = {};
+  
+    for (const key in data) {
+      if (!data.hasOwnProperty(key)) continue;
+  
+      const value = data[key];
+      sanitized[key] = typeof value === 'string' ? value : JSON.stringify(value);
+    }
+  
+    return sanitized;
+  }
+
   static async sendPushNotification(params) {
-    const { message, title, tokens } = params;
+    const { message, title, tokens, data } = params;
     if (!Array.isArray(tokens) || tokens.length === 0) {
       throw new Error('No FCM tokens provided.');
     }
-
     const payload = {
       notification: {
         title,
         body: message,
       },
+      data: this.sanitizeFCMData(data)
     };
 
     try {
