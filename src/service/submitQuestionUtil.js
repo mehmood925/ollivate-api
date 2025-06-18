@@ -273,42 +273,52 @@ class SubmitQuestionUtilClass {
 
     /* Insert OR Update Record USER QUESTION BACKLOG */
     if(userRole === CONSTANTS.ROLE_SRNA){
-      const existingBacklogEntry =
-        await UserQuestionBacklogDal.findByQuestionIdAndUserId(
-          question.questionId,
-          userId,
-          CONSTANTS.SRNA
-        );
+      let insertBacklog = true;
+      const category = await TagDal.getCategoryNameByLevelId(question.levelId);
+      if(category?.title?.toLowerCase() === 'start here') {
+        insertBacklog = false;
+      }
       logger.info(
-        `API >> Inserting Records >>> userId: ${userId}, existingBacklogEntryId: ${existingBacklogEntry?.id}`,
+        `API >> Inserting Records >>> userId: ${userId}, questionId: ${question.questionId}, insertBacklog: ${insertBacklog}`,
       );
-  
-      if (existingBacklogEntry) {
+      if(insertBacklog) {
+        const existingBacklogEntry =
+          await UserQuestionBacklogDal.findByQuestionIdAndUserId(
+            question.questionId,
+            userId,
+            CONSTANTS.SRNA
+          );
         logger.info(
-          `API >> Inserting Records >>> userId: ${userId}, updating the backlogEntry: ${existingBacklogEntry?.id}`,
+          `API >> Inserting Records >>> userId: ${userId}, existingBacklogEntryId: ${existingBacklogEntry?.id}`,
         );
-        await this.updateBacklogRecord({
-          state,
-          nextScheduleTimeEpoc,
-          lastState: existingBacklogEntry.last_state,
-          responseStatus,
-          existingBacklogEntry,
-          question,
-          isCorrect,
-        });
-      } else {
-        logger.info(
-          `API >> Inserting Records >>> userId: ${userId}, inserting the backlog entry`,
-        );
-        await this.insertBacklogRecord({
-          isCorrect,
-          state,
-          nextScheduleTimeEpoc,
-          responseStatus,
-          question,
-          format,
-          userId,
-        });
+    
+        if (existingBacklogEntry) {
+          logger.info(
+            `API >> Inserting Records >>> userId: ${userId}, updating the backlogEntry: ${existingBacklogEntry?.id}`,
+          );
+          await this.updateBacklogRecord({
+            state,
+            nextScheduleTimeEpoc,
+            lastState: existingBacklogEntry.last_state,
+            responseStatus,
+            existingBacklogEntry,
+            question,
+            isCorrect,
+          });
+        } else {
+          logger.info(
+            `API >> Inserting Records >>> userId: ${userId}, inserting the backlog entry`,
+          );
+          await this.insertBacklogRecord({
+            isCorrect,
+            state,
+            nextScheduleTimeEpoc,
+            responseStatus,
+            question,
+            format,
+            userId,
+          });
+        }
       }
     }
 
