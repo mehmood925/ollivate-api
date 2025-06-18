@@ -28,7 +28,7 @@ class FcmService {
       throw new Error('No FCM tokens provided.');
     }
     const payload = {
-      notification: {
+      notification: { 
         title,
         body: message,
       },
