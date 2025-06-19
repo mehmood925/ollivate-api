@@ -993,10 +993,12 @@ class UserService {
   }
 
   static async userFreeTrial(user) {
+    let message = CONSTANTS.SUCCESS
     if (
     user.heart === 0 &&
     user.is_premium === false &&
-    user.free_trial_availed === false
+    user.free_trial_availed === false &&
+    user.free_trial_status ===  CONSTANTS.PENDING
     ) {
         // Calculate dates in UTC
         const now = moment.utc();
@@ -1010,9 +1012,26 @@ class UserService {
             {column: 'trial_end_date', value: trialEndDate},
             {column: 'free_trial_status', value: 'active'},
         ])
-      return true
+      return {
+        freeTrialAvailed: true,
+        trialStartDate: trialStartDate,
+        trialEndDate: trialEndDate,
+        free_trial_status: CONSTANTS.ACTIVE,
+        message
+      }
+    } else if(user.is_premium) message = CONSTANTS.FREE_TRIAL_ERROR.USER_IS_ALREADY_PREMIUM
+      else if(user.free_trial_availed) message =  CONSTANTS.FREE_TRIAL_ERROR.FREE_TRIAL_ALREADY_AVAILED
+      else if(user.free_trial_status === CONSTANTS.EXPIRED) message =  CONSTANTS.FREE_TRIAL_ERROR.FREE_TRIAL_EXPIRED
+      else if(user.free_trial_status === CONSTANTS.ACTIVE) message = CONSTANTS.FREE_TRIAL_ERROR.FREE_TRIAL_IS_ALREADY_ACTIVE
+      else if(user.heart > 0) message = CONSTANTS.FREE_TRIAL_ERROR.HEARTS_BALANCE_IS_NOT_ZERO
+      else message = CONSTANTS.FREE_TRIAL_ERROR.ERROR_IN_FREE_TRIAL
+    return {
+      freeTrialAvailed: false,
+      trialStartDate: null,
+      trialEndDate: null,
+      free_trial_status: null,
+      message
     }
-    return false
   }
   
 }
