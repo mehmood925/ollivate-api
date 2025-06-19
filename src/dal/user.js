@@ -454,7 +454,8 @@ class UserDal {
   }
 
   static async deductHearts({ userId }) {
-    const query = `UPDATE "user" SET "heart" = "heart" - 1 WHERE id = ${userId}`;
+    const query = `UPDATE "user" SET "heart" = "heart" - 1 WHERE id = ${userId}  AND is_premium = false
+    AND free_trial_status != 'active';`;
     const result = await pool.query(query);
     return result.rows[0];
   }
