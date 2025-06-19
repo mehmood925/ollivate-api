@@ -274,10 +274,13 @@ class SubmitQuestionUtilClass {
     /* Insert OR Update Record USER QUESTION BACKLOG */
     if(userRole === CONSTANTS.ROLE_SRNA){
       let insertBacklog = true;
-      const category = await TagDal.getCategoryNameByLevelId(question.levelId);
-      if(category?.title?.toLowerCase() === 'start here') {
-        insertBacklog = false;
+      if (question.levelId) {
+        const category = await TagDal.getCategoryNameByLevelId(question.levelId);
+        if(category?.title?.toLowerCase() === 'start here') {
+          insertBacklog = false;
+        }
       }
+      
       logger.info(
         `API >> Inserting Records >>> userId: ${userId}, questionId: ${question.questionId}, insertBacklog: ${insertBacklog}`,
       );
