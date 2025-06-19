@@ -41,6 +41,7 @@ const { TempFileService } = require('./tempFile');
 const { getDefaultTargetRole } = require('../utils/common');
 const { v4: uuidv4 } = require('uuid');
 const errorMessages = require('../constant/error-messages');
+const { checkAndExpireTrial } = require('../utils/handleFreeTrial');
 
 class TagService {
   static async isValidUrl(url) {
@@ -2278,6 +2279,9 @@ if (vertical_pdf) {
     }
 
     logger.info('******** user id ********* ', userId)
+    // fetch user data to check free trial access and update it.
+    const user = await UserDal.getByIndex('id', userId)
+    await checkAndExpireTrial(user)
 
     // Try to get hierarchy tree from cache first
     let hierarchyTree = await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_SRNA);
