@@ -6,6 +6,7 @@ const { QuestController } = require('./quest');
 const { Parser } = require('json2csv');
 const CustomError = require('../utils/error');
 const errorMessages = require('../constant/error-messages');
+const { CONSTANTS } = require('../constant/constant');
 const parser = new Parser();
 
 class UserController {
@@ -340,10 +341,21 @@ class UserController {
     try {
       const user = req.headers.loggedUser;
       const result = await UserService.userFreeTrial(user)
-      return responseHandler({
+      if(result.message === CONSTANTS.SUCCESS) {
+        delete result.message
+        return responseHandler({
+          response: res,
+          result,
+        });
+      }
+      const failObj = {
+        code: 400,
+        message: result.message,
         response: res,
         result,
-      });
+      }
+      delete result.message
+      return responseHandler(failObj);
     } catch (error) {
       return next(error);
     }
