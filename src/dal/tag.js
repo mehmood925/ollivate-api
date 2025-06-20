@@ -191,6 +191,47 @@ class TagDal {
     return result.rows;
   }
 
+  static async listQuestionsByLevel(levelId) {
+  const query = `
+    SELECT 
+      q.id AS question_id,
+      q.title AS question_title,
+      q.reference,
+      q.format AS question_type,
+      q.title AS statement,
+      COALESCE(q.icon, '') AS icon,
+      COALESCE(q.images_url->>'hintUrl', '') AS hint_url,
+      COALESCE(q.images_url->>'rationaleUrl', '') AS rationale_url,
+      q.status AS metadata_status,
+      q.hint,
+      q.rationale AS rational,
+      q.version AS question_version,
+      l.id AS lesson_id,
+      l.title AS lesson_title,
+      json_agg(
+        jsonb_build_object(
+          'optionId', qo.id,
+          'optionText', qo.option
+        )
+      ) AS options
+    FROM tag l
+    -- Lessons under Level
+    INNER JOIN tag_tag_rel level_to_lesson ON level_to_lesson.tag_id = l.id
+    -- Questions under Lesson
+    INNER JOIN tag_tag_rel lesson_to_question ON lesson_to_question.parent_id = l.id
+    INNER JOIN tag q ON q.id = lesson_to_question.tag_id AND q.status = 'active'
+    INNER JOIN question_option qo ON qo.question_id = q.id
+    WHERE level_to_lesson.parent_id = $1
+      AND l.status = 'active'
+    GROUP BY q.id, l.id
+    ORDER BY l.id, q.id;
+  `;
+
+  const result = await pool.query(query, [levelId]);
+  return result.rows.length ? result.rows : [];
+}
+
+
   // static async getLevelsWithStatus(topicId, userId) {
   //   const query = `
   //     SELECT

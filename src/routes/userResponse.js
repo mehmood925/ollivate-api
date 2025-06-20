@@ -27,4 +27,11 @@ userResponseRouter.post(
   UserResponseController.submitExamQuestion,
 );
 
+userResponseRouter.post(
+  '/saveUserRedoResponse',
+  authMiddleware('save-user-redo-response'),
+  validationMiddleware(questionSubmissionValidation.submitQuestionResponse),
+  UserResponseController.submitRedoQuestionResponse,
+);
+
 module.exports = userResponseRouter;

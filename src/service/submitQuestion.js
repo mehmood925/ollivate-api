@@ -70,6 +70,40 @@ class SubmitQuestionService {
     });
   };
 
+  static submitRedoQuestionResponse = async (params) => {
+    const { user, question } = params;
+    const pong = await RedisCache.ping();
+
+    logger.info(
+      `API >> Save User Redo Response >> userId: ${user.id}, questionId: ${question.questionId}, ================================================`,
+    );
+    logger.info(
+      `API >> Save User Redo Response >> userId: ${user.id}, questionId: ${question.questionId}, pong: ${pong}`,
+    );
+    if (!pong) {
+      throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
+    }
+    logger.info(
+      `API >> Save User Redo Response >> userId: ${user.id}, questionId: ${question.questionId}`,
+    );
+    const { title: userRole } = await getUserRole(user?.role_id);
+
+    /* Hierarchy validation */
+    const lessonId = question.lessonId;
+    const levelId = question.levelId;
+
+    logger.info(
+      `API >> Save User Redo Response >> userId: ${user.id}, questionId: ${question.questionId}, lessonId: ${lessonId}, processing normal lesson`,
+    );
+    return await this.processNormalRedo({
+      lessonId,
+      user,
+      question,
+      userRole,
+      levelId
+    });
+  };
+
   // static async getTopicCompletion(levelId, userId) {
   //   const parent = await CrnaTagDal.getParent(levelId);
   //   // const topicData = await CrnaUserTagDal.getTagUserTag(parent.parent_id, userId);
@@ -135,6 +169,9 @@ class SubmitQuestionService {
         return null;
     }
   };
+
+
+  
 
   static processNormalMCQ = async (params) => {
     let {
@@ -489,6 +526,306 @@ class SubmitQuestionService {
     // );
     return cacheObj;
   };
+
+  static processNormalRedo = async (params) => {
+  const { levelId, user, question } = params;
+
+  logger.info(
+    `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, levelId: ${levelId}, processing normal redo`,
+  );
+
+  const format = await SubmitQuestionUtilClass.validateQuestionFromTags(
+    question.questionId
+  );
+
+  // Fetch cache for this redo level
+  const { cacheObj, isRevised, isAttemptedBefore } =
+    await this.checkNormalQuestionsForRedoLevelInCache({
+      userId: user.id,
+      levelId,
+      questionId: question.questionId,
+    });
+
+  /** Process Question based on question format */
+  switch (format) {
+    case CONSTANTS.MCQ:
+      return await this.processNormalMCQRedo({
+        user,
+        question,
+        format,
+        levelId,
+        cacheObj,
+        isRevised,
+        isAttemptedBefore,
+      });
+    case 'FITB':
+    case 'BOOLEAN':
+    case 'MATCH':
+      return null;
+    default:
+      return null;
+  }
+};
+
+  static checkNormalQuestionsForRedoLevelInCache = async (params) => {
+  const { userId, levelId, questionId } = params;
+  let redoQuestions = await RedisCache.get(
+    CONSTANTS.CACHE_REDO_LEVEL,
+    `${userId}:${levelId}`,
+  );
+
+  if (!redoQuestions) {
+    throw new CustomError(ERROR_CODES.REDO_LEVEL_NOT_FOUND);
+  }
+  let isRevised = false;
+  let isAttemptedBefore = false;
+  const cacheObj = JSON.parse(redoQuestions);
+
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, processing redo level, cache questions length: ${cacheObj.questions.length}`,
+  );
+  const [cacheQuestion] = cacheObj.questions.filter(
+    (obj) => obj.questionId === questionId,
+  );
+
+  if (!cacheQuestion) {
+    throw new CustomError(ERROR_CODES.REVIESED_QUESTION_NOT_FOUND);
+  }
+  if (cacheQuestion?.isAttempted && cacheQuestion?.isAttemptedCorrect) {
+    throw new CustomError(ERROR_CODES.QUESTION_ALREADY_SUBMITTED);
+  }
+  if (cacheQuestion?.isAttempted && !cacheQuestion?.isAttemptedCorrect) {
+    isAttemptedBefore = true;
+  }
+  if (cacheQuestion.questionVersion === 'new') isRevised = false;
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, processing redo level, isRevised: ${isRevised}, isAttemptedBefore: ${isAttemptedBefore}`,
+  );
+
+  return { cacheObj, isRevised, isAttemptedBefore };
+};
+
+static processNormalMCQRedo = async (params) => {
+  const {
+    user,
+    question,
+    format,
+    levelId,
+    cacheObj,
+    isRevised,
+    isAttemptedBefore
+  } = params;
+  const userId = user.id;
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${question.questionId}, levelId: ${levelId}, redo: processNormalMCQRedo`,
+  );
+  // Answer validation
+  const { isCorrect, hintChecked, correctAnswers } =
+    await SubmitQuestionUtilClass.validateResponse(question, user);
+
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${question.questionId}, levelId: ${levelId}, redo: isCorrect: ${isCorrect}, hintChecked: ${hintChecked}`,
+  );
+
+  let xp = await SubmitQuestionUtilClass.calculateXp(
+    question,
+    isCorrect,
+    isAttemptedBefore,
+    hintChecked
+  );
+
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${question.questionId}, levelId: ${levelId}, redo: xpAchieved: ${xp}`,
+  );
+
+  const cacheObjResponse = await this.updateNormalQuestionsInCacheRedo({
+    questionId: question.questionId,
+    userId,
+    levelId,
+    cacheObj,
+    isCorrect,
+    isRevised,
+    xp,
+  });
+
+  // User Tags records processing (minimal)
+  const isLessonCompleted = await this.processNormalLessonUserTagsRedo({
+    questionId: question.questionId,
+    userId,
+    levelId,
+    isCorrect,
+    cacheObjResponse,
+    isRevised,
+  });
+
+  // Streak Calculation placeholder
+  let streakObj = { streak: 0, isUpdated: false, streakPopup: false };
+
+  const { streak, isUpdated, streakPopup } = streakObj;
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, currentStreak: ${streak}`,
+  );
+
+  // Record Insertion in Cache required for Quest internal working and inactivity notifications
+  const _cacheRecord = {
+    timestamp: new Date(Date.now()).getTime(),
+    phone: user.phone,
+    email: user.email,
+  };
+  await RedisCache.set(CONSTANTS.USER_RESPONSE_TIMESTAMPS, user.id, _cacheRecord);
+
+  const lessonXp = cacheObj.questions
+    .filter((obj) => obj.isAttemptedCorrect)
+    .reduce((sum, obj) => sum + obj.xp_achieved, 0);
+
+  if (isLessonCompleted && streakPopup) {
+    // update the streak popup to false in database
+    await UserDal.updateById(userId, [
+      {
+        column: 'streak_popup',
+        value: false,
+      },
+    ]);
+  }
+
+  return {
+    isCorrect,
+    correctAnswers,
+    streak,
+    isStreakUpdated: isUpdated,
+    xpAchieved: xp,
+    isLessonCompleted,
+    lessonXp,
+    isFirstLesson: isLessonCompleted ? streakPopup : false,
+  };
+};
+
+// ---- updateNormalQuestionsInCacheRedo ----
+static updateNormalQuestionsInCacheRedo = async (params) => {
+  const { questionId, userId, levelId, cacheObj, isCorrect, isRevised, xp } = params;
+
+  const [question] = cacheObj.questions.filter(
+    (obj) => obj.questionId === questionId,
+  );
+  question.isAttempted = true;
+  question.xp_achieved = question.xp_achieved > 0 ? question.xp_achieved : xp;
+
+  if (isCorrect) question.isAttemptedCorrect = true;
+
+  const index = cacheObj.questions.findIndex(
+    (obj) => obj.questionId === questionId,
+  );
+
+  if (index !== -1) {
+    cacheObj.questions.splice(index, 1);
+    cacheObj.questions.push(question);
+  }
+
+  cacheObj.answeredQuestions = cacheObj.questions.filter(
+    (obj) => obj.isAttemptedCorrect,
+  ).length;
+
+  cacheObj.progress =
+    (cacheObj.answeredQuestions / cacheObj.totalQuestions) * 100;
+
+  await RedisCache.set(CONSTANTS.CACHE_REDO_LEVEL, `${userId}:${levelId}`, cacheObj);
+
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, redo: updated the data in cache`,
+  );
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, redo: progress: ${cacheObj.progress}`,
+  );
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, redo: totalQuestions: ${cacheObj.totalQuestions}`,
+  );
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, redo: answeredQuestions: ${cacheObj.answeredQuestions}`,
+  );
+  return cacheObj;
+};
+
+// ---- processNormalLessonUserTagsRedo ----
+static processNormalLessonUserTagsRedo = async (params) => {
+  const {
+    questionId,
+    userId,
+    levelId,
+    isCorrect,
+    cacheObjResponse,
+    isRevised,
+  } = params;
+
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, redo: processNormalLessonUserTagsRedo`,
+  );
+
+  if (isRevised) {
+    return cacheObjResponse.progress === 100;
+  }
+
+  return cacheObjResponse.progress === 100;
+};
+
+// ---- updateRevisedLessonInCacheRedo ----
+static updateRevisedLessonInCacheRedo = async (params) => {
+  const { questionId, userId, levelId, cacheObj, isCorrect, xp } = params;
+
+  const [question] = cacheObj.questions.filter(
+    (obj) => obj.questionId === questionId,
+  );
+  question.isAttempted = true;
+  question.xp_achieved = question.xp_achieved > 0 ? question.xp_achieved : xp;
+
+  if (isCorrect) question.isAttemptedCorrect = true;
+
+  const index = cacheObj.questions.findIndex(
+    (obj) => obj.questionId === questionId,
+  );
+
+  if (index !== -1) {
+    cacheObj.questions.splice(index, 1);
+    cacheObj.questions.push(question);
+  }
+
+  cacheObj.answeredQuestions = cacheObj.questions.filter(
+    (obj) => obj.isAttemptedCorrect,
+  ).length;
+
+  cacheObj.progress =
+    (cacheObj.answeredQuestions / cacheObj.totalQuestions) * 100;
+
+  await RedisCache.set(
+    CONSTANTS.CACHE_REDO_LEVEL,
+    `${userId}:${levelId}`,
+    cacheObj,
+  );
+
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, redo: updated the data in cache`,
+  );
+  const responseObject = {
+    progress: cacheObj.progress,
+    totalQuestions: cacheObj.totalQuestions,
+    answeredQuestions: cacheObj.answeredQuestions,
+    lessonXp: cacheObj.questions
+      .filter((obj) => obj.isAttemptedCorrect)
+      .reduce((sum, obj) => sum + obj.xp_achieved, 0),
+  };
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, redo: progress: ${responseObject.progress}`,
+  );
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, redo: totalQuestions: ${responseObject.totalQuestions}`,
+  );
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, redo: answeredQuestions: ${responseObject.answeredQuestions}`,
+  );
+  logger.info(
+    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, redo: lessonXp: ${responseObject.lessonXp}`,
+  );
+  return responseObject;
+};
 }
 
 module.exports = { SubmitQuestionService };

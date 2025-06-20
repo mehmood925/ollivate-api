@@ -242,4 +242,10 @@ tagRouter.delete(
   TagController.deleteQuestionIcon,
 );
 
+tagRouter.get(
+  '/redoByLevel',
+  authMiddleware('get-redo-by-level'),
+  TagController.getRedoLesson,
+);
+
 module.exports = tagRouter;

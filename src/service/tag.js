@@ -633,6 +633,7 @@ class TagService {
           isAttempted: false,
           isAttemptedCorrect: false,
           xp_achieved: 0,
+          ...(question?.lesson_id && { lessonId: question.lesson_id }),
         };
       }),
     );
@@ -699,6 +700,7 @@ class TagService {
         question.notes = questionNotes ? questionNotes : [];
         question.reference = _question.reference;
         question.options = _question.options;
+        
         return question;
       }),
     );
@@ -3308,6 +3310,113 @@ if (vertical_pdf) {
     return true;
   }
 
+  static async getRedoLesson(params) {
+    const { levelId, userId, roleId } = params;
+    const pong = await RedisCache.ping();
+    logger.info(
+      `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, ===========================================`,
+    );
+    logger.info(
+      `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, pong: ${pong}`,
+    );
+    if (!pong) {
+      throw new CustomError(ERROR_CODES.REDIS_CONNECTION_ERROR);
+    }
+
+    const { title: userRole } = await getUserRole(roleId);
+    let response = null;
+    response = await TagDal.verifyTagExistance([
+        { id: levelId, type: CONSTANTS.LEVEL },
+    ]);
+
+    if (!response) {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
+
+    let cacheQuestions = await RedisCache.get(
+      CONSTANTS.CACHE_REDO_LEVEL,
+      `${userId}:${levelId}`,
+    );
+    let questions = [];
+    let parsedObj;
+
+    if (!cacheQuestions) {
+      logger.info(
+        `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, cache questions not found in cache`,
+      );
+      let newQuestions = [];
+      newQuestions = await TagDal.listQuestionsByLevel(levelId);
+
+      logger.info(
+        `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, fetched new questions length: ${newQuestions.length}`,
+      );
+      const processedNewQuestions = await this.processQuestionList(
+        newQuestions,
+        userId,
+        userRole,
+      );
+
+      questions = [...processedNewQuestions];
+      logger.info(
+        `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, finalised questions length: ${questions.length}`,
+      );
+
+      RedisCache.set(CONSTANTS.CACHE_REDO_LEVEL, `${userId}:${levelId}`, {
+        totalQuestions: questions.length,
+        answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect).length,
+        progress: (questions.filter((obj) => obj.isAttemptedCorrect).length / questions.length) * 100,
+        questions,
+      });
+      logger.info(
+        `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, cache questions saved in cache`,
+      );
+    } else {
+      logger.info(
+        `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, cache questions exist in cache`,
+      );
+      parsedObj = JSON.parse(cacheQuestions);
+      questions = parsedObj.questions;
+    }
+
+    const shuffledQuestions = shuffleAndReturnList(questions);
+    const responseObject = {
+      totalQuestions: questions.length,
+      answeredQuestions: questions.filter((obj) => obj.isAttemptedCorrect).length,
+      progress: (questions.filter((obj) => obj.isAttemptedCorrect).length / questions.length) * 100,
+      correctlyAnsweredQuestions: shuffledQuestions.filter((obj) => obj.isAttemptedCorrect),
+      incorrectlyAnsweredQuestions: shuffledQuestions.filter((obj) => obj.isAttempted && !obj.isAttemptedCorrect),
+      notAnsweredQuestions: shuffledQuestions.filter((obj) => !obj.isAttempted),
+      lessonXp: shuffledQuestions
+        .filter((obj) => obj.isAttemptedCorrect)
+        .reduce((sum, obj) => sum + obj.xp_achieved, 0),
+    };
+
+    logger.info(
+      `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, returning totalQuestions: ${responseObject.totalQuestions}`,
+    );
+    logger.info(
+      `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, returning answeredQuestions: ${responseObject.answeredQuestions}`,
+    );
+    logger.info(
+      `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, returning correctlyAnsweredQuestions: ${responseObject.correctlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, returning incorrectlyAnsweredQuestions: ${responseObject.incorrectlyAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, returning notAnsweredQuestions: ${responseObject.notAnsweredQuestions.length}`,
+    );
+    logger.info(
+      `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, returning progress: ${responseObject.progress}`,
+    );
+    logger.info(
+      `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, returning lessonXp: ${responseObject.lessonXp}`,
+    );
+
+    return responseObject;
+  }
+
+  
 }
 
 module.exports = { TagService };
