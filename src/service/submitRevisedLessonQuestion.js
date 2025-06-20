@@ -1,7 +1,7 @@
 const { CONSTANTS } = require('../constant/constant');
 const CustomError = require('../utils/error');
 const ERROR_CODES = require('../constant/error-messages');
-const { UserTagDal } = require('../dal/userTag');
+const { UserTagDal, UserDal } = require('../dal');
 const { SubmitQuestionUtilClass } = require('./submitQuestionUtil');
 const { logger } = require('../utils/logger');
 const { processDailyQuests } = require('../utils/questAlgorithm');
