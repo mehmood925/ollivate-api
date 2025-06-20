@@ -298,6 +298,7 @@ module.exports = {
       HEARTS_BALANCE_IS_NOT_ZERO: 'Your hearts balance is not 0'
       
     },
+    VALID_PLATFORMS : ['web', 'android', 'ios']
 
   },
 };
