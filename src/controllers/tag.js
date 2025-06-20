@@ -458,7 +458,7 @@ class TagController {
       }
       result.forEach(domain => {
         if (Array.isArray(domain.categories) && domain.categories.length > 0) {
-          const index = domain.categories.findIndex(cat => cat.title.toLowerCase() === 'start here');
+          const index = domain.categories.findIndex(cat => cat.title?.toLowerCase().startsWith('start here'));
           if (index > 0) {
             const [startHere] = domain.categories.splice(index, 1);
             domain.categories.unshift(startHere);
