@@ -89,14 +89,14 @@ class SubmitQuestionService {
     const { title: userRole } = await getUserRole(user?.role_id);
 
     /* Hierarchy validation */
-    const lessonId = question.lessonId;
+    // const lessonId = question.lessonId;
     const levelId = question.levelId;
 
     logger.info(
       `API >> Save User Redo Response >> userId: ${user.id}, questionId: ${question.questionId}, lessonId: ${lessonId}, processing normal lesson`,
     );
     return await this.processNormalRedo({
-      lessonId,
+      // lessonId,
       user,
       question,
       userRole,

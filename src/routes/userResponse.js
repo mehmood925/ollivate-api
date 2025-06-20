@@ -30,7 +30,7 @@ userResponseRouter.post(
 userResponseRouter.post(
   '/saveUserRedoResponse',
   authMiddleware('save-user-redo-response'),
-  validationMiddleware(questionSubmissionValidation.submitQuestionResponse),
+  validationMiddleware(questionSubmissionValidation.submitRedoQuestionResponse),
   UserResponseController.submitRedoQuestionResponse,
 );
 
