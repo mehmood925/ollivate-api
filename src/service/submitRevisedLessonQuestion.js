@@ -83,7 +83,7 @@ class RevisedLessonQuestionSubmissionClass {
     const isLessonCompleted = true;
     if (isLessonCompleted && streakObj.streakPopup) {
       // update the streak popup to false in database
-      await UserTagDal.updateById(userId, [
+      await UserDal.updateById(userId, [
         {
           column: 'streak_popup',
           value: false,
@@ -221,7 +221,7 @@ class RevisedLessonQuestionSubmissionClass {
 
     if (isLessonCompleted && streakPopup) {
       // update the streak popup to false in database
-      await UserTagDal.updateById(userId, [
+      await UserDal.updateById(userId, [
         {
           column: 'streak_popup',
           value: false,
