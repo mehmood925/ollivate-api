@@ -276,7 +276,7 @@ class SubmitQuestionUtilClass {
       let insertBacklog = true;
       if (question.levelId) {
         const category = await TagDal.getCategoryNameByLevelId(question.levelId);
-        if(category?.title?.toLowerCase() === 'start here') {
+        if(category?.title?.toLowerCase().startsWith('start here')) {
           insertBacklog = false;
         }
       }

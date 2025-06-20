@@ -118,11 +118,19 @@ class CrnaTagService {
   }
 
   static async listDataByParentAndType(params) {
-    return CrnaTagDal.getDataByParentAndType(
+    let response =  await CrnaTagDal.getDataByParentAndType(
       params.parentId,
       params.type,
       params.user.role_title,
     );
+
+    if (params.type === CONSTANTS.CATEGORY && params.user.role_title !== CONSTANTS.ROLE_ADMIN) {
+      const filtered = response.filter(
+        item => !(item.title?.toLowerCase().startsWith('start here') && item.type === 'category')
+      );
+      return filtered;
+    }
+    return response;
   }
 
   static async listQuestionsByLesson(params) {

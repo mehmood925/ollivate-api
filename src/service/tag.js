@@ -126,12 +126,20 @@ class TagService {
   }
 
   static async listDataByParentAndType(params) {
-    return TagDal.getDataByParentAndType(
+    let response =  await TagDal.getDataByParentAndType(
       params.parentId,
       params.type,
       params.user.role_title,
       params.targetRole,
     );
+
+    if (params.type === CONSTANTS.CATEGORY && params.user.role_title !== CONSTANTS.ROLE_ADMIN) {
+      const filtered = response.filter(
+        item => !(item.title?.toLowerCase().startsWith('start here') && item.type === 'category')
+      );
+      return filtered;
+    }
+    return response;
   }
 
   static async listQuestionsByLesson(params) {
