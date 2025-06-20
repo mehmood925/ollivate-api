@@ -72,7 +72,6 @@ class SubmitQuestionService {
 
   static submitRedoQuestionResponse = async (params) => {
     const { user, question } = params;
-    console.log("PARAMS:::", params);
     const pong = await RedisCache.ping();
 
     logger.info(
@@ -585,7 +584,6 @@ class SubmitQuestionService {
   logger.info(
     `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, levelId: ${levelId}, processing redo level, cache questions length: ${cacheObj.questions.length}`,
   );
-  console.log("CACHE OBJECT:::", cacheObj);
   const [cacheQuestion] = cacheObj.questions.filter(
     (obj) => obj.questionId === questionId,
   );
@@ -651,11 +649,6 @@ static processNormalMCQRedo = async (params) => {
   });
 
   // User Tags records processing (minimal)
-  console.log("question.questionId,", question.questionId)
-  console.log("userId,", userId)
-  console.log("levelId", levelId)
-  console.log("cacheObjResponse", cacheObjResponse)
-  console.log("isRevised", isRevised)
   const isLessonCompleted = await this.processNormalLessonUserTagsRedo({
     questionId: question.questionId,
     userId,
