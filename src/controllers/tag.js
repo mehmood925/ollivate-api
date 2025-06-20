@@ -561,6 +561,23 @@ class TagController {
       return next(error);
     }
   }
+
+  static async getRedoLesson(req, res, next) {
+    try {
+      const result = await TagService.getRedoLesson({
+        levelId: req.query.levelId,
+        userId: req.headers.loggedUser.id,
+        roleId: req.headers.loggedUser.role_id,
+        
+      });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { TagController };
