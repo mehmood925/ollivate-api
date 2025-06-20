@@ -81,6 +81,10 @@ module.exports = {
     FEEDBACK_LESSON:'feedback-lesson',
     HIERARCHY_TREE: 'hierarchyTree',
     FREE_TRIAL_ERROR: 'Error in free trial',
+    SUCCESS:'success',
+    FAILED: 'failed',
+    EXPIRED: 'expired',
+    
     
     IOS: 'ios',
     ANDROID: 'android',
@@ -285,8 +289,15 @@ module.exports = {
       RATIONALE_URL: 'rationaleUrl'
     },
     FREE_TRIAL_ERROR: {
-      CODE: 301,
-      MESSAGE: 'Error in free trial'
-    }
+      CODE: 6001,
+      USER_IS_ALREADY_PREMIUM: 'User is already premium',
+      FREE_TRIAL_ALREADY_AVAILED: 'Free trial is already availed',
+      FREE_TRIAL_EXPIRED: 'Free trial is expired',
+      ERROR_IN_FREE_TRIAL: 'Error in free trial',
+      FREE_TRIAL_IS_ALREADY_ACTIVE: 'Free trial is already active',
+      HEARTS_BALANCE_IS_NOT_ZERO: 'Your hearts balance is not 0'
+      
+    },
+
   },
 };
