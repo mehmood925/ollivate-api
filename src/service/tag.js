@@ -1899,19 +1899,35 @@ if (vertical_pdf) {
       linked_xp: 0,
       format: null,
     });
+    const searchIndex = await this.createTagSearchIndexFromLevelId(levelId)
     await TagDal.createTagTagRel({
       tag_id: lessonTag.id,
       parent_id: levelId,
-      tag_search_index: lessonTitle,
+      tag_search_index: `${searchIndex}-${lessonTitle}`,
       type: 'lesson',
     });
     return lessonTag;
+  }
+
+  static async createTagSearchIndexFromLevelId(levelId) {
+    const level = await TagDal.getTagAndTagTagRel(levelId);
+    const topic = await TagDal.getTagAndTagTagRel(level.parent_id);
+    const category = await TagDal.getTagAndTagTagRel(topic.parent_id);
+    const domain = await TagDal.getTagAndTagTagRel(category.parent_id);
+    return `${domain.title}-${category.title}-${topic.title}-${level.title}`;
   }
 
   static async createNextLevelAndLesson(levelTitle, params) {
     const nextLevel = await TagService.createLevel(levelTitle, params);
     const nextLesson = await TagService.createLesson('Lesson 1', nextLevel.id);
     return { levelId: nextLevel.id, lessonId: nextLesson.id };
+  }
+
+  static async createTagSearchIndexFromTopicId(topicId) {
+    const topic = await TagDal.getTagAndTagTagRel(topicId);
+    const category = await TagDal.getTagAndTagTagRel(topic.parent_id);
+    const domain = await TagDal.getTagAndTagTagRel(category.parent_id);
+    return `${domain.title}-${category.title}-${topic.title}`;
   }
 
   static async createLevel(levelTitle, params) {
@@ -1928,10 +1944,11 @@ if (vertical_pdf) {
       linked_xp: null,
       format: null,
     });
+    const searchIndex = await this.createTagSearchIndexFromTopicId(params.topicId)
     await TagDal.createTagTagRel({
       tag_id: levelTag.id,
       parent_id: params.topicId,
-      tag_search_index: levelTitle,
+      tag_search_index: `${searchIndex}-${levelTitle}`,
       type: 'level',
     });
     return levelTag;
@@ -1949,11 +1966,11 @@ if (vertical_pdf) {
       linked_xp: 0,
       format: null,
     });
-
+    const searchIndex = await this.createTagSearchIndexFromLevelId(levelId)
     await TagDal.createTagTagRel({
       tag_id: lessonTag.id,
       parent_id: levelId,
-      tag_search_index: CONSTANTS.REVISED_LESSON,
+      tag_search_index: `${searchIndex}-${CONSTANTS.REVISED_LESSON}`,
       type: 'lesson',
     });
   }

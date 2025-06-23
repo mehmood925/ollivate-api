@@ -16,7 +16,7 @@ class TagDal {
         SELECT pg_get_serial_sequence('tag', 'id') INTO seq_name;
         SELECT COALESCE(MAX(id), 0) INTO max_id FROM tag;
         IF seq_name IS NOT NULL THEN
-          EXECUTE format('SELECT setval(%L, %s)', seq_name, GREATEST(1, max_id + 1));
+          EXECUTE format('SELECT setval(%L, %s)', seq_name, max_id);
         END IF;
       END$$;
     `;
@@ -30,7 +30,7 @@ class TagDal {
         SELECT pg_get_serial_sequence('tag_tag_rel', 'id') INTO seq_name;
         SELECT COALESCE(MAX(id), 0) INTO max_id FROM tag_tag_rel;
         IF seq_name IS NOT NULL THEN
-          EXECUTE format('SELECT setval(%L, %s)', seq_name, GREATEST(1, max_id + 1));
+          EXECUTE format('SELECT setval(%L, %s)', seq_name, max_id);
         END IF;
       END$$;
     `;
