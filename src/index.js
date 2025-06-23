@@ -24,17 +24,17 @@ app.server = http.createServer(app);
 
 app.post('/api/v1/payment/webhook', bodyParser.raw({ type: 'application/json' }), WebhookController.handleStripeWebhook )
 // Helmet middleware
-app.use(
-  helmet({
-    frameguard: { action: 'deny' }, // Sets X-Frame-Options: DENY
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        frameAncestors: ["'none'"], // CSP iframe protection
-      },
-    },
-  })
-);
+// app.use(
+//   helmet({
+//     frameguard: { action: 'deny' }, // Sets X-Frame-Options: DENY
+//     contentSecurityPolicy: {
+//       directives: {
+//         defaultSrc: ["'self'"],
+//         frameAncestors: ["'none'"], // CSP iframe protection
+//       },
+//     },
+//   })
+// );
 
 
 // BODY PARSER
