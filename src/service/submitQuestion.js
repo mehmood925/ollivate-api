@@ -93,7 +93,7 @@ class SubmitQuestionService {
     const levelId = question.levelId;
 
     logger.info(
-      `API >> Save User Redo Response >> userId: ${user.id}, questionId: ${question.questionId}, lessonId: ${lessonId}, processing normal lesson`,
+      `API >> Save User Redo Response >> userId: ${user.id}, questionId: ${question.questionId}, processing normal lesson`,
     );
     return await this.processNormalRedo({
       // lessonId,
