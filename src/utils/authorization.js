@@ -111,7 +111,7 @@ const getUserNotesRemainingCount = async (userId) => {
         const user = await getUserById(userId)
         if(!user) throw new Error(errorMessages.USER_NOT_FOUND)
         // handle free user notes limit
-        if(!user.is_premium) {
+        if(!user.is_premium && user?.free_trial_status !== CONSTANTS?.ACTIVE) {
             const count = await getUserNotesCount(userId)
             const remainingNotesCount = freeUserNotesLimit - count
             return Math.max(remainingNotesCount, 0); 
@@ -133,7 +133,7 @@ const getUserStarRemainingCount = async (userId) => {
         const user = await getUserById(userId)
         if(!user) throw new Error(errorMessages.USER_NOT_FOUND)
         // handle free user notes limit
-        if(!user.is_premium) {
+        if(!user.is_premium && user?.free_trial_status !== CONSTANTS?.ACTIVE) {
             const count = await getUserStarCount(userId)
             const remainingStarCount = freeUserStarLimit - count
             return Math.max(remainingStarCount, 0); 
