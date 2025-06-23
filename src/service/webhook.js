@@ -12,6 +12,7 @@ const { dateFormat, dateFormatNow } = require('../utils/common');
 const { SubscriptionDal } = require('../dal/subscriptions');
 const { OfferCodeService } = require('../service/offerCode')
 const { OfferCodeDal } = require('../dal/offerCode');
+const { checkAndExpireTrial } = require('../utils/handleFreeTrial');
 
 class WebhookService{
     static async #redeemOfferCode(params){
@@ -196,6 +197,9 @@ class WebhookService{
                 };
                 /* Redeeming Offer(if user redeemed it) and keeping record for that user in DB */
                 if(transData?.signedRenewalInfo?.offerIdentifier) this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
+
+                // Handle user free trial 
+                await checkAndExpireTrial(userData)
 
             } else {
                 userSubsObj = {
@@ -451,6 +455,9 @@ class WebhookService{
             /* Redeeming Offer(if user redeemed it) and keeping record for that user in DB */
             if(transData?.signedRenewalInfo?.offerIdentifier) this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
 
+            // Handle user free trial 
+            await checkAndExpireTrial(userData)
+
             // 2. ** Get user subscriptions **
             const userSubs = await UserSubscriptionDal.getAllByIndex(
                 [
@@ -578,6 +585,7 @@ class WebhookService{
             if (!userData) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_NOT_FOUND_BY_IOS_TRANS_ID);
             logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_SELECTED(userData));
             userId = userData?.id;
+
 
             // 2. **  Get Subscription **
             const newSub = await SubscriptionDal.getByIndex(CONSTANTS?.IOS_WEBHOOK.COMMON.IOS_SUBSC_ID, 

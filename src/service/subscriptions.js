@@ -164,6 +164,10 @@ class SubscriptionService {
 
         await UserSubscriptionDal.updateUserSubsbyOriginalTransId(userId, latestTransaction?.original_transaction_id)
         await PaymentDal.updateUserSubsbyOriginalTransId(userId, latestTransaction?.original_transaction_id)
+
+        // Handle user free trial 
+        const user = await UserDal.getByIndex('id', userId)
+        await checkAndExpireTrial(user)
       }
       if(crnaUser.id === userRole.role_id){
         const latestTransaction = receiptValidated?.receipt;
