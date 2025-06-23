@@ -20,7 +20,7 @@ module.exports.canUserStarredMoreQuestion = async(userId, subscriptionId,roleTyp
     if(roleType == CONSTANTS.CRNA) return true;
     const totalStarredCount = await UserStarredDal.countAllUserStarredByIndex('user_id', userId, roleType)
     if(totalStarredCount < CONSTANTS.FREE_USER_STARRED_LIMIT) return true;
-     // Allow unlimited notes for free trial
+     // Allow unlimited stars for free trial
      const user = await UserDal.getByIndex('id', userSubscription.userId)
     if(user?.free_trial_status !== CONSTANTS?.ACTIVE && !subscriptionId && totalStarredCount >= CONSTANTS.FREE_USER_STARRED_LIMIT) return false;
     const subscription = await SubscriptionDal.getSubscriptionById(subscriptionId);
