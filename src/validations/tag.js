@@ -296,7 +296,7 @@ const parseJsonArray = (value, helpers) => {
       return helpers.error('any.invalid', { message: 'Array must have at least one item' });
     }
 
-    if (!parsed.every(item => typeof item === 'string' || typeof item === 'object')) {
+    if (!parsed.every(item => typeof item === 'string' || typeof item === 'object' || typeof item === 'number')) {
       return helpers.error('any.invalid', { message: 'All array items must be strings or object' });
     }
 
