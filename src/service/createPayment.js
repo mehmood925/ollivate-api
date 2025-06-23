@@ -419,6 +419,8 @@ class StripeService {
           user_id,
           payment_intent_id,
         });
+      const user = await UserDal.getByIndex('id', user_id);
+      await checkAndExpireTrial(user);
       return activatedUserSuscription;
     } catch (error) {
       throw new Error(error.message);
