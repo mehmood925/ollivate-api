@@ -12,6 +12,8 @@ const { CONSTANTS } = require('../constant/constant');
 const { getDaysToExpire } = require('../utils/common');
 const { UserOfferCodeDal } = require('../dal/userOfferCode');
 const { OfferCodeDal } = require('../dal/offerCode');
+const { UserDal } = require('../dal');
+const { checkAndExpireTrial } = require('../utils/handleFreeTrial');
 class StripeService {
   static async createOrRetrieveCustomer({
     email,
@@ -1001,6 +1003,11 @@ class StripeService {
         const userData = await UserSubscriptionDal.getUserById(
           userSubscription.user_id,
         );
+
+        // Handle user free trial 
+        const user = await UserDal.getByIndex('id', userSubscription.user_id)
+        await checkAndExpireTrial(user)
+
         logger.info(
           'Retrieved user data for email notification:',
           JSON.stringify(userData),
