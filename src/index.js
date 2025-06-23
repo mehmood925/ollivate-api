@@ -23,18 +23,24 @@ const app = express();
 app.server = http.createServer(app);
 
 app.post('/api/v1/payment/webhook', bodyParser.raw({ type: 'application/json' }), WebhookController.handleStripeWebhook )
+
+// SWAGGER UI
+if (process.env.ENV === 'development') {
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+}
+
 // Helmet middleware
-// app.use(
-//   helmet({
-//     frameguard: { action: 'deny' }, // Sets X-Frame-Options: DENY
-//     contentSecurityPolicy: {
-//       directives: {
-//         defaultSrc: ["'self'"],
-//         frameAncestors: ["'none'"], // CSP iframe protection
-//       },
-//     },
-//   })
-// );
+app.use(
+  helmet({
+    frameguard: { action: 'deny' }, // Sets X-Frame-Options: DENY
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        frameAncestors: ["'none'"], // CSP iframe protection
+      },
+    },
+  })
+);
 
 
 // BODY PARSER
@@ -76,11 +82,6 @@ app.use(
     maxAge: process.env.CORS_MAX_AGE_SEC,
   }),
 );
-
-// SWAGGER UI
-if (process.env.ENV === 'development') {
-  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-}
 
 // SET X-RAY
 app.use(AWSXRay.express.openSegment('Ollivate'));
