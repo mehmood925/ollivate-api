@@ -4,7 +4,7 @@
     "version": "1.0.0",
     "title": "OLLIVATE API ENDPOINTS"
   },
-  "schemes": ["http", "http"],
+  "schemes": ["http", "https"],
   "paths": {
     "/api/v1/user/register": {
       "post": {
