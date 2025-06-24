@@ -43,6 +43,19 @@ const calculateScore = (question, currentTime) => {
   );
 };
 
+async function getTodaySpacedRepetitionCount(userId) {
+  const currentTime = Date.now();
+  const query = `
+    SELECT COUNT(*) AS total_count
+    FROM "user_questions_backlog" uqb
+    WHERE 
+      uqb."user_id" = $1 
+      AND uqb."next_schedule_time_epoc" <= $2;
+  `;
+  const result = await pool.query(query, [userId, currentTime]);
+  return parseInt(result.rows[0]?.total_count || 0, 10);
+}
+
 async function getSpacedRepetitionQuestions(params) {
   const { userId, spacedRepititionLimit } = params;
   const currentTime = Date.now();
@@ -72,10 +85,12 @@ async function getSpacedRepetitionQuestions(params) {
     ...question,
     question_version: CONSTANTS.REVISED,
   }));
+  const totalCount = await getTodaySpacedRepetitionCount(userId);
   return {
     spacedRepititionQuestions,
     length: questions.length,
+    totalCount,
   };
 }
 
-module.exports = { getSpacedRepetitionQuestions };
+module.exports = { getSpacedRepetitionQuestions, getTodaySpacedRepetitionCount };
