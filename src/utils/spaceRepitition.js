@@ -50,7 +50,7 @@ async function getTodaySpacedRepetitionCount(userId) {
     FROM "user_questions_backlog" uqb
     WHERE 
       uqb."user_id" = $1 
-      AND uqb."next_schedule_time_epoc" < $2;
+      AND uqb."next_schedule_time_epoc" <= $2;
   `;
   const result = await pool.query(query, [userId, currentTime]);
   return parseInt(result.rows[0]?.total_count || 0, 10);
