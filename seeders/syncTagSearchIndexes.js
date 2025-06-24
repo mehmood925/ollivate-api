@@ -59,15 +59,11 @@ async function getSRNATagAndTagTagRel(params) {
 }
 
 async function updateSRNAById(client, id, array) {
-  let columns = '';
-  array.forEach((element) => {
-    if (typeof element.value !== 'string')
-      columns += `"${element.column}" = ${element.value},`;
-    else columns += `"${element.column}" = '${element.value}'`;
-  });
-  const query = `UPDATE "tag_tag_rel" SET ${columns} WHERE id = ${id}`;
-  const result = await client.query(query);
-  return result;
+  const columns = array.map((el, i) => `"${el.column}" = $${i + 1}`).join(', ');
+  const values = array.map((el) => el.value);
+  values.push(id);
+  const query = `UPDATE "tag_tag_rel" SET ${columns} WHERE id = $${values.length}`;
+  return await client.query(query, values);
 }
 
 /////////////////////////////////////////////////////////
