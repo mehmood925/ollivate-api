@@ -681,7 +681,7 @@
                         }
                       }
                     },
-                    "count": {
+                    "totalCount": {
                       "type": "integer",
                       "description": "Number of questions scheduled for today"
                     }

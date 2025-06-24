@@ -85,11 +85,11 @@ async function getSpacedRepetitionQuestions(params) {
     ...question,
     question_version: CONSTANTS.REVISED,
   }));
-  const count = await getTodaySpacedRepetitionCount(userId);
+  const totalCount = await getTodaySpacedRepetitionCount(userId);
   return {
     spacedRepititionQuestions,
     length: questions.length,
-    count,
+    totalCount,
   };
 }
 
