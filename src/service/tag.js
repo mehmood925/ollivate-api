@@ -3365,6 +3365,36 @@ if (vertical_pdf) {
     let questions = [];
     let parsedObj;
 
+    if (cacheQuestions) {
+      parsedObj = JSON.parse(cacheQuestions);
+      // If progress is 100%, reset all questions' progress and answers
+      if (
+        parsedObj.progress !== undefined &&
+        Number(parsedObj.progress) >= 100
+      ) {
+        logger.info(
+          `API >> Redo Lesson >> userId: ${userId}, levelId: ${levelId}, progress 100%, resetting progress for redo`,
+        );
+        // Reset all questions
+        const resetQuestions = parsedObj.questions.map(q => ({
+          ...q,
+          isAttempted: false,
+          isAttemptedCorrect: false,
+          xp_achieved: 0,
+        }));
+        const resetObj = {
+          totalQuestions: resetQuestions.length,
+          answeredQuestions: 0,
+          progress: 0,
+          questions: resetQuestions,
+        };
+        await RedisCache.set(CONSTANTS.CACHE_REDO_LEVEL, `${userId}:${levelId}`, resetObj);
+        questions = resetQuestions;
+      } else {
+        questions = parsedObj.questions;
+      }
+    }
+
     if (!cacheQuestions) {
       logger.info(
         `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, cache questions not found in cache`,
@@ -3395,12 +3425,6 @@ if (vertical_pdf) {
       logger.info(
         `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, cache questions saved in cache`,
       );
-    } else {
-      logger.info(
-        `API >> Create Redo Lesson >> userId: ${userId}, levelId: ${levelId}, cache questions exist in cache`,
-      );
-      parsedObj = JSON.parse(cacheQuestions);
-      questions = parsedObj.questions;
     }
 
     const shuffledQuestions = shuffleAndReturnList(questions);
