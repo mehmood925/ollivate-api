@@ -299,6 +299,7 @@ module.exports = {
       HEARTS_BALANCE_IS_NOT_ZERO: 'Your hearts balance is not 0'
       
     },
+    REVIEW_SPACED_REPETITION_LIMIT: 10
 
   },
 };

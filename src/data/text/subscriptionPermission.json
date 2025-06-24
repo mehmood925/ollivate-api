@@ -331,6 +331,9 @@
 
     {"id":325,"subscription_id":1,"permission_id":116,"allowed":true},
     {"id":326,"subscription_id":2,"permission_id":116,"allowed":true},
-    {"id":327,"subscription_id":3,"permission_id":116,"allowed":true}
+    {"id":327,"subscription_id":3,"permission_id":116,"allowed":true},
+    {"id":328,"subscription_id":1,"permission_id":119,"allowed":true},
+    {"id":329,"subscription_id":2,"permission_id":119,"allowed":true},
+    {"id":330,"subscription_id":3,"permission_id":119,"allowed":true}
 
 ]

@@ -13,6 +13,7 @@ const { getDefaultTargetRole } = require('../utils/common');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 const { PackagesController } = require('./packages');
+const { getSpacedRepetitionQuestions, getTodaySpacedRepetitionCount } = require('../utils/spaceRepitition');
 
 class TagController {
   static async tagReport(req, res, next) {
@@ -89,7 +90,9 @@ class TagController {
       const unClaimedQuestsCount = await getUnclaimedQuestsCount({ user });
       const userCoins = await PackagesService.listPackages(user);
       const totalCoins = userCoins?.userPackage[0]?.ce_coins || 0;
-     
+      const todaySpacedRepetitionCount  = await getTodaySpacedRepetitionCount(
+        user.id,
+      );
       return responseHandler({
         response: res,
         result: {
@@ -99,6 +102,7 @@ class TagController {
           remainingStarCount,
           unClaimedQuestsCount,
           totalCoins,
+          todaySpacedRepetitionCount 
         },
       });
     } catch (error) {
@@ -503,6 +507,25 @@ class TagController {
       return responseHandler({
         response: res,
         result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async reviewSpacedRepetitionQuestions (req, res, next) {
+    try {
+      const user = req.headers.loggedUser;
+      const { spacedRepititionQuestions, count } = await getSpacedRepetitionQuestions({
+        userId: user.id,
+        spacedRepititionLimit: CONSTANTS.REVIEW_SPACED_REPETITION_LIMIT,
+      });
+      return responseHandler({
+        response: res,
+        result: {
+          questions: spacedRepititionQuestions,
+          count,
+        },
       });
     } catch (error) {
       return next(error);

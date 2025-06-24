@@ -248,4 +248,10 @@ tagRouter.get(
   TagController.getRedoLesson,
 );
 
+tagRouter.get(
+  '/reviewSpacedRepetitionQuestions',
+  authMiddleware('review-spaced-repetition-questions'),
+  TagController.reviewSpacedRepetitionQuestions,
+);
+
 module.exports = tagRouter;

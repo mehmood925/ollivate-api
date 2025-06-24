@@ -116,7 +116,8 @@
     {"id": 115, "title": "delete-question-icon", "api-endpoint": "/admin/deleteQuestionIcon"},
     {"id": 116, "title": "user-free-trial", "api-endpoint": "/userFreeTrial"},
     {"id": 117, "title": "save-user-redo-response", "api-endpoint": "/saveUserRedoResponse"},
-    {"id": 118, "title": "get-redo-by-level", "api-endpoint": "/redoByLevel"}
+    {"id": 118, "title": "get-redo-by-level", "api-endpoint": "/redoByLevel"},
+    {"id": 119, "title": "review-spaced-repetition-questions", "api-endpoint": "/reviewSpacedRepetitionQuestions"}
     
     
 ]
