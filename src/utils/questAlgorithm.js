@@ -24,6 +24,16 @@ async function processDailyQuests(params) {
   }
 }
 
+async function processDailyQuestsRedo(params) {
+  try {
+    await streakMaster({ userId: params.userId });
+  } catch (error) {
+    logger.error(`Daily Quest Process Error against user ${userId}`);
+    logger.error(error.message);
+  }
+}
+
+
 async function dailyExplorer(params) {
   const { userId } = params;
   try {
@@ -342,4 +352,4 @@ function calculateProgress(
   return Math.min(progress, 100);
 }
 
-module.exports = { processDailyQuests };
+module.exports = { processDailyQuests, processDailyQuestsRedo };
