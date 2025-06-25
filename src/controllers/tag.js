@@ -528,8 +528,13 @@ class TagController {
       return responseHandler({
         response: res,
         result: {
-          questions,
-          totalCount,
+          answeredQuestions: 0,
+          correctlyAnsweredQuestions: [],
+          incorrectlyAnsweredQuestions: questions,
+          lessonXp: 0,
+          notAnsweredQuestions: [],
+          progress: 0,
+          totalQuestions: totalCount,
         },
       });
     } catch (error) {

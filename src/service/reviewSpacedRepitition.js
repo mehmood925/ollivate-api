@@ -37,6 +37,9 @@ class ReviewSpacedRepititionService {
                     questionVersion: question.question_version,
                     isStarred: !!starredData,
                     notes: questionNotes || [],
+                    isAttempted: false,
+                    isAttemptedCorrect: false,
+                    xp_achieved: 0
                 };
             })
         );

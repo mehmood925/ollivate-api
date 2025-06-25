@@ -644,20 +644,30 @@
                 "result": {
                   "type": "object",
                   "properties": {
-                    "questions": {
+                    "answeredQuestions": {
+                      "type": "integer",
+                      "description": "Number of questions answered correctly."
+                    },
+                    "correctlyAnsweredQuestions": {
                       "type": "array",
+                      "description": "Questions answered correctly.",
+                      "items": {}
+                    },
+                    "incorrectlyAnsweredQuestions": {
+                      "type": "array",
+                      "description": "Questions answered incorrectly.",
                       "items": {
                         "type": "object",
                         "properties": {
                           "questionId": { "type": "integer" },
                           "questionTitle": { "type": "string" },
-                          "reference": { "type": ["string", "null"], "description": "Reference for the question, if any." },
-                          "questionType": { "type": ["string", "null"], "description": "Type of the question (e.g., M.C.Q)." },
+                          "reference": { "type": ["string", "null"] },
+                          "questionType": { "type": ["string", "null"] },
                           "statement": { "type": "string" },
-                          "icon": { "type": ["string", "null"], "description": "Icon URL for the question, if any." },
-                          "hintUrl": { "type": ["string", "null"], "description": "URL for the hint, if any." },
-                          "rationaleUrl": { "type": ["string", "null"], "description": "URL for the rationale, if any." },
-                          "metadataStatus": { "type": ["string", "null"], "description": "Status of the question metadata." },
+                          "icon": { "type": ["string", "null"] },
+                          "hintUrl": { "type": ["string", "null"] },
+                          "rationaleUrl": { "type": ["string", "null"] },
+                          "metadataStatus": { "type": ["string", "null"] },
                           "hint": { "type": ["string", "null"] },
                           "rational": { "type": ["string", "null"] },
                           "options": {
@@ -670,28 +680,49 @@
                               }
                             }
                           },
-                          "questionImage": { "type": ["string", "null"], "description": "Image URL for the question, if any." },
-                          "questionVersion": { "type": ["string", "null"], "description": "Version of the question (e.g., revised, new)." },
-                          "isStarred": { "type": "boolean", "description": "Whether the question is starred by the user." },
+                          "questionImage": { "type": ["string", "null"] },
+                          "questionVersion": { "type": ["string", "null"] },
+                          "isStarred": { "type": "boolean" },
                           "notes": {
                             "type": "array",
-                            "description": "User notes for the question.",
                             "items": {
                               "type": "object",
                               "properties": {
                                 "id": { "type": "integer" },
                                 "note": { "type": "string" },
-                                "createdAt": { "type": "string", "format": "date-time" },
-                                "updatedAt": { "type": "string", "format": "date-time" }
+                                "createdAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "updatedAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
                               }
                             }
-                          }
+                          },
+                          "isAttempted": { "type": "boolean" },
+                          "isAttemptedCorrect": { "type": "boolean" },
+                          "xp_achieved": { "type": "integer" }
                         }
                       }
                     },
-                    "totalCount": {
+                    "lessonXp": {
                       "type": "integer",
-                      "description": "Number of questions scheduled for today"
+                      "description": "XP achieved in this lesson."
+                    },
+                    "notAnsweredQuestions": {
+                      "type": "array",
+                      "description": "Questions not yet answered.",
+                      "items": {}
+                    },
+                    "progress": {
+                      "type": "integer",
+                      "description": "Progress percentage."
+                    },
+                    "totalQuestions": {
+                      "type": "integer",
+                      "description": "Total number of questions scheduled for today."
                     }
                   }
                 }
