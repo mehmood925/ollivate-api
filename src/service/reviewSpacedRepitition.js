@@ -1,3 +1,4 @@
+const { CONSTANTS } = require("../constant/constant");
 const { UserNotesDal } = require("../dal/userNotes");
 const { UserStarredDal } = require("../dal/userStarred");
 
@@ -10,10 +11,12 @@ class ReviewSpacedRepititionService {
                     UserStarredDal.getByUserIdAndTagId({
                         user_id: userId,
                         tag_id: question.question_id,
+                        role: CONSTANTS.ROLE_SRNA
                     }),
                     UserNotesDal.getByUserIdAndTagId({
                         user_id: userId,
                         tag_id: question.question_id,
+                        role: CONSTANTS.ROLE_SRNA
                     }),
                 ]);
 
