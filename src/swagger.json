@@ -644,46 +644,85 @@
                 "result": {
                   "type": "object",
                   "properties": {
-                    "questions": {
+                    "answeredQuestions": {
+                      "type": "integer",
+                      "description": "Number of questions answered correctly."
+                    },
+                    "correctlyAnsweredQuestions": {
                       "type": "array",
+                      "description": "Questions answered correctly.",
+                      "items": {}
+                    },
+                    "incorrectlyAnsweredQuestions": {
+                      "type": "array",
+                      "description": "Questions answered incorrectly.",
                       "items": {
                         "type": "object",
                         "properties": {
-                          "questionId": {
-                            "type": "integer"
-                          },
-                          "questionTitle": {
-                            "type": "string"
-                          },
-                          "statement": {
-                            "type": "string"
-                          },
-                          "hint": {
-                            "type": "string"
-                          },
-                          "rational": {
-                            "type": "string"
-                          },
+                          "questionId": { "type": "integer" },
+                          "questionTitle": { "type": "string" },
+                          "reference": { "type": ["string", "null"] },
+                          "questionType": { "type": ["string", "null"] },
+                          "statement": { "type": "string" },
+                          "icon": { "type": ["string", "null"] },
+                          "hintUrl": { "type": ["string", "null"] },
+                          "rationaleUrl": { "type": ["string", "null"] },
+                          "metadataStatus": { "type": ["string", "null"] },
+                          "hint": { "type": ["string", "null"] },
+                          "rational": { "type": ["string", "null"] },
                           "options": {
                             "type": "array",
                             "items": {
                               "type": "object",
                               "properties": {
-                                "optionId": {
-                                  "type": "integer"
+                                "optionId": { "type": "integer" },
+                                "optionText": { "type": "string" }
+                              }
+                            }
+                          },
+                          "questionImage": { "type": ["string", "null"] },
+                          "questionVersion": { "type": ["string", "null"] },
+                          "isStarred": { "type": "boolean" },
+                          "notes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": { "type": "integer" },
+                                "note": { "type": "string" },
+                                "createdAt": {
+                                  "type": "string",
+                                  "format": "date-time"
                                 },
-                                "optionText": {
-                                  "type": "string"
+                                "updatedAt": {
+                                  "type": "string",
+                                  "format": "date-time"
                                 }
                               }
                             }
-                          }
+                          },
+                          "isAttempted": { "type": "boolean" },
+                          "isAttemptedCorrect": { "type": "boolean" },
+                          "xp_achieved": { "type": "integer" }
                         }
                       }
                     },
-                    "totalCount": {
+                    "lessonXp": {
                       "type": "integer",
-                      "description": "Number of questions scheduled for today"
+                      "description": "XP achieved in this lesson."
+                    },
+                    "notAnsweredQuestions": {
+                      "type": "array",
+                      "description": "Questions not yet answered.",
+                      "items": {}
+                    },
+                    "progress": {
+                      "type": "integer",
+                      "description": "Progress percentage."
+                    },
+                    "totalQuestions": {
+                      "type": "integer",
+                      "description": "Total number of questions scheduled for today."
                     }
                   }
                 }
