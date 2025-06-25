@@ -13,6 +13,8 @@ const { getDefaultTargetRole } = require('../utils/common');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 const { PackagesController } = require('./packages');
+const { getSpacedRepetitionQuestions, getTodaySpacedRepetitionCount } = require('../utils/spaceRepitition');
+const { ReviewSpacedRepititionService } = require('../service/reviewSpacedRepitition');
 
 class TagController {
   static async tagReport(req, res, next) {
@@ -89,7 +91,9 @@ class TagController {
       const unClaimedQuestsCount = await getUnclaimedQuestsCount({ user });
       const userCoins = await PackagesService.listPackages(user);
       const totalCoins = userCoins?.userPackage[0]?.ce_coins || 0;
-     
+      const todaySpacedRepetitionCount  = await getTodaySpacedRepetitionCount(
+        user.id,
+      );
       return responseHandler({
         response: res,
         result: {
@@ -99,6 +103,7 @@ class TagController {
           remainingStarCount,
           unClaimedQuestsCount,
           totalCoins,
+          todaySpacedRepetitionCount 
         },
       });
     } catch (error) {
@@ -458,7 +463,7 @@ class TagController {
       }
       result.forEach(domain => {
         if (Array.isArray(domain.categories) && domain.categories.length > 0) {
-          const index = domain.categories.findIndex(cat => cat.title.toLowerCase() === 'start here');
+          const index = domain.categories.findIndex(cat => cat.title?.toLowerCase().startsWith('start here'));
           if (index > 0) {
             const [startHere] = domain.categories.splice(index, 1);
             domain.categories.unshift(startHere);
@@ -503,6 +508,34 @@ class TagController {
       return responseHandler({
         response: res,
         result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async reviewSpacedRepetitionQuestions(req, res, next) {
+    try {
+      const user = req.headers.loggedUser;
+      const { spacedRepititionQuestions, totalCount } = await getSpacedRepetitionQuestions({
+        userId: user.id,
+        spacedRepititionLimit: CONSTANTS.REVIEW_SPACED_REPETITION_LIMIT,
+      });
+      const questions = await ReviewSpacedRepititionService.processReviewSpacedRepetitionQuestions({
+        questions: spacedRepititionQuestions,
+        userId: user.id,
+      });
+      return responseHandler({
+        response: res,
+        result: {
+          answeredQuestions: 0,
+          correctlyAnsweredQuestions: [],
+          incorrectlyAnsweredQuestions: questions,
+          lessonXp: 0,
+          notAnsweredQuestions: [],
+          progress: 0,
+          totalQuestions: totalCount,
+        },
       });
     } catch (error) {
       return next(error);
@@ -556,6 +589,23 @@ class TagController {
       return responseHandler({
         response: res,
         result: result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async getRedoLesson(req, res, next) {
+    try {
+      const result = await TagService.getRedoLesson({
+        levelId: req.query.levelId,
+        userId: req.headers.loggedUser.id,
+        roleId: req.headers.loggedUser.role_id,
+        
+      });
+      return responseHandler({
+        response: res,
+        result,
       });
     } catch (error) {
       return next(error);

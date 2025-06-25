@@ -88,6 +88,38 @@ class UserResponseController {
       return next(error);
     }
   }
+
+  static async submitRedoQuestionResponse(req, res, next) {
+    try {
+      req.body.user = req.headers.loggedUser;
+      
+
+      const result = await SubmitQuestionService.submitRedoQuestionResponse(
+        req.body,
+      );
+
+      let leaderboard = await LeaderboardService.leaderboardStandings({
+        loggedUser: req.headers.loggedUser,
+        filter: undefined,
+        include_best_filter: undefined,
+        direction: 'around',
+        page: 1,
+        limit: 10,
+      });
+
+      result.loggedUserRankingUpdated = leaderboard?.loggedUserRankingUpdated;
+      result.leaderboardRank = leaderboard?.loggedUser?.rank;
+
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      logger.info(error.message);
+      return next(error);
+    }
+  }
+
 }
 
 module.exports = { UserResponseController };

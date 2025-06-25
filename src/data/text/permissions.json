@@ -114,5 +114,10 @@
     {"id": 113, "title": "aana-certificate", "api-endpoint": "/:topic_id/certificate"},
     {"id": 114, "title": "admin-export-console-user", "api-endpoint": "/admin/exportCSVUsers"},
     {"id": 115, "title": "delete-question-icon", "api-endpoint": "/admin/deleteQuestionIcon"},
-    {"id": 116, "title": "user-free-trial", "api-endpoint": "/userFreeTrial"}
+    {"id": 116, "title": "user-free-trial", "api-endpoint": "/userFreeTrial"},
+    {"id": 117, "title": "save-user-redo-response", "api-endpoint": "/saveUserRedoResponse"},
+    {"id": 118, "title": "get-redo-by-level", "api-endpoint": "/redoByLevel"},
+    {"id": 119, "title": "review-spaced-repetition-questions", "api-endpoint": "/reviewSpacedRepetitionQuestions"}
+    
+    
 ]

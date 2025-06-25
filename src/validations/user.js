@@ -299,9 +299,9 @@ module.exports.userProgress = Joi.object({
 
 module.exports.updateFcmToken = Joi.object({
   type: Joi.string().valid('web', 'mobile').required(),
-  token: safeString.string()
-    .htmlStrip()
+  token: Joi.string()
     .max(1000)
     .trim()
+    .allow('')
     .required()
 });

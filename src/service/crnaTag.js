@@ -118,11 +118,19 @@ class CrnaTagService {
   }
 
   static async listDataByParentAndType(params) {
-    return CrnaTagDal.getDataByParentAndType(
+    let response =  await CrnaTagDal.getDataByParentAndType(
       params.parentId,
       params.type,
       params.user.role_title,
     );
+
+    if (params.type === CONSTANTS.CATEGORY && params.user.role_title !== CONSTANTS.ROLE_ADMIN) {
+      const filtered = response.filter(
+        item => !(item.title?.toLowerCase().startsWith('start here') && item.type === 'category')
+      );
+      return filtered;
+    }
+    return response;
   }
 
   static async listQuestionsByLesson(params) {
@@ -1546,13 +1554,27 @@ class CrnaTagService {
       linked_xp: 0,
       format: null,
     });
+    const searchIndex = await this.createTagSearchIndexFromLevelId(levelId)
     await CrnaTagDal.createTagTagRel({
       tag_id: lessonTag.id,
       parent_id: levelId,
-      tag_search_index: lessonTitle,
+      tag_search_index: `${searchIndex}-${lessonTitle}`,
       type: 'lesson',
     });
     return lessonTag;
+  }
+
+  static async createTagSearchIndexFromLevelId(levelId) {
+    const level = await CrnaTagDal.getTagAndTagTagRel(levelId);
+    const topic = await CrnaTagDal.getTagAndTagTagRel(level.parent_id);
+    const category = await CrnaTagDal.getTagAndTagTagRel(topic.parent_id);
+    return `${category.title}-${topic.title}-${level.title}`;
+  }
+
+  static async createTagSearchIndexFromTopicId(topicId) {
+    const topic = await CrnaTagDal.getTagAndTagTagRel(topicId);
+    const category = await CrnaTagDal.getTagAndTagTagRel(topic.parent_id);
+    return `${category.title}-${topic.title}`;
   }
 
   static async createNextLevelAndLesson(levelTitle, params) {
@@ -1575,10 +1597,11 @@ class CrnaTagService {
       linked_xp: null,
       format: null,
     });
+    const searchIndex = await this.createTagSearchIndexFromTopicId(params.topicId)
     await CrnaTagDal.createTagTagRel({
       tag_id: levelTag.id,
       parent_id: params.topicId,
-      tag_search_index: levelTitle,
+      tag_search_index: `${searchIndex}-${levelTitle}`,
       type: 'level',
     });
     return levelTag;
@@ -1596,11 +1619,11 @@ class CrnaTagService {
       linked_xp: 0,
       format: null,
     });
-
+    const searchIndex = await this.createTagSearchIndexFromLevelId(levelId)
     await CrnaTagDal.createTagTagRel({
       tag_id: lessonTag.id,
       parent_id: levelId,
-      tag_search_index: CONSTANTS.REVISED_LESSON,
+      tag_search_index: `${searchIndex}-${CONSTANTS.REVISED_LESSON}`,
       type: 'lesson',
     });
   }

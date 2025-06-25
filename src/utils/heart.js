@@ -1,4 +1,5 @@
 require('dotenv').config();
+const { CONSTANTS } = require('../constant/constant');
 const { ExamDal } = require('../dal/exam');
 const { UserDal } = require('../dal/user');
 const { logger } = require('./logger');
@@ -31,7 +32,7 @@ const updateHearts = async ({ userId, isPremium }) => {
 const checkMembership = async ({ userId }) => {
   try {
     const user = await UserDal.getByIndex('id', userId);
-    return user.is_premium;
+    return user.is_premium || user.free_trial_status === CONSTANTS.ACTIVE;
   } catch (error) {
     logger.info(`Error getting membership ${userId}:`);
     logger.info(error.message);

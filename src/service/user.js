@@ -998,7 +998,7 @@ class UserService {
   static async userFreeTrial(user) {
     let message = CONSTANTS.SUCCESS
     if (
-    user.heart === 0 &&
+    // user.heart === 0 &&
     user.is_premium === false &&
     user.free_trial_availed === false &&
     user.free_trial_status ===  CONSTANTS.PENDING
@@ -1026,7 +1026,7 @@ class UserService {
       else if(user.free_trial_availed) message =  CONSTANTS.FREE_TRIAL_ERROR.FREE_TRIAL_ALREADY_AVAILED
       else if(user.free_trial_status === CONSTANTS.EXPIRED) message =  CONSTANTS.FREE_TRIAL_ERROR.FREE_TRIAL_EXPIRED
       else if(user.free_trial_status === CONSTANTS.ACTIVE) message = CONSTANTS.FREE_TRIAL_ERROR.FREE_TRIAL_IS_ALREADY_ACTIVE
-      else if(user.heart > 0) message = CONSTANTS.FREE_TRIAL_ERROR.HEARTS_BALANCE_IS_NOT_ZERO
+      // else if(user.heart > 0) message = CONSTANTS.FREE_TRIAL_ERROR.HEARTS_BALANCE_IS_NOT_ZERO
       else message = CONSTANTS.FREE_TRIAL_ERROR.ERROR_IN_FREE_TRIAL
     return {
       freeTrialAvailed: false,

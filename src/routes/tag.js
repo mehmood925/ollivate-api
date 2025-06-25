@@ -242,4 +242,16 @@ tagRouter.delete(
   TagController.deleteQuestionIcon,
 );
 
+tagRouter.get(
+  '/redoByLevel',
+  authMiddleware('get-redo-by-level'),
+  TagController.getRedoLesson,
+);
+
+tagRouter.get(
+  '/reviewSpacedRepetitionQuestions',
+  authMiddleware('review-spaced-repetition-questions'),
+  TagController.reviewSpacedRepetitionQuestions,
+);
+
 module.exports = tagRouter;

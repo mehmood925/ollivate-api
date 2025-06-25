@@ -335,30 +335,23 @@ class ExamService {
       });
     }
 
-    let returnObj;
-    response.is_game_mode
-      ? (returnObj = {
-          id: response.id,
-          title: response.title,
-          scoreProgress: response.progress,
-          progress: examTimeExpired ? 100 : (correctQuestions.length / questions.length) * 100,
-          xpAchieved: response.xp_achieved,
-          totalQuestions: questions.length,
-          stats,
-          wrongQuestions,
-          wrongQuestionsCount: wrongQuestions.length,
-        })
-      : (returnObj = {
-          id: response.id,
-          title: response.title,
-          progress: examTimeExpired ? 100 : response.progress,
-          scoreProgress: (correctQuestions.length / questions.length) * 100,
-          xpAchieved: response.xp_achieved,
-          totalQuestions: questions.length,
-          stats,
-          wrongQuestions,
-          wrongQuestionsCount: wrongQuestions.length,
-        });
+    const returnObj = {
+      id: response.id,
+      title: response.title,
+      progress: response.is_game_mode ? 
+      (examTimeExpired ? 100 : (correctQuestions.length / questions.length) * 100) 
+      : 
+      (examTimeExpired ? 100 : response.progress),
+      scoreProgress: response.is_game_mode ? 
+      (questions.filter((obj) => obj.isAttempted && obj.isAttemptedCorrect && obj.xp_achieved > 0).length / questions.length * 100) 
+      : 
+      ((correctQuestions.length / questions.length) * 100),
+      xpAchieved: response.xp_achieved,
+      totalQuestions: questions.length,
+      wrongQuestionsCount: wrongQuestions.length,
+      stats,
+      wrongQuestions,
+    };
     return returnObj;
   }
 

@@ -6,7 +6,7 @@ module.exports = {
     FORGET_EMAIL_BODY: `PLEASE use this link to reset your account password`,
     EMAIL_VERIFICATION_SUBJECT: `Please Verify Your Email`,
     FORGET_PASSWORD_SUBJECT: `Reset Your Password`,
-    EMAIL_CONFIRMATION_CODE_EXPIRY_TIME_IN_SECONDS: 180,
+    EMAIL_CONFIRMATION_CODE_EXPIRY_TIME_IN_SECONDS: 1800,
     INACTIVITY_NOTIFICATIONS_24H: 86400,
     USER_REFRESH_TOKEN_EXPIRY_IN_SECONDS: 300,
     FORGET_PASSWORD_CODE_EXPIRY_IN_SECONDS: 180,
@@ -62,6 +62,7 @@ module.exports = {
     CACHE_REVIEW_LESSON: 'REVIEW_LESSON',
     CACHE_REVISED_LESSON: 'REVISED_LESSON',
     CACHE_LESSON: 'LESSON',
+    CACHE_REDO_LEVEL: 'redo_level',
     CACHE_EXAM: 'EXAM',
     REVIEW_LESSON_COMPLETED: 'review_lesson_completed',
     REVIEW_LESSON_PROGRESS: 'review_lesson_progress',
@@ -298,6 +299,7 @@ module.exports = {
       HEARTS_BALANCE_IS_NOT_ZERO: 'Your hearts balance is not 0'
       
     },
+    REVIEW_SPACED_REPETITION_LIMIT: 10,
     VALID_PLATFORMS : ['web', 'android', 'ios']
 
   },

@@ -216,6 +216,9 @@ module.exports = {
   REVIESED_LESSON_NOT_FOUND: {
     message: 'Revised lesson not found'
   },
+  REDO_LEVEL_NOT_FOUND: {
+    message: 'Redo level not found'
+  },
   REVIESED_QUESTION_NOT_FOUND: {
     message: 'Question not found'
   },

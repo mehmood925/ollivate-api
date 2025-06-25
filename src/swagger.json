@@ -4,7 +4,7 @@
     "version": "1.0.0",
     "title": "OLLIVATE API ENDPOINTS"
   },
-  "schemes": ["http", "http"],
+  "schemes": ["http", "https"],
   "paths": {
     "/api/v1/user/register": {
       "post": {
@@ -610,6 +610,121 @@
                 },
                 "result": {
                   "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tag/reviewSpacedRepetitionQuestions": {
+      "get": {
+        "operationId": "review-spaced-repetition-questions",
+        "tags": ["Tag"],
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "integer"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "object",
+                  "properties": {
+                    "answeredQuestions": {
+                      "type": "integer",
+                      "description": "Number of questions answered correctly."
+                    },
+                    "correctlyAnsweredQuestions": {
+                      "type": "array",
+                      "description": "Questions answered correctly.",
+                      "items": {}
+                    },
+                    "incorrectlyAnsweredQuestions": {
+                      "type": "array",
+                      "description": "Questions answered incorrectly.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "questionId": { "type": "integer" },
+                          "questionTitle": { "type": "string" },
+                          "reference": { "type": ["string", "null"] },
+                          "questionType": { "type": ["string", "null"] },
+                          "statement": { "type": "string" },
+                          "icon": { "type": ["string", "null"] },
+                          "hintUrl": { "type": ["string", "null"] },
+                          "rationaleUrl": { "type": ["string", "null"] },
+                          "metadataStatus": { "type": ["string", "null"] },
+                          "hint": { "type": ["string", "null"] },
+                          "rational": { "type": ["string", "null"] },
+                          "options": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "optionId": { "type": "integer" },
+                                "optionText": { "type": "string" }
+                              }
+                            }
+                          },
+                          "questionImage": { "type": ["string", "null"] },
+                          "questionVersion": { "type": ["string", "null"] },
+                          "isStarred": { "type": "boolean" },
+                          "notes": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": { "type": "integer" },
+                                "note": { "type": "string" },
+                                "createdAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "updatedAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              }
+                            }
+                          },
+                          "isAttempted": { "type": "boolean" },
+                          "isAttemptedCorrect": { "type": "boolean" },
+                          "xp_achieved": { "type": "integer" }
+                        }
+                      }
+                    },
+                    "lessonXp": {
+                      "type": "integer",
+                      "description": "XP achieved in this lesson."
+                    },
+                    "notAnsweredQuestions": {
+                      "type": "array",
+                      "description": "Questions not yet answered.",
+                      "items": {}
+                    },
+                    "progress": {
+                      "type": "integer",
+                      "description": "Progress percentage."
+                    },
+                    "totalQuestions": {
+                      "type": "integer",
+                      "description": "Total number of questions scheduled for today."
+                    }
+                  }
                 }
               }
             }
@@ -2066,56 +2181,82 @@
             "required": true
           },
           {
-            "name": "payload",
-            "in": "body",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "categoryId": {
-                  "type": "integer",
-                  "example": 2
-                },
-                "correctOptions": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "example": ["Correct Op1"]
-                },
-                "format": {
-                  "type": "string",
-                  "example": "M.C.Q"
-                },
-                "hint": {
-                  "type": "string",
-                  "example": "Hint here"
-                },
-                "rational": {
-                  "type": "string",
-                  "example": "Rational here"
-                },
-                "otherOptions": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "example": ["Other op2"]
-                },
-                "title": {
-                  "type": "string",
-                  "example": "Custom Question"
-                },
-                "topicId": {
-                  "type": "integer",
-                  "example": 3
-                },
-                "url": {
-                  "type": "string",
-                  "nullable": true,
-                  "example": null
-                }
-              }
-            }
+            "name": "targetRole",
+            "type": "string",
+            "in": "formData",
+            "example": "srna"
+          },
+          {
+            "name": "categoryId",
+            "type": "string",
+            "in": "formData",
+            "example": "2"
+          },
+          {
+            "name": "correctOptions",
+            "type": "string",
+            "in": "formData",
+            "example": "['10 mg', '20 mg']"
+          },
+          {
+            "name": "format",
+            "type": "string",
+            "in": "formData",
+            "example": "M.C.Q"
+          },
+          {
+            "name": "otherOptions",
+            "type": "string",
+            "in": "formData",
+            "example": "['Op1', 'Op2']"
+          },
+          {
+            "name": "rational",
+            "type": "string",
+            "in": "formData",
+            "example": "A rationale text"
+          },
+          {
+            "name": "reference",
+            "type": "string",
+            "in": "formData",
+            "example": "A reference text"
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "in": "formData",
+            "example": "What is %age of chemical in medicines"
+          },
+          {
+            "name": "topicId",
+            "type": "string",
+            "in": "formData",
+            "example": "368"
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "in": "formData",
+            "example": "A hint for this question"
+          },
+          {
+            "name": "icon",
+            "in": "formData",
+            "type": "file",
+            "required": false
+          },
+          {
+            "name": "hintUrl",
+            "in": "formData",
+            "type": "file",
+            "required": false
+          },
+          {
+            "name": "rationaleUrl",
+            "in": "formData",
+            "type": "file",
+            "required": false
           }
         ],
         "responses": {
@@ -2375,118 +2516,112 @@
             "required": true
           },
           {
-            "name": "payload",
-            "in": "body",
-            "schema": {
-              "type": "object",
-              "required": ["questionId", "format"],
-              "properties": {
-                "questionId": {
-                  "type": "integer",
-                  "example": 1356
-                },
-                "hint": {
-                  "type": "string",
-                  "nullable": true,
-                  "example": null
-                },
-                "rational": {
-                  "type": "string",
-                  "nullable": true,
-                  "example": null
-                },
-                "title": {
-                  "type": "string",
-                  "nullable": true,
-                  "example": null
-                },
-                "format": {
-                  "type": "string",
-                  "example": "M.C.Q"
-                },
-                "correctOptions": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer",
-                        "nullable": true,
-                        "example": 1
-                      },
-                      "title": {
-                        "type": "string",
-                        "example": "updated op"
-                      }
-                    },
-                    "required": ["title"]
-                  },
-                  "example": [
-                    {
-                      "id": 1,
-                      "title": "updated op"
-                    },
-                    {
-                      "title": "new op"
-                    }
-                  ]
-                },
-                "otherOptions": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "integer",
-                        "nullable": true,
-                        "example": 1
-                      },
-                      "title": {
-                        "type": "string",
-                        "example": "updated other op"
-                      }
-                    },
-                    "required": ["title"]
-                  },
-                  "example": [
-                    {
-                      "id": 1,
-                      "title": "updated other op"
-                    },
-                    {
-                      "title": "new other op"
-                    }
-                  ]
-                },
-                "deletedCorrectOptions": {
-                  "type": "array",
-                  "items": {
-                    "type": "integer"
-                  }
-                },
-                "deletedOtherOptions": {
-                  "type": "array",
-                  "items": {
-                    "type": "integer"
-                  }
-                },
-                "status": {
-                  "type": "string",
-                  "nullable": true,
-                  "example": "inactive"
-                },
-                "updatedTopicId": {
-                  "type": "integer",
-                  "nullable": true,
-                  "example": 1720
-                },
-                "lessonId": {
-                  "type": "integer",
-                  "nullable": true,
-                  "example": 1355
-                }
-              }
-            }
+            "name": "correctOptions",
+            "in": "formData",
+            "type": "string",
+            "example": [{"id":1064,"title":"10 mg"},{"id":1065,"title":"40 mg"},{"title":"50 mg"}]
+          },
+          {
+            "name": "otherOptions",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "deletedCorrectOptions",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "deletedOtherOptions",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "flagged",
+            "in": "formData",
+            "type": "string",
+            "example": "0"
+          },
+          {
+            "name": "format",
+            "in": "formData",
+            "type": "string",
+            "example": "M.C.Q"
+          },
+          {
+            "name": "hint",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "lessonId",
+            "in": "formData",
+            "type": "string",
+            "example": "7347"
+          },
+          {
+            "name": "questionId",
+            "in": "formData",
+            "type": "string",
+            "example": "7351"
+          },
+          {
+            "name": "rational",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "reference",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "status",
+            "in": "formData",
+            "type": "string",
+            "example": "active"
+          },
+          {
+            "name": "title",
+            "in": "formData",
+            "type": "string",
+            "example": "My new question now"
+          },
+          {
+            "name": "updatedTopicId",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "targetRole",
+            "in": "formData",
+            "type": "string",
+            "example": "srna"
+          },
+          {
+            "name": "icon",
+            "in": "formData",
+            "type": "file",
+            "required": false
+          },
+          {
+            "name": "hintUrl",
+            "in": "formData",
+            "type": "file",
+            "required": false
+          },
+          {
+            "name": "rationaleUrl",
+            "in": "formData",
+            "type": "file",
+            "required": false
           }
         ],
         "responses": {
