@@ -34,7 +34,6 @@ const { getRemainingDays } = require('../utils/evaluationForm');
 const { createPagination } = require('../utils/common');
 const { TagService } = require('./tag');
 const { CrnaUserQuestDal } = require('../dal/crnaUserQuest');
-const UserQuestionNotificationDal = require('../dal/userQuestionNotification');
 const SECONDS_IN_DAY = 86400;
 
 class UserService {
@@ -97,8 +96,6 @@ class UserService {
       uuid: uuidv4(),
       ce_coins: roleTitle == CONSTANTS.ROLE_SRNA ?  0 : CONSTANTS.FREE_CE_COIN
     });
-    // Insert initial data for daily question notification
-      await UserQuestionNotificationDal.insertInitialNotification(user.id, params.timezone);
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
     UserService.sendEmailVerificationCode({
