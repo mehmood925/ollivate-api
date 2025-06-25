@@ -14,6 +14,7 @@ const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 const { PackagesController } = require('./packages');
 const { getSpacedRepetitionQuestions, getTodaySpacedRepetitionCount } = require('../utils/spaceRepitition');
+const { ReviewSpacedRepititionService } = require('../service/reviewSpacedRepitition');
 
 class TagController {
   static async tagReport(req, res, next) {
@@ -513,17 +514,21 @@ class TagController {
     }
   }
 
-  static async reviewSpacedRepetitionQuestions (req, res, next) {
+  static async reviewSpacedRepetitionQuestions(req, res, next) {
     try {
       const user = req.headers.loggedUser;
       const { spacedRepititionQuestions, totalCount } = await getSpacedRepetitionQuestions({
         userId: user.id,
         spacedRepititionLimit: CONSTANTS.REVIEW_SPACED_REPETITION_LIMIT,
       });
+      const questions = await ReviewSpacedRepititionService.processReviewSpacedRepetitionQuestions({
+        questions: spacedRepititionQuestions,
+        userId: user.id,
+      });
       return responseHandler({
         response: res,
         result: {
-          questions: spacedRepititionQuestions,
+          questions,
           totalCount,
         },
       });

@@ -649,32 +649,40 @@
                       "items": {
                         "type": "object",
                         "properties": {
-                          "questionId": {
-                            "type": "integer"
-                          },
-                          "questionTitle": {
-                            "type": "string"
-                          },
-                          "statement": {
-                            "type": "string"
-                          },
-                          "hint": {
-                            "type": "string"
-                          },
-                          "rational": {
-                            "type": "string"
-                          },
+                          "questionId": { "type": "integer" },
+                          "questionTitle": { "type": "string" },
+                          "reference": { "type": ["string", "null"], "description": "Reference for the question, if any." },
+                          "questionType": { "type": ["string", "null"], "description": "Type of the question (e.g., M.C.Q)." },
+                          "statement": { "type": "string" },
+                          "icon": { "type": ["string", "null"], "description": "Icon URL for the question, if any." },
+                          "hintUrl": { "type": ["string", "null"], "description": "URL for the hint, if any." },
+                          "rationaleUrl": { "type": ["string", "null"], "description": "URL for the rationale, if any." },
+                          "metadataStatus": { "type": ["string", "null"], "description": "Status of the question metadata." },
+                          "hint": { "type": ["string", "null"] },
+                          "rational": { "type": ["string", "null"] },
                           "options": {
                             "type": "array",
                             "items": {
                               "type": "object",
                               "properties": {
-                                "optionId": {
-                                  "type": "integer"
-                                },
-                                "optionText": {
-                                  "type": "string"
-                                }
+                                "optionId": { "type": "integer" },
+                                "optionText": { "type": "string" }
+                              }
+                            }
+                          },
+                          "questionImage": { "type": ["string", "null"], "description": "Image URL for the question, if any." },
+                          "questionVersion": { "type": ["string", "null"], "description": "Version of the question (e.g., revised, new)." },
+                          "isStarred": { "type": "boolean", "description": "Whether the question is starred by the user." },
+                          "notes": {
+                            "type": "array",
+                            "description": "User notes for the question.",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": { "type": "integer" },
+                                "note": { "type": "string" },
+                                "createdAt": { "type": "string", "format": "date-time" },
+                                "updatedAt": { "type": "string", "format": "date-time" }
                               }
                             }
                           }
