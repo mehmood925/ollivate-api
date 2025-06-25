@@ -72,7 +72,7 @@ pipelines:
                   export FIREBASE_TOKEN_URI=$FIREBASE_TOKEN_URI
                   export FIREBASE_AUTH_PROVIDER_CERT_URL=$FIREBASE_AUTH_PROVIDER_CERT_URL
                   export FIREBASE_CLIENT_CERT_URL=$FIREBASE_CLIENT_CERT_URL
-                  export FIREBASE_UNIVERSE_DOMAI=$FIREBASE_UNIVERSE_DOMAIN
+                  export FIREBASE_UNIVERSE_DOMAIN=$FIREBASE_UNIVERSE_DOMAIN
 
                   # Now create the .env file on EC2 and set the variables
                   echo "Writing environment variables to .env file..."
