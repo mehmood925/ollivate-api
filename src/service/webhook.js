@@ -34,6 +34,26 @@ class WebhookService{
         }
     }
 
+    static #calculateTrialEndDate(startDate, offerPeriod) {
+        const regex = /^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?$/;
+        const match = offerPeriod.match(regex);
+      
+        if (!match) return null;
+      
+        const years = parseInt(match[1] || "0", 10);
+        const months = parseInt(match[2] || "0", 10);
+        const weeks = parseInt(match[3] || "0", 10);
+        const days = parseInt(match[4] || "0", 10);
+      
+        let trialEnd = moment.utc(startDate);
+        if (years) trialEnd = trialEnd.add(years, 'years');
+        if (months) trialEnd = trialEnd.add(months, 'months');
+        if (weeks) trialEnd = trialEnd.add(weeks, 'weeks');
+        if (days) trialEnd = trialEnd.add(days, 'days');
+      
+        return trialEnd.valueOf()
+    }
+
     static async handleAppleIAPNotifications(payload){
         try{
             
@@ -263,11 +283,22 @@ class WebhookService{
     
             if(userId) {
                 // 7. **Update User Subscription Status**
-                const user = await UserDal.updateById(userId, [
+                const updateFields = [
                     { column: CONSTANTS.IOS_WEBHOOK.COMMON.IS_PREMIUM, value: true },
                     { column: CONSTANTS.IOS_WEBHOOK.COMMON.HEART, value: -1 },
                     { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: subscription?.id }
-                ], client);
+                ];
+               
+                if(transData?.signedRenewalInfo?.offerDiscountType === CONSTANTS.IOS_WEBHOOK.IOS_OFFER_DISCOUNT_TYPE.FREE_TRIAL) {
+                    const trialEndDate = this.#calculateTrialEndDate(transData?.signedTransactionInfo?.purchaseDate, transData?.signedRenewalInfo?.offerPeriod)
+                    updateFields.push(
+                        { column: CONSTANTS.IOS_WEBHOOK.COMMON.FREE_TRIAL_AVAILED, value: true },
+                        { column: CONSTANTS.IOS_WEBHOOK.COMMON.TRIAL_START_DATE, value: dateFormat(transData?.signedTransactionInfo?.purchaseDate) },
+                        { column: CONSTANTS.IOS_WEBHOOK.COMMON.TRIAL_END_DATE, value: dateFormat(trialEndDate) },
+                        { column: CONSTANTS.IOS_WEBHOOK.COMMON.FREE_TRIAL_STATUS, value: 'active' }
+                      );
+                }
+                const user = await UserDal.updateById(userId, updateFields, client);
         
                 if (!user) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_UPDATE_USER);
                 logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_UPDATED(userId));
