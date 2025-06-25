@@ -64,7 +64,7 @@ pipelines:
                   export FCM_API_KEY=$FCM_API_KEY
                   export FIREBASE_TYPE=$FIREBASE_TYPE
                   export FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID
-                  exprt FIREBASE_PRIVATE_KEY_ID=$FIREBASE_PRIVATE_KEY_ID
+                  export FIREBASE_PRIVATE_KEY_ID=$FIREBASE_PRIVATE_KEY_ID
                   export FIREBASE_PRIVATE_KEY=$FIREBASE_PRIVATE_KEY
                   export FIREBASE_CLIENT_EMAIL=$FIREBASE_CLIENT_EMAIL
                   export FIREBASE_CLIENT_ID=$FIREBASE_CLIENT_ID
