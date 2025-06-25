@@ -62,6 +62,17 @@ pipelines:
                   export ANA_WSDL_URL=$ANA_WSDL_URL
                   export REACT_APP_URL=$REACT_APP_URL
                   export FCM_API_KEY=$FCM_API_KEY
+                  export FIREBASE_TYPE=$FIREBASE_TYPE
+                  export FIREBASE_PROJECT_ID=$FIREBASE_PROJECT_ID
+                  exprt FIREBASE_PRIVATE_KEY_ID=$FIREBASE_PRIVATE_KEY_ID
+                  export FIREBASE_PRIVATE_KEY=$FIREBASE_PRIVATE_KEY
+                  export FIREBASE_CLIENT_EMAIL=$FIREBASE_CLIENT_EMAIL
+                  export FIREBASE_CLIENT_ID=$FIREBASE_CLIENT_ID
+                  export FIREBASE_AUTH_URI=$FIREBASE_AUTH_URI
+                  export FIREBASE_TOKEN_URI=$FIREBASE_TOKEN_URI
+                  export FIREBASE_AUTH_PROVIDER_CERT_URL=$FIREBASE_AUTH_PROVIDER_CERT_URL
+                  export FIREBASE_CLIENT_CERT_URL=$FIREBASE_CLIENT_CERT_URL
+                  export FIREBASE_UNIVERSE_DOMAI=$FIREBASE_UNIVERSE_DOMAIN
 
                   # Now create the .env file on EC2 and set the variables
                   echo "Writing environment variables to .env file..."
