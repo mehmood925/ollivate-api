@@ -8,7 +8,7 @@ const {
   RevisedLessonQuestionSubmissionClass,
 } = require('./submitRevisedLessonQuestion');
 const { logger } = require('../utils/logger');
-const { processDailyQuests } = require('../utils/questAlgorithm');
+const { processDailyQuests, processDailyQuestsRedo } = require('../utils/questAlgorithm');
 const RedisCache = require('../utils/cache');
 const { UserDal, CrnaTagDal, CrnaUserTagDal } = require('../dal');
 const { getUserRole } = require('../utils/authorization');
@@ -660,6 +660,8 @@ static processNormalMCQRedo = async (params) => {
 
   // Streak Calculation placeholder
   let streakObj = { streak: 0, isUpdated: false, streakPopup: false };
+  streakObj = await SubmitQuestionUtilClass.processStreak({userId});
+    
 
   const { streak, isUpdated, streakPopup } = streakObj;
   logger.info(
@@ -673,6 +675,8 @@ static processNormalMCQRedo = async (params) => {
     email: user.email,
   };
   await RedisCache.set(CONSTANTS.USER_RESPONSE_TIMESTAMPS, user.id, _cacheRecord);
+
+  processDailyQuestsRedo({userId})
 
   const lessonXp = cacheObj.questions
     .filter((obj) => obj.isAttemptedCorrect)
