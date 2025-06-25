@@ -39,7 +39,6 @@ const { seedCECredits } = require('./ce-credits');
 const { seedOfferCodes } = require('./offerCodes');
 const { seedCouponsAndPromoCodes } = require('./couponAndPromotion');
 const { updateStripeCustomerPrices } = require('./updateStripeSubscriptionPrices');
-const { seedDailyQuestionNotification } = require('./seedDailyQuestionNotification');
 
 
 const seedQuestions = async () => {
@@ -91,7 +90,6 @@ const seedQuestions = async () => {
     // await seedCECredits({client})
     // await seedOfferCodes({ client })
     // await seedCouponsAndPromoCodes({client});
-    await seedDailyQuestionNotification({client});
     client.end();
   } catch (e) {
     logger.error(e);
