@@ -34,4 +34,14 @@ userResponseRouter.post(
   UserResponseController.submitRedoQuestionResponse,
 );
 
+userResponseRouter.post(
+  '/saveUserSpaceRepetitionResponse',
+  authMiddleware('save-user-space-repetition-response'),
+  validationMiddleware(questionSubmissionValidation.SubmitSpaceRepetitionResponse),
+  UserResponseController.submitSpaceRepetitionResponse,
+);
+
+
+
+
 module.exports = userResponseRouter;
