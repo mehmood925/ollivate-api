@@ -42,13 +42,3 @@ module.exports.submitRedoQuestionResponse = Joi.object({
     hintChecked: Joi.boolean().allow(null).required(),
   }),
 });
-
-module.exports.SubmitSpaceRepetitionResponse = Joi.object({
-  question: Joi.object({
-    questionId: Joi.number().integer().allow(null).required(),
-    selectedOptions: Joi.array().items(Joi.number().integer()).min(1).allow(null).required(),
-    timeSpent: Joi.number().integer().min(0).allow(null).required(),
-    hintChecked: Joi.boolean().allow(null).required(),
-  }),
-});
-
