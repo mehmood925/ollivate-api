@@ -80,7 +80,7 @@ class SubmitQuestionUtilClass {
       throw new CustomError(ERROR_CODES.INVALID_QUESTION);
     return questionData.format;
   };
-
+  
   static validateHearts = async (params) => {
     const user = await UserDal.getByIndex('id', params.userId);
     if (!user) throw new CustomError(ERROR_CODES.INSUFFICIENT_HEARTS);
@@ -137,6 +137,27 @@ class SubmitQuestionUtilClass {
     userRole=CONSTANTS.ROLE_SRNA
   ) => {
     if (isAttemptedBefore || hintChecked) return 0;
+    if (isCorrect) {
+      let questionData = {};
+      if(userRole === CONSTANTS.ROLE_SRNA){
+        questionData = await TagDal.getByIndex('id', question.questionId);
+      }else if(userRole === CONSTANTS.ROLE_CRNA){
+        questionData = await CrnaTagDal.getByIndex('id', question.questionId);
+      }
+
+      return questionData.linked_xp;
+    }
+    return 0;
+  };
+
+
+  static calculateXpSpaceRepetition = async (
+    question,
+    isCorrect,
+    hintChecked,
+    userRole=CONSTANTS.ROLE_SRNA
+  ) => {
+    if (hintChecked) return 0;
     if (isCorrect) {
       let questionData = {};
       if(userRole === CONSTANTS.ROLE_SRNA){
