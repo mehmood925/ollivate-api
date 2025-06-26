@@ -144,23 +144,20 @@ class SubmitSpaceRepetitionService {
     });
 
     /* Record Insertion in Cache required for Quest internal working and inactivity notifications */
-    const _cacheRecord = {
-      timestamp: new Date(Date.now()).getTime(),
-      phone: user.phone,
-      email: user.email,
-    };
-    await RedisCache.set(CONSTANTS.USER_RESPONSE_TIMESTAMPS, user.id, _cacheRecord);
+    // const _cacheRecord = {
+    //   timestamp: new Date(Date.now()).getTime(),
+    //   phone: user.phone,
+    //   email: user.email,
+    // };
+    // await RedisCache.set(CONSTANTS.USER_RESPONSE_TIMESTAMPS, user.id, _cacheRecord);
 
     /* Daily quests module function call */
     if(userRole === CONSTANTS.ROLE_SRNA){
       processDailyQuests({
         userId,
       });
-    }else if(userRole === CONSTANTS.ROLE_CRNA){
-      processCRNADailyQuests({
-        userId
-      });
     }
+    
 
 
     if (streakPopup) {
@@ -184,138 +181,6 @@ class SubmitSpaceRepetitionService {
     };
   };
 
-  static processNormalLessonUserTags = async (params) => {
-    const {
-      questionId,
-      userId,
-      lessonId,
-      isCorrect,
-      cacheObjResponse,
-      isRevised,
-      userRole = CONSTANTS.ROLE_SRNA,levelId
-    } = params;
-    logger.info(
-    `API >> Save User Response >> userId: ${userId}, questionId: ${questionId}, lessonId: ${lessonId}, normal lesson : processNormalLessonUserTags`,
-    );
-    let isLessonCompleted = false;
-    let isLessonFlawless = false;
-
-    if (isRevised) { 
-      // something fishy --- marium 
-      if (cacheObjResponse.progress === 100) return true;
-      return false;
-    }
-    let preparedUserTags = [];
-    if (userRole === CONSTANTS.ROLE_SRNA) {
-      preparedUserTags = await TagDal.getParentDataInHierarchy(questionId);
-    } else if (userRole === CONSTANTS.ROLE_CRNA) {
-      preparedUserTags = await CrnaTagDal.getParentDataInHierarchy(questionId);
-
-    }
-
-    for (let tag of preparedUserTags) {
-      let existingUserTag = null;
-
-      if (userRole === CONSTANTS.ROLE_SRNA) {
-        existingUserTag = await UserTagDal.getByUserIdAndTagId({
-          user_id: userId,
-          tag_id: tag.id,
-        });
-      } else if (userRole === CONSTANTS.ROLE_CRNA) {
-        existingUserTag = await CrnaUserTagDal.getByUserIdAndTagId({
-          user_id: userId,
-          tag_id: tag.id,
-        });
-
-      }
-
-      logger.info(
-        `API >> Save User Response >> userId: ${userId}, existingUserTagId: ${existingUserTag?.id}, existingUserTagType: ${existingUserTag?.tag_type}`,
-      );
-      if(userRole === CONSTANTS.ROLE_SRNA){
-        if (!existingUserTag) {
-          await UserTagDal.create({
-            user_id: userId,
-            tag_id: tag.id,
-            tag_type: tag.type,
-            user_answer_count: isCorrect ? 1 : 0,
-            flawless: tag.type === CONSTANTS.QUESTION ? isCorrect : false,
-          });
-        } else {
-          const answerCount = existingUserTag.user_answer_count + (isCorrect ? 1 : 0);
-          if (tag.type === CONSTANTS.LESSON && isCorrect) {
-            if (answerCount >= tag.total_no_of_questions) {
-              isLessonCompleted = true;
-              const wrongQuestionCount =
-                await UserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
-              if (wrongQuestionCount === 0) isLessonFlawless = true;
-            }
-  
-          logger.info(
-            `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${answerCount}`,
-          );
-  
-          if (isLessonFlawless) {
-            await UserTagDal.updateById(existingUserTag.id, [
-              { column: 'flawless', value: true },
-            ]);
-          }
-  
-          await UserTagDal.updateById(existingUserTag.id, [
-            { column: 'user_answer_count', value: answerCount },
-          ]);
-        }
-      }
-    }
-    else if (userRole === CONSTANTS.ROLE_CRNA) {
-        if (!existingUserTag) {
-
-          await CrnaUserTagDal.create({
-            user_id: userId,
-            tag_id: tag.id,
-            tag_type: tag.type,
-            user_answer_count: isCorrect ? 1 : 0,
-            flawless: tag.type === CONSTANTS.QUESTION ? isCorrect : false,
-          });
-
-        } else {
-          const answerCount = existingUserTag.user_answer_count + (isCorrect ? 1 : 0);
-          const tagUpdates = [{ column: 'user_answer_count', value: answerCount }]
-          await CrnaUserTagDal.updateById(existingUserTag.id, tagUpdates);
-          logger.info(
-            `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${answerCount}`,
-          );
-          const isLessonCompleted = (tag.type === CONSTANTS.LESSON && isCorrect && answerCount >= tag.total_no_of_questions)
-
-          if (isLessonCompleted) {
-            const lessonUpdates = [{ column: 'is_lesson_complete', value: true }]
-            logger.info(
-              `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},is_lesson_complete `,
-            );
-            const wrongQuestionCount = await CrnaUserTagDal.getFlawlessQuestionsForLesson(tag.id, userId);
-            if (wrongQuestionCount === 0) {
-              lessonUpdates.push({ column: 'flawless', value: true })
-              logger.info(
-                `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},flawless `,
-              );
-            }
-            /* update lesson complete and flawless */
-            await CrnaUserTagDal.updateById(existingUserTag.id, lessonUpdates);
-          }
-          /** UPDATE submission_date for crna */
-          if(tag.type === CONSTANTS.TOPIC && (answerCount >= tag.total_no_of_questions )) {
-            const tagUpdates = [{ column: 'submission_date', value: new Date()}]
-            await CrnaUserTagDal.updateById(existingUserTag.id, tagUpdates);
-            logger.info(
-              `API >> Save User Response >> userId: ${userId}, updating userTag record with tag_id: ${existingUserTag.id}, tag_type: ${existingUserTag.type},user_answer_count: ${answerCount}`,
-            );
-          }
-        }
-      }
-    }
-    if (cacheObjResponse.progress === 100) return true;
-    return false;
-  };
 
 }
 

@@ -162,8 +162,6 @@ class SubmitQuestionUtilClass {
       let questionData = {};
       if(userRole === CONSTANTS.ROLE_SRNA){
         questionData = await TagDal.getByIndex('id', question.questionId);
-      }else if(userRole === CONSTANTS.ROLE_CRNA){
-        questionData = await CrnaTagDal.getByIndex('id', question.questionId);
       }
 
       return questionData.linked_xp;
