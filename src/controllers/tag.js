@@ -530,9 +530,9 @@ class TagController {
         result: {
           answeredQuestions: 0,
           correctlyAnsweredQuestions: [],
-          incorrectlyAnsweredQuestions: questions,
+          incorrectlyAnsweredQuestions: [],
           lessonXp: 0,
-          notAnsweredQuestions: [],
+          notAnsweredQuestions: questions,
           progress: 0,
           totalQuestions: totalCount,
         },
