@@ -5,6 +5,7 @@ const pool = require('../utils/database');
 const { CONSTANTS } = require('../constant/constant');
 const errorMessages = require('../constant/error-messages');
 const { getTableName } = require('../utils/common');
+const { UserTokensDal } = require('./userTokens');
 
 class UserDal {
   static async create(params) {
@@ -55,12 +56,14 @@ class UserDal {
 
   static async deleteById(id) {
     const result = await pool.query(
-      'DELETE FROM "user" WHERE id = $1 RETURNING *',
+      'UPDATE "user" SET is_active = false WHERE id = $1 RETURNING *',
       [id],
     );
     if (result.rows.length === 0) {
       throw new CustomError(ERROR_CODES.RECORD_NOT_FOUND);
     }
+     // Remove all stored tokens
+     await UserTokensDal.deleteByIndex('user_id', id)
     return true;
   }
 
