@@ -151,7 +151,9 @@ module.exports = {
         SUBSCRIPTION_HISTORY_CREATED: ((user, data) => `USER_SUBSCRIPTION_HISTORY CREATED FOR USER: ${user}, data: ${JSON.stringify(data)}`),
         SUBSCRIPTION_DELETED: ((data) => `subscription delete: ${JSON.stringify(data)}`),
         USER_SUBSCRIPTION_DELETED: ((data) => `user subscription deleted: ${JSON.stringify(data)}`),
-        USER_SUBS_UPDATED: 'user subscription updated'
+        USER_SUBS_UPDATED: 'user subscription updated',
+        UPDATE_USER_TRIAL_STATUS: ((userId, status) => `USERID: ${userId} TRIAL STATUS UPDATED TO: ${status}`),
+
       },
       IOS_STATUS: {
        STATUS: {

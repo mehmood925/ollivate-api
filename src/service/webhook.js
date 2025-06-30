@@ -299,8 +299,9 @@ class WebhookService{
                         { column: CONSTANTS.IOS_WEBHOOK.COMMON.FREE_TRIAL_AVAILED, value: true },
                         { column: CONSTANTS.IOS_WEBHOOK.COMMON.TRIAL_START_DATE, value: dateFormat(transData?.signedTransactionInfo?.purchaseDate) },
                         { column: CONSTANTS.IOS_WEBHOOK.COMMON.TRIAL_END_DATE, value: dateFormat(trialEndDate) },
-                        { column: CONSTANTS.IOS_WEBHOOK.COMMON.FREE_TRIAL_STATUS, value: 'active' }
+                        { column: CONSTANTS.IOS_WEBHOOK.COMMON.FREE_TRIAL_STATUS, value: CONSTANTS.ACTIVE }
                       );
+                      logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.UPDATE_USER_TRIAL_STATUS(userId, CONSTANTS.ACTIVE));
                 }
                 const user = await UserDal.updateById(userId, updateFields, client);
         
@@ -910,9 +911,15 @@ class WebhookService{
             logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.PAYMENT_CREATED(userId, userPaymentRes));
 
             // 9. **  Update user **
-            const userUpdateRes = await UserDal.updateById(userId, [
+            const updateFields = [
                 { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: updateSubs?.subscription_id }
-            ], client);
+            ];
+            if (userData?.free_trial_availed) {
+                updateFields.push({ column: CONSTANTS.IOS_WEBHOOK.COMMON.FREE_TRIAL_STATUS, value: CONSTANTS.EXPIRED });
+                logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.UPDATE_USER_TRIAL_STATUS(userId, CONSTANTS.EXPIRED));
+            }
+            const userUpdateRes = await UserDal.updateById(userId, updateFields, client);
+
             if (!userUpdateRes) throw new Error(errorMessages?.IOS_WEBHOOK_ERRORS.FAILED_TO_UPDATE_USER);
             logger.info(CONSTANTS?.IOS_WEBHOOK.MESSAGE.USER_UPDATED(userId));
     
