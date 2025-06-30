@@ -2,15 +2,20 @@ require('dotenv').config();
 
 const notifications = [
   {
-    type: 'inactivity',
-    title: 'Inactivity Notifications',
+    title: 'Push Notifications',
   },
+  {
+    title: 'Email Notifications',
+  },
+  {
+    title: 'SMS Notifications',
+  }
 ];
 
 const notifications_data = [
   {
     notification_id: 'Inactivity Notifications',
-    notification_type: 'email',
+    // notification_type: 'email',
     title: '24 Hours Inactivity',
     subject: 'We Missed You! Time to Continue Your Progress',
     template: `Hi studentName,
@@ -21,7 +26,7 @@ const notifications_data = [
   },
   {
     notification_id: 'Inactivity Notifications',
-    notification_type: 'email',
+    // notification_type: 'email',
     title: '48 Hours Inactivity',
     subject: 'We Missed You! Let’s Get Back on Track',
     template: `Hi studentName,
@@ -33,7 +38,7 @@ const notifications_data = [
   },
   {
     notification_id: 'Inactivity Notifications',
-    notification_type: 'email',
+    // notification_type: 'email',
     title: '72 Hours Inactivity',
     subject: 'We’ve Missed You – Explore What’s New!',
     template: `Hi studentName,
@@ -45,7 +50,7 @@ const notifications_data = [
   },
   {
     notification_id: 'Inactivity Notifications',
-    notification_type: 'email',
+    // notification_type: 'email',
     title: '96 Hours Inactivity',
     subject: 'We Miss Your Presence – Let’s Catch Up!',
     template: `Hi studentName,
@@ -56,7 +61,7 @@ const notifications_data = [
   },
   {
     notification_id: 'Inactivity Notifications',
-    notification_type: 'email',
+    // notification_type: 'email',
     title: '120 Hours Inactivity',
     subject: 'We Miss You! Let’s Get Back on Track',
     template: `Hi studentName,
@@ -68,7 +73,7 @@ const notifications_data = [
   },
   {
     notification_id: 'Inactivity Notifications',
-    notification_type: 'sms',
+    // notification_type: 'sms',
     title: '24 Hours Inactivity',
     subject: null,
     template: `"Hey studentName, 
@@ -77,7 +82,7 @@ const notifications_data = [
   },
   {
     notification_id: 'Inactivity Notifications',
-    notification_type: 'sms',
+    // notification_type: 'sms',
     title: '48 Hours Inactivity',
     subject: null,
     template: `Hi studentName,
@@ -86,7 +91,7 @@ const notifications_data = [
   },
   {
     notification_id: 'Inactivity Notifications',
-    notification_type: 'sms',
+    // notification_type: 'sms',
     title: '72 Hours Inactivity',
     subject: null,
     template: `Hi studentName,
@@ -95,7 +100,7 @@ const notifications_data = [
   },
   {
     notification_id: 'Inactivity Notifications',
-    notification_type: 'sms',
+    // notification_type: 'sms',
     title: '96 Hours Inactivity',
     subject: null,
     template: `Hi studentName,
@@ -104,13 +109,20 @@ const notifications_data = [
   },
   {
     notification_id: 'Inactivity Notifications',
-    notification_type: 'sms',
+    // notification_type: 'sms',
     title: '120 Hours Inactivity',
     subject: null,
     template: `Hi studentName,
     \nit’s been quite some time since we last saw you! We’re here to support you and make sure you get the most out of your learning journey. If there’s anything we can do to help you get back on track, just let us know. We miss your participation and would love to see you back! 🌟📚
     \nThe Ollivate Team`,
   },
+  {
+    notification_id: 'Push Notifications',
+    // notification_type: 'Push',
+    title: 'Daily Question',
+    subject: "Hey there! I promise completing one question will only take a minute of your day, and you'll earn some awesome XP while you're at it. Let's do this together!",
+    template: "user_notification",
+  }
 ];
 
 module.exports = { notifications, notifications_data };

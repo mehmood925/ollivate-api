@@ -5,6 +5,7 @@ const CustomError = require('../utils/error');
 const { UserDal, UserTokensDal, RoleDal } = require('../dal/index');
 const { getUserPermissions } = require('../utils/authorization');
 const errorMessages = require('../constant/error-messages');
+const updateLastActivePlatform = require('../utils/updateLastActivePlatform');
 
 const verifyAuthToken = async (token) => {
   try {
@@ -54,6 +55,7 @@ const authMiddleware = (requiredPermission) => async (req, res, next) => {
     delete user.password;
     req.headers.loggedUser = user;
     req.headers.token = token;
+    await updateLastActivePlatform(req)
     return next();
   } catch (error) {
     return next(error);

@@ -1,8 +1,8 @@
 const { notifications_data } = require('../src/data/text/notifications');
 
 async function fetchExistingValue(client, params) {
-  const { table, column1, column2, value1, value2 } = params;
-  const query = `SELECT id FROM ${table} WHERE ${column1} = '${value1}' AND ${column2} = '${value2}'`;
+  const { table, column,  value } = params;
+  const query = `SELECT id FROM ${table} WHERE ${column} = '${value}'`;
   const response = await client.query(query);
   return response.rows[0];
 }
@@ -38,17 +38,15 @@ const seedNotificationsData = async (params) => {
       value: record.notification_id,
     });
     const stageValueExists = await fetchExistingValue(client, {
-      table: 'notifications_data',
-      column1: 'notification_type',
-      column2: 'title',
-      value1: record.notification_type,
-      value2: record.title,
+      table: 'notification_subtypes',
+      column: 'title',
+      value: record.title,
     });
     if (!stageValueExists) {
       record.notification_id = notification.id;
       record.url = null;
       record.is_active = true;
-      await createRecord(client, { table: 'notifications_data', record });
+      await createRecord(client, { table: 'notification_subtypes', record });
     }
   }
 };
