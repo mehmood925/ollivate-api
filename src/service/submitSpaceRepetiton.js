@@ -47,15 +47,15 @@ class SubmitSpaceRepetitionService {
 
     const { user, question, userRole = CONSTANTS.ROLE_SRNA } = params;
 
-    let isPremium = true;
-    // if(userRole === CONSTANTS.ROLE_SRNA){
-    //   isPremium = await SubmitQuestionUtilClass.validateHearts({
-    //     userId: user.id,
-    //   });
-    // }else if(userRole === CONSTANTS.ROLE_CRNA){
-    //   isPremium = true
+    let isPremium = false;
+    if(userRole === CONSTANTS.ROLE_SRNA){
+      isPremium = await SubmitQuestionUtilClass.validateHearts({
+        userId: user.id,
+      });
+    }else if(userRole === CONSTANTS.ROLE_CRNA){
+      isPremium = true
 
-    // }
+    }
 
     logger.info(
       `API >> Save User Response >> userId: ${user.id}, questionId: ${question.questionId}, processing normal lesson, isPremium: ${isPremium}`,
