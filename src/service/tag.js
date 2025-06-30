@@ -2323,7 +2323,7 @@ if (vertical_pdf) {
         CONSTANTS.HIERARCHY_TREE,
         CONSTANTS.ROLE_SRNA,
         JSON.stringify(result),
-        1800 // 30 minutes cache
+        300 // 5 minutes cache
       );
 
       ({ parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains } = result);
