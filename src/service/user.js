@@ -43,6 +43,12 @@ class UserService {
     //   throw new CustomError(ERROR_CODES.INVALID_REGISTRATION_CODE);
     // }
     if (existingProfile) {
+      if (!existingProfile.is_active) {
+        throw new CustomError({
+          message: 'Access denied. Please contact support.',
+          code: 400
+        });
+      }
       throw new CustomError(ERROR_CODES.USER_ALREADY_EXISTS);
     }
     const existingPhone = await UserDal.getByIndex('phone', params.phone);
@@ -137,7 +143,12 @@ class UserService {
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }
-
+    if (!profile.is_active) {
+      throw new CustomError({
+        message: 'Access denied. Please contact support.',
+        code: 403
+      });
+    }
     const adminRole = await RoleDal.getByIndex('title', CONSTANTS.ROLE_ADMIN)
     if (profile.role_id == adminRole.id) {
       throw new CustomError(ERROR_CODES.UNAUTHENTICATED);
