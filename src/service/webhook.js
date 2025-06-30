@@ -289,8 +289,12 @@ class WebhookService{
                     { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: subscription?.id }
                 ];
                
+                logger.info(`[iOS Webhook] Notification payload: ${JSON.stringify(transData?.signedTransactionInfo)}`);
+
                 if(transData?.signedRenewalInfo?.offerDiscountType === CONSTANTS.IOS_WEBHOOK.IOS_OFFER_DISCOUNT_TYPE.FREE_TRIAL) {
                     const trialEndDate = this.#calculateTrialEndDate(transData?.signedTransactionInfo?.purchaseDate, transData?.signedRenewalInfo?.offerPeriod)
+                    logger.info(`[iOS Webhook] Free trial calculation - purchaseDate: ${transData?.signedTransactionInfo?.purchaseDate}, offerPeriod: ${transData?.signedRenewalInfo?.offerPeriod}, trialEndDate: ${trialEndDate}`);
+
                     updateFields.push(
                         { column: CONSTANTS.IOS_WEBHOOK.COMMON.FREE_TRIAL_AVAILED, value: true },
                         { column: CONSTANTS.IOS_WEBHOOK.COMMON.TRIAL_START_DATE, value: dateFormat(transData?.signedTransactionInfo?.purchaseDate) },
