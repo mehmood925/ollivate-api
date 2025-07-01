@@ -118,6 +118,7 @@
     {"id": 117, "title": "save-user-redo-response", "api-endpoint": "/saveUserRedoResponse"},
     {"id": 118, "title": "get-redo-by-level", "api-endpoint": "/redoByLevel"},
     {"id": 119, "title": "review-spaced-repetition-questions", "api-endpoint": "/reviewSpacedRepetitionQuestions"},
-    {"id": 120, "title": "save-user-space-repetition-response", "api-endpoint": "/saveUserSpaceRepetitionResponse"}
+    {"id": 120, "title": "save-user-space-repetition-response", "api-endpoint": "/saveUserSpaceRepetitionResponse"},
+    {"id": 121, "title": "duplicate-question", "api-endpoint": "/duplicateQuestion"}
     
 ]
