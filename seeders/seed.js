@@ -67,8 +67,8 @@ const seedQuestions = async () => {
     // await seedQuests({ client });
     // await seedQuestStages({ client });
     // await seedStageValues({ client });
-    // await seedNotifications({ client });
-    // await seedNotificationsData({ client });
+    await seedNotifications({ client });
+    await seedNotificationsData({ client });
     // await seedDomainOrder({ client });
     // await seedGateways({client});
     // await seedSubscriptionsFromGateways({client});
