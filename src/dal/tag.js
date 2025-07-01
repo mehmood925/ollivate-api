@@ -1992,6 +1992,21 @@ static async getTopicByName(name, tagSearchIndex, roleType) {
     return result.rows[0];
   }
 
+  static async getQuestionWithOptionsByIndex(index, value) {
+    const query = `SELECT 
+      t.*,
+      JSON_AGG(
+          qo.*
+      ) AS options
+      FROM tag t 
+      JOIN question_option qo ON t.id = qo.question_id
+      WHERE t.${index} = $1
+      GROUP BY t.id`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+  
 }
 
 module.exports = { TagDal };

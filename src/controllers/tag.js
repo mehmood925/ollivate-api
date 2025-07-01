@@ -611,6 +611,23 @@ class TagController {
       return next(error);
     }
   }
+
+  static async duplicateQuestion(req, res, next) {
+    try {
+      const { body, headers } = req;
+      const { duplicatingFor: targetRole } = body;
+      const { loggedUser } = headers
+      const TargetTagService = targetRole === CONSTANTS.ROLE_SRNA ? TagService : CrnaTagService;
+      const result = await TargetTagService.duplicateQuestion({ ...body, user: loggedUser });
+
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
 }
 
 module.exports = { TagController };

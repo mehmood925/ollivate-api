@@ -2705,6 +2705,50 @@ class CrnaTagService {
     
     return { parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories }
   }
+
+  static async duplicateQuestion(params) {
+    const { id, user } = params;
+    /** Going to insert into crna table as duplicatingFor crna so source for these will be srna tables */
+    const sourceQuestion = await TagDal.getQuestionWithOptionsByIndex('id', id);
+    if (!sourceQuestion) throw new CustomError(ERROR_CODES.INVALID_DATA);
+
+    /** Since will insert question into crna tables so checking if there a question with same title already exists or not */
+    const questionExistsWithSameTitle = await CrnaTagDal.getQuestionByName(sourceQuestion.title)
+    if(questionExistsWithSameTitle) throw new CustomError(ERROR_CODES.QUESTION_ALREADY_EXISTS)
+
+    // Destructure and remove unwanted fields
+    const {
+      id: _,
+      created_at,
+      updated_at,
+      options,
+      ...questionData
+    } = sourceQuestion;
+
+    // Prepare new question data
+    questionData.created_by = user.id;
+
+    // Insert new question
+    const newQuestion = await CrnaTagDal.create(questionData);
+
+    // Insert options for the new question
+    const optionsData = []
+    if (options && Array.isArray(options)) {
+      for (const option of options) {
+        // Destructure and remove unwanted fields from question options
+        const {
+          id: _,
+          created_at,
+          updated_at,
+          ...sourceOption
+        } = option;
+        sourceOption.question_id = newQuestion.id;
+        optionsData.push(sourceOption)
+      }
+    }
+    await CrnaQuestionOptionDal.bulkInsert(optionsData);
+    return newQuestion;
+  }
 }
 
 module.exports = { CrnaTagService };

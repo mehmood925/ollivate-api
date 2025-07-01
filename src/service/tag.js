@@ -3465,6 +3465,51 @@ if (vertical_pdf) {
     return responseObject;
   }
 
+  static async duplicateQuestion(params) {
+    const { id, user } = params;
+    /** Going to insert into srna table as duplicatingFor srna so source for these will be crna tables */
+    const sourceQuestion = await CrnaTagDal.getQuestionWithOptionsByIndex('id', id);
+    if (!sourceQuestion) throw new CustomError(ERROR_CODES.INVALID_DATA);
+
+    /** Since will insert question into srna tables so checking if there a question with same title already exists or not */
+    const questionExistsWithSameTitle = await TagDal.getQuestionByName(sourceQuestion.title)
+    if(questionExistsWithSameTitle) throw new CustomError(ERROR_CODES.QUESTION_ALREADY_EXISTS)
+
+    // Destructure and remove unwanted fields
+    const {
+      id: _,
+      created_at,
+      updated_at,
+      options,
+      content,
+      ce_credits,
+      ...questionData
+    } = sourceQuestion;
+
+    // Prepare new question data
+    questionData.created_by = user.id;
+
+    // Insert new question
+    const newQuestion = await TagDal.create(questionData);
+
+    // Insert options for the new question
+    const optionsData = []
+    if (options && Array.isArray(options)) {
+      for (const option of options) {
+        // Destructure and remove unwanted fields from question options
+        const {
+          id: _,
+          created_at,
+          updated_at,
+          ...sourceOption
+        } = option;
+        sourceOption.question_id = newQuestion.id;
+        optionsData.push(sourceOption)
+      }
+    }
+    await QuestionOptionDal.bulkInsert(optionsData);
+    return newQuestion;
+  }
   
 }
 

@@ -531,3 +531,8 @@ module.exports.deleteQuestionIcon = Joi.object({
   questionId: Joi.number().required(),
   targetRole: safeString.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required()
 });
+
+module.exports.duplicateQuestion = Joi.object({
+  id: Joi.number().strict().required(),
+  duplicatingFor: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
+});

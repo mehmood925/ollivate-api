@@ -2342,6 +2342,21 @@ static async getFirstAndLastEntry(params) {
     if (result.rows.length === 0) return [];
     return result.rows;
   }
+
+  static async getQuestionWithOptionsByIndex(index, value) {
+    const query = `SELECT 
+      t.*,
+      JSON_AGG(
+          qo.*
+      ) AS options
+      FROM crna_tag t 
+      JOIN crna_question_option qo ON t.id = qo.question_id
+      WHERE t.${index} = $1
+      GROUP BY t.id`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
   
 }
 

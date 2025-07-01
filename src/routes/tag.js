@@ -254,4 +254,11 @@ tagRouter.get(
   TagController.reviewSpacedRepetitionQuestions,
 );
 
+tagRouter.post(
+  '/admin/duplicateQuestion',
+  authMiddleware('duplicate-question'),
+  validationMiddleware(tagValidations.duplicateQuestion),
+  TagController.duplicateQuestion,
+);
+
 module.exports = tagRouter;
