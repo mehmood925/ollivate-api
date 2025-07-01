@@ -517,7 +517,7 @@ class TagController {
   static async reviewSpacedRepetitionQuestions(req, res, next) {
     try {
       const user = req.headers.loggedUser;
-      const { spacedRepititionQuestions, totalCount } = await getSpacedRepetitionQuestions({
+      const { spacedRepititionQuestions } = await getSpacedRepetitionQuestions({
         userId: user.id,
         spacedRepititionLimit: CONSTANTS.REVIEW_SPACED_REPETITION_LIMIT,
       });
@@ -534,7 +534,7 @@ class TagController {
           lessonXp: 0,
           notAnsweredQuestions: questions,
           progress: 0,
-          totalQuestions: totalCount,
+          totalQuestions: questions.length,
         },
       });
     } catch (error) {
