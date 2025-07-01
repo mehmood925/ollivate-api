@@ -6022,6 +6022,96 @@
           }
         }
       }
+    },
+
+    "/api/v1/tag/admin/duplicateQuestion": {
+      "post": {
+        "tags": ["Web Console - Question Management"],
+        "summary": "Duplicate a Question",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer token for authentication",
+            "default": "Bearer {token}"
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "description": "Question duplication payload",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "ID of the question to duplicate",
+                  "example": 6
+                },
+                "duplicatingFor": {
+                  "type": "string",
+                  "description": "Target role for duplication (e.g., 'srna', 'crna')",
+                  "example": "srna"
+                }
+              },
+              "required": ["id", "duplicatingFor"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "id": 7353,
+                    "title": "Which hemodynamic change should be avoided in a patient with mitral stenosis?",
+                    "type": "question",
+                    "total_no_of_questions": 0,
+                    "format": "M.C.Q",
+                    "status": "active",
+                    "icon": null,
+                    "version": null,
+                    "code": "mitral_005",
+                    "linked_xp": 20,
+                    "images_url": null,
+                    "hint": null,
+                    "rationale": "A sudden increase in pulmonary vascular resistance (PVR) worsens mitral stenosis by increasing right ventricular workload, leading to right heart failure and pulmonary congestion. Mitral stenosis (MS) results in elevated left atrial pressure, pulmonary hypertension, and right ventricular strain. Patients with MS are highly sensitive to increases in pulmonary vascular resistance (PVR), which exacerbates pulmonary congestion and right heart failure. Avoiding factors that increase PVR (e.g., hypoxemia, hypercarbia, acidosis, nitrous oxide) is crucial to maintaining pulmonary circulation and oxygenation. Maintaining a controlled heart rate (60-70 bpm) ensures adequate diastolic filling and prevents worsening of LA pressure and pulmonary congestion. Etomidate is preferred for induction in unstable patients because it minimizes hemodynamic fluctuations.",
+                    "abbreviation": null,
+                    "total_attempts": 2,
+                    "correct_attempts": 1,
+                    "incorrect_attempts": 1,
+                    "hint_count": 1,
+                    "report_count": 0,
+                    "time_spent": "12759",
+                    "created_by": 26,
+                    "updated_by": null,
+                    "created_at": "2025-07-01T11:22:00.493Z",
+                    "updated_at": "2025-07-01T11:22:00.493Z",
+                    "flag_reason": null,
+                    "reference": "Stoelting's Anesthesia and Co-Existing Disease",
+                    "sort_order": null,
+                    "total_notes": null
+                }
+              }
+            }
+          },
+          "400": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 400,
+                "message": "This question already exists. Please verify the details and try again with a different question.",
+                "result": null
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
