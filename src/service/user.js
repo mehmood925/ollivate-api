@@ -100,7 +100,8 @@ class UserService {
       tutorial_tour_completed: params.tutorial_tour_completed ?? false,
       heart: roleTitle == CONSTANTS.ROLE_SRNA ? CONSTANTS.FREE_HEARTS : 0,
       uuid: uuidv4(),
-      ce_coins: roleTitle == CONSTANTS.ROLE_SRNA ?  0 : CONSTANTS.FREE_CE_COIN
+      ce_coins: roleTitle == CONSTANTS.ROLE_SRNA ?  0 : CONSTANTS.FREE_CE_COIN,
+      free_trial_status: CONSTANTS.PENDING
     });
 
     RedisCache.set(CONSTANTS.USER_EMAIL_OTP_ATTEMPTS, user.id, 1);
