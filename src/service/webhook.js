@@ -226,7 +226,7 @@ class WebhookService{
                 if(transData?.signedRenewalInfo?.offerIdentifier) this.#redeemOfferCode({ identifier: transData?.signedRenewalInfo?.offerIdentifier, userId });
 
                 // Handle user free trial 
-                // await checkAndExpireTrial(userData)
+                await checkAndExpireTrial(userData)
 
             } else {
                 userSubsObj = {
