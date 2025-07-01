@@ -398,6 +398,9 @@ module.exports = {
   CE_REDEMPTION_ALREADY_REDEEMED: {
     message: "CE credit has already been redeemed."
   },
+  CE_SUBMISSION_ALREADY_SCHEDULED: {
+    message: "CE submission is already scheduled."
+  },
   CE_INSUFFICIENT_COINS: {
     message: "Insufficient CE coins."
   },
