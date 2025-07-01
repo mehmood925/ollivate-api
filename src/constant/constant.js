@@ -85,6 +85,7 @@ module.exports = {
     SUCCESS:'success',
     FAILED: 'failed',
     EXPIRED: 'expired',
+    NOT_APPLICABLE: "not_applicable",
     
     
     IOS: 'ios',
