@@ -85,6 +85,7 @@ module.exports = {
     SUCCESS:'success',
     FAILED: 'failed',
     EXPIRED: 'expired',
+    NOT_APPLICABLE: "not_applicable",
     
     
     IOS: 'ios',
@@ -129,6 +130,10 @@ module.exports = {
         HEART: 'heart',
         SUBSCRIPTION_BUYING_PLATFORM: 'subscription_buying_platform',
         SUBSCRIPTION_ID: 'subscription_id',
+        FREE_TRIAL_AVAILED: "free_trial_availed",
+        TRIAL_START_DATE: "trial_start_date",
+        TRIAL_END_DATE: "trial_end_date",
+        FREE_TRIAL_STATUS: "free_trial_status",
         IOS_EVENT_DESC: ((event, subtype, amount, currency) => `PAYMENT CAPTURED IN EVENT : ${event} , SUBTYPE : ${subtype} FOR AMOUNT : ${amount} IN CURRENCY : ${currency}  `),
         GRACE_PERIOD: 'grace-period',
         EMPTY: '',
@@ -147,7 +152,9 @@ module.exports = {
         SUBSCRIPTION_HISTORY_CREATED: ((user, data) => `USER_SUBSCRIPTION_HISTORY CREATED FOR USER: ${user}, data: ${JSON.stringify(data)}`),
         SUBSCRIPTION_DELETED: ((data) => `subscription delete: ${JSON.stringify(data)}`),
         USER_SUBSCRIPTION_DELETED: ((data) => `user subscription deleted: ${JSON.stringify(data)}`),
-        USER_SUBS_UPDATED: 'user subscription updated'
+        USER_SUBS_UPDATED: 'user subscription updated',
+        UPDATE_USER_TRIAL_STATUS: ((userId, status) => `USERID: ${userId} TRIAL STATUS UPDATED TO: ${status}`),
+
       },
       IOS_STATUS: {
        STATUS: {
@@ -162,6 +169,11 @@ module.exports = {
         0: false
       }
       },
+      IOS_OFFER_DISCOUNT_TYPE: {
+        FREE_TRIAL: "FREE_TRIAL",
+        PAY_AS_YOU_GO: "PAY_AS_YOU_GO",
+        PAY_UP_FRONT: "PAY_UP_FRONT"
+      }
       
     },
 

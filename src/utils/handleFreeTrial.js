@@ -1,6 +1,9 @@
 const { CONSTANTS } = require("../constant/constant");
 const db = require('../utils/database');
 async function checkAndExpireTrial(user) {
+    // if trial_end_date is not present, then return
+    if (!user?.trial_end_date) return
+    
     const now = new Date();
     const trialEnd = new Date(user.trial_end_date);
 

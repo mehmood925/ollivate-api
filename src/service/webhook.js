@@ -34,6 +34,33 @@ class WebhookService{
         }
     }
 
+    static #calculateTrialEndDate(startDate, offerPeriod) {
+        const regex = /^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?$/;
+        const match = offerPeriod.match(regex);
+      
+        if (!match) return null;
+      
+        const years = parseInt(match[1] || "0", 10);
+        const months = parseInt(match[2] || "0", 10);
+        const weeks = parseInt(match[3] || "0", 10);
+        const days = parseInt(match[4] || "0", 10);
+    
+        // Use native Date
+        let trialEnd = new Date(startDate);
+        if (isNaN(trialEnd.getTime())) return null;
+    
+        // Add years
+        if (years) trialEnd.setUTCFullYear(trialEnd.getUTCFullYear() + years);
+        // Add months
+        if (months) trialEnd.setUTCMonth(trialEnd.getUTCMonth() + months);
+        // Add weeks
+        if (weeks) trialEnd.setUTCDate(trialEnd.getUTCDate() + weeks * 7);
+        // Add days
+        if (days) trialEnd.setUTCDate(trialEnd.getUTCDate() + days);
+    
+        return trialEnd.getTime();
+      }
+
     static async handleAppleIAPNotifications(payload){
         try{
             
@@ -176,7 +203,7 @@ class WebhookService{
             if(transData?.signedRenewalInfo.appAccountToken) {
                 // 1. **Get User Data**
                 const userData = await UserDal.getByIndex(
-                    "uuid",
+                   "uuid",
                     transData?.signedRenewalInfo.appAccountToken,
                     client
                 );
@@ -263,11 +290,30 @@ class WebhookService{
     
             if(userId) {
                 // 7. **Update User Subscription Status**
-                const user = await UserDal.updateById(userId, [
+                const updateFields = [
                     { column: CONSTANTS.IOS_WEBHOOK.COMMON.IS_PREMIUM, value: true },
                     { column: CONSTANTS.IOS_WEBHOOK.COMMON.HEART, value: -1 },
                     { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: subscription?.id }
-                ], client);
+                ];
+               
+
+                if(transData?.signedTransactionInfo?.offerDiscountType === CONSTANTS.IOS_WEBHOOK.IOS_OFFER_DISCOUNT_TYPE.FREE_TRIAL) {
+                    const trialEndDate = this.#calculateTrialEndDate(transData?.signedTransactionInfo?.purchaseDate, transData?.signedTransactionInfo?.offerPeriod)
+                    if (trialEndDate) {
+                        logger.info(`[iOS Webhook] Free trial calculation - purchaseDate: ${transData?.signedTransactionInfo?.purchaseDate}, offerPeriod: ${transData?.signedTransactionInfo?.offerPeriod}, trialEndDate: ${trialEndDate}`);
+                        updateFields.push(
+                            { column: CONSTANTS.IOS_WEBHOOK.COMMON.FREE_TRIAL_AVAILED, value: true },
+                            { column: CONSTANTS.IOS_WEBHOOK.COMMON.TRIAL_START_DATE, value: dateFormat(transData?.signedTransactionInfo?.purchaseDate) },
+                            { column: CONSTANTS.IOS_WEBHOOK.COMMON.TRIAL_END_DATE, value: dateFormat(trialEndDate) },
+                            { column: CONSTANTS.IOS_WEBHOOK.COMMON.FREE_TRIAL_STATUS, value: CONSTANTS.ACTIVE }
+                        );
+                        logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.UPDATE_USER_TRIAL_STATUS(userId, CONSTANTS.ACTIVE));
+                    } else {
+                        logger.info(`[iOS Webhook] Free trial calculation failed - purchaseDate: ${transData?.signedTransactionInfo?.purchaseDate}, offerPeriod: ${transData?.signedTransactionInfo?.offerPeriod}`);
+                    }
+                    
+                }
+                const user = await UserDal.updateById(userId, updateFields, client);
         
                 if (!user) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_UPDATE_USER);
                 logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_UPDATED(userId));
@@ -875,9 +921,15 @@ class WebhookService{
             logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.PAYMENT_CREATED(userId, userPaymentRes));
 
             // 9. **  Update user **
-            const userUpdateRes = await UserDal.updateById(userId, [
+            const updateFields = [
                 { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: updateSubs?.subscription_id }
-            ], client);
+            ];
+            if (userData?.free_trial_availed && userData?.free_trial_status === CONSTANTS.ACTIVE) {
+                updateFields.push({ column: CONSTANTS.IOS_WEBHOOK.COMMON.FREE_TRIAL_STATUS, value: CONSTANTS.EXPIRED });
+                logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.UPDATE_USER_TRIAL_STATUS(userId, CONSTANTS.EXPIRED));
+            }
+            const userUpdateRes = await UserDal.updateById(userId, updateFields, client);
+
             if (!userUpdateRes) throw new Error(errorMessages?.IOS_WEBHOOK_ERRORS.FAILED_TO_UPDATE_USER);
             logger.info(CONSTANTS?.IOS_WEBHOOK.MESSAGE.USER_UPDATED(userId));
     
@@ -1117,11 +1169,16 @@ class WebhookService{
                         {user_id: userId}
                     ], client)
                     if(remainSubs && remainSubs.length === 0) {
-                        // 9. **  Update user **
-                        const userUpdateRes = await UserDal.updateById(userId, [
+                        // 9. **  Update user **    
+                        const updateFields = [
                             { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_BUYING_PLATFORM, value: null },
                             {column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: 1} // FETCH FROM SUBSCRIPTIONS TO GET FREE SUBSCRIPTION ID AND ASSIGN IT
-                        ], client);
+                        ];
+                        if (userData?.free_trial_availed && userData?.free_trial_status === CONSTANTS.ACTIVE) {
+                            updateFields.push({ column: CONSTANTS.IOS_WEBHOOK.COMMON.FREE_TRIAL_STATUS, value: CONSTANTS.EXPIRED });
+                            logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.UPDATE_USER_TRIAL_STATUS(userId, CONSTANTS.EXPIRED));
+                        }
+                        const userUpdateRes = await UserDal.updateById(userId, updateFields, client);
                         if (!userUpdateRes) throw new Error(errorMessages?.IOS_WEBHOOK_ERRORS.FAILED_TO_UPDATE_USER);
                         logger.info(CONSTANTS?.IOS_WEBHOOK.MESSAGE.USER_UPDATED(userId));
                     }
@@ -1215,10 +1272,17 @@ class WebhookService{
                 ], client)
                 if(remainSubs && remainSubs.length === 0) {
                     // 9. **  Update user **
-                    const userUpdateRes = await UserDal.updateById(userId, [
+                    const updateFields = [
                         { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_BUYING_PLATFORM, value: null },
-                        {column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: 1} // FETCH FROM SUBSCRIPTIONS TO GET FREE SUBSCRIPTION ID AND ASSIGN IT
-                    ], client);
+                        { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: 1 } // FETCH FROM SUBSCRIPTIONS TO GET FREE SUBSCRIPTION ID AND ASSIGN IT
+                    ];
+                    
+                    // Add free trial status update if user had free trial
+                    if (userData?.free_trial_availed && userData?.free_trial_status === CONSTANTS.ACTIVE) {
+                        updateFields.push({ column: CONSTANTS.IOS_WEBHOOK.COMMON.FREE_TRIAL_STATUS, value: CONSTANTS.EXPIRED });
+                        logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.UPDATE_USER_TRIAL_STATUS(userId, CONSTANTS.EXPIRED));
+                    }
+                    const userUpdateRes = await UserDal.updateById(userId, updateFields, client);
                     if (!userUpdateRes) throw new Error(errorMessages?.IOS_WEBHOOK_ERRORS.FAILED_TO_UPDATE_USER);
                     logger.info(CONSTANTS?.IOS_WEBHOOK.MESSAGE.USER_UPDATED(userId));
                 }
