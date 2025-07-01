@@ -203,6 +203,9 @@ class EvaulationFormDal {
       if (submissionStatus === CONSTANTS.AANA_STATUSES.SUCCESS) {
         throw new Error(ERROR_CODES.CE_REDEMPTION_ALREADY_REDEEMED.message);
       }
+      if (submissionStatus === CONSTANTS.AANA_STATUSES.PENDING) {
+        throw new Error(ERROR_CODES.CE_SUBMISSION_ALREADY_SCHEDULED.message);
+      }
       if (submissionDate && daysRemaining <= 0) {
         throw new Error(ERROR_CODES.CE_REDEMPTION_EXPIRED.message);
       }
