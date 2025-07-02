@@ -35,11 +35,12 @@ class WebhookService{
     }
 
     static #calculateTrialEndDate(startDate, offerPeriod) {
+        logger.info(`[iOS Webhook] Calculating trial end date - startDate: ${startDate}, offerPeriod: ${offerPeriod}`);
         const regex = /^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?$/;
         const match = offerPeriod.match(regex);
-      
+        logger.info(`[iOS Webhook] Match result: ${JSON.stringify(match)}`);
         if (!match) return null;
-      
+        logger.info(`[iOS Webhook] Match result: ${JSON.stringify(match)}`);
         const years = parseInt(match[1] || "0", 10);
         const months = parseInt(match[2] || "0", 10);
         const weeks = parseInt(match[3] || "0", 10);
@@ -289,6 +290,7 @@ class WebhookService{
             logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.PAYMENT_CREATED(userId, userPaymentRes));
     
             if(userId) {
+                logger.info(`[iOS Webhook] Entered userId block for user: ${userId}`);
                 // 7. **Update User Subscription Status**
                 const updateFields = [
                     { column: CONSTANTS.IOS_WEBHOOK.COMMON.IS_PREMIUM, value: true },
@@ -296,10 +298,13 @@ class WebhookService{
                     { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: subscription?.id }
                 ];
                
-
+                logger.info(`[iOS Webhook] Initial updateFields: ${JSON.stringify(updateFields)}`);
                 logger.info(`[iOS Webhook] Free trial calculation starting - offerDiscountType: ${transData?.signedTransactionInfo?.offerDiscountType}, Type: ${CONSTANTS.IOS_WEBHOOK.IOS_OFFER_DISCOUNT_TYPE.FREE_TRIAL}`);
+
                 if(transData?.signedTransactionInfo?.offerDiscountType === CONSTANTS.IOS_WEBHOOK.IOS_OFFER_DISCOUNT_TYPE.FREE_TRIAL) {
-                    const trialEndDate = this.#calculateTrialEndDate(transData?.signedTransactionInfo?.purchaseDate, transData?.signedTransactionInfo?.offerPeriod)
+                    logger.info(`[iOS Webhook] Entered FREE_TRIAL for user: ${userId}`);
+                    const trialEndDate = this.#calculateTrialEndDate(transData?.signedTransactionInfo?.purchaseDate, transData?.signedTransactionInfo?.offerPeriod);
+                    logger.info(`[iOS Webhook] Calculated trialEndDate: ${trialEndDate}`);
                     if (trialEndDate) {
                         logger.info(`[iOS Webhook] Free trial calculation - purchaseDate: ${transData?.signedTransactionInfo?.purchaseDate}, offerPeriod: ${transData?.signedTransactionInfo?.offerPeriod}, trialEndDate: ${trialEndDate}`);
                         updateFields.push(
@@ -315,6 +320,7 @@ class WebhookService{
                     
                 }
                 logger.info(`[iOS Webhook] Free trial calculation ending - offerDiscountType: ${transData?.signedTransactionInfo?.offerDiscountType}, Type: ${CONSTANTS.IOS_WEBHOOK.IOS_OFFER_DISCOUNT_TYPE.FREE_TRIAL}`);
+                logger.info(`[iOS Webhook] Final updateFields before DB update: ${JSON.stringify(updateFields)}`);
 
                 const user = await UserDal.updateById(userId, updateFields, client);
         
