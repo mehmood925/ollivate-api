@@ -297,6 +297,7 @@ class WebhookService{
                 ];
                
 
+                logger.info(`[iOS Webhook] Free trial calculation starting - offerDiscountType: ${transData?.signedTransactionInfo?.offerDiscountType}, Type: ${CONSTANTS.IOS_WEBHOOK.IOS_OFFER_DISCOUNT_TYPE.FREE_TRIAL}`);
                 if(transData?.signedTransactionInfo?.offerDiscountType === CONSTANTS.IOS_WEBHOOK.IOS_OFFER_DISCOUNT_TYPE.FREE_TRIAL) {
                     const trialEndDate = this.#calculateTrialEndDate(transData?.signedTransactionInfo?.purchaseDate, transData?.signedTransactionInfo?.offerPeriod)
                     if (trialEndDate) {
@@ -313,6 +314,8 @@ class WebhookService{
                     }
                     
                 }
+                logger.info(`[iOS Webhook] Free trial calculation ending - offerDiscountType: ${transData?.signedTransactionInfo?.offerDiscountType}, Type: ${CONSTANTS.IOS_WEBHOOK.IOS_OFFER_DISCOUNT_TYPE.FREE_TRIAL}`);
+
                 const user = await UserDal.updateById(userId, updateFields, client);
         
                 if (!user) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_UPDATE_USER);
