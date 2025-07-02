@@ -2728,6 +2728,13 @@ class CrnaTagService {
     // Prepare new question data
     questionData.created_by = user.id;
 
+    // Refreshing icon/images
+    questionData.icon = null
+    questionData.images_url = {
+      hintUrl: null,
+      rationaleUrl: null,
+    }
+
     // Insert new question
     const newQuestion = await CrnaTagDal.create(questionData);
 

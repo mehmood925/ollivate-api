@@ -3489,6 +3489,13 @@ if (vertical_pdf) {
     // Prepare new question data
     questionData.created_by = user.id;
 
+    // Refreshing icon/images
+    questionData.icon = null
+    questionData.images_url = {
+      hintUrl: null,
+      rationaleUrl: null,
+    }
+
     // Insert new question
     const newQuestion = await TagDal.create(questionData);
 
