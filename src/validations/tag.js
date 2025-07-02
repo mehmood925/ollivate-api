@@ -248,6 +248,7 @@ module.exports.listConsoleQuestions = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
   limit: Joi.number().min(1).max(1000).required(),
   filters: Joi.object({
+    orphanQuestions: Joi.boolean().strict().required(),
     targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
     name: Joi.array()
       .items(

@@ -780,7 +780,7 @@ static async getFirstAndLastEntry(params) {
       ttr.parent_id
     FROM 
       crna_tag q
-    INNER JOIN 
+    LEFT JOIN 
       crna_tag_tag_rel ttr ON q.id = ttr.tag_id
     WHERE 
       q.type = 'question'
@@ -823,7 +823,7 @@ static async getFirstAndLastEntry(params) {
 
     FROM 
       tag_hierarchy th
-    INNER JOIN 
+    LEFT JOIN 
       crna_tag t ON th.parent_id = t.id AND t.type = 'topic'
     LEFT JOIN 
       "user" u ON th.created_by = u.id
@@ -880,6 +880,8 @@ static async getFirstAndLastEntry(params) {
     } else if (toDate) {
       whereClauses.push(`th.created_at <= '${toDate}'`);
     }
+
+    if(typeof filters?.orphanQuestions === "boolean") whereClauses.push(`t.id IS ${filters?.orphanQuestions ? 'NULL' : 'NOT NULL'} AND th.tag_id IS ${filters?.orphanQuestions ? 'NULL' : 'NOT NULL'}`)
 
     if (whereClauses.length > 0) {
       baseQuery += ' WHERE ' + whereClauses.join(' AND ');
