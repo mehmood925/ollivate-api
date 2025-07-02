@@ -1543,7 +1543,7 @@ if (vertical_pdf) {
     const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
     const questionTypes = [CONSTANTS.MCQ];
     const creationTimeRange = await TagDal.getFirstAndLastEntry(params);
-    const questions = await TagDal.getAllDropdownTitles(params);
+    const questions = []//await TagDal.getAllDropdownTitles(params);
     params.type = CONSTANTS.TOPIC;
     const topics = await TagDal.getAllDropdownTitles(params);
     return {
@@ -1564,7 +1564,7 @@ if (vertical_pdf) {
     const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
     const questionTypes = [CONSTANTS.MCQ];
     const creationTimeRange = await CrnaTagDal.getFirstAndLastEntry(params);
-    const questions = await CrnaTagDal.getAllDropdownTitles(params);
+    const questions = []//await CrnaTagDal.getAllDropdownTitles(params);
     params.type = CONSTANTS.TOPIC;
     const topics = await CrnaTagDal.getAllDropdownTitles(params);
     return {
@@ -3518,6 +3518,21 @@ if (vertical_pdf) {
     return newQuestion;
   }
   
+  static async getQuestions(params){
+    const { limit, page, search } = params;
+    const recordsFetchLimit = Number(limit)
+    const pagination = { limit: recordsFetchLimit, skip: (Number(page) - 1) * recordsFetchLimit };
+    const filter = { type: 'question' }
+    const sortBy = { column: 'created_at' }
+    const [questions, countResult] = await Promise.all([
+      TagDal.getByFilter({ filter, pagination, search, columns:['id', 'title'], sortBy }),
+      TagDal.getByFilter({ filter, search, columns:['COUNT(id)'] })
+    ])
+// console.log(countResult)
+    const totalRecords = countResult.length ? (countResult.pop()?.count ?? 0) : 0
+    return { questions, totalRecords }
+  }
+
 }
 
 module.exports = { TagService };

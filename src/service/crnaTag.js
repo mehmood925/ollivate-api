@@ -2756,6 +2756,21 @@ class CrnaTagService {
     await CrnaQuestionOptionDal.bulkInsert(optionsData);
     return newQuestion;
   }
+
+  static async getQuestions(params){
+    const { limit, page, search } = params;
+    const recordsFetchLimit = Number(limit)
+    const pagination = { limit: recordsFetchLimit, skip: (Number(page) - 1) * recordsFetchLimit };
+    const filter = { type: 'question' }
+    const sortBy = { column: 'created_at' }
+    const [questions, countResult] = await Promise.all([
+      CrnaTagDal.getByFilter({ filter, pagination, search, columns:['id', 'title'], sortBy }),
+      CrnaTagDal.getByFilter({ filter, columns:['COUNT(id)'], search })
+    ])
+
+    const totalRecords = countResult.length ? (countResult.pop()?.count ?? 0) : 0
+    return { questions, totalRecords }
+  }
 }
 
 module.exports = { CrnaTagService };

@@ -6112,6 +6112,108 @@
           }
         }
       }
+    },
+
+    "/api/v1/tag/admin/questions": {
+      "get": {
+        "tags": ["Web Console - Question Management"],
+        "summary": "Questions List to Show in Drop Down for Filtering",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer token for authentication",
+            "default": "Bearer {token}"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "targetRole",
+            "in": "query",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "questions": [
+                        {
+                            "id": 13,
+                            "title": "How does hydromorphone undergo metabolism?"
+                        },
+                        {
+                            "id": 15,
+                            "title": "What is a potential complication of hydromorphone 3 glucuronide accumulation in renal failure?"
+                        },
+                        {
+                            "id": 16,
+                            "title": "Why does alfentanil have a rapid onset and short duration of action?"
+                        },
+                        {
+                            "id": 17,
+                            "title": "How is morphine metabolized in the body?"
+                        },
+                        {
+                            "id": 18,
+                            "title": "Which opioids are preferred in patients with renal failure?"
+                        },
+                        {
+                            "id": 19,
+                            "title": "How is codeine metabolized in the body?"
+                        },
+                        {
+                            "id": 20,
+                            "title": "Which opioids are metabolized by CYP 2D6?"
+                        },
+                        {
+                            "id": 21,
+                            "title": "Into what is hydrocodone metabolized?"
+                        },
+                        {
+                            "id": 22,
+                            "title": "How is remifentanil metabolized due to its ester structure?"
+                        },
+                        {
+                            "id": 24,
+                            "title": "What is the context sensitive half time of remifentanil regardless of the duration of infusion?"
+                        }
+                    ],
+                    "pagination": {
+                        "currentPage": 582,
+                        "totalRecords": 5866,
+                        "totalPages": 587,
+                        "recordsPerPage": 10
+                    }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

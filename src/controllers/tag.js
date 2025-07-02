@@ -9,7 +9,7 @@ const {
   getUserStarRemainingCount,
   getUnclaimedQuestsCount,
 } = require('../utils/authorization');
-const { getDefaultTargetRole } = require('../utils/common');
+const { getDefaultTargetRole, createPagination } = require('../utils/common');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 const { PackagesController } = require('./packages');
@@ -623,6 +623,28 @@ class TagController {
       return responseHandler({
         response: res,
         result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async getQuestions(req, res, next) {
+    try {
+      const { query } = req;
+      const {  targetRole, page, limit } = query;
+
+      const TargetTagService = targetRole === CONSTANTS.ROLE_SRNA ? TagService : CrnaTagService;
+      const { questions, totalRecords } = await TargetTagService.getQuestions(query);
+
+      const pagination = createPagination(page, totalRecords, limit)
+
+      return responseHandler({
+        response: res,
+        result:{
+          questions,
+          pagination
+        },
       });
     } catch (error) {
       return next(error);

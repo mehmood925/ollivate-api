@@ -2359,6 +2359,36 @@ static async getFirstAndLastEntry(params) {
     if (result.rows.length === 0) return null;
     return result.rows[0];
   }
+
+  static async getByFilter(params) {
+    const { filter = {}, pagination = {}, search='', columns=['*'], sortBy={} } = params;
+    const { limit, skip } = pagination;
+
+    let qParams = [];
+    let whereClauses = `1=1`;
+
+    Object.keys(filter).map(
+      (col, indx) => (whereClauses += ` AND ${col} = $${indx + 1}`),
+    );
+    if (Object.values(filter).length) qParams = [...Object.values(filter)];
+
+    if(search) whereClauses += ` AND title ILIKE '%${search}%'`
+
+    let query = `SELECT 
+      ${columns}
+      FROM
+        crna_tag
+      WHERE ${whereClauses}
+    `;
+
+    if(sortBy.column) query += ` ORDER BY ${sortBy.column} ${sortBy.value ?? 'DESC'}`
+
+    if (typeof skip == 'number' && typeof limit == 'number')
+      query += `  OFFSET ${skip} LIMIT ${limit}`;
+   
+    const result = await pool.query(query, qParams);
+    return result.rows;
+  }
   
 }
 

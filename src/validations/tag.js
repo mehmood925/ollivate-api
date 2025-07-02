@@ -537,3 +537,10 @@ module.exports.duplicateQuestion = Joi.object({
   id: Joi.number().strict().required(),
   duplicatingFor: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
 });
+
+module.exports.getQuestions = Joi.object({
+  page: Joi.number().required(),
+  limit: Joi.number().required(),
+  search: safeString.string().htmlStrip().withoutEquals().allow(''),
+  targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
+});

@@ -261,4 +261,11 @@ tagRouter.post(
   TagController.duplicateQuestion,
 );
 
+tagRouter.get(
+  '/admin/questions',
+  authMiddleware('get-questions'),
+  validationMiddleware(tagValidations.getQuestions, isGet=true),
+  TagController.getQuestions,
+);
+
 module.exports = tagRouter;
