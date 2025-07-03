@@ -261,6 +261,18 @@ tagRouter.post(
   TagController.duplicateQuestion,
 );
 
+tagRouter.put(
+  '/admin/duplicateQuestion',
+  authMiddleware('update-duplicate-question'),
+  uploads.fields([
+    { name: 'icon' },
+    { name: 'hintUrl' },
+    { name: 'rationaleUrl' }
+  ]),
+  validationMiddleware(tagValidations.updateDuplicateQuestion),
+  TagController.duplicateQuestion,
+);
+
 tagRouter.get(
   '/admin/questions',
   authMiddleware('get-questions'),
