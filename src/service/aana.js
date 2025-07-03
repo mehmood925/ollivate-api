@@ -10,6 +10,8 @@ const errorMessages = require('../constant/error-messages');
 const { AAnaDetailDal } = require('../dal/aanaDetail');
 const { dateFormat, jsDateToMillis, replaceDocPlaceholders, generateDocBufferToPdfBuffer } = require('../utils/common');
 const path = require('path');
+const { uploadFileToS3 } = require('../utils/s3BucketConfig');
+const { AanaCertificateService } = require('./aanaCertificate');
 
 class AanaService {
   static async getClient() {
@@ -58,46 +60,17 @@ class AanaService {
     }
   }
 
-  static async #generatePDFBASE64Str(data) {
-    //Replacing doc file placeholders 
-    const filePath = path.resolve(__dirname, '../data/documents/aana_certificate.docx');
-    const doc = replaceDocPlaceholders(data, filePath)
-    
-    // Generate docx buffer (in-memory)
-    const docxBuf = doc.getZip().generate({ type: 'nodebuffer' });
-  
-    // Convert docx buffer to pdf (also in-memory)
-    const pdfBuf = await generateDocBufferToPdfBuffer(docxBuf);
-
-    // Return base64 string
-    return pdfBuf.toString('base64');
-  }
-  
   
   static async aanaCertificate(params){
     const { topic_id, user } = params;
     const isTagTopic = await CrnaTagDal.isTagOfType(topic_id, CONSTANTS.TOPIC);
     if(!isTagTopic) throw new CustomError(errorMessages.INVALID_TOPIC_ID);
-    
-    const userTag = await CrnaUserTagDal.getTagUserTagColsSpecific({ tagId: topic_id, userId: user.id, cols: ['ut.aana_evaluation_form_status, ut.submission_date, t.ce_credits', 'ut.evaluation_form_payload'] })
-    if(userTag.aana_evaluation_form_status !== CONSTANTS.AANA_STATUSES.SUCCESS) throw new CustomError(errorMessages.CERTIFICATE_NOT_AVAILABLE)
-    const aanaDetails = await AAnaDetailDal.getByFilter({ filter: { topic_id }, cols: ['course_end_date', 'course_id', 'class_id'] })
-    const aanaDetail = aanaDetails.length ? aanaDetails.pop() : {};
+    const filter = { user_id: user.id, topic_id }
+    const certificate = await AanaCertificateService.getCertificate({ filter, cols: 'certificate' })
 
-    const aanaEvaluationResponseDynamicDateKey = (Object.keys(userTag.evaluation_form_payload) || {}) [0]
-    const result = {
-      hospital_name: '',
-      user_name: user.aana_name ?? user.display_name,
-      aana_member_id: userTag.evaluation_form_payload[aanaEvaluationResponseDynamicDateKey]?.aanaMemberID,
-      date_of_participation: dateFormat(jsDateToMillis(userTag.submission_date)),
-      ce_credits_awarded: userTag.ce_credits,
-      class_id: aanaDetail?.class_id,
-      code_number: aanaDetail?.course_id,
-      expiration_date: dateFormat(jsDateToMillis(aanaDetail?.course_end_date))
-    };
+    if(!certificate.length) throw new CustomError(errorMessages.CERTIFICATE_NOT_AVAILABLE)
 
-    const file = await this.#generatePDFBASE64Str(result)
-    return file;
+    return certificate.pop();
   }
 }
 
