@@ -1358,42 +1358,104 @@ class CrnaTagService {
   }
 
   static async finalizeLevelAndLesson(lastLevel, params) {
+
     let levelId;
     let lessonId;
     if (!lastLevel) {
-      ({ levelId, lessonId } =
-        await CrnaTagService.createFirstLevelAndLesson(params));
-      await CrnaTagService.createRevisedLesson(levelId);
-    } else {
-      levelId = lastLevel.id;
-      const lessons = await CrnaTagDal.getLessonByLevelId(lastLevel.id);
-      const newLessonCount = lessons?.length || 0;
-      if (newLessonCount === 3) {
-        if (lessons[0].total_no_of_questions === 8) {
-          const levelTitle = CrnaTagService.createLevelAndLessonTitle(
-            'Level',
-            lastLevel.title,
-          );
-          ({ levelId } = await CrnaTagService.createNextLevelAndLesson(
-            levelTitle,
-            params,
-          ));
-          await CrnaTagService.createRevisedLesson(levelId);
-        }
-        lessonId = lessons[0].tag_id;
-      } else if (newLessonCount < 3 && lessons[0].total_no_of_questions < 8) {
-        lessonId = lessons[0].tag_id;
-      } else {
-        const previousLesson = lessons[0];
-        const lessonTitle = CrnaTagService.createLevelAndLessonTitle(
-          'Lesson',
-          previousLesson.title,
-        );
 
-        lessonId = await CrnaTagService.createNewLessonInExistingLevel(
-          lessonTitle,
-          levelId,
-        );
+      const obj =
+        await CrnaTagService.createFirstLevelAndLesson(params);
+        levelId = obj.levelId
+        lessonId = obj.lessonId
+        // await CrnaTagService.createRevisedLesson(levelId);
+
+    } else {
+
+      levelId = lastLevel.id;
+
+      const lessons = await CrnaTagDal.getLessonByLevelId(lastLevel.id);
+
+      const newLessonCount = lessons?.length || 0;
+      const _lessonId = lessons[0].tag_id;
+
+      const userTagExistance = await CrnaUserTagDal.getByIndex('tag_id', _lessonId)
+
+      if (!userTagExistance) { 
+
+        if (newLessonCount === 1) {
+
+          if (lessons[0].total_no_of_questions === 5) {
+            const levelTitle = CrnaTagService.createLevelAndLessonTitle(
+              'Level',
+              lastLevel.title,
+            );
+
+            const obj = await CrnaTagService.createNextLevelAndLesson(
+              levelTitle,
+              params,
+            );
+
+            levelId = obj.levelId
+            lessonId = obj.lessonId
+            // await CrnaTagService.createRevisedLesson(levelId);
+          } else {
+
+            lessonId = lessons[0].tag_id;
+
+          }
+        } 
+        // else if (newLessonCount <= 1 && lessons[0].total_no_of_questions < 4) {
+
+        //   lessonId = lessons[0].tag_id;
+
+        // } else {
+        //   const previousLesson = lessons[0];
+        //   const lessonTitle = CrnaTagService.createLevelAndLessonTitle(
+        //     'Lesson',
+        //     previousLesson.title,
+        //   );
+
+        //   lessonId = await CrnaTagService.createNewLessonInExistingLevel(
+        //     lessonTitle,
+        //     levelId,
+        //   );
+        // }  
+      } 
+      else {
+
+        if (newLessonCount === 1) {
+
+            const levelTitle = CrnaTagService.createLevelAndLessonTitle(
+              'Level',
+              lastLevel.title,
+            );
+
+            const obj = await CrnaTagService.createNextLevelAndLesson(
+              levelTitle,
+              params,
+            );
+
+            levelId = obj.levelId
+            lessonId = obj.lessonId
+
+            // await CrnaTagService.createRevisedLesson(levelId);
+
+        } 
+        // else {
+
+        //   const previousLesson = lessons[0];
+
+        //   const lessonTitle = CrnaTagService.createLevelAndLessonTitle(
+        //     'Lesson',
+        //     previousLesson.title,
+        //   );
+
+        //   lessonId = await CrnaTagService.createNewLessonInExistingLevel(
+        //     lessonTitle,
+        //     levelId,
+        //   );
+
+        // } 
       }
     }
     return lessonId;

@@ -325,7 +325,7 @@ module.exports.createQuestion = Joi.object({
     // .withoutEquals()
     .trim()
     .max(100000)
-    .required(),
+    .optional(),
   rational: safeString
     .string()
     .htmlStrip()
@@ -380,8 +380,7 @@ module.exports.updateQuestion = Joi.object({
     // .withoutEquals()
     .trim()
     .max(100000)
-    .required()
-    .allow(null),
+    .optional(),
   rational: safeString
     .string()
     .htmlStrip()

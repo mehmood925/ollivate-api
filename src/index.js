@@ -11,7 +11,7 @@ const swaggerDocument = require('./swagger.json');
 const { setRouter } = require('./routes/api');
 const { globalErrorHandler } = require('./utils/response');
 // const { DashboardCron } = require('./crons/dashboard');
-const { InactivityNotifications } = require('./crons/inactivityNotifications');
+// const { InactivityNotifications } = require('./crons/inactivityNotifications');
 const { logger } = require('./utils/logger');
 const { WebhookController } = require('./controllers/webhookController');
 const errorMessages = require('./constant/error-messages');;
@@ -96,7 +96,7 @@ app.use(AWSXRay.express.closeSegment());
 
 // CRON JOBS
 // DashboardCron.updateDashboardData();
-InactivityNotifications.processInactivityNotifications();
+// InactivityNotifications.processInactivityNotifications();
 CeSubmissionCron.scheduleCeSubmissionProcessing()
 
 // EXPRESS APP SERVER

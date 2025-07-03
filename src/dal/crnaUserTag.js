@@ -213,6 +213,13 @@ class CrnaUserTagDal {
 
     await pool.query(updateQuery, flatValues);
   }
+
+  static async getByIndex(index, value) {
+    const query = `SELECT * FROM "crna_user_tag" WHERE "${index}" = $1`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
 }
 
 module.exports = { CrnaUserTagDal };
