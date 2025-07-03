@@ -96,4 +96,7 @@ module.exports = {
         apple_trial_period_value = 14
     WHERE sub_title IS DISTINCT FROM 'Free';
   `,
+  down: `
+   
+  `,
 }; 

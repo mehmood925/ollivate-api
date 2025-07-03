@@ -11,4 +11,7 @@ module.exports = {
       END IF;
     END $$;
   `,
+  down: `
+   
+  `,
 }; 
