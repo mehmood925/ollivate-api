@@ -41,7 +41,7 @@ async function saveAanaCertificate(params){
         // Convert docx buffer to pdf (also in-memory)
         const buffer = await generateDocBufferToPdfBuffer(docxBuf);
         const file = { buffer, mimetype: 'application/pdf' }
-        const fileName = `${userId}_${topicId}_aana_certificate.pdf`;
+        const fileName = `certificate_${userId}_${topicId}.pdf`;
         const certificate = await uploadFileToS3Folder(file, fileName, CONSTANTS.AANA_CERTIFICATES_S3_FOLDER_PATH)
         AanaCertificateService.saveCertificate({ topic_id: topicId, user_id: userId, certificate })
     }catch(err){
