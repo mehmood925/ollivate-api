@@ -313,6 +313,7 @@ module.exports = {
     },
     REVIEW_SPACED_REPETITION_LIMIT: 10,
     VALID_PLATFORMS : ['web', 'android', 'ios'],
-    REDO_PROGRESS: 'redo_progress'
+    REDO_PROGRESS: 'redo_progress',
+    AANA_CERTIFICATES_S3_FOLDER_PATH: 'crna/aana certificates'
   },
 };

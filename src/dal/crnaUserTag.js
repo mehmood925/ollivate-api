@@ -168,7 +168,7 @@ class CrnaUserTagDal {
   
   static async getPendingCESubmissions(userIds) {
     const query = `
-        SELECT id, user_id, evaluation_form_payload, aana_evaluation_form_response FROM "crna_user_tag"
+        SELECT id, user_id, tag_id, evaluation_form_payload, aana_evaluation_form_response FROM "crna_user_tag"
         WHERE aana_evaluation_form_status = 'pending'
         AND tag_type = 'topic'
         AND user_id = ANY($1::int[])
