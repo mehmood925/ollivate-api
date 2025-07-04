@@ -1181,7 +1181,9 @@ class WebhookService{
                         // 9. **  Update user **    
                         const updateFields = [
                             { column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_BUYING_PLATFORM, value: null },
-                            {column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: 1} // FETCH FROM SUBSCRIPTIONS TO GET FREE SUBSCRIPTION ID AND ASSIGN IT
+                            {column: CONSTANTS.IOS_WEBHOOK.COMMON.SUBSCRIPTION_ID, value: 1} , // FETCH FROM SUBSCRIPTIONS TO GET FREE SUBSCRIPTION ID AND ASSIGN IT
+                            {column: CONSTANTS.IOS_WEBHOOK.COMMON.IS_PREMIUM, value: false },
+                            {column: CONSTANTS.IOS_WEBHOOK.COMMON.HEART, value: 10} 
                         ];
                         if (userData?.free_trial_availed && userData?.free_trial_status === CONSTANTS.ACTIVE) {
                             updateFields.push({ column: CONSTANTS.IOS_WEBHOOK.COMMON.FREE_TRIAL_STATUS, value: CONSTANTS.EXPIRED });
