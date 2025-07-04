@@ -10,9 +10,9 @@ const FileType = require('file-type');
 const uploads = multer({
   storage: multer.memoryStorage(),
   // Default 1MB limit is too small for PDF files which often contain images, 
-  // multiple pages, or high-quality content. 10MB allows for more complex documents
+  // multiple pages, or high-quality content. 25MB allows for more complex documents
   // while still maintaining reasonable server load and upload times.
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit // 1MB limit
+  limits: { fileSize: 25 * 1024 * 1024 }, // 25MB limit
   fileFilter: (req, file, cb) => {
     const filetypes = /jpeg|jpg|png|svg|pdf/;
     const extname = filetypes.test(

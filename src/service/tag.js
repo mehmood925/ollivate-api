@@ -2312,7 +2312,7 @@ if (vertical_pdf) {
 
     // Try to get hierarchy tree from cache first
     let hierarchyTree = await RedisCache.get(CONSTANTS.HIERARCHY_TREE, CONSTANTS.ROLE_SRNA);
-    let parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains;
+    let parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, levelsKeys;
 
     if (!hierarchyTree) {
       // Build new hierarchy tree
@@ -2326,19 +2326,20 @@ if (vertical_pdf) {
         300 // 5 minutes cache
       );
 
-      ({ parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains } = result);
+      ({ parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, levelsKeys } = result);
     } else {
       // Parse cached hierarchy tree
       const parsedTree = JSON.parse(hierarchyTree);
-      ({ parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains } = parsedTree);
+      ({ parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains , levelsKeys} = parsedTree);
     }
 
     logger.info('****** lessons keys list in db ******* ', JSON.stringify(lessonKeys))
 
-    const [reviewLessons, revisedLessons, lessons] = await Promise.all([
+    const [reviewLessons, revisedLessons, lessons, redoLevels] = await Promise.all([
       reviewLessonKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_REVIEW_LESSON}${userId}`, reviewLessonKeys) : [],
       revisedLessonKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_REVISED_LESSON}${userId}`, revisedLessonKeys) : [],
-      lessonKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys) : []
+      lessonKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_LESSON}${userId}`, lessonKeys) : [],
+      levelsKeys.length ? RedisCache.mget(`${CONSTANTS.CACHE_REDO_LEVEL}${userId}`, levelsKeys) : []
     ]);
 
     logger.info(`****** cache user lessons  ******* userId ${userId}`, JSON.stringify(lessons))
@@ -2355,6 +2356,10 @@ if (vertical_pdf) {
       lessonKeys.map((key, i) => [key, lessons[i]])
         .filter(([_, value]) => value !== null && value !== undefined)
     );
+
+    const redoLevelMap = Object.fromEntries(
+      levelsKeys.map((key, i) => [key, redoLevels[i]])
+        .filter(([_, value]) => value !== null && value !== undefined))
 
     logger.info(` *********** LessonMap *********** => UserId ${userId}`, JSON.stringify(lessonMap))
 
@@ -2374,7 +2379,8 @@ if (vertical_pdf) {
           parentChildMap,
           reviewLessonMap,
           lessonMap,
-          revisedLessonMap
+          revisedLessonMap,
+          redoLevelMap
         )
       )
     );
@@ -2391,6 +2397,7 @@ if (vertical_pdf) {
     const lessonKeys = [];
     const domains = []
     const categories = []
+    const levelsKeys = []
 
     if (role === CONSTANTS.SRNA) {
       allTags = await TagDal.getAllTagsHierarchy(userId);
@@ -2408,6 +2415,7 @@ if (vertical_pdf) {
 
       if (tag.type === CONSTANTS.LEVEL && role === CONSTANTS.SRNA) {
         reviewLessonKeys.push(`${tag.id}`);
+        levelsKeys.push(`${tag.id}`);
       }
 
       if (tag.type === CONSTANTS.LESSON) {
@@ -2429,7 +2437,7 @@ if (vertical_pdf) {
 
     return {
       parentChildMap, allTagsMap,
-      reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories
+      reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories,levelsKeys
     };
 
   }
@@ -2442,6 +2450,7 @@ if (vertical_pdf) {
     reviewLessonMap,
     lessonMap,
     revisedLessonMap,
+    redoLevelMap,
     visitedTags = new Set()
   ) {
     if (visitedTags.has(tag.id)) return tag;
@@ -2458,6 +2467,9 @@ if (vertical_pdf) {
 
       tag[CONSTANTS.REVIEW_LESSON_COMPLETED] = reviewLesson?.progress === 100;
       tag[CONSTANTS.REVIEW_LESSON_PROGRESS] = reviewLesson?.progress || 0;
+      tag[CONSTANTS.REDO_PROGRESS] = redoLevelMap[cacheKey]
+        ? Math.ceil((JSON.parse(redoLevelMap[cacheKey]).progress || 0))
+          : null;
     }
 
     // Handle LESSON tags (Standard or Revised)
@@ -2498,6 +2510,7 @@ if (vertical_pdf) {
         reviewLessonMap,
         lessonMap,
         revisedLessonMap,
+        redoLevelMap,
         visitedTags
       );
       tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;

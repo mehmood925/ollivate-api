@@ -14,6 +14,10 @@ class SubscriptionDal {
         features,
         android_subs_id,
         ios_subs_id,
+        stripe_trial_period_value,
+        apple_trial_period_value,
+        android_trial_period_value,
+        trial_period_unit,
         created_at, 
         updated_at
       FROM 
