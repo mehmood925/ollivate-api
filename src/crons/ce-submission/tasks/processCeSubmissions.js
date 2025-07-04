@@ -8,7 +8,7 @@ const { AanaCertificateService } = require('../../../service/aanaCertificate');
 const { UserService } = require('../../../service/user');
 
 const { getLatestTimestamp, getCreditsFromOldestPayload } = require('../../../utils/evaluationForm');
-const { uploadFileToS3 } = require('../../../utils/s3BucketConfig');
+const { uploadFileToS3Folder } = require('../../../utils/s3BucketConfig');
 const { replaceDocPlaceholders, dateFormat, jsDateToMillis, generateDocBufferToPdfBuffer } = require('../../../utils/common');
 
 async function saveAanaCertificate(params){
@@ -41,7 +41,8 @@ async function saveAanaCertificate(params){
         // Convert docx buffer to pdf (also in-memory)
         const buffer = await generateDocBufferToPdfBuffer(docxBuf);
         const file = { buffer, mimetype: 'application/pdf' }
-        const certificate = await uploadFileToS3(file, 'aana_certificate.pdf')
+        const fileName = `${userId}_${topicId}_aana_certificate.pdf`;
+        const certificate = await uploadFileToS3Folder(file, fileName, CONSTANTS.AANA_CERTIFICATES_S3_FOLDER_PATH)
         AanaCertificateService.saveCertificate({ topic_id: topicId, user_id: userId, certificate })
     }catch(err){
         console.log('Error while generating aana certificate', err)
@@ -51,7 +52,7 @@ async function saveAanaCertificate(params){
 async function processUserSubmissions(userId, userSubmissions) {
     if (!userSubmissions || !userSubmissions.length) return false
     try {
-        const { evaluation_form_payload, tag_id } = userSubmissions[0]; // As all submissions have the same payload for now
+        const { evaluation_form_payload } = userSubmissions[0]; // As all submissions have the same payload for now
         const totalCreditsEarned = userSubmissions.reduce((total, submission) => {
             return total + getCreditsFromOldestPayload(submission);
         }, 0);
@@ -75,7 +76,7 @@ async function processUserSubmissions(userId, userSubmissions) {
         await CrnaUserTagDal.UpdateCrnaUserTags(userSubmissions, status, payload, resp);
         await UserService.updateUserCredits(userId, ceCreditsEarned, IsSubmissionSuccessful);
         if (IsSubmissionSuccessful) {
-            saveAanaCertificate({ userId, topicId: tag_id })
+            Promise.all(userSubmissions.map(submission => saveAanaCertificate({ userId, topicId: submission?.tag_id })))
             await CeSubmissionHistoryDal.create({
                 user_id: userId,
                 ce_credits: ceCreditsEarned,

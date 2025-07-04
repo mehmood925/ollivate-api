@@ -63,14 +63,17 @@ class AanaService {
   
   static async aanaCertificate(params){
     const { topic_id, user } = params;
-    const isTagTopic = await CrnaTagDal.isTagOfType(topic_id, CONSTANTS.TOPIC);
-    if(!isTagTopic) throw new CustomError(errorMessages.INVALID_TOPIC_ID);
+    const topic = await CrnaTagDal.getTopicByIndex('id', topic_id);
+    if(!topic) throw new CustomError(errorMessages.INVALID_TOPIC_ID);
     const filter = { user_id: user.id, topic_id }
     const certificate = await AanaCertificateService.getCertificate({ filter, cols: 'certificate' })
 
     if(!certificate.length) throw new CustomError(errorMessages.CERTIFICATE_NOT_AVAILABLE)
-
-    return certificate.pop();
+    
+    return {
+      ...certificate.pop(),
+      topic: topic.title
+    };
   }
 }
 

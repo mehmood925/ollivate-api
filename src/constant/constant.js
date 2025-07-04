@@ -312,7 +312,7 @@ module.exports = {
       
     },
     REVIEW_SPACED_REPETITION_LIMIT: 10,
-    VALID_PLATFORMS : ['web', 'android', 'ios']
-
+    VALID_PLATFORMS : ['web', 'android', 'ios'],
+    AANA_CERTIFICATES_S3_FOLDER_PATH: 'crna/aana certificates'
   },
 };
