@@ -925,9 +925,7 @@ class StripeService {
         );
       if (deletedActiveSubscription) {
         await UserDal.updateById(deletedActiveSubscription.user_id, [
-            { column: 'free_trial_status', value: 'expired' },
-            { column: 'trial_start_date', value: null },
-            { column: 'trial_end_date', value: null },
+            { column: 'free_trial_status', value: 'expired' }
           ]);
         const data = {
           user_id: deletedActiveSubscription.user_id,
@@ -1034,9 +1032,7 @@ class StripeService {
             updateFields,
           );
           await UserDal.updateById(userSubscription.user_id, [
-            { column: 'free_trial_status', value: 'expired' },
-            { column: 'trial_start_date', value: null },
-            { column: 'trial_end_date', value: null },
+            { column: 'free_trial_status', value: 'expired' }
           ]);
 
         }
@@ -1295,8 +1291,6 @@ class StripeService {
         // Expire the trial in your DB
         await UserSubscriptionDal.deleteById(userSub.id);
         await UserDal.updateById(userSub.user_id, [
-          { column: 'trial_start_date', value: null },
-          { column: 'trial_end_date', value: null },
           { column: 'free_trial_status', value: 'expired' },
           { column: 'subscription_id', value: 1 },
           { column: 'hear', value: 1 },
@@ -1560,8 +1554,6 @@ class StripeService {
       if (subscriptionDeletedDB && subscriptionDeletedDB.status === 'trialing') {
         // Expire the trial in your DB
         await UserDal.updateById(subscriptionDeletedDB.user_id, [
-          { column: 'trial_start_date', value: null },
-          { column: 'trial_end_date', value: null },
           { column: 'free_trial_status', value: 'expired' },
           { column: 'subscription_id', value: 1 },
           { column: 'heart', value: 10 },
