@@ -10,6 +10,7 @@ class QuestController {
         let randomSelIdsCount = 0
         let userQuest = []
         const {questIds, questHash} = QuestController.getDailyQuestIdsAndStages(questAndstages)
+        const ceQuestId = questAndstages.find(quest => quest.quest_title === 'CE Submission')?.quest_id
         while(randomSelIdsCount < requiredRandSelIds) {
             let selectedId = QuestController.getRandomQuest(questIds)
             let alreadyExist = userQuest.filter(quest => quest.questId === selectedId )
@@ -18,12 +19,13 @@ class QuestController {
                 let questId = questHashObj.questId
                 let stageId = questHashObj.stages[0].stage_id
                 let duration = questHashObj.stages[0].duration
+                const isCeQuest = questId === ceQuestId
                 const {assignTimeUTC, expireTimeUTC} = QuestController.calculateNextAssignExpireTime(timezone, duration)
                 const obj = {
                     quest_id: questId,
                     user_id: userId,
                     assigned_on: assignTimeUTC,
-                    expires_on: expireTimeUTC,
+                    expires_on: isCeQuest ? -1 : expireTimeUTC,
                     progress: 0,
                     is_complete: false,
                     stage_id: stageId
