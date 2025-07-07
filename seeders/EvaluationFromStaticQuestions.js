@@ -93,6 +93,7 @@ const seedEvaluationFormStaticQuestions = async (params) => {
           type: 'question',
           total_no_of_questions: 0,
           status: 'active',
+          parent_type: 'evaluation-form',
         });
 
         const tagId = result.id;
