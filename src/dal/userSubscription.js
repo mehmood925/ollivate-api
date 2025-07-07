@@ -125,7 +125,7 @@ class UserSubscriptionDal {
     const query = `
       SELECT *
 FROM public.user_subscription
-WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
+WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period' OR status = 'trialing');
 
     `;
 
@@ -139,6 +139,18 @@ WHERE user_id = $1 AND (status = 'active' OR status = 'billing-grace-period');
       throw error;
     }
   }
+
+  static async getUserSubscriptionByStatus(user_id, status) {
+    const query = `
+    SELECT *
+    FROM public.user_subscription
+    WHERE user_id = $1 AND status = $2;
+  `;
+
+    const values = [user_id, status];
+    const result = await pool.query(query, values);
+    return result.rows[0];
+}
 
   static async getUserPremiumSubscription(user_id) {
     const query = `
@@ -917,7 +929,7 @@ WHERE
     const query = `
       DELETE FROM public.user_subscription 
       WHERE stripe_subscription_id = $1 
-      AND status = 'active'
+      AND status = 'active' OR status = 'trialing'
       RETURNING *;
     `;
 
@@ -968,7 +980,6 @@ WHERE
     return result.rows[0]; // returns undefined if not found
   }
 
-
   static async getUserPendingScheduled(user_id) {
     const query = `
       SELECT *
@@ -976,23 +987,21 @@ WHERE
       WHERE user_id = $1 AND status = 'pending'
       LIMIT 1;
     `;
-  
+
     const values = [user_id];
     const result = await pool.query(query, values);
     return result.rows[0];
   }
 
-  static async updateUserSubsbyOriginalTransId (user_id, original_trans_id) {
+  static async updateUserSubsbyOriginalTransId(user_id, original_trans_id) {
     const query = `UPDATE user_subscription
     SET user_id = $1
     WHERE ios_original_transaction_id = $2;
-    `
+    `;
     const values = [user_id, original_trans_id];
     const result = await pool.query(query, values);
     return result.rows[0];
   }
-  
-  
 }
 
 module.exports = { UserSubscriptionDal };
