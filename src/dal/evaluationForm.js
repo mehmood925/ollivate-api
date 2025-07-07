@@ -54,7 +54,7 @@ class EvaulationFormDal {
     SELECT t.id, t.title, t.type, t.format
     FROM crna_tag_tag_rel ttr
     INNER JOIN crna_tag t ON t.id = ttr.tag_id
-    WHERE t.parent_type = 'evaluation-form' AND ttr.type = 'question' AND ttr.parent_id IS NULL;
+    WHERE t.creation_context = 'evaluation-form' AND ttr.type = 'question' AND ttr.parent_id IS NULL;
   `;
 
     // Validate topic ID

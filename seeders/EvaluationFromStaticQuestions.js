@@ -73,7 +73,7 @@ const seedEvaluationFormStaticQuestions = async (params) => {
           await updateTag(params.client, {
             id: alreadyExists,
             format,
-            parent_type: 'evaluation-form'
+            creation_context: 'evaluation-form'
           });
           continue;
         }
@@ -84,7 +84,7 @@ const seedEvaluationFormStaticQuestions = async (params) => {
           type: 'question',
           total_no_of_questions: 0,
           status: 'active',
-          parent_type: 'evaluation-form',
+          creation_context: 'evaluation-form',
         });
 
         const tagId = result.id;
