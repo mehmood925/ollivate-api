@@ -10,6 +10,7 @@ const { checkAndExpireTrial } = require('../utils/handleFreeTrial');
 const { logger } = require('../utils/logger');
 const { PackagesService } = require('./packages');
 
+
 class SubscriptionService {
   static async listSubscriptions(user_id) {
     const { subscriptions, userSubscription, premiumUser } =
@@ -27,7 +28,7 @@ class SubscriptionService {
     }
 
     const hasActiveSubscription = userSubscription.some(
-      (userSub) => (userSub.stripe_subscription_status === CONSTANTS.PAID ||  (userSub.ios_original_transaction_id != null)),
+      (userSub) => (userSub.stripe_subscription_status === CONSTANTS.PAID ||  (userSub.ios_original_transaction_id != null) || userSub.stripe_subscription_status === 'trialing'),
     );
 
     const userCode = await UserOfferCodeDal.getWithOfferCodeByUserId(user_id.id);
@@ -35,6 +36,7 @@ class SubscriptionService {
   
 
     subscriptions.forEach((subscription) => {
+      subscription.freeTrial = false;
       const userSub = userSubscription.find(
         (userSub) => userSub.subscription_id === subscription.id,
       );
@@ -50,6 +52,7 @@ class SubscriptionService {
       if (userSub) {
         subscription.auto_renew = userSub?.auto_renew || false;
         subscription.expired_date =userSub?.expired_date || null;
+        
         if (
           userSub.stripe_subscription_status === CONSTANTS.PAID ||
           userSub.stripe_subscription_status === CONSTANTS.ACTIVE ||
@@ -57,7 +60,13 @@ class SubscriptionService {
           (userSub.ios_original_transaction_id && subscription.sub_title.toLowerCase() !== 'free' &&  userSub.status === CONSTANTS.ACTIVE)
         ) {
           subscription.status = CONSTANTS.ACTIVE;
-        } else if (userSub.stripe_subscription_status === CONSTANTS.PENDING 
+        } 
+        else if(userSub.stripe_subscription_status === 'trialing'){
+          subscription.status = CONSTANTS.ACTIVE;
+          subscription.freeTrial = true;
+        }
+        
+        else if (userSub.stripe_subscription_status === CONSTANTS.PENDING 
           || userSub.ios_original_transaction_id && userSub.status === CONSTANTS.PENDING) {
           subscription.status = CONSTANTS.PENDING;
         } else {
