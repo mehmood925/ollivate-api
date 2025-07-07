@@ -6,6 +6,7 @@ const { UserOfferCodeDal } = require('../dal/userOfferCode');
 const { PaymentDal } = require('../dal/userPaymentDal');
 const { UserSubscriptionDal } = require('../dal/userSubscription');
 const { getUserPermissions } = require('../utils/authorization');
+const { checkAndExpireTrial } = require('../utils/handleFreeTrial');
 const { logger } = require('../utils/logger');
 const { PackagesService } = require('./packages');
 

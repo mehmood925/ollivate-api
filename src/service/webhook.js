@@ -62,6 +62,57 @@ class WebhookService{
         return trialEnd.getTime();
       }
 
+      static async #processExpiredEventOnTrial(userId, type, client, offerDiscountType) {
+        const userSubs = await UserSubscriptionDal.getAllByIndex([{ user_id: userId }], client);
+      
+        if (!userSubs?.length) {
+          logger.warn(`No active subscriptions found for user ${userId}`);
+          return;
+        }
+      
+        logger.info(`Handling EXPIRED event with type '${type}' for user ${userId} (${userSubs.length} subscriptions found)`);
+      
+        for (const sub of userSubs) {
+          // 1. Create subscription history object
+          const userSubsHistoryObj = {
+            user_id: sub.user_id,
+            subscription_id: sub.subscription_id,
+            subscription_date: sub.subscription_date,
+            auto_renewal_date: sub.auto_renewal_date,
+            status: sub.status,
+            ios_original_transaction_id: sub.ios_original_transaction_id,
+            ios_transaction_id: sub.ios_transaction_id,
+            ios_bundle_id: sub.ios_bundle_id,
+            ios_web_order_line_item_id: sub.ios_web_order_line_item_id,
+            auto_renew: sub.auto_renew,
+            expired_date: sub.expired_date,
+            move_at: dateFormatNow(),
+            reason: `User subscription removed on EXPIRED event with type '${type}' and offerDiscountType: ${offerDiscountType}`
+          };
+      
+          // 2. Save history
+          const historyRes = await UserSubscriptionHistoryDal.create(userSubsHistoryObj, client);
+          if (!historyRes) {
+            logger.error(`Failed to create subscription history for user ${userId}, subscription ID: ${sub.id}`);
+            throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_CREATE_SUBS_HISTORY);
+          }
+      
+          logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_HISTORY_CREATED(userId, historyRes));
+      
+          // 3. Delete subscription
+          const deleteRes = await UserSubscriptionDal.deleteById(sub.id, client);
+          if (!deleteRes) {
+            logger.error(`Failed to delete subscription for user ${userId}, subscription ID: ${sub.id}`);
+            throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_DELETE_SUBSCRIPTION);
+          }
+      
+          logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_DELETED(deleteRes));
+        }
+      
+        logger.info(`Completed processing expired event for user ${userId}`);
+      }
+      
+
     static async handleAppleIAPNotifications(payload){
         try{
             
@@ -649,69 +700,13 @@ class WebhookService{
 
             logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBS_SELECTED(newSub));
 
-            const downgradeOnTrial = transData?.signedTransactionInfo?.offerDiscountType === CONSTANTS.IOS_WEBHOOK.IOS_OFFER_DISCOUNT_TYPE.FREE_TRIAL;
-            if (downgradeOnTrial) {            
-        
-                // 3. ** Get user subscription **
-                const userSubs = await UserSubscriptionDal.getAllByIndex(
-                    [
-                        {user_id: userId}
-                    ], client
-                )
-                if(!userSubs || userSubs.length === 0) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_SUBS_NOT_FOUND);
-                logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_SUBS_SELECTED(userSubs));
-
-                // 4. ** Create user subscription history object **
-                const userSubsHistoryObj = {
-                    user_id: userSubs[0].user_id,
-                    subscription_id: userSubs[0].subscription_id,
-                    subscription_date: userSubs[0].subscription_date,
-                    auto_renewal_date: userSubs[0].auto_renewal_date,
-                    status: userSubs[0].status,
-                    ios_original_transaction_id: userSubs[0].ios_original_transaction_id,
-                    ios_transaction_id: userSubs[0].ios_transaction_id,
-                    ios_bundle_id: userSubs[0].ios_bundle_id,
-                    ios_web_order_line_item_id: userSubs[0].ios_web_order_line_item_id,
-                    auto_renew: userSubs[0].auto_renew,
-                    expired_date: userSubs[0].expired_date,
-                    move_at: dateFormatNow(),
-                    reason: `User downgraded the subscription during the '${transData.notificationType}' event (subtype: '${transData.subtype}').`
-                };
-
-                const historyRes = await UserSubscriptionHistoryDal.create(userSubsHistoryObj, client);
-                if (!historyRes) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_CREATE_SUBS_HISTORY);
-
-                logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_HISTORY_CREATED(userId, historyRes));
-
-                // 5. ** Create user payment **
-                const amount = parseFloat((transData?.signedTransactionInfo?.price/1000).toFixed(3))
-                const userPayment = {
-                    user_id: userId,
-                    subscription_id: newSub?.id,
-                    amount,
-                    currency: transData?.signedTransactionInfo?.currency,
-                    description: CONSTANTS.IOS_WEBHOOK.COMMON.IOS_EVENT_DESC(transData.notificationType, transData.subtype, amount, transData?.signedTransactionInfo?.currency),
-                    date: dateFormat(transData?.signedTransactionInfo?.purchaseDate),
-                    status: CONSTANTS.IOS_WEBHOOK.IOS_STATUS.STATUS[transData?.status],
-                    ios_original_transaction_id: transData?.signedTransactionInfo?.originalTransactionId,
-                    ios_transaction_id: transData?.signedTransactionInfo?.transactionId,
-                    ios_bundle_id: transData?.signedTransactionInfo?.bundleId,
-                    ios_web_order_line_item_id: transData?.signedTransactionInfo?.webOrderLineItemId
-                };
-                const userPaymentRes = await PaymentDal.create(userPayment, client);
-                if (!userPaymentRes) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.FAILED_TO_CREATE_USER_PAYMENT);
-        
-                logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.PAYMENT_CREATED(userId, userPaymentRes));
-            
-            }
-
             // 6. **  Create uuser subscription object **
             const newUserSubsObj = {
                 user_id: userId,
                 subscription_id: newSub?.id,
                 subscription_date: dateFormat(transData?.signedTransactionInfo?.purchaseDate),
                 auto_renewal_date: dateFormat(transData?.signedRenewalInfo?.renewalDate),
-                status: downgradeOnTrial ? CONSTANTS.ACTIVE : CONSTANTS.PENDING,
+                status: CONSTANTS.PENDING,
                 ios_original_transaction_id: transData?.signedTransactionInfo?.originalTransactionId,
                 ios_transaction_id: transData?.signedTransactionInfo?.transactionId,
                 ios_bundle_id: transData?.signedTransactionInfo?.bundleId,
@@ -743,14 +738,6 @@ class WebhookService{
             if(!userSubs || userSubs.length === 0) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.USER_SUBS_NOT_FOUND);
 
             logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.USER_SUBS_SELECTED(userSubs));
-
-            if (downgradeOnTrial) {
-                const deleteRes = await UserSubscriptionDal.deleteById(userSubs[0].id, client);
-                if (!deleteRes) throw new Error(errorMessages?.IOS_WEBHOOK_ERRORS.FAILED_TO_DELETE_SUBSCRIPTION);
-
-                logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_DELETED(deleteRes));
-            }
-          
             
             //  ** Commit transaction **
             await BaseTransactionDal.commitTransaction(client);
@@ -1190,6 +1177,7 @@ class WebhookService{
             const subs = await SubscriptionDal.getByIndex(CONSTANTS?.IOS_WEBHOOK.COMMON.IOS_SUBSC_ID, 
                 transData?.signedRenewalInfo?.productId, client);
                 if (!subs) throw new Error(errorMessages.IOS_WEBHOOK_ERRORS.SUBSCRIPTION_NOT_FOUND);
+
     
             // 3. ** Fetch user subscriptions **
             const userSubs = await UserSubscriptionDal.getAllByIndex(
@@ -1235,6 +1223,11 @@ class WebhookService{
                 const deleteRes = await UserSubscriptionDal.deleteById(userSubs[0].id, client);
                 if (!deleteRes) throw new Error(errorMessages?.IOS_WEBHOOK_ERRORS.FAILED_TO_DELETE_SUBSCRIPTION);
                 logger.info(CONSTANTS.IOS_WEBHOOK.MESSAGE.SUBSCRIPTION_DELETED(deleteRes));
+
+                // handle expired event if offerDiscountType is FREE_TRIAL
+                if(transData?.signedTransactionInfo?.offerDiscountType === CONSTANTS.IOS_WEBHOOK.IOS_OFFER_DISCOUNT_TYPE.FREE_TRIAL) { 
+                    await this.#processExpiredEventOnTrial(userId,eventType, client, transData?.signedTransactionInfo?.offerDiscountType)
+                }
 
                 
                 const remainSubs = await UserSubscriptionDal.getAllByIndex(
