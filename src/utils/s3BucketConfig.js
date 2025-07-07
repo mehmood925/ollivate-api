@@ -216,6 +216,25 @@ const getCleanFileName = ({ file, name, type }) => {
   return `${safeName}-${type}-${timestamp}.${extension}`;
 };
 
+const uploadFileToS3Folder = async (file, fileName=null, folder='') => {
+  const _fileName = fileName ?? file.originalname;
+  const _filteredFileName = _fileName.replace(/[^a-zA-Z0-9_.]/g, '');
+  const key = folder ? `${folder}/${_filteredFileName}` : _filteredFileName
+  const params = {
+    Bucket: process.env.AWS_S3_BUCKET_NAME,
+    Key: key,
+    Body: file.buffer,
+    ContentType: file.mimetype,
+  };
+  try {
+    const command = new PutObjectCommand(params);
+    await s3Client.send(command);
+    const location = `https://${params.Bucket}.s3.${process.env.AWS_REGION}.amazonaws.com/${params.Key}`;
+    return location;
+  } catch (err) {
+    throw new Error('File upload failed');
+  }
+};
 
 
 module.exports = {
@@ -227,5 +246,6 @@ module.exports = {
   validateFile,
   uploadJpgToS3,
   uploadPdfToS3FromBuffer,
-  getCleanFileName
+  getCleanFileName,
+  uploadFileToS3Folder
 };

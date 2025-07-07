@@ -436,5 +436,13 @@ module.exports = {
     message: 'Invalid API key',
     code: 400
   },
+  INVALID_DATA_PROVIDED:{
+    message: "Invalid data provided",
+    code: 500
+  },
+  DATA_ARRAY_EMPTY_OR_INVALID_DATA:{
+    message: "Data array is empty or invalid",
+    code: 500
+  }
 
 };
