@@ -120,6 +120,7 @@
     {"id": 119, "title": "review-spaced-repetition-questions", "api-endpoint": "/reviewSpacedRepetitionQuestions"},
     {"id": 120, "title": "save-user-space-repetition-response", "api-endpoint": "/saveUserSpaceRepetitionResponse"},
     {"id": 121, "title": "duplicate-question", "api-endpoint": "/duplicateQuestion"},
-    {"id": 122, "title": "get-questions", "api-endpoint": "/questions"}
+    {"id": 122, "title": "get-questions", "api-endpoint": "/questions"},
+    {"id": 123, "title": "update-duplicate-question", "api-endpoint": "/duplicateQuestion"}
     
 ]

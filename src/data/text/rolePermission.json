@@ -260,5 +260,6 @@
     {"id": 257, "role_id": 2, "permission_id": 119, "allowed": true},
     {"id": 258, "role_id": 2, "permission_id": 120, "allowed": true},
     {"id": 259, "role_id": 1, "permission_id": 121, "allowed": true},
-    {"id": 260, "role_id": 1, "permission_id": 122, "allowed": true}
+    {"id": 260, "role_id": 1, "permission_id": 122, "allowed": true},
+    {"id": 261, "role_id": 1, "permission_id": 123, "allowed": true}
 ]

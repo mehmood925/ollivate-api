@@ -270,7 +270,7 @@ tagRouter.put(
     { name: 'rationaleUrl' }
   ]),
   validationMiddleware(tagValidations.updateDuplicateQuestion),
-  TagController.duplicateQuestion,
+  TagController.updateDuplicateQuestion,
 );
 
 tagRouter.get(

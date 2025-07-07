@@ -553,7 +553,7 @@ module.exports.updateDuplicateQuestion = Joi.object({
     .trim()
     .max(100000)
     .required()
-    .allow(null),
+    .allow(null, ''),
   rational: safeString
     .string()
     .htmlStrip()
