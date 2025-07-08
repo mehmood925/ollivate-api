@@ -53,7 +53,7 @@ class AanaService {
       }
       return result.SubmitCeCreditsResult;
     } catch (error) {
-      logger.error(`AANA report submission error: ${error.message}`, {
+      logger.error(`AANA report submission error: ${JSON.stringify(error)}`, {
         params,
       });
       throw new Error(`${error}:${ERROR_CODES.FAILED_TO_SUBMIT_CE_CREDITS.message}`);
