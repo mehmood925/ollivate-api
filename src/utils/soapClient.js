@@ -29,7 +29,7 @@ class SoapClient {
       const methods = Object.keys(this.client).filter(
         (key) => typeof this.client[key] === 'function'
       );
-      logger.info('methods available', JSON.stringify(methods)); 
+      logger.info('methods available', JSON.stringify(this.client)); 
       const [result] = await this.client[methodName](args);
       return result;
     } catch (error) {
