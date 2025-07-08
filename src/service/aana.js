@@ -55,6 +55,7 @@ class AanaService {
       }
       return result.SubmitCeCreditsResult;
     } catch (error) {
+      console.log('Error while submitting aana report', error)
       logger.error(`AANA report submission error: ${JSON.stringify(error)}`, {
         params,
       });
