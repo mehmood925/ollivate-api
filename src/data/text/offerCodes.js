@@ -39,6 +39,28 @@ const offerCodes = [
         is_active_for_ios: true,
         ios_only: true,
         ios_offer_identifier: 'EDUYEAR'
+    },
+    {
+        subscription_title: CONSTANTS.SUBSCRIPTION_TYPE.OLLI_SUPER,
+        code: 'OLLIMONTH',
+        discount: 20,
+        url: 'https://apps.apple.com/redeem?ctx=offercodes&id=6740267864&code=',
+        type: CONSTANTS.OFFER_CODE_TYPE.REDEEM,
+        ios_max_redemptions: 25000,
+        is_active_for_ios: true,
+        ios_only: true,
+        ios_offer_identifier: '10PerOffMonthly'
+    },
+    {
+        subscription_title: CONSTANTS.SUBSCRIPTION_TYPE.OLLI_SUPER,
+        code: 'OLLIYEAR',
+        discount: 20,
+        url: 'https://apps.apple.com/redeem?ctx=offercodes&id=6740267864&code=',
+        type: CONSTANTS.OFFER_CODE_TYPE.REDEEM,
+        ios_max_redemptions: 25000,
+        is_active_for_ios: true,
+        ios_only: true,
+        ios_offer_identifier: 'EDUYEAR'
     }
 
 ]

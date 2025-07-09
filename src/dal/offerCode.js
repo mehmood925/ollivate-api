@@ -56,7 +56,7 @@ class OfferCodeDal {
       SELECT id, discount, url, code, subscription_id
       FROM "offer_code" 
       WHERE code = $1 
-        AND $2 >= ${platform}_valid_from 
+        AND (${platform}_valid_from IS NULL OR $2 >= ${platform}_valid_from) 
         AND (${platform}_valid_until IS NULL OR $2 <= ${platform}_valid_until) 
         AND ${platform}_only=$3
         AND subscription_id=$4

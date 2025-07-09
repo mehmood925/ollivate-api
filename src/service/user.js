@@ -140,7 +140,9 @@ class UserService {
   }
 
   static async login(params) {
-    const profile = await UserDal.getByIndex('email', params.email);
+    const email = params.email.toLowerCase()
+    const profile = await UserDal.getByIndex('LOWER(email)', email);
+
     if (!profile) {
       throw new CustomError(ERROR_CODES.INVALID_EMAIL_PASSWORD);
     }

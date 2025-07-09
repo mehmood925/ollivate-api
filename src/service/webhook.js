@@ -1194,7 +1194,7 @@ class WebhookService{
                 logger.info('HANDLE BILLING RETRY INSIDE EXPIRED TYPE: NOTHING TO DO ALREADY REMOVED USER SUBS FROM DB')
             }
             else {
-                logger.info('HANDLE EXPIRED WITH SUBTYPE: VOLUNTARY | PRICE CHANGE or some other reason')
+                logger.info('HANDLE EXPIRED WITH SUBTYPE: VOLUNTARY | PRICE CHANGE or some other reason.')
                 // ** 4. remove user subscription and push into user subscription history **
                 const userSubsHistoryObj = {
                     user_id: userSubs[0].user_id,

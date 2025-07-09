@@ -46,14 +46,17 @@ class AanaService {
 
   static async submitReport(params) {
     try {
+      logger.info(`AANA report submission request: ${JSON.stringify(params)}`);
       const client = await this.getClient();
       const result = await client.callMethod('SubmitCeCreditsAsync', params);
+      logger.info(`AANA report submission response: ${JSON.stringify(result)}`);
       if (!result?.SubmitCeCreditsResult) {
         throw new Error(ERROR_CODES.INVALID_CREDIT_SUBMISSION_DATA.message);
       }
       return result.SubmitCeCreditsResult;
     } catch (error) {
-      logger.error(`AANA report submission error: ${error.message}`, {
+      console.log('Error while submitting aana report', error)
+      logger.error(`AANA report submission error: ${JSON.stringify(error)}`, {
         params,
       });
       throw new Error(`${error}:${ERROR_CODES.FAILED_TO_SUBMIT_CE_CREDITS.message}`);
