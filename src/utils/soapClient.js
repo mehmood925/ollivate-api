@@ -33,7 +33,6 @@ class SoapClient {
     }
  
     logger.info(`[SOAP CALL] Invoking method: ${methodName}`);
-    logger.debug(`[SOAP CALL] With args: ${JSON.stringify(args)}`);
  
     try {
       const availableMethods = Object.keys(this.client).filter(
@@ -44,7 +43,6 @@ class SoapClient {
       const [result] = await this.client[methodName](args);
  
       logger.info(`[SOAP CALL SUCCESS] Method '${methodName}' executed successfully.`);
-      logger.debug(`[SOAP CALL RESPONSE] ${JSON.stringify(result)}`);
  
       return result;
     } catch (error) {
