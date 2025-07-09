@@ -2789,6 +2789,7 @@ class CrnaTagService {
 
     // Prepare new question data
     questionData.created_by = user.id;
+    questionData.creation_context = CONSTANTS.CRNA_TAG_CREATION_CONTEXT.DUPLICATE
 
     // Refreshing icon/images
     questionData.icon = null

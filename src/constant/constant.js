@@ -314,6 +314,10 @@ module.exports = {
     REVIEW_SPACED_REPETITION_LIMIT: 10,
     VALID_PLATFORMS : ['web', 'android', 'ios'],
     REDO_PROGRESS: 'redo_progress',
-    AANA_CERTIFICATES_S3_FOLDER_PATH: 'crna/aana certificates'
+    AANA_CERTIFICATES_S3_FOLDER_PATH: 'crna/aana certificates',
+    CRNA_TAG_CREATION_CONTEXT:{
+      DUPLICATE: 'duplicate',
+      EVALUATION_FORM: 'evaluation-form'
+    }
   },
 };

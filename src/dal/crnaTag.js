@@ -777,7 +777,8 @@ static async getFirstAndLastEntry(params) {
       q.report_count,
       q.flag_reason,
       ttr.tag_id,
-      ttr.parent_id
+      ttr.parent_id,
+      q.creation_context
     FROM 
       crna_tag q
     LEFT JOIN 
@@ -799,7 +800,8 @@ static async getFirstAndLastEntry(params) {
       th.report_count,
       th.flag_reason,
       ttr.tag_id,
-      ttr.parent_id
+      ttr.parent_id,
+      th.creation_context
     FROM 
       tag_hierarchy th
     INNER JOIN 
@@ -881,7 +883,10 @@ static async getFirstAndLastEntry(params) {
       whereClauses.push(`th.created_at <= '${toDate}'`);
     }
 
-    if(typeof filters?.orphanQuestions === "boolean") whereClauses.push(`t.id IS ${filters?.orphanQuestions ? 'NULL' : 'NOT NULL'} AND th.tag_id IS ${filters?.orphanQuestions ? 'NULL' : 'NOT NULL'}`)
+    if(typeof filters?.orphanQuestions === "boolean") {
+      whereClauses.push(`t.id IS ${filters?.orphanQuestions ? 'NULL' : 'NOT NULL'} AND th.tag_id IS ${filters?.orphanQuestions ? 'NULL' : 'NOT NULL'}`)
+      whereClauses.push(filters?.orphanQuestions ? `th.creation_context='${CONSTANTS.CRNA_TAG_CREATION_CONTEXT.DUPLICATE}'` : 'th.creation_context IS NULL')
+    }
 
     if (whereClauses.length > 0) {
       baseQuery += ' WHERE ' + whereClauses.join(' AND ');
@@ -889,7 +894,7 @@ static async getFirstAndLastEntry(params) {
 
     let countQuery = `SELECT COUNT(*) AS total_row_count 
     FROM (${baseQuery}) AS subquery `;
-
+console.log(baseQuery)
     const paginatedQuery = `${baseQuery} 
     ORDER BY 
       th.question_id
