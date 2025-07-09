@@ -2653,6 +2653,13 @@ if (vertical_pdf) {
         else { tagProgressSum += updatedChild[CONSTANTS.PROGRESS] || 0;}
         childrenWithProgress.push(updatedChild);
       }
+      
+      // ✅ Sort: Move all "Feedback Level" items to the end
+      childrenWithProgress.sort((a, b) => {
+        const isAFeedback = a.title.includes('Feedback Level') ? 1 : 0;
+        const isBFeedback = b.title.includes('Feedback Level') ? 1 : 0;
+        return isAFeedback - isBFeedback;
+      });
 
       const finalProgress = childrenWithProgress?.length
         ? Math.floor(tagProgressSum / (childrenWithProgress.length - feedbackChilds))

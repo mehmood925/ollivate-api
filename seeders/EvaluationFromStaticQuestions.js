@@ -36,20 +36,18 @@ async function questionExist(client, title) {
   return rows[0]?.id;
 }
 
-
-async function removeQuestion(client, id) {
-  const crnaTagTAGRelQuery = 'DELETE FROM "crna_tag_tag_rel" WHERE tag_id = $1';
-  const query = 'DELETE FROM "crna_tag" WHERE id = $1';
-  await client.query(crnaTagTAGRelQuery, [id]);
-  await client.query(query, [id]);
-}
-
-
-async function checkFeedbackQuestionToRemove(client, titles) {
+async function updateTag(client, params) {
+  const keys = Object.keys(params).map((key) => `"${key}"`);
+  const values = Object.values(params);
+  const placeholders = keys.map((_, index) => `$${index + 1}`);
   const query =
-    'SELECT id FROM "crna_tag" WHERE title = ANY($1) AND type = $2';
-  const { rows } = await client.query(query, [titles, 'question']);
-  return rows.length === 7;
+    'UPDATE "crna_tag" SET ' +
+    keys.map((key, index) => `${key} = $${index + 1}`).join(', ') +
+    ' WHERE id = $' +
+    (keys.length + 1) +
+    ' RETURNING *;';
+  const response = await client.query(query, [...values, params.id]);
+  return response.rows[0];
 }
 
 const seedEvaluationFormStaticQuestions = async (params) => {
@@ -66,24 +64,17 @@ const seedEvaluationFormStaticQuestions = async (params) => {
       const fileContent = fs.readFileSync(filePath, 'utf-8');
       const jsonData = JSON.parse(fileContent);
       const { questions } = jsonData;
-      const shouldRemoveFeedbackQuestions = await checkFeedbackQuestionToRemove(params.client, questions.map((q) => q.title));
-      if(shouldRemoveFeedbackQuestions) {
-        console.log('====> Static Questions :: Removing feedback questions to maintain order...');
-        const feedbackQuestionTitles = questions.map((q) => q.title);
-        const feedbackQuestionIds = await Promise.all(
-          feedbackQuestionTitles.map((title) =>
-            questionExist(params.client, title),
-          ),
-        );
-        await Promise.all(
-          feedbackQuestionIds.map((id) => removeQuestion(params.client, id)),
-        );
-      }
+
       for (const question of questions) {
         const { title, format } = question;
         const alreadyExists = await questionExist(params.client, title);
 
         if (alreadyExists) {
+          await updateTag(params.client, {
+            id: alreadyExists,
+            format,
+            creation_context: 'evaluation-form'
+          });
           continue;
         }
 
@@ -93,6 +84,7 @@ const seedEvaluationFormStaticQuestions = async (params) => {
           type: 'question',
           total_no_of_questions: 0,
           status: 'active',
+          creation_context: 'evaluation-form',
         });
 
         const tagId = result.id;

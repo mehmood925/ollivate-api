@@ -994,7 +994,7 @@ class StripeService {
               )
             : null;
           const updateFields = [
-            { column: 'status', value: CONSTANTS.PAID },
+            { column: 'status', value: CONSTANTS.ACTIVE },
             {
               column: 'stripe_subscription_status',
               value: CONSTANTS.PAID,
