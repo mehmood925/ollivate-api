@@ -88,8 +88,8 @@ const seedQuestions = async () => {
     // await seedFeedbackLevels({client})
     // await seedEvaluationFormStaticQuestions({ client });
     // await seedCECredits({client})
-    // await seedOfferCodes({ client })
-    // await seedCouponsAndPromoCodes({client});
+    await seedOfferCodes({ client })
+    await seedCouponsAndPromoCodes({client});
     client.end();
   } catch (e) {
     logger.error(e);
