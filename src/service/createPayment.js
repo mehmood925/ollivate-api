@@ -29,8 +29,9 @@ class StripeService {
         limit: 1,
       });
 
-      if (customerList.data.length > 0) {
-        const customer = customerList.data[0];
+      const paymentMethod = await stripe.paymentMethods.retrieve(payment_method_id);
+      if (customerList.data.length > 0|| paymentMethod.customer) {
+        const customer = customerList.data[0] || {id: paymentMethod.customer};
 
         const customerData = await stripe.customers.retrieve(customer.id);
 
@@ -66,7 +67,7 @@ class StripeService {
 
         // If the customer has a different default payment method, update it
         if (
-          customer.invoice_settings.default_payment_method !== payment_method_id
+          customer?.invoice_settings?.default_payment_method !== payment_method_id
         ) {
           await stripe.customers.update(customer.id, {
             invoice_settings: {
@@ -81,7 +82,7 @@ class StripeService {
 
         return customer;
       } else {
-        // If customer doesn't exist, create a new customer and attach the payment method
+        // If customer doesn't exist, create a new customer and attach the payment method  
         const newCustomer = await stripe.customers.create({
           email,
           name,
@@ -104,64 +105,68 @@ class StripeService {
     price_id,
     user_id,
     subscription_id,
-    // isContinueWithoutDiscount
+    isTrial = false,
+    payment_method_id, // optional
   }) {
     try {
       let discounts = [];
       let promo_code = '';
       const price = await stripe.prices.retrieve(price_id);
 
-      // Check if the price is recurring
       if (price.type !== 'recurring') {
-        throw new Error(
-          'You have selected a free or one-time plan. Please choose a monthly or yearly recurring plan.',
-        );
+        throw new Error('Invalid plan selected. Must be recurring.');
       }
 
-      
       const bestOfferCode = await UserOfferCodeDal.getBestUserOfferCode({
         user_id,
-        subscription_id
+        subscription_id,
       });
       if (bestOfferCode) {
         promo_code = bestOfferCode.code;
       }
 
       let coupon;
-      // (promo_code && isContinueWithoutDiscount) 
       if (promo_code) {
         const promoCodes = await stripe.promotionCodes.list({
           code: promo_code,
           active: true,
           limit: 1,
         });
-        
 
         const validPromo = promoCodes.data[0];
         coupon = validPromo.coupon.id;
         if (!validPromo) {
           throw new Error('Invalid or expired promo code');
         }
-
-        const existingPromo =
-          await UserSubscriptionDal.getPromoCodeByCode(promo_code, subscription_id);
-
-        if (!existingPromo) {
-          throw new Error(
-            'Promo code is valid on Stripe but not recognized in our system',
-          );
-        }
+        const existingPromo = await UserSubscriptionDal.getPromoCodeByCode(
+          promo_code,
+          subscription_id,
+        );
+        if (!existingPromo)
+          throw new Error('Promo code not valid for this subscription');
 
         discounts.push({ promotion_code: validPromo.id });
       }
 
+      // 🔥 Handle trial flow
+      if (isTrial && payment_method_id) {
+        return await stripe.subscriptions.create({
+          customer: customer_id,
+          items: [{ price: price_id }],
+          trial_period_days: 14,
+          payment_behavior: 'default_incomplete',
+          expand: ['latest_invoice.payment_intent'],
+          ...(coupon && { discounts: [{ coupon }] }),
+        });
+      }
+
+      // 💳 Non-trial flow (current logic)
       return await stripe.subscriptions.create({
         customer: customer_id,
         items: [{ price: price_id }],
         payment_behavior: 'default_incomplete',
         expand: ['latest_invoice.payment_intent'],
         ...(coupon && { discounts: [{ coupon }] }),
-        // ...(discounts.length && { discounts }),
       });
     } catch (error) {
       throw new Error(`Failed to create subscription: ${error.message}`);
@@ -191,6 +196,7 @@ class StripeService {
       price_id,
       product_id,
       subscription_id,
+      isTrial = false,
       // isContinueWithoutDiscount,
     },
     user,
@@ -245,20 +251,29 @@ class StripeService {
         price_id,
         user_id,
         subscription_id: subscriptionFromDb.id,
+        payment_method_id:
+          getActiveCardPayment?.stripe_payment_method_id || payment_method_id,
+        isTrial,
         // isContinueWithoutDiscount
       });
 
-      const invoice = await this.retrieveInvoice(
-        stripe_subscription?.latest_invoice?.id,
-      );
-      const payment_intent = await this.retrievePaymentIntent(
-        invoice.payment_intent,
-      );
-      const client_secret = payment_intent.client_secret;
+      let client_secret = null;
+      let payment_intent = null;
+      let invoice = null;
+
+      if (!isTrial) {
+        invoice = await this.retrieveInvoice(
+          stripe_subscription?.latest_invoice?.id,
+        );
+        payment_intent = await this.retrievePaymentIntent(
+          invoice.payment_intent,
+        );
+        client_secret = payment_intent.client_secret;
+      }
 
       await this.persistPaymentMethodDetails({
         user_id,
-        payment_intent_id: payment_intent.id,
+        payment_intent_id: payment_intent?.id || null,
         card_type,
         card,
         exp_month,
@@ -266,7 +281,7 @@ class StripeService {
         card_last4,
         subscription_id: subscriptionFromDb.id,
         stripe_payment_invoice: stripe_subscription?.latest_invoice?.id,
-        stripe_payment_intent_id: payment_intent.id,
+        stripe_payment_intent_id: payment_intent?.id || null,
         stripe_payment_customer_id: customer.id,
         stripe_payment_subscription_id: stripe_subscription.id,
         amount: stripe_subscription.plan.amount / 100,
@@ -276,14 +291,17 @@ class StripeService {
         getActiveCardPayment,
         type,
       });
+      // Check for existing trialing subscription for this user and plan
 
+      // stripe_payment_intent_id subscription payment both
+      // payment_intent_id: payment_intent?.id || null, payment
       await this.persistSubscriptionDetails({
         user_id,
         customer,
         stripe_subscription,
-        subscription_id: subscriptionFromDb.id,
-        stripe_payment_intent_id: payment_intent.id,
-        status: 'inactive',
+        subscription_id: subscriptionFromDb?.id,
+        stripe_payment_intent_id: payment_intent?.id || null,
+        status: isTrial ? 'trialing' : 'inactive',
         stripe_payment_invoice: stripe_subscription?.latest_invoice?.id,
         stripe_sub_sched: '',
         stripe_sub_sched_start_date: '',
@@ -294,7 +312,7 @@ class StripeService {
         stripe_subscription: stripe_subscription.id,
         customer_id: customer.id,
         invoice_id: invoice?.id,
-        payment_intent: payment_intent.id,
+        payment_intent: payment_intent?.id,
         subscription_id: subscriptionFromDb.id,
       };
     } catch (error) {
@@ -427,7 +445,10 @@ class StripeService {
     }
   }
 
-  static async handleUpdateSubscription({ subscription_id, isContinueWithoutDiscount }, user) {
+  static async handleUpdateSubscription(
+    { subscription_id, isContinueWithoutDiscount },
+    user,
+  ) {
     try {
       const planToUpgrade = await this.getPlanToUpgrade(subscription_id);
       const userActiveSubscription = await this.getUserSubscription(user.id);
@@ -466,7 +487,9 @@ class StripeService {
       return { stripe_sub_sched: schedule.id };
     } catch (error) {
       logger.error('Error in upgrading subscription:', error);
-      throw new Error(`Failed to upgrade subscription. Details: ${JSON.stringify(error)}`);
+      throw new Error(
+        `Failed to upgrade subscription. Details: ${JSON.stringify(error)}`,
+      );
     }
   }
 
@@ -585,15 +608,12 @@ class StripeService {
       // });
       // // (userCode?.length > 0 && isContinueWithoutDiscount)
       // if (userCode?.length) {
-       
-      // }
-      const offerCode = await OfferCodeDal.getByFilter(
-        {
-          'subscription_id': subscription_id,
-          'stripe_only': true
-        }
-      );
 
+      // }
+      const offerCode = await OfferCodeDal.getByFilter({
+        subscription_id: subscription_id,
+        stripe_only: true,
+      })
 
       const userCode = await UserOfferCodeDal.getByFilter({
         user_id: user_id,
@@ -607,15 +627,17 @@ class StripeService {
       // If there's a discount, check its validity
       if (currentDiscount) {
         const promo = await stripe.promotionCodes.retrieve(currentDiscount);
-        coupon = promo.coupon .id;
-        const promoExpiresAt = promo.expires_at; 
+        coupon = promo.coupon.id;
+        const promoExpiresAt = promo.expires_at;
         const nextPhaseStart = subscription.current_period_end;
         if (!promoExpiresAt || promoExpiresAt > nextPhaseStart) {
           isPromoValid = true;
         }
-
-        
       }
+      const now = Math.floor(Date.now() / 1000);
+
+    const isTrialActive = subscription.trial_start && subscription.trial_end && subscription.trial_end > now;
+ 
 
       // Now apply the discount to the subscription schedule if it's still valid
       await stripe.subscriptionSchedules.update(schedule.id, {
@@ -628,6 +650,7 @@ class StripeService {
             start_date: subscription.current_period_start,
             end_date: subscription.current_period_end,
             proration_behavior: 'none',
+            ...(isTrialActive && { trial: true }),
           },
           {
             items: [{ price: upgradeDownGradePriceId, quantity: 1 }],
@@ -638,10 +661,14 @@ class StripeService {
         ],
       });
 
-// isPromoValid: 'Your upgrade will starts with the actual price'
-       if(coupon && !isPromoValid){
-        return {schedule, message: "Your promo code has expired. You will be charged the full amount."}
-       } 
+      // isPromoValid: 'Your upgrade will starts with the actual price'
+      if (coupon && !isPromoValid) {
+        return {
+          schedule,
+          message:
+            'Your promo code has expired. You will be charged the full amount.',
+        };
+      }
       return schedule;
     } catch (error) {
       logger.error('Error creating subscription schedule:', error);
@@ -698,7 +725,7 @@ class StripeService {
           cancel_at_period_end: true,
         },
       );
-      
+
       return updatedSubscription;
     } catch (error) {
       logger.error('Error canceling subscription schedule:', error);
@@ -707,7 +734,7 @@ class StripeService {
   }
 
   static async handleCancelSubscription(
-    { subscription_id, cancel_popup },
+    { subscription_id, cancel_popup, isTrial },
     user,
   ) {
     try {
@@ -721,7 +748,7 @@ class StripeService {
             cancel_popup,
           },
         );
-      if (userSubscription.stripe_subscription_status === CONSTANTS.PAID) {
+      if (userSubscription.stripe_subscription_status === CONSTANTS.PAID || isTrial) {
         const canceledSchedule = await this.cancelSubscription(
           userSubscription.stripe_subscription_id,
         );
@@ -740,10 +767,13 @@ class StripeService {
         );
         return { subscription };
       }
-      await this.cancelIncompleteSubscription(
+      
+     
+      if(!isTrial){
+         await this.cancelIncompleteSubscription(
         userSubscription.stripe_subscription_id,
       );
-      const canceledUserIncompleteSuscription =
+           const canceledUserIncompleteSuscription =
         await UserSubscriptionDal.deleteSubscription(
           userSubscription.id,
           userSubscription.stripe_subscription_id,
@@ -768,6 +798,9 @@ class StripeService {
           canceledUserIncompleteSuscription.stripe_payment_invoice || '',
       };
       await UserSubscriptionHistoryDal.createUserSubscriptionHistory(data);
+      }
+
+     
       // await UserSubscriptionDal.updateUserSubscriptionPlatform(user_id, null);
     } catch (error) {
       logger.error('Subscription cancellation error:', error.message);
@@ -826,7 +859,6 @@ class StripeService {
           logger.info('Subscription Deleted Event');
           await this.handleSubscriptionDeleted(event.data.object);
           break;
-
         default:
           logger.info(`Unhandled event type: ${event.type}`);
       }
@@ -846,6 +878,35 @@ class StripeService {
       logger.warn('Invoice does not have a subscription. Exiting.');
       return;
     }
+    const subscriptionByStripeId =
+      await UserSubscriptionDal.getSubscriptionByStripeId(
+        successfulInvoice.subscription,
+      );
+
+    if (!successfulInvoice.payment_intent) {
+      logger.info(
+        'Invoice does not have a payment_intent, you are in a trial period',
+      );
+      const subscription = await stripe.subscriptions.retrieve(
+        successfulInvoice.subscription,
+      );
+      const trialStart = new Date(subscription.trial_start * 1000); // Convert from Unix timestamp
+      const trialEnd = new Date(subscription.trial_end * 1000);
+      await UserDal.updateById(subscriptionByStripeId.user_id, [
+        { column: 'free_trial_availed', value: true },
+        { column: 'trial_start_date', value: trialStart.toISOString() },
+        { column: 'trial_end_date', value: trialEnd.toISOString() },
+        { column: 'free_trial_status', value: CONSTANTS.ACTIVE },
+        { column: 'heart', value: -1 },
+        {
+          column: 'subscription_id',
+          value: subscriptionByStripeId.subscription_id,
+        },
+
+        // { column: 'stripe_customer_id', value: customer.id },
+      ]);
+      return;
+    }
 
     //Check here if stripe subscription has schedule and status is pending make it active
     //Remove previous active also
@@ -863,6 +924,9 @@ class StripeService {
           successfulInvoice.subscription,
         );
       if (deletedActiveSubscription) {
+        await UserDal.updateById(deletedActiveSubscription.user_id, [
+            { column: 'free_trial_status', value: 'expired' }
+          ]);
         const data = {
           user_id: deletedActiveSubscription.user_id,
           subscription_id: deletedActiveSubscription.subscription_id,
@@ -889,10 +953,6 @@ class StripeService {
       'Retrieving subscription by Stripe ID:',
       JSON.stringify(successfulInvoice.subscription),
     );
-    const subscriptionByStripeId =
-      await UserSubscriptionDal.getSubscriptionByStripeId(
-        successfulInvoice.subscription,
-      );
 
     if (subscriptionByStripeId) {
       logger.info('Subscription found:', subscriptionByStripeId);
@@ -915,6 +975,67 @@ class StripeService {
 
       if (successfulInvoice.status === CONSTANTS.PAID) {
         logger.info('Invoice is paid. Updating user subscription.');
+
+        // If the previous status was 'trialing', update user_subscription and user
+        if (
+          userSubscription.status === 'trialing' &&
+          successfulInvoice.amount_paid > 0
+        ) {
+          // Gather all relevant fields from Stripe subscription and invoice
+          const currentPeriodEnd = stripeSubscription.current_period_end
+            ? new Date(
+                stripeSubscription.current_period_end * 1000,
+              ).toISOString()
+            : null;
+          const daysToExpire = stripeSubscription.current_period_end
+            ? Math.ceil(
+                (stripeSubscription.current_period_end * 1000 - Date.now()) /
+                  (1000 * 60 * 60 * 24),
+              )
+            : null;
+          const updateFields = [
+            { column: 'status', value: CONSTANTS.ACTIVE },
+            {
+              column: 'stripe_subscription_status',
+              value: CONSTANTS.PAID,
+            },
+            { column: 'auto_renewal_date', value: currentPeriodEnd },
+            { column: 'expired_date', value: currentPeriodEnd },
+            { column: 'days_to_expire', value: daysToExpire },
+            {
+              column: 'auto_renew',
+              value: stripeSubscription.cancel_at_period_end === false,
+            },
+            { column: 'stripe_subscription_id', value: stripeSubscription.id },
+            {
+              column: 'stripe_customer_id',
+              value: stripeSubscription.customer,
+            },
+            { column: 'stripe_payment_invoice', value: successfulInvoice.id },
+            {
+              column: 'stripe_payment_intent_id',
+              value: successfulInvoice.payment_intent,
+            },
+            {
+              column: 'stripe_subscription_scheduled_id',
+              value: stripeSubscription.schedule || null,
+            },
+            { column: 'stripe_scheduled_start_date', value: null },
+            {
+              column: 'stripe_subscription_current_id',
+              value: stripeSubscription.id,
+            },
+            // Add iOS fields if needed, e.g. ios_original_transaction_id, ios_transaction_id, ios_bundle_id, ios_web_order_line_item_id
+          ];
+          await UserSubscriptionDal.updateById(
+            userSubscription.id,
+            updateFields,
+          );
+          await UserDal.updateById(userSubscription.user_id, [
+            { column: 'free_trial_status', value: 'expired' }
+          ]);
+
+        }
 
         logger.info('Retreiveing user pending subscription');
 
@@ -1006,9 +1127,9 @@ class StripeService {
           userSubscription.user_id,
         );
 
-        // Handle user free trial 
-        const user = await UserDal.getByIndex('id', userSubscription.user_id)
-        await checkAndExpireTrial(user)
+        // Handle user free trial
+        const user = await UserDal.getByIndex('id', userSubscription.user_id);
+        // await checkAndExpireTrial(user)
 
         logger.info(
           'Retrieved user data for email notification:',
@@ -1160,6 +1281,20 @@ class StripeService {
         return logger.error(
           'Subscription ID is missing in invoiceFailed event.',
         );
+      }
+
+      const userSub =
+        await UserSubscriptionDal.getSubscriptionByStripeId(
+          stripeSubscriptionId,
+        );
+      if (userSub && userSub.status === 'trialing') {
+        // Expire the trial in your DB
+        await UserSubscriptionDal.deleteById(userSub.id);
+        await UserDal.updateById(userSub.user_id, [
+          { column: 'free_trial_status', value: 'expired' },
+          { column: 'subscription_id', value: 1 },
+          { column: 'hear', value: 1 },
+        ]);
       }
 
       const subscriptionInDB =
@@ -1414,6 +1549,16 @@ class StripeService {
           `Subscription not found in DB for Stripe ID: ${deleteSubscription.id}`,
         );
         return;
+      }
+
+      if (subscriptionDeletedDB && subscriptionDeletedDB.status === 'trialing') {
+        // Expire the trial in your DB
+        await UserDal.updateById(subscriptionDeletedDB.user_id, [
+          { column: 'free_trial_status', value: 'expired' },
+          { column: 'subscription_id', value: 1 },
+          { column: 'heart', value: 10 },
+          { column: 'is_premium', value: false },
+        ]);
       }
 
       logger.info(
@@ -1750,6 +1895,14 @@ class StripeService {
       logger.error('Error retrieving customer:', error.message);
       throw error;
     }
+  }
+
+  static async createCustomerForTrial({ email, name, meta_data, user_id }) {
+    return await stripe.customers.create({
+      email,
+      name,
+      metadata: { ...meta_data, user_id },
+    });
   }
 }
 

@@ -24,7 +24,7 @@ class UserDal {
 
   static async getByIndex(index, value, client) {
     if(!client) client = pool
-    const query = `SELECT * FROM "user" WHERE "${index}" = $1`;
+    const query = `SELECT * FROM "user" WHERE ${index} = $1`;
     const result = await client.query(query, [value]);
     if (result.rows.length === 0) return null;
     return result.rows[0];

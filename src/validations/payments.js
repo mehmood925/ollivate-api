@@ -15,6 +15,8 @@ const createPaymentSchema = Joi.object({
     .allow('')
     .optional(),
 
+  isTrial: Joi.boolean().default(false),
+
   meta_data: Joi.object({
     card_type: safeString.string()
       .htmlStrip()
@@ -22,7 +24,7 @@ const createPaymentSchema = Joi.object({
       .withoutEquals()
       .required(),
 
-    card: safeString .string()
+    card: safeString.string()
       .htmlStrip()
       .withoutBraces()
       .withoutEquals()
@@ -61,6 +63,7 @@ const createPaymentSchema = Joi.object({
 
   subscription_id: Joi.number().required(),
 });
+
 
 const confirmPaymentSchema = Joi.object({
   confirmation_id: safeString.string()
@@ -148,7 +151,9 @@ const cancelUpdateSubscriptionSchema = Joi.object({
     .integer()
     .positive()
     .required()
-    .label('Subscription ID')
+    .label('Subscription ID'),
+
+    isTrial: Joi.boolean().default(false)
 });
 
 
