@@ -6022,6 +6022,334 @@
           }
         }
       }
+    },
+
+    "/api/v1/tag/admin/duplicateQuestion": {
+      "post": {
+        "tags": ["Web Console - Question Management"],
+        "summary": "Duplicate a Question",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer token for authentication",
+            "default": "Bearer {token}"
+          },
+          {
+            "name": "payload",
+            "in": "body",
+            "description": "Question duplication payload",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "ID of the question to duplicate",
+                  "example": 6
+                },
+                "duplicatingFor": {
+                  "type": "string",
+                  "description": "Target role for duplication (e.g., 'srna', 'crna')",
+                  "example": "srna"
+                }
+              },
+              "required": ["id", "duplicatingFor"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "id": 7353,
+                    "title": "Which hemodynamic change should be avoided in a patient with mitral stenosis?",
+                    "type": "question",
+                    "total_no_of_questions": 0,
+                    "format": "M.C.Q",
+                    "status": "active",
+                    "icon": null,
+                    "version": null,
+                    "code": "mitral_005",
+                    "linked_xp": 20,
+                    "images_url": null,
+                    "hint": null,
+                    "rationale": "A sudden increase in pulmonary vascular resistance (PVR) worsens mitral stenosis by increasing right ventricular workload, leading to right heart failure and pulmonary congestion. Mitral stenosis (MS) results in elevated left atrial pressure, pulmonary hypertension, and right ventricular strain. Patients with MS are highly sensitive to increases in pulmonary vascular resistance (PVR), which exacerbates pulmonary congestion and right heart failure. Avoiding factors that increase PVR (e.g., hypoxemia, hypercarbia, acidosis, nitrous oxide) is crucial to maintaining pulmonary circulation and oxygenation. Maintaining a controlled heart rate (60-70 bpm) ensures adequate diastolic filling and prevents worsening of LA pressure and pulmonary congestion. Etomidate is preferred for induction in unstable patients because it minimizes hemodynamic fluctuations.",
+                    "abbreviation": null,
+                    "total_attempts": 2,
+                    "correct_attempts": 1,
+                    "incorrect_attempts": 1,
+                    "hint_count": 1,
+                    "report_count": 0,
+                    "time_spent": "12759",
+                    "created_by": 26,
+                    "updated_by": null,
+                    "created_at": "2025-07-01T11:22:00.493Z",
+                    "updated_at": "2025-07-01T11:22:00.493Z",
+                    "flag_reason": null,
+                    "reference": "Stoelting's Anesthesia and Co-Existing Disease",
+                    "sort_order": null,
+                    "total_notes": null
+                }
+              }
+            }
+          },
+          "400": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 400,
+                "message": "This question already exists. Please verify the details and try again with a different question.",
+                "result": null
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "update-duplicate-question",
+        "tags": ["Web Console - Question Management"],
+        "summary": "Update a duplicate Question",
+
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "description": "Authorization",
+            "type": "string",
+            "default": "Bearer {token}",
+            "required": true
+          },
+          {
+            "name": "correctOptions",
+            "in": "formData",
+            "type": "string",
+            "example": [{"id":1064,"title":"10 mg"},{"id":1065,"title":"40 mg"},{"title":"50 mg"}]
+          },
+          {
+            "name": "otherOptions",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "deletedCorrectOptions",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "deletedOtherOptions",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "flagged",
+            "in": "formData",
+            "type": "string",
+            "example": "0"
+          },
+          {
+            "name": "format",
+            "in": "formData",
+            "type": "string",
+            "example": "M.C.Q"
+          },
+          {
+            "name": "hint",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "lessonId",
+            "in": "formData",
+            "type": "string",
+            "example": "7347"
+          },
+          {
+            "name": "questionId",
+            "in": "formData",
+            "type": "string",
+            "example": "7351"
+          },
+          {
+            "name": "rational",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "reference",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "status",
+            "in": "formData",
+            "type": "string",
+            "example": "active"
+          },
+          {
+            "name": "title",
+            "in": "formData",
+            "type": "string",
+            "example": "My new question now"
+          },
+          {
+            "name": "updatedTopicId",
+            "in": "formData",
+            "type": "string",
+            "example": null
+          },
+          {
+            "name": "targetRole",
+            "in": "formData",
+            "type": "string",
+            "example": "srna"
+          },
+          {
+            "name": "icon",
+            "in": "formData",
+            "type": "file",
+            "required": false
+          },
+          {
+            "name": "hintUrl",
+            "in": "formData",
+            "type": "file",
+            "required": false
+          },
+          {
+            "name": "rationaleUrl",
+            "in": "formData",
+            "type": "file",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": true
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "/api/v1/tag/admin/questions": {
+      "get": {
+        "tags": ["Web Console - Question Management"],
+        "summary": "Questions List to Show in Drop Down for Filtering",
+        "parameters": [
+          {
+            "name": "Authorization",
+            "in": "header",
+            "required": true,
+            "type": "string",
+            "description": "Bearer token for authentication",
+            "default": "Bearer {token}"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "required": true
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "type": "string",
+            "required": false
+          },
+          {
+            "name": "targetRole",
+            "in": "query",
+            "type": "string",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "schema": {
+              "type": "object",
+              "example": {
+                "code": 200,
+                "message": "success",
+                "result": {
+                    "questions": [
+                        {
+                            "id": 13,
+                            "title": "How does hydromorphone undergo metabolism?"
+                        },
+                        {
+                            "id": 15,
+                            "title": "What is a potential complication of hydromorphone 3 glucuronide accumulation in renal failure?"
+                        },
+                        {
+                            "id": 16,
+                            "title": "Why does alfentanil have a rapid onset and short duration of action?"
+                        },
+                        {
+                            "id": 17,
+                            "title": "How is morphine metabolized in the body?"
+                        },
+                        {
+                            "id": 18,
+                            "title": "Which opioids are preferred in patients with renal failure?"
+                        },
+                        {
+                            "id": 19,
+                            "title": "How is codeine metabolized in the body?"
+                        },
+                        {
+                            "id": 20,
+                            "title": "Which opioids are metabolized by CYP 2D6?"
+                        },
+                        {
+                            "id": 21,
+                            "title": "Into what is hydrocodone metabolized?"
+                        },
+                        {
+                            "id": 22,
+                            "title": "How is remifentanil metabolized due to its ester structure?"
+                        },
+                        {
+                            "id": 24,
+                            "title": "What is the context sensitive half time of remifentanil regardless of the duration of infusion?"
+                        }
+                    ],
+                    "pagination": {
+                        "currentPage": 582,
+                        "totalRecords": 5866,
+                        "totalPages": 587,
+                        "recordsPerPage": 10
+                    }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

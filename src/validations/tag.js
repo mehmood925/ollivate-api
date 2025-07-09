@@ -248,6 +248,7 @@ module.exports.listConsoleQuestions = Joi.object({
   page: Joi.number().min(1).max(1000).required(),
   limit: Joi.number().min(1).max(1000).required(),
   filters: Joi.object({
+    orphanQuestions: Joi.boolean().strict().required(),
     targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
     name: Joi.array()
       .items(
@@ -529,4 +530,80 @@ module.exports.deleteQuestionIcon = Joi.object({
   type: Joi.string().valid('icon', 'hintUrl', 'rationaleUrl').required(),
   questionId: Joi.number().required(),
   targetRole: safeString.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required()
+});
+
+module.exports.duplicateQuestion = Joi.object({
+  id: Joi.number().strict().required(),
+  duplicatingFor: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
+});
+
+module.exports.getQuestions = Joi.object({
+  page: Joi.number().required(),
+  limit: Joi.number().required(),
+  search: safeString.string().htmlStrip().withoutEquals().allow(''),
+  targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
+});
+
+module.exports.updateDuplicateQuestion = Joi.object({
+  questionId: Joi.number().required(),
+  hint: safeString
+    .string()
+    .htmlStrip()
+    // .withoutEquals()
+    .trim()
+    .max(100000)
+    .required()
+    .allow(null, ''),
+  rational: safeString
+    .string()
+    .htmlStrip()
+    // .withoutEquals()
+    .trim()
+    .max(100000)
+    .required()
+    .allow(null),
+  title: safeString
+    .string()
+    .htmlStrip()
+    // .withoutEquals()
+    .trim()
+    .max(100000)
+    .required()
+    .allow(null),
+  flagged: Joi.number().integer().min(0).max(1000000).required(),
+  status: Joi.string().valid('active', 'inactive').required().allow(null),
+  format: Joi.string().valid('M.C.Q').required(),
+  topicId: Joi.number().min(1).max(100000).required(),
+  categoryId: Joi.number().min(1).max(100000).required(),
+  reference: safeString.string().htmlStrip().trim().allow(null, ''),
+  targetRole: Joi.string().valid(CONSTANTS.ROLE_CRNA, CONSTANTS.ROLE_SRNA).required(),
+  
+  icon: Joi.object({
+    fieldname: Joi.string().required(),
+    originalname: Joi.string().required(),
+    encoding: Joi.string().required(),
+    mimetype: Joi.string().required(),
+    buffer: Joi.binary().required(),
+    size: Joi.number().positive().required(),
+  }).optional(),
+  hintUrl: Joi.object({
+    fieldname: Joi.string().required(),
+    originalname: Joi.string().required(),
+    encoding: Joi.string().required(),
+    mimetype: Joi.string().required(),
+    buffer: Joi.binary().required(),
+    size: Joi.number().positive().required(),
+  }).optional(),
+  rationaleUrl: Joi.object({
+    fieldname: Joi.string().required(),
+    originalname: Joi.string().required(),
+    encoding: Joi.string().required(),
+    mimetype: Joi.string().required(),
+    buffer: Joi.binary().required(),
+    size: Joi.number().positive().required(),
+  }).optional(),
+  correctOptions: Joi.string().required().custom(parseJsonArray, 'validate JSON array'),
+  otherOptions: Joi.string().required().custom(parseJsonArray, 'validate JSON array'),
+  deletedCorrectOptions: Joi.string().required().custom(parseJsonArray, 'validate JSON array'),
+  deletedOtherOptions: Joi.string().required().custom(parseJsonArray, 'validate JSON array'),
 });

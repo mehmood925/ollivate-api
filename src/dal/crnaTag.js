@@ -777,10 +777,11 @@ static async getFirstAndLastEntry(params) {
       q.report_count,
       q.flag_reason,
       ttr.tag_id,
-      ttr.parent_id
+      ttr.parent_id,
+      q.creation_context
     FROM 
       crna_tag q
-    INNER JOIN 
+    LEFT JOIN 
       crna_tag_tag_rel ttr ON q.id = ttr.tag_id
     WHERE 
       q.type = 'question'
@@ -799,7 +800,8 @@ static async getFirstAndLastEntry(params) {
       th.report_count,
       th.flag_reason,
       ttr.tag_id,
-      ttr.parent_id
+      ttr.parent_id,
+      th.creation_context
     FROM 
       tag_hierarchy th
     INNER JOIN 
@@ -823,7 +825,7 @@ static async getFirstAndLastEntry(params) {
 
     FROM 
       tag_hierarchy th
-    INNER JOIN 
+    LEFT JOIN 
       crna_tag t ON th.parent_id = t.id AND t.type = 'topic'
     LEFT JOIN 
       "user" u ON th.created_by = u.id
@@ -879,6 +881,11 @@ static async getFirstAndLastEntry(params) {
       whereClauses.push(`th.created_at >= '${fromDate}'`);
     } else if (toDate) {
       whereClauses.push(`th.created_at <= '${toDate}'`);
+    }
+
+    if(typeof filters?.orphanQuestions === "boolean") {
+      whereClauses.push(`t.id IS ${filters?.orphanQuestions ? 'NULL' : 'NOT NULL'} AND th.tag_id IS ${filters?.orphanQuestions ? 'NULL' : 'NOT NULL'}`)
+      whereClauses.push(filters?.orphanQuestions ? `th.creation_context='${CONSTANTS.CRNA_TAG_CREATION_CONTEXT.DUPLICATE}'` : 'th.creation_context IS NULL')
     }
 
     if (whereClauses.length > 0) {
@@ -2340,6 +2347,51 @@ static async getFirstAndLastEntry(params) {
     const query = `SELECT id, title FROM "crna_tag" WHERE "type" = 'category'`;
     const result = await pool.query(query);
     if (result.rows.length === 0) return [];
+    return result.rows;
+  }
+
+  static async getQuestionWithOptionsByIndex(index, value) {
+    const query = `SELECT 
+      t.*,
+      JSON_AGG(
+          qo.*
+      ) AS options
+      FROM crna_tag t 
+      JOIN crna_question_option qo ON t.id = qo.question_id
+      WHERE t.${index} = $1
+      GROUP BY t.id`;
+    const result = await pool.query(query, [value]);
+    if (result.rows.length === 0) return null;
+    return result.rows[0];
+  }
+
+  static async getByFilter(params) {
+    const { filter = {}, pagination = {}, search='', columns=['*'], sortBy={} } = params;
+    const { limit, skip } = pagination;
+
+    let qParams = [];
+    let whereClauses = `1=1`;
+
+    Object.keys(filter).map(
+      (col, indx) => (whereClauses += ` AND ${col} = $${indx + 1}`),
+    );
+    if (Object.values(filter).length) qParams = [...Object.values(filter)];
+
+    if(search) whereClauses += ` AND title ILIKE '%${search}%'`
+
+    let query = `SELECT 
+      ${columns}
+      FROM
+        crna_tag
+      WHERE ${whereClauses}
+    `;
+
+    if(sortBy.column) query += ` ORDER BY ${sortBy.column} ${sortBy.value ?? 'DESC'}`
+
+    if (typeof skip == 'number' && typeof limit == 'number')
+      query += `  OFFSET ${skip} LIMIT ${limit}`;
+   
+    const result = await pool.query(query, qParams);
     return result.rows;
   }
   

@@ -254,4 +254,30 @@ tagRouter.get(
   TagController.reviewSpacedRepetitionQuestions,
 );
 
+tagRouter.post(
+  '/admin/duplicateQuestion',
+  authMiddleware('duplicate-question'),
+  validationMiddleware(tagValidations.duplicateQuestion),
+  TagController.duplicateQuestion,
+);
+
+tagRouter.put(
+  '/admin/duplicateQuestion',
+  authMiddleware('update-duplicate-question'),
+  uploads.fields([
+    { name: 'icon' },
+    { name: 'hintUrl' },
+    { name: 'rationaleUrl' }
+  ]),
+  validationMiddleware(tagValidations.updateDuplicateQuestion),
+  TagController.updateDuplicateQuestion,
+);
+
+tagRouter.get(
+  '/admin/questions',
+  authMiddleware('get-questions'),
+  validationMiddleware(tagValidations.getQuestions, isGet=true),
+  TagController.getQuestions,
+);
+
 module.exports = tagRouter;

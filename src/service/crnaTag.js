@@ -2767,6 +2767,153 @@ class CrnaTagService {
     
     return { parentChildMap, allTagsMap, reviewLessonKeys, revisedLessonKeys, lessonKeys, domains, categories }
   }
+
+  static async duplicateQuestion(params) {
+    const { id, user } = params;
+    /** Going to insert into crna table as duplicatingFor crna so source for these will be srna tables */
+    const sourceQuestion = await TagDal.getQuestionWithOptionsByIndex('id', id);
+    if (!sourceQuestion) throw new CustomError(ERROR_CODES.INVALID_DATA);
+
+    /** Since will insert question into crna tables so checking if there a question with same title already exists or not */
+    const questionExistsWithSameTitle = await CrnaTagDal.getQuestionByName(sourceQuestion.title)
+    if(questionExistsWithSameTitle) throw new CustomError(ERROR_CODES.QUESTION_ALREADY_EXISTS)
+
+    // Destructure and remove unwanted fields
+    const {
+      id: _,
+      created_at,
+      updated_at,
+      options,
+      ...questionData
+    } = sourceQuestion;
+
+    // Prepare new question data
+    questionData.created_by = user.id;
+    questionData.creation_context = CONSTANTS.CRNA_TAG_CREATION_CONTEXT.DUPLICATE
+
+    // Refreshing icon/images
+    questionData.icon = null
+    questionData.images_url = {
+      hintUrl: null,
+      rationaleUrl: null,
+    }
+
+    // Insert new question
+    const newQuestion = await CrnaTagDal.create(questionData);
+
+    // Insert options for the new question
+    const optionsData = []
+    if (options && Array.isArray(options)) {
+      for (const option of options) {
+        // Destructure and remove unwanted fields from question options
+        const {
+          id: _,
+          created_at,
+          updated_at,
+          ...sourceOption
+        } = option;
+        sourceOption.question_id = newQuestion.id;
+        optionsData.push(sourceOption)
+      }
+    }
+    await CrnaQuestionOptionDal.bulkInsert(optionsData);
+    return newQuestion;
+  }
+
+  static async getQuestions(params){
+    const { limit, page, search } = params;
+    const recordsFetchLimit = Number(limit)
+    const pagination = { limit: recordsFetchLimit, skip: (Number(page) - 1) * recordsFetchLimit };
+    const filter = { type: 'question' }
+    const sortBy = { column: 'created_at' }
+    const [questions, countResult] = await Promise.all([
+      CrnaTagDal.getByFilter({ filter, pagination, search, columns:['id', 'title'], sortBy }),
+      CrnaTagDal.getByFilter({ filter, columns:['COUNT(id)'], search })
+    ])
+
+    const totalRecords = countResult.length ? (countResult.pop()?.count ?? 0) : 0
+    return { questions, totalRecords }
+  }
+
+  static async updateDuplicateQuestion(params, loggedUser, files) {
+    const existance = await CrnaTagDal.verifyTagExistance([
+      {
+        id: params.questionId,
+        type: 'question',
+      }
+    ]);
+    const _exists = await CrnaTagDal.getByIndex('title', params.title);
+    if (_exists)throw new CustomError(ERROR_CODES.RECORD_ALREADY_EXISTS_IN_REL);
+
+    /** Updating Question Hierarchy */
+    const lastLevel = await CrnaTagDal.getLastLevelByTopicId(params.topicId);
+    const lessonId = await CrnaTagService.finalizeLevelAndLesson(
+      lastLevel,
+      params,
+    );
+    await CrnaTagDal.updateQuestionCount(lessonId);
+    await CrnaTagDal.updateLessonXP(lessonId);
+
+    /** Updating Question data, that is user's/admin's intent */
+    let options = [];
+    if (params?.deletedCorrectOptions) {
+      options.push(...params?.deletedCorrectOptions);
+    }
+    if (params?.deletedOtherOptions) {
+      options.push(...params?.deletedOtherOptions);
+    }
+
+    const obj = options.map((option) => {
+      return { id: option, question_id: params.questionId };
+    });
+
+    const optionExist = await CrnaQuestionOptionDal.verifyOptionExistance(obj);
+    if (existance && optionExist) {
+      
+      const tagUpdates = [];
+      /** Adding Search Index for Question */
+      const tag_search_index =await this.createTagSearchIndexFromLessonId(lessonId);
+      await CrnaTagDal.createTagTagRel({
+        tag_id: params.questionId,
+        parent_id: lessonId,
+        tag_search_index: `${tag_search_index}-${existance?.code}`,
+        type: CONSTANTS.QUESTION,
+      });
+
+      CrnaTagService.updateQuestionTag(params, loggedUser, tagUpdates);
+      const medias = []
+      for(const [mediaType, media] of Object.entries(files)){
+        const file = Array.isArray(media) && media.length ? media[0] : media;
+        const url = await uploadFileToS3(file, `${params.questionId}_${params?.targetRole}_${mediaType}_${file.originalname}`)
+        logger.info(`Media ${mediaType} uploaded to S3, url is: ${url} for quetion id: ${params.questionId}`)
+        medias.push({ mediaType, url })
+      }
+      await Promise.all(medias.map(({ mediaType, url }) => TagService.updateTagImageOrIcon({ tagId: params.questionId, type: mediaType, url, TargetTagDal: CrnaTagDal }) ))
+
+      if (tagUpdates.length > 0) {
+        await CrnaTagDal.updateById(params.questionId, tagUpdates);
+        if (params?.tagTagId) {
+          await CrnaTagDal.updateTagRelById(params?.tagTagId, [
+            {
+              column: 'tag_search_index',
+              value: params?.tagSearchIndex,
+            },
+          ]);
+        }
+      }
+      await CrnaTagService.updateOtherOptions(params);
+      await CrnaTagService.updateCorrectOptions(params);
+      await CrnaTagService.updateQuestionTopic(params);
+      await CrnaTagService.deleteOtherOptions(params);
+      await CrnaTagService.deleteCorrectOptions(params);
+      if (params.flagged === 0) {
+        await CrnaTagDal.resetReasonById(params.questionId);
+      }
+      return true;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
+  }
 }
 
 module.exports = { CrnaTagService };

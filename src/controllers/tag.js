@@ -9,7 +9,7 @@ const {
   getUserStarRemainingCount,
   getUnclaimedQuestsCount,
 } = require('../utils/authorization');
-const { getDefaultTargetRole } = require('../utils/common');
+const { getDefaultTargetRole, createPagination } = require('../utils/common');
 const CustomError = require('../utils/error');
 const { responseHandler } = require('../utils/response');
 const { PackagesController } = require('./packages');
@@ -603,6 +603,105 @@ class TagController {
         roleId: req.headers.loggedUser.role_id,
         
       });
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async duplicateQuestion(req, res, next) {
+    try {
+      const { body, headers } = req;
+      const { duplicatingFor: targetRole } = body;
+      const { loggedUser } = headers
+      const TargetTagService = targetRole === CONSTANTS.ROLE_SRNA ? TagService : CrnaTagService;
+      const result = await TargetTagService.duplicateQuestion({ ...body, user: loggedUser });
+
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async updateQuestion(req, res, next) {
+    try {
+      const { headers, body, files } = req;
+      const { targetRole } = body;
+      /** Converting formdata string null('null') to pure null as we're having logics for pure null value */
+      Object.keys(body).forEach(key => {
+        if (body[key] === 'null') body[key] = null;
+      });
+
+      if(body.correctOptions && (typeof body.correctOptions === "string")) body.correctOptions = JSON.parse(body.correctOptions)
+      if(body.otherOptions && (typeof body.otherOptions === "string")) body.otherOptions = JSON.parse(body.otherOptions)
+      if(body.deletedCorrectOptions && (typeof body.deletedCorrectOptions === "string")) body.deletedCorrectOptions = JSON.parse(body.deletedCorrectOptions)
+      if(body.deletedOtherOptions && (typeof body.deletedOtherOptions === "string")) body.deletedOtherOptions = JSON.parse(body.deletedOtherOptions)
+
+      const TargetService = targetRole === CONSTANTS.SRNA ? TagService : CrnaTagService;
+      let result = await TargetService.updateQuestion(
+        body,
+        headers.loggedUser,
+        files
+      );
+
+      return responseHandler({
+        response: res,
+        result,
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async getQuestions(req, res, next) {
+    try {
+      const { query } = req;
+      const {  targetRole, page, limit } = query;
+
+      const TargetTagService = targetRole === CONSTANTS.ROLE_SRNA ? TagService : CrnaTagService;
+      const { questions, totalRecords } = await TargetTagService.getQuestions(query);
+
+      const pagination = createPagination(page, totalRecords, limit)
+
+      return responseHandler({
+        response: res,
+        result:{
+          questions,
+          pagination
+        },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  static async updateDuplicateQuestion(req, res, next) {
+    try {
+      const { headers, body, files } = req;
+      const { targetRole } = body;
+      /** Converting formdata string null('null') to pure null as we're having logics for pure null value */
+      Object.keys(body).forEach(key => {
+        if (body[key] === 'null') body[key] = null;
+      });
+
+      if(body.correctOptions && (typeof body.correctOptions === "string")) body.correctOptions = JSON.parse(body.correctOptions)
+      if(body.otherOptions && (typeof body.otherOptions === "string")) body.otherOptions = JSON.parse(body.otherOptions)
+      if(body.deletedCorrectOptions && (typeof body.deletedCorrectOptions === "string")) body.deletedCorrectOptions = JSON.parse(body.deletedCorrectOptions)
+      if(body.deletedOtherOptions && (typeof body.deletedOtherOptions === "string")) body.deletedOtherOptions = JSON.parse(body.deletedOtherOptions)
+
+      const TargetService = targetRole === CONSTANTS.SRNA ? TagService : CrnaTagService;
+      let result = await TargetService.updateDuplicateQuestion(
+        body,
+        headers.loggedUser,
+        files
+      );
+
       return responseHandler({
         response: res,
         result,

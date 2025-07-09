@@ -1543,7 +1543,7 @@ if (vertical_pdf) {
     const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
     const questionTypes = [CONSTANTS.MCQ];
     const creationTimeRange = await TagDal.getFirstAndLastEntry(params);
-    const questions = await TagDal.getAllDropdownTitles(params);
+    const questions = []//await TagDal.getAllDropdownTitles(params);
     params.type = CONSTANTS.TOPIC;
     const topics = await TagDal.getAllDropdownTitles(params);
     return {
@@ -1564,7 +1564,7 @@ if (vertical_pdf) {
     const status = [CONSTANTS.ACTIVE, CONSTANTS.INACIVE];
     const questionTypes = [CONSTANTS.MCQ];
     const creationTimeRange = await CrnaTagDal.getFirstAndLastEntry(params);
-    const questions = await CrnaTagDal.getAllDropdownTitles(params);
+    const questions = []//await CrnaTagDal.getAllDropdownTitles(params);
     params.type = CONSTANTS.TOPIC;
     const topics = await CrnaTagDal.getAllDropdownTitles(params);
     return {
@@ -3485,7 +3485,153 @@ if (vertical_pdf) {
     return responseObject;
   }
 
+  static async duplicateQuestion(params) {
+    const { id, user } = params;
+    /** Going to insert into srna table as duplicatingFor srna so source for these will be crna tables */
+    const sourceQuestion = await CrnaTagDal.getQuestionWithOptionsByIndex('id', id);
+    if (!sourceQuestion) throw new CustomError(ERROR_CODES.INVALID_DATA);
+
+    /** Since will insert question into srna tables so checking if there a question with same title already exists or not */
+    const questionExistsWithSameTitle = await TagDal.getQuestionByName(sourceQuestion.title)
+    if(questionExistsWithSameTitle) throw new CustomError(ERROR_CODES.QUESTION_ALREADY_EXISTS)
+
+    // Destructure and remove unwanted fields
+    const {
+      id: _,
+      created_at,
+      updated_at,
+      options,
+      content,
+      ce_credits,
+      ...questionData
+    } = sourceQuestion;
+
+    // Prepare new question data
+    questionData.created_by = user.id;
+
+    // Refreshing icon/images
+    questionData.icon = null
+    questionData.images_url = {
+      hintUrl: null,
+      rationaleUrl: null,
+    }
+
+    // Insert new question
+    const newQuestion = await TagDal.create(questionData);
+
+    // Insert options for the new question
+    const optionsData = []
+    if (options && Array.isArray(options)) {
+      for (const option of options) {
+        // Destructure and remove unwanted fields from question options
+        const {
+          id: _,
+          created_at,
+          updated_at,
+          ...sourceOption
+        } = option;
+        sourceOption.question_id = newQuestion.id;
+        optionsData.push(sourceOption)
+      }
+    }
+    await QuestionOptionDal.bulkInsert(optionsData);
+    return newQuestion;
+  }
   
+  static async getQuestions(params){
+    const { limit, page, search } = params;
+    const recordsFetchLimit = Number(limit)
+    const pagination = { limit: recordsFetchLimit, skip: (Number(page) - 1) * recordsFetchLimit };
+    const filter = { type: 'question' }
+    const sortBy = { column: 'created_at' }
+    const [questions, countResult] = await Promise.all([
+      TagDal.getByFilter({ filter, pagination, search, columns:['id', 'title'], sortBy }),
+      TagDal.getByFilter({ filter, search, columns:['COUNT(id)'] })
+    ])
+// console.log(countResult)
+    const totalRecords = countResult.length ? (countResult.pop()?.count ?? 0) : 0
+    return { questions, totalRecords }
+  }
+
+  static async updateDuplicateQuestion(params, loggedUser, files) {
+    const existance = await TagDal.verifyTagExistance([
+      {
+        id: params.questionId,
+        type: 'question',
+      }
+    ]);
+    const _exists = await TagDal.getByIndex('title', params.title);
+    if (_exists)throw new CustomError(ERROR_CODES.RECORD_ALREADY_EXISTS_IN_REL);
+
+    /** Updating Question Hierarchy */
+    const lastLevel = await TagDal.getLastLevelByTopicId(params.topicId);
+    const lessonId = await TagService.finalizeLevelAndLesson(
+      lastLevel,
+      params,
+    );
+    await TagDal.updateQuestionCount(lessonId);
+    await TagDal.updateLessonXP(lessonId);
+
+    /** Updating Question data, that is user's/admin's intent */
+    let options = [];
+    if (params?.deletedCorrectOptions) {
+      options.push(...params?.deletedCorrectOptions);
+    }
+    if (params?.deletedOtherOptions) {
+      options.push(...params?.deletedOtherOptions);
+    }
+
+    const obj = options.map((option) => {
+      return { id: option, question_id: params.questionId };
+    });
+
+    const optionExist = await QuestionOptionDal.verifyOptionExistance(obj);
+    if (existance && optionExist) {
+      
+      const tagUpdates = [];
+      /** Adding Search Index for Question */
+      const tag_search_index =await this.createTagSearchIndexFromLessonId(lessonId);
+      await TagDal.createTagTagRel({
+        tag_id: params.questionId,
+        parent_id: lessonId,
+        tag_search_index: `${tag_search_index}-${existance?.code}`,
+        type: CONSTANTS.QUESTION,
+      });
+
+      TagService.updateQuestionTag(params, loggedUser, tagUpdates);
+      const medias = []
+      for(const [mediaType, media] of Object.entries(files)){
+        const file = Array.isArray(media) && media.length ? media[0] : media;
+        const url = await uploadFileToS3(file, `${params.questionId}_${params?.targetRole}_${mediaType}_${file.originalname}`)
+        logger.info(`Media ${mediaType} uploaded to S3, url is: ${url} for quetion id: ${params.questionId}`)
+        medias.push({ mediaType, url })
+      }
+      await Promise.all(medias.map(({ mediaType, url }) => this.updateTagImageOrIcon({ tagId: params.questionId, type: mediaType, url, TargetTagDal: TagDal }) ))
+
+      if (tagUpdates.length > 0) {
+        await TagDal.updateById(params.questionId, tagUpdates);
+        if (params?.tagTagId) {
+          await TagDal.updateTagRelById(params?.tagTagId, [
+            {
+              column: 'tag_search_index',
+              value: params?.tagSearchIndex,
+            },
+          ]);
+        }
+      }
+      await TagService.updateOtherOptions(params);
+      await TagService.updateCorrectOptions(params);
+      await TagService.updateQuestionTopic(params);
+      await TagService.deleteOtherOptions(params);
+      await TagService.deleteCorrectOptions(params);
+      if (params.flagged === 0) {
+        await TagDal.resetReasonById(params.questionId);
+      }
+      return true;
+    } else {
+      throw new CustomError(ERROR_CODES.INVALID_DATA);
+    }
+  }
 }
 
 module.exports = { TagService };

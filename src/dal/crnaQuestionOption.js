@@ -172,6 +172,37 @@ class CrnaQuestionOptionDal {
       console.log(error)
     }
   }
+
+  static async bulkInsert(dataArray) {
+    if (!Array.isArray(dataArray) || dataArray.length === 0) {
+      throw new Error("Data array is empty or invalid.");
+    }
+  
+    const columns = Object.keys(dataArray[0]);
+    const columnNames = columns.map(col => `"${col}"`).join(", ");
+  
+    // Build values string and parameters
+    const valuePlaceholders = [];
+    const values = [];
+  
+    dataArray.forEach((row, rowIndex) => {
+      const rowPlaceholders = columns.map((_, colIndex) => {
+        const paramIndex = rowIndex * columns.length + colIndex + 1;
+        return `$${paramIndex}`;
+      });
+      valuePlaceholders.push(`(${rowPlaceholders.join(", ")})`);
+      values.push(...columns.map(col => row[col]));
+    });
+  
+    const insertQuery = `
+      INSERT INTO "crna_question_option" (${columnNames})
+      VALUES ${valuePlaceholders.join(", ")};
+    `;
+  
+    const result = await pool.query(insertQuery, values);
+    return result;
+  }
+  
 }
 
 module.exports = { CrnaQuestionOptionDal };
