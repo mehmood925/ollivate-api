@@ -894,7 +894,7 @@ static async getFirstAndLastEntry(params) {
 
     let countQuery = `SELECT COUNT(*) AS total_row_count 
     FROM (${baseQuery}) AS subquery `;
-console.log(baseQuery)
+
     const paginatedQuery = `${baseQuery} 
     ORDER BY 
       th.question_id
